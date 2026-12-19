@@ -21,15 +21,6 @@ public sealed class AbnAmroIso20022InitiationRequest
     public string Rail { get; set; } = "sandbox";
     public string RunbookId { get; set; } = string.Empty;
     public string ConfirmationPhrase { get; set; } = string.Empty;
-
-    /// <summary>KoreNet vault the payment amount is reserved from before dispatch.</summary>
-    public string? SourceVaultId { get; set; }
-
-    /// <summary>Amount to reserve; must match the pain.001 instructed amount.</summary>
-    public decimal? Amount { get; set; }
-
-    /// <summary>ISO currency of <see cref="Amount"/>; defaults to EUR when reserving.</summary>
-    public string? Currency { get; set; }
 }
 
 public sealed class AbnAmroIso20022InitiationResult
@@ -43,9 +34,6 @@ public sealed class AbnAmroIso20022InitiationResult
     public string? Status { get; init; }
     public string? Error { get; init; }
     public string CorrelationId { get; init; } = string.Empty;
-
-    /// <summary>Vault reservation held for this payment until the bank status resolves it.</summary>
-    public string? ReservationId { get; init; }
 }
 
 public sealed class AbnAmroIso20022StatusResult
@@ -78,55 +66,26 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
     private static readonly Regex FileNamePattern = new("^[A-Za-z0-9._-]{10,18}$", RegexOptions.CultureInvariant);
     private static readonly TimeSpan TokenSkew = TimeSpan.FromMinutes(1);
 
-    private const string ReservationPurpose = "ABNAMRO_ISO20022_PAYMENT";
-
     private readonly IConfiguration _configuration;
     private readonly IAbnAmroCredentialProvider _credentials;
     private readonly IAbnAmroMtlsTransport _transport;
     private readonly IEventPublisher _events;
-    private readonly ITreasuryReservationService _reservations;
     private readonly ILogger<AbnAmroApiService> _logger;
     private readonly ConcurrentDictionary<AbnAmroRail, TokenEntry> _tokens = new();
     private readonly ConcurrentDictionary<AbnAmroRail, SemaphoreSlim> _tokenLocks = new();
-    private readonly ConcurrentDictionary<string, string> _reservationByPayment = new(StringComparer.OrdinalIgnoreCase);
 
     public AbnAmroApiService(
         IConfiguration configuration,
         IAbnAmroCredentialProvider credentials,
         IAbnAmroMtlsTransport transport,
         IEventPublisher events,
-        ITreasuryReservationService reservations,
         ILogger<AbnAmroApiService> logger)
     {
         _configuration = configuration;
         _credentials = credentials;
         _transport = transport;
         _events = events;
-        _reservations = reservations;
         _logger = logger;
-    }
-
-    private bool ReservationRequired =>
-        !string.Equals(
-            Environment.GetEnvironmentVariable("ABN_AMRO_RESERVATION_REQUIRED")
-                ?? _configuration["AbnAmroApi:RequireReservation"],
-            "false",
-            StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// The reservation service default is 15 minutes, which would expire while a bank
-    /// acknowledgement is still outstanding and silently return the funds to available.
-    /// </summary>
-    private TimeSpan ReservationTtl
-    {
-        get
-        {
-            var raw = Environment.GetEnvironmentVariable("ABN_AMRO_RESERVATION_TTL_HOURS")
-                ?? _configuration["AbnAmroApi:ReservationTtlHours"];
-            return double.TryParse(raw, out var hours) && hours > 0
-                ? TimeSpan.FromHours(hours)
-                : TimeSpan.FromHours(72);
-        }
     }
 
     public async Task<AbnAmroIso20022InitiationResult> InitiateAsync(
@@ -198,16 +157,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                 $"ABN AMRO {AbnAmroApiCredentialResolver.RailName(rail)} rail is not configured.");
         }
 
-        // Reserve before any network call: a dispatched instruction must never
-        // commit funds that were not held against the source vault first.
-        var (reserved, reservationId, reservationError) = await ReserveAsync(
-            request, rail, correlationId, cancellationToken);
-        if (!reserved)
-        {
-            return Failure(request, rail, correlationId,
-                reservationError ?? "Funds could not be reserved before dispatch.");
-        }
-
         try
         {
             var token = await GetAccessTokenAsync(rail, credentials, cancellationToken);
@@ -247,7 +196,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                     error,
                     rail,
                     correlationId);
-                await ReleaseAsync(reservationId, correlationId, cancellationToken);
                 return Failure(request, rail, correlationId, error, transmitted: true);
             }
 
@@ -262,14 +210,7 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                     error,
                     rail,
                     correlationId);
-                await ReleaseAsync(reservationId, correlationId, cancellationToken);
                 return Failure(request, rail, correlationId, error, transmitted: true);
-            }
-
-            if (!string.IsNullOrWhiteSpace(reservationId)
-                && !string.IsNullOrWhiteSpace(paymentId))
-            {
-                _reservationByPayment[ReservationKey(rail, paymentId)] = reservationId;
             }
 
             return new AbnAmroIso20022InitiationResult
@@ -282,7 +223,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                 BankPaymentId = paymentId,
                 AccountNumber = ReadString(document, "accountNumber"),
                 Status = "REGISTERED_FOR_AUTHORIZATION",
-                ReservationId = reservationId,
             };
         }
         catch (Exception ex)
@@ -299,7 +239,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                 ex.Message,
                 rail,
                 correlationId);
-            await ReleaseAsync(reservationId, correlationId, cancellationToken);
             return Failure(request, rail, correlationId, ex.Message);
         }
     }
@@ -349,18 +288,13 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
             }
 
             var document = ParseJson(body);
-            var status = ReadString(document, "status");
-            var reason = ReadString(document, "reason", "statusReason");
-
-            await ResolveReservationAsync(rail, paymentId, status, reason, cancellationToken);
-
             return new AbnAmroIso20022StatusResult
             {
                 Success = true,
                 PaymentId = paymentId,
                 Rail = AbnAmroApiCredentialResolver.RailName(rail),
-                Status = status,
-                Reason = reason,
+                Status = ReadString(document, "status"),
+                Reason = ReadString(document, "reason", "statusReason"),
             };
         }
         catch (Exception ex)
@@ -596,149 +530,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
             Rail = AbnAmroApiCredentialResolver.RailName(rail),
             Error = error,
         };
-
-    private static string ReservationKey(AbnAmroRail rail, string paymentId) =>
-        $"{AbnAmroApiCredentialResolver.RailName(rail)}:{paymentId}";
-
-    private async Task<(bool Reserved, string? ReservationId, string? Error)> ReserveAsync(
-        AbnAmroIso20022InitiationRequest request,
-        AbnAmroRail rail,
-        string correlationId,
-        CancellationToken cancellationToken)
-    {
-        var vaultId = request.SourceVaultId?.Trim();
-        var amount = request.Amount.GetValueOrDefault();
-
-        if (string.IsNullOrWhiteSpace(vaultId) || amount <= 0m)
-        {
-            if (!ReservationRequired)
-            {
-                _logger.LogWarning(
-                    "ABN AMRO {Rail} dispatch for RequestId {RequestId} is not reserving funds: "
-                    + "sourceVaultId or amount absent",
-                    rail, request.RequestId);
-                return (true, null, null);
-            }
-
-            _logger.LogError(
-                "HIGH ABN AMRO {Rail} dispatch rejected for RequestId {RequestId}: sourceVaultId and "
-                + "amount are required to reserve funds before transmission errorTopic={ErrorTopic}",
-                rail, request.RequestId, "korenet-settlement-errors");
-            return (false, null,
-                "sourceVaultId and a positive amount are required to reserve funds before dispatch");
-        }
-
-        try
-        {
-            var prepared = await _reservations.PrepareReservationAsync(
-                new PrepareReservationCommand(
-                    VaultId: vaultId!,
-                    Currency: string.IsNullOrWhiteSpace(request.Currency) ? "EUR" : request.Currency.Trim(),
-                    Amount: amount,
-                    IdempotencyKey: $"abnamro-iso20022:{AbnAmroApiCredentialResolver.RailName(rail)}:{request.RequestId}",
-                    Ttl: ReservationTtl,
-                    CorrelationId: correlationId,
-                    Purpose: ReservationPurpose,
-                    InitiatedBy: request.RunbookId),
-                cancellationToken);
-
-            return (true, prepared.Reservation.ReservationId, null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex,
-                "HIGH ABN AMRO {Rail} dispatch rejected for RequestId {RequestId}: could not reserve "
-                + "{Amount} from vault errorTopic={ErrorTopic}",
-                rail, request.RequestId, amount, "korenet-settlement-errors");
-            return (false, null, $"Funds could not be reserved: {ex.Message}");
-        }
-    }
-
-    private async Task ReleaseAsync(string? reservationId, string correlationId, CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(reservationId)) return;
-
-        try
-        {
-            await _reservations.ReleaseReservationAsync(reservationId, correlationId, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex,
-                "HIGH ABN AMRO reservation {ReservationId} not released after failed dispatch "
-                + "errorTopic={ErrorTopic}",
-                reservationId, "korenet-settlement-errors");
-        }
-    }
-
-    /// <summary>
-    /// Resolves the reservation held for a dispatched payment once the bank reports a
-    /// terminal status: commit on acceptance/settlement, release on rejection. Anything
-    /// else stays RESERVED — the TTL sweep is the backstop, and an ambiguous status must
-    /// never return funds that may still move.
-    /// </summary>
-    private async Task ResolveReservationAsync(
-        AbnAmroRail rail,
-        string paymentId,
-        string? status,
-        string? reason,
-        CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(paymentId)
-            || !_reservationByPayment.TryGetValue(ReservationKey(rail, paymentId), out var reservationId)
-            || string.IsNullOrWhiteSpace(reservationId))
-        {
-            return;
-        }
-
-        var rejected = ContainsAny(status, reason, "RJCT", "REJECT", "DECLIN", "FAIL", "CANCEL", "RETURN", "EXPIRE", "REFUS");
-        var accepted = !rejected
-            && ContainsAny(status, reason, "ACCC", "SETTLED", "EXECUTED", "COMPLETED", "POSTED", "PAID");
-
-        if (!rejected && !accepted)
-        {
-            return;
-        }
-
-        try
-        {
-            if (rejected)
-            {
-                await _reservations.ReleaseReservationAsync(reservationId, paymentId, cancellationToken);
-            }
-            else
-            {
-                await _reservations.CommitReservationAsync(reservationId, paymentId, cancellationToken);
-            }
-
-            _reservationByPayment.TryRemove(ReservationKey(rail, paymentId), out _);
-        }
-        catch (Exception ex)
-        {
-            // Never fail the status path; the TTL sweep is the backstop.
-            _logger.LogError(
-                ex,
-                "HIGH ABN AMRO reservation {ReservationId} unresolved for payment {PaymentId} "
-                + "errorTopic={ErrorTopic}",
-                reservationId, paymentId, "korenet-settlement-errors");
-        }
-    }
-
-    private static bool ContainsAny(string? status, string? reason, params string[] tokens)
-    {
-        var haystack = $"{status} {reason}";
-        foreach (var token in tokens)
-        {
-            if (haystack.Contains(token, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     private sealed record TokenEntry(string AccessToken, DateTimeOffset ExpiresAt);
 }

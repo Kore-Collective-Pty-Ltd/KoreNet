@@ -106,8 +106,8 @@ def _save_evidence(name: str, data: dict) -> str:
 SADEC_TREASURY_SOURCE = {
     "bank": "Standard Bank of South Africa Limited",
     "swift": "SBZAZAJJ",
-    "account": "",
-    "account_id": "SOV-SBZAZAJJ-REMOVED-PENDING-REONBOARDING",
+    "account": "421058796",
+    "account_id": "SOV-SBZAZAJJ-421058796",
     "vault_id": "STANDBANK_ZAR_CORRIDOR",
     "pairing_id": "PAIR-SBZAZAJJ",
     "pool_id": "POOL-SBZAZAJJ",
@@ -126,6 +126,7 @@ TREASURY_ACTIVE_SOURCES = [
         "role": "SA_PRIMARY_HUB",
         "region": "South Africa",
     },
+    SADEC_TREASURY_SOURCE,
     {
         "bank": "Nedbank Limited",
         "swift": "NEDSZAJJ",

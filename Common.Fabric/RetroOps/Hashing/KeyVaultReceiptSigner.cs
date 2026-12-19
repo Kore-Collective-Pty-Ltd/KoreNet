@@ -29,7 +29,7 @@ namespace Common.Fabric.RetroOps.Hashing
             _keyName = keyName ?? throw new ArgumentNullException(nameof(keyName)); // Production: null guard
             _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
 
-            var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+            var credential = new DefaultAzureCredential();
             _keyClient = new KeyClient(new Uri(_keyVaultUrl), credential);
         }
 
@@ -39,7 +39,7 @@ namespace Common.Fabric.RetroOps.Hashing
 
             var key = await _keyClient.GetKeyAsync(_keyName, cancellationToken: cancellationToken);
             _keyId = key.Value.Id.ToString();
-            _cryptoClient = new CryptographyClient(key.Value.Id, global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _cryptoClient = new CryptographyClient(key.Value.Id, new DefaultAzureCredential());
             
             _logger.LogInformation("Initialized Key Vault signer with key {KeyId}", _keyId);
         }

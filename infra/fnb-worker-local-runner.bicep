@@ -13,8 +13,8 @@ param location string = 'southafricanorth'
 param oidcIssuer string = 'https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/'
 
 @description('Existing audit namespace in the deployment resource group korenetprod.')
-@allowed(['korenet-servicebus-premium'])
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+@allowed(['korenet-servicebus'])
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Only this audit topic receives a send grant.')
 @allowed(['korenet-infrastructure-errors'])

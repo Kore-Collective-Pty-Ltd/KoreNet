@@ -113,39 +113,25 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Startup migration convoy fix (mirrors KoreNet.API): schema application is
-// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
-// migrate by default; the gate exists only for deliberately controlled,
-// one-instance migration runs (e.g. a fresh database).
-var startupMigrationsEnabled = string.Equals(
-    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
-    "true",
-    StringComparison.OrdinalIgnoreCase);
-if (startupMigrationsEnabled)
+// Apply pending migrations on startup
+try
 {
-    try
-    {
-        using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-        await dbContext.Database.MigrateAsync();
-        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
-    }
-    catch (Exception migrationEx)
-    {
-        app.Logger.LogError(migrationEx,
-            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
-        // Publish migration error to Azure Service Bus event bus
-        var errorBus = app.Services.GetService<IErrorEventBus>();
-        if (errorBus != null)
-        {
-            await errorBus.PublishErrorAsync(migrationEx, "Fabric.Data", "DatabaseMigration");
-        }
-    }
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    startupLogger.LogInformation("Database migrations applied successfully");
 }
-else
+catch (Exception ex)
 {
-    app.Logger.LogInformation(
-        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
+    var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    startupLogger.LogError(ex, "Error applying database migrations");
+    // Publish migration error to Azure Service Bus event bus
+    var errorBus = app.Services.GetService<IErrorEventBus>();
+    if (errorBus != null)
+    {
+        await errorBus.PublishErrorAsync(ex, "Fabric.Data", "DatabaseMigration");
+    }
 }
 
 if (paymentsAuthUnavailable != null)

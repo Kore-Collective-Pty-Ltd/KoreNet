@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T23:17:54.971662+00:00",
+  "generated_at": "2026-11-02T11:21:19.208971+00:00",
   "curriculum_version": "2026.10",
   "passed": true,
   "checks": [
@@ -41,7 +41,7 @@
     {
       "check": "answer_indices_valid",
       "status": "PASS",
-      "detail": "9632 questions"
+      "detail": "9628 questions"
     },
     {
       "check": "course_pools_meet_minimum",

@@ -539,6 +539,10 @@ def helm_arguments(
             f"bankServer.image.digest={bank_server_digest}",
             "--set-string",
             f"gateway.image.digest={gateway_digest}",
+            "--set",
+            "bankAgent.enabled=false",
+            "--set-string",
+            "gateway.serviceType=LoadBalancer",
             "--set-string",
             "bankServer.workloadIdentityClientId="
             + binding["bankServerWorkloadIdentityClientId"],

@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: korenetsacr-secret
 serviceAccount:
@@ -47,8 +47,6 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -65,7 +63,7 @@ env:
   - name: Azure__KeyVault__VaultUri
     value: https://koreconfigsa.vault.azure.net/
   - name: AzureServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: AzureServiceBus__Port
     value: '5671'
   - name: Redis__ConnectionString
@@ -77,7 +75,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: database-connection-string
+        key: postgres-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

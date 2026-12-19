@@ -79,23 +79,6 @@ public sealed class AlieReportSubscriptionEntity
     public string Document { get; set; } = string.Empty;
 }
 
-/// <summary>
-/// Sovereign liquidity objective registered through ALIE's v1 objectives API.
-/// The full payload is persisted verbatim in <see cref="Document"/>; scalar
-/// fields are the indexed projection used for listing and health reporting.
-/// </summary>
-public sealed class LiquidityObjectiveEntity
-{
-    public string ObjectiveId { get; set; } = string.Empty;
-    public string Entity { get; set; } = string.Empty;
-    public string Currency { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
-    public DateTime RegisteredAt { get; set; }
-    public DateTime UpdatedAt { get; set; }
-    public string IdempotencyKey { get; set; } = string.Empty;
-    public string Document { get; set; } = string.Empty;
-}
-
 // ── Enums referenced by the ALIE entities (moved verbatim from ALIE.Module.Models
 //    so the persistence layer can compile without referencing the module). ──
 

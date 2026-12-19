@@ -1,4 +1,4 @@
-# Phase D Â— Sign-Off Index
+# Phase D — Sign-Off Index
 
 **Phase:** Bridge activation  
 **Minimum quorum:** Commander + Operator  

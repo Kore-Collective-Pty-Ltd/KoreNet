@@ -1,17 +1,17 @@
 # PaymentReconciliation.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00585 |
+| Module ID | KORE-MOD-00578 |
 | Kind | module |
 | Category | reconciliation |
 | Family | unclassified |
 | Path | `PaymentReconciliation.Module` |
-| Files / size | 34 / 148744 B |
+| Files / size | 34 / 149988 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, korechain.validators, korenet.messaging |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `PaymentReconciliation.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00585` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00578` for the full
 evidence map backing every truth state above.

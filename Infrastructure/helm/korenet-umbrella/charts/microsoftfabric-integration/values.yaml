@@ -2,13 +2,13 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
-  tag: "sql-latest"
+  tag: "77.7.7"
   digest: sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
   pullPolicy: Always
 serviceAccount:
   create: true
   name: microsoftfabric-integration-sa
-  workloadIdentityClientId: 153559a8-cfd1-4b80-b370-44b03a2ba721
+  workloadIdentityClientId: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
 service:
   type: ClusterIP
@@ -40,31 +40,6 @@ ingress:
       port:
         number: 8080
 env:
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: MicrosoftFabric__WorkspaceId
     value: f57e12c3-9665-42da-8de8-e3b19bf3dd35
   - name: MicrosoftFabric__CapacityId
@@ -89,7 +64,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: LEDGER_DB_CONNECTION_STRING
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint

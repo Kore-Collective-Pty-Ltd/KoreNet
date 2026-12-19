@@ -23,26 +23,17 @@ Register once, right after ``app = Flask(__name__)``:
     register_omega777_site(app)
 
 provides:
-  * GET  /api/wise/portal/site-config                  — full site contract JSON
-  * GET  /api/wise/portal/omega777/capabilities        — certification evidence catalogue
-  * GET  /api/wise/portal/omega777/capabilities/<id>   — capability drill-down evidence
-  * POST /api/wise/portal/omega777/evidence/reload     — artifact reload with receipt
-  * GET  /api/wise/portal/repair/spec                  — repair engine taxonomy (AR-1..4)
-  * POST /api/wise/portal/repair/classify              — non-executing repair triage
-  * render_shell()                                     — HTML for the "/" route
+  * GET  /api/wise/portal/site-config    — full site contract JSON
+  * GET  /api/wise/portal/repair/spec    — repair engine taxonomy (AR-1..4)
+  * render_shell(info, api_base)         — HTML for the "/" route
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
-import os
-import threading
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from flask import Flask, has_request_context, jsonify, request  # type: ignore
+from flask import Flask, jsonify, request  # type: ignore
 
 SITE_VERSION = "7.7.7"
 RELEASE_ID = "wise-omega-777-prod"
@@ -121,38 +112,6 @@ ADMIN_MODE: Dict[str, Any] = {
         "Retests",
         "Build / Version",
     ],
-    "omega777": [
-        "Tier Command",
-        "Capability Catalogue",
-        "Capability Drilldown",
-        "Apex Elite Control",
-        "Evidence & Blockers",
-    ],
-}
-
-OMEGA777_NAMED_CAPABILITIES = [
-    "OmegaInfinity",
-    "OmegaOmega",
-    "OmegaUltra",
-    "OmegaPrime",
-    "OmegaFull",
-    "OmegaFinal",
-    "OmegaCelestial",
-    "OmegaTranscendental",
-    "Omega777",
-    "OmegaSovereign",
-    "OmegaAssurance",
-    "OmegaEternal",
-    "OmegaSupreme",
-    "OmegaQuantum",
-]
-
-_TIER_LABELS = {
-    20: "Omega-20",
-    30: "Omega-30",
-    40: "Omega-40",
-    50: "Omega-50",
-    60: "Advanced",
 }
 
 RESPONSIVE = {
@@ -245,392 +204,7 @@ def site_config() -> Dict[str, Any]:
 
 
 def _correlation_id() -> str:
-    if has_request_context():
-        return request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
-    return str(uuid.uuid4())
-
-
-# ── Omega capability evidence plane ─────────────────────────────────────────
-# The portal reads the generated certification artifact as evidence. It does
-# not infer certification from repository intent and it does not call banks,
-# clusters or external agents from this surface.
-
-_CERT_LOCK = threading.Lock()
-_CERT_CACHE: Dict[str, Any] = {}
-
-
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _certification_candidates() -> list[str]:
-    here = os.path.dirname(os.path.abspath(__file__))
-    return [
-        os.environ.get("OMEGA_CAPABILITY_CERTIFICATION_PATH", ""),
-        os.path.join(here, "..", "..", "config", "supernodes", "omega-capability-certification.v1.json"),
-        os.path.join("/app", "config", "supernodes", "omega-capability-certification.v1.json"),
-    ]
-
-
-def _certification_path() -> str:
-    for candidate in _certification_candidates():
-        if candidate and os.path.isfile(candidate):
-            return os.path.abspath(candidate)
-    return ""
-
-
-def load_omega_certification(force: bool = False) -> Dict[str, Any]:
-    """Load the certification artifact, retaining honest load provenance.
-
-    The artifact is a snapshot of evidence, not a claim of live finality. A
-    missing or unreadable artifact yields an explicit UNAVAILABLE state rather
-    than an empty-but-green catalogue.
-    """
-    global _CERT_CACHE
-    with _CERT_LOCK:
-        if _CERT_CACHE and not force:
-            return _CERT_CACHE
-        path = _certification_path()
-        if not path:
-            _CERT_CACHE = {
-                "state": "UNAVAILABLE",
-                "error": "omega capability certification artifact not found",
-                "path": None,
-                "loadedAt": _utcnow(),
-                "document": {
-                    "summary": {
-                        "repositoryCatalogue": 0,
-                        "deployedCatalogue": 0,
-                        "liveConverged": False,
-                        "byCertification": {},
-                        "byLiveState": {},
-                    },
-                    "capabilities": [],
-                    "supernodes": [],
-                    "blockers": [],
-                    "directiveNames": {},
-                    "integration": {},
-                    "host": {},
-                    "sources": {},
-                },
-                "sha256": None,
-            }
-            return _CERT_CACHE
-        try:
-            with open(path, "rb") as fh:
-                raw = fh.read()
-            doc = json.loads(raw.decode("utf-8-sig"))
-            _CERT_CACHE = {
-                "state": "LOADED",
-                "error": None,
-                "path": path,
-                "loadedAt": _utcnow(),
-                "document": doc,
-                "sha256": "sha256:" + hashlib.sha256(raw).hexdigest(),
-                "bytes": len(raw),
-            }
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            _CERT_CACHE = {
-                "state": "UNAVAILABLE",
-                "error": f"omega capability certification artifact unreadable: {exc}",
-                "path": path,
-                "loadedAt": _utcnow(),
-                "document": {
-                    "summary": {},
-                    "capabilities": [],
-                    "supernodes": [],
-                    "blockers": [],
-                    "directiveNames": {},
-                    "integration": {},
-                    "host": {},
-                    "sources": {},
-                },
-                "sha256": None,
-            }
-        return _CERT_CACHE
-
-
-def _artifact_meta(loaded: Dict[str, Any]) -> Dict[str, Any]:
-    doc = loaded["document"]
-    return {
-        "state": loaded["state"],
-        "error": loaded.get("error"),
-        "path": loaded.get("path"),
-        "loadedAt": loaded.get("loadedAt"),
-        "sha256": loaded.get("sha256"),
-        "bytes": loaded.get("bytes"),
-        "schema": doc.get("schema"),
-        "generator": doc.get("generator"),
-        "sources": doc.get("sources") or {},
-    }
-
-
-def _directive_reverse(doc: Dict[str, Any]) -> Dict[str, list[str]]:
-    reverse: Dict[str, list[str]] = {}
-    for directive_name, ids in (doc.get("directiveNames") or {}).items():
-        for cap_id in ids or []:
-            reverse.setdefault(cap_id, []).append(directive_name)
-    return reverse
-
-
-def _tier_label(tier: Any) -> str:
-    try:
-        return _TIER_LABELS.get(int(tier), f"Tier-{tier}")
-    except (TypeError, ValueError):
-        return f"Tier-{tier}"
-
-
-def _public_capability(cap: Dict[str, Any], reverse: Dict[str, list[str]]) -> Dict[str, Any]:
-    cap_id = cap.get("catalogueId") or ""
-    public = {
-        **cap,
-        "tierLabel": _tier_label(cap.get("tier")),
-        "directiveNames": sorted(reverse.get(cap_id, [])),
-    }
-    if public.get("liveState") is None:
-        # Null in the certification artifact means no deployed evidence was
-        # found; expose the same derived state used by the artifact summary.
-        public["liveState"] = "NotDeployed"
-        public["liveStateEvidence"] = "ABSENT"
-    else:
-        public["liveStateEvidence"] = "PRESENT"
-    return public
-
-
-def _capability_summary(capabilities: list[Dict[str, Any]]) -> Dict[str, Any]:
-    def count(key: str) -> Dict[str, int]:
-        result: Dict[str, int] = {}
-        for cap in capabilities:
-            value = str(cap.get(key) or "UNKNOWN")
-            result[value] = result.get(value, 0) + 1
-        return dict(sorted(result.items()))
-
-    tiers: Dict[str, Any] = {}
-    for cap in capabilities:
-        label = _tier_label(cap.get("tier"))
-        row = tiers.setdefault(
-            label,
-            {"tier": cap.get("tier"), "total": 0, "byCertification": {}, "byLiveState": {}, "byVerification": {}},
-        )
-        row["total"] += 1
-        for field, target in (
-            ("certification", "byCertification"),
-            ("liveState", "byLiveState"),
-            ("verification", "byVerification"),
-        ):
-            value = str(cap.get(field) or "UNKNOWN")
-            row[target][value] = row[target].get(value, 0) + 1
-
-    return {
-        "total": len(capabilities),
-        "byCertification": count("certification"),
-        "byLiveState": count("liveState"),
-        "byVerification": count("verification"),
-        "tiers": dict(sorted(tiers.items(), key=lambda kv: int(kv[1]["tier"] or 0))),
-        # Omega777 is the release/command aggregate in this portal. The
-        # canonical catalogue still stores the individual tier number on each
-        # capability; this aggregate never rewrites that evidence.
-        "omega777Tier": {
-            "total": len(capabilities),
-            "byCertification": count("certification"),
-            "byLiveState": count("liveState"),
-            "converged": len(capabilities) > 0 and all(
-                cap.get("certification") == "CERTIFIED" for cap in capabilities
-            ),
-            "canonicalTierNote": "release aggregate over the canonical tiers, not a rewritten catalogue tier",
-        },
-    }
-
-
-def _named_capability_presence(doc: Dict[str, Any]) -> list[Dict[str, Any]]:
-    names = doc.get("directiveNames") or {}
-    lowered = {str(k).lower(): (k, v) for k, v in names.items()}
-    rows = []
-    reverse = _directive_reverse(doc)
-    capabilities = {
-        c.get("catalogueId"): _public_capability(c, reverse)
-        for c in doc.get("capabilities") or []
-    }
-    for name in OMEGA777_NAMED_CAPABILITIES:
-        hit = lowered.get(name.lower())
-        ids = list(hit[1] or []) if hit else []
-        rows.append(
-            {
-                "name": hit[0] if hit else name,
-                "present": bool(ids),
-                "capabilityIds": ids,
-                "entries": [capabilities.get(i) for i in ids if i in capabilities],
-            }
-        )
-    return rows
-
-
-def _filter_capabilities(doc: Dict[str, Any], args: Any) -> list[Dict[str, Any]]:
-    reverse = _directive_reverse(doc)
-    rows = [_public_capability(c, reverse) for c in doc.get("capabilities") or []]
-    q = (args.get("q") or "").strip().lower()
-    tier = (args.get("tier") or "").strip().lower()
-    live_state = (args.get("liveState") or "").strip().lower()
-    verification = (args.get("verification") or "").strip().lower()
-    certification = (args.get("certification") or "").strip().lower()
-    name = (args.get("name") or "").strip().lower()
-
-    def keep(cap: Dict[str, Any]) -> bool:
-        haystack = " ".join(
-            [cap.get("catalogueId") or "", cap.get("name") or "", " ".join(cap.get("directiveNames") or [])]
-        ).lower()
-        if q and q not in haystack:
-            return False
-        if name and name not in (cap.get("name") or "").lower() and not any(
-            name in d.lower() for d in cap.get("directiveNames") or []
-        ):
-            return False
-        if tier and tier not in {str(cap.get("tier")).lower(), (cap.get("tierLabel") or "").lower()}:
-            return False
-        if live_state and (cap.get("liveState") or "").lower() != live_state:
-            return False
-        if verification and (cap.get("verification") or "").lower() != verification:
-            return False
-        if certification and (cap.get("certification") or "").lower() != certification:
-            return False
-        return True
-
-    return sorted(
-        [cap for cap in rows if keep(cap)],
-        key=lambda c: (int(c.get("tier") or 0), c.get("catalogueId") or ""),
-    )
-
-
-def omega777_catalogue_payload(args: Any) -> Dict[str, Any]:
-    loaded = load_omega_certification()
-    doc = loaded["document"]
-    all_caps = [_public_capability(c, _directive_reverse(doc)) for c in doc.get("capabilities") or []]
-    filtered = _filter_capabilities(doc, args)
-    return {
-        "artifact": _artifact_meta(loaded),
-        "host": doc.get("host") or {},
-        "integration": doc.get("integration") or {},
-        "summary": doc.get("summary") or {},
-        "computedSummary": _capability_summary(all_caps),
-        "namedCapabilities": _named_capability_presence(doc),
-        "filters": {
-            "q": args.get("q") or "",
-            "tier": args.get("tier") or "",
-            "liveState": args.get("liveState") or "",
-            "verification": args.get("verification") or "",
-            "certification": args.get("certification") or "",
-            "name": args.get("name") or "",
-        },
-        "count": len(filtered),
-        "capabilities": filtered,
-        "supernodes": doc.get("supernodes") or [],
-        "blockers": doc.get("blockers") or [],
-        "correlationId": _correlation_id(),
-    }
-
-
-def _blocker_applies(blocker: Dict[str, Any], cap_id: str) -> bool:
-    raw = str(blocker.get("capability") or "")
-    tokens = {part.strip() for part in raw.split(",") if part.strip()}
-    return "ALL" in tokens or cap_id in tokens
-
-
-def omega777_capability_detail(cap_id: str) -> Optional[Dict[str, Any]]:
-    loaded = load_omega_certification()
-    doc = loaded["document"]
-    reverse = _directive_reverse(doc)
-    capability = None
-    for cap in doc.get("capabilities") or []:
-        if str(cap.get("catalogueId") or "").upper() == cap_id.upper():
-            capability = _public_capability(cap, reverse)
-            break
-    if capability is None:
-        return None
-    exact_id = capability.get("catalogueId") or cap_id
-    applicable = [
-        sn for sn in doc.get("supernodes") or []
-        if exact_id in (sn.get("capabilities") or [])
-    ]
-    blockers = [
-        blocker for blocker in doc.get("blockers") or []
-        if _blocker_applies(blocker, exact_id)
-    ]
-    related = [
-        _public_capability(c, reverse)
-        for c in doc.get("capabilities") or []
-        if c.get("catalogueId") != exact_id
-        and (c.get("name") == capability.get("name") or c.get("tier") == capability.get("tier"))
-    ][:12]
-    return {
-        "artifact": _artifact_meta(loaded),
-        "capability": capability,
-        "host": doc.get("host") or {},
-        "integration": doc.get("integration") or {},
-        "applicableSupernodes": applicable,
-        "blockers": blockers,
-        "relatedCapabilities": related,
-        "evidenceBoundary": "portal artifact and probe evidence only; bank finality, cluster state and external agent access are not fabricated",
-        "correlationId": _correlation_id(),
-    }
-
-
-def _action_evidence(action: str, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    env = {
-        "correlationId": _correlation_id(),
-        "actor": "wise-portal/omega777-site",
-        "action": action,
-        "at": _utcnow(),
-    }
-    if extra:
-        env.update(extra)
-    env["receiptHash"] = "sha256:" + hashlib.sha256(
-        json.dumps(env, sort_keys=True).encode("utf-8")
-    ).hexdigest()
-    return env
-
-
-def classify_repair_action(action: str) -> Dict[str, Any]:
-    action_text = (action or "").strip()
-    lowered = action_text.lower()
-    if not action_text:
-        return {"valid": False, "errors": ["action is required"]}
-    if len(action_text) > 500:
-        return {"valid": False, "errors": ["action must be at most 500 characters"]}
-
-    def match(key: str) -> Optional[str]:
-        for candidate in REPAIR_ENGINE.get(key) or []:
-            if candidate.lower() in lowered:
-                return candidate
-        return None
-
-    prohibited = match("prohibited")
-    if prohibited:
-        classification, matched = "AR-4", prohibited
-    else:
-        human = match("humanRequired")
-        conditional = match("conditionalActions")
-        automatic = match("autoSafeActions")
-        if human:
-            classification, matched = "AR-3", human
-        elif conditional:
-            classification, matched = "AR-2", conditional
-        elif automatic:
-            classification, matched = "AR-1", automatic
-        else:
-            classification, matched = "AR-3", None
-
-    return {
-        "valid": True,
-        "errors": [],
-        "action": action_text,
-        "classification": classification,
-        "classificationLabel": REPAIR_ENGINE["classes"][classification],
-        "matchedControl": matched,
-        "executionAllowed": False,
-        "executionPath": "governed runbook-executor only; classification here never executes repairs",
-        "repairDoesNotEqualPass": True,
-        "requiredNextState": "HUMAN_REVIEW" if classification in ("AR-3", "AR-4") else "GOVERNED_RUNBOOK_REVIEW",
-    }
+    return request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
 
 
 def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> None:
@@ -642,61 +216,6 @@ def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> 
     def _site_config():
         return jsonify({**site_config(), "correlationId": _correlation_id()})
 
-    @app.route(f"{url_prefix}/omega777/capabilities")
-    def _omega777_capabilities():
-        return jsonify(omega777_catalogue_payload(request.args))
-
-    @app.route(f"{url_prefix}/omega777/tiers")
-    def _omega777_tiers():
-        payload = omega777_catalogue_payload(request.args)
-        return jsonify(
-            {
-                "artifact": payload["artifact"],
-                "summary": payload["summary"],
-                "computedSummary": payload["computedSummary"],
-                "namedCapabilities": payload["namedCapabilities"],
-                "blockers": payload["blockers"],
-                "integration": payload["integration"],
-                "correlationId": payload["correlationId"],
-            }
-        )
-
-    @app.route(f"{url_prefix}/omega777/capabilities/<path:cap_id>")
-    def _omega777_capability_detail(cap_id: str):
-        detail = omega777_capability_detail(cap_id)
-        if detail is None:
-            return (
-                jsonify(
-                    {
-                        "error": "capability not present in certification artifact",
-                        "capabilityId": cap_id,
-                        "correlationId": _correlation_id(),
-                    }
-                ),
-                404,
-            )
-        return jsonify(detail)
-
-    @app.route(f"{url_prefix}/omega777/evidence/reload", methods=["POST"])
-    def _omega777_evidence_reload():
-        loaded = load_omega_certification(force=True)
-        meta = _artifact_meta(loaded)
-        status = 200 if loaded["state"] == "LOADED" else 503
-        return (
-            jsonify(
-                {
-                    "reloaded": loaded["state"] == "LOADED",
-                    "artifact": meta,
-                    "summary": (loaded["document"].get("summary") or {}),
-                    "evidence": _action_evidence(
-                        "reload-omega777-certification-artifact",
-                        {"artifactState": loaded["state"], "artifactHash": meta.get("sha256")},
-                    ),
-                }
-            ),
-            status,
-        )
-
     @app.route(f"{url_prefix}/repair/spec")
     def _repair_spec():
         return jsonify(
@@ -707,27 +226,6 @@ def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> 
                 "this surface never executes repairs",
                 "correlationId": _correlation_id(),
             }
-        )
-
-    @app.route(f"{url_prefix}/repair/classify", methods=["POST"])
-    def _repair_classify():
-        body = request.get_json(silent=True) or {}
-        result = classify_repair_action(str(body.get("action") or ""))
-        status = 200 if result["valid"] else 400
-        return (
-            jsonify(
-                {
-                    **result,
-                    "evidence": _action_evidence(
-                        "classify-repair-action",
-                        {
-                            "classification": result.get("classification"),
-                            "valid": result["valid"],
-                        },
-                    ),
-                }
-            ),
-            status,
         )
 
 
@@ -803,28 +301,6 @@ padding:10px 20px;border-radius:8px;margin-top:14px;cursor:pointer;font-size:13p
 .result.fail{display:block;background:#2b0d10;color:var(--bad)}
 .result.uncheck{display:block;background:#2a1e07;color:var(--warn)}
 .result pre{margin-top:8px;font-size:11px;color:var(--dim);white-space:pre-wrap}
-.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
-.stat{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:14px}
-.stat .num{font-size:24px;font-weight:800;color:var(--teal)}
-.stat .lbl{font-size:11px;color:var(--dim);letter-spacing:.8px;text-transform:uppercase}
-.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto auto;gap:10px;align-items:end;margin:12px 0}
-.toolbar button,.small-btn{background:#0d2244;border:1px solid #1f6feb;color:var(--blue);border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
-.toolbar button:hover,.small-btn:hover{background:#12315f}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table.cap-table{width:100%;border-collapse:collapse;font-size:12px;background:#0d1117}
-.cap-table th{text-align:left;color:var(--dim);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--line)}
-.cap-table td{padding:9px 10px;border-bottom:1px solid #21262d;vertical-align:top}
-.cap-table tr[data-cap]{cursor:pointer}
-.cap-table tr[data-cap]:hover{background:#132033}
-.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.kv{display:grid;grid-template-columns:170px 1fr;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dashed #21262d}
-.kv b{color:var(--dim);font-weight:600}
-pre.raw{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:11px;color:#a5d6ff;max-height:420px}
-details{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px;background:#101720}
-summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:12px}
-.notice{border:1px solid #624a09;background:#201a09;color:#ffd977;border-radius:8px;padding:10px;font-size:12px;margin:10px 0}
-.errorbox{border:1px solid #7a2e35;background:#2b0d10;color:#ffb3b8;border-radius:8px;padding:10px;font-size:12px;margin:10px 0}
 .drawer-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
 /* ── responsive ───────────────────────────────────────────────── */
 @media(max-width:1100px){           /* tablet: collapsible admin nav */
@@ -835,8 +311,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:12px}
   .drawer-mask.show{display:block}
 }
 @media(max-width:720px){            /* mobile: drawer + simple actions */
-  .grid2,.grid3,.stat-grid,.detail-grid{grid-template-columns:1fr}
-  .toolbar{grid-template-columns:1fr}
+  .grid2,.grid3{grid-template-columns:1fr}
   .content{padding:16px}
 }
 body.simple .sidebar{display:none}
@@ -913,228 +388,6 @@ function card(title,...kids){const c=el('div','card');c.appendChild(el('h2',null
   kids.forEach(k=>c.appendChild(k));return c}
 
 function tag(t,cls){return el('span','tag'+(cls?' '+cls:''),t)}
-function esc(v){return String(v??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]))}
-function pillFor(v){
-  const s=String(v||'UNKNOWN');
-  const cls=/CERTIFIED|^OK$|^LIVE$|^READY$|^LOADED$|^Verified$/i.test(s)?'ok':/NOT|UNAVAILABLE|BLOCKED|FAIL|NotDeployed/i.test(s)?'warn':'info';
-  return '<span class="pill '+cls+'">'+esc(s)+'</span>';
-}
-function countText(obj){
-  const entries=Object.entries(obj||{});
-  return entries.length?entries.map(([k,v])=>esc(k)+': '+esc(v)).join(' · '):'none';
-}
-function kvRows(rows){
-  return rows.map(([k,v])=>'<div class="kv"><b>'+esc(k)+'</b><span>'+(typeof v==='string'?esc(v):v)+'</span></div>').join('');
-}
-function statCard(label,value,sub){
-  return '<div class="stat"><div class="num">'+esc(value)+'</div><div class="lbl">'+esc(label)+'</div>'+(sub?'<div class="muted" style="margin-top:6px">'+esc(sub)+'</div>':'')+'</div>';
-}
-function capPills(cap){
-  return pillFor(cap.liveState)+' '+pillFor(cap.verification)+' '+pillFor(cap.certification);
-}
-function omegaQuery(){
-  const f=state.omegaFilter||{};
-  const p=new URLSearchParams();
-  ['q','tier','liveState','verification','certification','name'].forEach(k=>{if(f[k])p.set(k,f[k])});
-  const s=p.toString();return s?'?'+s:'';
-}
-async function loadOmegaCaps(){
-  return await fetchJSON('/api/wise/portal/omega777/capabilities'+omegaQuery());
-}
-function capTable(caps){
-  if(!caps||!caps.length)return '<div class="notice">No capabilities match the current evidence filter.</div>';
-  return '<div class="table-wrap"><table class="cap-table"><thead><tr>'+
-    '<th>Capability</th><th>Tier</th><th>Live</th><th>Verification</th><th>Certification</th><th>Reasons</th>'+
-    '</tr></thead><tbody>'+caps.map(c=>'<tr data-cap="'+esc(c.catalogueId)+'">'+
-      '<td><b>'+esc(c.name)+'</b><div class="mono">'+esc(c.catalogueId)+'</div><div class="muted">'+esc((c.directiveNames||[]).join(', '))+'</div></td>'+
-      '<td>'+esc(c.tierLabel||c.tier)+'</td><td>'+pillFor(c.liveState)+'</td><td>'+pillFor(c.verification)+'</td><td>'+pillFor(c.certification)+'</td>'+
-      '<td class="muted">'+esc((c.reasons||[]).join('; ')||'—')+'</td></tr>').join('')+
-    '</tbody></table></div>';
-}
-function bindCapRows(root){
-  root.querySelectorAll('tr[data-cap]').forEach(row=>row.onclick=()=>{
-    state.selectedCapability=row.dataset.cap;state.item='Capability Drilldown';render();
-  });
-}
-async function reloadOmegaEvidence(out){
-  out.innerHTML='<div class="notice">Reloading certification artifact…</div>';
-  const r=await fetchJSON('/api/wise/portal/omega777/evidence/reload',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-  out.innerHTML='<div class="'+(r.reloaded?'result pass':'result fail')+'">'+
-    esc(r.reloaded?'Artifact reloaded':'Artifact reload failed')+'<pre>'+esc(JSON.stringify(r,null,2))+'</pre></div>';
-  return r;
-}
-
-function transferPreflightCard(){
-  const c=el('div','card');
-  c.innerHTML='<h2>Transfer preflight validation</h2>'+
-    '<p class="muted">Real non-executing validation against staged currency controls. It never submits a payment and never claims rail finality.</p>'+
-    '<form id="transfer-preflight"><div class="toolbar" style="grid-template-columns:1fr 1fr 1fr 1fr auto">'+
-    '<span><label>currency</label><input name="currency" maxlength="3" placeholder="ZAR" required></span>'+
-    '<span><label>amount</label><input name="amount" type="number" min="0" step="0.01" placeholder="100.00" required></span>'+
-    '<span><label>rail</label><select name="rail">'+CFG.adminMode.paymentRails.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></span>'+
-    '<span><label>beneficiary reference</label><input name="beneficiaryReference" placeholder="beneficiary / invoice ref" required></span>'+
-    '<button type="submit">Validate</button></div></form><div class="result" id="preflight-result"></div>';
-  const form=c.querySelector('#transfer-preflight'),out=c.querySelector('#preflight-result');
-  form.onsubmit=async e=>{
-    e.preventDefault();out.className='result';out.style.display='block';out.textContent='Validating…';
-    const fd=new FormData(form);
-    const body={currency:fd.get('currency'),amount:fd.get('amount'),rail:fd.get('rail'),beneficiaryReference:fd.get('beneficiaryReference')};
-    const r=await fetchJSON('/api/wise/portal/transfer/preflight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const ok=r.inputValid&&r.controlValid;
-    out.className='result '+(ok?'pass':'fail');
-    out.innerHTML=esc(ok?'Input and controls valid — execution remains governed':'Preflight blocked or invalid')+
-      '<pre>'+esc(JSON.stringify({errors:r.errors,controlViolations:r.controlViolations,executionEligible:r.executionEligible,executionPath:r.executionPath,railVerification:r.railVerification,evidence:r.evidence},null,2))+'</pre>';
-  };
-  return c;
-}
-
-function currencyControlCard(){
-  const c=el('div','card');
-  c.innerHTML='<h2>Currency control override — staged, evidence-bearing</h2>'+
-    '<p class="muted">Loads effective controls and stages validated overrides. Routing-affecting changes remain governance-flagged; no provider state is written here.</p>'+
-    '<form id="ccy-load" class="toolbar" style="grid-template-columns:1fr auto"><span><label>currency</label><input name="currency" maxlength="3" value="ZAR"></span><button type="submit">Load controls</button></form>'+
-    '<form id="ccy-form"><div class="grid3">'+
-    '<span><label>enabled</label><select name="enabled"><option value="true">true</option><option value="false">false</option></select></span>'+
-    '<span><label>send enabled</label><select name="sendEnabled"><option value="true">true</option><option value="false">false</option></select></span>'+
-    '<span><label>automatic route</label><select name="automaticRoute"><option value="true">true</option><option value="false">false</option></select></span>'+
-    '<span><label>minimum amount</label><input name="minimumAmount" type="number" min="0" step="0.01"></span>'+
-    '<span><label>maximum amount</label><input name="maximumAmount" type="number" min="0" step="0.01"></span>'+
-    '<span><label>failover policy</label><select name="failoverPolicy"><option>CONTROLLED</option><option>NONE</option><option>MANUAL_ONLY</option></select></span>'+
-    '</div><label>preferred rail</label><select name="preferredRail"><option value="">none</option>'+CFG.adminMode.paymentRails.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select>'+
-    '<button class="go" type="submit">Stage override</button></form><div class="result" id="ccy-result"></div><details><summary>Effective control evidence</summary><pre class="raw" id="ccy-json">load a currency</pre></details>';
-  let ccy='ZAR';
-  const loadForm=c.querySelector('#ccy-load'),form=c.querySelector('#ccy-form'),out=c.querySelector('#ccy-result'),raw=c.querySelector('#ccy-json');
-  async function load(){
-    const r=await fetchJSON('/api/wise/portal/currency/controls/'+encodeURIComponent(ccy));
-    raw.textContent=JSON.stringify(r,null,2);
-    if(r.controls){['enabled','sendEnabled','automaticRoute','minimumAmount','maximumAmount','failoverPolicy','preferredRail'].forEach(k=>{
-      const field=form.elements[k];if(!field)return;const v=r.controls[k];field.value=v===null||v===undefined?'':String(v);
-    })}
-  }
-  loadForm.onsubmit=e=>{e.preventDefault();ccy=(new FormData(loadForm).get('currency')||'').toUpperCase();load()};
-  form.onsubmit=async e=>{
-    e.preventDefault();const fd=new FormData(form);
-    const bool=x=>x==='true';
-    const num=x=>x===''?null:Number(x);
-    const body={enabled:bool(fd.get('enabled')),sendEnabled:bool(fd.get('sendEnabled')),automaticRoute:bool(fd.get('automaticRoute')),
-      minimumAmount:num(fd.get('minimumAmount')),maximumAmount:num(fd.get('maximumAmount')),failoverPolicy:fd.get('failoverPolicy'),preferredRail:fd.get('preferredRail')||null};
-    const r=await fetchJSON('/api/wise/portal/currency/controls/'+encodeURIComponent(ccy),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    out.className='result '+(r.staged?'pass':'fail');
-    out.innerHTML=esc(r.staged?'Override staged':'Override rejected')+'<pre>'+esc(JSON.stringify(r,null,2))+'</pre>';
-    load();
-  };
-  load();return c;
-}
-
-async function routingSpecCard(){
-  const data=await fetchJSON('/api/wise/portal/routing/spec');
-  const c=el('div','card');
-  if(data.error){c.appendChild(el('p','muted',data.error));return c}
-  const u=el('ul','spec');
-  (data.decisionInputs||[]).forEach(x=>u.appendChild(li('input — '+x)));
-  Object.entries(data.rules||{}).forEach(([k,v])=>u.appendChild(li('rule — '+k+': '+v)));
-  c.appendChild(el('h2',null,'Routing decision contract'));c.appendChild(u);return c;
-}
-
-function catalogueCard(){
-  const c=el('div','card');
-  c.innerHTML='<h2>Catalogue provenance drill-down</h2><form id="cat-form" class="toolbar" style="grid-template-columns:1fr auto"><span><label>catalogue</label><select name="kind"><option>transfer</option><option>balance</option></select></span><button type="submit">Fetch live proxy</button></form><div id="cat-out" class="result"></div>';
-  const form=c.querySelector('#cat-form'),out=c.querySelector('#cat-out');
-  form.onsubmit=async e=>{
-    e.preventDefault();out.className='result';out.style.display='block';out.textContent='Fetching…';
-    const kind=new FormData(form).get('kind');
-    const r=await fetchJSON('/api/wise/portal/currency/catalogue/'+kind);
-    out.className='result '+(r.state==='LIVE'?'pass':'uncheck');
-    out.innerHTML=esc('state: '+(r.state||'UNKNOWN')+(r.reason?' — '+r.reason:''))+'<pre>'+esc(JSON.stringify(r.provenance||{},null,2))+'</pre>';
-  };
-  return c;
-}
-
-async function apexChannelCard(){
-  const data=await fetchJSON('/api/apex-elite/channels');
-  const c=el('div','card');c.appendChild(el('h2',null,'Apex Elite channels'));
-  if(data.error){c.appendChild(el('p','muted',data.error));return c}
-  const u=el('ul','spec');
-  Object.entries(data.channels||{}).forEach(([k,v])=>{
-    const configured=v.configured??v.graph_configured??v.connected??false;
-    const row=li(k+' — '+(configured?'configured':'not configured'));
-    row.appendChild(tag(configured?'LIVE':'UNCONFIGURED',configured?'':'lock'));u.appendChild(row)});
-  c.appendChild(u);return c;
-}
-
-function summarizeEvidenceValue(v){
-  if(v===null||v===undefined)return 'absent';
-  if(Array.isArray(v))return v.length+' item'+(v.length===1?'':'s');
-  if(typeof v==='object')return Object.keys(v).length+' fields';
-  return String(v);
-}
-async function apexLiveCard(title,path){
-  const data=await fetchJSON(path);
-  const c=el('div','card');c.appendChild(el('h2',null,title));
-  if(data.error){c.appendChild(el('p','muted','Live Apex Elite evidence unavailable: '+data.error));return c}
-  const rows=Object.entries(data).filter(([k])=>!['generated_at','correlationId'].includes(k));
-  if(!rows.length){c.appendChild(el('p','muted','Endpoint responded but exposed no evidence fields.'));return c}
-  let html='<div class="table-wrap"><table class="cap-table"><thead><tr><th>Evidence field</th><th>Live summary</th><th>Drill down</th></tr></thead><tbody>';
-  rows.forEach(([k,v])=>{
-    html+='<tr><td><b>'+esc(k)+'</b></td><td>'+esc(summarizeEvidenceValue(v))+'</td>'+
-      '<td><details><summary>inspect</summary><pre class="raw">'+esc(JSON.stringify(v,null,2))+'</pre></details></td></tr>';
-  });
-  html+='</tbody></table></div><div class="notice">Read-only live control-plane evidence from '+esc(path)+'. Mutating operations remain service-key gated outside the browser surface.</div>';
-  const wrap=el('div');wrap.innerHTML=html;c.appendChild(wrap);return c;
-}
-
-function uetrTrackingCard(){
-  const c=el('div','card');
-  c.innerHTML='<h2>UETR tracking lookup</h2>'+
-    '<p class="muted">Queries the live Apex Elite tracking control plane and the governed KoreNet API fallback. NOT_FOUND and UNAVAILABLE are shown honestly; no receipt or finality is fabricated.</p>'+
-    '<form id="uetr-form" class="toolbar" style="grid-template-columns:2fr auto"><span><label>UETR</label><input name="uetr" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" placeholder="00000000-0000-0000-0000-000000000000" required></span><button type="submit">Track</button></form>'+
-    '<div class="result" id="uetr-result"></div>';
-  const form=c.querySelector('#uetr-form'),out=c.querySelector('#uetr-result');
-  form.onsubmit=async e=>{
-    e.preventDefault();out.className='result';out.style.display='block';out.textContent='Tracking…';
-    const uetr=(new FormData(form).get('uetr')||'').trim();
-    const r=await fetchJSON('/api/apex-elite/tracking/uetr/'+encodeURIComponent(uetr));
-    const state=String(r.status||r.error||'UNKNOWN').toUpperCase();
-    out.className='result '+(state==='NOT_FOUND'||state==='INVALID UETR FORMAT'?'uncheck':/error|unavailable|failed/i.test(state)?'fail':'pass');
-    out.innerHTML=esc('status: '+state)+'<pre>'+esc(JSON.stringify(r,null,2))+'</pre>';
-  };
-  return c;
-}
-
-function repairClassifyCard(){
-  const c=el('div','card');
-  c.innerHTML='<h2>Repair action classification</h2>'+
-    '<p class="muted">Classifies a proposed repair against the AR-1…AR-4 taxonomy. This is evidence-bearing triage only; it never executes a repair and never marks a case passed.</p>'+
-    '<form id="repair-classify"><label>proposed action</label><input name="action" maxlength="500" placeholder="replay idempotent EventBus event" required><button class="go" type="submit">Classify</button></form><div class="result" id="repair-result"></div>';
-  const form=c.querySelector('#repair-classify'),out=c.querySelector('#repair-result');
-  form.onsubmit=async e=>{
-    e.preventDefault();out.className='result';out.style.display='block';out.textContent='Classifying…';
-    const action=new FormData(form).get('action')||'';
-    const r=await fetchJSON('/api/wise/portal/repair/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
-    const cls=r.classification||'INVALID';
-    out.className='result '+(cls==='AR-4'||!r.valid?'fail':cls==='AR-3'?'uncheck':'pass');
-    out.innerHTML=esc(cls+' — '+(r.classificationLabel||'invalid input'))+'<pre>'+esc(JSON.stringify({matchedControl:r.matchedControl,requiredNextState:r.requiredNextState,executionAllowed:r.executionAllowed,executionPath:r.executionPath,errors:r.errors,evidence:r.evidence},null,2))+'</pre>';
-  };
-  return c;
-}
-
-async function certificationEvidenceCard(){
-  const data=await fetchJSON('/api/wise/portal/omega777/tiers');
-  const c=el('div','card');c.appendChild(el('h2',null,'Certification evidence — live artifact'));
-  if(data.error){c.appendChild(el('p','muted',data.error));return c}
-  const sum=data.summary||{},cs=data.computedSummary||{};
-  const u=el('ul','spec');
-  u.appendChild(li('repository catalogue: '+(sum.repositoryCatalogue??cs.total??0)));
-  u.appendChild(li('deployed snapshot: '+(sum.deployedCatalogue??0)));
-  u.appendChild(li('certification counts: '+countText(sum.byCertification)));
-  u.appendChild(li('live counts: '+countText(sum.byLiveState)));
-  u.appendChild(li('artifact: '+(((data.artifact||{}).sha256)||'unavailable')));
-  c.appendChild(u);
-  const stateRow=el('div','result '+(sum.liveConverged?'pass':'uncheck'),'liveConverged: '+String(sum.liveConverged)+' — evidence is explicit; absence is not a pass');
-  c.appendChild(stateRow);
-  const blockers=el('details');blockers.innerHTML='<summary>External-evidence blockers</summary><pre class="raw">'+esc(JSON.stringify(data.blockers||[],null,2))+'</pre>';
-  c.appendChild(blockers);return c;
-}
 
 async function render(){
   const c=$('#content');c.innerHTML='';
@@ -1145,19 +398,19 @@ async function render(){
 async function renderSimple(c){
   const k=state.simple;
   if(k==='SEND'){
-    c.appendChild(card('Send money — governed preflight',
+    c.appendChild(card('Send money',
       Object.assign(el('p','muted',
-        'Validate beneficiary, currency, amount and rail inputs here. Review & Send remains outside this surface: '+
-        'the portal never executes payments or bypasses approval automation.'),{}),
+        'New transfer \u2192 beneficiary \u2192 live quote \u2192 review & send. '+
+        'Validation, routing, escrow and evidence capture run automatically '+
+        'under locked production integrity.'),{}),
       (()=>{const d=el('div');['Auto Validate','Auto Route','Escrow When Required',
         'Evidence Capture LOCKED'].forEach(t=>d.appendChild(
         tag(t,/LOCKED/.test(t)?'lock':'')));return d})()));
-    c.appendChild(transferPreflightCard());
   }else if(k==='TRACK'){
     c.appendChild(card('Track transfer',
-      el('p','muted','Look up a payment by its ISO 20022 UETR. The result is live registry/upstream evidence when available; NOT_FOUND is an explicit state, not a fabricated receipt.'),
-      tag('evidence lookup')));
-    c.appendChild(uetrTrackingCard());
+      el('p','muted','Live transfer status across Wise, ISO 20022, SWIFT/CBPR+, '+
+        'ACH, Fedwire, EFT, RTGS, USETTLE, DLT Bridge and Book Transfer rails.'),
+      tag('/api/wise/portal + monitor surface')));
   }else if(k==='FIX'){
     const u=el('ul','spec');
     u.appendChild(li('Diagnose \u2014 identify the failure class'));
@@ -1165,13 +418,11 @@ async function renderSimple(c){
     u.appendChild(li('Escalate \u2014 AR-3 human-required items route to ops'));
     c.appendChild(card('Fix a problem',u,
       tag('repair does not equal pass','lock')));
-    c.appendChild(repairClassifyCard());
-    c.appendChild(ukCard());
   }else{
-    c.appendChild(card('More — live controls',
-      el('p','muted','Currency controls, catalogue provenance, Omega777 certification evidence and Apex Elite state are live in ADMIN mode.'),
+    c.appendChild(card('More',
+      el('p','muted','Balances, funding sources, currencies, certification '+
+        'evidence and settings live in ADMIN mode.'),
       tag('Switch mode \u2191')));
-    c.appendChild(catalogueCard());
   }
 }
 
@@ -1181,10 +432,6 @@ async function renderAdmin(c){
     c.appendChild(card('Send \u2014 '+it,
       el('p','muted','Governed transfer surface. Review & Send routes through '+
         'approved automation \u2014 this portal never executes payments directly.')));
-    c.appendChild(transferPreflightCard());
-    c.appendChild(await apexLiveCard('Payment type evidence — Apex Elite','/api/apex-elite/payments'));
-    if(/track|receipt/i.test(it))c.appendChild(uetrTrackingCard());
-    if(/beneficiar|review|track/i.test(it))c.appendChild(ukCard());
   }else if(g==='sendControls'){
     const u=el('ul','spec');
     CFG.adminMode.sendControls.forEach(s=>{
@@ -1194,15 +441,11 @@ async function renderAdmin(c){
     c.appendChild(card('Send controls',u,
       el('p','muted','Locked controls cannot be disabled \u2014 evidence capture '+
         'is sealed by production integrity.')));
-    c.appendChild(transferPreflightCard());
-    c.appendChild(currencyControlCard());
   }else if(g==='paymentRails'){
     const u=el('ul','spec');CFG.adminMode.paymentRails.forEach(r=>u.appendChild(li(r)));
     c.appendChild(card('Payment rails',u,
       el('p','muted','Routing requires a healthy, certified rail. No silent '+
         'fallback \u2014 controlled failover only.')));
-    c.appendChild(await routingSpecCard());
-    c.appendChild(await apexLiveCard('Bank rail live evidence','/api/apex-elite/bank-rails'));
   }else if(g==='currencies'){
     const data=await fetchJSON('/api/wise/portal/currency/spec');
     if(data.error){c.appendChild(card('Currencies',el('p','muted',data.error)));return}
@@ -1212,15 +455,9 @@ async function renderAdmin(c){
     c.appendChild(card('Currency controls \u2014 '+it,u,
       el('p','muted','Catalogues: transfer (Wise /currencies) \u00b7 balance '+
         '(profile available-currencies). Cached signed snapshot retained.')));
-    c.appendChild(catalogueCard());
-    c.appendChild(currencyControlCard());
   }else if(g==='funding'){
     const u=el('ul','spec');CFG.adminMode.funding.forEach(f=>u.appendChild(li(f)));
-    c.appendChild(card('Funding \u2014 '+it,u,
-      el('p','muted','Funding and routing preferences are staged configuration with evidence receipts; authoritative production routing remains governed.')));
-    c.appendChild(currencyControlCard());
-    const fundingEndpoint={'Balances / Accounts':'/api/apex-elite/accounts','Funding Sources':'/api/apex-elite/bank-rails','Royal Vaults':'/api/apex-elite/vaults','Escrow':'/api/apex-elite/escrow','Reservations':'/api/apex-elite/payments'}[it];
-    if(fundingEndpoint)c.appendChild(await apexLiveCard('Funding evidence — '+it,fundingEndpoint));
+    c.appendChild(card('Funding \u2014 '+it,u));
   }else if(g==='repair'){
     const spec=await fetchJSON('/api/wise/portal/repair/spec');
     const re=spec.repairEngine||{};
@@ -1230,9 +467,6 @@ async function renderAdmin(c){
       Object.entries(re.classes||{}).map(([k,v])=>k+' \u2014 '+v),'gated'));
     if(it==='Diagnose'||it==='Exceptions'||it==='Quarantine'){
       c.appendChild(mk('Prohibited actions',re.prohibited,'AR-4'))}
-    c.appendChild(repairClassifyCard());
-    const repairEndpoint={'Webhook Recovery':'/api/apex-elite/notifications','State Resync':'/api/apex-elite/topology','Route Recovery':'/api/apex-elite/bank-rails','Reservation Recovery':'/api/apex-elite/payments','Ledger Check':'/api/apex-elite/reconciliation','Reconciliation':'/api/apex-elite/reconciliation','Exceptions':'/api/apex-elite/notifications','Quarantine':'/api/apex-elite/compliance'}[it];
-    if(repairEndpoint)c.appendChild(await apexLiveCard('Repair evidence — '+it,repairEndpoint));
     if(it==='Diagnose'){c.appendChild(ukCard())}
   }else if(g==='monitor'){
     const u=el('ul','spec');CFG.adminMode.monitor.forEach(m=>u.appendChild(li(m)));
@@ -1240,164 +474,12 @@ async function renderAdmin(c){
     const pill=el('span','pill '+(h.status==='ok'?'ok':'warn'),
       'portal: '+(h.status||'unknown'));
     c.appendChild(card('Monitor \u2014 '+it,pill,u));
-    if(/live transfers|wise|usettle/i.test(it))c.appendChild(uetrTrackingCard());
-    const monitorEndpoint={'Live Transfers':'/api/apex-elite/tracking','Wise':'/api/apex-elite/payments','Orchestrator':'/api/apex-elite/orchestrators','Vault':'/api/apex-elite/vaults','Escrow':'/api/apex-elite/escrow','USETTLE':'/api/apex-elite/tracking','EventBus':'/api/apex-elite/channels','KoreLedger':'/api/apex-elite/reconciliation','Reconciliation':'/api/apex-elite/reconciliation','Alerts':'/api/apex-elite/notifications'}[it];
-    if(monitorEndpoint)c.appendChild(await apexLiveCard('Monitor evidence — '+it,monitorEndpoint));
-    c.appendChild(await apexChannelCard());
   }else if(g==='certification'){
     const u=el('ul','spec');CFG.adminMode.certification.forEach(t=>u.appendChild(li(t)));
     c.appendChild(card('Certification \u2014 '+it,u,
       el('p','muted','WISE-T01\u2013T13 and CAP-001\u2013077 results are '+
         'evidence-bound. No evidence, no pass.')));
-    c.appendChild(await certificationEvidenceCard());
-    c.appendChild(await apexLiveCard('Certification audit evidence','/api/apex-elite/audit-trail'));
-  }else if(g==='omega777'){
-    return renderOmega777(c,it);
   }
-}
-
-async function renderOmega777(c,it){
-  if(it==='Apex Elite Control')return renderApexElite(c);
-  const data=await loadOmegaCaps();
-  if(data.error){
-    c.appendChild(card('OMEGA777 evidence unavailable',el('p','muted',data.error)));return;
-  }
-  if(it==='Tier Command')return renderOmegaTierCommand(c,data);
-  if(it==='Capability Catalogue')return renderOmegaCatalogue(c,data);
-  if(it==='Capability Drilldown')return renderOmegaDrilldown(c,data);
-  if(it==='Evidence & Blockers')return renderOmegaEvidence(c,data);
-  return renderOmegaTierCommand(c,data);
-}
-
-async function renderOmegaTierCommand(c,data){
-  const sum=data.summary||{},cs=data.computedSummary||{},omega=cs.omega777Tier||{};
-  const wrap=el('div');
-  const artifactState=(data.artifact||{}).state||'UNKNOWN';
-  let html='<div class="stat-grid">'+
-    statCard('repository catalogue',sum.repositoryCatalogue??cs.total??0,'canonical entries')+
-    statCard('deployed snapshot',sum.deployedCatalogue??0,'last deployed portal evidence')+
-    statCard('omega777 release tier',omega.total??0,'aggregate command plane')+
-    statCard('artifact state',artifactState,(data.artifact||{}).sha256?'evidence hashed':'evidence missing')+
-    '</div>';
-  html+='<div class="'+(sum.liveConverged?'result pass':'result uncheck')+'">Live convergence: '+esc(String(sum.liveConverged))+
-    ' · certification counts: '+countText(sum.byCertification)+' · live counts: '+countText(sum.byLiveState)+'</div>';
-  html+='<h2 style="margin:18px 0 8px;color:var(--blue)">Canonical tiers</h2><div class="grid3">';
-  Object.entries(cs.tiers||{}).forEach(([label,t])=>{
-    html+='<div class="stat" data-tier="'+esc(label)+'" style="cursor:pointer"><div class="num">'+esc(t.total)+'</div><div class="lbl">'+esc(label)+'</div>'+
-      '<div class="muted" style="margin-top:8px">'+countText(t.byLiveState)+'</div><div class="muted">'+countText(t.byCertification)+'</div></div>';
-  });
-  html+='</div>';
-  html+='<h2 style="margin:18px 0 8px;color:var(--blue)">Named directive capabilities</h2><div class="table-wrap"><table class="cap-table"><thead><tr><th>Name</th><th>Present</th><th>Capability ids</th><th>Status</th></tr></thead><tbody>';
-  (data.namedCapabilities||[]).forEach(n=>{
-    html+='<tr><td><b>'+esc(n.name)+'</b></td><td>'+pillFor(n.present?'PRESENT':'MISSING')+'</td><td class="mono">'+esc((n.capabilityIds||[]).join(', ')||'—')+'</td><td>'+
-      ((n.entries||[]).map(e=>pillFor(e.liveState)+' '+pillFor(e.certification)).join(' ')||'<span class="muted">not in directive map</span>')+'</td></tr>';
-  });
-  html+='</tbody></table></div><div class="notice">Omega777 is shown as a release command aggregate over the canonical tiers; it does not rewrite per-entry certification evidence.</div>';
-  wrap.innerHTML=html;
-  c.appendChild(card('OMEGA777 Tier Command',wrap));
-  wrap.querySelectorAll('[data-tier]').forEach(x=>x.onclick=()=>{
-    state.omegaFilter={tier:x.dataset.tier};state.item='Capability Catalogue';render();
-  });
-}
-
-async function renderOmegaCatalogue(c,data){
-  const wrap=el('div');
-  const f=data.filters||{};
-  const tiers=Object.keys((data.computedSummary||{}).tiers||{});
-  const opts=(vals,cur)=>['<option value="">all</option>'].concat(vals.map(v=>'<option '+(v===cur?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>')).join('');
-  wrap.innerHTML='<form id="omega-filter"><div class="toolbar">'+
-    '<span><label>search</label><input name="q" value="'+esc(f.q||'')+'" placeholder="capability, id or directive name"></span>'+
-    '<span><label>tier</label><select name="tier">'+opts(tiers,f.tier||'')+'</select></span>'+
-    '<span><label>live state</label><select name="liveState">'+opts(Object.keys((data.computedSummary||{}).byLiveState||{}),f.liveState||'')+'</select></span>'+
-    '<span><label>certification</label><select name="certification">'+opts(Object.keys((data.computedSummary||{}).byCertification||{}),f.certification||'')+'</select></span>'+
-    '<button type="submit">Apply</button><button type="button" id="omega-reset">Reset</button></div></form>'+
-    '<p class="muted">'+esc(data.count)+' evidence rows · click any row for drill-down. Data source: '+esc((data.artifact||{}).sha256||'artifact unavailable')+'</p>'+
-    capTable(data.capabilities||[]);
-  c.appendChild(card('OMEGA777 Capability Catalogue',wrap));
-  wrap.querySelector('#omega-filter').onsubmit=e=>{
-    e.preventDefault();const fd=new FormData(e.target);
-    state.omegaFilter={q:fd.get('q')||'',tier:fd.get('tier')||'',liveState:fd.get('liveState')||'',certification:fd.get('certification')||''};
-    render();
-  };
-  wrap.querySelector('#omega-reset').onclick=()=>{state.omegaFilter={};render()};
-  bindCapRows(wrap);
-}
-
-async function renderOmegaDrilldown(c,data){
-  const wrap=el('div');
-  const caps=data.capabilities||[];
-  if(!state.selectedCapability&&caps.length)state.selectedCapability=caps[0].catalogueId;
-  const options=caps.map(x=>'<option '+(x.catalogueId===state.selectedCapability?'selected':'')+' value="'+esc(x.catalogueId)+'">'+esc(x.catalogueId+' · '+x.name)+'</option>').join('');
-  wrap.innerHTML='<form id="cap-select" class="toolbar" style="grid-template-columns:2fr auto"><span><label>capability</label><select name="cap">'+options+'</select></span><button type="submit">Open</button></form><div id="cap-detail"><div class="notice">Loading capability evidence…</div></div>';
-  c.appendChild(card('OMEGA777 Capability Drilldown',wrap));
-  wrap.querySelector('#cap-select').onsubmit=e=>{
-    e.preventDefault();state.selectedCapability=new FormData(e.target).get('cap');render();
-  };
-  const target=wrap.querySelector('#cap-detail');
-  if(!state.selectedCapability){target.innerHTML='<div class="notice">No capability selected.</div>';return}
-  const d=await fetchJSON('/api/wise/portal/omega777/capabilities/'+encodeURIComponent(state.selectedCapability));
-  if(d.error||!d.capability){target.innerHTML='<div class="errorbox">'+esc(d.error||'capability evidence unavailable')+'</div>';return}
-  const cap=d.capability;
-  let html='<div class="detail-grid"><div>'+kvRows([
-    ['capability',esc(cap.name)],['id','<span class="mono">'+esc(cap.catalogueId)+'</span>'],['tier',esc(cap.tierLabel||cap.tier)],
-    ['live state',pillFor(cap.liveState)],['verification',pillFor(cap.verification)],['certification',pillFor(cap.certification)],
-    ['directive names',esc((cap.directiveNames||[]).join(', ')||'—')]
-  ])+'</div><div>'+kvRows([
-    ['artifact',esc((d.artifact||{}).sha256||'unavailable')],['host endpoint',esc((d.host||{}).endpoint||'—')],
-    ['evidence boundary',esc(d.evidenceBoundary||'—')]
-  ])+'</div></div>';
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Reasons</h2><ul class="spec">'+((cap.reasons||[]).map(r=>'<li>'+esc(r)+'</li>').join('')||'<li>No reasons recorded.</li>')+'</ul>';
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Applicable SuperNodes</h2>'+
-    ((d.applicableSupernodes||[]).length?'<div class="table-wrap"><table class="cap-table"><thead><tr><th>Node</th><th>Applicable</th><th>Certified</th><th>Capabilities</th></tr></thead><tbody>'+
-      d.applicableSupernodes.map(sn=>'<tr><td class="mono">'+esc(sn.node)+'</td><td>'+esc(sn.applicable)+'</td><td>'+esc(sn.certified)+'</td><td>'+esc((sn.capabilities||[]).join(', '))+'</td></tr>').join('')+
-      '</tbody></table></div>':'<div class="notice">No SuperNode applicability rows for this capability in the artifact.</div>');
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Certification blockers</h2><ul class="spec">'+
-    ((d.blockers||[]).map(b=>'<li><b>'+esc(b.owner)+'</b><br>'+esc(b.requirement)+'</li>').join('')||'<li>No capability-specific blockers recorded.</li>')+'</ul>';
-  html+='<details><summary>Raw evidence document</summary><pre class="raw">'+esc(JSON.stringify(d,null,2))+'</pre></details>';
-  target.innerHTML=html;
-}
-
-async function renderOmegaEvidence(c,data){
-  const wrap=el('div');
-  const a=data.artifact||{},integration=data.integration||{},host=data.host||{};
-  let html=kvRows([
-    ['artifact state',pillFor(a.state||'UNKNOWN')],['artifact hash','<span class="mono">'+esc(a.sha256||'—')+'</span>'],
-    ['loaded at',esc(a.loadedAt||'—')],['path','<span class="mono">'+esc(a.path||'not found')+'</span>'],
-    ['schema',esc(a.schema||'—')],['snapshot endpoint',esc(((a.sources||{}).snapshotEndpoint)||'—')]
-  ]);
-  html+='<button class="small-btn" id="reload-evidence">Reload evidence artifact</button><span class="muted"> re-reads the signed repository/deployment snapshot into this process</span><div id="reload-out"></div>';
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Integration evidence</h2><ul class="spec">'+
-    Object.entries(integration).map(([k,v])=>'<li><b>'+esc(k)+'</b> — '+esc(v)+'</li>').join('')+'</ul>';
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Host contract</h2><ul class="spec">'+
-    Object.entries(host.contract||{}).map(([k,v])=>'<li><b>'+esc(k)+'</b> — <span class="mono">'+esc(v)+'</span></li>').join('')+'</ul>';
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Blockers requiring external evidence</h2><ul class="spec">'+
-    ((data.blockers||[]).map(b=>'<li><b>'+esc(b.capability)+'</b> · '+esc(b.owner)+'<br>'+esc(b.requirement)+'</li>').join('')||'<li>No blockers in artifact.</li>')+'</ul>';
-  wrap.innerHTML=html;
-  c.appendChild(card('OMEGA777 Evidence & Blockers',wrap));
-  wrap.querySelector('#reload-evidence').onclick=()=>reloadOmegaEvidence(wrap.querySelector('#reload-out'));
-}
-
-async function renderApexElite(c){
-  const wrap=el('div');
-  wrap.innerHTML='<div class="notice">Loading Apex Elite live control-plane state…</div>';
-  c.appendChild(card('Apex Elite Control Plane',wrap));
-  const dash=await fetchJSON('/api/apex-elite/master-dashboard');
-  if(dash.error){wrap.innerHTML='<div class="errorbox">Apex Elite control plane unavailable: '+esc(dash.error)+'</div>';return}
-  let html=kvRows([
-    ['grade',esc(dash.apex_elite_grade||'—')],['version',esc(dash.version||'—')],['portal',esc(dash.portal||'—')],
-    ['generated at',esc(dash.generated_at||'—')]
-  ]);
-  html+='<h2 style="margin:16px 0 8px;color:var(--blue)">Channels</h2><div class="grid3">';
-  Object.entries(dash.channels||{}).forEach(([k,v])=>{
-    const configured=v.configured??v.graph_configured??v.connected??false;
-    html+='<div class="stat"><div class="lbl">'+esc(k)+'</div><div style="margin-top:8px">'+pillFor(configured?'CONFIGURED':'NOT_CONFIGURED')+'</div><pre class="raw" style="max-height:150px">'+esc(JSON.stringify(v,null,2))+'</pre></div>';
-  });
-  html+='</div><h2 style="margin:16px 0 8px;color:var(--blue)">Control planes</h2><div class="table-wrap"><table class="cap-table"><thead><tr><th>Plane</th><th>Status evidence</th></tr></thead><tbody>';
-  Object.entries(dash.control_planes||{}).forEach(([k,v])=>{
-    html+='<tr><td><b>'+esc(k)+'</b></td><td><details><summary>drill down</summary><pre class="raw">'+esc(JSON.stringify(v,null,2))+'</pre></details></td></tr>';
-  });
-  html+='</tbody></table></div><div class="notice">Apex Elite mutations are service-key gated ops actions. This UI exposes live state and drill-down evidence; it never asks the browser for service keys or bypasses the write gate.</div>';
-  wrap.innerHTML=html;
 }
 
 function ukCard(){

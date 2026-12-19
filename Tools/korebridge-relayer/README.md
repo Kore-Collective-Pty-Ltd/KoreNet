@@ -37,9 +37,9 @@ The relayer:
 ## Safety posture (fail-closed)
 
 - **Refuses to start** without complete configuration (`config.py`).
-- **DRY_RUN by default** ¬ù it logs the mint/release it *would* submit and never
+- **DRY_RUN by default** ù it logs the mint/release it *would* submit and never
   broadcasts a transaction until `KOREBRIDGE_DRY_RUN=false` is set explicitly.
-- **No private keys baked in** ¬ù relayer + federation keys come from secrets.
+- **No private keys baked in** ù relayer + federation keys come from secrets.
 - **Production federation = `RemoteFederationSigner`**: the relayer never holds
   the full set of SIGNER_ROLE keys; it delegates to a quorum/HSM service. The
   in-process `LocalFederationSigner` is dev-only.

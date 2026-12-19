@@ -1,13 +1,10 @@
 import hmac
 import json
-import sys
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_engine_acceptance import PACS008_XML, _engine
 

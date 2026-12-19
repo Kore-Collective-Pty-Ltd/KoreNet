@@ -30,7 +30,7 @@ service:
   targetPort: 80
   name: http
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -38,6 +38,10 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
+  - host: stripe-injector.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
@@ -56,7 +60,7 @@ resources:
     memory: 256Mi
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 80
 nodeSelector: {}

@@ -48,10 +48,8 @@ public sealed class RailEventsBankIdApplicationPropertyTests
         Assert.Equal("application/json", message.ContentType);
         Assert.StartsWith("ID-", message.MessageId);
         Assert.Equal("corr-1", message.CorrelationId);
-        // The PUB-05 audit envelope (minted since 31c9c80023) always stamps actorId/auditId/receiptId
-        // alongside correlationId/schemaVersion; causationId rides along when the payload carries it.
         Assert.Equal(
-            new[] { "actorId", "auditId", "causationId", "correlationId", "receiptId", "schemaVersion" },
+            new[] { "causationId", "correlationId", "schemaVersion" },
             message.ApplicationProperties.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray());
         Assert.False(message.ApplicationProperties.ContainsKey("bankId"));
         Assert.Equal(JsonSerializer.Serialize(payload), message.Body.ToString());

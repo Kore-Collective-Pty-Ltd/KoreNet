@@ -160,7 +160,7 @@ Live promotion remains pending an explicit human disposition of the known broad-
 
 ### Subsequent Readiness Investigation
 
-The newer terminal correlation `65986abb-d86e-4475-9647-e16a0e521679` was inspected through a bounded, non-consuming peek of `korenet-infrastructure-errors` / `error-archiver` in `korenet-sbus-alias.servicebus.windows.net`. It belongs to `RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001`, NOT the API rollout runbook. Audit sequence `197454`, enqueued `2026-09-14T16:47:21.078Z`, reports target `http://korenet-api.default.svc.cluster.local:8080/health`, DNS `RESOLVED`, TCP connected, no HTTP status and `DEADLINE_EXCEEDED`. Sequence `197455` records runbook failure. This is historical diagnostic evidence, not a new execution by this session.
+The newer terminal correlation `65986abb-d86e-4475-9647-e16a0e521679` was inspected through a bounded, non-consuming peek of `korenet-infrastructure-errors` / `error-archiver` in `korenet-servicebus.servicebus.windows.net`. It belongs to `RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001`, NOT the API rollout runbook. Audit sequence `197454`, enqueued `2026-09-14T16:47:21.078Z`, reports target `http://korenet-api.default.svc.cluster.local:8080/health`, DNS `RESOLVED`, TCP connected, no HTTP status and `DEADLINE_EXCEEDED`. Sequence `197455` records runbook failure. This is historical diagnostic evidence, not a new execution by this session.
 
 Read-only live inspection still shows deployment `default/korenet-korenet-api` at generation/observed `494`, ready/desired `2/2`, with the old `90610167...` digest. Current pods `korenet-korenet-api-58df7c49c6-cdm86` and `korenet-korenet-api-58df7c49c6-zk6jq` both report ready and zero restarts. The Service UID is `38ed7afd-d68f-400a-aef9-8e3c27547a43`; its selector matches these pods and port/targetPort are both 8080. EndpointSlice `korenet-api-8lpxw` reports both endpoints ready/serving on 8080. Container metadata declares port 8000, but the readiness probe and actual Service target use numeric 8080; this metadata discrepancy alone does not establish the failure cause.
 
@@ -255,7 +255,7 @@ This approval is consumed and cannot be reused. No deployment patch or migration
 
 ### Independent Refreshed Dry-run Reconciliation
 
-The next continuation independently retrieved the retained audit events for correlation `48ecddbd-da9d-4b44-b596-50a52cb27d0b` using bounded, non-consuming Service Bus peeks from `korenet-infrastructure-errors` / `error-archiver` in `korenet-sbus-alias.servicebus.windows.net`.
+The next continuation independently retrieved the retained audit events for correlation `48ecddbd-da9d-4b44-b596-50a52cb27d0b` using bounded, non-consuming Service Bus peeks from `korenet-infrastructure-errors` / `error-archiver` in `korenet-servicebus.servicebus.windows.net`.
 
 - Sequence `197699`, enqueued `2026-09-15T05:19:46.378Z`: `RUNBOOK_EXECUTION_AUTHORIZED` for `RB-DEFAULT-KORENET-API-ROLLOUT-001`.
 - Sequence `197700`, enqueued `2026-09-15T05:19:48.003Z`: `RUNBOOK_EXECUTION_COMPLETED`, result/script status `COMPLETED`, script exit code `0`, empty stderr, and a `RUNBOOK_COMPLETION_RECEIPT` with matching correlation and runbook.

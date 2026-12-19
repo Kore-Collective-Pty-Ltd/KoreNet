@@ -123,7 +123,7 @@ Internal operators review applications at `admin.korenet.cloud` (superadmin-dash
 - Filter by status, risk level, institution type
 - Approve / Reject / Request additional information
 - Full audit trail of all actions
-- Approval triggers orchestrator event via Azure Service Bus (`korenet-sbus-alias.servicebus.windows.net`)
+- Approval triggers orchestrator event via Azure Service Bus (`korenet-servicebus.servicebus.windows.net`)
 
 ---
 
@@ -770,7 +770,7 @@ All core platform services deployed via Helm umbrella chart:
 | Service | Endpoint |
 |---------|----------|
 | Azure PostgreSQL | korenetprog.postgres.database.azure.com |
-| Azure Service Bus | korenet-sbus-alias.servicebus.windows.net |
+| Azure Service Bus | korenet-servicebus.servicebus.windows.net |
 | Azure Redis Cache | korenet-redis.redis.cache.windows.net:6380 |
 | Azure Key Vault | koreconfigsa.vault.azure.net |
 | Azure Managed HSM | korenet-managed-hsm.azure.net |
