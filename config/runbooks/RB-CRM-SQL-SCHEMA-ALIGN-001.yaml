@@ -26,6 +26,7 @@ requiredParameters:
 optionalParameters:
   - execute
   - migration005Sha256 # exact file hash; requires executionIntentObject.includeOauthEphemera=true
+  - migration007Sha256 # exact file hash; requires executionIntentObject.includeCardPciConstraints=true
   - sqlServer   # default korenet-sql-san-prod.database.windows.net; must match ^[a-z0-9-]+\.database\.windows\.net$
   - database    # default KoreNetProd
 
@@ -55,6 +56,17 @@ implementation:
     optIn: executionIntentObject.includeOauthEphemera=true AND migration005Sha256 matches the packaged file
     scope: create crm.auth_ephemera with scoped hashed keys, atomic one-time consumption and expiry index
     rollback: preserve the additive OAuth table and any records; image rollback does not delete authentication state
+  optionalCardPciMigration:
+    path: services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql
+    optIn: executionIntentObject.includeCardPciConstraints=true AND migration007Sha256 matches the packaged file
+    staticValidation: no GO, DROP, DELETE, TRUNCATE, MERGE or INSERT; every UPDATE targets crm.crm_cards or crm.crm_card_loads and assigns only card_cvv / card_number; both reviewed constraint names present; XACT_ABORT transactional
+    scope: add CHECK constraints CK_crm_cards_no_cvv_full_pan and CK_crm_card_loads_no_cvv_full_pan rejecting any CVV and any 13-19 digit PAN (spaces/dashes ignored); masked PANs remain valid
+    dataGuard: preflight reports residual CVV / full-PAN rows; execution is refused with errorCode PCI_RESIDUAL_DATA_PRESENT when any exist, so this runbook never rewrites card data
+    requiredPermissions:
+      - UPDATE ON OBJECT::crm.crm_cards
+      - UPDATE ON OBJECT::crm.crm_card_loads
+    verification: both constraints present, enabled and trusted; row counts of both tables unchanged; zero residual CVV / full-PAN rows
+    rollback: drop only the constraints this execution created
   connectionBinding: KORENET_CRM_SQL_CONNECTION_STRING
   connectionBindingNote: optional and secret-free; when unset the DSN is built from sqlServer and database (Driver={ODBC Driver 18 for SQL Server} with fallback to 17, Encrypt=yes, TrustServerCertificate=no, Connection Timeout=30); when set its server and database must equal the parameters or execution is refused
   authentication: DefaultAzureCredential Entra token (executor Workload Identity) via SQL_COPT_SS_ACCESS_TOKEN; DSNs carrying PWD, Password, UID or Authentication are refused
