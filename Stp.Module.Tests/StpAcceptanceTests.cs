@@ -492,6 +492,67 @@ public class StpAcceptanceTests
     }
 
     [Fact]
+    public async Task UETR_BOUND_BANK_ACK_PROMOTES_WITHOUT_RESTATED_FIELDS()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null;
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+        Assert.Equal(StpExceptionStates.RECONCILING,
+            (await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default))!.State);
+
+        // Inward-confirmation-ingestor shape: the bank cites the payment's
+        // UETR + amount + currency but does not restate beneficiary/destination.
+        // The UETR was minted for this exact instruction, so the ack is bound.
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "BANK-SERVICER-REF-9",
+            Channel = "MT910",
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            Uetr = record!.ExternalReference,
+            EvidenceHash = "sha256-mt910",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var after = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpStates.FINAL, after!.State);
+        Assert.True(h.BankSide.Credits.ContainsKey(transfer.PaymentId));
+    }
+
+    [Fact]
+    public async Task UETR_MISMATCHED_BANK_ACK_NEVER_PROMOTES()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null;
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+
+        // Ack cites a DIFFERENT uetr — not this instruction; stays reconciling.
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "BANK-SERVICER-REF-X",
+            Channel = "MT910",
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            Uetr = "00000000-0000-0000-0000-000000000000",
+            EvidenceHash = "sha256-mt910-x",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpExceptionStates.RECONCILING, record!.State);
+        Assert.Empty(h.BankSide.Credits);
+    }
+
+    [Fact]
     public async Task PRESERTTLEMENT_RELEASED_ON_TERMINAL_FAILURE()
     {
         var h = new StpFixtures.Harness();
