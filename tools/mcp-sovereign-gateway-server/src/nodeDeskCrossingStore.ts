@@ -10,11 +10,7 @@ type RecordValue = Record<string, unknown>;
  * A crash before publication deliberately leaves a lock for operator review.
  */
 export class NodeDeskCrossingStore {
-  private readonly directory: string | undefined;
-
-  constructor(directory: string | undefined) {
-    this.directory = directory;
-  }
+  constructor(private readonly directory: string | undefined) {}
 
   private root(): string {
     if (!this.directory || !statSync(this.directory).isDirectory())
@@ -92,36 +88,5 @@ export class NodeDeskCrossingStore {
         throw new Error('Persisted crossing reference mismatch');
       return record;
     }).sort((a, b) => String(a.openedAt ?? '').localeCompare(String(b.openedAt ?? '')));
-  }
-
-  update(reference: string, mutate: (current: RecordValue) => RecordValue): RecordValue {
-    const root = this.root();
-    const key = this.key(reference);
-    const target = join(root, key + '.json');
-    const lock = join(root, key + '.lock');
-    mkdirSync(lock);
-    let published = false;
-    let writeStarted = false;
-    try {
-      if (!this.exists(target)) throw new Error('Cannot update a record that does not exist');
-      const current = this.read(target);
-      if (current.reference !== reference) throw new Error('Persisted crossing reference mismatch');
-      const updated = mutate(current);
-      if (!updated || updated.reference !== reference) throw new Error('Updated crossing reference mismatch');
-      const temp = join(lock, randomUUID() + '.tmp');
-      writeStarted = true;
-      const fd = openSync(temp, 'wx', 0o600);
-      try {
-        writeFileSync(fd, JSON.stringify(updated), 'utf8');
-        fsyncSync(fd);
-      } finally {
-        closeSync(fd);
-      }
-      renameSync(temp, target);
-      published = true;
-      return updated;
-    } finally {
-      if (published || !writeStarted) rmdirSync(lock);
-    }
   }
 }
