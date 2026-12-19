@@ -303,24 +303,55 @@ public sealed class FleetBankAckSource : StoreBankAckSource
                     return v.GetString();
             return null;
         }
+
+        // Amount may arrive as a JSON number or an exact decimal string
+        // (the inward-confirmation-ingestor serialises money as strings).
+        decimal? Dec(params string[] names)
+        {
+            foreach (var n in names)
+            {
+                if (!doc.TryGetProperty(n, out var v)) continue;
+                if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var d)) return d;
+                if (v.ValueKind == JsonValueKind.String
+                    && decimal.TryParse(v.GetString(), System.Globalization.NumberStyles.Number,
+                        System.Globalization.CultureInfo.InvariantCulture, out var s))
+                    return s;
+            }
+            return null;
+        }
+
         var paymentId = Str("paymentId", "payment_id", "paymentReference", "payment_reference") ?? t.PaymentId;
         var bankRef = Str("bankReference", "bank_reference", "ackReference", "ack_reference", "uetr", "reference");
-        var channel = Str("channel", "messageType", "message_type", "ackType", "ack_type");
+        // "source"/"swift" cover the inward-confirmation-ingestor evidence
+        // shape (MT910 / camt.054 / pacs.002 / pain.002 / camt.029 / gpi).
+        var channel = Str("channel", "messageType", "message_type", "ackType", "ack_type", "source", "swift");
         if (string.IsNullOrWhiteSpace(bankRef) || string.IsNullOrWhiteSpace(channel)) return null;
-        var bankIssued = doc.TryGetProperty("bankIssued", out var bi) && bi.ValueKind == JsonValueKind.True
-                      || doc.TryGetProperty("bank_issued", out var bi2) && bi2.ValueKind == JsonValueKind.True;
+
+        // Bank-issued: explicit flag wins; otherwise the canonical
+        // payment-truth evidence class must name bank-side settlement or
+        // posting evidence. transport_ack (MT012/MT019) and unclassed records
+        // (camt.056 cancellations, pending statuses) are NOT bank acks.
+        var evidenceClass = Str("evidenceClass", "evidence_class");
+        var bankIssued = (doc.TryGetProperty("bankIssued", out var bi) && bi.ValueKind == JsonValueKind.True)
+                      || (doc.TryGetProperty("bank_issued", out var bi2) && bi2.ValueKind == JsonValueKind.True)
+                      || evidenceClass is "destination_posting" or "rail_settlement"
+                          or "beneficiary_credit" or "end_to_end";
+
+        var ackedAt = Str("acknowledgedAtUtc", "acknowledged_at", "capturedAt", "captured_at");
         return new BankAckEvidence
         {
             PaymentId = paymentId,
             BankReference = bankRef!,
             Channel = channel!,
-            Amount = doc.TryGetProperty("amount", out var a) && a.ValueKind == JsonValueKind.Number && a.TryGetDecimal(out var d) ? d : null,
+            Amount = Dec("amount"),
             Currency = Str("currency", "ccy"),
             BeneficiaryId = Str("beneficiaryId", "beneficiary_id"),
             DestinationAddress = Str("destinationAddress", "destination_address", "account", "accountNumber"),
-            AcknowledgedAtUtc = doc.TryGetProperty("acknowledgedAtUtc", out var at) && at.ValueKind == JsonValueKind.String
-                && DateTimeOffset.TryParse(at.GetString(), out var parsed) ? parsed : DateTimeOffset.UtcNow,
-            EvidenceHash = Str("evidenceHash", "evidence_hash", "signature", "messageHash", "message_hash"),
+            AcknowledgedAtUtc = ackedAt is not null
+                && DateTimeOffset.TryParse(ackedAt, out var parsed) ? parsed : DateTimeOffset.UtcNow,
+            EvidenceHash = Str("evidenceHash", "evidence_hash", "signature", "messageHash", "message_hash",
+                "rawPayloadSha256", "evidenceRef"),
+            Uetr = Str("uetr", "uetrReference", "uetr_reference", "endToEndUetr"),
             BankIssued = bankIssued
         };
     }
