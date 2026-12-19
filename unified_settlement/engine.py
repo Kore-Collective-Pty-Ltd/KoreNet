@@ -1450,6 +1450,56 @@ class UnifiedSettlementEngine:
             or route.route_type in STANDARD_BANK_ROUTES
         )
 
+    @staticmethod
+    def _is_same_bank_book_transfer(ins: SettlementInstruction) -> bool:
+        """Owner-approved rule (2026-12-06): sender and beneficiary institution
+        identical → intra-institution book transfer. No external rail message
+        exists for such a movement, so bank-channel evidence can never arrive;
+        the internal ledger posting is the authoritative evidence instead."""
+        tx = getattr(ins, "transaction", None)
+        debtor = getattr(tx, "debtor_agent", None) if tx else None
+        creditor = getattr(tx, "creditor_agent", None) if tx else None
+        sender = (getattr(debtor, "bic", "") or "").strip().upper()
+        beneficiary = (getattr(creditor, "bic", "") or "").strip().upper()
+        return bool(sender) and sender == beneficiary
+
+    def _record_internal_bank_settlement(
+        self, payment_id: str, ins: SettlementInstruction
+    ) -> SettlementResult:
+        """Same-bank settlement on internal posting evidence.
+
+        The presettlement posting onto the institution's own ledger is the
+        destination-booking evidence; its reference is recorded as the
+        settlement reference (internal, never a fabricated bank reference).
+        Until the posting exists the leg is genuinely incomplete and the
+        payment remains pending — fail closed, no fabrication."""
+        pres = ins.presettlement or {}
+        reference = str(
+            pres.get("reference") or pres.get("posting_id") or ""
+        ).strip()
+        if not reference:
+            return SettlementResult(
+                payment_id=payment_id,
+                state="SETTLEMENT_PENDING",
+                error_code="SAME_BANK_POSTING_MISSING",
+                detail=(
+                    "same-bank book transfer awaiting internal ledger posting "
+                    "(owner-approved rule 2026-12-06)"
+                ),
+            )
+        self._external_refs[payment_id] = reference
+        self._advance(ins, "EXTERNAL_SETTLEMENT_CONFIRMED")
+        self._advance(ins, "RECONCILIATION_PENDING")
+        return SettlementResult(
+            payment_id=payment_id,
+            state=self.state_of(payment_id),
+            detail=(
+                "same-bank book transfer settled on internal ledger posting "
+                f"{reference} (INTERNAL_LEDGER_POSTING); no external rail "
+                "message exists for an intra-institution movement"
+            ),
+        )
+
     def record_external_settlement(
         self, payment_id: str, evidence: Dict[str, Any]
     ) -> SettlementResult:
@@ -1469,6 +1519,13 @@ class UnifiedSettlementEngine:
                     state=self.state_of(payment_id),
                     error_code="BANK_SUBMISSION_REQUIRED",
                 )
+            if (
+                bank_route
+                and route is not None
+                and route.route_type not in STANDARD_BANK_ROUTES
+                and self._is_same_bank_book_transfer(ins)
+            ):
+                return self._record_internal_bank_settlement(payment_id, ins)
             if bank_route and self.require_authenticated_bank_evidence:
                 # A source-name allowlist cannot authenticate a bank message.
                 # A real, independently authenticated provider must bind the
@@ -1981,21 +2038,25 @@ class UnifiedSettlementEngine:
                         rule="BLOCK_IF_RECONCILIATION_FAILS",
                         category="SETTLEMENT",
                     )
+            same_bank_internal = (
+                not on_us and self._is_same_bank_book_transfer(ins)
+            )
             if self.bank_route(payment_id) and self.require_authenticated_bank_evidence:
-                ledger_ref = (
-                    entry.get("external_reference")
-                    or entry.get("EXTERNAL_REFERENCE")
-                    or entry.get("externalReference")
-                )
-                if ledger_ref != self._external_refs.get(payment_id):
-                    raise SettlementBlocked(
-                        "BLOCK_IF_RECONCILIATION_FAILS",
-                        "BANK_RECONCILIATION_REFERENCE_MISMATCH",
-                        "ledger must link the independently authenticated bank reference",
-                        category="SETTLEMENT",
-                        correlation_id=ins.correlation_id,
-                        payment_id=ins.payment_id,
+                if not same_bank_internal:
+                    ledger_ref = (
+                        entry.get("external_reference")
+                        or entry.get("EXTERNAL_REFERENCE")
+                        or entry.get("externalReference")
                     )
+                    if ledger_ref != self._external_refs.get(payment_id):
+                        raise SettlementBlocked(
+                            "BLOCK_IF_RECONCILIATION_FAILS",
+                            "BANK_RECONCILIATION_REFERENCE_MISMATCH",
+                            "ledger must link the independently authenticated bank reference",
+                            category="SETTLEMENT",
+                            correlation_id=ins.correlation_id,
+                            payment_id=ins.payment_id,
+                        )
                 if not on_us and not self._bank_ledger_terms_match(ins, entry):
                     raise SettlementBlocked(
                         "BLOCK_IF_RECONCILIATION_FAILS",
