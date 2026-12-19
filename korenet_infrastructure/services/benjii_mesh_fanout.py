@@ -74,6 +74,11 @@ PLANES: List[Dict[str, str]] = [
         "path": "/api/v1/ekg/ingest",
         "healthPath": "/health",
         "kind": "graph",
+        # The EKG's first ingest after a cold start loads the graph engine and
+        # can exceed the default plane timeout (observed live: the write landed
+        # server-side while the client read timed out). 15s covers the cold
+        # path; warm calls answer in milliseconds.
+        "timeout": "15",
     },
     {
         "name": "sovereign-gateway",
@@ -166,7 +171,10 @@ class MeshFanout:
     ) -> None:
         self._transport = transport or _urllib_transport
         self._health_transport = health_transport or self._signed_health
-        self._timeout = timeout
+        _timeout_env = ((env or {}) if env is not None else os.environ).get(
+            "MESH_FANOUT_TIMEOUT_SECONDS"
+        )
+        self._timeout = float((_timeout_env or "").strip() or timeout)
         self._event_sink = event_sink
         self._env = env if env is not None else dict(os.environ)
         self._fabric_proxy = (self._env.get(_FABRIC_PROXY_ENV) or "").strip().rstrip(
@@ -404,6 +412,14 @@ class MeshFanout:
             return False, "empty-text"
         return True, "ok"
 
+    def _plane_timeout(self, plane: str) -> float:
+        """Per-plane timeout: a plane may declare a tolerant timeout (e.g. the
+        knowledge graph's cold-start path); everything else uses the default."""
+        for p in PLANES:
+            if p["name"] == plane and p.get("timeout"):
+                return float(p["timeout"])
+        return self._timeout
+
     def _post(
         self, url: str, payload: Dict[str, Any], correlation_id: str, plane: str
     ) -> Dict[str, Any]:
@@ -413,7 +429,7 @@ class MeshFanout:
         if token:
             headers["Authorization"] = f"Bearer {token}"
         try:
-            resp = self._transport(url, payload, headers, self._timeout)
+            resp = self._transport(url, payload, headers, self._plane_timeout(plane))
             if plane == "korechain" and isinstance(resp, dict):
                 synced = bool(resp.get("success"))
                 out = {
