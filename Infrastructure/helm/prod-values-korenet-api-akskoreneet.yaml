@@ -45,7 +45,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: OVEX_JWT_TOKEN
-  # FabricDb resolves to Azure SQL via database-connection-string.
+  # Managed Azure PostgreSQL — required by the Sentinel anomaly-repository
+  # production check. FabricDbContext (SQL Server) resolves FabricSqlDb instead.
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:

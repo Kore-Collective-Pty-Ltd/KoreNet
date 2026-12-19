@@ -36,7 +36,7 @@ describe('owner-authorized Chat and Gadget source registrations', () => {
   });
 
   test('wire both listing surfaces and the existing gated Python dispatcher', () => {
-    const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
     expect(index.split('...chatGadgetRolloutRegistrations()')).toHaveLength(3);
     expect(index).toContain('const dispatched = CHAT_GADGET_SCRIPT_HANDLERS[runbookId]');
     expect(index).toContain('? await dispatchSimplePythonRunbookAsync(');
@@ -54,7 +54,7 @@ describe('owner-authorized Chat and Gadget source registrations', () => {
   });
 
   test('surface backend stdout diagnostics when stderr is empty without changing other handlers', () => {
-    const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
     const parsed = ts.createSourceFile('index.ts', index, ts.ScriptTarget.ES2022, true);
     const helpers = parsed.statements.filter(
       (node) => ts.isFunctionDeclaration(node)

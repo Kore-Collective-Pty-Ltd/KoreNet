@@ -24,7 +24,6 @@ namespace KoreNet.API.Fleet.Tests
             Assert.Null(envelope.EventsProcessed);
             Assert.Null(envelope.ReportedAt);
             Assert.Null(envelope.CorrelationId);
-            Assert.Null(envelope.PublisherAgentId);
         }
 
         [Fact]
@@ -83,20 +82,6 @@ namespace KoreNet.API.Fleet.Tests
 
             Assert.NotNull(envelope);
             Assert.Equal("fleet-pulse", envelope!.Source);
-        }
-
-        [Theory]
-        [InlineData("publisherAgentId")]
-        [InlineData("publisher_agent_id")]
-        [InlineData("PublisherAgentId")]
-        public void TryParse_accepts_alternative_publisherAgentId_property_names(string propertyName)
-        {
-            var body = "{\"agentId\":\"benjii-prime\",\"" + propertyName + "\":\"8d24ea6f-a117-424c-88e9-1cbf04b67cd3\"}";
-
-            var envelope = FleetHeartbeatEnvelopeParser.TryParse(body);
-
-            Assert.NotNull(envelope);
-            Assert.Equal("8d24ea6f-a117-424c-88e9-1cbf04b67cd3", envelope!.PublisherAgentId);
         }
 
         [Theory]

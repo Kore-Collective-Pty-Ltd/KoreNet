@@ -1,23 +1,12 @@
 #!/usr/bin/env python3
 """Evidence-gated Sovereign Bank Connectivity Factory install/reconcile runbook.
 
-Modes (``installMode``):
-  - ``validate``              : read-only discovery of all 12 action steps.
-  - ``reconcile``             : discover each step, reuse healthy components,
-                                run the rest in dependency order and stop at the
-                                first failure or step still awaiting input
-                                (e.g. the CA-signed certificate). Resumable.
-  - ``reconcile-and-go-live`` : reconcile, then the go-live sequence (certify,
-                                and switch production routes only if certified).
-                                Requires the full production gate set backed by
-                                verified external evidence.
-
-``steps`` may restrict the run to a subset of the action runbooks; order is
-always the dependency order. Evidence, rollback reference and the exact
-confirmation phrase are required before any discovery or mutation. The
-executor-side gates (PNR preflight, signed approval envelope) are enforced
-upstream before dispatch. No money movement, payment, settlement or ledger
-surface.
+This handler deliberately has no bank, DNS, certificate, Kubernetes, APIM,
+payment, settlement, or ledger mutation surface. It validates the requested
+deployment mode, authenticated evidence references and returns HOLD until the
+evidence and the exact confirmation phrase are present. ``reconcile-and-go-live``
+additionally requires the full production gate set — matching the go-live
+runbook — because it arms the production transition.
 """
 
 from __future__ import annotations
@@ -29,13 +18,24 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import rb_sovereign_bank_action_777 as actions  # noqa: E402
 
 RUNBOOK_ID = "RB-SOVEREIGN-BANK-INSTALL-777"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 INSTALL_MODES = {"validate", "reconcile", "reconcile-and-go-live"}
-PRODUCTION_GATES = actions.PRODUCTION_GATES
+PRODUCTION_GATES = (
+    "sovereignPlane",
+    "organizationOV",
+    "bankPKI",
+    "apim",
+    "outboundMtls",
+    "inboundMtls",
+    "usettle",
+    "iso20022",
+    "uatCertification",
+    "bankApproval",
+    "externalCreditEvidence",
+    "reconciliation",
+)
 
 
 def utc_now() -> str:
@@ -76,22 +76,30 @@ def gate_value(gates: dict[str, Any], name: str) -> bool:
 
 
 def field_present(value: Any) -> bool:
-    return actions.field_present(value)
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, (list, tuple, set, dict)):
+        return bool(value)
+    return True
 
 
 def verified_gate_coverage(evidence_refs: list[Any]) -> set[str]:
-    return actions.verified_gate_coverage(evidence_refs)
-
-
-def resolve_steps(parameters: dict[str, Any]) -> tuple[tuple[str, ...], list[str]]:
-    requested = parameters.get("steps")
-    if not requested:
-        return actions.INSTALL_SEQUENCE, []
-    if isinstance(requested, str):
-        requested = [requested]
-    unknown = [str(step) for step in requested if step not in actions.INSTALL_SEQUENCE]
-    selected = tuple(step for step in actions.INSTALL_SEQUENCE if step in requested)
-    return selected, [f"Unknown install step: {step}" for step in unknown]
+    covered: set[str] = set()
+    for reference in evidence_refs:
+        if not isinstance(reference, dict):
+            continue
+        sha256 = str(reference.get("sha256") or "").strip().lower()
+        if (
+            str(reference.get("evidenceId") or "").strip()
+            and len(sha256) == 64
+            and str(reference.get("issuer") or "").strip()
+            and str(reference.get("status") or "").strip().lower() == "verified"
+            and str(reference.get("gate") or "") in PRODUCTION_GATES
+        ):
+            covered.add(str(reference["gate"]))
+    return covered
 
 
 def main() -> int:
@@ -111,8 +119,6 @@ def main() -> int:
 
     if install_mode not in INSTALL_MODES:
         blockers.append(f"Unsupported deployment mode: {install_mode}")
-    steps, step_blockers = resolve_steps(parameters)
-    blockers.extend(step_blockers)
 
     # Install/reconcile is a mutation proposal: it requires authenticated
     # external evidence before it may be handed to the authorized executor.
@@ -142,40 +148,19 @@ def main() -> int:
     if confirmation != CONFIRMATION:
         blockers.append("Exact confirmation phrase is required")
 
-    result: dict[str, Any] = {
+    result = {
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "timestampUtc": utc_now(),
         "installMode": install_mode,
+        "decision": "HOLD" if blockers else "READY_FOR_AUTHORIZED_EXECUTION",
+        "executionPerformed": False,
         "rollbackRequired": True,
         "runtimeReadbackRequired": True,
         "blockers": blockers,
         "evidenceReferences": evidence_refs,
     }
-    if blockers:
-        result.update({"decision": "HOLD", "executionPerformed": False})
-        print(json.dumps(result, sort_keys=True))
-        return 0
-
-    work_dir = actions.output_dir(parameters, correlation_id)
-    result["outputDir"] = str(work_dir)
-    reconciliation = actions.reconcile(
-        parameters, work_dir, steps=steps, mutate=install_mode != "validate"
-    )
-    result["reconciliation"] = reconciliation
-    result["decision"] = reconciliation["outcome"]
-    result["executionPerformed"] = reconciliation["executionPerformed"]
-    if (
-        install_mode == "reconcile-and-go-live"
-        and reconciliation["outcome"] == "EXECUTED"
-    ):
-        go_live = actions.go_live_execute(parameters, work_dir)
-        result["goLive"] = go_live
-        result["decision"] = go_live.get("decision") or "FAILED"
-        result["executionPerformed"] = bool(
-            result["executionPerformed"] or go_live.get("executionPerformed")
-        )
-    print(json.dumps(result, sort_keys=True, default=str))
+    print(json.dumps(result, sort_keys=True))
     return 0
 
 

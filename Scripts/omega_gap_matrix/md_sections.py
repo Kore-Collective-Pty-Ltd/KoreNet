@@ -148,10 +148,9 @@ This is a large, real system. It is not a shell.
 | Open gaps | {len(self.open_gaps)} (P0 {self.sev_counts.get('P0',0)}, P1 {self.sev_counts.get('P1',0)}, P2 {self.sev_counts.get('P2',0)}, P3 {self.sev_counts.get('P3',0)}, P4 {self.sev_counts.get('P4',0)}) |
 | Closed gaps retained for audit | {len(self.closed_gaps)} |
 
-No family is absent. The {tot['unownedFamilies']} families with no owning component all have
-source-code references — UETR alone appears in 4,047 source files. They are **un-owned, not
-missing**, which is a different and more tractable problem. All 17 families assessed under
-G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
+No family is absent. The 17 families with no owning component all have source-code references —
+UETR alone appears in 4,047 source files. They are **un-owned, not missing**, which is a different
+and more tractable problem.
 
 ## Family register
 
@@ -174,7 +173,7 @@ Low-complexity items that measurably move the assessment.
 3. Ingress hostname ownership resolves to the oldest claimant, silently — G-P1-006.
 4. A wildcard `*.korenet.cloud` ingress answers undefined hosts with a healthy document — G-P1-006.
 5. Payment state is fragmented across six divergent stores with no canonical owner — G-P0-009.
-6. {tot['unownedFamilies']} substantial capabilities have no owning component — G-P2-001 (ownership decisions recorded for all 17 assessed families).
+6. 17 substantial capabilities have no owning component — G-P2-001.
 7. {tot['duplicateGroups']} duplicate component-name groups create ambiguous ownership — G-P1-012.
 8. `korenet-api` is a single point of failure hosting PNR, fleet governance and most financial controllers.
 9. The runbook executor's registry is hardcoded, so every new runbook costs an image rebuild — G-P1-004.
@@ -792,7 +791,7 @@ proof artifacts, the self-asserted reconciliation flags and the self-issued ackn
 | Posting / availability state | NOT EVIDENCED | Depends on the absent statement store |
 | Reconciliation | STRUCTURALLY IMPOSSIBLE | No statement table exists (G-P0-007) |
 | Reserve accounting | NOT EVIDENCED | 374 of 408 nostro rows carry placeholder account numbers (G-P0-006) |
-| Collateral | OWNED DIRECTORY | services/korecollateral owns the family; 379 source mentions, capability verification outstanding |
+| Collateral | UNOWNED | 379 source mentions, no owning component (G-P2-001) |
 | Treasury | PRESENT, UNVERIFIED | Reservation service is correct; not wired to direct dispatch (G-P1-001) |
 | Liquidity | PRESENT | Classify -> haircut -> pools -> pairs implemented with `Decimal` money and a 1% initial release |
 | Bank reconciliation | ABSENT | G-P0-007 |

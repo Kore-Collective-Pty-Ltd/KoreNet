@@ -53,7 +53,7 @@ namespace KoreNet.API.Services
             ["ABSAZAJJ"] = "https://api.absa.co.za",
             ["CABLZAJJ"] = "https://api.capitecbank.co.za",
             ["NEDSZAJJ"] = "https://api.nedbank.co.za",
-            ["SBZAZAJJ"] = "https://openbanking.standardbank.co.za",
+            ["SBZAZAJJ"] = "https://api.standardbank.co.za",
             ["IVESZAJJ"] = "https://api.investec.co.za",
             ["DLRSZAJJ"] = "https://api.discoverybank.co.za",
             ["CBZAZAJJ"] = "https://api.tymebank.co.za",

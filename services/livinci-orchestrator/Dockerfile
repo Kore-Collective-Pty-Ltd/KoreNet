@@ -29,7 +29,6 @@ COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY services/livinci-orchestrator/main.py /app/main.py
 COPY services/livinci-orchestrator/security.py /app/security.py
-COPY services/shared/agent_self_heartbeat.py /app/agent_self_heartbeat.py
 
 RUN chown -R livinci:livinci /app
 USER livinci

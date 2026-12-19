@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Common.Fabric.Messaging;
 using Azure.Messaging.ServiceBus;
 using KoreNet.AccountsOrchestrator.Module.Interfaces;
 using KoreNet.AccountsOrchestrator.Module.Models;
@@ -50,7 +49,6 @@ public class UVEventService : IUVEventService
         message.ApplicationProperties["BankCaseId"] = uvEvent.BankCaseId;
         message.ApplicationProperties["Timestamp"] = uvEvent.Timestamp.ToString("O");
 
-        EventEnvelopeStamping.Apply(message, uvEvent, "service:accounts-orchestrator-module"); // PUB-05
         if (_eventSender != null)
         {
             await _eventSender.SendMessageAsync(message, cancellationToken);
@@ -64,7 +62,7 @@ public class UVEventService : IUVEventService
         if (_auditSender == null)
             return;
 
-        var auditPayload = new
+        var auditMessage = new ServiceBusMessage(JsonSerializer.Serialize(new
         {
             uvEvent.Id,
             uvEvent.EventType,
@@ -72,15 +70,13 @@ public class UVEventService : IUVEventService
             uvEvent.Timestamp,
             Source = "AccountsOrchestrator",
             uvEvent.Payload
-        };
-        var auditMessage = new ServiceBusMessage(JsonSerializer.Serialize(auditPayload))
+        }))
         {
             ContentType = "application/json",
             Subject = "AUDIT_" + uvEvent.EventType.ToString(),
             MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             CorrelationId = uvEvent.Id
         };
-        EventEnvelopeStamping.Apply(auditMessage, auditPayload, "service:accounts-orchestrator-module"); // PUB-05
 
         await _auditSender.SendMessageAsync(auditMessage, cancellationToken);
     }

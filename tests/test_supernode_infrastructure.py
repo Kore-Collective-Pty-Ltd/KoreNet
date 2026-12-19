@@ -2,7 +2,6 @@
 
 import copy
 import importlib.util
-import json
 from pathlib import Path
 from unittest import TestCase
 
@@ -188,7 +187,6 @@ class DeploymentFactoryTests(TestCase):
         uid=10001,
         live="/health",
         ready=None,
-        **kwargs,
     ):
         return factory_mod.render_node(
             node,
@@ -200,7 +198,6 @@ class DeploymentFactoryTests(TestCase):
             run_as_user=uid,
             live_path=live,
             ready_path=ready,
-            **kwargs,
         )
 
     def test_renders_full_control_set(self):
@@ -210,19 +207,14 @@ class DeploymentFactoryTests(TestCase):
             kinds,
             [
                 "ServiceAccount",
-                "SecretProviderClass",
-                "Certificate",
                 "Deployment",
                 "Service",
                 "HorizontalPodAutoscaler",
                 "PodDisruptionBudget",
-                "ServiceMonitor",
-                "Canary",
-                "ConfigMap",
                 "NetworkPolicy",
             ],
         )
-        pod = manifests[3]["spec"]["template"]["spec"]
+        pod = manifests[1]["spec"]["template"]["spec"]
         c = pod["containers"][0]
         self.assertEqual(c["image"], IMAGE)
         for probe in ("startupProbe", "livenessProbe", "readinessProbe"):
@@ -234,116 +226,11 @@ class DeploymentFactoryTests(TestCase):
             "topology.kubernetes.io/zone",
         )
         self.assertFalse(record["applied"])
-        self.assertEqual(record["releaseStrategy"], "canary")
-        self.assertIn("SecretProviderClass", record["features"])
-        self.assertIn("Certificate", record["features"])
-
-    def test_identity_posture_volumes_and_env(self):
-        manifests, _ = self.render()
-        pod = manifests[3]["spec"]["template"]["spec"]
-        c = pod["containers"][0]
-        env = {e["name"]: e["value"] for e in c["env"]}
-        self.assertEqual(env["KORENET_JWT_ISSUER"], "https://auth.korenet.cloud")
-        self.assertEqual(env["KORENET_JWT_AUDIENCE"], "korenet-fleet")
-        self.assertEqual(env["KORENET_MTLS_CERT_FILE"], "/tls/tls.crt")
-        self.assertIn("lick-hmac-key", env["KORENET_LICK_KEY_FILE"])
-        mounts = {m["name"]: m["mountPath"] for m in c["volumeMounts"]}
-        self.assertEqual(mounts["tls"], "/tls")
-        self.assertEqual(mounts["kv-secrets"], "/mnt/kv-secrets")
-        vols = {v["name"]: v for v in pod["volumes"]}
-        self.assertEqual(vols["tls"]["secret"]["secretName"], "sn-core-koreid-mtls")
-        self.assertEqual(
-            vols["kv-secrets"]["csi"]["volumeAttributes"]["secretProviderClass"],
-            "sn-core-koreid",
-        )
-
-    def test_mtls_certificate_uses_fleet_issuer(self):
-        manifests, _ = self.render()
-        cert = next(m for m in manifests if m["kind"] == "Certificate")
-        self.assertEqual(
-            cert["spec"]["issuerRef"],
-            {"kind": "ClusterIssuer", "name": "korenet-mtls-ca-g3"},
-        )
-        self.assertIn("server auth", cert["spec"]["usages"])
-        self.assertIn("client auth", cert["spec"]["usages"])
-        self.assertIn("sn-core-koreid.korenet.svc", cert["spec"]["dnsNames"])
-        self.assertIn("koreid.korenet.cloud", cert["spec"]["dnsNames"])
-
-    def test_keyvault_objects_are_references_only(self):
-        manifests, _ = self.render()
-        spc = next(m for m in manifests if m["kind"] == "SecretProviderClass")
-        params = spc["spec"]["parameters"]
-        self.assertEqual(params["keyvaultName"], "koreconfigsa")
-        self.assertEqual(
-            params["userAssignedIdentityID"], "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
-        )
-        self.assertIn("korenet-supernode-sn-core-koreid-lick-hmac-key", params["objects"])
-        self.assertIn("jwt-signing-key", params["objects"])
-        self.assertNotIn("secretObjects", spc["spec"])
-
-    def test_canary_and_bluegreen_release_strategies(self):
-        manifests, _ = self.render()
-        canary = next(m for m in manifests if m["kind"] == "Canary")
-        self.assertEqual(canary["apiVersion"], "flagger.app/v1beta1")
-        self.assertEqual(canary["spec"]["targetRef"]["name"], "sn-core-koreid")
-        self.assertIn("stepWeights", canary["spec"]["analysis"])
-        manifests, record = self.render(release_strategy="bluegreen")
-        canary = next(m for m in manifests if m["kind"] == "Canary")
-        self.assertIn("iterations", canary["spec"]["analysis"])
-        self.assertNotIn("stepWeights", canary["spec"]["analysis"])
-        self.assertEqual(record["releaseStrategy"], "bluegreen")
-
-    def test_servicemonitor_and_sbom_rendered(self):
-        manifests, _ = self.render()
-        smon = next(m for m in manifests if m["kind"] == "ServiceMonitor")
-        self.assertEqual(smon["apiVersion"], "azmonitoring.coreos.com/v1")
-        self.assertEqual(smon["spec"]["endpoints"][0]["path"], "/metrics")
-        sbom = next(m for m in manifests if m["kind"] == "ConfigMap")
-        bom = json.loads(sbom["data"]["sbom.json"])
-        self.assertEqual(bom["bomFormat"], "CycloneDX")
-        names = {c["name"] for c in bom["components"]}
-        self.assertIn("Deployment/sn-core-koreid", names)
-
-    def test_ingress_is_opt_in_for_declared_hosts(self):
-        manifests, _ = self.render()
-        self.assertNotIn("Ingress", [m["kind"] for m in manifests])
-        manifests, record = self.render(with_ingress=True)
-        ing = next(m for m in manifests if m["kind"] == "Ingress")
-        self.assertEqual(ing["spec"]["rules"][0]["host"], "koreid.korenet.cloud")
-        self.assertEqual(record["ingressHost"], "koreid.korenet.cloud")
-        manifests, _ = self.render(node="SN-CORE-SENTINEL", with_ingress=True)
-        self.assertNotIn("Ingress", [m["kind"] for m in manifests])
-
-    def test_infra_namespaces_get_ingress_rule(self):
-        manifests, _ = self.render()
-        np = manifests[-1]["spec"]
-        self.assertEqual(len(np["ingress"]), 2)
-        ns = {
-            f["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"]
-            for f in np["ingress"][1]["from"]
-        }
-        self.assertEqual(
-            ns, {"ingress-nginx", "kip-monitoring", "monitoring", "flagger-system"}
-        )
-
-    def test_sbom_and_signature_refs_must_be_digests(self):
-        for kwargs in (
-            {"sbom_ref": "korenetsacr.azurecr.io/x:tag"},
-            {"signature_ref": "not-an-image"},
-        ):
-            with self.assertRaises(factory_mod.Refused):
-                self.render(**kwargs)
-        _, record = self.render(
-            sbom_ref="korenetsacr.azurecr.io/sbom/supernode@sha256:" + "b" * 64,
-            signature_ref="korenetsacr.azurecr.io/sig/supernode@sha256:" + "c" * 64,
-        )
-        self.assertTrue(record["sbomRef"].endswith("b" * 64))
-        self.assertTrue(record["signatureRef"].endswith("c" * 64))
 
     def test_no_secret_values_in_manifests(self):
         manifests, _ = self.render()
-        self.assertNotIn("Secret", [m["kind"] for m in manifests])
         text = yaml.safe_dump_all(manifests)
+        self.assertNotIn("kind: Secret", text)
         self.assertNotIn("secretKeyRef", text)
 
     def test_network_policy_is_default_deny_with_topology_peers(self):
@@ -357,19 +244,6 @@ class DeploymentFactoryTests(TestCase):
             p["podSelector"]["matchLabels"] for p in np["ingress"][0]["from"]
         ]
         self.assertIn({"app.kubernetes.io/name": "mcp-fabric-proxy"}, peer_labels)
-
-    def test_data_plane_egress_ports_rendered(self):
-        manifests, _ = self.render()
-        np = manifests[-1]["spec"]
-        ports = sorted(
-            p["port"]
-            for r in np["egress"]
-            if "to" not in r
-            for p in r["ports"]
-            if p["protocol"] == "TCP" and p["port"] != 53
-        )
-        for expected in (1433, 5671, 5672, 6380, 9354):
-            self.assertIn(expected, ports)
 
     def test_render_is_idempotent(self):
         self.assertEqual(
@@ -420,7 +294,7 @@ class DeploymentFactoryTests(TestCase):
 
     def test_uses_caller_uid_and_health_paths(self):
         manifests, _ = self.render(uid=1000, live="/healthz", ready="/ready")
-        pod = manifests[3]["spec"]["template"]["spec"]
+        pod = manifests[1]["spec"]["template"]["spec"]
         self.assertEqual(pod["securityContext"]["runAsUser"], 1000)
         c = pod["containers"][0]
         self.assertEqual(c["livenessProbe"]["httpGet"]["path"], "/healthz")

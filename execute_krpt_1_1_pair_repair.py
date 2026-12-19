@@ -244,7 +244,7 @@ class KRPT11PairRepairExecutor:
                 "nostro_swift": "CITIUS33",
                 "nostro_currency": "USD",
                 "nostro_balance": Decimal("0"),
-                "vostro_account_id": "STANDARD-BANK-VOSTRO-REMOVED-PENDING-REONBOARDING",
+                "vostro_account_id": "STANDARD-BANK-VOSTRO-421058796",
                 "vostro_bank": "Standard Bank",
                 "vostro_swift": "SBZAZAJJ",
                 "vostro_currency": "ZAR",
@@ -300,7 +300,7 @@ class KRPT11PairRepairExecutor:
                 "nostro_swift": "IVESZAJJ",
                 "nostro_currency": "ZAR",
                 "nostro_balance": Decimal("0"),
-                "vostro_account_id": "STANDARD-BANK-VOSTRO-REMOVED-PENDING-REONBOARDING",
+                "vostro_account_id": "STANDARD-BANK-VOSTRO-421058796",
                 "vostro_bank": "Standard Bank",
                 "vostro_swift": "SBZAZAJJ",
                 "vostro_currency": "ZAR",
@@ -336,7 +336,6 @@ class KRPT11PairRepairExecutor:
                 "vault_id": "EMIRATES-NBD-NOSTRO-VAULT-AED",
             },
         ]
-        pairs_data = [pair for pair in pairs_data if pair.get("vostro_bank") != "Standard Bank"]
 
         for pair_data in pairs_data:
             self.nostro_vostro_pairs.append(NostroVostroPair(**pair_data))

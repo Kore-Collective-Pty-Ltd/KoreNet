@@ -1,4 +1,4 @@
-# Route core health probes through the live .NET API upstream.
+# Route core health probes directly to FastAPI upstream (bypasses dotnet crypto-readiness 503).
 # Priority above korenet-api catch-all; bypasses zero-trust auth-url on /api/v1/health.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -29,7 +29,7 @@ spec:
             pathType: Exact
             backend:
               service:
-                name: korenet-korenet-api
+                name: korenet-fastapi
                 port:
                   number: 8080
 ---

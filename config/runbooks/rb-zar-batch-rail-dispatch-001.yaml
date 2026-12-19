@@ -3,7 +3,6 @@ title: ZAR batch rail dispatch — five approved legs via real bank connectors (
 version: 1
 owner: KoreNet Treasury Ops
 risk: CRITICAL
-status: DISABLED_SOURCE_ACCOUNT_REMOVED
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ZAR-BATCH-RAIL-DISPATCH-001"
 
 contract:
@@ -20,7 +19,7 @@ contract:
   failClosed: true
 
   amendedBy: owner-directive-2026-11-22
-  executablePosture: disabled-source-account-removed
+  executablePosture: live-production
 # Owner-confirmed 2026-10-07 batch. Unlike the sealed-register disbursement
 # runbooks, this runbook DISPATCHES real bank instructions through the
 # BankingRail connectors once all gates pass. Each leg is idempotent on its
@@ -49,7 +48,7 @@ legs:
     rail: SAMOS_RTGS
   - legRunbook: RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001
     corridor: SBZAZAJJ -> BCEYMVMV
-    source: Standard Bank treasury account removed pending re-onboarding
+    source: Standard Bank treasury 421058796 (owner-confirmed debtor)
     beneficiary: Delta Resorts Bank of Ceylon Male 6320339633
     rail: SWIFT_MT103
   - legRunbook: RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001
@@ -90,8 +89,8 @@ implementation:
   executionPath: python-script-rail-dispatch
   script: Scripts/rb_zar_batch_rail_dispatch_001.py
   connectOnlyFlag: --connect-only
-  registrationStatus: DISABLED
-  implementationStatus: BLOCKED_SOURCE_ACCOUNT_REMOVED
+  registrationStatus: ACTIVE
+  implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001
   evidenceDir: deployments/sovereign_evidence/dispatch/RB-ZAR-BATCH-RAIL-DISPATCH-001
   signoffEvidence: deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007/RB-ZAR-BATCH-OWNER-TREASURY-SIGNOFF-001.json

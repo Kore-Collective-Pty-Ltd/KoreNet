@@ -27,8 +27,6 @@ namespace KoreNet.API.Controllers
         private readonly IRegulatoryComplianceEngine _complianceEngine;
         private readonly IAzureGlobalValidatorNetwork _validatorNetwork;
         private readonly ICBDCIntegrationService _cbdcService;
-        private readonly IULLStateStore _store;
-        private readonly IULLLedgerIngestionService _ingestion;
 
         public UniversalLiquidityLedgerController(
             IUniversalLiquidityLedgerService ullService,
@@ -37,9 +35,7 @@ namespace KoreNet.API.Controllers
             IAzureGlobalValidatorNetwork validatorNetwork,
             ICBDCIntegrationService cbdcService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
-            IULLStateStore store,
-            IULLLedgerIngestionService ingestion)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -48,8 +44,6 @@ namespace KoreNet.API.Controllers
             _complianceEngine = complianceEngine;
             _validatorNetwork = validatorNetwork;
             _cbdcService = cbdcService;
-            _store = store;
-            _ingestion = ingestion;
         }
 
         private IActionResult ProductionEndpointUnavailable(string operation) =>
@@ -102,65 +96,6 @@ namespace KoreNet.API.Controllers
             var snapshotTime = timestamp ?? DateTime.UtcNow;
             var snapshot = await _ullService.ComputeGlobalLiquidityAsync(snapshotTime, ct);
             return Ok(snapshot);
-        }
-
-        /// <summary>
-        /// Ingest a core-ledger entry envelope directly (replay/backfill path). Same validation
-        /// and idempotency as the Service Bus consumer: rejected entries are counted, duplicates
-        /// are skipped, nothing is double-applied.
-        /// </summary>
-        [HttpPost("ingest")]
-        public async Task<IActionResult> IngestLedgerEntry([FromBody] ULLCoreLedgerEntry entry, CancellationToken ct = default)
-        {
-            var result = await _ingestion.IngestAsync(entry, "api:ingest", ct);
-            return result.Accepted ? Ok(result) : UnprocessableEntity(result);
-        }
-
-        /// <summary>Recent applied journal entries, newest first.</summary>
-        [HttpGet("journal")]
-        public async Task<IActionResult> GetJournal([FromQuery] int limit = 50, CancellationToken ct = default)
-            => Ok(await _store.GetJournalAsync(limit));
-
-        /// <summary>Institutions ULL tracks, with positions and account balances.</summary>
-        [HttpGet("institutions")]
-        public async Task<IActionResult> GetInstitutions(CancellationToken ct = default)
-        {
-            var institutions = await _store.GetInstitutionsAsync();
-            var positions = await _store.GetPositionsAsync();
-            var result = new List<object>();
-            foreach (var i in institutions)
-            {
-                result.Add(new
-                {
-                    i.InstitutionId, i.Bic, i.Name, i.Region, i.Jurisdiction, i.Type, i.FirstSeenAt,
-                    positions = positions.Where(p => p.InstitutionId == i.InstitutionId).ToList(),
-                    accounts = await _store.GetAccountPositionsAsync(i.InstitutionId)
-                });
-            }
-            return Ok(result);
-        }
-
-        /// <summary>Ingestion liveness: subscription state plus applied/rejected counters.</summary>
-        [HttpGet("ingest/stats")]
-        public async Task<IActionResult> GetIngestionStats(CancellationToken ct = default)
-        {
-            var stats = await _store.GetIngestionStatsAsync();
-            return Ok(new
-            {
-                stats.EntriesApplied, stats.DuplicatesSkipped, stats.EntriesRejected,
-                stats.LastAppliedAt, stats.LastTrn, stats.AppliedLastMinute, stats.AppliedLastHour,
-                subscribed = _ingestion.Subscribed,
-                subscribedAt = _ingestion.SubscribedAt,
-                subscriptionError = _ingestion.SubscriptionError
-            });
-        }
-
-        /// <summary>Release a CBDC circuit breaker for a jurisdiction.</summary>
-        [HttpPost("emergency/circuit-breaker/{jurisdiction}/release")]
-        public async Task<IActionResult> ReleaseCircuitBreaker(string jurisdiction, CancellationToken ct = default)
-        {
-            var released = await _cbdcService.ReleaseEmergencyCircuitBreakerAsync(jurisdiction, User?.Identity?.Name ?? "api", ct);
-            return released ? Ok(new { released = true, jurisdiction }) : NotFound(new { released = false, jurisdiction, detail = "no engaged circuit breaker for this jurisdiction" });
         }
         /// <summary>
         /// Validate Compliance.
@@ -382,25 +317,14 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public async Task<IActionResult> Metrics()
+        public IActionResult Metrics()
         {
-            if (!_store.IsAvailable)
-                return StatusCode(503, new { service = "UniversalLiquidityLedger", status = "UNAVAILABLE", detail = "state store disconnected", timestamp = DateTime.UtcNow.ToString("O") });
-            var (requests, errors) = await _store.GetRequestCountersAsync();
-            var ing = await _store.GetIngestionStatsAsync();
             return Ok(new
             {
                 service = "UniversalLiquidityLedger",
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = requests,
-                errorCount = errors,
-                ledgerEntriesApplied = ing.EntriesApplied,
-                ledgerEntriesRejected = ing.EntriesRejected,
-                duplicatesSkipped = ing.DuplicatesSkipped,
-                appliedLastMinute = ing.AppliedLastMinute,
-                appliedLastHour = ing.AppliedLastHour,
-                lastAppliedAt = ing.LastAppliedAt,
-                lastTrn = ing.LastTrn,
+                requestCount = 0,
+                errorCount = 0,
                 version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });

@@ -31,7 +31,7 @@
 | Field | Value |
 |---|---|
 | Amount | USD 777,777.77 |
-| Debtor | Kore Collective Pty Ltd — BofA treasury `488134XXXXXX0985` (`BOFA-NOSTRO-USD-001`), routing `026009593` |
+| Debtor | Kore Collective Pty Ltd — BofA treasury `4881349780280985` (`BOFA-NOSTRO-USD-001`), routing `026009593` |
 | Creditor | MEDIA LAW GROUP IOLTA `138135116634`, ACH `125000024` / wire `026009593` — verified against CIS PDF + docx |
 | **COLLISION FLAG** | `138135116634` is also recorded in `config/accounts/bank-of-america.yaml` as `SOV-BOFAUS3N-138135116634` "Bank of America Treasury Corridor" (blocked in `mlg-iolta-beneficiary.yaml`, unresolved). Bank-side confirmation of the account holder is **required** — this instruction may be a KoreNet-to-KoreNet posting, not a payment to MLG. |
 | Rail | ACH_US · INTRA_BANK_BOOK |

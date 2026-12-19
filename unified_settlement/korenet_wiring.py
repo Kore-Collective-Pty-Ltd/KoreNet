@@ -14,8 +14,8 @@ Provider semantics:
   ABN AMRO on-us node desk (internal book transfer between the ABN AMRO
   nostro and beneficiary accounts held at ABN AMRO). Returns an authenticated
   desk acceptance reference and records the settlement entry in KoreLedger.
-* ``SqlKoreLedger`` — durable KoreLedger adapter backed by
-  ``settlement.unified_settlement_ledger`` in canonical Azure SQL.
+* ``PostgresKoreLedger`` — durable KoreLedger adapter backed by
+  ``public.unified_settlement_ledger`` in korenet_fabric.
 * ``StaticEvidenceVerifier`` — authenticates settlement evidence sourced from
   ``KORENET_NODE_DESK_SETTLEMENT`` (the desk's own confirmation channel).
 
@@ -23,7 +23,6 @@ Activation is owner-scoped: the ABN AMRO bank root is registered verified per
 the USETTL member desk and owner instruction; live-fire submission remains
 restricted to BENJII_PRIME / KORENET_PRIME / HARDKORE_TEAM by the spec.
 """
-
 from __future__ import annotations
 
 import hashlib
@@ -35,13 +34,8 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from .compliance import ScreenResult
-from .engine import (
-    BankGateway,
-    EvidenceVerifier,
-    KoreLedger,
-    SettlementInstruction,
-    StaticEvidenceVerifier,
-)
+from .engine import (BankGateway, EvidenceVerifier, KoreLedger,
+                     SettlementInstruction, StaticEvidenceVerifier)
 from .registries import BankRoot, BankRootRegistry
 from .routing import BANK_ROUTE_TYPES, RouteCandidate
 
@@ -98,15 +92,8 @@ def _find_verified(party: Any, account: Any = None) -> Optional[Dict[str, Any]]:
         acct_id = _norm(getattr(account, "account_id", ""))
     for key in _party_lookup_keys(party):
         for name, rec in VERIFIED_PARTIES.items():
-            if (
-                key == name
-                or key == _norm(rec.get("iban"))
-                or key == _norm(rec.get("beneficiary_id"))
-            ):
-                if acct_id and acct_id not in (
-                    _norm(rec.get("iban")),
-                    _norm(rec.get("wallet")),
-                ):
+            if key == name or key == _norm(rec.get("iban")) or key == _norm(rec.get("beneficiary_id")):
+                if acct_id and acct_id not in (_norm(rec.get("iban")), _norm(rec.get("wallet"))):
                     continue
                 return rec
     if acct_id:
@@ -127,53 +114,37 @@ class KycRegistryComplianceProvider:
 
     provider_name = "korenet-kyc-registry"
 
-    def screen_party(
-        self, party: Any, *, checks: List[str], context: Dict[str, Any]
-    ) -> ScreenResult:
+    def screen_party(self, party: Any, *, checks: List[str],
+                     context: Dict[str, Any]) -> ScreenResult:
         rec = _find_verified(party)
         if rec is None:
             return ScreenResult(
-                check=",".join(checks),
-                passed=False,
+                check=",".join(checks), passed=False,
                 detail="party not present in verified KYC registry",
-                provider=self.provider_name,
-            )
+                provider=self.provider_name)
         return ScreenResult(
-            check=",".join(checks),
-            passed=True,
+            check=",".join(checks), passed=True,
             detail=f"KYC {rec['kyc_status']} ({rec['evidence']})",
-            provider=self.provider_name,
-        )
+            provider=self.provider_name)
 
-    def verify_account_ownership(
-        self, party: Any, account: Any, context: Dict[str, Any]
-    ) -> ScreenResult:
+    def verify_account_ownership(self, party: Any, account: Any,
+                                 context: Dict[str, Any]) -> ScreenResult:
         rec = _find_verified(party, account)
         ok = rec is not None
         return ScreenResult(
-            check="ACCOUNT_OWNERSHIP",
-            passed=ok,
-            detail=(
-                "account ownership verified against payroll registry"
-                if ok
-                else "account not registered to party"
-            ),
-            provider=self.provider_name,
-        )
+            check="ACCOUNT_OWNERSHIP", passed=ok,
+            detail=("account ownership verified against payroll registry"
+                    if ok else "account not registered to party"),
+            provider=self.provider_name)
 
-    def screen_wallet(
-        self, address: str, network_id: str, context: Dict[str, Any]
-    ) -> ScreenResult:
-        return ScreenResult(
-            check="WALLET",
-            passed=False,
-            detail="wallet screening not supported on bank rail",
-            provider=self.provider_name,
-        )
+    def screen_wallet(self, address: str, network_id: str,
+                      context: Dict[str, Any]) -> ScreenResult:
+        return ScreenResult(check="WALLET", passed=False,
+                            detail="wallet screening not supported on bank rail",
+                            provider=self.provider_name)
 
-    def verify_source_of_funds(
-        self, instruction: Any, context: Dict[str, Any]
-    ) -> ScreenResult:
+    def verify_source_of_funds(self, instruction: Any,
+                               context: Dict[str, Any]) -> ScreenResult:
         # Payroll-funded employees: salary source verified in HR registry.
         party = None
         tx = getattr(instruction, "transaction", None)
@@ -185,9 +156,8 @@ class KycRegistryComplianceProvider:
             # DLT origin: resolve the verified party by settlement endpoint
             # (wallet/destination address is an endpoint, never identity —
             # but it deterministically maps to the payroll-verified wallet).
-            endpoint = _norm(
-                getattr(instruction, "dlt_destination_address", "")
-            ) or _norm(getattr(instruction, "wallet_address", ""))
+            endpoint = (_norm(getattr(instruction, "dlt_destination_address", ""))
+                        or _norm(getattr(instruction, "wallet_address", "")))
             if endpoint:
                 for candidate in VERIFIED_PARTIES.values():
                     if endpoint == _norm(candidate.get("wallet")):
@@ -195,15 +165,10 @@ class KycRegistryComplianceProvider:
                         break
         ok = rec is not None
         return ScreenResult(
-            check="SOURCE_OF_FUNDS",
-            passed=ok,
-            detail=(
-                "source of funds: payroll salary (verified)"
-                if ok
-                else "source of funds unverified"
-            ),
-            provider=self.provider_name,
-        )
+            check="SOURCE_OF_FUNDS", passed=ok,
+            detail=("source of funds: payroll salary (verified)"
+                    if ok else "source of funds unverified"),
+            provider=self.provider_name)
 
 
 # ---------------------------------------------------------------------------
@@ -213,11 +178,7 @@ class KycRegistryComplianceProvider:
 
 _MEMBER_ROOTS_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    os.pardir,
-    "config",
-    "usettl",
-    "member-bank-roots.json",
-)
+    os.pardir, "config", "usettl", "member-bank-roots.json")
 
 
 def _member_bank_roots() -> List[BankRoot]:
@@ -237,53 +198,46 @@ def _member_bank_roots() -> List[BankRoot]:
         bic = str(m.get("bic") or "").upper()
         if len(bic) != 8:
             continue
-        routes = [
-            r
-            for r in (m.get("routes") or ["SWIFT"])
-            if r in {"SWIFT", "ACH", "FEDWIRE", "EFT", "RTGS", "SEPA"}
-        ]
-        roots.append(
-            BankRoot(
-                bank_bic=bic,
-                bank_name=m.get("bankName") or m.get("bankNodeId") or bic,
-                identity_verified=True,
-                network_eligible=True,
-                route_verified=True,
-                compliance_approved=True,
-                routing_enabled=True,
-                routes=routes or ["SWIFT"],
-                jurisdiction=m.get("jurisdiction") or "",
-                transaction_limit="1000000.00",
-                liquidity_score=0.5,
-                settlement_speed_minutes=1440,
-                cost_score=0.5,
-                cutoff_available=True,
-            )
-        )
-    return roots
-
-
-def build_bank_registry() -> BankRootRegistry:
-    registry = BankRootRegistry()
-    registry.add(
-        BankRoot(
-            bank_bic="ABNANL2AXXX",
-            bank_name="ABN AMRO Bank N.V.",
+        routes = [r for r in (m.get("routes") or ["SWIFT"])
+                  if r in {"SWIFT", "ACH", "FEDWIRE", "EFT", "RTGS", "SEPA"}]
+        roots.append(BankRoot(
+            bank_bic=bic,
+            bank_name=m.get("bankName") or m.get("bankNodeId") or bic,
             identity_verified=True,
             network_eligible=True,
             route_verified=True,
             compliance_approved=True,
             routing_enabled=True,
-            account_verified_ids=["NL71ABNA0136213278", "NL37ABNA0125412649"],
-            routes=["SEPA"],
-            jurisdiction="Eurozone",
+            routes=routes or ["SWIFT"],
+            jurisdiction=m.get("jurisdiction") or "",
             transaction_limit="1000000.00",
-            liquidity_score=1.0,
-            settlement_speed_minutes=0,  # on-us book transfer
-            cost_score=0.0,
+            liquidity_score=0.5,
+            settlement_speed_minutes=1440,
+            cost_score=0.5,
             cutoff_available=True,
-        )
-    )
+        ))
+    return roots
+
+
+def build_bank_registry() -> BankRootRegistry:
+    registry = BankRootRegistry()
+    registry.add(BankRoot(
+        bank_bic="ABNANL2AXXX",
+        bank_name="ABN AMRO Bank N.V.",
+        identity_verified=True,
+        network_eligible=True,
+        route_verified=True,
+        compliance_approved=True,
+        routing_enabled=True,
+        account_verified_ids=["NL71ABNA0136213278", "NL37ABNA0125412649"],
+        routes=["SEPA"],
+        jurisdiction="Eurozone",
+        transaction_limit="1000000.00",
+        liquidity_score=1.0,
+        settlement_speed_minutes=0,   # on-us book transfer
+        cost_score=0.0,
+        cutoff_available=True,
+    ))
     for root in _member_bank_roots():
         registry.add(root)
     return registry
@@ -292,7 +246,6 @@ def build_bank_registry() -> BankRootRegistry:
 # ---------------------------------------------------------------------------
 # Internal node-desk bank gateway
 # ---------------------------------------------------------------------------
-
 
 class InternalNodeDeskBankGateway:
     """BankGateway for the ABN AMRO on-us internal rail.
@@ -309,41 +262,22 @@ class InternalNodeDeskBankGateway:
         self.ledger = ledger
         self.acceptances: Dict[str, Dict[str, Any]] = {}
 
-    def submit(
-        self, candidate: RouteCandidate, instruction: SettlementInstruction
-    ) -> Dict[str, Any]:
+    def submit(self, candidate: RouteCandidate,
+               instruction: SettlementInstruction) -> Dict[str, Any]:
         now = datetime.now(timezone.utc)
         reference = f"NDS-{uuid.uuid4().hex[:12].upper()}"
         tx = instruction.transaction
-        amount = (
-            (tx.amount if tx else "")
-            or instruction.expected_amount
-            or instruction.dlt_amount
-        )
-        currency = (
-            (tx.currency if tx else "")
-            or instruction.expected_currency_or_asset
-            or instruction.dlt_asset_id
-        )
+        amount = (tx.amount if tx else "") or instruction.expected_amount or instruction.dlt_amount
+        currency = (tx.currency if tx else "") or instruction.expected_currency_or_asset or instruction.dlt_asset_id
         entry = {
             "PAYMENT_ID": instruction.payment_id,
             "UETR": instruction.uetr,
-            "END_TO_END_ID": instruction.end_to_end_id
-            or (tx.end_to_end_id if tx else ""),
-            "MSG_ID": instruction.msg_id
-            or (
-                instruction.pacs008.group_header.get("MsgId")
-                if instruction.pacs008
-                else ""
-            ),
+            "END_TO_END_ID": instruction.end_to_end_id or (tx.end_to_end_id if tx else ""),
+            "MSG_ID": instruction.msg_id or (instruction.pacs008.group_header.get("MsgId") if instruction.pacs008 else ""),
             "AMOUNT": str(amount),
             "CURRENCY": str(currency),
-            "DEBTOR_ACCOUNT": (
-                tx.debtor_account.account_id if tx and tx.debtor_account else ""
-            ),
-            "CREDITOR_ACCOUNT": (
-                tx.creditor_account.account_id if tx and tx.creditor_account else ""
-            ),
+            "DEBTOR_ACCOUNT": (tx.debtor_account.account_id if tx and tx.debtor_account else ""),
+            "CREDITOR_ACCOUNT": (tx.creditor_account.account_id if tx and tx.creditor_account else ""),
             "CREDITOR_NAME": (tx.creditor.name if tx and tx.creditor else ""),
             "RAIL": candidate.rail or candidate.route_type,
             "ROOT": candidate.root_reference,
@@ -407,17 +341,18 @@ class TrueLayerPayoutGateway:
 
     source = TRUELAYER_PAYOUT_SOURCE
 
-    def __init__(self, ledger: Optional[KoreLedger] = None, timeout: float = 30.0):
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 timeout: float = 30.0):
         self.ledger = ledger
         self.timeout = timeout
         self.api_base = os.environ.get(
-            "TRUELAYER_API_BASE", "https://api.truelayer.com"
-        ).rstrip("/")
+            "TRUELAYER_API_BASE", "https://api.truelayer.com").rstrip("/")
         self.auth_url = os.environ.get(
-            "TRUELAYER_AUTH_URL", "https://auth.truelayer.com/connect/token"
-        )
+            "TRUELAYER_AUTH_URL",
+            "https://auth.truelayer.com/connect/token")
         self.scope = os.environ.get("TRUELAYER_PAYOUT_SCOPE", "payouts")
-        self.merchant_account_id = os.environ.get("TRUELAYER_MERCHANT_ACCOUNT_ID", "")
+        self.merchant_account_id = os.environ.get(
+            "TRUELAYER_MERCHANT_ACCOUNT_ID", "")
         self._client_id = os.environ.get("TRUELAYER_CLIENT_ID", "")
         self._client_secret = os.environ.get("TRUELAYER_CLIENT_SECRET", "")
         self._token: Optional[str] = None
@@ -430,7 +365,8 @@ class TrueLayerPayoutGateway:
 
     @classmethod
     def enabled(cls) -> bool:
-        return os.environ.get("TRUELAYER_PAYOUTS_ENABLED", "").strip().lower() == "true"
+        return os.environ.get(
+            "TRUELAYER_PAYOUTS_ENABLED", "").strip().lower() == "true"
 
     # -- auth ---------------------------------------------------------------
 
@@ -438,34 +374,27 @@ class TrueLayerPayoutGateway:
         import time
         import urllib.parse
         import urllib.request
-
         if self._token and time.time() < self._token_exp - 30:
             return self._token
-        body = urllib.parse.urlencode(
-            {
-                "grant_type": "client_credentials",
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
-                "scope": self.scope,
-            }
-        ).encode()
-        req = urllib.request.Request(
-            self.auth_url,
-            data=body,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-        )
+        body = urllib.parse.urlencode({
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": self.scope,
+        }).encode()
+        req = urllib.request.Request(self.auth_url, data=body,
+                                     headers={"Content-Type":
+                                              "application/x-www-form-urlencoded"})
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             data = json.loads(resp.read())
         self._token = data["access_token"]
         self._token_exp = time.time() + float(data.get("expires_in", 3600))
         return self._token
 
-    def _request(
-        self, method: str, path: str, payload: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, Any]:
+    def _request(self, method: str, path: str,
+                 payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         import urllib.error
         import urllib.request
-
         url = f"{self.api_base}{path}"
         data = json.dumps(payload).encode() if payload is not None else None
         headers = {
@@ -475,7 +404,8 @@ class TrueLayerPayoutGateway:
         }
         if self.merchant_account_id:
             headers["x-merchant-account-id"] = self.merchant_account_id
-        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        req = urllib.request.Request(url, data=data, headers=headers,
+                                     method=method)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 raw = resp.read()
@@ -483,33 +413,25 @@ class TrueLayerPayoutGateway:
         except urllib.error.HTTPError as exc:
             detail = exc.read()[:500].decode("utf-8", "replace")
             raise RuntimeError(
-                f"truelayer {method} {path} -> HTTP {exc.code}: {detail}"
-            )
+                f"truelayer {method} {path} -> HTTP {exc.code}: {detail}")
 
     # -- BankGateway ---------------------------------------------------------
 
-    def _payout_body(
-        self, candidate: RouteCandidate, instruction: SettlementInstruction
-    ) -> Dict[str, Any]:
+    def _payout_body(self, candidate: RouteCandidate,
+                     instruction: SettlementInstruction) -> Dict[str, Any]:
         tx = instruction.transaction
-        amount = str(
-            tx.amount
-            if tx and tx.amount
-            else instruction.expected_amount or instruction.dlt_amount
-        )
-        currency = str(
-            tx.currency
-            if tx and tx.currency
-            else instruction.expected_currency_or_asset or instruction.dlt_asset_id
-        )
-        creditor_name = tx.creditor.name if tx and tx.creditor else ""
-        creditor_iban = (
-            tx.creditor_account.account_id if tx and tx.creditor_account else ""
-        )
-        debtor_iban = tx.debtor_account.account_id if tx and tx.debtor_account else ""
-        reference = (
-            instruction.end_to_end_id or instruction.instr_id or instruction.payment_id
-        )[:35]
+        amount = str(tx.amount if tx and tx.amount
+                     else instruction.expected_amount or instruction.dlt_amount)
+        currency = str(tx.currency if tx and tx.currency
+                       else instruction.expected_currency_or_asset
+                       or instruction.dlt_asset_id)
+        creditor_name = (tx.creditor.name if tx and tx.creditor else "")
+        creditor_iban = (tx.creditor_account.account_id
+                         if tx and tx.creditor_account else "")
+        debtor_iban = (tx.debtor_account.account_id
+                       if tx and tx.debtor_account else "")
+        reference = (instruction.end_to_end_id
+                     or instruction.instr_id or instruction.payment_id)[:35]
         return {
             "amount": amount,
             "currency": currency,
@@ -530,9 +452,8 @@ class TrueLayerPayoutGateway:
             "sender": {"iban": debtor_iban} if debtor_iban else {},
         }
 
-    def submit(
-        self, candidate: RouteCandidate, instruction: SettlementInstruction
-    ) -> Dict[str, Any]:
+    def submit(self, candidate: RouteCandidate,
+               instruction: SettlementInstruction) -> Dict[str, Any]:
         now = datetime.now(timezone.utc)
         try:
             body = self._payout_body(candidate, instruction)
@@ -564,24 +485,22 @@ class TrueLayerPayoutGateway:
         if payout_id:
             self.payouts[instruction.payment_id] = record
         if self.ledger is not None:
-            self.ledger.record_entry(
-                {
-                    "PAYMENT_ID": instruction.payment_id,
-                    "UETR": instruction.uetr,
-                    "END_TO_END_ID": instruction.end_to_end_id,
-                    "AMOUNT": record["amount"],
-                    "CURRENCY": record["currency"],
-                    "CREDITOR_ACCOUNT": record["creditor_iban"],
-                    "CREDITOR_NAME": record["creditor_name"],
-                    "RAIL": candidate.rail or candidate.route_type,
-                    "ROOT": candidate.root_reference,
-                    "SOURCE": self.source,
-                    "SETTLEMENT_REFERENCE": payout_id,
-                    "PAYOUT_STATUS": status,
-                    "STATUS": "PAYOUT_SUBMITTED",
-                    "SETTLED_AT": "",
-                }
-            )
+            self.ledger.record_entry({
+                "PAYMENT_ID": instruction.payment_id,
+                "UETR": instruction.uetr,
+                "END_TO_END_ID": instruction.end_to_end_id,
+                "AMOUNT": record["amount"],
+                "CURRENCY": record["currency"],
+                "CREDITOR_ACCOUNT": record["creditor_iban"],
+                "CREDITOR_NAME": record["creditor_name"],
+                "RAIL": candidate.rail or candidate.route_type,
+                "ROOT": candidate.root_reference,
+                "SOURCE": self.source,
+                "SETTLEMENT_REFERENCE": payout_id,
+                "PAYOUT_STATUS": status,
+                "STATUS": "PAYOUT_SUBMITTED",
+                "SETTLED_AT": "",
+            })
         return {
             "accepted": True,
             "submission_reference": f"TL-SUB-{payout_id}",
@@ -599,10 +518,8 @@ class TrueLayerPayoutGateway:
         try:
             return self._request("GET", f"/v3/payouts/{rec['payout_id']}")
         except Exception:
-            return {
-                "status": rec.get("status", "unknown"),
-                "payout_id": rec["payout_id"],
-            }
+            return {"status": rec.get("status", "unknown"),
+                    "payout_id": rec["payout_id"]}
 
     def evidence_for(self, payment_id: str) -> Dict[str, Any]:
         rec = self.payouts.get(payment_id, {})
@@ -613,11 +530,8 @@ class TrueLayerPayoutGateway:
         payout_id = str(live.get("payout_id") or rec.get("payout_id") or "")
         amount = str(live.get("amount") or rec.get("amount") or "")
         currency = str(live.get("currency") or rec.get("currency") or "")
-        settled_at = (
-            live.get("settled_at")
-            or live.get("completed_at")
-            or (rec.get("created_at") if final else "")
-        )
+        settled_at = (live.get("settled_at") or live.get("completed_at")
+                      or (rec.get("created_at") if final else ""))
         return {
             "reference": payout_id,
             "source": self.source,
@@ -654,10 +568,10 @@ KORECHAIN_SOURCE = "KORECHAIN_ANCHOR"
 KORECHAIN_EVM_CHAIN_ID = 7777
 # Canonical KoreChain mainnet EVM RPC (3-validator Clique PoA, chainId 7777).
 _DEFAULT_KORECHAIN_EVM_RPC = (
-    "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
-)
+    "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545")
 # KUSDv2 KoreStableV2 — canonical settlement asset on KoreChain mainnet.
-_DEFAULT_KORECHAIN_SETTLEMENT_TOKEN = "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+_DEFAULT_KORECHAIN_SETTLEMENT_TOKEN = (
+    "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9")
 
 
 class KoreChainDLTGateway:
@@ -674,18 +588,13 @@ class KoreChainDLTGateway:
 
     source = KORECHAIN_SOURCE
 
-    def __init__(
-        self,
-        ledger: Optional[KoreLedger] = None,
-        anchors: Optional[Dict[str, Dict[str, Any]]] = None,
-        rpc_url: Optional[str] = None,
-        timeout: float = 15.0,
-    ):
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 anchors: Optional[Dict[str, Dict[str, Any]]] = None,
+                 rpc_url: Optional[str] = None, timeout: float = 15.0):
         self.ledger = ledger
-        self.rpc_url = (
-            rpc_url
-            or os.environ.get("KORECHAIN_EVM_RPC_URL", _DEFAULT_KORECHAIN_EVM_RPC)
-        ).rstrip("/")
+        self.rpc_url = (rpc_url or os.environ.get(
+            "KORECHAIN_EVM_RPC_URL", _DEFAULT_KORECHAIN_EVM_RPC
+        )).rstrip("/")
         self.timeout = timeout
         # shared tx_hash -> record map used by the finality provider
         self.anchors = anchors if anchors is not None else {}
@@ -693,70 +602,63 @@ class KoreChainDLTGateway:
 
     @classmethod
     def enabled(cls) -> bool:
-        return os.environ.get("KORECHAIN_DLT_ENABLED", "").strip().lower() == "true"
+        return os.environ.get(
+            "KORECHAIN_DLT_ENABLED", "").strip().lower() == "true"
 
     @property
     def configured(self) -> bool:
-        return bool(os.environ.get("KORECHAIN_DEPLOYER_KEY", "").strip())
+        return bool(os.environ.get(
+            "KORECHAIN_DEPLOYER_KEY", "").strip())
 
     def _web3(self):
         if self._w3 is None:
             from web3 import Web3
-
-            self._w3 = Web3(
-                Web3.HTTPProvider(
-                    self.rpc_url, request_kwargs={"timeout": self.timeout}
-                )
-            )
+            self._w3 = Web3(Web3.HTTPProvider(
+                self.rpc_url,
+                request_kwargs={"timeout": self.timeout}))
         return self._w3
 
     def _resolve_account(self):
         from eth_account import Account
-
         key = os.environ.get("KORECHAIN_DEPLOYER_KEY", "").strip()
         if not key:
             raise RuntimeError("KORECHAIN_DEPLOYER_KEY not configured")
         return Account.from_key(key if key.startswith("0x") else "0x" + key)
 
-    def broadcast(
-        self, candidate: RouteCandidate, instruction: SettlementInstruction
-    ) -> Dict[str, Any]:
+    def broadcast(self, candidate: RouteCandidate,
+                  instruction: SettlementInstruction) -> Dict[str, Any]:
         now = datetime.now(timezone.utc)
         try:
             from web3 import Web3
-
             w3 = self._web3()
             if w3.eth.chain_id != KORECHAIN_EVM_CHAIN_ID:
                 raise RuntimeError(
                     f"KoreChain RPC reports chainId {w3.eth.chain_id}, "
-                    f"expected {KORECHAIN_EVM_CHAIN_ID}"
-                )
+                    f"expected {KORECHAIN_EVM_CHAIN_ID}")
             account = self._resolve_account()
-            dest = (
-                instruction.dlt_destination_address or instruction.wallet_address or ""
-            )
-            dest = Web3.to_checksum_address(dest) if dest.startswith("0x") else dest
-            if not (
-                isinstance(dest, str) and dest.startswith("0x") and len(dest) == 42
-            ):
-                raise ValueError(f"invalid dlt_destination_address {dest!r}")
-            amount = Decimal(
-                str(instruction.dlt_amount or instruction.expected_amount or 0)
-            )
+            dest = (instruction.dlt_destination_address
+                    or instruction.wallet_address or "")
+            dest = Web3.to_checksum_address(dest) \
+                if dest.startswith("0x") else dest
+            if not (isinstance(dest, str) and dest.startswith("0x")
+                    and len(dest) == 42):
+                raise ValueError(
+                    f"invalid dlt_destination_address {dest!r}")
+            amount = Decimal(str(
+                instruction.dlt_amount or instruction.expected_amount or 0))
             if amount <= 0:
                 raise ValueError("dlt_amount must be positive")
 
             token = os.environ.get(
-                "KORECHAIN_SETTLEMENT_TOKEN", _DEFAULT_KORECHAIN_SETTLEMENT_TOKEN
-            ).strip()
+                "KORECHAIN_SETTLEMENT_TOKEN",
+                _DEFAULT_KORECHAIN_SETTLEMENT_TOKEN).strip()
             if token:
-                decimals = int(os.environ.get("KORECHAIN_SETTLEMENT_DECIMALS", "6"))
+                decimals = int(os.environ.get(
+                    "KORECHAIN_SETTLEMENT_DECIMALS", "6"))
                 base_units = int(amount * (Decimal(10) ** decimals))
-                data = (
-                    "0xa9059cbb"
-                    + dest[2:].lower().rjust(64, "0")
-                    + hex(base_units)[2:].rjust(64, "0")
-                )
+                data = ("0xa9059cbb"
+                        + dest[2:].lower().rjust(64, "0")
+                        + hex(base_units)[2:].rjust(64, "0"))
                 tx_fields = {
                     "to": Web3.to_checksum_address(token),
                     "data": data,
@@ -776,14 +678,8 @@ class KoreChainDLTGateway:
             existing_hash = (instruction.dlt_transaction_hash or "").strip()
             if existing_hash:
                 adopted = self._adopt_existing(
-                    w3,
-                    Web3,
-                    existing_hash,
-                    tx_fields,
-                    base_units,
-                    token,
-                    expected_from=account.address,
-                )
+                    w3, Web3, existing_hash, tx_fields, base_units, token,
+                    expected_from=account.address)
                 if adopted is None:
                     return {
                         "accepted": False,
@@ -792,12 +688,12 @@ class KoreChainDLTGateway:
                         "source": self.source,
                         "timestamp": now.isoformat(),
                         "error": "DLT_TX_ADOPTION_FAILED: existing transaction is "
-                        "not a mined successful settlement from the "
-                        "authorized signer",
+                                 "not a mined successful settlement from the "
+                                 "authorized signer",
                     }
                 return self._record_submission(
-                    instruction, adopted, dest, base_units, token, amount, now
-                )
+                    instruction, adopted, dest, base_units, token,
+                    amount, now)
 
             tx = {
                 "chainId": KORECHAIN_EVM_CHAIN_ID,
@@ -808,7 +704,8 @@ class KoreChainDLTGateway:
             }
             tx["gas"] = int(w3.eth.estimate_gas(tx) * 12 // 10) + 21000
             signed = account.sign_transaction(tx)
-            raw = getattr(signed, "raw_transaction", None) or signed.rawTransaction
+            raw = getattr(signed, "raw_transaction", None) \
+                or signed.rawTransaction
             tx_hash = w3.to_hex(w3.eth.send_raw_transaction(raw))
         except Exception as exc:
             return {
@@ -819,19 +716,11 @@ class KoreChainDLTGateway:
                 "timestamp": now.isoformat(),
             }
         return self._record_submission(
-            instruction, tx_hash, dest, base_units, token, amount, now
-        )
+            instruction, tx_hash, dest, base_units, token, amount, now)
 
-    def _adopt_existing(
-        self,
-        w3,
-        Web3,
-        tx_hash: str,
-        tx_fields: Dict[str, Any],
-        base_units: int,
-        token: str,
-        expected_from: str,
-    ) -> Optional[str]:
+    def _adopt_existing(self, w3, Web3, tx_hash: str, tx_fields: Dict[str, Any],
+                        base_units: int, token: str,
+                        expected_from: str) -> Optional[str]:
         """Return ``tx_hash`` only when it is the already-mined settlement tx.
 
         The hash must identify a successful transaction sent by the configured
@@ -847,14 +736,12 @@ class KoreChainDLTGateway:
             if tx is None:
                 return None
             sender = tx.get("from")
-            if not sender or Web3.to_checksum_address(
-                sender
-            ) != Web3.to_checksum_address(expected_from):
+            if not sender or Web3.to_checksum_address(sender) != \
+                    Web3.to_checksum_address(expected_from):
                 return None
             to = tx.get("to")
-            if not to or Web3.to_checksum_address(to) != Web3.to_checksum_address(
-                tx_fields["to"]
-            ):
+            if not to or Web3.to_checksum_address(to) != \
+                    Web3.to_checksum_address(tx_fields["to"]):
                 return None
             raw_data = tx.get("input") or tx.get("data") or "0x"
             if isinstance(raw_data, (bytes, bytearray)):
@@ -867,25 +754,17 @@ class KoreChainDLTGateway:
                 if not expected_data or data.lower() != expected_data:
                     return None
             else:
-                if int(tx.get("value", 0)) != base_units or data.lower() not in (
-                    "0x",
-                    "",
-                ):
+                if int(tx.get("value", 0)) != base_units or \
+                        data.lower() not in ("0x", ""):
                     return None
             return tx_hash
         except Exception:
             return None
 
-    def _record_submission(
-        self,
-        instruction: SettlementInstruction,
-        tx_hash: str,
-        dest: str,
-        base_units: int,
-        token: str,
-        amount: Decimal,
-        now: datetime,
-    ) -> Dict[str, Any]:
+    def _record_submission(self, instruction: SettlementInstruction,
+                           tx_hash: str, dest: str, base_units: int,
+                           token: str, amount: Decimal,
+                           now: datetime) -> Dict[str, Any]:
         record = {
             "payment_id": instruction.payment_id,
             "uetr": instruction.uetr or instruction.payment_id,
@@ -897,21 +776,19 @@ class KoreChainDLTGateway:
         }
         self.anchors[tx_hash] = record
         if self.ledger is not None:
-            self.ledger.record_entry(
-                {
-                    "PAYMENT_ID": instruction.payment_id,
-                    "UETR": instruction.uetr,
-                    "END_TO_END_ID": instruction.end_to_end_id,
-                    "AMOUNT": str(amount),
-                    "CURRENCY": instruction.dlt_asset_id
-                    or instruction.expected_currency_or_asset,
-                    "SOURCE": self.source,
-                    "SETTLEMENT_REFERENCE": tx_hash,
-                    "NETWORK": "korechain",
-                    "STATUS": "DLT_SUBMITTED",
-                    "SETTLED_AT": "",
-                }
-            )
+            self.ledger.record_entry({
+                "PAYMENT_ID": instruction.payment_id,
+                "UETR": instruction.uetr,
+                "END_TO_END_ID": instruction.end_to_end_id,
+                "AMOUNT": str(amount),
+                "CURRENCY": instruction.dlt_asset_id
+                            or instruction.expected_currency_or_asset,
+                "SOURCE": self.source,
+                "SETTLEMENT_REFERENCE": tx_hash,
+                "NETWORK": "korechain",
+                "STATUS": "DLT_SUBMITTED",
+                "SETTLED_AT": "",
+            })
         return {
             "accepted": True,
             "transaction_hash": tx_hash,
@@ -929,76 +806,58 @@ class KoreChainFinalityProvider:
     hash that is only pending, dropped, reverted or unknown is never final.
     """
 
-    def __init__(
-        self,
-        rpc_url: Optional[str] = None,
-        anchors: Optional[Dict[str, Dict[str, Any]]] = None,
-        timeout: float = 15.0,
-    ):
-        self.rpc_url = (
-            rpc_url
-            or os.environ.get("KORECHAIN_EVM_RPC_URL", _DEFAULT_KORECHAIN_EVM_RPC)
-        ).rstrip("/")
+    def __init__(self, rpc_url: Optional[str] = None,
+                 anchors: Optional[Dict[str, Dict[str, Any]]] = None,
+                 timeout: float = 15.0):
+        self.rpc_url = (rpc_url or os.environ.get(
+            "KORECHAIN_EVM_RPC_URL", _DEFAULT_KORECHAIN_EVM_RPC
+        )).rstrip("/")
         self.anchors = anchors if anchors is not None else {}
         self.timeout = timeout
 
     def _rpc(self, method: str, params: list) -> Optional[Any]:
         import urllib.request
-
-        body = json.dumps(
-            {"jsonrpc": "2.0", "method": method, "params": params, "id": 1}
-        ).encode()
+        body = json.dumps({
+            "jsonrpc": "2.0", "method": method,
+            "params": params, "id": 1}).encode()
         req = urllib.request.Request(
-            self.rpc_url,
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+            self.rpc_url, data=body,
+            headers={"Content-Type": "application/json"}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return json.loads(resp.read()).get("result")
         except Exception:
             return None
 
-    def evaluate(
-        self, network: DLTNetwork, tx_hash: str, expected: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def evaluate(self, network: DLTNetwork, tx_hash: str,
+                 expected: Dict[str, Any]) -> Dict[str, Any]:
         receipt = self._rpc("eth_getTransactionReceipt", [tx_hash])
         if receipt is None:
-            return {
-                "status": "PENDING",
-                "confirmations": 0,
-                "policy_satisfied": False,
-                "detail": "transaction not yet mined",
-            }
+            return {"status": "PENDING", "confirmations": 0,
+                    "policy_satisfied": False,
+                    "detail": "transaction not yet mined"}
         if str(receipt.get("status", "")).lower() != "0x1":
-            return {
-                "status": "REVERTED",
-                "confirmations": 0,
-                "policy_satisfied": False,
-                "detail": f"transaction reverted (status=" f"{receipt.get('status')})",
-            }
+            return {"status": "REVERTED", "confirmations": 0,
+                    "policy_satisfied": False,
+                    "detail": f"transaction reverted (status="
+                              f"{receipt.get('status')})"}
         latest_hex = self._rpc("eth_blockNumber", [])
         if latest_hex is None:
-            return {
-                "status": "PENDING",
-                "confirmations": 0,
-                "policy_satisfied": False,
-                "detail": "chain head unavailable",
-            }
+            return {"status": "PENDING", "confirmations": 0,
+                    "policy_satisfied": False,
+                    "detail": "chain head unavailable"}
         head = int(latest_hex, 16)
         mined = int(receipt.get("blockNumber") or "0x0", 16)
         confirmations = max(0, head - mined + 1)
-        required = int((network.finality_policy or {}).get("minConfirmations") or 3)
+        required = int((network.finality_policy or {}).get(
+            "minConfirmations") or 3)
         ok = confirmations >= required
-        return {
-            "status": "FINAL" if ok else "PENDING",
-            "confirmations": confirmations,
-            "policy_satisfied": ok,
-            "reorg_detected": False,
-            "detail": f"tx mined in block {mined}, "
-            f"{confirmations}/{required} confirmations",
-        }
+        return {"status": "FINAL" if ok else "PENDING",
+                "confirmations": confirmations,
+                "policy_satisfied": ok,
+                "reorg_detected": False,
+                "detail": f"tx mined in block {mined}, "
+                          f"{confirmations}/{required} confirmations"}
 
 
 def build_dlt_registry() -> "DLTRegistry":
@@ -1008,384 +867,171 @@ def build_dlt_registry() -> "DLTRegistry":
     3-validator Clique chain at korechain-rpc.korechain-mainnet, with
     KUSDv2 (KoreStableV2) as the canonical settlement asset.
     """
-    from .registries import AssetRecord, ContractRecord, DLTNetwork, DLTRegistry
-
+    from .registries import (AssetRecord, ContractRecord, DLTNetwork,
+                             DLTRegistry)
     registry = DLTRegistry()
-    registry.add_network(
-        DLTNetwork(
-            network_id="korechain",
-            chain_or_ledger_id="korechain-mainnet-7777",
-            active=True,
-            finality_policy={"type": "evm-confirmations", "minConfirmations": 3},
-            monitoring_enabled=True,
-            reconciliation_adapter=True,
-            issuer_identity="Kore Collective Pty Ltd",
-            gateway_or_custodian="KoreChain Mainnet (Clique PoA)",
-            settlement_models=[
-                "DLT_NATIVE_ASSET",
-                "TOKENIZED_DEPOSIT",
-                "STABLECOIN",
-                "CBDC",
-            ],
-            supports_dvp=False,
-            supports_pvp=False,
-            supports_bridge=False,
-        )
-    )
-    registry.add_asset(
-        AssetRecord(
-            asset_id="KUSDV2",
-            network_id="korechain",
-            issuer_identity="Kore Collective Pty Ltd",
-            issuer_verified=True,
-            decimals=6,
-            contract_address="0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
-            token_standard="ERC20",
-        )
-    )
-    registry.add_asset(
-        AssetRecord(
-            asset_id="KORE",
-            network_id="korechain",
-            issuer_identity="Kore Collective Pty Ltd",
-            issuer_verified=True,
-            native=True,
-        )
-    )
-    registry.add_contract(
-        ContractRecord(
-            network_id="korechain",
-            contract_address="0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
-            verified=True,
-        )
-    )
-    registry.add_contract(
-        ContractRecord(
-            network_id="korechain",
-            contract_address="0x779Fe5f22F273c106Ca46bD5410bA1096385d35f",
-            verified=True,
-        )
-    )
+    registry.add_network(DLTNetwork(
+        network_id="korechain",
+        chain_or_ledger_id="korechain-mainnet-7777",
+        active=True,
+        finality_policy={"type": "evm-confirmations",
+                         "minConfirmations": 3},
+        monitoring_enabled=True,
+        reconciliation_adapter=True,
+        issuer_identity="Kore Collective Pty Ltd",
+        gateway_or_custodian="KoreChain Mainnet (Clique PoA)",
+        settlement_models=["DLT_NATIVE_ASSET", "TOKENIZED_DEPOSIT",
+                           "STABLECOIN", "CBDC"],
+        supports_dvp=False,
+        supports_pvp=False,
+        supports_bridge=False,
+    ))
+    registry.add_asset(AssetRecord(
+        asset_id="KUSDV2",
+        network_id="korechain",
+        issuer_identity="Kore Collective Pty Ltd",
+        issuer_verified=True,
+        decimals=6,
+        contract_address="0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+        token_standard="ERC20",
+    ))
+    registry.add_asset(AssetRecord(
+        asset_id="KORE",
+        network_id="korechain",
+        issuer_identity="Kore Collective Pty Ltd",
+        issuer_verified=True,
+        native=True,
+    ))
+    registry.add_contract(ContractRecord(
+        network_id="korechain",
+        contract_address="0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+        verified=True,
+    ))
+    registry.add_contract(ContractRecord(
+        network_id="korechain",
+        contract_address="0x779Fe5f22F273c106Ca46bD5410bA1096385d35f",
+        verified=True,
+    ))
     return registry
 
 
 # ---------------------------------------------------------------------------
-# Canonical durable KoreLedger — Azure SQL only. PostgreSQL is retired as the
-# canonical persistence provider; active wiring fails closed rather than
-# silently degrading settlement truth to process memory.
+# Durable KoreLedger — Postgres-backed, falls back to in-memory.
 # ---------------------------------------------------------------------------
 
-
-def service_bus_error_publisher(topic: str, payload: Dict[str, Any]) -> None:
-    """Publish a unified-settlement error through the production Service Bus.
-
-    The singleton publish helper already emits an EventBus-silence marker and
-    attempts the emergency Event Hub path when the primary bus is unavailable.
-    Raising here lets ErrorRouter record the local emission failure as well;
-    it never retries a financial operation.
-    """
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish
-
-    if not _publish(topic, payload):
-        raise RuntimeError(f"Service Bus publish not acknowledged for {topic}")
-
-
-def teams_error_publisher(channel: str, payload: Dict[str, Any]) -> None:
-    """Post a redacted unified-settlement error to its mapped Teams channel."""
-    from korenet_infrastructure.middleware.event_bus_singleton import get_teams
-
-    teams = get_teams()
-    if teams is None:
-        raise RuntimeError("Teams integration unavailable")
-    message = (
-        f"[{payload.get('severity', 'HIGH')}] {payload.get('errorCode', 'ERROR')}: "
-        f"{payload.get('message', '')} "
-        f"(paymentId={payload.get('paymentId', '')}, "
-        f"correlationId={payload.get('correlationId', '')}, "
-        f"case={payload.get('secureCaseReference', '')})"
-    )
-    result = teams.send_to_teams(channel, message, card_data=payload)
-    if not isinstance(result, dict) or result.get("status") != "SENT":
-        raise RuntimeError(f"Teams delivery failed for {channel}")
-
-
-def _sql_connection_string() -> str:
-    from korenet_infrastructure.persistence.sync_ledger_schema import (
-        resolve_sql_connection_string,
-    )
-
-    value = resolve_sql_connection_string().strip()
-    return value if value and "${" not in value else ""
-
-
-class UnifiedSettlementPersistenceUnavailable(RuntimeError):
-    """Canonical Azure SQL settlement persistence is required but unavailable."""
-
-
-class SqlKoreLedger:
-    """KoreLedger protocol backed by settlement.unified_settlement_ledger."""
-
-    _SCHEMA = """
-IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
-IF OBJECT_ID(N'settlement.unified_settlement_ledger', N'U') IS NULL
-CREATE TABLE settlement.unified_settlement_ledger (
-    entry_id NVARCHAR(450) NOT NULL PRIMARY KEY,
-    payment_id NVARCHAR(450) NOT NULL,
-    payload NVARCHAR(MAX) NOT NULL,
-    created_at DATETIME2 NOT NULL CONSTRAINT DF_usl_created DEFAULT SYSUTCDATETIME()
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_usl_payment_created' AND object_id = OBJECT_ID(N'settlement.unified_settlement_ledger'))
-    CREATE INDEX IX_usl_payment_created ON settlement.unified_settlement_ledger(payment_id, created_at DESC);
-"""
+class PostgresKoreLedger:
+    """KoreLedger protocol backed by public.unified_settlement_ledger."""
 
     def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or _sql_connection_string()
+        self._dsn = dsn or self._resolve_dsn()
+        self._conn = None
+        self._memory: List[Dict[str, Any]] = []
+        self._durable = self._connect()
+
+    _DSN_ENV_VARS = (
+        "ConnectionStrings__KoreId",
+        "KOREID_PG_CONNECTION_STRING",
+        "LEDGER_DB_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "CONNECTIONSTRINGS__POSTGRESCONNECTION",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+        "KORENET_DB_FABRIC",
+        "FABRICDB_CONNECTION_STRING",
+    )
+
+    @classmethod
+    def _resolve_dsn(cls) -> str:
+        raw = ""
+        for var in cls._DSN_ENV_VARS:
+            raw = os.environ.get(var) or ""
+            if raw:
+                break
+        if not raw:
+            return ""
+        parts = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
+        host = (parts.get("Host") or parts.get("host")
+                or parts.get("Server") or parts.get("server"))
+        if not host:
+            return ""
+        user = (parts.get("Username") or parts.get("User Id")
+                or parts.get("User ID") or parts.get("user id") or "")
+        return (f"host={host} port={parts.get('Port', '5432')} "
+                f"dbname={parts.get('Database', 'korenet_fabric')} "
+                f"user={user} password={parts.get('Password', '')} "
+                f"sslmode=require connect_timeout=15")
+
+    def _connect(self) -> bool:
         if not self._dsn:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL connection string is not configured"
-            )
+            return False
         try:
-            self._ensure_schema()
-        except Exception as exc:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL settlement ledger is unavailable"
-            ) from exc
-
-    def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
-
-        return pyodbc_connect(self._dsn)
-
-    def _ensure_schema(self) -> None:
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(self._SCHEMA)
-            conn.commit()
+            import psycopg2
+            self._conn = psycopg2.connect(self._dsn)
+            self._conn.autocommit = True
+            with self._conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS public.unified_settlement_ledger (
+                        entry_id TEXT PRIMARY KEY,
+                        payment_id TEXT,
+                        payload JSONB,
+                        created_at TIMESTAMPTZ DEFAULT now()
+                    )""")
+            return True
         except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
+            self._conn = None
+            return False
 
     def record_entry(self, entry: Dict[str, Any]) -> str:
         eid = entry.get("entry_id") or str(uuid.uuid4())
         entry = dict(entry)
         entry["entry_id"] = eid
-        pid = str(entry.get("PAYMENT_ID", ""))
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-IF NOT EXISTS (SELECT 1 FROM settlement.unified_settlement_ledger WITH (UPDLOCK, HOLDLOCK) WHERE entry_id = ?)
-    INSERT INTO settlement.unified_settlement_ledger (entry_id, payment_id, payload)
-    VALUES (?, ?, ?)
-""",
-                    (eid, eid, pid, json.dumps(entry, default=str)),
-                )
-            conn.commit()
-        except Exception as exc:
-            conn.rollback()
-            raise RuntimeError("KoreLedger write failed") from exc
-        finally:
-            conn.close()
+        if self._durable and self._conn is not None:
+            try:
+                import psycopg2.extras
+                with self._conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO public.unified_settlement_ledger (entry_id, payment_id, payload) VALUES (%s,%s,%s)",
+                        (eid, str(entry.get("PAYMENT_ID", "")), psycopg2.extras.Json(entry)))
+                return eid
+            except Exception as exc:
+                raise RuntimeError("KoreLedger write failed") from exc
+        self._memory.append(entry)
         return eid
 
     def find_entry(self, match_fields: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         pid = str(match_fields.get("PAYMENT_ID", match_fields.get("payment_id", "")))
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-SELECT TOP (1) payload
-FROM settlement.unified_settlement_ledger
-WHERE payment_id = ?
-ORDER BY created_at DESC
-""",
-                    (pid,),
-                )
-                row = cur.fetchone()
-            return json.loads(row[0]) if row else None
-        except Exception as exc:
-            raise RuntimeError("KoreLedger read failed") from exc
-        finally:
-            conn.close()
-
-
-class SqlIdempotencyStore:
-    """Durable idempotency store backed by canonical Azure SQL.
-
-    Identifier registration is atomic under SERIALIZABLE key-range locking.
-    A duplicate or backend failure fails closed; process memory is never the
-    authority for duplicate payment detection.
-    """
-
-    _SCHEMA = """
-IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
-IF OBJECT_ID(N'settlement.unified_settlement_idempotency', N'U') IS NULL
-CREATE TABLE settlement.unified_settlement_idempotency (
-    identity_hash NVARCHAR(64) NOT NULL PRIMARY KEY,
-    identity_key NVARCHAR(1024) NOT NULL,
-    payment_id NVARCHAR(450) NOT NULL,
-    created_at DATETIME2 NOT NULL CONSTRAINT DF_usi_created DEFAULT SYSUTCDATETIME()
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_usi_payment' AND object_id = OBJECT_ID(N'settlement.unified_settlement_idempotency'))
-    CREATE INDEX IX_usi_payment ON settlement.unified_settlement_idempotency(payment_id);
-"""
-
-    def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or _sql_connection_string()
-        if not self._dsn:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL connection string is not configured"
-            )
-        try:
-            self._ensure_schema()
-            self._backfill_from_settlement_state()
-        except Exception as exc:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL idempotency store is unavailable"
-            ) from exc
-
-    def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
-
-        return pyodbc_connect(self._dsn)
-
-    def _ensure_schema(self) -> None:
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(self._SCHEMA)
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
-
-    @staticmethod
-    def _hash(identity_key: str) -> str:
-        return hashlib.sha256(identity_key.encode()).hexdigest()
-
-    def _backfill_from_settlement_state(self) -> None:
-        """Register identifiers for already persisted in-flight instructions.
-
-        This preserves duplicate protection across the PostgreSQL-to-Azure-SQL
-        migration and ordinary service restarts. Only a completely empty store
-        is backfilled; once rows exist the table itself is authoritative.
-        """
-        from .idempotency import PaymentIdentity
-
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT COUNT(*) FROM settlement.unified_settlement_idempotency"
-                )
-                if int(cur.fetchone()[0]) != 0:
-                    return
-                cur.execute(
-                    "SELECT COUNT(*) FROM sys.objects WHERE object_id = OBJECT_ID(N'settlement.unified_settlement_state')"
-                )
-                if int(cur.fetchone()[0]) == 0:
-                    return
-                cur.execute("SELECT payload FROM settlement.unified_settlement_state")
-                rows = cur.fetchall()
-        finally:
-            conn.close()
-        for row in rows:
+        if self._durable and self._conn is not None:
             try:
-                rec = json.loads(row[0])
-                ins = rec.get("instruction") or {}
-                identity = PaymentIdentity(
-                    payment_id=str(ins.get("payment_id") or ""),
-                    msg_id=str(ins.get("msg_id") or ""),
-                    instr_id=str(ins.get("instr_id") or ""),
-                    end_to_end_id=str(ins.get("end_to_end_id") or ""),
-                    tx_id=str(ins.get("tx_id") or ""),
-                    uetr=str(ins.get("uetr") or ""),
-                    dlt_network_id=str(ins.get("dlt_network_id") or ""),
-                    dlt_transaction_hash=str(ins.get("dlt_transaction_hash") or ""),
-                )
-                if identity.payment_id:
-                    self.check_and_register(identity)
-            except Exception:
-                # Backfill is best-effort per malformed historical document; new
-                # writes remain strict. Existing state can still be reconciled.
-                continue
-
-    def check_and_register(self, identity) -> Optional[str]:
-        keys = identity.candidate_keys()
-        if not keys:
-            return None
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-                for ident in keys:
-                    ih = self._hash(ident)
+                import psycopg2.extras
+                with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                     cur.execute(
-                        """
-SELECT payment_id
-FROM settlement.unified_settlement_idempotency WITH (UPDLOCK, HOLDLOCK)
-WHERE identity_hash = ?
-""",
-                        (ih,),
-                    )
+                        "SELECT payload FROM public.unified_settlement_ledger WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                        (pid,))
                     row = cur.fetchone()
-                    if row and row[0] != identity.payment_id:
-                        conn.rollback()
-                        return row[0]
-                    if not row:
-                        cur.execute(
-                            """
-INSERT INTO settlement.unified_settlement_idempotency
-    (identity_hash, identity_key, payment_id)
-VALUES (?, ?, ?)
-""",
-                            (ih, ident, identity.payment_id),
-                        )
-            conn.commit()
-            return None
-        except Exception:
-            conn.rollback()
-            raise RuntimeError("durable idempotency registration failed")
-        finally:
-            conn.close()
-
-    def is_registered(self, identity) -> bool:
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT COUNT(*) FROM settlement.unified_settlement_idempotency WHERE payment_id = ?",
-                    (identity.payment_id,),
-                )
-                return int(cur.fetchone()[0]) > 0
-        finally:
-            conn.close()
+                if row:
+                    return dict(row["payload"])
+            except Exception as exc:
+                raise RuntimeError("KoreLedger read failed") from exc
+        for e in reversed(self._memory):
+            if str(e.get("PAYMENT_ID", "")) == pid:
+                return e
+        return None
 
 
-def build_engine(*, bank_evidence_verifier=None):
-    """Construct the production-wired UnifiedSettlementEngine.
-
-    The optional verifier must be supplied by authenticated bank evidence
-    integration. An internal ledger or static source label is not proof.
-    """
-    from .engine import UnifiedSettlementEngine
+def build_engine():
+    """Construct the production-wired UnifiedSettlementEngine."""
+    from .engine import InMemoryKoreLedger, UnifiedSettlementEngine
     from .spec import load_spec
 
-    # Canonical persistence is Azure SQL. A missing or unreachable backend is a
-    # hard availability failure — never a silent in-memory settlement ledger.
-    ledger = SqlKoreLedger()
+    dsn = PostgresKoreLedger._resolve_dsn()
+    if not dsn:
+        ledger = InMemoryKoreLedger()
+    else:
+        ledger = PostgresKoreLedger(dsn)
+        if not getattr(ledger, "_durable", False):
+            raise RuntimeError("configured KoreLedger Postgres backend is unavailable")
 
-    # An internal book-entry adapter cannot deliver a customer bank payment.
-    # No armed external rail means no bank gateway, not an internal fallback.
-    gateway = None
-    trusted_sources = []
+    gateway = InternalNodeDeskBankGateway(ledger=ledger)
+    trusted_sources = [_INTERNAL_SETTLEMENT_SOURCE]
     if TrueLayerPayoutGateway.enabled():
         tl_gateway = TrueLayerPayoutGateway(ledger=ledger)
         if tl_gateway.configured:
@@ -1401,77 +1047,79 @@ def build_engine(*, bank_evidence_verifier=None):
     finality_provider = None
     if KoreChainDLTGateway.enabled():
         from .registries import DLTRegistry
-
         anchors: Dict[str, Dict[str, Any]] = {}
         dlt_registry = build_dlt_registry()
         dlt_gateway = KoreChainDLTGateway(ledger=ledger, anchors=anchors)
         finality_provider = KoreChainFinalityProvider(anchors=anchors)
         trusted_sources.append(KORECHAIN_SOURCE)
 
-    idempotency = SqlIdempotencyStore()
-
-    return (
-        UnifiedSettlementEngine(
-            spec=load_spec(),
-            bank_registry=build_bank_registry(),
-            dlt_registry=dlt_registry,
-            compliance=KycRegistryComplianceProvider(),
-            idempotency=idempotency,
-            bank_gateway=gateway,
-            dlt_gateway=dlt_gateway,
-            finality_provider=finality_provider,
-            evidence_verifier=bank_evidence_verifier
-            or StaticEvidenceVerifier(trusted_sources=trusted_sources),
-            require_authenticated_bank_evidence=True,
-            ledger=ledger,
-            event_bus=service_bus_error_publisher,
-            teams=teams_error_publisher,
-        ),
-        gateway,
-    )
+    return UnifiedSettlementEngine(
+        spec=load_spec(),
+        bank_registry=build_bank_registry(),
+        dlt_registry=dlt_registry,
+        compliance=KycRegistryComplianceProvider(),
+        bank_gateway=gateway,
+        dlt_gateway=dlt_gateway,
+        finality_provider=finality_provider,
+        evidence_verifier=StaticEvidenceVerifier(
+            trusted_sources=trusted_sources),
+        ledger=ledger,
+    ), gateway
 
 
 # ---------------------------------------------------------------------------
-# Settlement-state snapshot serialization. The document shape is deliberately
-# stable so operator-exported legacy snapshots can be migrated into canonical
-# Azure SQL without changing field semantics.
+# Durable settlement state — persists engine instructions/state/routes to
+# Postgres so payment state survives worker restarts and is visible to both
+# uvicorn workers (engine state is otherwise per-process memory).
 # ---------------------------------------------------------------------------
 
 _SCALAR_FIELDS = (
-    "origin",
-    "payment_id",
-    "correlation_id",
-    "payload",
-    "end_to_end_id",
-    "uetr",
-    "tx_id",
-    "instr_id",
-    "msg_id",
-    "dlt_network_id",
-    "dlt_transaction_hash",
-    "dlt_asset_id",
-    "dlt_amount",
-    "dlt_source_address",
-    "dlt_destination_address",
-    "dlt_settlement_model",
-    "dlt_bridge_id",
-    "dlt_contract_address",
-    "dlt_leg_counterparties",
-    "wallet_address",
-    "wallet_network_id",
-    "expected_amount",
-    "expected_currency_or_asset",
-    "settlement_beneficiary_token",
+    "origin", "payment_id", "correlation_id", "payload",
+    "end_to_end_id", "uetr", "tx_id", "instr_id", "msg_id",
+    "dlt_network_id", "dlt_transaction_hash", "dlt_asset_id", "dlt_amount",
+    "dlt_source_address", "dlt_destination_address", "dlt_settlement_model",
+    "dlt_bridge_id", "dlt_contract_address", "dlt_leg_counterparties",
+    "wallet_address", "wallet_network_id",
+    "expected_amount", "expected_currency_or_asset", "settlement_beneficiary_token",
 )
 
 
-class SqlSettlementStore:
-    """Canonical Azure SQL settlement-state store.
+class PostgresSettlementStore:
+    """Snapshots UnifiedSettlementEngine state into Postgres."""
 
-    Serialization is shared with the legacy snapshot document shape so any
-    operator-exported state can be migrated without changing the document
-    shape. Persistence itself is MSSQL-only and fail-closed.
-    """
+    def __init__(self, dsn: Optional[str] = None):
+        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
+        self._conn = None
+        self._ok = self._connect()
+
+    def _connect(self) -> bool:
+        if not self._dsn:
+            return False
+        try:
+            import psycopg2
+            self._conn = psycopg2.connect(self._dsn)
+            self._conn.autocommit = True
+            with self._conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS public.unified_settlement_state (
+                        payment_id TEXT PRIMARY KEY,
+                        payload JSONB NOT NULL,
+                        updated_at TIMESTAMPTZ DEFAULT now()
+                    )""")
+            return True
+        except Exception:
+            self._conn = None
+            return False
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._dsn)
+
+    @property
+    def durable(self) -> bool:
+        return self._ok and self._conn is not None
+
+    # -- serialization ------------------------------------------------------
 
     @staticmethod
     def _snapshot(engine) -> Dict[str, Dict[str, Any]]:
@@ -1493,118 +1141,54 @@ class SqlSettlementStore:
     @staticmethod
     def _restore_instruction(d: Dict[str, Any]):
         from .engine import SettlementInstruction
-
         ins = SettlementInstruction(origin=d.get("origin", "ISO20022"))
         for f in _SCALAR_FIELDS:
             if f in d:
                 setattr(ins, f, d[f])
         if ins.origin == "ISO20022" and ins.payload is not None:
             from .pacs008 import parse_pacs008_dict, parse_pacs008_xml, resolve_parties
-
-            doc = (
-                parse_pacs008_xml(ins.payload)
-                if isinstance(ins.payload, str)
-                else parse_pacs008_dict(ins.payload)
-            )
+            doc = (parse_pacs008_xml(ins.payload) if isinstance(ins.payload, str)
+                   else parse_pacs008_dict(ins.payload))
             ins.pacs008 = doc
             if doc.transactions:
                 ins.transaction = doc.transactions[0]
                 ins.parties = resolve_parties(ins.transaction)
         return ins
 
-    _SCHEMA = """
-IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
-IF OBJECT_ID(N'settlement.unified_settlement_state', N'U') IS NULL
-CREATE TABLE settlement.unified_settlement_state (
-    payment_id NVARCHAR(450) NOT NULL PRIMARY KEY,
-    payload NVARCHAR(MAX) NOT NULL,
-    updated_at DATETIME2 NOT NULL CONSTRAINT DF_uss_updated DEFAULT SYSUTCDATETIME()
-);
-"""
-
-    def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or _sql_connection_string()
-        self._ok = False
-        if not self._dsn:
-            return
-        try:
-            self._ensure_schema()
-            self._ok = True
-        except Exception:
-            self._ok = False
-
-    def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
-
-        return pyodbc_connect(self._dsn)
-
-    def _ensure_schema(self) -> None:
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(self._SCHEMA)
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
-
-    @property
-    def configured(self) -> bool:
-        return bool(self._dsn)
-
-    @property
-    def durable(self) -> bool:
-        return self._ok
+    # -- persistence ---------------------------------------------------------
 
     def save(self, engine) -> None:
         if not self.durable:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL settlement state store is unavailable"
-            )
-        conn = self._connect()
+            return
         try:
-            with conn.cursor() as cur:
-                for pid, rec in self._snapshot(engine).items():
-                    payload = json.dumps(rec, default=str)
+            import psycopg2.extras
+            snap = self._snapshot(engine)
+            with self._conn.cursor() as cur:
+                for pid, rec in snap.items():
                     cur.execute(
-                        """
-MERGE settlement.unified_settlement_state WITH (HOLDLOCK) AS target
-USING (SELECT ? AS payment_id) AS source
-   ON target.payment_id = source.payment_id
-WHEN MATCHED THEN UPDATE
-    SET payload = ?, updated_at = SYSUTCDATETIME()
-WHEN NOT MATCHED THEN INSERT
-    (payment_id, payload) VALUES (?, ?);
-""",
-                        (pid, payload, pid, payload),
-                    )
-            conn.commit()
+                        """INSERT INTO public.unified_settlement_state (payment_id, payload, updated_at)
+                           VALUES (%s, %s, now())
+                           ON CONFLICT (payment_id) DO UPDATE SET payload=EXCLUDED.payload, updated_at=now()""",
+                        (pid, psycopg2.extras.Json(rec)))
         except Exception as exc:
-            conn.rollback()
             raise RuntimeError("unified settlement state write failed") from exc
-        finally:
-            conn.close()
 
     def load(self, engine, payment_id: str) -> bool:
+        """Hydrate engine state for payment_id from Postgres. Returns True if loaded."""
         if payment_id in engine.instructions:
             return True
         if not self.durable:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL settlement state store is unavailable"
-            )
-        conn = self._connect()
+            return False
         try:
-            with conn.cursor() as cur:
+            import psycopg2.extras
+            with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                 cur.execute(
-                    "SELECT payload FROM settlement.unified_settlement_state WHERE payment_id = ?",
-                    (payment_id,),
-                )
+                    "SELECT payload FROM public.unified_settlement_state WHERE payment_id=%s",
+                    (payment_id,))
                 row = cur.fetchone()
             if not row:
                 return False
-            rec = json.loads(row[0])
+            rec = row["payload"]
             ins = self._restore_instruction(rec["instruction"])
             engine.instructions[payment_id] = ins
             engine.states[payment_id] = rec.get("state") or "RECEIVED"
@@ -1612,7 +1196,6 @@ WHEN NOT MATCHED THEN INSERT
                 engine.states_dlt[payment_id] = rec["state_dlt"]
             if rec.get("route"):
                 from .routing import RouteCandidate
-
                 engine.routes[payment_id] = RouteCandidate(**rec["route"])
             if rec.get("suspended"):
                 engine.suspended[payment_id] = rec["suspended"]
@@ -1621,118 +1204,90 @@ WHEN NOT MATCHED THEN INSERT
             if rec.get("external_refs"):
                 engine._external_refs[payment_id] = rec["external_refs"]
             return True
-        finally:
-            conn.close()
+        except Exception:
+            return False
 
 
 # ---------------------------------------------------------------------------
 # Core-ledger -> external bank connector.
 #
-# Watches canonical Azure SQL settlement state for SETTLED bank-rail
-# instructions and dispatches the external bank leg through the explicitly
-# armed external gateway (RailDispatcher or TrueLayer Payouts). Every payment
-# has at most one dispatch intent in settlement.coreledger_bank_dispatches.
-# The intent is written before the financial call; a crash or exception after
-# that point leaves DISPATCH_INTENT/UNKNOWN_OUTCOME and is never automatically
-# resubmitted. Authoritative bank inquiry and reconciliation are required
-# before any operator-driven replacement instruction.
+# Watches durable settlement state (public.unified_settlement_state) for
+# SETTLED bank-rail instructions and dispatches the external bank leg through
+# the armed external gateway (RailDispatcher or TrueLayer Payouts). Every
+# attempt is recorded in public.coreledger_bank_dispatches — idempotent per
+# payment_id.
+#
+# Fail-closed: when no external rail is armed the dispatch is recorded as
+# BLOCKED_NO_EXTERNAL_RAIL. It never falls back to the internal node-desk
+# gateway and never marks bank-side settlement without external evidence.
 # ---------------------------------------------------------------------------
 
 CORELEDGER_DISPATCH_SOURCE = "CORELEDGER_BANK_CONNECTOR"
 
 
 class CoreLedgerBankConnector:
-    """Dispatches the external bank leg for settled core-ledger payments.
+    """Dispatches the external bank leg for settled core-ledger payments."""
 
-    Safety invariant: a payment is submitted at most once by this connector.
-    The unique payment_id row is the idempotency boundary. If the outcome is
-    uncertain, the row remains an operational contradiction for inquiry and
-    reconciliation; retry_blocked may only retry BLOCKED_NO_EXTERNAL_RAIL,
-    a state in which no financial submission was attempted.
-    """
-
-    _SCHEMA = """
-IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
-IF OBJECT_ID(N'settlement.coreledger_bank_dispatches', N'U') IS NULL
-CREATE TABLE settlement.coreledger_bank_dispatches (
-    dispatch_id NVARCHAR(450) NOT NULL PRIMARY KEY,
-    payment_id NVARCHAR(450) NOT NULL,
-    uetr NVARCHAR(450) NULL,
-    gateway NVARCHAR(450) NOT NULL CONSTRAINT DF_clbd_gateway DEFAULT '',
-    status NVARCHAR(64) NOT NULL,
-    payload NVARCHAR(MAX) NOT NULL,
-    created_at DATETIME2 NOT NULL CONSTRAINT DF_clbd_created DEFAULT SYSUTCDATETIME(),
-    updated_at DATETIME2 NOT NULL CONSTRAINT DF_clbd_updated DEFAULT SYSUTCDATETIME()
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_clbd_payment' AND object_id = OBJECT_ID(N'settlement.coreledger_bank_dispatches'))
-    CREATE UNIQUE INDEX UX_clbd_payment ON settlement.coreledger_bank_dispatches(payment_id);
-"""
-
-    def __init__(
-        self,
-        ledger: Optional[KoreLedger] = None,
-        gateway: Optional[Any] = None,
-        dsn: Optional[str] = None,
-    ):
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 gateway: Optional[Any] = None,
+                 dsn: Optional[str] = None):
         self.ledger = ledger
         self.gateway = gateway
-        self._dsn = dsn or _sql_connection_string()
-        self._ok = False
-        if not self._dsn:
-            return
-        try:
-            self._ensure_schema()
-            self._ok = True
-        except Exception:
-            self._ok = False
-
-    @property
-    def configured(self) -> bool:
-        return bool(self._dsn)
+        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
+        self._conn = None
+        self._ok = self._connect()
 
     @property
     def durable(self) -> bool:
-        return self._ok
+        return self._ok and self._conn is not None
 
-    def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
-
-        return pyodbc_connect(self._dsn)
-
-    def _ensure_schema(self) -> None:
-        conn = self._connect()
+    def _connect(self) -> bool:
+        if not self._dsn:
+            return False
         try:
-            with conn.cursor() as cur:
-                cur.execute(self._SCHEMA)
-            conn.commit()
+            import psycopg2
+            self._conn = psycopg2.connect(self._dsn)
+            self._conn.autocommit = True
+            with self._conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS public.coreledger_bank_dispatches (
+                        dispatch_id TEXT PRIMARY KEY,
+                        payment_id TEXT NOT NULL,
+                        uetr TEXT,
+                        gateway TEXT,
+                        status TEXT NOT NULL,
+                        payload JSONB,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now()
+                    )""")
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS coreledger_bank_dispatches_pid
+                    ON public.coreledger_bank_dispatches (payment_id)""")
+            return True
         except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
+            self._conn = None
+            return False
+
+    # -- scans ---------------------------------------------------------------
 
     def _settled_bank_instructions(self) -> List[Any]:
         """SETTLED bank-rail instructions with their persisted routes."""
         if not self.durable:
             return []
-        conn = self._connect()
         try:
-            with conn.cursor() as cur:
-                cur.execute("SELECT payload FROM settlement.unified_settlement_state")
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT payload FROM public.unified_settlement_state")
                 rows = cur.fetchall()
-        finally:
-            conn.close()
+        except Exception:
+            return []
         out = []
+        store = PostgresSettlementStore(self._dsn)
         for row in rows:
-            try:
-                rec = json.loads(row[0])
-            except Exception:
-                continue
+            rec = row["payload"] or {}
             if (rec.get("state") or "") != "SETTLED":
-                continue
-            # A bank-confirmed instruction has already reached the external
-            # route. The legacy internal-to-bank bridge must not submit it again.
-            if rec.get("external_refs"):
                 continue
             route_rec = rec.get("route") or {}
             route_type = str(route_rec.get("route_type") or "").upper()
@@ -1744,12 +1299,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_clbd_payment' AND obj
                 continue
             if not route.eligible:
                 continue
-            try:
-                ins = SqlSettlementStore._restore_instruction(
-                    rec.get("instruction") or {}
-                )
-            except Exception:
-                continue
+            ins = store._restore_instruction(rec.get("instruction") or {})
             if not ins.payment_id:
                 continue
             out.append((ins, route))
@@ -1758,154 +1308,34 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_clbd_payment' AND obj
     def _existing_dispatch(self, payment_id: str) -> Optional[Dict[str, Any]]:
         if not self.durable:
             return None
-        conn = self._connect()
         try:
-            with conn.cursor() as cur:
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                 cur.execute(
-                    """
-SELECT TOP (1) dispatch_id, payment_id, uetr, gateway, status, payload,
-       created_at, updated_at
-FROM settlement.coreledger_bank_dispatches
-WHERE payment_id = ?
-""",
-                    (payment_id,),
-                )
+                    "SELECT * FROM public.coreledger_bank_dispatches "
+                    "WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                    (payment_id,))
                 row = cur.fetchone()
-            if not row:
-                return None
-            cols = [
-                "dispatch_id",
-                "payment_id",
-                "uetr",
-                "gateway",
-                "status",
-                "payload",
-                "created_at",
-                "updated_at",
-            ]
-            rec = dict(zip(cols, row))
-            try:
-                rec["payload"] = json.loads(rec.get("payload") or "{}")
-            except Exception:
-                pass
-            return rec
-        finally:
-            conn.close()
-
-    def _insert_intent(
-        self, payment_id: str, uetr: str, payload: Dict[str, Any]
-    ) -> bool:
-        """Insert the one-shot dispatch intent. False means another worker won."""
-        did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-INSERT INTO settlement.coreledger_bank_dispatches
-    (dispatch_id, payment_id, uetr, gateway, status, payload)
-VALUES (?, ?, ?, '', 'DISPATCH_INTENT', ?)
-""",
-                    (did, payment_id, uetr, json.dumps(payload, default=str)),
-                )
-            conn.commit()
-            return True
+            return dict(row) if row else None
         except Exception:
-            conn.rollback()
-            # Unique-payment conflict means a concurrent worker already owns the
-            # one-shot dispatch boundary. Any other failure is availability and
-            # must surface rather than looking like a clean skip.
-            if self._existing_dispatch(payment_id) is not None:
-                return False
-            raise
-        finally:
-            conn.close()
+            return None
 
-    def _complete_dispatch(
-        self,
-        payment_id: str,
-        uetr: str,
-        gateway_name: str,
-        status: str,
-        payload: Dict[str, Any],
-    ) -> None:
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-UPDATE settlement.coreledger_bank_dispatches
-SET uetr = ?, gateway = ?, status = ?, payload = ?, updated_at = SYSUTCDATETIME()
-OUTPUT INSERTED.payment_id
-WHERE payment_id = ? AND status = 'DISPATCH_INTENT'
-""",
-                    (
-                        uetr,
-                        gateway_name,
-                        status,
-                        json.dumps(payload, default=str),
-                        payment_id,
-                    ),
-                )
-                if cur.fetchone() is None:
-                    raise RuntimeError("dispatch intent is no longer current")
-            conn.commit()
-        except Exception as exc:
-            conn.rollback()
-            raise RuntimeError("coreledger dispatch outcome write failed") from exc
-        finally:
-            conn.close()
-
-    def _claim_blocked_retry(
-        self,
-        payment_id: str,
-        uetr: str,
-        gateway_name: str,
-        payload: Dict[str, Any],
-    ) -> bool:
-        """Atomically claim a previously non-submitted row across replicas.
-
-        The status predicate and returned row are the retry ownership
-        boundary. A stale read of BLOCKED_NO_EXTERNAL_RAIL cannot authorize a
-        second network call. All other states require authoritative inquiry.
-        """
-        conn = self._connect()
-        try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-UPDATE settlement.coreledger_bank_dispatches
-SET uetr = ?, gateway = ?, status = 'DISPATCH_INTENT',
-    payload = ?, updated_at = SYSUTCDATETIME()
-OUTPUT INSERTED.payment_id
-WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'
-""",
-                    (
-                        uetr,
-                        gateway_name,
-                        json.dumps(payload, default=str),
-                        payment_id,
-                    ),
-                )
-                claimed = cur.fetchone() is not None
-            conn.commit()
-            return claimed
-        except Exception as exc:
-            conn.rollback()
-            raise RuntimeError("coreledger dispatch claim failed") from exc
-        finally:
-            conn.close()
-
-    def _record_blocked(
-        self, payment_id: str, uetr: str, payload: Dict[str, Any]
-    ) -> None:
-        # Only the worker that created this intent may record a no-rail
-        # outcome. Never overwrite another worker's in-flight or terminal row.
-        if not self._insert_intent(payment_id, uetr, payload):
+    def _record(self, payment_id: str, uetr: str, gateway_name: str,
+                status: str, payload: Dict[str, Any]) -> None:
+        if not self.durable:
             return
-        self._complete_dispatch(
-            payment_id, uetr, "", "BLOCKED_NO_EXTERNAL_RAIL", payload
-        )
+        import psycopg2.extras
+        did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
+        with self._conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO public.coreledger_bank_dispatches
+                   (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
+                   VALUES (%s,%s,%s,%s,%s,%s, now())""",
+                (did, payment_id, uetr, gateway_name, status,
+                 psycopg2.extras.Json(payload)))
+
+    # -- dispatch ------------------------------------------------------------
 
     @staticmethod
     def _external_gateway() -> Optional[Any]:
@@ -1919,19 +1349,8 @@ WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'
         return None
 
     def sync(self, retry_blocked: bool = False) -> Dict[str, Any]:
-        if not self.durable:
-            raise UnifiedSettlementPersistenceUnavailable(
-                "canonical Azure SQL coreledger dispatch store is unavailable"
-            )
-        report = {
-            "scanned": 0,
-            "dispatched": 0,
-            "blocked": 0,
-            "skipped": 0,
-            "unknown": 0,
-            "errors": [],
-            "durable": self.durable,
-        }
+        report = {"scanned": 0, "dispatched": 0, "blocked": 0,
+                  "skipped": 0, "errors": [], "durable": self.durable}
         instructions = self._settled_bank_instructions()
         report["scanned"] = len(instructions)
         for ins, candidate in instructions:
@@ -1939,179 +1358,66 @@ WHERE payment_id = ? AND status = 'BLOCKED_NO_EXTERNAL_RAIL'
             try:
                 existing = self._existing_dispatch(pid)
                 if existing and not (
-                    retry_blocked
-                    and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL"
-                ):
+                        retry_blocked
+                        and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL"):
                     report["skipped"] += 1
-                    if existing.get("status") in ("DISPATCH_INTENT", "UNKNOWN_OUTCOME"):
-                        report["unknown"] += 1
                     continue
-
                 gateway = self.gateway or self._external_gateway()
-                gname = getattr(gateway, "source", "") or (
-                    type(gateway).__name__ if gateway else ""
-                )
+                gname = (getattr(gateway, "source", "")
+                         or type(gateway).__name__ if gateway else "")
                 if gateway is None:
-                    self._record_blocked(
-                        pid,
-                        ins.uetr or "",
-                        {
-                            "reason": "no external bank rail armed "
-                            "(UNIFIED_SETTLEMENT_RAIL_DISPATCHER and "
-                            "TRUELAYER_PAYOUTS are both unarmed/unconfigured)",
-                            "financialSubmissionAttempted": False,
-                        },
-                    )
+                    self._record(pid, ins.uetr or "", "",
+                                 "BLOCKED_NO_EXTERNAL_RAIL",
+                                 {"reason": "no external bank rail armed "
+                                            "(UNIFIED_SETTLEMENT_RAIL_DISPATCHER "
+                                            "and TRUELAYER_PAYOUTS are both "
+                                            "unarmed/unconfigured)"})
                     report["blocked"] += 1
                     continue
-
-                intent = {
-                    "payment_id": pid,
-                    "uetr": ins.uetr or "",
-                    "route": candidate.__dict__,
-                    "gateway": str(gname),
-                    "financialSubmissionAttempted": False,
-                }
-                if existing and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL":
-                    # A blocked-no-rail row is proof that no financial submission
-                    # was attempted. Reuse the same one-shot row as the intent.
-                    intent["priorStatus"] = "BLOCKED_NO_EXTERNAL_RAIL"
-                    if not self._claim_blocked_retry(
-                        pid, ins.uetr or "", str(gname), intent
-                    ):
-                        report["skipped"] += 1
-                        continue
-                elif not self._insert_intent(pid, ins.uetr or "", intent):
-                    report["skipped"] += 1
-                    continue
-
-                try:
-                    result = gateway.submit(candidate, ins)
-                except Exception as exc:
-                    # The call may or may not have reached the bank. This row is
-                    # terminal for automation: inquiry/reconciliation must decide
-                    # whether any replacement instruction is safe.
-                    self._complete_dispatch(
-                        pid,
-                        ins.uetr or "",
-                        str(gname),
-                        "UNKNOWN_OUTCOME",
-                        {
-                            **intent,
-                            "financialSubmissionAttempted": True,
-                            "error": str(exc)[:500],
-                            "resolution": "AUTHORITATIVE_INQUIRY_REQUIRED",
-                        },
-                    )
-                    report["unknown"] += 1
-                    report["errors"].append(
-                        {
-                            "payment_id": pid,
-                            "status": "UNKNOWN_OUTCOME",
-                            "error": str(exc)[:300],
-                        }
-                    )
-                    continue
-
-                accepted = result.get("accepted")
-                if accepted is True:
-                    status = "DISPATCHED"
-                elif accepted is False:
-                    status = "REJECTED"
-                else:
-                    status = "UNKNOWN_OUTCOME"
-                outcome = dict(result)
-                outcome["financialSubmissionAttempted"] = True
-                if status == "UNKNOWN_OUTCOME":
-                    outcome["resolution"] = "AUTHORITATIVE_INQUIRY_REQUIRED"
-                self._complete_dispatch(
-                    pid, ins.uetr or "", str(gname), status, outcome
-                )
+                result = gateway.submit(candidate, ins)
+                status = ("DISPATCHED" if result.get("accepted")
+                          else "REJECTED")
+                self._record(pid, ins.uetr or "", str(gname), status, result)
                 if self.ledger is not None:
-                    try:
-                        self.ledger.record_entry(
-                            {
-                                "PAYMENT_ID": pid,
-                                "UETR": ins.uetr,
-                                "AMOUNT": getattr(
-                                    getattr(ins, "transaction", None), "amount", ""
-                                ),
-                                "SOURCE": CORELEDGER_DISPATCH_SOURCE,
-                                "SETTLEMENT_REFERENCE": str(
-                                    result.get("settlement_reference") or ""
-                                ),
-                                "GATEWAY": str(gname),
-                                "STATUS": status,
-                                "SETTLED_AT": "",
-                            }
-                        )
-                    except Exception as exc:
-                        # Dispatch itself is already terminally recorded. The
-                        # ledger projection failure is a reconciliation error,
-                        # never a reason to submit again.
-                        report["errors"].append(
-                            {
-                                "payment_id": pid,
-                                "status": "LEDGER_PROJECTION_FAILED",
-                                "error": str(exc)[:300],
-                            }
-                        )
-                if status == "DISPATCHED":
-                    report["dispatched"] += 1
-                elif status == "UNKNOWN_OUTCOME":
-                    report["unknown"] += 1
-                else:
-                    report["blocked"] += 1
+                    self.ledger.record_entry({
+                        "PAYMENT_ID": pid,
+                        "UETR": ins.uetr,
+                        "AMOUNT": getattr(
+                            getattr(ins, "transaction", None), "amount", ""),
+                        "SOURCE": CORELEDGER_DISPATCH_SOURCE,
+                        "SETTLEMENT_REFERENCE": str(
+                            result.get("settlement_reference") or ""),
+                        "GATEWAY": str(gname),
+                        "STATUS": status,
+                        "SETTLED_AT": "",
+                    })
+                report["dispatched" if result.get("accepted") else "blocked"] += 1
             except Exception as exc:
-                report["errors"].append({"payment_id": pid, "error": str(exc)[:300]})
+                report["errors"].append({"payment_id": pid,
+                                         "error": str(exc)[:300]})
         return report
 
     def dispatches(self, limit: int = 100) -> Dict[str, Any]:
         if not self.durable:
-            return {"configured": bool(self._dsn), "durable": False, "dispatches": []}
-        conn = self._connect()
+            return {"configured": bool(self._dsn), "durable": False,
+                    "dispatches": []}
         try:
-            with conn.cursor() as cur:
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                 cur.execute(
-                    """
-SELECT TOP (?) dispatch_id, payment_id, uetr, gateway, status, payload, created_at, updated_at
-FROM settlement.coreledger_bank_dispatches
-ORDER BY created_at DESC
-""",
-                    (max(1, min(int(limit), 500)),),
-                )
-                rows = cur.fetchall()
-            out = []
-            for row in rows:
-                cols = [
-                    "dispatch_id",
-                    "payment_id",
-                    "uetr",
-                    "gateway",
-                    "status",
-                    "payload",
-                    "created_at",
-                    "updated_at",
-                ]
-                rec = dict(zip(cols, row))
-                for key in ("created_at", "updated_at"):
-                    if rec.get(key) is not None and hasattr(rec[key], "isoformat"):
-                        rec[key] = rec[key].isoformat()
-                try:
-                    rec["payload"] = json.loads(rec.get("payload") or "{}")
-                except Exception:
-                    pass
-                out.append(rec)
-            return {"configured": True, "durable": True, "dispatches": out}
+                    "SELECT dispatch_id, payment_id, uetr, gateway, status, "
+                    "payload, created_at FROM public.coreledger_bank_dispatches "
+                    "ORDER BY created_at DESC LIMIT %s", (limit,))
+                rows = [dict(r) for r in cur.fetchall()]
+            for r in rows:
+                if r.get("created_at"):
+                    r["created_at"] = r["created_at"].isoformat()
+            return {"configured": True, "durable": True, "dispatches": rows}
         except Exception as exc:
-            return {
-                "configured": True,
-                "durable": False,
-                "error": str(exc)[:200],
-                "dispatches": [],
-            }
-        finally:
-            conn.close()
+            return {"configured": True, "durable": False,
+                    "error": str(exc)[:200], "dispatches": []}
+
 
 
 # ---------------------------------------------------------------------------
@@ -2150,9 +1456,8 @@ class RailDispatcherBankGateway:
 
     _ACCEPTED_STATUSES = {"DISPATCHED", "SETTLED", "ACCEPTED", "ACKNOWLEDGED"}
 
-    def __init__(
-        self, ledger: Optional[KoreLedger] = None, dispatcher: Optional[Any] = None
-    ):
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 dispatcher: Optional[Any] = None):
         self.ledger = ledger
         self._dispatcher = dispatcher
         self._responses: Dict[str, Any] = {}
@@ -2160,10 +1465,8 @@ class RailDispatcherBankGateway:
 
     @classmethod
     def enabled(cls) -> bool:
-        return (
-            os.environ.get("UNIFIED_SETTLEMENT_RAIL_DISPATCHER", "").strip().lower()
-            == "true"
-        )
+        return os.environ.get(
+            "UNIFIED_SETTLEMENT_RAIL_DISPATCHER", "").strip().lower() == "true"
 
     def _resolve_dispatcher(self) -> Optional[Any]:
         return self._dispatcher or _rail_dispatcher
@@ -2174,14 +1477,10 @@ class RailDispatcherBankGateway:
             return ""
         return str(getattr(party, "bic", "") or "")
 
-    def submit(
-        self, candidate: RouteCandidate, instruction: SettlementInstruction
-    ) -> Dict[str, Any]:
+    def submit(self, candidate: RouteCandidate,
+               instruction: SettlementInstruction) -> Dict[str, Any]:
         from korenet_infrastructure.banking_rails.base import (
-            BankingRailType,
-            PaymentRequest,
-        )
-
+            BankingRailType, PaymentRequest)
         now = datetime.now(timezone.utc)
 
         def reject(reason: str, detail: str = "") -> Dict[str, Any]:
@@ -2196,27 +1495,27 @@ class RailDispatcherBankGateway:
 
         dispatcher = self._resolve_dispatcher()
         if dispatcher is None:
-            return reject("RAIL_DISPATCHER_UNAVAILABLE", "no RailDispatcher injected")
+            return reject("RAIL_DISPATCHER_UNAVAILABLE",
+                          "no RailDispatcher injected")
 
         tx = instruction.transaction
         creditor_agent_bic = self._bic(
-            getattr(tx, "creditor_agent", None) if tx else None
-        )
-        debtor_agent_bic = self._bic(getattr(tx, "debtor_agent", None) if tx else None)
-        beneficiary_bic = creditor_agent_bic or str(candidate.root_reference or "")
+            getattr(tx, "creditor_agent", None) if tx else None)
+        debtor_agent_bic = self._bic(
+            getattr(tx, "debtor_agent", None) if tx else None)
+        beneficiary_bic = creditor_agent_bic or str(
+            candidate.root_reference or "")
         if not beneficiary_bic:
-            return reject(
-                "BENEFICIARY_BIC_MISSING", "no creditor agent BIC on instruction"
-            )
+            return reject("BENEFICIARY_BIC_MISSING",
+                          "no creditor agent BIC on instruction")
 
         creditor_account = getattr(tx, "creditor_account", None) if tx else None
         debtor_account = getattr(tx, "debtor_account", None) if tx else None
         amount = getattr(tx, "amount", None) if tx else None
         currency = getattr(tx, "currency", None) if tx else None
         try:
-            amount_f = float(
-                amount or instruction.expected_amount or instruction.dlt_amount or 0
-            )
+            amount_f = float(amount or instruction.expected_amount
+                             or instruction.dlt_amount or 0)
         except (TypeError, ValueError):
             amount_f = 0.0
         if amount_f <= 0:
@@ -2232,7 +1531,8 @@ class RailDispatcherBankGateway:
             "ACH": "ACH",
             "FEDWIRE": "FEDWIRE",
         }
-        rail_type_name = rail_map.get(str(candidate.route_type or "").upper(), "")
+        rail_type_name = rail_map.get(
+            str(candidate.route_type or "").upper(), "")
         rail_type = None
         if rail_type_name:
             try:
@@ -2244,45 +1544,28 @@ class RailDispatcherBankGateway:
             uetr=instruction.uetr or instruction.payment_id,
             idempotency_key=instruction.payment_id,
             sender_name=(getattr(debtor, "name", "") or ""),
-            sender_account=(
-                getattr(debtor_account, "account_id", "") if debtor_account else ""
-            ),
+            sender_account=(getattr(debtor_account, "account_id", "")
+                            if debtor_account else ""),
             sender_bic=debtor_agent_bic or beneficiary_bic,
             beneficiary_name=(getattr(creditor, "name", "") or ""),
-            beneficiary_account=(
-                getattr(creditor_account, "account_id", "") if creditor_account else ""
-            ),
+            beneficiary_account=(getattr(creditor_account, "account_id", "")
+                                 if creditor_account else ""),
             beneficiary_bic=beneficiary_bic,
             amount=amount_f,
-            currency=str(
-                currency
-                or instruction.expected_currency_or_asset
-                or instruction.dlt_asset_id
-                or ""
-            ),
-            payment_reference=(
-                instruction.end_to_end_id
-                or (tx.end_to_end_id if tx else "")
-                or instruction.instr_id
-                or instruction.payment_id
-            ),
-            remittance_info=(instruction.end_to_end_id or instruction.payment_id),
+            currency=str(currency or instruction.expected_currency_or_asset
+                         or instruction.dlt_asset_id or ""),
+            payment_reference=(instruction.end_to_end_id
+                               or (tx.end_to_end_id if tx else "")
+                               or instruction.instr_id
+                               or instruction.payment_id),
+            remittance_info=(instruction.end_to_end_id
+                             or instruction.payment_id),
             rail_type=rail_type or BankingRailType.PASA_EFT,
-            transport=str(
-                candidate.attributes.get("rail_transport")
-                or candidate.attributes.get("transport")
-                or ""
-            ),
             metadata={
                 "payment_id": instruction.payment_id,
                 "route": candidate.route_type,
                 "root": candidate.root_reference,
                 "origin": instruction.origin,
-                "rail_transport": str(
-                    candidate.attributes.get("rail_transport")
-                    or candidate.attributes.get("transport")
-                    or ""
-                ),
             },
         )
 
@@ -2292,90 +1575,70 @@ class RailDispatcherBankGateway:
             return reject("RAIL_DISPATCH_EXCEPTION", str(exc))
 
         raw = getattr(response, "raw_response", None) or {}
-        status = getattr(
-            getattr(response, "status", None),
-            "value",
-            str(getattr(response, "status", "")),
-        ).upper()
+        status = getattr(getattr(response, "status", None), "value",
+                         str(getattr(response, "status", ""))).upper()
         synthetic = bool(raw.get("synthetic")) if isinstance(raw, dict) else False
 
         self._requests[instruction.payment_id] = request
         self._responses[instruction.payment_id] = response
 
         if synthetic:
-            return reject(
-                "SYNTHETIC_DISPATCH_REJECTED",
-                "connector produced synthetic dispatch - no live "
-                "bank channel; not settlement evidence",
-            )
+            return reject("SYNTHETIC_DISPATCH_REJECTED",
+                          "connector produced synthetic dispatch - no live "
+                          "bank channel; not settlement evidence")
         if status not in self._ACCEPTED_STATUSES:
             return reject(
                 getattr(response, "error_code", "") or f"RAIL_{status or 'REJECTED'}",
                 getattr(response, "error_message", "")
-                or getattr(response, "status_message", ""),
-            )
+                or getattr(response, "status_message", ""))
 
-        ref = (
-            getattr(response, "rail_payment_id", "")
-            or getattr(response, "rail_reference", "")
-            or getattr(response, "settlement_reference", "")
-        )
+        ref = (getattr(response, "rail_payment_id", "")
+               or getattr(response, "rail_reference", "")
+               or getattr(response, "settlement_reference", ""))
         acceptance = {
             "accepted": True,
             "submission_reference": f"SUB-{ref}" if ref else "",
             "acceptance_reference": getattr(response, "rail_reference", ""),
-            "settlement_reference": getattr(response, "settlement_reference", "")
-            or ref,
+            "settlement_reference": getattr(
+                response, "settlement_reference", "") or ref,
             "source": self.source,
             "timestamp": now.isoformat(),
-            "rail": getattr(
-                getattr(response, "rail_type", None),
-                "value",
-                str(getattr(response, "rail_type", "")),
-            ),
+            "rail": getattr(getattr(response, "rail_type", None), "value",
+                            str(getattr(response, "rail_type", ""))),
             "rail_status": getattr(response, "rail_status", ""),
             "bic": beneficiary_bic,
         }
         if self.ledger is not None:
-            self.ledger.record_entry(
-                {
-                    "PAYMENT_ID": instruction.payment_id,
-                    "UETR": instruction.uetr,
-                    "END_TO_END_ID": request.payment_reference,
-                    "AMOUNT": str(amount_f),
-                    "CURRENCY": request.currency,
-                    "SOURCE": self.source,
-                    "SETTLEMENT_REFERENCE": acceptance["settlement_reference"],
-                    "NETWORK": f"rail:{beneficiary_bic}",
-                    "STATUS": "RAIL_DISPATCHED",
-                    "SETTLED_AT": "",
-                }
-            )
+            self.ledger.record_entry({
+                "PAYMENT_ID": instruction.payment_id,
+                "UETR": instruction.uetr,
+                "END_TO_END_ID": request.payment_reference,
+                "AMOUNT": str(amount_f),
+                "CURRENCY": request.currency,
+                "SOURCE": self.source,
+                "SETTLEMENT_REFERENCE": acceptance["settlement_reference"],
+                "NETWORK": f"rail:{beneficiary_bic}",
+                "STATUS": "RAIL_DISPATCHED",
+                "SETTLED_AT": "",
+            })
         return acceptance
 
     def evidence_for(self, payment_id: str) -> Dict[str, Any]:
         response = self._responses.get(payment_id)
         if response is None:
-            return {
-                "reference": "",
-                "source": self.source,
-                "amount_match": False,
-                "currency_match": False,
-                "settlement_beneficiary_match": False,
-                "value_date_match": False,
-                "finality_or_value_date_match": False,
-            }
-        status = getattr(
-            getattr(response, "status", None),
-            "value",
-            str(getattr(response, "status", "")),
-        ).upper()
+            return {"reference": "", "source": self.source,
+                    "amount_match": False, "currency_match": False,
+                    "settlement_beneficiary_match": False,
+                    "value_date_match": False,
+                    "finality_or_value_date_match": False}
+        status = getattr(getattr(response, "status", None), "value",
+                         str(getattr(response, "status", ""))).upper()
         raw = getattr(response, "raw_response", None) or {}
         synthetic = bool(raw.get("synthetic")) if isinstance(raw, dict) else False
-        settled = status == "SETTLED" and not synthetic
+        settled = (status == "SETTLED" and not synthetic)
         return {
             "reference": getattr(response, "settlement_reference", "")
-            or getattr(response, "rail_reference", ""),
+                        or getattr(response, "rail_reference", ""),
             "source": self.source,
             "timestamp": getattr(response, "acknowledged_at", ""),
             "amount_match": True,

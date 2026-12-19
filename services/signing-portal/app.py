@@ -29,7 +29,6 @@ import os
 import sys
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
 
 from flask import (
     Flask,
@@ -48,9 +47,7 @@ _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
-import escrow_signoff  # noqa: E402
 import signing_mcp  # noqa: E402
-import quorum_sign  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
@@ -134,75 +131,6 @@ def _is_signer_pending(env: dict, email: str) -> bool:
         s["email"].lower() == email and s["status"] == "pending"
         for s in env.get("signers", [])
     )
-
-
-def _quorum_context(env: dict, user: dict) -> Optional[dict]:
-    """If this envelope is a quorum-request projection, return signing context."""
-    try:
-        payload_obj = json.loads(env.get("payload") or "{}")
-    except (ValueError, TypeError):
-        return None
-    if payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
-        return None
-    request_doc = payload_obj.get("request") or {}
-    request_id = request_doc.get("requestId") or ""
-    if not request_id:
-        return None
-
-    signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
-    authorized = {
-        s.get("signerId")
-        for s in request_doc.get("authorizedSigners", [])
-    }
-    registry = quorum_sign.registry_read(request_id)
-    portal_voted = {s.get("signerId") for s in registry.get("signatures", [])}
-    # Merge signatures already committed in the request file itself.
-    file_voted = {s.get("signerId") for s in request_doc.get("signatures", [])}
-    voted = portal_voted | file_voted
-    via_portal = portal_voted
-
-    id_to_email = {sid: email for email, sid in quorum_sign.EMAIL_TO_SIGNER.items()}
-
-    status = quorum_sign.quorum_status(request_doc)
-    # Overlay portal-minted votes so the UI reflects registry state.
-    status["signed"] = sorted(voted)
-    status["pending"] = [
-        s["signerId"]
-        for s in request_doc.get("authorizedSigners", [])
-        if s["signerId"] not in voted
-    ]
-    status["obtained"] = len(voted) >= status["required"]
-    signer_rows = [
-        {
-            "signerId": s["signerId"],
-            "email": id_to_email.get(s["signerId"], ""),
-            "voted": s["signerId"] in voted,
-            "viaPortal": s["signerId"] in via_portal,
-            "viaFile": s["signerId"] in file_voted,
-        }
-        for s in request_doc.get("authorizedSigners", [])
-    ]
-
-    latest = None
-    for s in registry.get("signatures", []):
-        if s.get("signerId") == signer_id:
-            latest = s
-
-    return {
-        "requestId": request_id,
-        "runbookId": request_doc.get("runbookId"),
-        "status": status,
-        "mySignerId": signer_id,
-        "myAuthorized": bool(signer_id and signer_id in authorized),
-        "myVoted": bool(signer_id and signer_id in voted),
-        "mySignature": latest,
-        "signerRows": signer_rows,
-        "canVote": bool(
-            signer_id
-            and signer_id in authorized
-            and signer_id not in voted
-        ),
-    }
 
 
 def _build_signature(*, envelope: dict, user: dict, method: str, value: str) -> dict:
@@ -489,50 +417,6 @@ _ENVELOPE_BODY = """
     </table>
 </div>
 
-{% if quorum %}
-<div class="card">
-    <h2>Sovereign quorum — {{ quorum.runbookId }}</h2>
-    <div class="row">
-        <div><label>Request</label><div style="font-size:12px;word-break:break-all">{{ quorum.requestId }}</div></div>
-        <div><label>Quorum</label><div style="font-size:13px">{{ quorum.status.signed|length }}/{{ quorum.status.required }} required</div></div>
-        <div><label>State</label><div style="font-size:13px">{% if quorum.status.obtained %}<span style="color:#00ff88">QUORUM REACHED (portal registry)</span>{% else %}collecting signatures{% endif %}</div></div>
-    </div>
-    <table>
-        <tr><th>Signer</th><th>Email</th><th>Quorum vote</th></tr>
-        {% for row in quorum.signerRows %}
-        <tr>
-            <td>{{ row.signerId }}</td>
-            <td>{{ row.email }}</td>
-            <td>{% if row.voted %}<span style="color:#00ff88">signed{% if row.viaPortal %} (portal){% elif row.viaFile %} (committed){% endif %}</span>{% else %}<span style="color:#8b949e">pending</span>{% endif %}</td>
-        </tr>
-        {% endfor %}
-    </table>
-    <div class="hint" style="margin-top:8px">
-        This button casts the <b>authoritative</b> Ed25519 quorum signature using your
-        sovereign signing key held in Key Vault (signing-portal-wi, secret-scoped).
-        The private key never leaves the vault boundary; only the signature is recorded.
-        Signatures must still be merged into
-        <code>docs/runbooks/registration/QUORUM_REQUEST_*.json</code> to satisfy the runbook gate.
-    </div>
-    {% if quorum.mySignature %}
-    <div class="sig-block" style="margin-top:10px">
-        <div class="sig-meta">Your quorum signature ({{ quorum.mySignature.signerId }}):<br>
-        <span style="word-break:break-all">{{ quorum.mySignature.signatureB64 }}</span><br>
-        signed {{ quorum.mySignature.signedUtc }}</div>
-    </div>
-    {% endif %}
-    {% if quorum.canVote %}
-    <form method="post" action="{{ url_for('quorum_sign_envelope', envelope_id=env.id) }}" style="margin-top:12px" onsubmit="return confirm('Cast your sovereign Ed25519 quorum signature for {{ quorum.requestId }}? This is the authoritative governance vote.')">
-        <button type="submit" class="btn primary">Cast quorum signature as {{ quorum.mySignerId }}</button>
-    </form>
-    {% elif quorum.myVoted %}
-    <div class="hint" style="margin-top:10px;color:#00ff88">You have already voted in this quorum.</div>
-    {% elif not quorum.myAuthorized %}
-    <div class="hint" style="margin-top:10px">Your account is not an authorized signer on this request.</div>
-    {% endif %}
-</div>
-{% endif %}
-
 {% if env.creatorSignature %}
 <div class="card">
     <h2>Creator signature</h2>
@@ -605,105 +489,6 @@ _ENVELOPE_BODY = """
 """
 
 
-_ESCROW_DASH_BODY = """
-<div class="card">
-    <h2>Escrow settlements awaiting signature <span class="count">({{ escrow_items|length }})</span></h2>
-    {% if escrow_error %}
-    <div class="empty">Escrow sign-off queue unavailable: {{ escrow_error }}. Signing actions are disabled until the KoreNet API is reachable.</div>
-    {% elif escrow_items %}
-    <table>
-        <tr><th>Purpose</th><th>Amount</th><th>Beneficiary</th><th>Treasury leg</th><th>Legal leg</th><th>Initiated</th><th></th></tr>
-        {% for e in escrow_items %}
-        <tr>
-            <td>{{ e.purpose or '—' }}<div class="hint" style="word-break:break-all">{{ e.escrowId[:18] }}…</div></td>
-            <td>{{ e.amount }} {{ e.currency }}</td>
-            <td>{{ e.beneficiaryAccountName or '—' }}<div class="hint">{{ e.beneficiaryBankName or '' }}</div></td>
-            <td>{% if e.treasurySigned %}<span style="color:#00ff88">signed{% if e.treasurySignerName %} · {{ e.treasurySignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{% if e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
-            <td><a class="btn primary small" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">Review &amp; Sign</a></td>
-        </tr>
-        {% endfor %}
-    </table>
-    {% if not escrow_role %}
-    <div class="hint" style="margin-top:10px">Your account is not on the escrow signer roster — items are visible read-only. Signing requires a roster designation (Treasury / Legal / dual).</div>
-    {% endif %}
-    {% else %}
-    <div class="empty">No escrow settlements awaiting signature.</div>
-    {% endif %}
-</div>
-"""
-
-
-_ESCROW_DETAIL_BODY = """
-<div class="card">
-    <h2>Escrow settlement &nbsp; {{ pill('pending') if not done else pill('completed') }}</h2>
-    <div class="row">
-        <div><label>Escrow ID</label><div style="font-size:12px;word-break:break-all">{{ item.escrowId }}</div></div>
-        <div><label>Purpose</label><div style="font-size:13px">{{ item.purpose or '—' }}</div></div>
-        <div><label>Amount</label><div style="font-size:13px">{{ item.amount }} {{ item.currency }}</div></div>
-        <div><label>Beneficiary</label><div style="font-size:13px">{{ item.beneficiaryAccountName or '—' }}{% if item.beneficiaryBankName %} · {{ item.beneficiaryBankName }}{% endif %}</div></div>
-        <div><label>UETR</label><div style="font-size:12px;word-break:break-all">{{ item.uetr or '—' }}</div></div>
-        <div><label>Initiated</label><div style="font-size:13px">{{ (item.initiatedAt or '')[:19].replace('T',' ') }} UTC</div></div>
-    </div>
-</div>
-
-<div class="card">
-    <h2>Dual sign-off legs</h2>
-    <table>
-        <tr><th>Leg</th><th>Status</th><th>Signer</th><th>Signed at</th></tr>
-        <tr>
-            <td><b>Treasury</b></td>
-            <td>{% if item.treasurySigned %}<span style="color:#00ff88">signed</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{{ item.treasurySignerName or '—' }}</td>
-            <td>—</td>
-        </tr>
-        <tr>
-            <td><b>Legal</b></td>
-            <td>{% if item.legalSigned %}<span style="color:#00ff88">signed</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{{ item.legalSignerName or '—' }}</td>
-            <td>—</td>
-        </tr>
-    </table>
-    <div class="hint" style="margin-top:10px">
-        Signing records a LICK HMAC-SHA256 signature server-side under your authenticated
-        identity ({{ user.email }}). Dual sign-off requires <b>two distinct people</b> —
-        one person can never complete both legs. After both legs are signed, the bank
-        leg is dispatched separately.
-    </div>
-</div>
-
-{% if not in_queue %}
-<div class="card"><div class="empty">
-    This escrow is no longer awaiting signature — final status:
-    <b>{{ item.finalStatus or 'unknown' }}</b>. Signatures below are recorded;
-    bank-leg dispatch proceeds separately.
-</div></div>
-{% endif %}
-
-{% if legs %}
-<div class="card">
-    <h2>Sign this settlement</h2>
-    {% for leg in legs %}
-    <form method="post" action="{{ url_for('escrow_sign', escrow_id=item.escrowId) }}" style="margin-bottom:12px" onsubmit="return confirm('Sign the {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }} leg of escrow {{ item.escrowId }} as {{ user.name }}? This is a recorded dual sign-off attestation.')">
-        <input type="hidden" name="leg" value="{{ leg }}">
-        <button type="submit" class="btn primary">Sign {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }} leg</button>
-        <span class="hint">as {{ user.name }} &lt;{{ user.email }}&gt;</span>
-    </form>
-    {% endfor %}
-</div>
-{% elif not done %}
-<div class="card"><div class="empty">
-    {% if escrow_role %}
-    No legs available for you to sign — either both legs are complete, your roster designation does not cover the pending leg, or you already signed the other leg (two distinct signers required).
-    {% else %}
-    Your account ({{ user.email }}) is not on the escrow signer roster — signing is fail-closed.
-    {% endif %}
-</div></div>
-{% endif %}
-"""
-
-
 _NEW_ENVELOPE_BODY = """
 <div class="card">
     <h2>New signing envelope</h2>
@@ -771,16 +556,9 @@ def dashboard():
     sent = STORE.created_by(user["email"])
     all_envs = STORE.list_envelopes()
     done = [e for e in all_envs if e.get("status") == "completed"][:10]
-    escrow_queue = escrow_signoff.fetch_queue(user)
-    escrow_items = list((escrow_queue or {}).get("settlements") or [])
-    escrow_error = None
-    if escrow_queue is None and escrow_signoff.configured():
-        escrow_error = "queue request failed"
-    elif not escrow_signoff.configured():
-        escrow_error = "KORENET_JWT_SECRET not configured"
     return _page(
         "Dashboard",
-        _DASHBOARD_BODY + _ESCROW_DASH_BODY,
+        _DASHBOARD_BODY,
         outstanding=outstanding,
         sent=sent,
         done=done,
@@ -788,9 +566,6 @@ def dashboard():
         completed=len([e for e in all_envs if e.get("status") == "completed"]),
         total=len(all_envs),
         pill=_pill,
-        escrow_items=escrow_items,
-        escrow_role=escrow_signoff.caller_role(escrow_queue),
-        escrow_error=escrow_error,
     )
 
 
@@ -862,7 +637,6 @@ def envelope_detail(envelope_id: str):
         chain = STORE.verify_audit_chain(envelope_id)
     except StoreError:
         chain = {"ok": False, "entries": 0}
-    quorum = _quorum_context(env, user)
     return _page(
         env["subject"],
         _ENVELOPE_BODY,
@@ -870,87 +644,9 @@ def envelope_detail(envelope_id: str):
         user=user,
         pill=_pill,
         chain=chain,
-        quorum=quorum,
         can_sign=env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
         is_creator=is_creator,
     )
-
-
-@app.route("/envelope/<envelope_id>/quorum-sign", methods=["POST"])
-def quorum_sign_envelope(envelope_id: str):
-    """Cast the authoritative Ed25519 quorum vote for a projected request.
-
-    The signature is produced with the signer's sovereign-signing-key-* secret
-    fetched from Key Vault via the pod's dedicated workload identity. The key
-    is used in memory only; only the signatureB64 is persisted (registry on
-    the shared volume + this envelope's audit trail).
-    """
-    user = _current_user()
-    env = STORE.get(envelope_id)
-    if env is None:
-        abort(404)
-    quorum = _quorum_context(env, user)
-    if quorum is None:
-        abort(404)
-    if not quorum["canVote"]:
-        flash("You are not an eligible pending signer for this quorum request.", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-
-    try:
-        payload_obj = json.loads(env.get("payload") or "{}")
-        request_doc = payload_obj["request"]
-        signature = quorum_sign.sign_quorum_request(request_doc, quorum["mySignerId"])
-    except quorum_sign.QuorumSignError as exc:
-        log.warning("quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc)
-        flash(f"Quorum signing failed (fail-closed): {exc}", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-    except Exception as exc:  # noqa: BLE001
-        log.exception("quorum sign unexpected error")
-        flash(f"Quorum signing failed: {type(exc).__name__}", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-
-    quorum_sign.registry_add(quorum["requestId"], signature)
-
-    # Also mark the portal envelope signer as signed so the UI reflects it.
-    if _is_signer_pending(env, user["email"]):
-        ts = _now_iso()
-        env_signature = {
-            "method": "quorum-ed25519",
-            "value": signature["signatureB64"],
-            "payloadSha256": env.get("payloadSha256"),
-            "signedAt": ts,
-            "signer": {"email": user["email"], "name": user["name"]},
-            "signatureDigest": signature_digest(
-                payload_sha256=env.get("payloadSha256") or "",
-                signer_email=user["email"],
-                method="quorum-ed25519",
-                value=signature["signatureB64"],
-                ts=ts,
-            ),
-            "quorumRequestId": quorum["requestId"],
-            "quorumSignerId": quorum["mySignerId"],
-        }
-        try:
-            STORE.record_signature(
-                envelope_id=envelope_id,
-                signer_email=user["email"],
-                signature=env_signature,
-                actor_ip=_actor_ip(),
-            )
-        except StoreError as exc:
-            log.warning("envelope signature record failed: %s", exc)
-
-    reg = quorum_sign.registry_read(quorum["requestId"])
-    obtained = len({s.get("signerId") for s in reg.get("signatures", [])}) >= int(
-        (payload_obj.get("request") or {}).get("quorumPolicy", {}).get("quorumSize", 3)
-    )
-    flash(
-        f"Quorum signature cast as {quorum['mySignerId']} "
-        f"(signatureB64 recorded in portal registry). "
-        + ("QUORUM REACHED in portal registry." if obtained else "Waiting on remaining signers."),
-        "ok",
-    )
-    return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
 
 @app.route("/envelope/<envelope_id>/sign", methods=["POST"])
@@ -1031,79 +727,6 @@ def void_envelope(envelope_id: str):
     except StoreError as exc:
         flash(str(exc), "err")
     return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-
-
-# ---------------------------------------------------------------------------
-# Escrow settlement sign-off (dual Treasury/Legal legs via KoreNet API)
-# ---------------------------------------------------------------------------
-
-
-def _escrow_item(escrow_id: str, user: dict):
-    """Locate an escrow in the sign-off queue. Returns (item, queue) or (None, queue)."""
-    queue = escrow_signoff.fetch_queue(user)
-    for item in (queue or {}).get("settlements") or []:
-        if item.get("escrowId") == escrow_id:
-            return item, queue
-    return None, queue
-
-
-@app.route("/escrow/<escrow_id>")
-def escrow_detail(escrow_id: str):
-    user = _current_user()
-    item, queue = _escrow_item(escrow_id, user)
-    in_queue = item is not None
-    if item is None:
-        # Fully-signed / completed escrows leave the sign-off queue — fall back
-        # to the settlement status endpoint so the page still renders instead
-        # of 404ing after the final signature redirect.
-        status = escrow_signoff.fetch_status(escrow_id, user)
-        if status:
-            item = escrow_signoff.status_to_item(status)
-    if item is None:
-        abort(404)
-    role = escrow_signoff.caller_role(queue)
-    legs = (
-        escrow_signoff.eligible_legs(item, role, user.get("name") or "")
-        if in_queue
-        else []
-    )
-    done = bool(item.get("treasurySigned")) and bool(item.get("legalSigned"))
-    return _page(
-        f"Escrow {escrow_id[:14]}",
-        _ESCROW_DETAIL_BODY,
-        item=item,
-        user=user,
-        pill=_pill,
-        legs=legs,
-        done=done,
-        in_queue=in_queue,
-        escrow_role=role,
-    )
-
-
-@app.route("/escrow/<escrow_id>/sign", methods=["POST"])
-def escrow_sign(escrow_id: str):
-    user = _current_user()
-    leg = (request.form.get("leg") or "").strip()
-    item, queue = _escrow_item(escrow_id, user)
-    if item is None:
-        abort(404)
-    role = escrow_signoff.caller_role(queue)
-    allowed = escrow_signoff.eligible_legs(item, role, user.get("name") or "")
-    if leg not in allowed:
-        flash(
-            "That leg is not available for you to sign — check your roster "
-            "designation, whether it is already signed, or the distinct-signer rule.",
-            "err",
-        )
-        return redirect(url_for("escrow_detail", escrow_id=escrow_id))
-    outcome = escrow_signoff.sign_off(user, escrow_id, leg)
-    if outcome["ok"]:
-        leg_name = "Treasury" if leg == "Treasury_Signer" else "Legal"
-        flash(f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.", "ok")
-    else:
-        flash(f"Sign-off failed: {outcome['error']}", "err")
-    return redirect(url_for("escrow_detail", escrow_id=escrow_id))
 
 
 # ---------------------------------------------------------------------------

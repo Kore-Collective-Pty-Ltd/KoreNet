@@ -85,10 +85,6 @@ namespace KoreNet.API.Services
         {
             "treasury_primary" or "treasury_support" => "Treasury_Signer",
             "legal_primary" or "legal_alternate" => "Legal_Signer",
-            // Owner-designated dual-leg signers may sign either leg; the specific leg
-            // comes from the request and is validated in AuthorizeSigner. Dual sign-off
-            // still requires two distinct people — one signer can never complete both legs.
-            "dual" or "treasury_legal_dual" => "Dual_Signer",
             _ => null,
         };
 

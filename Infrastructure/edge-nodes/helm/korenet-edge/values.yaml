@@ -69,13 +69,13 @@ bankAgent:
   replicas: 2
   image:
     repository: korenetsacr.azurecr.io/bank-agent-node
-    digest: ""
+    digest: "sha256:c3c34e49cb687761d966238ab3454606be54bb6596b97c126647051a15225317"
     pullPolicy: IfNotPresent
   ingestorUrl: "http://inward-confirmation-ingestor.default.svc.cluster.local"
-  ingestorSecret: ""
-  ingestorSecretKey: "webhook-secret"
-  serviceBusConnectionSecret: ""
-  serviceBusConnectionSecretKey: "connection-string"
+  ingestorSecret: "edge-gateway-secrets"
+  ingestorSecretKey: "iciWebhookSecret"
+  serviceBusConnectionSecret: "edge-gateway-secrets"
+  serviceBusConnectionSecretKey: "serviceBusConnection"
   serviceBusTopic: "rail-events"
   serviceBusSubscription: ""
   universalSettlementUrl: "http://universal-settlement.korenet.svc.cluster.local:8080"

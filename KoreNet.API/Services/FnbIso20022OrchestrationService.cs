@@ -1,7 +1,5 @@
 using KoreNet.API.Models;
 using KoreNet.API.Models.ISO20022;
-using KoreNet.API.Services.Omega777;
-using KoreNet.OmegaEngine.Omega777;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -15,7 +13,6 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
     private readonly IFnbIso20022AckStore _ackStore;
     private readonly IISO20022OrchestratorService _isoOrchestrator;
     private readonly ITreasuryReservationService _reservations;
-    private readonly Omega777BankBoundary _boundary;
     private readonly IConfiguration _configuration;
     private readonly ILogger<FnbIso20022OrchestrationService> _logger;
 
@@ -24,7 +21,6 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
         IFnbIso20022AckStore ackStore,
         IISO20022OrchestratorService isoOrchestrator,
         ITreasuryReservationService reservations,
-        Omega777BankBoundary boundary,
         IConfiguration configuration,
         ILogger<FnbIso20022OrchestrationService> logger)
     {
@@ -32,7 +28,6 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
         _ackStore = ackStore;
         _isoOrchestrator = isoOrchestrator;
         _reservations = reservations;
-        _boundary = boundary;
         _configuration = configuration;
         _logger = logger;
     }
@@ -60,15 +55,9 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
         }
     }
 
-    public Task<FnbIso20022InitiationResult> SubmitPain001Async(
+    public async Task<FnbIso20022InitiationResult> SubmitPain001Async(
         FnbIso20022InitiationRequest request,
-        CancellationToken ct = default) =>
-        SubmitPain001Async(request, ExecutionPath.Api, ct);
-
-    private async Task<FnbIso20022InitiationResult> SubmitPain001Async(
-        FnbIso20022InitiationRequest request,
-        ExecutionPath path,
-        CancellationToken ct)
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Pain001Xml)
             && request.Amount.GetValueOrDefault() > 0
@@ -118,54 +107,22 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
             };
         }
 
-        FnbIso20022InitiationResult? bankResult = null;
-        var transportInvoked = false;
-        DispatchResult dispatch;
+        FnbIso20022InitiationResult result;
         try
         {
-            dispatch = await _boundary.DispatchAsync(
-                _boundary.Build(Omega777BankBoundary.FnbRoute, request.Uetr, request.CorrelationId,
-                    request.Amount, request.Currency, request.BeneficiaryAccount, path),
-                async token =>
-                {
-                    transportInvoked = true;
-                    bankResult = await _fnbApi.SubmitCrossBorderPain001Async(request, token);
-                    return bankResult.Success
-                        ? BankTransmissionResult.Accept(bankResult.FnbPaymentId)
-                        : bankResult.Transmitted == false
-                            ? BankTransmissionResult.Reject(bankResult.Error ?? "FNB refused the instruction")
-                            : BankTransmissionResult.Unknown(bankResult.Error ?? "FNB failure after transmission");
-                },
-                ct);
+            result = await _fnbApi.SubmitCrossBorderPain001Async(request, ct);
         }
         catch
         {
-            if (!transportInvoked)
-            {
-                await ReleaseAsync(reservationId, request.Uetr, ct);
-            }
-            else
-            {
-                // The bank may hold the instruction: keep the reservation until reconciliation decides.
-                _logger.LogError(
-                    "HIGH FNB transport outcome unknown for UETR {Uetr}; reservation {ReservationId} held pending "
-                    + "reconciliation errorTopic={ErrorTopic}",
-                    request.Uetr, reservationId, "korenet-payment-errors");
-            }
+            await ReleaseAsync(reservationId, request.Uetr, ct);
             throw;
         }
 
-        if (Omega777BankBoundary.MayReleaseReservation(dispatch))
+        if (!result.Success)
         {
             await ReleaseAsync(reservationId, request.Uetr, ct);
         }
 
-        if (dispatch.Outcome != DispatchOutcome.Transmitted || bankResult is null)
-        {
-            return bankResult ?? NotTransmitted(request, dispatch);
-        }
-
-        var result = bankResult;
         if (result.Success)
         {
             _ackStore.RegisterInitiation(new FnbIso20022InitiationContext
@@ -240,7 +197,7 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
             SourceVaultId = request.SourceVaultId,
             Amount = request.Amount,
             Currency = string.IsNullOrWhiteSpace(request.Currency) ? "ZAR" : request.Currency,
-        }, ExecutionPath.Operator, ct);
+        }, ct);
 
         if (!initiation.Success)
         {
@@ -424,23 +381,6 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
                 request.Uetr, amount, "korenet-settlement-errors");
             return (false, null, $"Funds could not be reserved: {ex.Message}");
         }
-    }
-
-    private static FnbIso20022InitiationResult NotTransmitted(FnbIso20022InitiationRequest request, DispatchResult dispatch)
-    {
-        var alreadyAtBank = dispatch.Entry.State is InstructionState.Transmitted or InstructionState.Reconciled;
-        return new FnbIso20022InitiationResult
-        {
-            Success = dispatch.Outcome == DispatchOutcome.AlreadyHandled && alreadyAtBank,
-            Transmitted = alreadyAtBank || dispatch.Entry.State is InstructionState.Dispatching
-                or InstructionState.PendingReconciliation,
-            Uetr = request.Uetr,
-            KoreId = request.KoreId,
-            FnbPaymentId = dispatch.Entry.BankReference,
-            Error = dispatch.Outcome == DispatchOutcome.AlreadyHandled && alreadyAtBank
-                ? null
-                : Omega777BankBoundary.Describe(dispatch),
-        };
     }
 
     private async Task ReleaseAsync(string? reservationId, string uetr, CancellationToken ct)

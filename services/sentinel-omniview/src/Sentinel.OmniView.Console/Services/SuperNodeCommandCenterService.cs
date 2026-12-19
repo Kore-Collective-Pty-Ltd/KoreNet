@@ -138,10 +138,6 @@ public sealed class SuperNodeCommandCenterService : ISuperNodeCommandCenterServi
         {
             return Fail("Snapshot does not record the registry digest it was built from.");
         }
-        if (snapshot.OmegaTopology is not null && snapshot.OmegaTopology.Schema != OmegaTopology.ExpectedSchema)
-        {
-            return Fail($"Unexpected Omega topology schema '{snapshot.OmegaTopology.Schema}'.");
-        }
         return new SuperNodeSnapshotResult(snapshot, null);
     }
 

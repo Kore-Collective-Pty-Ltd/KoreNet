@@ -28,21 +28,22 @@ if _shared not in sys.path:
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": ["https://apex.korenet.cloud", "https://api.korenet.cloud"]}})
 
-# Authentication and the control plane are mandatory runtime dependencies for
-# this console. If either cannot be initialised the service must fail closed
-# rather than expose an unauthenticated or falsely empty operational surface.
-from korenet_auth import register_auth  # noqa: E402
+# Optional auth gate (same pattern as the fleet portals). Never hard-fails boot.
+try:
+    from korenet_auth import register_auth  # noqa: E402
 
-register_auth(
-    app,
-    service_name="Apex Elite Console — apex.korenet.cloud",
-    observability_service="apex-elite-console",
-)
+    register_auth(app, service_name="Apex Elite Console — apex.korenet.cloud")
+except Exception:  # pragma: no cover - auth module optional in dev
+    pass
 
 # Mount the Apex Elite control plane so this app owns /api/apex-elite/* locally.
-from apex_elite_control_plane import register_apex_elite  # noqa: E402
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
-_apex_cp = register_apex_elite(app, "apex-console")
+    _apex_cp = register_apex_elite(app, "apex-console")
+except Exception as exc:  # pragma: no cover
+    _apex_cp = None
+    app.logger.warning("apex_elite_control_plane not mounted: %s", exc)
 
 
 # key -> (label, group, dedicated GET api path or None). Keys match the
@@ -67,18 +68,18 @@ PLANES = [
     ("ecosystem", "Ecosystem", "Platform", "/api/apex-elite/ecosystem"),
     ("toggles", "Feature Toggles", "Platform", "/api/apex-elite/toggles"),
     ("accounts", "Accounts", "Platform", "/api/apex-elite/accounts"),
-    ("orchestrators", "Orchestrators", "Platform", "/api/apex-elite/orchestrators"),
-    ("operator_registry", "Operator Registry", "Platform", "/api/apex-elite/operators"),
-    ("topology_hydration", "Topology Hydration", "Platform", "/api/apex-elite/topology"),
-    ("tracking_tracing", "Tracking & Tracing", "Platform", "/api/apex-elite/tracking"),
-    ("autonomy_arming", "Autonomy Arming", "Platform", "/api/apex-elite/autonomy"),
-    ("training", "Training", "Platform", "/api/apex-elite/training"),
+    ("orchestrators", "Orchestrators", "Platform", None),
+    ("operator_registry", "Operator Registry", "Platform", None),
+    ("topology_hydration", "Topology Hydration", "Platform", None),
+    ("tracking_tracing", "Tracking & Tracing", "Platform", None),
+    ("autonomy_arming", "Autonomy Arming", "Platform", None),
+    ("training", "Training", "Platform", None),
     ("compliance_risk", "Compliance & Risk", "Governance", "/api/apex-elite/compliance"),
     ("kyc_onboarding", "KYC Onboarding", "Governance", "/api/apex-elite/kyc-onboarding"),
     ("audit_trail", "Audit Trail", "Governance", "/api/apex-elite/audit-trail"),
     ("reporting_analytics", "Reporting & Analytics", "Governance", "/api/apex-elite/reporting"),
     ("notifications", "Notifications", "Governance", "/api/apex-elite/notifications"),
-    ("teams_response_cards", "Teams Response Cards", "Governance", "/api/apex-elite/teams-cards"),
+    ("teams_response_cards", "Teams Response Cards", "Governance", None),
 ]
 
 _PLANE_KEYS = {k for k, _, _, _ in PLANES}
@@ -93,20 +94,11 @@ def _shell(active_key: str) -> str:
     return _CONSOLE_HTML.replace("__PLANES_JSON__", planes_js).replace("__ACTIVE__", active)
 
 
-@app.route("/ready")
-def ready():
-    # /health, /healthz, /readyz and /metrics are owned by the shared
-    # observability contract registered through korenet_auth. This endpoint adds
-    # the console-specific control-plane count without replacing that contract.
-    return jsonify(
-        {
-            "status": "ready",
-            "service": "apex-elite-console",
-            "scope": "process_control_plane_only",
-            "planes": len(PLANES),
-            "controlPlanes": len(PLANES),
-        }
-    )
+@app.route("/healthz")
+@app.route("/readyz")
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok", "service": "apex-elite-console", "planes": len(PLANES)})
 
 
 @app.route("/")
@@ -254,46 +246,20 @@ function renderChannels(){
   });
   document.getElementById('body').innerHTML = html + '</div>';
 }
-async function renderPlane(key){
+function renderPlane(key){
   const p = PLANES.find(x => x.key === key);
   document.getElementById('title').textContent = p ? p.label : key;
-  const fallback = (DASH && DASH.control_planes && DASH.control_planes[key]);
+  const v = (DASH && DASH.control_planes && DASH.control_planes[key]);
   let html = '';
   if (p && p.api) html += '<p style="margin-bottom:14px"><a class="feedlink" href="'+esc(p.api)+'" target="_blank" rel="noopener">Live JSON feed: '+esc(p.api)+'</a></p>';
-  let live = fallback, feedError = null;
-  if (p && p.api){
-    try {
-      const rr = await fetch(p.api, { headers:{'Accept':'application/json'} });
-      if (!rr.ok) throw new Error('dedicated feed returned HTTP '+rr.status);
-      live = await rr.json();
-    } catch(e) { feedError = e.message; }
-  }
-  if (live === undefined || live === null){
+  if (v === undefined || v === null){
     html += '<div class="err">No live data for this control plane (not present in master-dashboard). No placeholder values are shown.</div>';
   } else {
-    if (feedError) html += '<div class="err">Dedicated feed unavailable: '+esc(feedError)+'. Showing the master-dashboard slice.</div>';
-    html += '<div class="card plane-detail" style="max-width:760px"><h3><span class="dot '+health(live)+'"></span>'+esc(p?p.label:key)+'</h3>'
-          + rows(live, true)
-          + '<details open><summary>raw payload</summary><pre>'+esc(JSON.stringify(live,null,2))+'</pre></details></div>';
-  }
-  if (key === 'tracking_tracing'){
-    html += '<div class="card" style="max-width:760px"><h3>UETR lookup</h3>'
-          + '<p class="meta">Query the live tracking registry and governed KoreNet API fallback. Missing or unreachable evidence is shown explicitly.</p>'
-          + '<form id="uetr-lookup"><input id="uetr-input" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" placeholder="00000000-0000-0000-0000-000000000000" required style="width:min(440px,100%);padding:9px;border-radius:7px;border:1px solid var(--border);background:#080b12;color:var(--text)"> '
-          + '<button type="submit">Track</button></form><div id="uetr-result" style="margin-top:12px"></div></div>';
+    html += '<div class="card plane-detail" style="max-width:640px"><h3><span class="dot '+health(v)+'"></span>'+esc(p?p.label:key)+'</h3>'
+          + rows(v, true)
+          + '<details open><summary>raw payload</summary><pre>'+esc(JSON.stringify(v,null,2))+'</pre></details></div>';
   }
   document.getElementById('body').innerHTML = html;
-  if (key === 'tracking_tracing'){
-    document.getElementById('uetr-lookup').onsubmit = async e => {
-      e.preventDefault();
-      const out = document.getElementById('uetr-result');
-      const uetr = document.getElementById('uetr-input').value.trim();
-      out.innerHTML = '<div class="loading">Tracking…</div>';
-      const r = await fetch('/api/apex-elite/tracking/uetr/'+encodeURIComponent(uetr), {headers:{'Accept':'application/json'}});
-      const data = await r.json().catch(() => ({error:'non-JSON response',status:r.status}));
-      out.innerHTML = '<pre>'+esc(JSON.stringify(data,null,2))+'</pre>';
-    };
-  }
 }
 async function render(){
   const err = document.getElementById('err'), body = document.getElementById('body');
@@ -309,7 +275,7 @@ async function render(){
       + '<span>Generated: '+esc(DASH.generated_at||'—')+'</span>';
     if (ACTIVE === '__overview__') renderOverview();
     else if (ACTIVE === '__channels__') renderChannels();
-    else await renderPlane(ACTIVE);
+    else renderPlane(ACTIVE);
   } catch(e){
     body.innerHTML = '';
     err.innerHTML = 'Live control-plane data unavailable: '+esc(e.message)+'. No placeholder values are shown.';

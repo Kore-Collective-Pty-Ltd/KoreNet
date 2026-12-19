@@ -199,7 +199,12 @@ class SqlMcpReader:
         timeout: float = 15.0,
         source: str = "benjii-prime",
     ) -> None:
-        self.url = (url or os.getenv("SQL_MCP_URL") or "").strip()
+        self.url = (
+            url
+            or os.getenv("SQL_MCP_URL")
+            or os.getenv("POSTGRES_MCP_URL")
+            or ""
+        ).strip()
         self.timeout = timeout
         self.source = source
         self._session_id: Optional[str] = None
@@ -345,7 +350,9 @@ class SqlMcpReader:
                     if attempt % 2 == 1:
                         self._session_id = None
                     continue
-                raise SqlMcpError(f"sql-mcp HTTP {exc.code}: {exc.reason}") from exc
+                raise SqlMcpError(
+                    f"sql-mcp HTTP {exc.code}: {exc.reason}"
+                ) from exc
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
                 raise SqlMcpError(f"sql-mcp unreachable: {exc}") from exc
 
@@ -381,7 +388,6 @@ def _unwrap_tool_result(result: Dict[str, Any]) -> Any:
         return json.loads(text)
     except (json.JSONDecodeError, TypeError):
         return {"raw": text}
-
 
 # Back-compat aliases for the pre-rename (PostgreSQL-era) names.
 PostgresMcpError = SqlMcpError

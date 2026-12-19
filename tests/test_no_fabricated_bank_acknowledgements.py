@@ -62,7 +62,9 @@ UNREMEDIATED = frozenset(
         # compiles + performs I/O — the live risk
         # does not compile (SyntaxError / IndentationError) — has never run
         "execute_200m_usd_jpm_chase_consummate_investments_e2e.py",
+        "execute_absa_uganda_treasury_transfer_150k_usd_joel_cox.py",
         "execute_bw_maiden_r10k_fnb_omnifinal_mx_t0.py",
+        "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
         "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0.py",
         "execute_uganda_kip_resync_gfo_t0_workflow.py",
         "execute_5000_credit_restore_sovereign_stack.py",

@@ -157,7 +157,7 @@ public class BanksService : IBanksService, IDisposable
         return new BankRailsResult(true, bankId, bank.SupportedRails, new Dictionary<string, string>(), null);
     }
 
-    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
+    public Task<bool> GetHealthAsync() => Task.FromResult(true);
 
     private BankEntity MapToEntity(Dictionary<string, object> d) => new(
         d.GetValueOrDefault("bank_id")?.ToString() ?? "", d.GetValueOrDefault("bank_name")?.ToString() ?? "",

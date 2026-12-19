@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Card 401600XXXXXX5456 - KCSA Vault Comprehensive Pairing & Configuration
+Card 4016000013075456 - KCSA Vault Comprehensive Pairing & Configuration
 Dissolves current pairings, pairs with kcsa_vault, syncs and initializes with vault as primary funding source unlimited,
 tops up 10M ZAR, and registers the PAN with the funding source.
 """
@@ -22,9 +22,9 @@ class Card5456KCSAVaultComprehensive:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.kcsa_vault_id = "550e8400-e29b-41d4-a716-446655440000"
-        self.card_number = os.environ["KCSA_CARD_5456_NUMBER"]
+        self.card_number = "4016000013075456"
         self.card_expiry = "05/30"
-        self.card_cvv = os.environ["KCSA_CARD_5456_CVV"]
+        self.card_cvv = "835"
         self.cardholder_name = "Kore Collective"
         self.card_last_four = "5456"
 
@@ -679,7 +679,7 @@ class Card5456KCSAVaultComprehensive:
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
-    print("CARD 401600XXXXXX5456 - KCSA VAULT COMPREHENSIVE PAIRING")
+    print("CARD 4016000013075456 - KCSA VAULT COMPREHENSIVE PAIRING")
     print("=" * 80)
 
     try:
