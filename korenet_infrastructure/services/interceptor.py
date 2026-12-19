@@ -46,6 +46,13 @@ from ..engines.omega_engine import OmegaEngine, OmegaStatus
 from ..models.kore_id import KoreIdGenerator, KoreIdType
 from ..models.payment_state import PaymentState, PaymentStateMachine
 from ..models.transaction import BankSlip, Transaction, TransactionLedgerRecord
+from .bank_side_settlement import (
+    BankSideSettlementService,
+    BankAckEvidence,
+    IndeterminatePostingError,
+    PresettlementError,
+    SettlementInstruction,
+)
 from .bic_validator import BICValidator
 from .common_ledger_merge import CommonLedgerMerge
 from .compliance_engine import ComplianceEngine
@@ -73,6 +80,7 @@ class KorePaymentInterceptor:
         self,
         paypack_output_dir: str = "paypack_output",
         rail_dispatcher: Optional[RailDispatcher] = None,
+        bank_side_settlement: Optional[BankSideSettlementService] = None,
     ) -> None:
         # Initialize all sub-systems
         self.kore_id_gen = KoreIdGenerator()
@@ -92,6 +100,9 @@ class KorePaymentInterceptor:
         self.monitoring_fabric = MonitoringFabric()
         self.paypack_generator = PayPackGenerator(output_dir=paypack_output_dir)
         self.rail_dispatcher = rail_dispatcher
+        # Bank-side settlement extension (presettlement → bank ack → credit).
+        # Env-wired via KORENET_BANKSIDE_*; disabled when no channel configured.
+        self.bank_side = bank_side_settlement or BankSideSettlementService.from_env()
 
         self._artifact_dir = os.path.join(paypack_output_dir, "artifacts")
         self._processed: List[Transaction] = []
@@ -487,6 +498,85 @@ class KorePaymentInterceptor:
                 _integrity_verified,
             )
 
+            # ── Bank-side presettlement ─────────────────────────────
+            # Every payment is presettled from the infinity facility onto the
+            # bank's own ledger BEFORE dispatch; Eternal Dragon Kingdom and
+            # Emperor Satoshi orchestrate the settlement. Fail closed: if no
+            # channel can evidence the presettlement the payment does not move.
+            if self.bank_side.enabled:
+                ins = SettlementInstruction(
+                    payment_id=kore_id,
+                    uetr=txn.uetr,
+                    amount=amount,
+                    currency=currency,
+                    beneficiary_account=beneficiary_account,
+                    beneficiary_name=beneficiary_name,
+                    correlation_id=kore_id,
+                    routing={
+                        "debtorAgentBic": sender_bic,
+                        "creditorAgentBic": receiver_bic,
+                        "beneficiaryId": beneficiary_name,
+                    },
+                )
+                txn.metadata["bank_side_instruction"] = {
+                    "payment_id": ins.payment_id,
+                    "uetr": ins.uetr,
+                    "amount": ins.amount,
+                    "currency": ins.currency,
+                    "beneficiary_account": ins.beneficiary_account,
+                    "beneficiary_name": ins.beneficiary_name,
+                    "correlation_id": ins.correlation_id,
+                    "idempotency_key": ins.idempotency_key,
+                    "routing": ins.routing,
+                }
+                try:
+                    orchestration = self.bank_side.assign_orchestrators(ins)
+                    presettlement = self.bank_side.presettle(ins)
+                except (PresettlementError, IndeterminatePostingError) as exc:
+                    logger.error(
+                        "BANK_SIDE_PRESETTLEMENT_FAILED kore_id=%s: %s", kore_id, exc
+                    )
+                    if escrow_id_to_cleanup:
+                        self.escrow_manager.cancel_escrow(
+                            escrow_id_to_cleanup, f"Bank-side presettlement failed: {exc}"
+                        )
+                        escrow_id_to_cleanup = None
+                    sm.transition(
+                        PaymentState.FAILED,
+                        reason=f"Bank-side presettlement failed: {exc}",
+                    )
+                    txn.metadata["bank_side_error"] = str(exc)
+                    self._processed.append(txn)
+                    return txn
+
+                txn.metadata["bank_side"] = {
+                    "orchestration": orchestration,
+                    "presettlement": {
+                        "posting_id": presettlement.posting_id,
+                        "kind": presettlement.kind,
+                        "channel": presettlement.channel,
+                        "reference": presettlement.reference,
+                        "facility_account_id": presettlement.facility_account_id,
+                        "settlement_account_id": presettlement.settlement_account_id,
+                    },
+                }
+                self.monitoring_fabric.emit_event(
+                    "BANK_SIDE_PRESETTLEMENT",
+                    kore_id,
+                    txn.uetr,
+                    data={
+                        "settlement_ops": txn.metadata["bank_side"],
+                        "orchestrators": orchestration.get("orchestrators"),
+                    },
+                )
+                sm.transition(
+                    PaymentState.PRESERTTLED,
+                    reason=(
+                        f"Bank-side presettled via {presettlement.channel} "
+                        f"(posting {presettlement.posting_id})"
+                    ),
+                )
+
             # ── Rail dispatch ───────────────────────────────────────
             rail_response = None
             if self.rail_dispatcher and self.rail_dispatcher.is_initialized:
@@ -526,6 +616,7 @@ class KorePaymentInterceptor:
                         escrow["escrow_id"],
                         f"Rail dispatch {rail_response.status.value}: {rail_response.error_message}",
                     )
+                    self._release_presettlement(txn)
                     escrow_id_to_cleanup = None
                     sm.transition(
                         PaymentState.FAILED,
@@ -670,6 +761,7 @@ class KorePaymentInterceptor:
                     escrow["escrow_id"],
                     f"Reconciliation failed: {recon['status']}",
                 )
+                self._release_presettlement(txn)
                 escrow_id_to_cleanup = None
                 sm.transition(
                     PaymentState.FAILED,
@@ -829,11 +921,57 @@ class KorePaymentInterceptor:
                 reason="Post-settlement monitoring active",
             )
 
-            # ── FINAL SETTLED ───────────────────────────────────────
-            sm.transition(
-                PaymentState.FINAL_SETTLED,
-                reason="Transaction fully settled and documented",
-            )
+            # ── FINAL SETTLED — bank-ack gated ──────────────────────
+            # External bank-rail payments reach FINAL only on verified
+            # bank-issued ack evidence (or externally-settled evidence);
+            # without it the payment stays presettled in
+            # POST_SETTLEMENT_MONITORING — never claimed settled.
+            if self.bank_side.enabled and rail_response is not None:
+                ins = self._instruction_from_metadata(txn)
+                ack = self.bank_side.fetch_ack(ins) if ins is not None else None
+                if ack is not None:
+                    try:
+                        credit = self.bank_side.post_bank_credit(ins, ack)
+                    except IndeterminatePostingError as exc:
+                        logger.error(
+                            "BANK_CREDIT_INDETERMINATE kore_id=%s: %s", kore_id, exc
+                        )
+                        txn.metadata["bank_credit_indeterminate"] = str(exc)
+                        ack = None
+                    if ack is not None:
+                        txn.metadata.setdefault("bank_side", {})["bank_credit"] = {
+                            "posting_id": credit.posting_id,
+                            "kind": credit.kind,
+                            "channel": credit.channel,
+                            "reference": credit.reference,
+                        }
+                        txn.metadata["bank_ack"] = {
+                            "bank_reference": ack.bank_reference,
+                            "channel": ack.channel,
+                            "uetr": ack.uetr,
+                            "evidence_hash": ack.evidence_hash,
+                        }
+                        sm.transition(
+                            PaymentState.FINAL_SETTLED,
+                            reason=(
+                                f"Settled with bank-issued ack {ack.bank_reference} "
+                                f"({ack.channel}); bank credit {credit.channel}"
+                            ),
+                        )
+                    else:
+                        txn.metadata["awaiting_bank_ack"] = True
+                else:
+                    txn.metadata["awaiting_bank_ack"] = True
+                    logger.info(
+                        "AWAITING_BANK_ACK kore_id=%s — presettlement standing, "
+                        "not claimed settled",
+                        kore_id,
+                    )
+            else:
+                sm.transition(
+                    PaymentState.FINAL_SETTLED,
+                    reason="Transaction fully settled and documented",
+                )
 
             # Dashboard update
             self.kore_now.update_dashboard(
@@ -852,6 +990,7 @@ class KorePaymentInterceptor:
 
         except Exception as exc:
             logger.error("Payment processing failed for %s: %s", kore_id, exc)
+            self._release_presettlement(txn)
             if escrow_id_to_cleanup:
                 try:
                     self.escrow_manager.cancel_escrow(
@@ -879,6 +1018,93 @@ class KorePaymentInterceptor:
     @property
     def processed_transactions(self) -> List[Transaction]:
         return list(self._processed)
+
+    # ── Bank-side settlement helpers ─────────────────────────────────
+
+    def _instruction_from_metadata(
+        self, txn: Transaction
+    ) -> Optional[SettlementInstruction]:
+        raw = txn.metadata.get("bank_side_instruction")
+        if not raw:
+            return None
+        try:
+            return SettlementInstruction(**raw)
+        except Exception:  # noqa: BLE001 - malformed metadata never blocks
+            return None
+
+    def _release_presettlement(self, txn: Transaction) -> None:
+        ins = self._instruction_from_metadata(txn)
+        if ins is not None and self.bank_side.enabled:
+            try:
+                self.bank_side.release_presettlement(ins)
+            except Exception as exc:  # noqa: BLE001 - release is best-effort
+                logger.warning(
+                    "presettlement release failed for %s: %s", txn.kore_id, exc
+                )
+
+    def ingest_bank_ack(self, kore_id: str, evidence: Dict[str, Any]) -> bool:
+        """Record bank-issued ack evidence (pain.002/camt.054/MT910/…) and
+        promote the payment to FINAL_SETTLED when it matches."""
+        txn = next((t for t in self._processed if t.kore_id == kore_id), None)
+        if txn is None:
+            return False
+        ack = self.bank_side.ingest_ack(evidence)
+        return self._try_promote_with_ack(txn, ack)
+
+    def _try_promote_with_ack(self, txn: Transaction, ack: BankAckEvidence) -> bool:
+        if txn.state != PaymentState.POST_SETTLEMENT_MONITORING:
+            return False
+        ins = self._instruction_from_metadata(txn)
+        if ins is None or not ack.matches(ins):
+            return False
+        try:
+            credit = self.bank_side.post_bank_credit(ins, ack)
+        except IndeterminatePostingError as exc:
+            logger.error(
+                "BANK_CREDIT_INDETERMINATE kore_id=%s: %s", txn.kore_id, exc
+            )
+            txn.metadata["bank_credit_indeterminate"] = str(exc)
+            return False
+        txn.metadata.setdefault("bank_side", {})["bank_credit"] = {
+            "posting_id": credit.posting_id,
+            "kind": credit.kind,
+            "channel": credit.channel,
+            "reference": credit.reference,
+        }
+        txn.metadata["bank_ack"] = {
+            "bank_reference": ack.bank_reference,
+            "channel": ack.channel,
+            "uetr": ack.uetr,
+            "evidence_hash": ack.evidence_hash,
+        }
+        txn.metadata.pop("awaiting_bank_ack", None)
+        txn.state_machine.transition(
+            PaymentState.FINAL_SETTLED,
+            reason=(
+                f"Settled with bank-issued ack {ack.bank_reference} "
+                f"({ack.channel}); bank credit {credit.channel}"
+            ),
+        )
+        return True
+
+    def poll_pending_bank_acks(self) -> List[str]:
+        """Poll the ack evidence surface for payments waiting on a bank ack;
+        promotes each verified match to FINAL_SETTLED. Returns kore_ids."""
+        promoted: List[str] = []
+        if not self.bank_side.enabled:
+            return promoted
+        for txn in self._processed:
+            if not txn.metadata.get("awaiting_bank_ack"):
+                continue
+            if txn.state != PaymentState.POST_SETTLEMENT_MONITORING:
+                continue
+            ins = self._instruction_from_metadata(txn)
+            if ins is None:
+                continue
+            ack = self.bank_side.fetch_ack(ins)
+            if ack is not None and self._try_promote_with_ack(txn, ack):
+                promoted.append(txn.kore_id)
+        return promoted
 
     def _resolve_bank_name(self, bic: str) -> str:
         """Resolve BIC to bank name."""
