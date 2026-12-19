@@ -1,45 +1,23 @@
-# GO LIVE DIRECTIVE — OMEGA 7.7.7
-# Regenerated 2026-12-13: the original committed file was lost with the deleted
-# korenet-kalef-mission-wt worktree. Reconstructed from the owner's directive
-# text verbatim. Status: REGENERATED_AUTHORITATIVE (owner text reproduced).
-version: "7.7.7"
-status: REGENERATED_AUTHORITATIVE
-regeneratedAt: "2026-12-13"
-directiveId: GO-LIVE-DIRECTIVE-OMEGA-777
+directiveId: GO-LIVE-OMEGA-777-2026-12-11
+recordedAt: "2026-12-11T00:00:00Z"
+recordedBy: world-convergence — passed to the convergence by owner
+ownerVerbatim: |
+  KORENET OMEGA 7.7.7 | FULL GO LIVE
 
-owner:
-  name: Bryan Wayne Maiden
-  authority: >-
-    Valid corporate delegations through the authenticated publisher.
-    Money movement, settlement, ledger and vault state changes remain
-    owner-gated — propose, never execute financial releases unilaterally.
+  Bryan Maiden authorizes execution within his valid
+  corporate delegations through the authenticated publisher.
 
-scope: >-
-  Discover, repair, synchronize, integrate, activate, deploy and verify all
-  authorized KoreNet systems, agents, Nodes, SuperNodes, banking, Treasury,
+  Discover, repair, synchronize, integrate, activate,
+  deploy and verify all authorized KoreNet systems,
+  agents, Nodes, SuperNodes, banking, Treasury,
   KoreLedger, Royal Vaults and settlement infrastructure.
 
-rules:
-  - Resolve technical blockers without bypassing security.
-  - Accept Bryan-designated corporate evidence; preserve originals;
-    independently verify applicable claims.
-  - Automatically generate genuine production receipts; update the evidence
-    register; execute all 12 GO LIVE verification gates.
-  - Support global banking and institutional convergence through authorized
-    interfaces only.
-  - Preserve human control over financial releases.
-  - Automatically conclude GO LIVE only when every mandatory release gate
-    passes; a gate that cannot pass is an exception, never silently waived.
+  Resolve technical blockers without bypassing security.
 
-hardRules:
-  kubectlContext: akskoreneet
-  lickKeySource: key-vault-reference-only
-  secretsPolicy: NEVER commit credentials JSON, .env, or secrets-pattern files
-  staging: re-stage with scoped pathspecs before every commit (never git add -A)
-  evidenceDiscipline: >-
-    owner-declared entries stay owner-declared; nothing is bank-confirmed that
-    a bank did not confirm; no play-acted financial transactions, ever.
+  Accept Bryan-designated corporate evidence, preserve
+  originals and independently verify applicable claims.
 
+<<<<<<< origin/main
 # The 12 mandatory GO LIVE verification gates.
 # Every gate requires genuine production evidence; a gate that cannot pass is
 # recorded as an exception in the register, never waived silently.
@@ -93,11 +71,29 @@ verificationGates:
     name: Evidence register updated; exceptions recorded verbatim
     evidence: deployments/sovereign_evidence + register entries
     mandatory: true
+=======
+  Automatically generate genuine production receipts,
+  update the evidence register and execute all 12
+  GO LIVE verification gates.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
-returnContract:
-  - deployment ID
-  - runtime receipts
-  - verified systems
-  - exceptions
-  - reconciliation report
-  - GO LIVE certificate (only when all mandatory gates pass)
+  Support global banking and institutional convergence
+  through authorized interfaces only.
+
+  Preserve human control over financial releases.
+
+  Automatically conclude GO LIVE when every mandatory
+  release gate passes.
+
+  RETURN:
+  Deployment ID, runtime receipts, verified systems,
+  exceptions, reconciliation report and GO LIVE certificate.
+
+  EXECUTE. VERIFY. REPORT. GO LIVE.
+bindingInterpretation:
+  - the directive governs the convergence as its activation authority
+  - "without bypassing security" binds: no gate bypass, no confirmation-phrase self-supply, kill switch supreme
+  - "independently verify applicable claims" binds: go-live conclusion derives ONLY from gate evidence, never from declaration
+  - "preserve human control over financial releases" binds: no money movement — financial releases stay human-gated regardless of go-live state
+  - "automatically conclude GO LIVE when every mandatory release gate passes" binds BOTH ways: if gates fail, the honest output is the exceptions report, not the certificate
+executionRecord: see deployments/sovereign_evidence/golive/ for the run evidence

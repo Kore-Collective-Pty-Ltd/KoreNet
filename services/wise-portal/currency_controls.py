@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import tempfile
@@ -43,7 +44,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests  # type: ignore
-from flask import Flask, jsonify, request  # type: ignore
+from flask import Flask, has_request_context, jsonify, request  # type: ignore
 
 DIRECTIONS = ["SEND", "RECEIVE", "HOLD"]
 
@@ -128,7 +129,9 @@ def _utcnow() -> str:
 
 
 def _correlation_id() -> str:
-    return request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    if has_request_context():
+        return request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    return str(uuid.uuid4())
 
 
 def _default_controls() -> Dict[str, Any]:
@@ -159,14 +162,15 @@ def _load_store() -> Dict[str, Any]:
         return {}
 
 
-def _save_store(data: Dict[str, Any]) -> None:
+def _save_store(data: Dict[str, Any]) -> bool:
     try:
         tmp = _STORE_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, sort_keys=True)
         os.replace(tmp, _STORE_PATH)
+        return True
     except OSError:
-        pass
+        return False
 
 
 def _validate_override(body: Dict[str, Any]) -> Dict[str, Any]:
@@ -174,6 +178,8 @@ def _validate_override(body: Dict[str, Any]) -> Dict[str, Any]:
     {"ok": True, "controls": {...}} or {"ok": False, "errors": [...]} —
     unknown keys are rejected so typos cannot silently no-op."""
     errors, controls = [], {}
+    if not body:
+        errors.append("at least one control must be supplied")
     for key, val in body.items():
         if key not in PER_CURRENCY_CONTROLS:
             errors.append(f"unknown control {key!r}")
@@ -182,8 +188,13 @@ def _validate_override(body: Dict[str, Any]) -> Dict[str, Any]:
             errors.append(f"{key} must be boolean")
             continue
         if key in _AMOUNT_KEYS:
-            if val is not None and not (isinstance(val, (int, float)) and val >= 0):
-                errors.append(f"{key} must be a non-negative number or null")
+            if val is not None and not (
+                isinstance(val, (int, float))
+                and not isinstance(val, bool)
+                and math.isfinite(float(val))
+                and val >= 0
+            ):
+                errors.append(f"{key} must be a finite non-negative number or null")
                 continue
         if key in _LIST_KEYS:
             if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
@@ -261,6 +272,75 @@ def _fetch_catalogue(kind: str) -> Dict[str, Any]:
     }
 
 
+def _validate_transfer_preflight(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate transfer inputs against stored currency controls.
+
+    This is a non-executing preflight: it validates shape, currency control
+    constraints and evidence requirements. It never submits a transfer and it
+    never claims rail health/finality without independent evidence.
+    """
+    errors = []
+    violations = []
+    ccy = str(body.get("currency") or "").upper().strip()
+    if not _CCY_PATTERN.match(ccy):
+        errors.append("currency must be an ISO-style three-letter code")
+    amount = body.get("amount")
+    try:
+        amount_value = float(amount)
+        if not (amount_value > 0) or amount_value in (float("inf"), float("-inf")):
+            errors.append("amount must be a positive finite number")
+    except (TypeError, ValueError):
+        amount_value = None
+        errors.append("amount must be numeric")
+    rail = str(body.get("rail") or "").strip()
+    if not rail:
+        errors.append("rail is required")
+    beneficiary = str(body.get("beneficiaryReference") or "").strip()
+    if not beneficiary:
+        errors.append("beneficiaryReference is required")
+
+    controls = _default_controls()
+    override = {}
+    if _CCY_PATTERN.match(ccy):
+        with _LOCK:
+            override = _load_store().get(ccy, {})
+        controls = {**controls, **{k: v for k, v in override.items() if not k.startswith("_")}}
+        if not controls.get("enabled", False):
+            violations.append("currency disabled")
+        if not controls.get("sendEnabled", False):
+            violations.append("send direction disabled")
+        minimum = controls.get("minimumAmount")
+        maximum = controls.get("maximumAmount")
+        if amount_value is not None and minimum is not None and amount_value < float(minimum):
+            violations.append("amount below configured minimum")
+        if amount_value is not None and maximum is not None and amount_value > float(maximum):
+            violations.append("amount above configured maximum")
+        preferred = controls.get("preferredRail")
+        if preferred and rail and rail != preferred:
+            violations.append("requested rail differs from preferredRail; controlled review required")
+        alternatives = controls.get("allowedAlternativeRails") or []
+        if preferred and rail and rail != preferred and rail not in alternatives:
+            violations.append("requested rail is not an allowed alternative")
+
+    input_valid = not errors
+    control_valid = not violations
+    return {
+        "inputValid": input_valid,
+        "controlValid": control_valid,
+        "errors": errors,
+        "controlViolations": violations,
+        "executionEligible": False,
+        "executionPath": "governed approved automation only; this portal never executes payments",
+        "railVerification": "UNVERIFIED",
+        "railVerificationReason": "no live certified rail-health evidence is available to this preflight surface",
+        "currency": ccy or None,
+        "amount": amount_value,
+        "rail": rail or None,
+        "effectiveControls": controls,
+        "overrideApplied": bool(override),
+    }
+
+
 def register_currency_controls(
     app: Flask, url_prefix: str = "/api/wise/portal"
 ) -> None:
@@ -300,12 +380,13 @@ def register_currency_controls(
             return jsonify({"error": "invalid currency code"}), 400
         with _LOCK:
             override = _load_store().get(ccy, {})
-        effective = {**_default_controls(), **override}
+        public_override = {k: v for k, v in override.items() if not k.startswith("_")}
+        effective = {**_default_controls(), **public_override}
         return jsonify(
             {
                 "currency": ccy,
                 "controls": effective,
-                "override": override,
+                "override": public_override,
                 "correlationId": _correlation_id(),
             }
         )
@@ -336,7 +417,17 @@ def register_currency_controls(
                 "_stagedAt": _utcnow(),
                 "_correlationId": _correlation_id(),
             }
-            _save_store(store)
+            saved = _save_store(store)
+        if not saved:
+            return (
+                jsonify(
+                    {
+                        "error": "staged override persistence failed",
+                        "evidence": _evidence("stage-override-persistence-failed", {"currency": ccy}),
+                    }
+                ),
+                500,
+            )
         # Staged config is an intent record only. Controls that affect routing
         # (preferredRail, allowedAlternativeRails, failoverPolicy,
         # automaticRoute) take effect via the governed deployment path;
@@ -371,6 +462,29 @@ def register_currency_controls(
                 404,
             )
         return jsonify({**_fetch_catalogue(kind), "correlationId": _correlation_id()})
+
+    @app.route(f"{url_prefix}/transfer/preflight", methods=["POST"])
+    def _transfer_preflight():
+        body = request.get_json(silent=True) or {}
+        result = _validate_transfer_preflight(body)
+        status = 200 if result["inputValid"] else 400
+        return (
+            jsonify(
+                {
+                    **result,
+                    "evidence": _evidence(
+                        "transfer-preflight",
+                        {
+                            "currency": result.get("currency"),
+                            "rail": result.get("rail"),
+                            "inputValid": result["inputValid"],
+                            "controlValid": result["controlValid"],
+                        },
+                    ),
+                }
+            ),
+            status,
+        )
 
     @app.route(f"{url_prefix}/routing/spec")
     def _routing_spec():

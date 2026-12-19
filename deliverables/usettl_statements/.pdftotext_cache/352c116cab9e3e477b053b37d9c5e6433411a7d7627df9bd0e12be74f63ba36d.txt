@@ -1,0 +1,531 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF ISSUE -- supersedes prior statements · accts 3 · vaults
+
+UST-ESWATINI-ACCTS-20261210
+
+1 · credit 3 · instr 0
+
+E
+
+T· FRUESSHE
+
+T
+
+T
+
+L
+
+Eswatini Development and Savings Bank · node desks eswatini-bank · BIC SDSBSZMB · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Vault base evidence -- SDSBSZMB_CORRIDOR · type Corridor Settlement · bank-edge paired vault · bank-edge vault suUmSmT-aErSyWATINI-ACCTS-20261210
+
+IN I
+
+M · E SWA T
+
+Balance: SZL 0.00
+
+Corporate account SDSBSZMB-NOSTRO-SZL · credit line SZL 0.00 (Facility) · pairing NOT EVIDENCED
+
+Corporate account SDSBSZMB-SETTLEMENT-SZL · credit line SZL 0.00 (Facility) · pairing NOT EVIDENCED
+
+Source: bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\vaults\SDSBSZMB_Vault_Summary_SDSBSZMB_CORRIDOR_20261030_173355.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+
+Type
+
+CCY
+
+SDSBSZMB-SETTLEMENT-SZL Settlement Account SZL (SZL) / OPERATIONAL
+
+SDSBSZMB-TREASURY-SZL
+
+Treasury Account SZL (SZL) / TREASURY
+
+Balance
+balance SZL 0.00 · available SZL 0.00 · credit line SZL 0.00 (Facility)
+balance SZL 0.00 · available SZL 0.00 · credit line SZL 0.00 (Facility)
+
+Basis SDSBSZMB_CORRIDOR · E002+E006
+SDSBSZMB_CORRIDOR · E003+E007
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+SDSBSZMB-NOSTRO-S Eswatini Development And Savings Bank ·
+
+ZL
+
+SDSBSZMB
+
+CCY SZL
+
+Facility / Balance
+balance SZL 0.00 · credit line SZL 0.00 (Facility)
+
+4 · VAULT INVENTORY
+
+Vault Id SDSBSZMB_CORRIDOR
+N/A (SZL 0.00) N/A (SZL 0.00) N/A (SZL 0.00) N/A (SZL 0.00) N/A (SZL 0.00) N/A (SZL 0.00)
+
+Type / custody
+
+Currency
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance SZL 0.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E009
+E001 E002 E003 E005 E006 E007
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+SDSBSZMB-NOSTRO- NOT EVIDENCED SZL
+
+SDSBSZMB-SETTLE NOT EVIDENCED MENT-SZL
+
+SDSBSZMB-TREASU NOT EVIDENCED RY-SZL
+
+Host / branch / routing branch Head Office branch Head Office branch Head Office
+
+Officer / pairing officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A
+
+Evidence E001+E005 E002+E006 E003+E007
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+
+Ledger account
+
+CCY
+
+SDSBSZMB-NOSTRO- SDSBSZMB-NOSTRO-SZL SZL SZL
+
+SDSBSZMB-SETTLE SDSBSZMB-SETTLEMENT SZL
+
+MENT-SZL
+
+-SZL
+
+SDSBSZMB-TREASU SDSBSZMB-TREASURY-S SZL
+
+RY-SZL
+
+ZL
+
+Credit line SZL 0.00 (Facility)
+SZL 0.00 (Facility)
+SZL 0.00 (Facility)
+
+Vault / pairing Status
+
+SDSBSZMB_COR RIDOR
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+SDSBSZMB_COR RIDOR
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+SDSBSZMB_COR RIDOR
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Eswatini Development and Savings Bank (Swazi Bank) / SDS_SZ / SDSBSZMB
+
+NOSTRO_VOSTRO / SZL / recon EOD
+
+EFT, RTGS, SWIFT, REAL_TIME
+
+overdraft NOT EVIDENCED limit SZL 0.00 / prefund True
+
+NOT EVIDENCED
+
+E010
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Field pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+digital notarization / Kore Society Sovereign DAO authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager N/A
+
+bank officer
+
+N/A
+
+bank-edge seal / authentication
+
+Eswatini Development And Savings Bank
+
+bank-edge seal / authentication
+
+Eswatini Development And Savings Bank
+
+bank-edge seal / authentication
+
+Eswatini Development And Savings Bank
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E004
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+account-confirmation
+
+seal: SOV-AUTH-406144F5C788 | mTLS cert: MTLS-SA-8003F4243AEA | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-99881323C5A8 | mTLS cert: MTLS-SA-A32B4C84217E | multi-sig: True (2-of-2)
+
+E002
+
+account-confirmation
+
+seal: SOV-AUTH-A1519C50CB75 | mTLS cert: MTLS-SA-144413D71351 | multi-sig: True (2-of-2)
+
+E003
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Eswatini Development And Savings Bank (Reg. N/A)
+
+vault-confirmation
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED NOT EVIDENCED
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-792AC3EE0B7A | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-D0140CA0E1CB E006 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-B35F6E380003 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E007
+
+seal: SOV-AUTH-F87A61659382 | mTLS cert: MTLS-SA-09A464F69C46 | multi-sig: NOT EVIDENCED
+
+E008
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / SDSBSZMB-NOSTRO-SZL
+
+SDSBSZMB-CONF-STAMP-202 7AA35AFD52E2C87F 61030-211169E3
+
+8ada0357e766d97513a44 f9a9637c120b64cc5e225 40d8a9da7a88df58df0b9 9 / 200 OK - BANK VERIFIED
+
+E001
+
+account-confirmation / SDSBSZMB-SETTLEMENT-SZL
+
+SDSBSZMB-CONF-STAMP-202 E5888E7BD50D13D1 61030-6E25FE02
+
+06c4e228c2cd880dcc51f 6ac2a7714e246a8ddf00e 2528b6beba2219be1bab7 e / 200 OK - BANK VERIFIED
+
+E002
+
+account-confirmation / SDSBSZMB-TREASURY-SZL
+
+SDSBSZMB-CONF-STAMP-202 548767AFD2A411BA 61030-07F4D85E
+
+27a5348f64ce65f496002 c1ccad61e0b32b834ce1b 25e3d3e58b448d3c22f75 2 / 200 OK - BANK VERIFIED
+
+E003
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+statement / SDSBSZMB-NOSTRO-SZL
+
+SDSBSZMB-STMT-STAMP-202 A3E85377C18E6C65 61030-53802BDD
+
+1d1194d9c899bf66a9f83 E005 2893208dfb2f1ac8b67afd 55dd6fad57fd274438812 / NOT EVIDENCED
+
+statement / SDSBSZMB-SETTLEMENT-SZL
+
+SDSBSZMB-STMT-STAMP-202 4E9649767E9D4175 61030-A4BFD953
+
+f0f5b2d1ebd1d7c338735 97aaabb4c65091ac21940 e8c104436adb5e2eee951 4 / NOT EVIDENCED
+
+E006
+
+statement / SDSBSZMB-TREASURY-SZL
+
+SDSBSZMB-STMT-STAMP-202 209C48460DFD0B3E 61030-4A26317E
+
+e064b72e5ed59ea0518e5 de59b65c6798862c2b9fb 88c7969d192f3e8ce6aba 7 / NOT EVIDENCED
+
+E007
+
+vault-confirmation / NOT EVIDENCED
+
+SDSBSZMB-VCONF-STAMP-2 06F6BF267C9A6143 0261030-0A9A3371
+
+30af0f0a13c9f0b0f70e02 6e2863d28f566955ce9f1 cdb8717feee7100ada1c8 / NOT EVIDENCED
+
+E008
+
+vault-summary / SDSBSZMB_CORRIDOR
+
+SDSBSZMB-VAULT-STAMP-2 A56FCB1E4B87C40B 0261030-6FC0F94D
+
+89b04986c3762ee53334f E009 b71db49cec809a2be907d af3f1b4be006a3baa1522a / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-ESWATINI-BANK-20261210_034631 2026-12-10 03:46:31 UTC 746f8c397ecb8890b5a00ff0d9b05b5c449be052d8dd91fa57cc89857848a700 SDSBSZMB: ISO 9362 correspondent directory match: ESWATINI DEVELOPMENT AND SAVINGS BANK Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001
+E002
+E003
+E004 E005 E006 E007 E008 E009 E010 E011
+
+Source artifact
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\confirmations\SDSBSZMB_Accou ntConfirmation_SDSBSZMB-NOSTRO-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_1733 55.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\confirmations\SDSBSZMB_Accou ntConfirmation_SDSBSZMB-SETTLEMENT-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_ 173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\confirmations\SDSBSZMB_Accou ntConfirmation_SDSBSZMB-TREASURY-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_17 3355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\letters\SDSBSZMB_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\statements\SDSBSZMB_Statement _SDSBSZMB-NOSTRO-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\statements\SDSBSZMB_Statement _SDSBSZMB-SETTLEMENT-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\statements\SDSBSZMB_Statement _SDSBSZMB-TREASURY-SZL_Kore_Collective_Pty_Ltd_-_Eswatini_Development_And_Savings_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\vaults\SDSBSZMB_VaultConfirmation_SDSBSZMB_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Eswatini (SZ)\Eswatini Development And Savings Bank (SDSBSZMB)\vaults\SDSBSZMB_Vault_Summary_SDSBSZMB_CORRIDOR_20261030_173355.pdf
+config\banks\sdsbszmb-swazi-bank.yaml
+config/accounts/correspondents/africa_south.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:31 UTC. Payload SHA-256 746f8c397ecb8890b5a00ff0d9b05b5c449be052d8dd91fa57cc89857848a700.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:31 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Eswatini Development and Savings Bank node desk
+
+SEALED · USETTL
+
+

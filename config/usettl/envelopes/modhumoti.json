@@ -90,9 +90,17 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
+<<<<<<< origin/main
   "eventId": "2481be08-2228-53fe-af3c-d22c11561b25",
   "eventTimeUtc": "2026-12-18T04:22:56Z",
   "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
   "runId": "76cc7c42-2db9-567e-8697-01832f558108",
   "idempotencyKey": "e7917fe5627ce7eb08d8b7b8ae439d13290c41abde57d35a3fbd9c8c00535849"
+=======
+  "eventId": "b13b96ad-819f-5156-8b55-5150ec49d96c",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "eeeef532a2de388ef393030b637a28550a4be0b9ce4d276486f69666bed44215"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 }

@@ -1,0 +1,167 @@
+                                 ABN AMRO BANK N.V.
+
+                                       Corporate and Investment Banking Division
+
+                                                      Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands
+                                                                SWIFT: ABNANL2A | Tel: +31 20 343 4343
+
+                             OFFICIAL BANK STATEMENT
+
+                 Issued via ABN AMRO Bank N.V. Connector | Bank API | OpenBanking API
+
+                         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          ABN_AMRO/STMT/20261030/ESC-ABN-001-20260418/91366B4D
+                            30102610/A31F06B7-1252-42EC-87FB-E0AFXX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             ESC-ABN-001-20260418
+Account Holder:             Kore Collective Pty Ltd - Sovereign Escrow
+Account Type:               Escrow Facility
+Category:                   OPERATIONAL
+Bank:                       ABN AMRO Bank N.V.
+SWIFT/BIC:                  ABNANL2A
+Branch:                     ABN AMRO Corporate Banking
+Currency:                   EUR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            EUR 10,000,000,000.00
+Credit Line:                EUR 10,000,000,000.00 (Escrow Facility)
+Total Available:            EUR 20,000,000,000.00
+Liquidity Pool:             ABN-EUR-POOL (EUR 50,000,000,000.00)
+Vault Pairing:              ABN-AMRO-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            EUR 10,000,000,000.00
+Total Credits:              EUR 0.00
+Total Debits:                           EUR 0.00
+Closing Balance:                        EUR 10,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                2564c8fe4a1bcb2159773ae61e522c58...
+                                        5b359043747d566f4a11b9ec3ae4abd8...
+2.   uv                                 e9699309cc7981e848b2994a9bc6a1ef...
+                                        eea30f800a50e803a9bb397448233705...
+3.   omni_view                          4ca9e356f03b6b5e3b81d506c6f74280...
+                                        5513edaa9318bda2c25c92ad4d1cbcce...
+4.   omega_celestial                    71fddf80992c3401031d47e65dfd54a5...
+                                        a804dd33b66e022114b53bbe1cd9f026...
+5.   omega_quantum                      31537cb1499ad4b6f61354899fed3091...
+                                        b9c5a518df06b3f2e3653b5e33cf0cd9...
+6.   omega_ultra                        ff21f99b5b8748c1936ecc928067dcc6...
+                                        c1daea7facb767f912291db1930ed753...
+7.   omega_omega                        de5ee5583000829d071f3f6572f150b3...
+                                        12f0a4c148243aac822f3fd71c29fd29...
+8.   omega_celestial_sovereign          01178cccc1a4af9235da197a80715a38...
+                                        88846d8d623707312b2a3abd42b966de...
+9.   omega_celestial_sovereign_quantum  4ef4bc4344b8297312fa61d94b91c954...
+                                        36ae693890bd5316f9ca2d2e8e758b82...
+10.  omega777                           311dc6f7595a1f10eb02fe5852b3bec3...
+                                        0e75a539765282ff3fac16a9f9f7be81...
+11.  infinity_prime                     be96248dbc7af717d40456971f2b5646...
+                                        aee1a312af24aafc9647253d8210f966...
+12.  omega_ultra_prime_infinity         856a98a7ffbf07360852d026da8a40d8...
+                                        1a2d6c48bbf667bf49846997ffe94cbe...
+13.  omega_ultra_prime_infinity_plus    0f2e50df8a745bb141f36392fd85ab07...
+                                        6ab533f78187ae92e4ff20860fe675d1...
+14.  universal                          c7cbb6643f5582862411453e4a034eef...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-A2E8F253133F
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              0188baa1ec276118e0c0e9a58aae5c620c202e3d6a93a4bf3f5f4d6f0b463ec8...
+Status:                                 SEALED
+
+                                              ABN AMRO BANK N.V. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by ABN AMRO Bank N.V. via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                            stack.
+
+Stamp Reference:                        ABN_AMRO-STMT-STAMP-20261030-7EEDFB7F
+Verification Code:                      A9FFF6958B7C7C6B
+Bank:                                   ABN AMRO Bank N.V. (Reg. KvK-34334259)
+FSP:                                    N/A
+Regulated By:                           De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                    ABN AMRO Bank N.V. | Reg. No. KvK-34334259 | FSP N/A | Regulated by De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+                                                                          Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands
+
+                                                 Document Hash: c4d05c5ca7d0f6c8ec1467668b8627705fb5338ac8ef2cd83d601aa4b6352df7
+

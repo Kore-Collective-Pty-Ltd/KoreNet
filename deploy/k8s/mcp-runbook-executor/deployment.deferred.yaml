@@ -147,13 +147,6 @@ spec:
                 secretKeyRef:
                   name: runbook-executor-sql
                   key: EXECUTOR_SQL_CONNECTION_STRING
-            # Ported Python runbook handlers resolve SQL via Scripts/_sql_env.py
-            # (_CONN_VARS -> KORENET_SQL_CONNECTION_STRING); same CSI-synced secret.
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: runbook-executor-sql
-                  key: EXECUTOR_SQL_CONNECTION_STRING
             - name: EXECUTOR_SQL_DATABASE
               value: KoreNetProd
             # Versioned KV receipt key URI — OPTIONAL here (only used on execute).

@@ -1,0 +1,39 @@
+ABSA BANK UGANDA LIMITED
+Corporate and Investment Banking Division
+UG SWIFT: BARCUGKX
+VAULT SUMMARY REPORT
+Issued via Absa Bank Uganda Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+BARCUGKX_CORRIDOR Corridor Settlement kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 UGX 0.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+BARCUGKX-TREASURY-UGKoXre Collective Pty Ltd - Absa Bank Uganda Limited
+
+BARCUGKX-SETTLEMENTK-UoGreXCollective Pty Ltd - Absa Bank Uganda Limited
+
+BARCUGKX-NOSTRO-UGXKore Collective Pty Ltd - Absa Bank Uganda Limited
+
+Balance UGX 0.00 UGX 0.00 UGX 0.00
+
+ABSA BANK UGANDA LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Absa Bank Uganda Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+BARCUGKX-VAULT-STAMP-20261030-334EB0B4 60B343FCC143FA67 Absa Bank Uganda Limited (Reg. N/A) N/A National Regulator 30 October 2026 17:33:55 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Absa Bank Uganda Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator UG
+Document Hash: c7ef79c45776e5a612877a4ae2544528a47542362aead49c8aa465c1f683189c
+
+

@@ -16,18 +16,12 @@ public class SentinelDbContext : FabricDbContext
     public SentinelDbContext(DbContextOptions<SentinelDbContext> options)
         : base(options)
     {
-        // EF Core only initialises the most-derived DbSet property per name; the
-        // `new` StateTransitions shim below hides FabricDbContext.StateTransitions
-        // (SA Payment Visibility), so initialise the hidden base set explicitly.
-        // SentinelEvents is intentionally NOT re-declared here: FabricDbContext
-        // already exposes the identical DbSet<SentinelEvent>, and hiding it left
-        // the base property null for services typed against FabricDbContext.
-        base.StateTransitions = Set<KoreNet.SAPaymentVisibility.Module.Models.SAPaymentStateTransition>();
     }
 
     public DbSet<SentinelTransaction> Transactions => Set<SentinelTransaction>();
     public new DbSet<TransactionStateTransition> StateTransitions => Set<TransactionStateTransition>();
     public DbSet<ExternalObservation> ExternalObservations => Set<ExternalObservation>();
+    public new DbSet<SentinelEvent> SentinelEvents => Set<SentinelEvent>();
     public DbSet<ExpectedEvidence> ExpectedEvidences => Set<ExpectedEvidence>();
     public DbSet<EscalationTask> EscalationTasks => Set<EscalationTask>();
     public DbSet<IncidentPack> IncidentPacks => Set<IncidentPack>();

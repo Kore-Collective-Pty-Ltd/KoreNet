@@ -15,7 +15,7 @@ HEADERS = {
     "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}",
 }
 
-CARD_NUMBER = "484795XXXXXX5078"
+CARD_NUMBER = "4847956084075078"
 LAST_4 = "5078"
 NEW_PHONE = "+27738555959"
 

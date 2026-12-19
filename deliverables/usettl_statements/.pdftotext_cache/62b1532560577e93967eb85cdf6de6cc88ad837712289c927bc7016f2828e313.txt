@@ -1,0 +1,3096 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED ISSUE -- supersedes prior statements · accts
+
+· DOC-REF UST-CITIBANK-ACCTS-20261210
+
+42 · vaults 17 · credit 34 · instr 18
+
+E
+
+T· FRUESSHE
+
+T
+
+T
+
+L
+
+Citibank, N.A. · node desks citibank · BIC CITIUS33 · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Sovereign vault -- CITIBANK-BWM-SOVEREIGN-PERPETUAL · type bank-edge paired vault · bank-edge statement/coUnSfTir-mCIaTtIiBoAnNK-ACCTS-20261210
+
+AN K
+
+· CITIB M
+
+Sovereign vault -- CITIBANK-KORE-SOVEREIGN-PERPETUAL · type bank-edge paired vault · bank-edge statement/confirmation
+
+Corporate account 233832985000 · credit line USD 500,000,000,000.00 (Sovereign Treasury Credit Facility) · pairing BAP-CITIUS33-KORE-US-001
+
+Corporate account 262749517074 · credit line USD 45,000,000,000.00 (Escrow Facility) · pairing BAP-CITIUS33-KORE-US-001
+
+Source: bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmati on_4521007898_Bryan_Wayne_Maiden_--_Suspense_20261030_100423.pdf · bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_233832985000_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 1095827401
+1095827402 1095827501
+
+Type
+
+CCY
+
+ASSET /
+
+USD
+
+treasury_operational /
+
+TREASURY
+
+ASSET / settlement / USD SETTLEMENT
+
+NOT EVIDENCED
+
+ZAR
+
+1095827502
+
+NOT EVIDENCED
+
+EUR
+
+1095827503
+
+NOT EVIDENCED
+
+GBP
+
+233832985000
+
+Sovereign Treasury Account / TREASURY
+
+USD
+
+262749517074
+
+Escrow Facility / OPERATIONAL
+
+USD
+
+328697178697
+
+Posting Account / OPERATIONAL
+
+USD
+
+386823417238
+
+Settlement Account / USD TREASURY
+
+418767302989
+
+Operational Account USD / OPERATIONAL
+
+4521007898 4521116709
+
+Suspense Account / USD OPERATIONAL
+
+Posting Account / OPERATIONAL
+
+USD
+
+Balance
+NOT EVIDENCED
+
+Basis
+CITIUS33_CORRIDOR · config account topology · E064+E065
+
+NOT EVIDENCED
+
+CITIUS33_CORRIDOR · config account topology · E064+E065
+
+NOT EVIDENCED
+
+config vault/corridor topology · E066
+
+NOT EVIDENCED
+
+config vault/corridor topology · E066
+
+NOT EVIDENCED
+
+config vault/corridor topology · E066
+
+balance USD 100,000,000,000.00 · available USD 600,000,000,000.00 · credit line USD 500,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E001+E028
+
+balance USD 45,000,000,000.00 · available USD 90,000,000,000.00 · credit line USD 45,000,000,000.00 (Escrow Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E002+E029
+
+balance USD 5,000,000,000.00 · available USD 20,000,000,000.00 · credit line USD 15,000,000,000.00 (Posting Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E004+E031
+
+balance USD 25,000,000,000.00 · available USD 100,000,000,000.00 · credit line USD 75,000,000,000.00 (Settlement Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E005+E032
+
+balance USD 10,000,000,000.00 · available USD 40,000,000,000.00 · credit line USD 30,000,000,000.00 (Operational Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E006+E033+E034+E035
+
+balance USD 0.00 · available USD 5,000,000,000.00 · credit line USD 5,000,000,000.00 (Suspense Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E008+E037
+
+balance USD 2,500,000,000.00 · available USD 10,000,000,000.00 · credit line USD 7,500,000,000.00 (Posting Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E009+E038
+
+Account / Vault 4521225610 4521552343 4521661254 4521770165 589682125140 626293906819 6877035346 85225139380 85225248491 85225357602 85225684935 85225794046 85225803157
+
+Type
+
+CCY
+
+Operational Account USD / OPERATIONAL
+
+Settlement Account / USD TREASURY
+
+Corresponding Account / TREASURY
+
+USD
+
+Sovereign Treasury Account / TREASURY
+
+USD
+
+Corresponding Account / TREASURY
+
+USD
+
+Suspense Account / USD OPERATIONAL
+
+NOT EVIDENCED
+
+USD
+
+Sovereign Treasury Account / TREASURY
+
+USD
+
+Corresponding Account / TREASURY
+
+USD
+
+Settlement Account / USD TREASURY
+
+Operational Account USD / OPERATIONAL
+
+Posting Account / OPERATIONAL
+
+USD
+
+Suspense Account / USD OPERATIONAL
+
+Balance
+
+Basis
+
+balance USD 5,000,000,000.00 · available USD 20,000,000,000.00 · credit line USD 15,000,000,000.00 (Operational Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E010+E039
+
+balance USD 10,000,000,000.00 · available USD 60,000,000,000.00 · credit line USD 50,000,000,000.00 (Settlement Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E013+E042
+
+balance USD 10,000,000,000.00 · available USD 60,000,000,000.00 · credit line USD 50,000,000,000.00 (Correspondent Banking Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E014+E043
+
+balance USD 50,000,000,000.00 · available USD 250,000,000,000.00 · credit line USD 200,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+CITIBANK-BWM-SOVEREIG N-PERPETUAL · E015+E044
+
+balance USD 25,000,000,000.00 · available USD 100,000,000,000.00 · credit line USD 75,000,000,000.00 (Correspondent Banking Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E016+E045
+
+balance USD 0.00 · available USD 10,000,000,000.00 · credit line USD 10,000,000,000.00 (Suspense Facility)
+
+CITIBANK-KORE-SOVEREIG N-PERPETUAL · E017+E046
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact · E067+E06 8+E069+E070+E071+E072
+
+balance USD 10,000,000,000.00 · available USD 110,000,000,000.00 · credit line USD 100,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E019+E048
+
+balance USD 2,500,000,000.00 · available USD 12,500,000,000.00 · credit line USD 10,000,000,000.00 (Correspondent Banking Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E020+E049
+
+balance USD 2,500,000,000.00 · available USD 12,500,000,000.00 · credit line USD 10,000,000,000.00 (Settlement Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E021+E050
+
+balance USD 1,000,000,000.00 · available USD 6,000,000,000.00 · credit line USD 5,000,000,000.00 (Operational Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E024+E053+E054+E055
+
+balance USD 500,000,000.00 · available USD 3,000,000,000.00 · credit line USD 2,500,000,000.00 (Posting Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E025+E056
+
+balance USD 0.00 · available USD 1,000,000,000.00 · credit line USD 1,000,000,000.00 (Suspense Facility)
+
+CITIBANK-NEM-SOVEREIGN -PERPETUAL · E026+E057
+
+Account / Vault CITIUS33-CORRESPONDING
+
+Type
+
+CCY
+
+CORRESPONDING USD
+
+Balance
+NOT EVIDENCED
+
+CITIUS33-POSTING
+
+ASSET / POSTING USD
+
+NOT EVIDENCED
+
+CITIUS33-QUEUE
+
+ASSET / QUEUE USD
+
+NOT EVIDENCED
+
+CITIUS33-SUSPENSE
+
+SUSPENSE
+
+USD
+
+NOT EVIDENCED
+
+SOV-CITIUS33-10958274
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+Basis
+CITIUS33_CORRIDOR · config account topology · E064
+CITIUS33_CORRIDOR · config account topology · E064
+CITIUS33_CORRIDOR · config account topology · E064
+CITIUS33_CORRIDOR · config account topology · E064
+config vault/corridor topology · E073
+
+3 · NOSTRO ACCOUNTS
+
+Nostro 10958274
+
+Rail / Correspondent
+
+CCY
+
+Citibank, N.A. · CITIUS33 · edge-citibank-ny-eastus USD
+
+270675932555
+
+Citibank, N.A. · CITIUS33
+
+425344419714 4521334521 4521443432
+
+Citibank, N.A. · CITIUS33 Citibank, N.A. · CITIUS33 Citibank, N.A. · CITIUS33
+
+633180463858
+
+Citibank, N.A. · CITIUS33
+
+85225466713
+
+Citibank, N.A. · CITIUS33
+
+85225575824
+
+Citibank, N.A. · CITIUS33
+
+CITIUS33-VOSTRO-001 edge-citibank-ny-eastus
+
+NOSTRO-AUD-G05
+
+Citibank Australia · BAP-AUD-G05
+
+NOSTRO-CITI-USD-001 Citibank N.A.
+
+NOSTRO-USD-G07
+
+Citibank · BAP-USD-G07
+
+EUR
+USD USD USD
+USD
+USD
+USD USD NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Facility / Balance
+config vault/corridor topology · E064+E065+E 074+E075+E076+E066+E073+E077+E078+E0 79+E080+E081+E082+E083+E084+E085+E08 6+E087+E088+E088+E089+E090+E091
+balance EUR 10,000,000,000.00 · credit line EUR 30,000,000,000.00 (Nostro Correspondent Facility)
+balance USD 25,000,000,000.00 · credit line USD 75,000,000,000.00 (Vostro Facility)
+balance USD 10,000,000,000.00 · credit line USD 50,000,000,000.00 (Vostro Facility)
+balance USD 25,000,000,000.00 · credit line USD 75,000,000,000.00 (Nostro Correspondent Facility)
+balance USD 50,000,000,000.00 · credit line USD 150,000,000,000.00 (Nostro Correspondent Facility)
+balance USD 5,000,000,000.00 · credit line USD 25,000,000,000.00 (Nostro Correspondent Facility)
+balance USD 2,500,000,000.00 · credit line USD 10,000,000,000.00 (Vostro Facility)
+config account topology · E064
+config vault/corridor topology · E092
+config vault/corridor topology · E093+E088
+config vault/corridor topology · E092
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+CITIBANK-BWM-SOVEREIGN bank-edge paired vault -PERPETUAL
+
+CITIBANK-KORE-SOVEREIGN bank-edge paired vault -PERPETUAL
+
+CITIBANK-NEM-SOVEREIGN- bank-edge paired vault PERPETUAL
+
+CITIUS33_CORRIDOR
+
+account corridor vault
+
+CITIUS33_EUR_CORRIDOR CITIUS33_GBP_CORRIDOR
+
+NOT EVIDENCED NOT EVIDENCED
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+USD
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+EUR GBP
+
+NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E008
+E001
+E019
+ACTIVE · E094+E073+E 073+E073+E078+E088+E 088+E089 ACTIVE · E066 ACTIVE · E066
+
+Vault Id CITIUS33_USD_CORRIDOR
+
+Type / custody sovereign_hub
+
+Currency USD
+
+CITIUS33_ZAR_CORRIDOR CITI_USD_CORRIDOR
+
+NOT EVIDENCED
+NOMFC/4one7 corridor vault
+
+KORE-VLT-89C6DF01-98A0 NOT EVIDENCED
+
+ZAR
+NOT EVIDENCED
+NOT EVIDENCED
+
+KORE-VLT-AFA96268-FBE8 NOT EVIDENCED
+
+NOT EVIDENCED
+
+OMEGA777-NOSTRO-CITIUS3 nostro_vault 3-GS-USD
+OMEGA777-NOSTRO-CITIUS3 nostro_vault 3-USD
+OMEGA777-NOSTRO-MEBLA nostro_vault EAD-USD
+
+USD USD USD
+
+SOV-AUD-GLOBAL-EST
+
+NOT EVIDENCED
+
+AUD
+
+SOV-USD-GLOBAL-EST
+
+NOT EVIDENCED
+
+USD
+
+VAULT-CITIBANK-0CFD18C5 NCD custody / settlement vault
+
+USD
+
+POOL-CITIUS33
+
+liquidity pool / config account topology
+
+USD
+
+POOL-CITIUS33-USD
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33-ZAR
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-CITIUS33-EUR
+
+liquidity pool / config vault/corridor EUR topology
+
+POOL-CITIUS33-GBP
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-CITIUS33
+
+liquidity pool / config vault/corridor NOT
+
+topology
+
+EVIDENCED
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+
+Pairing state
+ACTIVE · E074+E075+E 076+E066+E077+E079+E 080+E081+E082+E083+E 093+E086+E087+E090+E 091
+ACTIVE · E066
+E095
+
+balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+
+E093 E093 PAIRED · E085
+
+NOT EVIDENCED
+
+PAIRED · E084
+
+declared_balance_usd: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+REGISTERED · E096
+
+masterBalance: AUD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+E092
+
+masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+E092
+
+NOT EVIDENCED
+
+E097
+
+USD 100,000,000.00
+
+ACTIVE · E065
+
+NOT EVIDENCED
+
+ACTIVE · E066
+
+NOT EVIDENCED
+
+ACTIVE · E066
+
+NOT EVIDENCED
+
+ACTIVE · E066
+
+NOT EVIDENCED
+
+ACTIVE · E066
+
+NOT EVIDENCED
+
+ACTIVE · E073
+
+NOT EVIDENCED
+
+ACTIVE · E078
+
+NOT EVIDENCED
+
+PAIRED · E084
+
+NOT EVIDENCED
+
+PAIRED · E085
+
+NOT EVIDENCED
+
+ACTIVE · E088
+
+NOT EVIDENCED
+
+ACTIVE · E088
+
+Vault Id
+POOL-CITIUS33
+POOL-CITIUS33
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-EUR-POOL (EUR 50,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+
+Type / custody
+
+Currency
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E088 ACTIVE · E089 E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026
+
+Vault Id
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-EUR-POOL (EUR 50,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-BWM-USD-POOL (USD 250,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-KORE-USD-POOL (USD 600,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E028 E029 E030 E031 E032 E033 E034 E035 E036 E037 E038 E039 E040 E041 E042 E043 E044 E045 E046 E047 E048 E049 E050 E051 E052 E053 E054 E055
+
+Vault Id
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+CITI-NEM-USD-POOL (USD 110,000,000,000.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E056
+E057
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 10958274
+
+Ledger account
+
+Host / branch / routing
+
+CITI-NOSTRO-SOVEREIGN host 10958274 -20260521
+
+Officer / pairing
+NOT EVIDENCED
+
+1095827401 1095827402 1095827501 1095827502 1095827503 233832985000 262749517074 270675932555 328697178697 386823417238 418767302989 425344419714 4521007898 4521116709 4521225610 4521334521 4521443432 4521552343 4521661254 4521770165 589682125140
+
+CITIUS33-TREASURY-OPE host 1095827401 RATIONAL
+
+CITIUS33-SETTLEMENT host 1095827402
+
+SOV-CITIUS33-ZAR-TREA NOT EVIDENCED SURY
+
+SOV-CITIUS33-EUR-TREA NOT EVIDENCED SURY
+
+SOV-CITIUS33-GBP-TREA NOT EVIDENCED SURY
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz
+
+Evidence E064+E065+E 074+E075+E0 76+E066+E07 3+E077+E078 +E079+E080+ E081+E082+E 083+E084+E0 85+E086+E08 7+E088+E088 +E089+E090+ E091 E064+E065
+E064+E065 E066
+E066
+E066
+E001+E028
+E002+E029
+E003+E030
+E004+E031
+E005+E032
+E006+E033+E 034+E035 E007+E036
+E008+E037
+E009+E038
+E010+E039
+E011+E040
+E012+E041
+E013+E042
+E014+E043
+E015+E044
+E016+E045
+
+Account 626293906819 633180463858 6877035346
+
+Ledger account NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Host / branch / routing
+branch Citibank Corporate Treasury -New York
+branch Citibank Corporate Treasury -New York
+NOT EVIDENCED
+
+Officer / pairing
+officer Michael Berkowitz · manager Michael Berkowitz
+officer Michael Berkowitz · manager Michael Berkowitz
+NOT EVIDENCED
+
+85225139380
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225248491
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225357602
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225466713
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225575824
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225684935
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225794046
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+85225803157
+
+NOT EVIDENCED
+
+branch Citibank Corporate Treasury -New York
+
+CITIUS33-CORRESPO CITIUS33-CORRESPONDIN NOT EVIDENCED
+
+NDING
+
+G
+
+CITIUS33-POSTING CITIUS33-POSTING
+
+NOT EVIDENCED
+
+CITIUS33-QUEUE
+
+CITIUS33-QUEUE
+
+NOT EVIDENCED
+
+CITIUS33-SUSPENSE CITIUS33-SUSPENSE
+
+NOT EVIDENCED
+
+CITIUS33-VOSTRO-00 SOV-CITIUS33-VOSTRO 1
+
+host CITIUS33-VOSTRO-001
+
+NOSTRO-AUD-G05 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-CITI-USD-00 NOT EVIDENCED 1
+
+NOT EVIDENCED
+
+NOSTRO-USD-G07 NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-CITIUS33-109582 SOV-CITIUS33-10958274 74
+
+NOT EVIDENCED
+
+officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz officer Michael Berkowitz · manager Michael Berkowitz
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E017+E046
+E018+E047
+E067+E068+E 069+E070+E0 71+E072 E019+E048
+E020+E049
+E021+E050
+E022+E051
+E023+E052
+E024+E053+E 054+E055 E025+E056
+E026+E057
+E064
+E064 E064 E064 E064
+E092 E093+E088
+E092 E073
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 10958274
+NOT EVIDENCED
+
+Ledger account SOV-CITIUS33-10958274
+
+CCY USD
+
+CITI-PROFILE
+
+USD
+
+Credit line
+USD 500,000,000.00 · overdraft USD 100,000,000.00
+USD 500,000,000.00 · overdraft USD 500,000,000.00
+
+6877035346
+
+PAPPAS-1B-CITI-E2E-T0 USD
+
+USD 1,150,000,000.00
+
+6877035346
+
+PAPPAS-1B-CITI-FINAL-P USD ACK
+
+USD 1,150,000,000.00
+
+Vault / pairing Status
+
+CITIUS33_CORRI ACTIVE · E065 DOR · PAIR-CITIUS33
+
+BAP-CITIUS33-K ORE-US-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E098
+
+CL-PAY-PAPPAS1B-E2E-3173AE33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E067
+
+CL-PAY-PAPPAS1B-FINAL-3173A E33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E068
+
+Account 6877035346
+6877035346
+6877035346
+6877035346
+
+Ledger account
+
+CCY
+
+PAPPAS-1B-CITI-INVESTE USD C-NOSTRO
+
+PAPPAS-1B-CITI-KIP-WIT USD HDRAWAL
+
+PAPPAS-1B-CITI-PRODUC USD TION
+
+PAPPAS-250M-CITI
+
+USD
+
+233832985000
+
+233832985000
+
+USD
+
+262749517074
+
+262749517074
+
+USD
+
+270675932555
+
+270675932555
+
+EUR
+
+328697178697
+
+328697178697
+
+USD
+
+386823417238
+
+386823417238
+
+USD
+
+418767302989
+
+418767302989
+
+USD
+
+425344419714
+
+425344419714
+
+USD
+
+4521007898
+
+4521007898
+
+USD
+
+4521116709
+
+4521116709
+
+USD
+
+Credit line USD 1,150,000,000.00
+USD 1,150,000,000.00
+USD 1,150,000,000.00
+USD 287,500,000.00
+USD 500,000,000,000.00 (Sovereign Treasury Credit Facility)
+USD 45,000,000,000.00 (Escrow Facility)
+EUR 30,000,000,000.00 (Nostro Correspondent Facility)
+USD 15,000,000,000.00 (Posting Facility)
+USD 75,000,000,000.00 (Settlement Facility)
+USD 30,000,000,000.00 (Operational Facility)
+USD 75,000,000,000.00 (Vostro Facility)
+USD 5,000,000,000.00 (Suspense Facility)
+USD 7,500,000,000.00 (Posting Facility)
+
+Vault / pairing Status
+
+CL-PAY-PAPPAS1B-INVESTEC-31 73AE33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E069
+
+CL-PAY-PAPPAS1B-KIP-3173AE33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E070
+
+CL-PAY-PAPPAS1B-PROD-3173AE 33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E071
+
+CL-PAY-PAPPAS250M-3173AE33
+
+CREDIT_LINE_C ONFIRMED / artifact evidence locator only · E072
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E005
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E006
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E007
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E008
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E009
+
+Account 4521225610
+
+Ledger account 4521225610
+
+4521334521
+
+4521334521
+
+4521443432
+
+4521443432
+
+4521552343
+
+4521552343
+
+4521661254
+
+4521661254
+
+4521770165
+
+4521770165
+
+589682125140
+
+589682125140
+
+626293906819
+
+626293906819
+
+633180463858
+
+633180463858
+
+85225139380
+
+85225139380
+
+85225248491
+
+85225248491
+
+85225357602
+
+85225357602
+
+85225466713
+
+85225466713
+
+CCY USD USD USD USD USD USD USD USD USD USD USD USD USD
+
+Credit line USD 15,000,000,000.00 (Operational Facility)
+USD 50,000,000,000.00 (Vostro Facility)
+USD 75,000,000,000.00 (Nostro Correspondent Facility)
+USD 50,000,000,000.00 (Settlement Facility)
+USD 50,000,000,000.00 (Correspondent Banking Facility)
+USD 200,000,000,000.00 (Sovereign Treasury Credit Facility)
+USD 75,000,000,000.00 (Correspondent Banking Facility)
+USD 10,000,000,000.00 (Suspense Facility)
+USD 150,000,000,000.00 (Nostro Correspondent Facility)
+USD 100,000,000,000.00 (Sovereign Treasury Credit Facility)
+USD 10,000,000,000.00 (Correspondent Banking Facility)
+USD 10,000,000,000.00 (Settlement Facility)
+USD 25,000,000,000.00 (Nostro Correspondent Facility)
+
+Vault / pairing Status
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E010
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E011
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E012
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E013
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E014
+
+CITIBANK-BWMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E015
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E016
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E017
+
+CITIBANK-KORE -SOVEREIGN-PE RPETUAL · BAPCITIUS33-KOREUS-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E018
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E019
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E020
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E021
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E022
+
+Account 85225575824
+
+Ledger account 85225575824
+
+85225684935
+
+85225684935
+
+85225794046
+
+85225794046
+
+85225803157
+
+85225803157
+
+CCY USD
+USD
+USD
+USD
+
+Credit line USD 10,000,000,000.00 (Vostro Facility)
+USD 5,000,000,000.00 (Operational Facility)
+USD 2,500,000,000.00 (Posting Facility)
+USD 1,000,000,000.00 (Suspense Facility)
+
+Vault / pairing Status
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E023
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E024
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E025
+
+CITIBANK-NEMSOVEREIGN-PER PETUAL · BAP-CI TIUS33-KORE-US -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E026
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS CL-PAY-PAPPAS-1B-E2E-3173AE33 · CLCONF-1B-E2E-D6EAE3F7 · BK-REF-4EC433F11899 8f9d51a6-f1a9-8ccf-9c77-b613773f5c45 · PAY-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33 · FIN-CERT-1FBAE1D0AB39 SEAL-CLCONF-1B-E2E-D6EAE3F7 · CLT-DISB-1B-E2E-68C17CD9 · CLT-STAT-1B-E2E-EBC44065 CL-PAY-PAPPAS-1B-FINAL-3173AE33 · CLCONF--FINAL-7FA99C02 · BK-REF-56BB512EC3CB d2c5c3cd-5274-8d13-8e1e-b37242137a2b · PAY-PAY-PAPPAS-1B-FINAL-SCC-202606-20260618-3173AE33 · FIN-CERT-8AA3D1913BAB SEAL-CLCONF--FINAL-7FA99C02 · CLT-DISB--FINAL-338511A9 · CLT-STAT--FINAL-E1681CC9 CL-PAY-PAPPAS-1B-INVESTEC-3173AE33 · CLCONF-VESTEC-D0DEF180 · BK-REF-4EC1BC327893 2e698388-274d-fa82-ec56-efbdca57b800 · PAY-PAY-PAPPAS-1B-INVESTEC-SCC-202606-20260618-3173AE33 · FIN-CERT-D2B63E7A0BBD
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+sovereign credit-line confirmation / beneficiary payment credit artifact
+
+bank: Citibank, N.A. | beneficiary_name: E. Pappas | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: E. Pappas | payment amount: USD 1,000,000,000.00 | credit limit: USD 1,150,000,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-4EC433F11899 / CLCONF-1B-E2E-D6EAE3F7 | seal: SEAL-CLCONF-1B-E2E-D6EAE3F7 / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-1B-E2E3173AE33, CLCONF-1B-E 2E-D6EAE3F7, BK-REF-4EC433F11899, 8 f9d51a6-f1a9-8ccf-9c77-b6 13773f5c45, PAY-PAY-PA PPAS-1B-E2E-SCC-202606 -20260618-3173AE33, FINCERT-1FBAE1D0AB39, S EAL-CLCONF-1B-E2E-D6 EAE3F7, CLT-DISB-1B-E2 E-68C17CD9, CLT-STAT1B-E2E-EBC44065
+
+E067
+
+sovereign credit-line confirmation / beneficiary payment credit artifact
+
+bank: Citibank, N.A. | beneficiary_name: Elaine D. Papas, Attorney at Law, Escrow Account | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: Elaine D. Papas, Attorney at Law, Escrow Account | payment amount: USD 1,000,000,000.00 | credit limit: USD 1,150,000,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-56BB512EC3CB / CLCONF--FINAL-7FA99C02 | seal: SEAL-CLCONF--FINAL-7FA99C02 / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-1B-FIN AL-3173AE33, CLCONF-FINAL-7FA99C02, BK-REF-56BB512EC3CB, d2c5c3cd-5274-8d13-8e1eb37242137a2b, PAY-PAYPAPPAS-1B-FINAL-SCC-2 02606-20260618-3173AE33 , FIN-CERT-8AA3D1913B AB, SEAL-CLCONF--FIN AL-7FA99C02, CLT-DISB-FINAL-338511A9, CLT-S TAT--FINAL-E1681CC9
+
+E068
+
+Context / item sovereign credit-line confirmation / beneficiary payment credit artifact
+sovereign credit-line confirmation / beneficiary payment credit artifact
+sovereign credit-line confirmation / beneficiary payment credit artifact
+sovereign credit-line confirmation / beneficiary payment credit artifact
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+NOMFC / The 4one7 Movement global foundation allocation
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank: Citibank, N.A. | beneficiary_name: Elaine D. Papas, Attorney at Law, Escrow Account | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: Elaine D. Papas, Attorney at Law, Escrow Account | payment amount: USD 1,000,000,000.00 | credit limit: USD 1,150,000,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-4EC1BC327893 / CLCONF-VESTEC-D0DEF180 | seal: SEAL-CLCONF-VESTEC-D0DEF180 / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-1B-INV ESTEC-3173AE33, CLCO NF-VESTEC-D0DEF180, BK-REF-4EC1BC327893, 2 e698388-274d-fa82-ec56-ef bdca57b800, PAY-PAY-PA PPAS-1B-INVESTEC-SCC -202606-20260618-3173AE 33, FIN-CERT-D2B63E7A 0BBD, SEAL-CLCONF-VE STEC-D0DEF180, CLT-DI SB-VESTEC-42C1525F, C LT-STAT-VESTEC-D2F2E 9CA
+
+E069
+
+bank: Citibank, N.A. | beneficiary_name: E. Pappas - Citibank Treasury Corridor | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: E. Pappas - Citibank Treasury Corridor | payment amount: USD 1,000,000,000.00 | credit limit: USD 1,150,000,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-193F6E292D5D / CLCONF-1B-KIP-C5D67D1F | seal: SEAL-CLCONF-1B-KIP-C5D67D1F / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-1B-KIP3173AE33, CLCONF-1B-K IP-C5D67D1F, BK-REF-193F6E292D5D, 5 564fce6-75e2-07d5-23fc-6d a3a3af6eba, PAY-PAY-PA PPAS-1B-KIP-SCC-202606 -20260618-3173AE33, FINCERT-CCC58A71AE82, S EAL-CLCONF-1B-KIP-C5 D67D1F, CLT-DISB-1B-KI P-2DA042B7, CLT-STAT1B-KIP-53FAD7C9
+
+E070
+
+bank: Citibank, N.A. | beneficiary_name: Elaine D. Papas, Attorney at Law, Escrow Account | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: Elaine D. Papas, Attorney at Law, Escrow Account | payment amount: USD 1,000,000,000.00 | credit limit: USD 1,150,000,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-F737F3BE87AA / CLCONF-B-PROD-80A6E0C0 | seal: SEAL-CLCONF-B-PROD-80A6E0C0 / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-1B-PRO D-3173AE33, CLCONF-BPROD-80A6E0C0, BK-REF-F737F3BE87AA, a1b2c3d4-e5f6-7890-abcd-e f1234567890, PAY-PAY-P APPAS-1B-PROD-SCC-20 2606-20260618-3173AE33, FIN-CERT-38BB68AFCA1 0, SEAL-CLCONF-B-PRO D-80A6E0C0, CLT-DISBB-PROD-9A20BA66, CLTSTAT-B-PROD-520B0E09
+
+E071
+
+bank: Citibank, N.A. | beneficiary_name: Elaine Pappas | swift: CITIUS33 | bic: CITIUS33 | currency: USD | account_ref: 6877035346 | bank: Citibank, N.A. | beneficiary: Elaine Pappas | payment amount: USD 250,000,000.00 | credit limit: USD 287,500,000.00 | finality status: SETTLED / IRREVOCABLE | bank reference / confirmation: BK-REF-31CED9AED5C9 / CLCONF-S-250M-214B50B4 | seal: SEAL-CLCONF-S-250M-214B50B4 / STAMPED_AND_SEALED | Credit-line/finality artifact locator only; not an account balance, clearing code, or payment authorisation.
+
+CL-PAY-PAPPAS-250M-3 173AE33, CLCONF-S-250 M-214B50B4, BK-REF-31CED9AED5C9, 9d870273-d0c2-5ea9-db5d53df3005af50, PAY-PAY-P APPAS-250M-SCC-202606 -20260618-3173AE33, FINCERT-2CB1C7A14D60, SE AL-CLCONF-S-250M-214 B50B4, CLT-DISB-S-250M -53652CC7, CLT-STAT-S250M-4C77452F
+
+E072
+
+bank: Citibank | beneficiaryBank: Citibank | custodian: Clearstream
+
+NCD-CITIBANK-2025122 E097+E09
+
+Banking S.A. | owner: Kore Collective Pty Ltd | swift: CITIUS33 | bic: 9-A42821, USD52A575953, 9
+
+CITIUS33 | currency: USD | vault_id: VAULT-CITIBANK-0CFD18C5 | CLBK20251229192F79, ISI
+
+account_ref: CLEARSTREAM-NCD-CITIBANK-20251229 | state:
+
+N-REG-D2C6FFD70CA6,
+
+REGISTERED | issuer: Citibank | holder: Kore Collective Pty Ltd |
+
+CLEARSTREAM-NCD-CI
+
+principal: USD 2,600,000,000,000.00 | interest rate / term: 5.0% / 5y | TIBANK-20251229, 29122
+
+issue / maturity: 2025-12-29T02:35:21.523556+00:00 /
+
+501/FC1F19F9-48A5-4096-
+
+2030-12-28T02:35:21.523556+00:00 | annual interest / maturity value: 9910-83D6, 676797b3-de7c
+
+USD 130,000,000,000.00 / USD 3,250,000,000,000.00 | depository:
+
+-4124-bf2e-e945c7d9aeca,
+
+Clearstream Banking S.A. / CEDELULLXXX | escrow:
+
+VAULT-CITIBANK-0CFD
+
+KESF-20251229-8ee6bc14 / signers 2 / roles Treasury, Legal |
+
+18C5, 9b5b7c794a9db06a57
+
+Structured NCD registry evidence; certificate PDFs are corroborating 692aeb2427629096acd5f41
+
+document locators. Values are registry-evidenced instrument
+
+8c67f84ca5e797437ba48a3
+
+principal/interest, not bank-confirmed cash balances.
+
+bank: Citibank N.A. | swift: CITIUS33 | currency: USD | corridor_vault_id: CITI_USD_CORRIDOR
+
+NOT EVIDENCED
+
+E095
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+4ONE7 multi-currency sovereign vault cluster / corridor item
+
+bank_name: Citibank, N.A. | bic: CITIUS33 | currency: USD | vault_id: CITIUS33_CORRIDOR | ssi_ref: KORE-CITI-SETTLEMENT-USD-001 | role: settlement_corridor | state: ACTIVE
+
+NOT EVIDENCED
+
+E094
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Citibank New York - sovereign corridors (BIC CITIUS33), USD/ZAR/EUR/GBP | bic: CITIUS33 | hubVaultId: FNB_ZAR_NOMFC_PRIMARY | hubBic: FIRNZAJJ | vaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml | accountProfile: config/accounts/citibank.yaml | bankAccountsRef: config/accounts/_bank_accounts_citibank.yaml | vault_id: CITIUS33_USD_CORRIDOR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+CITIBANK-NY-SOVEREI GN-001, 10958274, CITIUS 33-USD-TREASURY, CITI US33-USD-SETTLEMENT , CITIUS33-10958274, CITIUS33-USD-VOSTRO, TREASURY-USD-001, SETTLEMENT-USD-001, CITIUS33-USD, 1095827501, CITIUS33-ZA R-TREASURY, CITIUS33ZAR-SETTLEMENT, CITI US33-ZAR-1095827501, CITIUS33-ZAR-VOSTRO, TREASURY-ZAR-001, SETTLEMENT-ZAR-001, CITIUS33-ZAR, 1095827502, CITIUS33-EU R-TREASURY, CITIUS33EUR-SETTLEMENT, CITI US33-EUR-1095827502, CITIUS33-EUR-VOSTRO, TREASURY-EUR-001, SETTLEMENT-EUR-001, CITIUS33-EUR, 1095827503, CITIUS33-GB P-TREASURY, CITIUS33GBP-SETTLEMENT, CITI US33-GBP-1095827503, CITIUS33-GBP-VOSTRO, TREASURY-GBP-001, SETTLEMENT-GBP-001, CITIUS33-GBP
+
+E066
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CITIBANK-NY-VAULT-PAIRING-001 | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | bic: CITIUS33 | corridorConfig: config/vaults/citibank-ny-multi-currency-corridors.yaml | vaults: | vault_id: CITIUS33_CORRIDOR | swift_bic: CITIUS33 | account_ref: "10958274" | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+CITIBANK-NY-VAULT-P AIRING-001, SOVEREIGN -ACTIVATED-CORRIDO R-VAULT-001, SETTLEMENT-USD-001, 10958274, CITIUS33-10958274, CITI US33-TREASURY-OPERA TIONAL, CITIUS33-SETTLEMENT, SOVEREIGN-20260521, CITIUS33-VOSTRO, CITI US33-USD-SETTLEMENT
+
+E073
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing | # EMERGENCY-PAYROLL- E078
+
+Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no
+
+SOVEREIGN-VAULT-001,
+
+vault-to-vault loops) | # Activated corridors registry:
+
+TREASURY-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: 62792142095,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 |
+
+27738555959,
+
+activatedCorridorRegistry:
+
+SETTLEMENT-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | vaults: | 421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included SBZAZAJJ-421058796,
+
+regardless of beneficiary/custodian/name where the artifact references 50000000, 20260520,
+
+this institution.
+
+4110296083,
+
+ABSAZAJJ-4110296083,
+
+SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+50023258486,
+
+IVESZAJJ-50023258486,
+
+9401238847,
+
+MSNYUS33-9401238847,
+
+SETTLEMENT-GBP-001,
+
+19870727451,
+
+NEDSZAJJ-19870727451,
+
+1560706447,
+
+CABLZAJJ-1560706447, T
+
+YMEBANK-SETTLEMEN
+
+T-ZAR-001, 6789101001,
+
+CBZAZAJJ-6789101001, D
+
+ISCOVERY-SETTLEMEN
+
+T-ZAR-001, GRINDROD-S
+
+ETTLEMENT-ZAR-001,
+
+GRINDROD-ZAR-001, ME
+
+RCANTILE-SETTLEMEN
+
+T-ZAR-001,
+
+MERCANTILE-ZAR-001,
+
+4105060001,
+
+ABNGZAJJ-4105060001
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# JPMorgan Chase Bank, N.A. (CHASUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | swiftBic: CHASUS33 | vaults: | vault_id: CITIUS33_USD_CORRIDOR | swift_bic: CITIUS33 | account_ref: "10958274" | vault_id: CHASUS33_CORRIDOR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Instruments, instrument, SO VEREIGN-ACTIVATED-C ORRIDOR-VAULT-001, 10958274, 595097828, CHASUS33-595097828, 25000000000, 20260424
+
+E082
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E088 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ,
+
+SOVEREIGN-FOUR-BAN E089
+
+FIRNZAJJ, ABSAZAJJ, CITIUS33) | # Pattern:
+
+K-VAULT-PAIRING-001,
+
+emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> EMERGENCY-PAYROLL-
+
+corridor banks | # Full activated set:
+
+SOVEREIGN-VAULT-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: TREASURY-ZAR-001,
+
+SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001 |
+
+62792142095,
+
+activatedCorridorRegistry:
+
+27738555959,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml |
+
+SETTLEMENT-ZAR-001,
+
+emergencyPayrollPairingId:
+
+421058796,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | vaults: |
+
+SBZAZAJJ-421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | Included regardless of
+
+50000000, 4110296083,
+
+beneficiary/custodian/name where the artifact references this institution. SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+000411071
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Vault Ecosystem Registry - Royal Dragon, Corporate, Crypto + KoreChain bridge | tag: VAULT_ECOSYSTEM_SOVEREIGN_STACK | vault: korenet-vault-errors | escrowVault: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85" | configRef: config/vaults/royal-dragon-vault-cluster.yaml | vaultCount: 13 | cryptoMandates: [ROYAL-DRAGON-VAULT-VII, ROYAL-DRAGON-VAULT-VIII, ROYAL-DRAGON-VAULT-IX] | ROYAL-DRAGON-VAULT-IV | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+CORPORATE-002, CITIB E100 ANK-KORE-CORPORATE -VAULT, CORPORATE-V AULT-10B
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "NABCKKENA", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "BOMLAEAD", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251229, 2020118214, TREASURYKORE-COLLECTIVE, AEDF3DF55D70, 260000000000, USBAF5F23C90, 2600000000000, CITIBAN K-20251229-A42821
+
+E101
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# NOMFC Investec Primary Node Accounts | Sovereign (Infinity Account) | Role: Sovereign (Infinity) account for all clusters | SWIFT/BIC: IVESZAJJ | Sovereign Account Number: 77762534AM-519 | Ownership: Julius Divinigracia & NOMFC [registered: The 4one7 Movement NPO] | Multi-sig: 3-of-? (confirm signers/threshold) | CustodianId/OwnerId: julius-divinigracia-4one7-movement@korenet.vip (registered identifier retained unless instructed otherwise) | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+4one7-movement, instructed, 1560706447, 4001262282
+
+E102
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Citibank, N.A. / CITI / NOSTRO_VOSTRO / USD NOT EVIDENCED CITIUS33
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E064
+
+Citibank, N.A. / CITI / NOSTRO_VOSTRO / USD NOT EVIDENCED CITIUS33
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E065
+
+Citibank, N.A. / CITI / NOSTRO_VOSTRO / USD ACH, WIRE, SWIFT
+
+CITIUS33
+
+/ recon REAL_TIME
+
+overdraft True limit USD 500,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E098
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:10:17.671Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E103+E104+E105+E106
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId
+
+Value BAP-CITIUS33-KORE-US-001 citibank agent-citibank CITIUS33-TENANT KORE-COLLECTIVE-PTY-LTD
+
+Field trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value TA-BAP-CITIUS33-KORE-US-001 MANDATE-BAP-CITIUS33-KORE-US-001 DEL-BAP-CITIUS33-KORE-US-001 KSSCP-CERT-BAP-CITIUS33-KORE-US-001 US 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-CITIUS33-KORE-US-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E006+E0 07+E008+ E009+E01 0+E011+E 012+E013 +E014+E0 15+E016+ E017+E01 8+E019+E 020+E021 +E022+E0 23+E024+ E025+E02 6+E028+E 029+E030 +E031+E0 32+E033+ E034+E03 5+E036+E 037+E038 +E039+E0 40+E041+ E042+E04 3+E044+E 045+E046 +E047+E0 48+E049+ E050+E05 1+E052+E 053+E054 +E055+E0 56+E057+ E058+E05 9+E060
+
+Kind
+digital notarization / authorised signature
+
+Name / counterparty
+Kore Society Sovereign DAO Cooperative
+
+Title / role Sovereign Entity / DAO Cooperative
+
+Signature / seal / certificate evidence
+signatureId: SIG-KSSDC-001
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E006+E0 07+E008+ E009+E01 0+E011+E 012+E013 +E014+E0 15+E016+ E017+E01 8+E019+E 020+E021 +E022+E0 23+E024+ E025+E02 6+E028+E 029+E030 +E031+E0 32+E033+ E034+E03 5+E036+E 037+E038 +E039+E0 40+E041+ E042+E04 3+E044+E 045+E046 +E047+E0 48+E049+ E050+E05 1+E052+E 053+E054 +E055+E0 56+E057+ E058+E05 9+E060
+
+Kind
+
+Name / counterparty
+
+digital notarization / General Benjii authorised signature
+
+Title / role
+General & Security Officer / Security Authority
+
+Signature / seal / certificate evidence
+signatureId: SIG-GBJ-001
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E006+E0 07+E008+ E009+E01 0+E011+E 012+E013 +E014+E0 15+E016+ E017+E01 8+E019+E 020+E021 +E022+E0 23+E024+ E025+E02 6+E028+E 029+E030 +E031+E0 32+E033+ E034+E03 5+E036+E 037+E038 +E039+E0 40+E041+ E042+E04 3+E044+E 045+E046 +E047+E0 48+E049+ E050+E05 1+E052+E 053+E054 +E055+E0 56+E057+ E058+E05 9+E060
+
+Kind digital notarization / authorised signature
+letter author / officer relationship manager bank officer bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication
+
+Name / counterparty Notary Public
+
+Title / role
+Certified Notary Public / Digital Notary Public
+
+Bryan Maiden
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+Michael Berkowitz
+
+NOT EVIDENCED / bank evidenced contact
+
+Michael Berkowitz
+
+NOT EVIDENCED / bank evidenced contact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+KoreNet Sovereign Authority OMEGA777 / ETERNAL / LIFE
+
+sovereign credit-line confirmation artifact
+
+Signature / seal / certificate evidence signatureId: SIG-NP-001
+NOT EVIDENCED
+
+Evidence
+E001+E00 2+E003+E 004+E005 +E006+E0 07+E008+ E009+E01 0+E011+E 012+E013 +E014+E0 15+E016+ E017+E01 8+E019+E 020+E021 +E022+E0 23+E024+ E025+E02 6+E028+E 029+E030 +E031+E0 32+E033+ E034+E03 5+E036+E 037+E038 +E039+E0 40+E041+ E042+E04 3+E044+E 045+E046 +E047+E0 48+E049+ E050+E05 1+E052+E 053+E054 +E055+E0 56+E057+ E058+E05 9+E060
+E027
+
+NOT EVIDENCED
+
+E001+E02 8
+
+NOT EVIDENCED
+
+E001+E02 8
+
+seal: SEAL-CLCONF-1B-E2E-D6E AE3F7 | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+E067
+
+seal: SEAL-CLCONF--FINAL-7FA 99C02 | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+E068
+
+seal: SEAL-CLCONF-VESTEC-D0 DEF180 | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+E069
+
+seal: SEAL-CLCONF-1B-KIP-C5D 67D1F | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+E070
+
+seal: SEAL-CLCONF-B-PROD-80A 6E0C0 | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+E071
+
+seal: SEAL-CLCONF-S-250M-214B E072 50B4 | mTLS cert: NOT EVIDENCED | multi-sig: NOT EVIDENCED
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+Title / role account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation account-confirmation
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-7A9DE6049DDD | mTLS cert: MTLS-SA-1F63D937FFB9 | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-7ECDB3B065B3 | E002 mTLS cert: MTLS-SA-65F5E781894D | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-ABD3B3053912 | mTLS cert: MTLS-SA-4CE929A49743 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-C4D207DA0E0C | mTLS cert: MTLS-SA-A8818AF3CD49 | multi-sig: True (2-of-2)
+
+E004
+
+seal: SOV-AUTH-28251B0C6D73 | mTLS cert: MTLS-SA-4C810AFBBB48 | multi-sig: True (2-of-2)
+
+E005
+
+seal: SOV-AUTH-AD2E5C34C6E6 | E006 mTLS cert: MTLS-SA-F5EB15303D17 | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3FE2EC556EB7 | mTLS cert: MTLS-SA-E5C5CF61A153 | multi-sig: True (2-of-2)
+
+E007
+
+seal: SOV-AUTH-6E5D8FF95EFA | mTLS cert: MTLS-SA-7406DD913642 | multi-sig: True (2-of-2)
+
+E008
+
+seal: SOV-AUTH-4C31765EA388 | mTLS cert: MTLS-SA-22E5A581CC0F | multi-sig: True (2-of-2)
+
+E009
+
+seal: SOV-AUTH-BBF67669F6A0 | mTLS cert: MTLS-SA-4D3177B51311 | multi-sig: True (2-of-2)
+
+E010
+
+seal: SOV-AUTH-2E376022CCF4 | mTLS cert: MTLS-SA-A070AC2621E2 | multi-sig: True (2-of-2)
+
+E011
+
+seal: SOV-AUTH-98DEC38C1C72 | mTLS cert: MTLS-SA-43F635DC4B21 | multi-sig: True (2-of-2)
+
+E012
+
+seal: SOV-AUTH-3711ACC952A5 | mTLS cert: MTLS-SA-78C4384956B3 | multi-sig: True (2-of-2)
+
+E013
+
+seal: SOV-AUTH-3384B3F5925E | mTLS cert: MTLS-SA-4C6308FAF2F8 | multi-sig: True (2-of-2)
+
+E014
+
+seal: SOV-AUTH-F1EBA3CEFF20 | mTLS cert: MTLS-SA-0C038846E3D0 | multi-sig: True (2-of-2)
+
+E015
+
+seal: SOV-AUTH-E68A824770C2 | mTLS cert: MTLS-SA-B566FB985E0C | multi-sig: True (2-of-2)
+
+E016
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty Citibank, N.A.
+
+Title / role account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A.
+
+account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement BW Maiden / General Benjii statement BW Maiden / General Benjii statement BW Maiden / General Benjii statement BW Maiden / General Benjii statement BW Maiden / General Benjii statement BW Maiden / General Benjii statement
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-5C7A55C48E09 | mTLS cert: MTLS-SA-71ECD4F48255 | multi-sig: True (2-of-2)
+
+E017
+
+seal: SOV-AUTH-5C640CF0E927 | mTLS cert: MTLS-SA-CDA3582C0358 | multi-sig: True (2-of-2)
+
+E018
+
+seal: SOV-AUTH-4696ABF85DE3 | mTLS cert: MTLS-SA-AE2E163FACFA | multi-sig: True (2-of-2)
+
+E019
+
+seal: SOV-AUTH-158F91184F64 | mTLS cert: MTLS-SA-B3040C6D5560 | multi-sig: True (2-of-2)
+
+E020
+
+seal: SOV-AUTH-644240B5A3D7 | mTLS cert: MTLS-SA-025C73838760 | multi-sig: True (2-of-2)
+
+E021
+
+seal: SOV-AUTH-5C3DCC9CC5C0 | mTLS cert: MTLS-SA-035B56045036 | multi-sig: True (2-of-2)
+
+E022
+
+seal: SOV-AUTH-C657613EF145 | mTLS cert: MTLS-SA-B2102D785E62 | multi-sig: True (2-of-2)
+
+E023
+
+seal: SOV-AUTH-328FED556118 | mTLS cert: MTLS-SA-6213C92516A4 | multi-sig: True (2-of-2)
+
+E024
+
+seal: SOV-AUTH-E938173181AC | mTLS cert: MTLS-SA-F30E06C45736 | multi-sig: True (2-of-2)
+
+E025
+
+seal: SOV-AUTH-761FA37ABDBB | mTLS cert: MTLS-SA-AA645F1F5D02 | multi-sig: True (2-of-2)
+
+E026
+
+seal: SOV-AUTH-08F721050DBF | E028 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-4FA598F1A5C8 | E029 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-BA66E911B8AB E030 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-E2B802D5DBAC E031 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-73647467DC5C | E032 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-B01E49C608B7 | E033 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-CEBF4C8D1EB3 E034 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-7CE4D61B1C9D E035 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3F03F71DF7AE | E036 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-74BD359DC5F3 | E037 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-FF054557C8A8 | E038 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-4132F4664871 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E039
+
+seal: SOV-AUTH-1B6745ED239A | E040 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-FB4DE28EA833 | E041 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-CF8CA26357A4 | E042 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A2804ED25D3E | E043 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3FE4115EF52D | E044 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-219A77576DC7 | E045 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A9A2A113F07C | E046 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-D4EF4FA78D88 | E047 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-33B29A3469D7 | E048 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-81A8072A66BE | E049 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-06872E6BB98D | E050 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-0EB958ED78ED | E051 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-BB609CA23219 | E052 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-0E80E01A4557 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E053
+
+seal: SOV-AUTH-56CB0D2A2857 | E054 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Citibank, N.A. (Reg. OCC-Charter-1461)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A. (Reg. OCC-Charter-1461)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+Citibank, N.A. (Reg. OCC-Charter-1461)
+
+vault-confirmation
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-3D820BC278B5 | E055 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-C72E738B44EC | E056 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-07CDE99415AC | E057 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-F5F9517370E7 | mTLS cert: MTLS-SA-968AF45B8F0D | multi-sig: NOT EVIDENCED
+
+E058
+
+seal: SOV-AUTH-B0978B6382A7 | mTLS cert: MTLS-SA-716FC23EB353 | multi-sig: NOT EVIDENCED
+
+E059
+
+seal: SOV-AUTH-6F975E3A3EC3 | mTLS cert: MTLS-SA-12B5F0DBD3B1 | multi-sig: NOT EVIDENCED
+
+E060
+
+NOT EVIDENCED unless
+
+E103+E10
+
+separately signed artifact is supplied 4+E105+E
+
+106
+
+NOT EVIDENCED unless
+
+E103+E10
+
+separately signed artifact is supplied 4+E105+E
+
+106
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+sovereign credit-line confirmation artifact / 6877035346
+
+NOT EVIDENCED
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+CLCONF-1B-E2E-D6EAE3F7
+
+437303f4acf78a8be2bd3 E067 31496d22a9be210856d3a 038e97fd22dd1454f4e94 9 / CREDIT_LINE_CON FIRMED
+
+CLCONF--FINAL-7FA99C02
+
+1318f070907415479647b E068 a27d1aeee15b87c4b7448 080ffe9e291afa53570fad / CREDIT_LINE_CONF IRMED
+
+CLCONF-VESTEC-D0DEF180
+
+f26d951b7b546c13ee04e 063ebbea4518866f4e6ad f1c90723926698accb53d 2 / CREDIT_LINE_CON FIRMED
+
+E069
+
+CLCONF-1B-KIP-C5D67D1F
+
+d38bec7967c8e50c27071 b040b67ca807b4f3323ab 3b32432b1e0f66580c076 e / CREDIT_LINE_CON FIRMED
+
+E070
+
+CLCONF-B-PROD-80A6E0C0
+
+d18ddd4e3855a9bd2bec0 dd39891028a09bda3b76 b48a0946d3d8b99155e9f ab / CREDIT_LINE_CO NFIRMED
+
+E071
+
+CLCONF-S-250M-214B50B4
+
+196e5ab4a3ee636b5c1f7f E072 94e5acdec29b55a6e8ff6f 604694cd254d1f952029 / CREDIT_LINE_CONFI RMED
+
+Artifact / account account-confirmation / 233832985000
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+CITIBANK_NY-CONF-STAMP- 94C79C325A312763 20261030-E81EF4E9
+
+account-confirmation / 262749517074 CITIBANK_NY-CONF-STAMP- A1E5B26B362BBDCE 20261030-AFC6C718
+
+account-confirmation / 270675932555 CITIBANK_NY-CONF-STAMP- 481380918CBE5D02 20261030-6C51BF9D
+
+account-confirmation / 328697178697 CITIBANK_NY-CONF-STAMP- B177F4EAC569AB84 20261030-10F46703
+
+account-confirmation / 386823417238 CITIBANK_NY-CONF-STAMP- 1310D3A5B941913F 20261030-93A1A232
+
+account-confirmation / 418767302989 CITIBANK_NY-CONF-STAMP- 455E62C6E151D677 20261030-6A945750
+
+account-confirmation / 425344419714 CITIBANK_NY-CONF-STAMP- 1A1A4C4865556460 20261030-63FBB6A1
+
+account-confirmation / 4521007898
+
+CITIBANK_NY-CONF-STAMP- 1A8263F48283FB4C 20261030-876C1DE4
+
+account-confirmation / 4521116709
+
+CITIBANK_NY-CONF-STAMP- E27776FB877340B1 20261030-99821080
+
+account-confirmation / 4521225610
+
+CITIBANK_NY-CONF-STAMP- 947F76356ED30B12 20261030-EEA39259
+
+account-confirmation / 4521334521
+
+CITIBANK_NY-CONF-STAMP- 3198EE04E971724E 20261030-A455D23E
+
+account-confirmation / 4521443432
+
+CITIBANK_NY-CONF-STAMP- 567A08E9FE6041E1 20261030-ED953976
+
+account-confirmation / 4521552343
+
+CITIBANK_NY-CONF-STAMP- 3F2E31E228B2B90F 20261030-61020DEE
+
+Document hash / response
+
+Evidenc e
+
+5ce2cf803fc29b1b109ecf 56b5516b6bcb9f62f98c1 2aa7cc2d7a46075a9bd8f / 200 OK - BANK VERIFIED
+
+E001
+
+d82430a7dbdf541205291 E002 7f48de16b7d6747a6461a bc8ddd3af6fa837a57e5c8 / 200 OK - BANK VERIFIED
+
+d9b843b440545363a530f 1ab48612e256f5eaac147 4f48eeea60f6bb55ddcd1 2 / 200 OK - BANK VERIFIED
+
+E003
+
+97295991f6b8418a82043 5038b7afe7da081fe9428 0e2b557c4824882b4ca76 f / 200 OK - BANK VERIFIED
+
+E004
+
+ae30f8fc2aa24a7e43c764 669798a3bea3cf785c7d0 6e90bf99a5bc5b7c40168 / 200 OK - BANK VERIFIED
+
+E005
+
+3eb744393319761c501ec 99bbbcc5fe729a8b040eb 3a5bd70fdfdc6865d2976 c / 200 OK - BANK VERIFIED
+
+E006
+
+70f45c4e3124fcd40c07b E007 8e0277380ce5251d33cbb 69a4d218929ccd4296893 0 / 200 OK - BANK VERIFIED
+
+f9a80560893381335cd74 E008 2f0d590e6e8b393174756 9fd01cae1e9c5567170fe0 / 200 OK - BANK VERIFIED
+
+a138e1a4354ce57058280 E009 a9109b1323766d53a0a30 3f2a03c5e221d955b4dfbf / 200 OK - BANK VERIFIED
+
+0fcb3d5290715a114d8c5 026f1473392b65c36ad0e a6706613519f7d2e75bc1 d / 200 OK - BANK VERIFIED
+
+E010
+
+5e49de4c08be9a6c466f5 E011 481b725571b927fd70886 1bd98c5391f924d0ba1d5 e / 200 OK - BANK VERIFIED
+
+90458d2dff728cb5b4138 8e495b37b050d2b152f43 9adcdfcee33f760bc33d2c / 200 OK - BANK VERIFIED
+
+E012
+
+ac7f0dbd6cb26d9bf1dd5 b4e893a3c1a43bd3d1487 23c1b20df3a60aee0686b 4 / 200 OK - BANK VERIFIED
+
+E013
+
+Artifact / account account-confirmation / 4521661254
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+CITIBANK_NY-CONF-STAMP- 772CF60919F6DDEE 20261030-CFB5E5F8
+
+account-confirmation / 4521770165
+
+CITIBANK_NY-CONF-STAMP- 1B1A37C2EBED0E7F 20261030-1F986391
+
+account-confirmation / 589682125140 CITIBANK_NY-CONF-STAMP- FC9F93AA7E0BF15A 20261030-C8CA32F5
+
+account-confirmation / 626293906819 CITIBANK_NY-CONF-STAMP- B3AEF96E98EB20B5 20261030-90AB0240
+
+account-confirmation / 633180463858 CITIBANK_NY-CONF-STAMP- 21BE261A7F895A0D 20261030-01A41067
+
+account-confirmation / 85225139380
+
+CITIBANK_NY-CONF-STAMP- D07A0AD09600834B 20261030-E34F430B
+
+account-confirmation / 85225248491
+
+CITIBANK_NY-CONF-STAMP- E764901054E313B5 20261030-57A6ABDF
+
+account-confirmation / 85225357602
+
+CITIBANK_NY-CONF-STAMP- 320BDAE4CFD2558B 20261030-C8AD8317
+
+account-confirmation / 85225466713
+
+CITIBANK_NY-CONF-STAMP- 4684C491A1AFB06E 20261030-FFD40CC6
+
+account-confirmation / 85225575824
+
+CITIBANK_NY-CONF-STAMP- FD0B3291580A401A 20261030-D2660282
+
+account-confirmation / 85225684935
+
+CITIBANK_NY-CONF-STAMP- C30B62CFE2F74884 20261030-54EC6167
+
+account-confirmation / 85225794046
+
+CITIBANK_NY-CONF-STAMP- A940BDAC22A1378C 20261030-7CC841E2
+
+account-confirmation / 85225803157
+
+CITIBANK_NY-CONF-STAMP- A322B362F320808C 20261030-02EAEFD6
+
+Document hash / response
+
+Evidenc e
+
+d329e2bfe050cb0a969cb 7371fae26648b7011bb81 725a90f0ddea748d7662a f / 200 OK - BANK VERIFIED
+
+E014
+
+72623ad894c03f3747a42 75bd23f8e4a048f6816a4 ea007db82a98201df5735 6 / 200 OK - BANK VERIFIED
+
+E015
+
+5bbc7cef2d2e27985e424 ea962b14f86f6a484a361 49bf4b0850a983f514ef9 5 / 200 OK - BANK VERIFIED
+
+E016
+
+17a4dcfcdec502c103e92 9898975cd6e342a04f203 2595263e67c2a9e0e4216 f / 200 OK - BANK VERIFIED
+
+E017
+
+525e06f616e546519aa53 cbacd17aa8613d6c04e1d ff368e36dda899ee6f2ff1 / 200 OK - BANK VERIFIED
+
+E018
+
+03f96d5b98117a4bc5336 E019 888546886cff6bc4df2c66 785277682a607b34f0ddf / 200 OK - BANK VERIFIED
+
+bf68e2fa3911e5c855e30 1a6c5e5e0d5bf5723ebc9 489f6f458f4f107158a30b / 200 OK - BANK VERIFIED
+
+E020
+
+389adccee6e006e6a73fc0 E021 13cd8dbfea62c7e7bbfa37 ba09891e57254602f3fa / 200 OK - BANK VERIFIED
+
+a840bd23aee6020f62f00f 2bfb81ae985a377a55278 bb6bd5d12d1bb5ea4228f / 200 OK - BANK VERIFIED
+
+E022
+
+46a6c471db1299074ca22 01a54c483e7df2e5535b7 71eb6505a3b0f46e502dc e / 200 OK - BANK VERIFIED
+
+E023
+
+635c9434e64acc407d4f2 55162c489ad4330275f0c 197a1aa61edd1a866e820 9 / 200 OK - BANK VERIFIED
+
+E024
+
+def9a10c1476e06448087 5b47f8dbc7b5c5d467621 3d0aedab3cd1b1798264c 2 / 200 OK - BANK VERIFIED
+
+E025
+
+073d203c04c9fda63c6a2 0b297130ea430bf782465 d4a4c645ddafb281c480d c / 200 OK - BANK VERIFIED
+
+E026
+
+Artifact / account
+
+Stamp reference
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+Verification code (evidence locator only)
+NOT EVIDENCED
+
+statement / 233832985000
+
+CITIBANK_NY-STMT-STAMP- 6D2599509E38B9D6 20261030-D4A81499
+
+statement / 262749517074
+
+CITIBANK_NY-STMT-STAMP- F57B80778102E470 20261030-945B6324
+
+statement / 270675932555
+
+CITIBANK_NY-STMT-STAMP- 862BCC8816F47CF0 20261030-63A0E0A6
+
+statement / 328697178697
+
+CITIBANK_NY-STMT-STAMP- 83A1EC7F0DF0CDF6 20261030-36CFB07D
+
+statement / 386823417238
+
+CITIBANK_NY-STMT-STAMP- FFF78E802F27F30C 20261030-6AB0E8FC
+
+statement / 418767302989
+
+CITIBANK_NY-STMT-STAMP- FBD2A58CE995A13E 20261030-70D3030A
+
+statement / 418767302989
+
+CITIBANK_NY-STMT-STAMP- 20C45153AE4AC7ED 20261120-B64887C2
+
+statement / 418767302989
+
+CITIBANK_NY-STMT-STAMP- 107ABCC3558BCAF7 20261120-4954A4CA
+
+statement / 425344419714
+
+CITIBANK_NY-STMT-STAMP- 2E9D422CF3C41839 20261030-372BD28B
+
+statement / 4521007898
+
+CITIBANK_NY-STMT-STAMP- 4DB283DFBE21F1B7 20261030-84D022CD
+
+statement / 4521116709
+
+CITIBANK_NY-STMT-STAMP- 634CBE81C83D3FEA 20261030-A2E177F6
+
+statement / 4521225610
+
+CITIBANK_NY-STMT-STAMP- 51DC635041E0BAFF 20261030-93A8E81D
+
+statement / 4521334521
+
+CITIBANK_NY-STMT-STAMP- 4C9FD6479CF511EA 20261030-ABC77D6E
+
+statement / 4521443432
+
+CITIBANK_NY-STMT-STAMP- A686876DC695E2E6 20261030-68CFE3D9
+
+statement / 4521552343
+
+CITIBANK_NY-STMT-STAMP- 1CA59A95F9EFECAA 20261030-F45155BC
+
+Document hash / response
+
+Evidenc e
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E027
+
+0676d2bf6ce4ba767191f cec2e0d5ab55ba454dfa6 411f1c3d9d666e0ad9d92 6 / NOT EVIDENCED
+
+E028
+
+8d8bd2164d53e27a0995c E029 802e127bc2e4e7d062e81 a37f0e086f0316b15b8c0f / NOT EVIDENCED
+
+764af4a5e6d7ba71f3939 778caaea2b8694a054a30 e8a7a5e1bb41418312a0e a / NOT EVIDENCED
+
+E030
+
+07c03e5a8cd7d30e6ad06 6b0108ce0be086b128a00 c9c9331f47ad78c0d5557 a / NOT EVIDENCED
+
+E031
+
+4f781d633c63d8908e962 3333177ccf90112be6046 369aba0a436adecfe6bd1 6 / NOT EVIDENCED
+
+E032
+
+9441f06839cf4cc01d109 E033 9739d6c5dc614ee1de120 868ed49f5a08f8e6c48ac6 / NOT EVIDENCED
+
+e3eac2a8fd9b6c9336f7fe 5858c1ccaf7cd847698eb d49c9bc0bf9e3f35f91ca / NOT EVIDENCED
+
+E034
+
+514b0ea0d7a612290dcb0 37bdbf113dc9029d060ff 3da26ed7ae9f9219635ee d / NOT EVIDENCED
+
+E035
+
+8a35e4a6fadf2aa38e6102 13461aa58acc1c1539481 d6b0534bbc797b5f0b669 / NOT EVIDENCED
+
+E036
+
+b1a6c17c418b1e56e714c E037 996fd26cf150766f859a6c 7090f94281e20c07957ee / NOT EVIDENCED
+
+ddc8c56852f5d38381b9e ce6c3f18f39c8cf0ca914f b96fa479f9b9db089d7b1 / NOT EVIDENCED
+
+E038
+
+d6badc69a69bcca5191c3 E039 d7ab191b91d088a5692a5 527ca8b5873cdbe648c69 1 / NOT EVIDENCED
+
+50ae37fce1802d1b65c78 a7001331857aaa38d2257 0dface3e12221bc90262b 4 / NOT EVIDENCED
+
+E040
+
+f204dcd447007109c7fe8 170c4d2ab2ca1bab69b0a 3f807e265da6d48256951 c / NOT EVIDENCED
+
+E041
+
+0cbe86c357dc48d8b6c2d 844015099092b2efab693 47a3330fd9f4d5da07689 d / NOT EVIDENCED
+
+E042
+
+Artifact / account statement / 4521661254 statement / 4521770165 statement / 589682125140 statement / 626293906819 statement / 633180463858 statement / 85225139380 statement / 85225248491 statement / 85225357602 statement / 85225466713 statement / 85225575824 statement / 85225684935 statement / 85225684935 statement / 85225684935 statement / 85225794046 statement / 85225803157 vault-confirmation / NOT EVIDENCED
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+CITIBANK_NY-STMT-STAMP- 16C3EB3EAB12910A 20261030-8178F085
+
+CITIBANK_NY-STMT-STAMP- 4ECBFB1D79C0999C 20261030-6777F190
+
+CITIBANK_NY-STMT-STAMP- D5041995CCE97EC1 20261030-6B5A35E7
+
+CITIBANK_NY-STMT-STAMP- C7C81A90CF4A6355 20261030-A85EF72A
+
+CITIBANK_NY-STMT-STAMP- 9268CAEB4472252D 20261030-E1A3196F
+
+CITIBANK_NY-STMT-STAMP- BFA7C52186E807E3 20261030-097F89FE
+
+CITIBANK_NY-STMT-STAMP- F419BF00134AFEE9 20261030-F7AD9C10
+
+CITIBANK_NY-STMT-STAMP- 1E4D5926CFF108B7 20261030-D5304692
+
+CITIBANK_NY-STMT-STAMP- 4F46A0F864301B80 20261030-40CA4476
+
+CITIBANK_NY-STMT-STAMP- 877E31080B4BA31B 20261030-C40DA0C0
+
+CITIBANK_NY-STMT-STAMP- CE6146400DB5316D 20261030-8903A48E
+
+CITIBANK_NY-STMT-STAMP- CBF35A79FBE58BC6 20261120-DB79650A
+
+CITIBANK_NY-STMT-STAMP- C50F5A8F2684364B 20261120-F807159B
+
+CITIBANK_NY-STMT-STAMP- 022ECC813E93A47D 20261030-965A5E7E
+
+CITIBANK_NY-STMT-STAMP- 50CE93AA8387FC88 20261030-1838BA6D
+
+CITIBANK_NY-VCONF-STAM D7BF2D90EA3F63EA P-20261030-4AC46C7B
+
+Document hash / response
+
+Evidenc e
+
+17a076de9ceaace811884 E043 6b2bfcb6ab7be01f92809 5fc9815eacc1c9df2bb3d4 / NOT EVIDENCED
+
+f836d4f7d78377fb04299 6b362dfa486e419e64ac9 4ffc0db04f66f31bbd9100 / NOT EVIDENCED
+
+E044
+
+589221614f6d99a3b2dd7 875178d59ca6732fca39e d3c983493a8ad5a8f5db1 9 / NOT EVIDENCED
+
+E045
+
+7b79ec07af97909789461 E046 e6611b1acb428758d5d20 03e8925c5253fb6786197 c / NOT EVIDENCED
+
+998a62400d7f8524a2202 bc17fee765a612fb80cdb 1bfe3fa0f722648716763 8 / NOT EVIDENCED
+
+E047
+
+cc3b95bcf57afa7befbf5e E048 2648da4b5cebb62bb7235 f26bcda2d8f14bfe9d80e / NOT EVIDENCED
+
+e1b8820db0f768c35b77f E049 4ac4fbe66699fe41a4c602 2f846322cfb07ae07eb96 / NOT EVIDENCED
+
+d4db05451ac8579e2c799 67ead956b3db005cceb8e 5cb0dec37b15e12d57429 e / NOT EVIDENCED
+
+E050
+
+e0567c8b275063e994c50 b3e172741cf1d88711cf1 79fd3ac93b282678fe15ff / NOT EVIDENCED
+
+E051
+
+09fe480f8918ff310d6864 d5dc8aba8b4f902836890 6866e3e34aecb3526343b / NOT EVIDENCED
+
+E052
+
+707490616124d0207bab E053 d87fcf68c44db790bd441 3487406398e00acd0b762 31 / NOT EVIDENCED
+
+a180e2c774a1fddb47fcec a3f3de54eb44588b10752 b91f37829a377f1e9998e / NOT EVIDENCED
+
+E054
+
+88cd0c989f90bacbf70e4 E055 20217ecf002688a035b82 97e4ed18d18e1290934db 1 / NOT EVIDENCED
+
+8611e12f83bae058b38b9 9ccb51f8689734e9605e4 ae7483fdc0a0422b0bea0 a / NOT EVIDENCED
+
+E056
+
+1673382d5e12e92572d0 E057 216a0fb64ac87e5f8e9eb3 01fe5ca059042857bd201 7 / NOT EVIDENCED
+
+9e12609be26ff91c65284 E058 25ef3cb5e814913fac2ed6 7f22a6c8bb81a7f2b74da / NOT EVIDENCED
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+vault-confirmation / NOT EVIDENCED
+
+CITIBANK_NY-VCONF-STAM 1DD8570A6B744F74 P-20261030-5AFAE467
+
+268540c8b59af59125847 2b0916ee71f98dcfaedd9 67830fcab494192ddd2bc d / NOT EVIDENCED
+
+E059
+
+vault-confirmation / NOT EVIDENCED
+
+CITIBANK_NY-VCONF-STAM 9B8A0A5E648C36B3 P-20261030-65B35EFF
+
+701498961a5a6de568549 E060 48fa44942f2c6caa820c10 79ab8d925e6b8a845d79a / NOT EVIDENCED
+
+vault-summary / NOT EVIDENCED
+
+CITIBANK_NY-VAULT-STAM 1ADCC7D6520246B6 P-20261030-CF9CB293
+
+9a5425b4fdbec144854ee a5dd63401fcfcdc9b7c85 2229182c4dc3bfa42e5f7 b / NOT EVIDENCED
+
+E061
+
+vault-summary / NOT EVIDENCED
+
+CITIBANK_NY-VAULT-STAM EE70467ED20CBCC1 P-20261030-43503D85
+
+7ecb07c7f2b692e741f05 03457813473c3f99040b9 87f8834410da4cecde2db 5 / NOT EVIDENCED
+
+E062
+
+vault-summary / NOT EVIDENCED
+
+CITIBANK_NY-VAULT-STAM B267EF6572E07F58 P-20261030-9705F8EB
+
+d4b67667889a273cb583f 15d7fd56e502e51a2475e 246389341e3f71c369d4f 6 / NOT EVIDENCED
+
+E063
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-CITIBANK-20261210_034503 2026-12-10 03:45:03 UTC 28024e9d96854ae8df9f1b40a31e944e8890f9e878b9f032417f92df8663c536 CITIUS33: ISO 9362 correspondent directory match: CITIBANK N.A. Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_233832985000_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_262749517074_Kore_Collective_Pty_Ltd_--_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_270675932555_Kore_Collective_Pty_Ltd_--_Nostro_(EUR)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_328697178697_Kore_Collective_Pty_Ltd_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_386823417238_Kore_Collective_Pty_Ltd_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_418767302989_Kore_Collective_Pty_Ltd_--_Operational_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_425344419714_Kore_Collective_Pty_Ltd_--_Vostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521007898_Bryan_Wayne_Maiden_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521116709_Bryan_Wayne_Maiden_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521225610_Bryan_Wayne_Maiden_--_Operational_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521334521_Bryan_Wayne_Maiden_--_Vostro_(USD)_20261030_100423.pdf
+
+Ref E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032 E033 E034 E035 E036 E037 E038 E039
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521443432_Bryan_Wayne_Maiden_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521552343_Bryan_Wayne_Maiden_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_4521661254_Bryan_Wayne_Maiden_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_4521770165_Bryan_Wayne_Maiden_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_589682125140_Kore_Collective_Pty_Ltd_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_626293906819_Kore_Collective_Pty_Ltd_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_633180463858_Kore_Collective_Pty_Ltd_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_85225139380_Nature_Environmental_Management_and_Solutions_Private_Limited_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_85225248491_NEMSL_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_85225357602_NEMSL_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_85225466713_NEMSL_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirma tion_85225575824_NEMSL_--_Vostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_85225684935_NEMSL_--_Operational_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_85225794046_NEMSL_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\confirmations\CITIBANK_NY_AccountConfirmation_85225803157_NEMSL_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\letters\CITIBANK_NY_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_233832985000_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_26274951 7074_Kore_Collective_Pty_Ltd_--_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_27067593 2555_Kore_Collective_Pty_Ltd_--_Nostro_(EUR)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_328697178697_Kore_Collective_Pty_Ltd_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_38682341 7238_Kore_Collective_Pty_Ltd_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_41876730 2989_Kore_Collective_Pty_Ltd_--_Operational_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_41876730 2989_Kore_Collective_Pty_Ltd_--_Operational_20261120_173815.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_41876730 2989_Kore_Collective_Pty_Ltd_--_Operational_20261120_182845.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_42534441 9714_Kore_Collective_Pty_Ltd_--_Vostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_4521007898_Bryan_Wayne_Maiden_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_4521116709_Bryan_Wayne_Maiden_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_4521225610_Bryan_Wayne_Maiden_--_Operational_20261030_100423.pdf
+
+Ref E040 E041 E042 E043 E044 E045 E046 E047 E048 E049 E050 E051 E052 E053 E054 E055 E056 E057 E058 E059 E060 E061 E062 E063 E064 E065 E066 E067 E068 E069
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_45213345 21_Bryan_Wayne_Maiden_--_Vostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_45214434 32_Bryan_Wayne_Maiden_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_4521552343_Bryan_Wayne_Maiden_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_45216612 54_Bryan_Wayne_Maiden_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_4521770165_Bryan_Wayne_Maiden_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_58968212 5140_Kore_Collective_Pty_Ltd_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_62629390 6819_Kore_Collective_Pty_Ltd_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_63318046 3858_Kore_Collective_Pty_Ltd_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225139 380_Nature_Environmental_Management_and_Solutions_Private_Limited_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225248491_NEMSL_--_Corresponding_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225357602_NEMSL_--_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225466713_NEMSL_--_Nostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225575824_NEMSL_--_Vostro_(USD)_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225684935_NEMSL_--_Operational_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225684935_NEMSL_--_Operational_20261120_173815.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225684935_NEMSL_--_Operational_20261120_182845.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225794046_NEMSL_--_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\statements\CITIBANK_NY_Statement_85225803157_NEMSL_--_Suspense_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_VaultConfirmation_CITIBANK-BWM-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_VaultConfirmation_CITIBANK-KORE-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_VaultConfirmation_CITIBANK-NEM-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_Vault_Summary_CITIBANK-BWM-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_Vault_Summary_CITIBANK-KORE-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Citibank, N.A. (CITIBANK_NY)\vaults\CITIBANK_NY_Vault_Summary_CITIBANK-NEM-SOVEREIGN-PERPETUAL_20261030_100423.pdf
+config\accounts\citibank.yaml
+config\accounts\_bank_accounts_citibank.yaml
+config\vaults\citibank-ny-multi-currency-corridors.yaml
+artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-1B-CITI-E2E-T0_E_Pappas\credit_line_bank _confirmation.json
+artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-1B-CITI-FINAL-PACK_Elaine_D_Papas_Att orney_at_Law_Escrow_Account\credit_line_bank_confirmation.json
+artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-1B-CITI-INVESTEC-NOSTRO_Elaine_D_Pa pas_Attorney_at_Law_Escrow_Account\credit_line_bank_confirmation.json
+
+Ref E070
+E071
+E072
+E073 E074 E075 E076 E077 E078 E079 E080 E081 E082 E083 E084 E085 E086 E087 E088 E089 E090 E091 E092 E093 E094 E095 E096 E097 E098 E099 E100 E101 E102 E103 E104 E105 E106 E107
+
+Source artifact artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-1B-CITI-KIP-WITHDRAWAL_E_Pappas_-_ Citibank_Treasury_Corridor\credit_line_bank_confirmation.json artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-1B-CITI-PRODUCTION_Elaine_D_Papas_At torney_at_Law_Escrow_Account\credit_line_bank_confirmation.json artifacts\sovereign_credit_line_confirmations\SCC-202606-20260618-3173AE33\PAPPAS-250M-CITI_Elaine_Pappas\credit_line_bank_ confirmation.json config\vaults\citibank-ny-vault-pairing.yaml config\vaults\abn-amro-treasury-vault-pairing.yaml config\vaults\bank-of-uganda-corridor-vault-pairing.yaml config\vaults\barclays-treasury-vault-pairing.yaml config\vaults\deutsche-bank-treasury-vault-pairing.yaml config\vaults\emergency-payroll-sovereign-vault-pairing.yaml config\vaults\goldman-sachs-treasury-vault-pairing.yaml config\vaults\hsbc-uk-treasury-vault-pairing.yaml config\vaults\ing-treasury-vault-pairing.yaml config\vaults\jpmorgan-treasury-vault-pairing.yaml config\vaults\lloyds-treasury-vault-pairing.yaml config\vaults\omega777-citibank-treasury-nostro-pairing.yaml config\vaults\omega777-goldman-sachs-nostro-pairing.yaml config\vaults\rabobank-treasury-vault-pairing.yaml config\vaults\saudi-national-bank-corridor-vault-pairing.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\vaults\sovereign-four-bank-vault-pairing.yaml config\vaults\ubs-treasury-vault-pairing.yaml config\vaults\zurich-kantonalbank-treasury-vault-pairing.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-us-nostro-estate.v1.yaml config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml config\pnr\4one7-infinity-foundation-accounts.yaml config\vaults\omega777-eib-nostro-pairing.yaml docs\multi_bank_treasury_ncd\all_ncds_20251229_023521.json config\banks\citibank.yaml docs\multi_bank_treasury_ncd\Citibank_NCD_5Y_5PCT_20251229_023521.pdf config\vaults\vault-ecosystem-registry.yaml docs\multi_bank_treasury_ncd\all_escrows_20251229_023521.json docs\NOMFC_Investec_Primary_Node.md config/usettl/member-bank-roots.json site\usettl\banks\citibank\USETTL_PAIRING_MANIFEST_CITIBANK.docx site\usettl\banks\citibank\01_PAIRING_MANIFEST.pdf site\usettl\banks\citibank\USETTL_MANIFEST_CITIBANK.pdf config/accounts/correspondents/americas_north-3.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:03 UTC. Payload SHA-256 28024e9d96854ae8df9f1b40a31e944e8890f9e878b9f032417f92df8663c536.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:03 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+Bank-side countersignature
+________________________________ Citibank, N.A. node desk
+
+

@@ -11,10 +11,6 @@
  * emits an event carrying correlationId/causationId/timestampUtc/eventType.
  * Traversals are depth- and fan-out-bounded to prevent runaway queries.
  *
- * Storage: Azure SQL, schema brain_knowledge_graph (010_consolidated.sql,
- * evolved by db/azure-sql/155_knowledge_graph.sql). Recursive CTEs run with
- * OPTION (MAXRECURSION HARD_MAX_DEPTH).
- *
  * Auth: Microsoft Entra Workload Identity or an explicit connection string.
  */
 
@@ -25,11 +21,11 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { assertIdentifier, createSqlDb, describeError, resolveConnectionString } from './sqlDb.js';
-import type { Row } from './sqlDb.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -40,14 +36,15 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const KG_EVENT_TOPIC = process.env['KG_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const SQL_CONNECTION_STRING = resolveConnectionString('KG_SQL_CONNECTION_STRING');
-const SQL_SERVER = process.env['SQL_SERVER'];
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_USER = process.env['SQL_USER'];
+const PG_CONNECTION_STRING = process.env['KG_PG_CONNECTION_STRING'] ?? process.env['POSTGRES_CONNECTION_STRING'] ?? process.env['PG_CONNECTION_STRING'] ?? process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
 const STATEMENT_TIMEOUT_MS = parseInt(process.env['KG_STATEMENT_TIMEOUT_MS'] ?? '20000', 10);
 const POOL_MAX = parseInt(process.env['KG_POOL_MAX'] ?? '5', 10);
-const SCHEMA = process.env['KG_SCHEMA'] ?? 'brain_knowledge_graph';
+const SCHEMA = process.env['KG_SCHEMA'] ?? 'knowledge_graph';
 const HARD_MAX_ROWS = 5000;
 const HARD_MAX_DEPTH = 12;
 
@@ -75,49 +72,44 @@ async function publishKgEvent(evt: { eventType: string; correlationId: string; c
   finally { await sender.close(); }
 }
 
-const db = createSqlDb({
-  serviceName: SERVICE_NAME,
-  connectionString: SQL_CONNECTION_STRING,
-  server: SQL_SERVER,
-  port: SQL_PORT,
-  database: SQL_DATABASE,
-  user: SQL_USER,
-  statementTimeoutMs: STATEMENT_TIMEOUT_MS,
-  poolMax: POOL_MAX,
-  // jsonb columns stored as NVARCHAR(MAX) JSON.
-  jsonColumns: ['properties'],
-  uuidColumns: ['node_id', 'edge_id', 'from_node', 'to_node', 'neighbor_id'],
-  onPoolError: (message: string) => { void routeError(uuidv4(), 'KG_POOL_ERROR', message); },
-});
-const poolConfigured = (): boolean => db.configured();
-const runReadOnly = db.runReadOnly;
-const withTxn = db.withTxn;
+let pool: Pool | undefined;
+function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
 
-const S = assertIdentifier('schema', SCHEMA);
-const NODES = `[${S}].[nodes]`;
-const EDGES = `[${S}].[edges]`;
-const BIN = 'COLLATE Latin1_General_100_BIN2';
-// Recursion bound for traversal CTEs; equals the tools' maxDepth ceiling.
-const MAX_RECURSION = HARD_MAX_DEPTH;
-
-/** Convert a materialised CTE path ('/ID/ID/') into the former uuid[] shape (lower-case ids). */
-function pathToArray(path: unknown): string[] | null {
-  if (typeof path !== 'string') return null;
-  return path.split('/').filter(Boolean).map((p) => p.toLowerCase());
+async function getPool(): Promise<Pool> {
+  if (pool) return pool;
+  if (!poolConfigured()) throw new Error('Knowledge Graph PostgreSQL is not configured: set KG_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
+  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
+  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
+  else { pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true }, password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } }); }
+  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'KG_POOL_ERROR', `Idle client error: ${err.message}`); });
+  return pool;
 }
 
-/** PostgreSQL jsonb @> containment semantics, used for nested (object/array) property filters. */
-export function jsonContains(container: unknown, contained: unknown): boolean {
-  if (Array.isArray(contained)) {
-    if (!Array.isArray(container)) return false;
-    return contained.every((c) => container.some((x) => jsonContains(x, c)));
-  }
-  if (contained !== null && typeof contained === 'object') {
-    if (container === null || typeof container !== 'object' || Array.isArray(container)) return false;
-    return Object.entries(contained as Record<string, unknown>).every(([k, v]) => Object.prototype.hasOwnProperty.call(container, k) && jsonContains((container as Record<string, unknown>)[k], v));
-  }
-  if (typeof contained === 'number' && typeof container === 'number') return container === contained;
-  return container === contained;
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+function assertIdentifier(kind: string, value: string): string { if (!IDENTIFIER.test(value)) throw new Error(`Invalid ${kind} identifier '${value}'`); if (value.length > 63) throw new Error(`Invalid ${kind} identifier: exceeds 63 chars`); return value; }
+const S = assertIdentifier('schema', SCHEMA);
+const NODES = `"${S}"."nodes"`;
+const EDGES = `"${S}"."edges"`;
+
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
+  try { await client.query('BEGIN TRANSACTION READ ONLY'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const result = await client.query<T>({ text: sql, values: params }); return { rows: result.rows, rowCount: result.rows.length }; }
+  finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
+}
+
+async function withTxn<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client: PoolClient = await (await getPool()).connect();
+  try { await client.query('BEGIN'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const r = await fn(client); await client.query('COMMIT'); return r; }
+  catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
+  finally { client.release(); }
+}
+
+function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
+  const detail: Record<string, unknown> = {}; const parts: string[] = [];
+  const PG_FIELDS = ['code', 'detail', 'hint', 'severity', 'schema', 'table', 'column', 'constraint', 'dataType', 'routine', 'position', 'errno', 'syscall'] as const;
+  let current: unknown = err; let depth = 0;
+  while (current != null && depth < 6) { if (current instanceof Error) { if (current.message) parts.push(current.message); for (const key of PG_FIELDS) { const v = (current as unknown as Record<string, unknown>)[key]; if (v !== undefined && v !== null && v !== '') detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v; } current = (current as { cause?: unknown }).cause; } else { parts.push(String(current)); current = undefined; } depth += 1; }
+  return { message: parts.filter(Boolean).join(' <- caused by: ') || 'Unknown error', detail };
 }
 
 async function kTool<T>(tool: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
@@ -129,7 +121,7 @@ async function kTool<T>(tool: string, correlationId: string, op: () => Promise<T
 // MCP server
 // ---------------------------------------------------------------------------
 
-export function createMcpServer(): McpServer {
+function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
@@ -142,15 +134,10 @@ export function createMcpServer(): McpServer {
     async ({ kind, label, properties, agentId, correlationId }: { kind: string; label: string; properties: Record<string, unknown>; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_upsertNode', corrId, async () => {
-        // Explicit NEWID()/SYSUTCDATETIME() so the upsert does not depend on column defaults.
         const res = await withTxn((c) => c.query(
-          `MERGE ${NODES} WITH (HOLDLOCK) AS tgt
-           USING (SELECT @p1 AS kind, @p2 AS label, @p3 AS properties, @p4 AS agent_id) AS src
-             ON tgt.kind = src.kind AND tgt.label = src.label
-           WHEN MATCHED THEN UPDATE SET properties = src.properties, status = 'active', updated_at = SYSUTCDATETIME()
-           WHEN NOT MATCHED THEN INSERT (node_id, kind, label, properties, status, agent_id, created_at, updated_at)
-             VALUES (NEWID(), src.kind, src.label, src.properties, 'active', src.agent_id, SYSUTCDATETIME(), SYSUTCDATETIME())
-           OUTPUT INSERTED.node_id, INSERTED.kind, INSERTED.label, INSERTED.properties, INSERTED.status, INSERTED.created_at, INSERTED.updated_at;`,
+          `INSERT INTO ${NODES} (kind, label, properties, agent_id) VALUES ($1, $2, $3::jsonb, $4)
+           ON CONFLICT (kind, label) DO UPDATE SET properties = EXCLUDED.properties, status = 'active'
+           RETURNING node_id, kind, label, properties, status, created_at, updated_at`,
           [kind, label, JSON.stringify(properties), agentId]
         ));
         await publishKgEvent({ eventType: 'KG_NODE_UPSERTED', correlationId: corrId, agentId, detail: { kind, label } });
@@ -168,15 +155,10 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_relate', corrId, async () => {
         if (fromNode === toNode) throw new Error('Self-loops are not permitted');
-        // Both nodes must exist: enforced by FK_kg_edges_from/to (155_knowledge_graph.sql).
         const res = await withTxn((c) => c.query(
-          `MERGE ${EDGES} WITH (HOLDLOCK) AS tgt
-           USING (SELECT CAST(@p1 AS UNIQUEIDENTIFIER) AS from_node, CAST(@p2 AS UNIQUEIDENTIFIER) AS to_node, @p3 AS rel_type, CAST(@p4 AS FLOAT) AS weight, @p5 AS properties, @p6 AS agent_id) AS src
-             ON tgt.from_node = src.from_node AND tgt.to_node = src.to_node AND tgt.rel_type = src.rel_type
-           WHEN MATCHED THEN UPDATE SET weight = src.weight, properties = src.properties
-           WHEN NOT MATCHED THEN INSERT (edge_id, from_node, to_node, rel_type, weight, properties, agent_id, created_at)
-             VALUES (NEWID(), src.from_node, src.to_node, src.rel_type, src.weight, src.properties, src.agent_id, SYSUTCDATETIME())
-           OUTPUT INSERTED.edge_id, INSERTED.from_node, INSERTED.to_node, INSERTED.rel_type, INSERTED.weight, INSERTED.created_at;`,
+          `INSERT INTO ${EDGES} (from_node, to_node, rel_type, weight, properties, agent_id) VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+           ON CONFLICT (from_node, to_node, rel_type) DO UPDATE SET weight = EXCLUDED.weight, properties = EXCLUDED.properties
+           RETURNING edge_id, from_node, to_node, rel_type, weight, created_at`,
           [fromNode, toNode, relType, weight, JSON.stringify(properties), agentId]
         ));
         await publishKgEvent({ eventType: 'KG_EDGE_UPSERTED', correlationId: corrId, agentId, detail: { relType } });
@@ -194,8 +176,8 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_getNode', corrId, async () => {
         let res;
-        if (nodeId) res = await runReadOnly(`SELECT TOP (1) * FROM ${NODES} WHERE node_id = @p1`, [nodeId]);
-        else if (kind && label) res = await runReadOnly(`SELECT TOP (1) * FROM ${NODES} WHERE kind = @p1 AND label = @p2`, [kind, label]);
+        if (nodeId) res = await runReadOnly(`SELECT * FROM ${NODES} WHERE node_id = $1 LIMIT 1`, [nodeId]);
+        else if (kind && label) res = await runReadOnly(`SELECT * FROM ${NODES} WHERE kind = $1 AND label = $2 LIMIT 1`, [kind, label]);
         else throw new Error('Provide nodeId, or both kind and label');
         return { correlationId: corrId, found: res.rowCount > 0, node: res.rows[0] ?? null };
       }, { nodeId, kind, label });
@@ -211,34 +193,12 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_query', corrId, async () => {
         const params: unknown[] = []; const where: string[] = [`status = 'active'`];
-        if (kind) { params.push(kind); where.push(`kind = @p${params.length}`); }
-        if (labelPrefix) {
-          // LIKE prefix match; escape LIKE metacharacters so the prefix is literal
-          // (PostgreSQL LIKE treated % and _ in the prefix as wildcards too, but '[' is
-          // only special in T-SQL, so it is escaped to keep the former behaviour).
-          params.push(`${labelPrefix.replace(/\[/g, '[[]')}%`); where.push(`label LIKE @p${params.length}`);
-        }
-        // jsonb @> containment: top-level scalars are matched exactly in SQL via
-        // OPENJSON (type + value, binary collation); nested objects/arrays are
-        // narrowed by key + JSON type in SQL and then checked with jsonContains().
-        let nested: Record<string, unknown> | undefined;
-        if (propertyContains && Object.keys(propertyContains).length > 0) {
-          for (const [k, v] of Object.entries(propertyContains)) {
-            params.push(k); const kp = `@p${params.length}`;
-            let cond: string;
-            if (v === null) cond = 'j.[type] = 0';
-            else if (typeof v === 'string') { params.push(v); cond = `j.[type] = 1 AND j.[value] ${BIN} = @p${params.length}`; }
-            else if (typeof v === 'number') { params.push(v); cond = `j.[type] = 2 AND TRY_CONVERT(FLOAT, j.[value]) = CAST(@p${params.length} AS FLOAT)`; }
-            else if (typeof v === 'boolean') { cond = `j.[type] = 3 AND j.[value] = '${v ? 'true' : 'false'}'`; }
-            else { cond = `j.[type] = ${Array.isArray(v) ? 4 : 5}`; nested = { ...(nested ?? {}), [k]: v }; }
-            where.push(`EXISTS (SELECT 1 FROM OPENJSON(properties) j WHERE j.[key] ${BIN} = ${kp} AND ${cond})`);
-          }
-        }
-        // With nested criteria the final match is decided in-process, so the row cap is applied after filtering.
-        const top = nested ? '' : (params.push(limit), `TOP (@p${params.length}) `);
-        const res = await runReadOnly(`SELECT ${top}node_id, kind, label, properties, created_at FROM ${NODES} WHERE ${where.join(' AND ')} ORDER BY updated_at DESC`, params);
-        const nodes = nested ? res.rows.filter((r) => jsonContains(r['properties'], nested)).slice(0, limit) : res.rows;
-        return { correlationId: corrId, nodes, count: nodes.length };
+        if (kind) { params.push(kind); where.push(`kind = $${params.length}`); }
+        if (labelPrefix) { params.push(`${labelPrefix}%`); where.push(`label LIKE $${params.length}`); }
+        if (propertyContains && Object.keys(propertyContains).length > 0) { params.push(JSON.stringify(propertyContains)); where.push(`properties @> $${params.length}::jsonb`); }
+        params.push(limit);
+        const res = await runReadOnly(`SELECT node_id, kind, label, properties, created_at FROM ${NODES} WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT $${params.length}`, params);
+        return { correlationId: corrId, nodes: res.rows, count: res.rowCount };
       }, { kind, labelPrefix });
     }
   );
@@ -253,16 +213,16 @@ export function createMcpServer(): McpServer {
       return kTool('kg_neighbors', corrId, async () => {
         const params: unknown[] = [nodeId];
         let relFilter = '';
-        if (relType) { params.push(relType); relFilter = `AND e.rel_type = @p${params.length}`; }
-        const dirClause = direction === 'out' ? 'e.from_node = @p1' : direction === 'in' ? 'e.to_node = @p1' : '(e.from_node = @p1 OR e.to_node = @p1)';
+        if (relType) { params.push(relType); relFilter = `AND e.rel_type = $${params.length}`; }
+        const dirClause = direction === 'out' ? 'e.from_node = $1' : direction === 'in' ? 'e.to_node = $1' : '(e.from_node = $1 OR e.to_node = $1)';
         params.push(limit);
         const res = await runReadOnly(
-          `SELECT TOP (@p${params.length}) e.edge_id, e.from_node, e.to_node, e.rel_type, e.weight,
+          `SELECT e.edge_id, e.from_node, e.to_node, e.rel_type, e.weight,
                   n.node_id AS neighbor_id, n.kind AS neighbor_kind, n.label AS neighbor_label
            FROM ${EDGES} e
-           JOIN ${NODES} n ON n.node_id = CASE WHEN e.from_node = @p1 THEN e.to_node ELSE e.from_node END
+           JOIN ${NODES} n ON n.node_id = CASE WHEN e.from_node = $1 THEN e.to_node ELSE e.from_node END
            WHERE ${dirClause} ${relFilter} AND n.status = 'active'
-           ORDER BY e.weight DESC`,
+           ORDER BY e.weight DESC LIMIT $${params.length}`,
           params
         );
         return { correlationId: corrId, nodeId, direction, neighbors: res.rows, count: res.rowCount };
@@ -280,29 +240,23 @@ export function createMcpServer(): McpServer {
       return kTool('kg_traverse', corrId, async () => {
         const params: unknown[] = [startNode, maxDepth];
         let relFilter = '';
-        if (relType) { params.push(relType); relFilter = `AND e.rel_type = @p${params.length}`; }
+        if (relType) { params.push(relType); relFilter = `AND e.rel_type = $${params.length}`; }
         params.push(limit);
-        // Recursive CTE; the materialised path (/id/id/.../) replaces uuid[] for
-        // cycle safety and MAXRECURSION matches the tool's HARD_MAX_DEPTH ceiling.
         const res = await runReadOnly(
-          `WITH walk AS (
-             SELECT n.node_id, n.kind, n.label, 0 AS depth,
-                    CAST(N'/' + CONVERT(NVARCHAR(36), n.node_id) + N'/' AS NVARCHAR(MAX)) AS path
-             FROM ${NODES} n WHERE n.node_id = @p1
+          `WITH RECURSIVE walk AS (
+             SELECT n.node_id, n.kind, n.label, 0 AS depth, ARRAY[n.node_id] AS path
+             FROM ${NODES} n WHERE n.node_id = $1
              UNION ALL
-             SELECT n2.node_id, n2.kind, n2.label, w.depth + 1,
-                    CAST(w.path + CONVERT(NVARCHAR(36), n2.node_id) + N'/' AS NVARCHAR(MAX))
+             SELECT n2.node_id, n2.kind, n2.label, w.depth + 1, w.path || n2.node_id
              FROM walk w
              JOIN ${EDGES} e ON e.from_node = w.node_id ${relFilter}
              JOIN ${NODES} n2 ON n2.node_id = e.to_node AND n2.status = 'active'
-             WHERE w.depth < @p2 AND CHARINDEX(N'/' + CONVERT(NVARCHAR(36), n2.node_id) + N'/', w.path) = 0
+             WHERE w.depth < $2 AND NOT n2.node_id = ANY(w.path)
            )
-           SELECT TOP (@p${params.length}) node_id, kind, label, depth, path FROM walk ORDER BY depth, label
-           OPTION (MAXRECURSION ${MAX_RECURSION})`,
+           SELECT node_id, kind, label, depth, path FROM walk ORDER BY depth, label LIMIT $${params.length}`,
           params
         );
-        const reached = res.rows.map((r: Row) => ({ ...r, path: pathToArray(r['path']) }));
-        return { correlationId: corrId, startNode, maxDepth, reached, count: res.rowCount };
+        return { correlationId: corrId, startNode, maxDepth, reached: res.rows, count: res.rowCount };
       }, { startNode, maxDepth });
     }
   );
@@ -317,22 +271,20 @@ export function createMcpServer(): McpServer {
       return kTool('kg_findPath', corrId, async () => {
         const params: unknown[] = [startNode, endNode, maxDepth];
         let relFilter = '';
-        if (relType) { params.push(relType); relFilter = `AND e.rel_type = @p${params.length}`; }
+        if (relType) { params.push(relType); relFilter = `AND e.rel_type = $${params.length}`; }
         const res = await runReadOnly(
-          `WITH walk AS (
-             SELECT CAST(@p1 AS UNIQUEIDENTIFIER) AS node_id, 0 AS depth,
-                    CAST(N'/' + CONVERT(NVARCHAR(36), CAST(@p1 AS UNIQUEIDENTIFIER)) + N'/' AS NVARCHAR(MAX)) AS path
+          `WITH RECURSIVE walk AS (
+             SELECT $1::uuid AS node_id, 0 AS depth, ARRAY[$1::uuid] AS path
              UNION ALL
-             SELECT e.to_node, w.depth + 1, CAST(w.path + CONVERT(NVARCHAR(36), e.to_node) + N'/' AS NVARCHAR(MAX))
+             SELECT e.to_node, w.depth + 1, w.path || e.to_node
              FROM walk w
              JOIN ${EDGES} e ON e.from_node = w.node_id ${relFilter}
-             WHERE w.depth < @p3 AND CHARINDEX(N'/' + CONVERT(NVARCHAR(36), e.to_node) + N'/', w.path) = 0 AND w.node_id <> CAST(@p2 AS UNIQUEIDENTIFIER)
+             WHERE w.depth < $3 AND NOT e.to_node = ANY(w.path) AND w.node_id <> $2::uuid
            )
-           SELECT TOP (1) path, depth FROM walk WHERE node_id = CAST(@p2 AS UNIQUEIDENTIFIER) ORDER BY depth ASC
-           OPTION (MAXRECURSION ${MAX_RECURSION})`,
+           SELECT path, depth FROM walk WHERE node_id = $2::uuid ORDER BY depth ASC LIMIT 1`,
           params
         );
-        return { correlationId: corrId, found: res.rowCount > 0, path: pathToArray(res.rows[0]?.['path']), hops: res.rows[0]?.['depth'] ?? null };
+        return { correlationId: corrId, found: res.rowCount > 0, path: res.rows[0]?.['path'] ?? null, hops: res.rows[0]?.['depth'] ?? null };
       }, { startNode, endNode, maxDepth });
     }
   );
@@ -345,7 +297,7 @@ export function createMcpServer(): McpServer {
     async ({ nodeId, agentId, correlationId }: { nodeId: string; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_archiveNode', corrId, async () => {
-        const res = await withTxn((c) => c.query(`UPDATE ${NODES} SET status = 'archived', updated_at = SYSUTCDATETIME() OUTPUT INSERTED.node_id, INSERTED.status WHERE node_id = @p1 AND status = 'active';`, [nodeId]));
+        const res = await withTxn((c) => c.query(`UPDATE ${NODES} SET status = 'archived' WHERE node_id = $1 AND status = 'active' RETURNING node_id, status`, [nodeId]));
         if (res.rowCount === 0) throw new Error(`Node ${nodeId} not found or already archived`);
         await publishKgEvent({ eventType: 'KG_NODE_ARCHIVED', correlationId: corrId, agentId, detail: { nodeId } });
         return { correlationId: corrId, node: res.rows[0] };
@@ -361,8 +313,8 @@ export function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_stats', corrId, async () => {
-        const nodes = await runReadOnly(`SELECT kind, status, COUNT(*) AS [count] FROM ${NODES} GROUP BY kind, status ORDER BY kind, status`, []);
-        const edges = await runReadOnly(`SELECT rel_type, COUNT(*) AS [count] FROM ${EDGES} GROUP BY rel_type ORDER BY [count] DESC`, []);
+        const nodes = await runReadOnly(`SELECT kind, status, COUNT(*)::int AS count FROM ${NODES} GROUP BY kind, status ORDER BY kind, status`, []);
+        const edges = await runReadOnly(`SELECT rel_type, COUNT(*)::int AS count FROM ${EDGES} GROUP BY rel_type ORDER BY count DESC`, []);
         return { correlationId: corrId, nodesByKind: nodes.rows, edgesByType: edges.rows };
       });
     }
@@ -398,15 +350,15 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
   await session.transport.handleRequest(req, res, req.body);
 }
 
-export const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+const app = express();
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Knowledge Graph Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Knowledge Graph PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
-  try { await db.ping(); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
+  try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }
 });
 
@@ -424,5 +376,4 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started`);
 }
 
-// Only start transports when executed directly (not when imported by unit tests).
-if (require.main === module) main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });
+main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });

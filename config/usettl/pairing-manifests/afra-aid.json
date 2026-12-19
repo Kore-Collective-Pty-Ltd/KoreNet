@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-AFRAIDZX-KORE-TREASURY-ZA-001",
+<<<<<<< origin/main
   "bankNodeId": "afra-aid",
   "edgeNodeId": "afra-aid-agent-node",
+=======
+  "bankNodeId": "afra",
+  "edgeNodeId": "afra-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "AFRAIDZX-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-AFRAIDZX-KORE-TREASURY-ZA-001",

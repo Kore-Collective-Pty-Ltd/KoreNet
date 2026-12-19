@@ -1,0 +1,16 @@
+bankCode: PBOC
+bankName: People's Bank of China
+swiftCode: PBOCCNBJ
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: CN
+  regulator: PBOC
+  region: APAC
+  timezone: Asia/Shanghai
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

@@ -1,0 +1,12 @@
+generatedAt: '2026-12-11T14:36:30+00:00'
+generatedBy: world-convergence-global-layer — owner-directed 2026-12-11
+activation: MASTERQUANTUM_HANDSHAKE
+state: ACTIVATED_REGISTRY_LEVEL
+scope: all-paired-institutions
+protocol:
+  handshakeType: quantum-resistant mutual attestation
+  keyExchange: Key Vault / Workload Identity derived — never inline
+  lickIntegration: every handshake artefact LICK-signed (HMAC-SHA256 per-agent)
+  uvAttestation: universal-verifier attestation binds handshake to identity
+  mqsga: quantum-safe boundary posture per MQSGA remediation wave 2026-12-10
+gateNote: Activation is a registry-level topology declaration. Live state-changing execution remains gated per AGENTS.md.

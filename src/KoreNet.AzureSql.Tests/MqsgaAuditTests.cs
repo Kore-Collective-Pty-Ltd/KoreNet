@@ -5,6 +5,7 @@ using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Mqsga;
 using KoreNet.AzureSql.Omega;
+using KoreNet.AzureSql.Security;
 using KoreNet.AzureSql.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,7 +32,8 @@ public class MqsgaAuditTests
         var db = new KoreNetSqlDbContext(options);
         var signer = new HmacMqsgaSigner(SignerKey, signerId);
         return (db, new MqsgaAuditGrpcService(
-            db, signer, NullLogger<MqsgaAuditGrpcService>.Instance));
+            db, signer, NullLogger<MqsgaAuditGrpcService>.Instance,
+            CertificationBoundarySecurity.AllowUnauthenticated));
     }
 
     private static OmegaCapability Cap(string implementedBy = "kore-engineering") =>
@@ -106,36 +108,45 @@ public class MqsgaAuditTests
         await db.SaveChangesAsync();
         cap = await db.OmegaCapabilities.FirstAsync();
 
-        // Evidence + reviewed verification + evidence-backed PASS for all 15
-        // audited dimensions (C16 is written by this very path).
-        var digest = Sha(1);
-        var evidence = new OmegaEvidenceItem
+        // Dimension-tagged evidence + VERIFIED review + a PASS committing to
+        // the recomputed root for each of the 15 audited dimensions (C16 is
+        // written by this very path). F04: a PASS over evidence tagged to a
+        // different dimension — or over none — cannot verify a dimension.
+        var auditedDimensions = OmegaDimension.All
+            .Where(d => d != OmegaDimension.IndependentAudit).ToList();
+        var evidenceByDim = new Dictionary<string, OmegaEvidenceItem>();
+        var seed = 0;
+        foreach (var d in auditedDimensions)
         {
-            CapabilityPk = cap.CapabilityPk,
-            EvidenceType = OmegaEvidenceType.TestResult,
-            Dimension = OmegaDimension.FunctionalTesting,
-            Provenance = "EXTERNAL_PROVIDER",
-            Sha256 = digest,
-            Uri = "ci://run/1",
-            Scope = "suite",
-            Producer = "ci",
-            RetentionPolicy = "RELEASE_SCOPED",
-            IssuedAt = DateTimeOffset.UtcNow,
-            Valid = true,
-            CorrelationId = "seed",
-        };
-        db.OmegaEvidenceItems.Add(evidence);
+            seed++;
+            var ev = new OmegaEvidenceItem
+            {
+                CapabilityPk = cap.CapabilityPk,
+                EvidenceType = OmegaEvidenceType.TestResult,
+                Dimension = d,
+                Provenance = "EXTERNAL_PROVIDER",
+                Sha256 = Sha(seed),
+                Uri = $"ci://run/{seed}",
+                Scope = "suite",
+                Producer = "ci",
+                RetentionPolicy = "RELEASE_SCOPED",
+                IssuedAt = DateTimeOffset.UtcNow,
+                Valid = true,
+                CorrelationId = "seed",
+            };
+            db.OmegaEvidenceItems.Add(ev);
+            evidenceByDim[d] = ev;
+        }
         await db.SaveChangesAsync();
 
-        var root = OmegaEvidenceRoot.Compute([digest])!;
-        foreach (var d in OmegaDimension.All.Where(d => d != OmegaDimension.IndependentAudit))
+        foreach (var d in auditedDimensions)
         {
             db.OmegaDimensionAssessments.Add(new OmegaDimensionAssessment
             {
                 CapabilityPk = cap.CapabilityPk,
                 Dimension = d,
                 Outcome = OmegaOutcome.Pass,
-                EvidenceRootSha256 = root,
+                EvidenceRootSha256 = OmegaEvidenceRoot.Compute([evidenceByDim[d].Sha256])!,
                 EvaluatedBy = "ci",
                 EvaluatedAt = DateTimeOffset.UtcNow,
                 CorrelationId = "seed",
@@ -150,13 +161,16 @@ public class MqsgaAuditTests
             Scope = "FULL_2026",
         }, TestServerCallContext.Create());
 
-        await svc.SubmitMqsgaReview(new SubmitMqsgaReviewRequest
+        foreach (var ev in evidenceByDim.Values)
         {
-            EngagementId = engagement.EngagementId,
-            EvidencePk = evidence.EvidencePk,
-            Outcome = MqsgaReviewOutcome.Verified,
-            ReviewerSha256 = digest,
-        }, TestServerCallContext.Create());
+            await svc.SubmitMqsgaReview(new SubmitMqsgaReviewRequest
+            {
+                EngagementId = engagement.EngagementId,
+                EvidencePk = ev.EvidencePk,
+                Outcome = MqsgaReviewOutcome.Verified,
+                ReviewerSha256 = ev.Sha256,
+            }, TestServerCallContext.Create());
+        }
 
         var conclusion = await svc.ConcludeMqsgaEngagement(
             new ConcludeMqsgaEngagementRequest { EngagementId = engagement.EngagementId },
@@ -227,7 +241,8 @@ public class MqsgaAuditTests
         var omegaSvc = new OmegaCertificationGrpcService(
             db,
             new HmacOmegaSealSigner(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray(), "other"),
-            NullLogger<OmegaCertificationGrpcService>.Instance);
+            NullLogger<OmegaCertificationGrpcService>.Instance,
+            CertificationBoundarySecurity.AllowUnauthenticated);
         db.OmegaCapabilities.Add(Cap());
         await db.SaveChangesAsync();
 

@@ -1511,13 +1511,13 @@ banking-module:
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        name: korenet-secrets
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -9705,10 +9705,10 @@ globalmesh:
   ingress:
     enabled: true
     hosts:
-      - host: globalmesh.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
+    - host: globalmesh.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 globalmesh-dashboard:
@@ -14190,6 +14190,8 @@ kore-diplomat:
 kore-jpm-simulator-multiverse:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -14632,12 +14634,12 @@ korecrm:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__FabricSqlDb
+        key: aad-sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: aad-sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14679,9 +14681,8 @@ korecrm:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__SentinelDb
+        key: aad-sql-connection-string
         name: korenet-secrets
-        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -14772,12 +14773,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        key: fabric-pg-connection-string
+        name: korenet-secrets
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: aad-sql-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -14811,9 +14812,8 @@ korecrm:
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
+        key: aad-sql-connection-string
+        name: korenet-secrets
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -14834,11 +14834,16 @@ korecrm:
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
+        key: sql-connection-string
+        name: korenet-secrets
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
+  - name: Sentinel__ConfigBasePath
+    value: /korenet-cfg
+  - name: SweepWorkers__Enabled
+    value: 'false'
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: 77.7.7@sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92
@@ -15723,11 +15728,26 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
+  - name: ConnectionStrings__MirrorDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        key: ConnectionStrings__FabricSqlDb
+        name: korenet-secrets
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15965,6 +15985,7 @@ korepaymentmirror:
   image:
     digest: sha256:0fb262ec4d21e7448709f4eac2962d4e8319558f572001c7d315a429e0683941
     repository: korenetsacr.azurecr.io/korepaymentmirror
+    tag: sql-latest
 korevirtualcardmanager:
   enabled: true
   env:
@@ -23108,7 +23129,19 @@ vale:
       cpu: 100m
       memory: 256Mi
 vip-portal:
-  env: null
+  env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   enabled: true
   ingress:
     enabled: true
@@ -23511,6 +23544,19 @@ bank-documentation:
 bank-onboarding-enhanced:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+  env:
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+        optional: true
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+        optional: true
 bank-onboarding:
   image:
     digest: sha256:994bf3778adffc1160bbf3fc92d1ff650e1f7b44c08e99210cc26eaeb3dcc8f2
@@ -23550,6 +23596,28 @@ celestial-quantum-orchestrator:
 central-orchestration:
   image:
     digest: sha256:aad49011c671dec887cc5d559f869df4ee4087fc4c9402a611adb1a5c5e5739b
+  env:
+  - &id001
+    name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+        optional: true
+  - &id002
+    name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+        optional: true
+  - &id003
+    name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+        optional: false
 channel-sa:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
@@ -23901,6 +23969,16 @@ messagingrail-adapters:
 microsoftfabric-integration:
   image:
     digest: sha256:4ba6376fb2989ede7354f04744a157043ab7bfd83acab51b6a88604aed4ee2df
+  env:
+  - name: MicrosoftFabricLedger__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+        optional: false
+  - *id001
+  - *id002
+  - *id003
 migration-runner:
   image:
     digest: sha256:63d9f8cb0338f6425bc59f447928747212afd50e95e8d3445b01c027052e6278
@@ -23961,6 +24039,10 @@ onekore:
 optimization-engine:
   image:
     digest: sha256:aad49011c671dec887cc5d559f869df4ee4087fc4c9402a611adb1a5c5e5739b
+  env:
+  - *id001
+  - *id002
+  - *id003
 orchestration:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
@@ -24165,9 +24247,29 @@ togglemanagement:
 topology:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+  env:
+  - *id001
+  - *id002
+  - *id003
 transaction-gate:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+  env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+        optional: true
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
+        optional: true
+  - *id001
+  - *id002
+  - *id003
 treasury-assert:
   image:
     digest: sha256:8d31d8dece409d935b1810765385de4b459ee8be00d46da39d7034cdc3bf0eca

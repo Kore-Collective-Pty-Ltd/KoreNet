@@ -174,6 +174,10 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
+<<<<<<< origin/main
+=======
+  "deploy/k8s/mcp-sql/deployment.yaml"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 
@@ -205,8 +209,15 @@ for doc in docs:
     if not is_mcp:
         continue
     ann = md.get("annotations") or {}
-    if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
+    boundary = ann.get("korenet.cloud/integration-boundary", "")
+    # Documented exception boundaries cannot present client certificates:
+    # Microsoft Graph webhook validation/notifications and the ChatGPT MCP
+    # plugin use their own application-level authentication instead.
+    mtls_exempt = boundary in {"microsoft-graph-webhook", "chatgpt-mcp-plugin"}
+    if not mtls_exempt and ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
+        continue
+    if mtls_exempt:
         continue
     secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
     expected = "default/korenet-client-mtls" if ns == "default" else f"{ns}/korenet-client-mtls"

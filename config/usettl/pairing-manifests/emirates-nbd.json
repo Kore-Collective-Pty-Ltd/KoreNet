@@ -1,0 +1,54 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-EBILAEAD-KORE-TREASURY-AE-001",
+  "bankNodeId": "emirates-nbd",
+  "edgeNodeId": "emirates-nbd-agent-node",
+  "bankTenantId": "EBILAEAD-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-EBILAEAD-KORE-TREASURY-AE-001",
+  "mandateId": "MANDATE-EBILAEAD-KORECOL-BWM-001",
+  "delegationId": "DEL-BAP-EBILAEAD-KORE-TREASURY-AE-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-EBILAEAD-KORE-TREASURY-AE-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi",
+    "cbuae-rtgs"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "AE",
+  "issuedAt": "2026-12-10T00:00:00Z",
+  "expiresAt": "2027-12-10T00:00:00Z"
+}

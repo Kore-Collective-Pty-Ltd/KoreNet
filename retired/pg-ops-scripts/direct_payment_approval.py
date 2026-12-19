@@ -3,6 +3,11 @@
 Direct payment approval using PostgreSQL database access
 Bypasses API layer to approve payments directly in the database
 """
+<<<<<<< origin/main
+=======
+# RETIRED (fail-closed): ungated payment-approval write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated payment-approval write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 import os
 import json

@@ -1,0 +1,71 @@
+runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-005
+version: "5.0"
+createdAt: "2026-12-13"
+owner: Bryan Wayne Maiden
+registrationStatus: ACTIVE
+implementationStatus: ACTIVE
+
+instructionVerbatim: >
+  funds on our ledger to the node desk crossed over using the nodes to the
+  standard bank settlement account ffc bw maiden at standard. pay R500000
+  from investec nostro across the Standard Bank settlement account at SARB
+  for further credit from the bank side of the account to the bw maiden
+  signature account at standard bank via samos for second leg to credit in
+  the account visible and spendable t+0. notify the member node and bank
+  agent and ull and oracle and dlt and issue trns and rtns.
+
+transaction:
+  amount: "500000.00"
+  currency: ZAR
+  valueDate: T0
+  source:
+    type: sovereign-nostro-ledger
+    vaultId: OMEGA777-NOSTRO-IVESZAJJ-ZAR
+    treasuryAccountId: SOV-IVESZAJJ-50023258486
+    accountNumber: "50023258486"
+    bank: Investec Bank Limited
+    bic: IVESZAJJ
+    accountOwner: FIRNZAJJ
+  leg1:
+    type: SAMOS_RTGS_CROSSING
+    from: investec sovereign nostro ledger node
+    via: node desk crossing using the member nodes
+    debtorAgent: IVESZAJJ
+    creditorAgent: SBZAZAJJ
+    creditorSettlementAccount: Standard Bank settlement account at SARB
+    rail: SAMOS_RTGS
+  crossingDestination: nostro mirror bank side - fiat system, NOT internal ledger
+  leg2:
+    type: FOR_FURTHER_CREDIT_IN_NOSTRO
+    executingParty: SBZAZAJJ
+    note: second leg is the bank's job to move value into the account
+    beneficiaryName: Bryan Wayne Maiden
+    beneficiaryAccount: "10277185279"
+    beneficiaryBranchCode: "051001"
+    beneficiaryBank: The Standard Bank of South Africa Limited
+    beneficiaryBic: SBZAZAJJ
+    outcome: credit in the account visible, spendable, dependable, available T+0
+
+executionSteps:
+  - step: node-desk crossing create (investec node -> standardbank settlement node)
+  - step: full-value reservation on source nostro ledger
+  - step: crossing match
+  - step: universal settlement registration
+  - step: crossing settle
+  - step: ledger sync
+  - step: issue TRN and RTN references
+  - step: notify member node (investec + standardbank)
+  - step: notify bank agent
+  - step: notify ULL (universal liquidity ledger broadcast)
+  - step: notify oracle
+  - step: notify/anchor DLT (korechain)
+  - step: evidence bundle + witness PDF
+
+evidenceRequirements:
+  - every step outcome recorded verbatim, success or failure, no editing
+  - TRN/RTN/UETR/KoreID issued and recorded
+  - bank acceptance or non-acceptance recorded as observed fact, not asserted
+
+confirmation:
+  phrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-005"
+  ownerDirected: true

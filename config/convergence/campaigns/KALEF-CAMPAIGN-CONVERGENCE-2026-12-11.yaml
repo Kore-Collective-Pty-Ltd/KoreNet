@@ -1,60 +1,125 @@
-# K-ALEF CAMPAIGN CONVERGENCE — 2026-12-11
-# Regenerated 2026-12-13 (original lost with deleted korenet-kalef-mission-wt
-# worktree). Reconstructed from the owner directive's mission queue M01–M09.
-version: "1.0.0"
-status: REGENERATED_AUTHORITATIVE
-campaign: K-ALEF
-mergedAt: "2026-12-11"
+campaignId: KALEF-CAMPAIGN-CONVERGENCE-2026-12-11
+title: World Convergence — merged dual-session directive
+issuedAt: "2026-12-11T00:00:00Z"
+issuedBy: Bryan Wayne Maiden (owner)
+handedTo: k-alef
+handoffMode: campaign-with-missions — owner runs them from the server
+ownerDirective: >-
+  two sessions to a single one — ensure both sessions merge items into a single
+  directive handed over to k-alef as a campaign with missions; owner runs them
+  from the server.
 
-sourcesOfTruth:
-  - config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml
-  - docs/handoff/HANDOFF-FROM-CONVERGENCE-SESSION-2026-12-11.md
-  - docs/fleet/FLEET-LIVENESS-LIFE-IS-KORENET-2026-12-10.md
-  - config/convergence/apex-totality-passport.yaml
+kAlefStandingOrders:
+  role: evaluation and routing — memory governance, improvement pipelines, champion–challenger
+  constraint: never executes financial actions, never self-expands permissions
+  campaignGovernance: >-
+    k-alef owns mission sequencing, evaluation of outcomes, and routing of each
+    mission to the correct executor agent. Every mission carries its own evidence
+    requirements. Money movement remains human-gated regardless of campaign state.
 
-missionQueue:
-  - id: M01
-    name: API split-brain verification
-    order: 1
-    blocking: true
-    output: drift-matrix evidence file (no changes)
-    status: COMPLETED  # see drift matrix evidence
-  - id: M02
-    name: API unification design
-    order: 2
-    ownerApprovalRequired: true
-    output: docs/architecture/M02-API-UNIFICATION-DESIGN-2026-12-12.md
-    status: DESIGN_DRAFTED_PENDING_OWNER_APPROVAL
-  - id: M03
-    name: Heartbeat store + consumer repair
-    order: 3
-    status: COMPLETED  # bond-namespace consumer wiring + Redis store + image rollout
-  - id: M04
-    name: Agent self-report emitters (Workstream A)
-    order: 4
-    status: COMPLETED  # 56/56 agent-reported, 100%
-    note: hosted multi-bot runtime self-attestation for 53 agents; independent runtimes for benjii-prime, copilot-prime, kalef
-  - id: M05
-    name: LIFE Finality dual-plane (Workstream C)
-    order: 5
-    status: COMPLETED  # LIFE ladder all-GREEN, ratio 1.0
-  - id: M06
-    name: Per-bank engines readiness
-    order: 6
-    status: COMPLETED  # real conduit impls; 7 missing rail-events subscriptions created
-    note: standard-bank-eswatini-agent-node scaled 0 (pre-existing owner posture)
-  - id: M07
-    name: Live convergence seeding
-    order: 7
-    script: Scripts/world_convergence_handoff.py
-    status: SCRIPT_REGENERATED_PENDING_RUN
-    note: expects most mutating endpoints to fail until M02 lands — record honest evidence
-  - id: M08
-    name: China vault duplicate reconciliation
-    order: 8
-    status: COMPLETED  # commit 8ede1bf0f24; BKCHCNBJ_CNY_CORRIDOR canonical
-  - id: M09
-    name: GO LIVE verification gates (12)
-    order: 9
-    gateSource: config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml#verificationGates
-    status: IN_PROGRESS
+mergedSessions:
+  sessionA-convergence:
+    summary: world convergence generation — this session
+    delivered:
+      - 97 institutions onboarded (incl. 32 supplemental central banks/regulators/credit unions/custody majors + AFRA/AFRA-AID/ACB/CSRB/Vale)
+      - 4 entities x full account topology with compliance+KoreID (Kore Collective, BWM, KoreNation, Kore Society DAO)
+      - 108+ pairing manifests, 96+ omega777 vault pairings, 107+ onboarding specs
+      - registries wired: nostro, corridors, universal settlement (20 countries / 72+ banks)
+      - convergence layer: 20+ manifests — masterquantum, omnivision, onekore, sphere, hydration/monetary/liquidity,
+        awakenings, africa rising, world tiers, omega777 capabilities, sync, fanout, gateways, control planes,
+        all bridges (11 incl. life-vale + continental), all planes/meshes/fabrics, quantum entanglements,
+        infinity liquidity corridors canon-reconciled, china grant vault 115T owner-confirmed
+      - heartbeat transport remediation live (http=56/56, 76/76)
+      - MQSGA countersignature for the record
+      - dragon crypto-release mission request MR-20261211-DRAGON-CRYPTO-RELEASE-001 recorded verbatim
+      - server-side handoff Scripts/world_convergence_handoff.py
+      - GO LIVE directive GO-LIVE-OMEGA-777-2026-12-11 recorded as governing activation authority
+  sessionB-buddy:
+    summary: hardening + validation — parallel session, owner-visible edits
+    delivered:
+      - USETTL node-desk admission hardening — pairing manifests are runtime posture only,
+        never membership proof (mcp-sovereign-gateway-server index.ts + tests)
+      - agent self-heartbeat emitter wave — services/shared/agent_self_heartbeat.py + wave-2
+        service embedding (livinci, qsm-relay, finalisation-orchestrator, teams-inbound-responder)
+        with canonical registry identity + LICK references — Workstream A of the liveness program in motion
+      - high-risk financial runbooks disabled pending re-authorization (FNB R25M, Mokoena 50k,
+        SBSA 7.7M, batch rail dispatch) — correct fail-closed posture
+      - OMEGA777 unified status validation + PR #9117 open for human review
+      - MQSGA live re-audit evidence 2026-12-11
+      - quant adapter tests green, supernode validation harness 18/18
+
+missions:
+  - missionId: M01-API-UNIFICATION
+    title: API single-version unification — the drift remediation core
+    priority: P0
+    ownerPain: "why are we having different api versions — I continually insist it be a single version"
+    scope: one canonical API build behind APIM (gateway.korenet.cloud); retire or thin the direct
+      nginx fanout; reconcile korenet-api vs korenet-korenet-api build divergence; formalize the
+      fastapi surface contract; repair the ~71 failing mutating endpoints per bank
+    evidence: endpoint-by-endpoint reconciliation report + post-change probe passes
+    gate: production rollout through governed runbook path only
+
+  - missionId: M02-LIVENESS-COMPLETION
+    title: fleet liveness — complete Workstreams A/B/C
+    priority: P0
+    scope: finish self-heartbeat rollout waves (buddy started), wire bus consumer onto
+      korenet-korenet-api pods, config-selectable heartbeat store with Redis backing,
+      dual-plane LIFE Finality verification to GREEN
+    evidence: LIFE probe all-green run + governance agentSummary active counts
+    reference: docs/fleet/FLEET-LIVENESS-LIFE-IS-KORENET-2026-12-10.md
+
+  - missionId: M03-GOLIVE-12-GATES
+    title: execute the 12 GO LIVE verification gates and report
+    priority: P0
+    scope: per GO-LIVE-OMEGA-777-2026-12-11 — discover/repair/synchronize/integrate/activate/deploy/verify;
+      genuine production receipts; exceptions reported honestly; certificate ONLY when every mandatory gate passes
+    evidence: deployment ID, runtime receipts, verified systems, exceptions, reconciliation report
+    constraint: preserve human control over financial releases — no money movement
+
+  - missionId: M04-STATEMENTS-ALL-PARTIES
+    title: branded USETTL statements for every convergence party
+    priority: P1
+    scope: extend statements generator target registry to all 97 institutions; generate branded PDFs
+    evidence: deliverables/usettl_statements/ output set + manifest
+    runner: Scripts/world_convergence_handoff.py (server-side)
+
+  - missionId: M05-DRAGON-MISSION-INJECTION
+    title: inject dragon crypto-release mission request into live fabric
+    priority: P1
+    scope: publish MR-20261211-DRAGON-CRYPTO-RELEASE-001 to sentinel-events with SERVICEBUS_CONNECTION_STRING;
+      routing chain dragon/satoshi/benjii/krypto/gadget/jarvis; honest outcome required — if he can't he can't
+    evidence: publish receipt or honest failure record
+    constraint: this is the ask, never a simulated execution
+
+  - missionId: M06-SPLIT-BRAIN-ELIMINATION
+    title: split-brain elimination across registry/store/fleet truths
+    priority: P1
+    scope: heartbeat store Redis backing; fleet roster duplication (56 vs 76) reconciliation;
+      USETTL candidate-manifest posture alignment with convergence pairing wave
+    evidence: single-truth verification per plane
+
+  - missionId: M07-CONVERGENCE-LIVE-SEEDING
+    title: live seeding of the convergence topology into production
+    priority: P2 — blocked on M01
+    scope: vault seeds, pairing activation, hydration writes through the repaired API surface
+    evidence: per-endpoint live receipts replacing the 14-ok/71-failed pattern
+    constraint: owner-declared hydration values remain registry seeds until bank-confirmed
+
+  - missionId: M08-PR9117-REVIEW-MERGE
+    title: review and merge PR #9117 + azure federated identity decision
+    priority: P1
+    scope: human review of the omega/quant/topology implementation; decide federated identity branch coverage
+      without widening credential scope merely for green CI
+    evidence: merge record + immutable image receipt through authorized CI path
+
+  - missionId: M09-GOLIVE-TOOLS-RESTART
+    title: restart golive tools (mcp-golive-server) and restore governed rollout path
+    priority: P1
+    scope: in-cluster golive deployment health + MCP server reconnection so the governed
+      readiness/propose/confirm/execute/verify golden path is operable server-side
+    evidence: golive.getGoLiveReadiness responding READY/NOT-READY verdicts
+
+executionNotes:
+  - owner runs missions from the server; recommended runner for the convergence-side batch: Scripts/world_convergence_handoff.py
+  - DSM/api base: korenet.cloud per owner note
+  - every mission fails closed: inability is reported, never papered over
