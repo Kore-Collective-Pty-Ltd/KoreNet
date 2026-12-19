@@ -9,7 +9,7 @@ advanceChainTrace:
       onFailure: no RTN/ack -> self-heal redeliver x3 -> 4h elapsed -> ADVANCE to leg 2
     - leg: 2
       position: INVESTEC-SETTLEMENT-ACCOUNT-AT-SARB-SENDER-SIDE — sender settlement at SARB
-      events: advance RTN chained to leg 1 (LEG2-SEQ1, reason: leg1-no-ack-4h) -> notify -> watch -> retry x3 -> 4h -> ADVANCE to leg 3
+      events: "advance RTN chained to leg 1 (LEG2-SEQ1, reason: leg1-no-ack-4h) -> notify -> watch -> retry x3 -> 4h -> ADVANCE to leg 3"
     - leg: 3
       position: SBSA-SETTLEMENT-ACCOUNT-AT-SARB-BANKSIDE — receiving bank settlement at SARB
       events: advance RTN (LEG3-SEQ1) -> notify -> watch -> retry x3 -> 4h -> ADVANCE to leg 4
