@@ -33,6 +33,8 @@ Execution ID: KRPT-100M-USDT-ERC20-{timestamp}
 Authority: BRYAN_WAYNE_MAIDEN_SOVEREIGN_GOVERNOR
 """
 
+raise RuntimeError("RETIRED: Standard Bank treasury source account removed pending re-onboarding; execution is disabled.")
+
 import base64
 import hashlib
 import hmac
@@ -670,7 +672,7 @@ class StandardBankInfinityUSDTDrawdown:
             "vault_id": "STD-VAULT-202508-006",
             "bank": "Standard Bank of South Africa Limited",
             "swift": "SBZAZAJJ",
-            "account": "421058796",
+            "account": "REMOVED-PENDING-REONBOARDING",
             "branch_code": "051001",
             "currency": "USD",
             "type": "INFINITY_LIQUIDITY_BRIDGE",

@@ -11,10 +11,14 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
 
 // ─── STP engine (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001) ────────────────
-// Full fleet bindings: SQL persistence (durable across restarts), certified
-// real rail clients in the adapter dispatch seam, real KoreID/ledger/watchlist
-// host integrations. No reference implementations, no stubs.
-builder.Services.AddStpFleetEngine(builder.Configuration);
+builder.Services.AddStpEngine();
+
+// Host integrations — configuration-backed, fail-closed reference bindings.
+// Production binds the real beneficiary registry, ledger funds service and
+// compliance screening pipeline through the same interfaces.
+builder.Services.AddSingleton<IBeneficiaryRegistry, ConfigurationBeneficiaryRegistry>();
+builder.Services.AddSingleton<IFundsService, ConfigurationFundsService>();
+builder.Services.AddSingleton<IComplianceScreener, ConfigurationComplianceScreener>();
 
 // Route registry bootstrap: every route ships DISABLED and UNCERTIFIED.
 // productionActivation: unverifiedRoute → ROUTE_DISABLED. Routes are only
@@ -101,16 +105,8 @@ app.MapPost("/stp/routes/{rail}/{provider}/enable", (string rail, string provide
     if (route is null) return Results.NotFound();
     if (!route.Certification.Certified)
         return Results.UnprocessableEntity(new { error = "ROUTE_UNCERTIFIED", detail = "certification must pass before STP enablement" });
-    registry.Upsert(new RouteEntry
-    {
-        Rail = route.Rail,
-        Provider = route.Provider,
-        Enabled = true,
-        Certification = route.Certification,
-        SupportedCurrencies = route.SupportedCurrencies,
-        Priority = route.Priority
-    });
-    return Results.Ok(new { route.Rail, route.Provider, Enabled = true, route.StpPermitted });
+    route.Enabled = true;
+    return Results.Ok(new { route.Rail, route.Provider, route.Enabled, route.StpPermitted });
 }).WithName("EnableRoute").WithTags("STP");
 
 app.MapPost("/stp/routes/{rail}/{provider}/disable", (string rail, string provider, IRouteRegistry registry) =>
@@ -120,26 +116,23 @@ app.MapPost("/stp/routes/{rail}/{provider}/disable", (string rail, string provid
 }).WithName("DisableRoute").WithTags("STP");
 
 
-// Seed absent routes fail-closed: all rails present, all disabled, all
-// uncertified. Existing registry rows are NEVER overwritten — certification
-// and enablement evidence is durable across restarts (SQL-persisted).
+// Seed the route registry fail-closed: all rails present, all disabled,
+// all uncertified. STP enablement requires certification evidence first.
 {
     var registry = app.Services.GetRequiredService<IRouteRegistry>();
     foreach (var rail in StpRails.All)
     {
-        var provider = rail switch
-        {
-            StpRails.SAMOS_RTGS => "SAMOS",
-            StpRails.SWIFT_CBPR_PLUS => "SWIFT",
-            StpRails.BANK_BOOK_TRANSFER => "KOREBOOK",
-            StpRails.APPROVED_PARTNER_BANK => "PARTNER",
-            _ => rail
-        };
-        if (registry.Get(rail, provider) is not null) continue;
         registry.Upsert(new RouteEntry
         {
             Rail = rail,
-            Provider = provider,
+            Provider = rail switch
+            {
+                StpRails.SAMOS_RTGS => "SAMOS",
+                StpRails.SWIFT_CBPR_PLUS => "SWIFT",
+                StpRails.BANK_BOOK_TRANSFER => "KOREBOOK",
+                StpRails.APPROVED_PARTNER_BANK => "PARTNER",
+                _ => rail
+            },
             Enabled = false,
             Certification = new RouteCertification()
         });

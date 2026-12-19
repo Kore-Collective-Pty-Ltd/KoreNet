@@ -1,0 +1,51 @@
+advanceChainTrace:
+  title: Leg-advance progression — crossing placed at sending bank settlement account at the bank
+  ownerDirective: start with placement of crossing at sending bank settlement account at the bank and show how it will advance one leg on failure till it eventually settles
+  scenario: ZAR placement, sender Investec, beneficiary BW Maiden 10277185279 FFC embedded
+  legs:
+    - leg: 1
+      position: INVESTEC-SETTLEMENT-ACCOUNT-AT-INVESTEC — sending bank settlement account at the bank (initial placement per owner)
+      events: placement RTN issued (LEG1-SEQ1) -> notification fanout with TRN -> ack expected in seconds
+      onFailure: no RTN/ack -> self-heal redeliver x3 -> 4h elapsed -> ADVANCE to leg 2
+    - leg: 2
+      position: INVESTEC-SETTLEMENT-ACCOUNT-AT-SARB-SENDER-SIDE — sender settlement at SARB
+      events: advance RTN chained to leg 1 (LEG2-SEQ1, reason: leg1-no-ack-4h) -> notify -> watch -> retry x3 -> 4h -> ADVANCE to leg 3
+    - leg: 3
+      position: SBSA-SETTLEMENT-ACCOUNT-AT-SARB-BANKSIDE — receiving bank settlement at SARB
+      events: advance RTN (LEG3-SEQ1) -> notify -> watch -> retry x3 -> 4h -> ADVANCE to leg 4
+    - leg: 4
+      position: SMBC-or-receiver-nostro or final beneficiary application — FFC BW Maiden 10277185279
+      events: advance RTN (LEG4-SEQ1) -> if credentials available: SETTLE — final settlement RTN closes chain (LEG4-SEQ2-SETTLED)
+  ruleRecap: every hop is ack-gated, self-heals 3x, advances after 4h, settles where credentials exist; every advance is RTN-chained with reason trail — the chain either closes at settlement or stalls visibly at exactly the leg where engagement failed
+breakageRepairRecord:
+  ownerQuestion: why was i not told of the errors — answer: they were reported verbatim per-run but never consolidated as a critical outage; that escalation failure is corrected here
+  consolidatedBreaks:
+    - id: BREAK-01
+      component: bankAgent controlplane path
+      symptom: HTTP 404/502 on every advisory today
+      diagnosis: controlplane/bank-agent services appear ABSENT from cluster, not merely unreachable
+      repair: deploy or correctly route controlplane/bank-agent services — build mission
+    - id: BREAK-02
+      component: DLT anchor path
+      symptom: same controlplane failure — korechain-dlt unreachable
+      repair: same controlplane remediation
+    - BREAK-03: service bus publication unverified — no publication evidence in any run output; wiring must be verified end-to-end
+    - BREAK-04: ULL broadcast partial — returned ok on latest runs but earlier UNKNOWN_TOOL from relay; verify routing stability
+    - BREAK-05: API unification — canonical endpoints 404 across production (pre-existing mission, unchanged)
+  state: REPAIR IN PROGRESS — diagnostic session 2026-12-13 evening
+  diagnosticFindings:
+    BREAK-01-update: >-
+      mcp-control-plane IS deployed — pod 1/1 Running, service endpoints
+      present (2 ready addresses). Not absent as first assessed. The failure
+      is a gateway-to-controlplane path/config mismatch: gateway error
+      "HTTP 404 for GET" indicates the gateway calls a path or host the
+      control-plane does not serve. Repair narrowed to: inspect gateway
+      controlplane URL env + align path with control-plane's actual API
+      surface. Cluster API was flaky during diagnosis (repeated timeouts);
+      gateway env inspection is the immediate next step.
+    paymentsRestarted: payments + korenet-payments-sa rollout restarted with prefunding-disable flag — confirmed successfully rolled out
+  nextSteps:
+    - read mcp-sovereign-gateway controlplane/bank-agent/dlt env wiring
+    - probe control-plane API surface (openapi) and align the gateway path
+    - deploy/verify bank-agent-node presence (source exists services/bank-agent-node, Dockerfile present)
+    - verify end-to-end: advisory call returns 200, then re-run notification fanout for the five positions

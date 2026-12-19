@@ -15,9 +15,13 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 
 from __future__ import annotations
 
+<<<<<<< origin/main
 import logging
 import os
 import threading
+=======
+import os
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 from dataclasses import asdict
 from uuid import uuid4
 
@@ -294,11 +298,26 @@ def readiness():
     ):
         evidence_outcome = {"reachable": False}
         try:
+<<<<<<< origin/main
             _EVIDENCE_SQL_PROBE.run(
                 lambda connection: _check_evidence_probe(connection, evidence_outcome)
             )
             checks["evidenceDatabaseReachable"] = True
             checks["evidenceSchemaReadable"] = True
+=======
+            connection = source_factory.connect(
+                timeout_s=int(os.environ.get("PCF_SQL_READYZ_TIMEOUT_S", "45"))
+            )
+            try:
+                checks["evidenceDatabaseReachable"] = (
+                    connection.cursor().execute("SELECT 1").fetchone()[0] == 1
+                )
+                if checks["evidenceDatabaseReachable"]:
+                    source_factory.adapter().check_read_schema(connection)
+                    checks["evidenceSchemaReadable"] = True
+            finally:
+                connection.close()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         except Exception:
             checks["evidenceDatabaseReachable"] = evidence_outcome["reachable"]
             checks["evidenceSchemaReadable"] = False

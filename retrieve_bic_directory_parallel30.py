@@ -525,15 +525,6 @@ BIC_DIRECTORY: Dict[str, Dict[str, Any]] = {
         "officer": "Nomsa Dlamini",
         "accounts": [
             {
-                "number": "421058796",
-                "name": "Kore Collective Sovereign Treasury",
-                "type": "TREASURY",
-                "currency": "ZAR",
-                "status": "ACTIVE",
-                "balance": "1,245,000,000.00",
-                "branch": "051001",
-            },
-            {
                 "number": "421102587",
                 "name": "Standard Bank Vostro Kore",
                 "type": "VOSTRO",

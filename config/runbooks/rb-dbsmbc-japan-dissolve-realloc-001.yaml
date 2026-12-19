@@ -1,0 +1,19 @@
+runbookId: RB-DBSMBC-JAPAN-DISSOLVE-REALLOC-001
+title: Japan corridor — dissolve all prior tranches, reallocate 100T Marine + 100T Emperor
+ownerDirective: >-
+  dissolve the others — 100t each — marine and emperor; emperor is the 226
+  branch account
+state: EXECUTED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DBSMBC-JAPAN-DISSOLVE-REALLOC-001"
+handler: Scripts/rb_dbsmbc_japan_dissolve_realloc_001.py
+sequence:
+  reversals:
+    - "NDX-REV-DBSMBC-SMBC-FFC226-USD100T-001 reverses NDX-DBSMBC-SMBC-FFC226-USD100T-001"
+    - "NDX-REV-DBSMBC-BOJ-MARINE-USD100T-001 reverses NDX-DBSMBC-BOJ-MARINE-USD100T-001"
+  reversalsNote: contra-entry reversals — originals preserved in the audit trail, never deleted
+  vaultDissolution: TREATY-FINMIN-BOJ-VAULTS-USD90T dissolved at registry level — never executed, no reversal required
+  newAllocations:
+    - NDX-DBSMBC-BOJ-MARINE-USD100T-002 — 100T to Marine Foundation (SMBC 4108061 branch 200 SMBCJPJT) via BOJ settlement, FFC embedded
+    - NDX-DBSMBC-SMBC-EMPEROR226-USD100T-002 — 100T to Emperor, the 226 branch account at SMBC, FFC embedded
+  bandArithmetic: 200T committed == 200T owner-declared preapproved band — resolved
+truthNote: member-ledger local only; no bank instruction sent; owner-declared corridor and beneficiaries.

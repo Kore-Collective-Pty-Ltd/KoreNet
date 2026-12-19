@@ -191,20 +191,21 @@ primaryCorridors:
   bank: Standard Bank
   vault_id: STANDBANK_ZAR_CORRIDOR
   currency: ZAR
-  account_ref: '421058796'
-  treasury_account_id: SOV-SBZAZAJJ-421058796
+  account_ref: ''
+  treasury_account_id: ''
   ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
   nostro_ref: NOSTRO-STD-ZAR-001
   liquidity_pool_id: POOL-SBZAZAJJ
   bank_pairing_id: PAIR-SBZAZAJJ
-  sovereign_seal: true
-  sovereign_override: true
+  state: DISABLED
+  sovereign_seal: false
+  sovereign_override: false
 - swift: FIRNZAJJ
   bank: First National Bank
   vault_id: FIRNZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: '62890547123'
-  treasury_account_id: SOV-FIRNZAJJ-62890547123
+  account_ref: '62792142095'
+  treasury_account_id: SOV-FIRNZAJJ-62792142095
   ssi_ref: KORE-FNB-TREASURY-ZAR-001
   nostro_ref: NOSTRO-FNB-ZAR-001
   liquidity_pool_id: POOL-FIRNZAJJ
@@ -384,13 +385,13 @@ primaryCorridors:
   multi_currency_config: config/vaults/barclays-uk-multi-currency-corridors.yaml
   edge_node_id: edge-barclays-uk-westeurope
 - swift: BKCHCNBJ
-  vault_id: BKCHCNBJ_CNY_CORRIDOR
+  vault_id: BKCHCNBJ_CORRIDOR
   currency: CNY
   account_ref: '1560706447'
   nostro_ref: NOSTRO-BOC-CNY-001
   ssi_ref: KORE-BOC-CNY-CORRIDOR-001
-  liquidity_pool_id: POOL-BKCHCNBJ-CNY
-  bank_pairing_id: PAIR-BKCHCNBJ-CNY
+  liquidity_pool_id: POOL-BKCHCNBJ
+  bank_pairing_id: PAIR-BKCHCNBJ
   sovereign_seal: true
   sovereign_override: true
   state: ACTIVE
@@ -659,14 +660,14 @@ nostroCorridors:
   liquidity_pool_id: POOL-BARCGB22
   bank_pairing_id: PAIR-BARCGB22
 - swift: BKCHCNBJ
-  vault_id: BKCHCNBJ_CNY_CORRIDOR
+  vault_id: BKCHCNBJ_CORRIDOR
   currency: CNY
   account_ref: '1560706447'
   kore_id: KORE-NOSTRO-BKCHCNBJ-CNY
   nostro_ref: NOSTRO-BOC-CNY-001
   ssi_ref: KORE-BOC-CNY-CORRIDOR-001
-  liquidity_pool_id: POOL-BKCHCNBJ-CNY
-  bank_pairing_id: PAIR-BKCHCNBJ-CNY
+  liquidity_pool_id: POOL-BKCHCNBJ
+  bank_pairing_id: PAIR-BKCHCNBJ
 - swift: IVESZAJJ
   vault_id: IVESZAJJ_CORRIDOR
   currency: ZAR
@@ -679,12 +680,13 @@ nostroCorridors:
 - swift: SBZAZAJJ
   vault_id: STANDBANK_ZAR_CORRIDOR
   currency: ZAR
-  account_ref: '421058796'
+  account_ref: ''
   kore_id: KORE-NOSTRO-SBZAZAJJ-ZAR
   nostro_ref: NOSTRO-STD-ZAR-001
   ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
   liquidity_pool_id: POOL-SBZAZAJJ
   bank_pairing_id: PAIR-SBZAZAJJ
+  state: DISABLED
 - swift: CABLZAJJ
   vault_id: CABLZAJJ_CORRIDOR
   currency: ZAR
@@ -698,7 +700,7 @@ nostroCorridors:
 - swift: FIRNZAJJ
   vault_id: FIRNZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: '62890547123'
+  account_ref: '62792142095'
   kore_id: KORE-NOSTRO-FIRNZAJJ-ZAR
   nostro_ref: NOSTRO-FNB-ZAR-001
   ssi_ref: KORE-FNB-TREASURY-ZAR-001
@@ -954,7 +956,7 @@ hubToCorridors:
   receiver_bic: BARCGB22
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-  to_vault_id: BKCHCNBJ_CNY_CORRIDOR
+  to_vault_id: BKCHCNBJ_CORRIDOR
   direction: HUB_TO_CORRIDOR
   settlement_mode: T+0
   sender_bic: FIRNZAJJ
@@ -1075,8 +1077,8 @@ coreLedgerPairing:
   signatoryName: Bryan Maiden
   signatureAccountId: KORE-OPS-1-STD
   signatureAccountNumber: '000411071'
-  treasuryAccountId: SOV-SBZAZAJJ-421058796
-  treasuryAccountNumber: '421058796'
+  treasuryAccountId: ''
+  treasuryAccountNumber: ''
   treasuryVaultId: STANDBANK_ZAR_CORRIDOR
   swiftCode: SBZAZAJJ
   linkMode: TREASURY_SIGNATURE_PAIR

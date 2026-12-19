@@ -1209,7 +1209,10 @@ class RailDispatcher:
                 and isinstance(_current, SARailConnector)
             ):
                 self._connectors[_short] = _dedicated
+<<<<<<< origin/main
                 _remember_primary(_short, _dedicated)
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
                 if _short in results:
                     results[_short] = {
                         "bank": results[_short].get("bank", _short),

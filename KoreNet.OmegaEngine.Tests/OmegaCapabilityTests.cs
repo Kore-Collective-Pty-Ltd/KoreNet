@@ -44,7 +44,11 @@ public class OmegaCapabilityTests
              "OMEGA-A16", "OMEGA-A17", "OMEGA-A18", "OMEGA-A19", "OMEGA-A20",
              "OMEGA-A21", "OMEGA-A22", "OMEGA-A23", "OMEGA-A24", "OMEGA-A25",
              "OMEGA-A26", "OMEGA-A27", "OMEGA-A28", "OMEGA-A29", "OMEGA-A30",
+<<<<<<< origin/main
              "OMEGA-A31", "OMEGA-A32", "OMEGA-A33", "OMEGA-A34"]);
+=======
+             "OMEGA-A31"]);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
 
     [Fact]
@@ -617,6 +621,7 @@ public class OmegaCapabilityTests
             "supreme readiness cannot be vacuously true without domain evidence");
     }
 
+<<<<<<< origin/main
     [Fact]
     public void Celestial_enforces_sovereign_approval_and_strict_delegation_boundaries()
     {
@@ -1144,6 +1149,8 @@ public class OmegaCapabilityTests
         plan.Should().Equal("rollback:r4", "rollback:r2");
     }
 
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     // ---------- the probe runner feeding the certification registry ----------
 
     private sealed class ThrowingCapability : IOmegaCapabilityService
@@ -1160,7 +1167,11 @@ public class OmegaCapabilityTests
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var probes = await OmegaProbeRunner.RunAllAsync(caps);
 
+<<<<<<< origin/main
         probes.Should().HaveCount(94);
+=======
+        probes.Should().HaveCount(91);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
         probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
             "every probe must commit to a sha256 digest the registry can store");

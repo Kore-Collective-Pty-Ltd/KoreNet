@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-ECBFDEFF-KORE-TREASURY-DE-001",
+<<<<<<< origin/main
   "bankNodeId": "european-central-bank",
   "edgeNodeId": "european-central-bank-agent-node",
+=======
+  "bankNodeId": "european",
+  "edgeNodeId": "european-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "ECBFDEFF-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-ECBFDEFF-KORE-TREASURY-DE-001",

@@ -1,0 +1,54 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-NBADOMAS-KORE-TREASURY-AE-001",
+  "bankNodeId": "first-abu-dhabi",
+  "edgeNodeId": "first-abu-dhabi-agent-node",
+  "bankTenantId": "NBADAEAA-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-NBADOMAS-KORE-TREASURY-AE-001",
+  "mandateId": "MANDATE-NBADAEAA-KORECOL-BWM-001",
+  "delegationId": "DEL-BAP-NBADOMAS-KORE-TREASURY-AE-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-NBADOMAS-KORE-TREASURY-AE-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi",
+    "cbuae-rtgs"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "AE",
+  "issuedAt": "2026-12-10T00:00:00Z",
+  "expiresAt": "2027-12-10T00:00:00Z"
+}
