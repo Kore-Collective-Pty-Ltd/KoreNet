@@ -372,7 +372,7 @@
    ],
    "properties": {
     "enabled": {
-     "const": true
+     "type": "boolean"
     },
     "replicas": {
      "type": "integer",
