@@ -8,13 +8,13 @@ from typing import Any, Dict, List
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
 from korenet_infrastructure.api import nexus_hub_router as hub_mod
 from korenet_infrastructure.api.nexus_hub_router import nexus_hub_router
 from korenet_infrastructure.middleware.auth_middleware import (
     _get_lick_key_bytes,
     _validate_lick_signature,
 )
+
 from korenet_infrastructure.services.benjii_mesh_fanout import MeshFanout
 from korenet_infrastructure.services.nexus_fabric import NexusFabric
 from korenet_infrastructure.services.nexus_hub import NexusHub
@@ -186,7 +186,7 @@ def test_mesh_fanout_signature_matches_auth_middleware_contract():
     key = "dev-lick-key"
     fanout = MeshFanout(
         transport=fake,
-        env={"KOREMESH_URL": "http://koremesh.local", "KORE_LICK_HMAC_KEY": key},
+        env={"MEMORY_MESH_URL": "http://mesh.local", "KORE_LICK_HMAC_KEY": key},
     )
     fanout.fan_out(
         {
