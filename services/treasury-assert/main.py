@@ -52,6 +52,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from security import FleetSecurity, install_fleet_security
 
+import payroll_funding_validation as payroll_validation
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -576,6 +578,97 @@ async def record_outcome_decision(request: OutcomeDecisionRequest):
                 status_code=503, detail="decision log is not durable"
             ) from exc
     return {"decision_id": did, "decision": rec, "service": SERVICE}
+
+
+# ─── Payroll funding-path validation (READ-ONLY) ─────────────────
+class PayrollFundingPathValidationRequest(BaseModel):
+    """Contract of the governed MCP tool ``validatePayrollFundingPath``.
+
+    READ-ONLY audit-mode validation: this endpoint NEVER moves money and
+    never mutates financial state. It verifies a payroll funding path
+    end-to-end and reports PASS / FAIL / BLOCKED with evidence ids.
+    """
+
+    payrollRunbookId: str = Field(..., description="payroll runbook identifier")
+    payrollPeriod: str = Field(default="", description="payroll period label")
+    expectedFundingSource: str = Field(..., description="expected funding source")
+    expectedRoute: str = Field(default="", description="expected vault/route path")
+    expectedSettlementBehavior: str = Field(
+        default="", description="expected settlement behaviour declaration"
+    )
+    correlationId: str = Field(default="")
+    causationId: str = Field(default="")
+    evidenceMode: str = Field(default="audit")
+
+
+@app.post("/api/v1/treasury/payroll/validate-funding-path")
+async def validate_payroll_funding_path(
+    request: PayrollFundingPathValidationRequest,
+):
+    """Validate a payroll funding path end-to-end. READ-ONLY, audit mode.
+
+    PASS  — every check verified with bank-grade evidence.
+    FAIL  — a contradiction was found (missing runbook, absent route
+            adapter, behaviour mismatch).
+    BLOCKED — evidence or infrastructure is missing (incl. internal-ledger-
+            only funding support: internal ledger entries are NEVER proof of
+            cash) or the runbook itself is in blocked/stub posture.
+
+    The outcome is LICK-signed when the fleet signing key is provisioned;
+    otherwise the honest ``signedOutcome.status`` reports why it is not.
+    """
+    outcome = payroll_validation.validate_funding_path(
+        payroll_runbook_id=request.payrollRunbookId,
+        payroll_period=request.payrollPeriod,
+        expected_funding_source=request.expectedFundingSource,
+        expected_route=request.expectedRoute,
+        expected_settlement_behavior=request.expectedSettlementBehavior,
+        correlation_id=request.correlationId or f"corr-{uuid4().hex}",
+        causation_id=request.causationId,
+        evidence_mode=request.evidenceMode or "audit",
+    )
+    logger.info(
+        "payroll funding-path validation %s -> %s (%d exceptions)",
+        request.payrollRunbookId,
+        outcome["status"],
+        len(outcome["exceptions"]),
+    )
+
+    # sign the outcome with the fleet LICK key when provisioned (never inline)
+    security = getattr(app.state, "fleet_security", None)
+    signed: Dict[str, Any]
+    sign_payload = {
+        k: outcome[k]
+        for k in (
+            "status",
+            "payrollRunbookId",
+            "payrollPeriod",
+            "checks",
+            "exceptions",
+            "evidenceIds",
+            "auditIds",
+            "validatedAt",
+        )
+    }
+    if security is not None and security.lick.enabled:
+        try:
+            headers = security.sign_payload(sign_payload)
+            signed = {
+                "status": "SIGNED",
+                "algorithm": "LICK-HMAC-SHA256",
+                "headers": headers,
+                "signedPayloadHash": pt_instruction_hash(sign_payload),
+            }
+        except Exception as exc:  # never fabricate a signature
+            signed = {"status": "UNSIGNED", "reason": str(exc)}
+    else:
+        signed = {
+            "status": "UNSIGNED_KEY_NOT_PROVISIONED",
+            "reason": "fleet LICK signing key is not provisioned; the outcome "
+            "is emitted unsigned rather than fabricating a signature",
+        }
+    outcome["signedOutcome"] = signed
+    return outcome
 
 
 # ─── Treasury Operations ──────────────────────────────────────────
