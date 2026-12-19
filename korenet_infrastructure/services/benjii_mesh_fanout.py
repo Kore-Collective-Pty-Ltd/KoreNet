@@ -71,7 +71,7 @@ PLANES: List[Dict[str, str]] = [
     {
         "name": "knowledge-graph",
         "env": "KNOWLEDGE_GRAPH_URL",
-        "path": "/api/v1/kg/upsert",
+        "path": "/api/v1/ekg/ingest",
         "healthPath": "/health",
         "kind": "graph",
     },
@@ -259,6 +259,35 @@ class MeshFanout:
             "x-lick-variant": "sovereign",
         }
 
+    def _service_token(self) -> Optional[str]:
+        """Mint a short-lived fleet service token (HS256, KORENET_JWT_SECRET).
+
+        Fleet service-to-service contract: iss/aud/exp/iat verified by receivers
+        such as the omega10 enterprise knowledge graph. Absent secret or PyJWT
+        means no token — never a fabricated one.
+        """
+        secret = (self._env.get("KORENET_JWT_SECRET") or "").strip()
+        if not secret:
+            return None
+        try:
+            import jwt  # PyJWT
+        except Exception:  # pragma: no cover - depends on image packaging
+            return None
+        now = int(time.time())
+        return jwt.encode(
+            {
+                "iss": (self._env.get("KORENET_JWT_ISSUER") or "korenet.cloud").strip(),
+                "aud": (
+                    self._env.get("KORENET_JWT_AUDIENCE") or "api.korenet.cloud"
+                ).strip(),
+                "sub": "korenet-infrastructure-mesh-fanout",
+                "iat": now,
+                "exp": now + 300,
+            },
+            secret,
+            algorithm="HS256",
+        )
+
     def _signed_health(self, url: str, timeout: float) -> Dict[str, Any]:
         """GET a plane health endpoint with fleet LICK service authentication."""
         headers = self._sign(b"")
@@ -298,12 +327,35 @@ class MeshFanout:
             "correlationId": correlation_id,
         }
         if plane_kind == "graph":
+            # Enterprise knowledge graph (omega10 EKG): project the memory as a
+            # TOPIC node in a caller-supplied GraphSnapshot. extra="ignore" on the
+            # EKG models means correlationId rides along harmlessly for tracing.
+            memory_id = str(entry.get("memoryId") or "")
+            text = str(entry.get("text") or "")
+            now_iso = datetime.now(timezone.utc).isoformat()
             return {
-                "node": {
-                    "id": entry.get("memoryId"),
-                    "type": entry.get("kind"),
-                    "label": entry.get("text"),
-                },
+                "nodes": [
+                    {
+                        "id": f"memory:{memory_id}",
+                        "type": "TOPIC",
+                        "name": text[:120],
+                        "labels": ["benjii-memory", str(entry.get("kind") or "")],
+                        "properties": {
+                            "memoryId": memory_id,
+                            "koreId": entry.get("koreId"),
+                            "kind": entry.get("kind"),
+                            "text": text,
+                            "textSha256": hashlib.sha256(
+                                text.encode("utf-8")
+                            ).hexdigest(),
+                            "metadata": entry.get("metadata", {}),
+                        },
+                        "source": "benjii-mesh-fanout",
+                        "updatedAt": now_iso,
+                    }
+                ],
+                "edges": [],
+                "capturedAt": now_iso,
                 "correlationId": correlation_id,
             }
         if plane_kind == "anchor":
@@ -357,6 +409,9 @@ class MeshFanout:
     ) -> Dict[str, Any]:
         body = json.dumps(payload).encode("utf-8")
         headers = {"X-Correlation-Id": correlation_id, **self._sign(body)}
+        token = self._service_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         try:
             resp = self._transport(url, payload, headers, self._timeout)
             if plane == "korechain" and isinstance(resp, dict):
