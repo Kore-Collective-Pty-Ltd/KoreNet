@@ -2,6 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/gbcc-transactionflow
+  digest: "sha256:050a020bd91eba555d2ceb01205817a70f345bf0059bbd0e20b3520b34a1e06c"
   tag: "77.7.7"
   pullPolicy: Always
 service:

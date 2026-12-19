@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/kesf
+  digest: "sha256:bf2e5e15979f2cc8ada8921a7169f17084b4208c7d3219d70072c1c34f0ed7da"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

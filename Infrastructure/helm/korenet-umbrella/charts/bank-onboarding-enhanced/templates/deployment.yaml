@@ -24,7 +24,7 @@ spec:
       serviceAccountName: {{ if .Values.serviceAccount }}{{ .Values.serviceAccount.name | default "korenet-deploy" }}{{ else }}korenet-deploy{{ end }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.service.targetPort }}
