@@ -41,6 +41,12 @@
         "vaultId": "ABNANL2A-TENANT-ACC-DE91503240003000031979",
         "accountName": "RDS Worldwide Machinery B.V. - USD (ABN AMRO Frankfurt FTSBDEFA)",
         "accountType": "CUSTOMER"
+      },
+      "NL91ABNA0417164300": {
+        "vaultId": "ABNANL2A-TENANT-ACC-NL91ABNA0417164300",
+        "accountName": "ABN AMRO settlement account",
+        "accountType": "OPERATING",
+        "evidence": "member postingAccountId - usettl registry sync"
       }
     }
   },
@@ -619,6 +625,32 @@
         "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
+      },
+      "63206085036": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-63206085036",
+        "accountName": "Kore Collective Pty Ltd",
+        "accountType": "CUSTOMER",
+        "beneficiaryId": "BEN-FNB-63206085036",
+        "evidence": "usettl accountVaults sync - owner-instructed provisioning for PMT-KORECOLLECTIVE-FNB-ZAR20M (paired 2026-12-14)"
+      }
+    },
+    "vaultLinkages": {
+      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "metadataOnly": true,
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "linkedAccounts": [
+          {
+            "accountRef": "6250012345",
+            "linkageRole": "nostro-alias",
+            "evidence": "bank-issued nostro account confirmation; posts to shared Omega777 FNB ZAR nostro vault"
+          },
+          {
+            "accountRef": "62792142095",
+            "linkageRole": "settlement-account",
+            "evidence": "FNB settlement account evidence linked to the same nostro vault for audit unity"
+          }
+        ]
       }
     }
   },
@@ -674,6 +706,14 @@
         "vaultId": "IVESZAJJ-TENANT-ACC-50019029211",
         "accountName": "Mrs Johanna Elizabeth Struwig",
         "accountType": "CUSTOMER"
+      },
+      "50019537656": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-50019537656",
+        "accountName": "Mr David Andrew Ford",
+        "accountType": "CUSTOMER",
+        "branchCode": "580105",
+        "clientAccountNumber": "1100548488358",
+        "evidence": "Investec Bank account confirmation DA Ford - electronic account 50019537656 (paired 2026-12-12)"
       }
     }
   },
@@ -1625,6 +1665,18 @@
         "vaultId": "REVOGB21-TENANT-ACC-KORENET-NOSTRO-GBP",
         "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Revolut Ltd",
         "accountType": "OPERATING"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "OMEGA777-NOSTRO-REVONL22-EUR",
+        "accountName": "KoreNet EUR nostro mirror at Revolut",
+        "accountType": "NOSTRO",
+        "evidence": "usettl accountVaults sync - owner-directed nostro hydration (paired 2026-12-13)"
+      },
+      "SOV-REVONL22-M-TREASURY": {
+        "vaultId": "SOV-REVONL22-M-TREASURY",
+        "accountName": "Sovereign treasury at Revolut (REVONL22)",
+        "accountType": "TREASURY",
+        "evidence": "usettl accountVaults sync - owner-directed treasury pairing (paired 2026-12-13)"
       }
     }
   },
@@ -1828,22 +1880,22 @@
       },
       "BOJPJPJT-PAIRED-ALLOC-212": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
-        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-212",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-212",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "BOJPJPJT-PAIRED-ALLOC-213": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
-        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-213",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "BOJPJPJT-PAIRED-ALLOC-214": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-214",
-        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-214 \u2014 Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
+        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-214 — Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "CSRB-SOVEREIGN-PERPETUAL-GRANT": {
         "vaultId": "BOJ-ACC-CSRB-SOVEREIGN-PERPETUAL-GRANT",
-        "accountName": "CSRB Sovereign Perpetual Grant \u2014 master pool (unallocated backing, owner-declared)",
+        "accountName": "CSRB Sovereign Perpetual Grant — master pool (unallocated backing, owner-declared)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "DEUTDEFF-VOSTRO-USD": {
@@ -1860,6 +1912,12 @@
         "vaultId": "BOJPJPJT-ACC-SMBCJPJT-NOSTRO-USD",
         "accountName": "SMBC USD nostro held at Bank of Japan",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-JPY": {
+        "vaultId": "BOJPJPJT-TENANT-ACC-KORENET-NOSTRO-JPY",
+        "accountName": "KoreNet nostro - JPY nostro opened by KoreNet for Bank of Japan",
+        "accountType": "OPERATING",
+        "evidence": "member postingAccountId - usettl registry sync"
       }
     }
   },
@@ -1915,6 +1973,12 @@
         "vaultId": "CENTRALBANKESWATINI-ACC-CENTRALBANKESWATINI-SETTLEMENT-ZAR",
         "accountName": "Central Bank Eswatini Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "KORENET-NOSTRO-SZL": {
+        "vaultId": "SWAZSDMB-TENANT-ACC-KORENET-NOSTRO-SZL",
+        "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Central Bank of Eswatini",
+        "accountType": "OPERATING",
+        "evidence": "mirrored from eswatini-central-bank institution key - same central bank under two connector keys; merge candidate"
       }
     }
   },
@@ -2099,17 +2163,17 @@
       },
       "SMBCJPJT-PAIRED-ALLOC-210": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-210",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "SMBCJPJT-PAIRED-ALLOC-211": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "4108061": {
         "vaultId": "SMBC-ACC-4108061",
-        "accountName": "Marine Foundation \u00e2\u20ac\u201d SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
       },
       "KORENET-NOSTRO-JPY": {
@@ -2215,7 +2279,7 @@
       },
       "DE76701695980000635022": {
         "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
-        "accountName": "Michael D\u00fcrr",
+        "accountName": "Michael Dürr",
         "accountType": "CUSTOMER"
       }
     }
