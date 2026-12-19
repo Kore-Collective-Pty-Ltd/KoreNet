@@ -95,7 +95,7 @@ def test_passport_mrz_checksums_pass_but_expired():
 
 
 def test_luhn():
-    assert val.verify_luhn("4539578763621486") is True   # valid Luhn
+    assert val.verify_luhn("453957XXXXXX1486") is True   # valid Luhn
     assert val.verify_luhn("4539578763621487") is False
 
 

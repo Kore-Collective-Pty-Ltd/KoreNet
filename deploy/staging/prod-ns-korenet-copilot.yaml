@@ -3562,7 +3562,6 @@ items:
     OMEGA_ULTRA_PRIME_INFINITY_ENABLED: 'true'
     ORCHESTRATION_LEVEL: Military
     PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
-<<<<<<< origin/main
     PRIMEVAL_MODE: "true"
     PRODUCTION_MODE: "true"
     QUANTUM_GLOBAL_AUDIT: "true"
@@ -3576,20 +3575,6 @@ items:
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"v1","data":{"APEX_SOVEREIGN_MODE":"true","AUDIT_MODE":"true","BLOCKCHAIN_MODE":"PRODUCTION","ENTERPRISE_MODE":"true","EXPERT_MODE":"true","GRANDMASTER_MODE":"true","HEALTH_PORT":"8080","KOREBRIDGE_URL":"http://korebridge.default.svc.cluster.local","KORENET_API_BASE_URL":"https://api.korenet.cloud","KORENET_API_INTERNAL_URL":"http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080","KORENET_API_SCOPE":"api://korenet-production/.default","KORENET_USE_CLUSTER_INTERNAL":"true","LOG_LEVEL":"info","MCP_HTTP_ENABLED":"true","MCP_HTTP_STATELESS":"true","MILITARY_MODE":"true","NO_MOCKS":"true","NO_SIMULATION":"true","NO_STUBS":"true","OMEGA_ULTRA_PRIME_INFINITY_ENABLED":"true","ORCHESTRATION_LEVEL":"Military","PNR_PREFLIGHT_URL":"https://pnr.korenet.cloud","PRIMEVAL_MODE":"true","PRODUCTION_MODE":"true","QUANTUM_GLOBAL_AUDIT":"true","QUANTUM_GLOBAL_AUDIT_ENABLED":"true","QUANTUM_MODE":"true","SERVICE_BUS_NAMESPACE_FQDN":"korenet-sbus-alias.servicebus.windows.net","WORLD_MODE":"true"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-common-config","namespace":"korenet-copilot"}}
     creationTimestamp: "2026-05-09T21:24:40Z"
-=======
-    PRIMEVAL_MODE: 'true'
-    PRODUCTION_MODE: 'true'
-    QUANTUM_GLOBAL_AUDIT: 'true'
-    QUANTUM_GLOBAL_AUDIT_ENABLED: 'true'
-    QUANTUM_MODE: 'true'
-    SERVICE_BUS_NAMESPACE_FQDN: korenet-servicebus.servicebus.windows.net
-    WORLD_MODE: 'true'
-  kind: ConfigMap
-  metadata:
-    annotations:
-      kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"v1","data":{"APEX_SOVEREIGN_MODE":"true","AUDIT_MODE":"true","BLOCKCHAIN_MODE":"PRODUCTION","ENTERPRISE_MODE":"true","EXPERT_MODE":"true","GRANDMASTER_MODE":"true","HEALTH_PORT":"8080","KOREBRIDGE_URL":"http://korebridge.default.svc.cluster.local","KORENET_API_BASE_URL":"https://api.korenet.cloud","KORENET_API_INTERNAL_URL":"http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080","KORENET_API_SCOPE":"api://korenet-production/.default","KORENET_USE_CLUSTER_INTERNAL":"true","LOG_LEVEL":"info","MCP_HTTP_ENABLED":"true","MCP_HTTP_STATELESS":"true","MILITARY_MODE":"true","NO_MOCKS":"true","NO_SIMULATION":"true","NO_STUBS":"true","OMEGA_ULTRA_PRIME_INFINITY_ENABLED":"true","ORCHESTRATION_LEVEL":"Military","PNR_PREFLIGHT_URL":"https://pnr.korenet.cloud","PRIMEVAL_MODE":"true","PRODUCTION_MODE":"true","QUANTUM_GLOBAL_AUDIT":"true","QUANTUM_GLOBAL_AUDIT_ENABLED":"true","QUANTUM_MODE":"true","SERVICE_BUS_NAMESPACE_FQDN":"korenet-servicebus.servicebus.windows.net","WORLD_MODE":"true"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-common-config","namespace":"korenet-copilot"}}'
-    creationTimestamp: '2026-05-09T21:24:40Z'
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     labels:
       app.kubernetes.io/part-of: korenet-mcp
     name: mcp-common-config

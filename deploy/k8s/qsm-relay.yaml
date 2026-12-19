@@ -30,17 +30,15 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: qsm-relay
-<<<<<<< origin/main
           image: korenetsacr.azurecr.io/qsm-relay@sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d
-=======
-          image: korenetsacr.azurecr.io/qsm-relay:life-wave2-20261211@sha256:1178eec8d8ceefbf7bb1b9dfb908bc4d69de7f75038e0e6d149eb743d4dbe9bb
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
           imagePullPolicy: IfNotPresent
           env:
             # peer candidates in try-order: in-cluster service first, then
             # the public mTLS ingress for cross-cluster bank edges
             - name: EDGE_PEER_PATTERNS
               value: "http://{slug}-agent-node.korenet.svc.cluster.local:8080;https://{slug}.edge.korenet.cloud"
+            - name: QSM_HANDOFF_MATRIX_PATH
+              value: /app/qsm_relay/global_bank_handoff_matrix.json
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:
@@ -56,11 +54,7 @@ spec:
             - name: FLEET_API_BASE_URL
               value: "http://fastapi.default.svc.cluster.local:8080"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-<<<<<<< origin/main
               value: "korenet-servicebus-premium.servicebus.windows.net"
-=======
-              value: "korenet-servicebus.servicebus.windows.net"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:

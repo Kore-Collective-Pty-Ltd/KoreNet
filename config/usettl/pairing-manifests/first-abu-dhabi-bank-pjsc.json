@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-NBADAEAA-KORE-TREASURY-AE-001",
-<<<<<<< origin/main
   "bankNodeId": "first-abu-dhabi-bank-pjsc",
   "edgeNodeId": "first-abu-dhabi-bank-pjsc-agent-node",
-=======
-  "bankNodeId": "first",
-  "edgeNodeId": "first-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "NBADAEAA-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-NBADAEAA-KORE-TREASURY-AE-001",

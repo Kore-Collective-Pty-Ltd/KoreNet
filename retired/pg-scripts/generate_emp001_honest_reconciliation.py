@@ -16,18 +16,12 @@ Integrity rules (non-negotiable):
 
 import json
 import os
-<<<<<<< origin/main
 import re
 import sys
 from datetime import datetime, timezone
 
 import asyncpg  # type: ignore
 
-=======
-import sys
-from datetime import datetime, timezone
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 SETTLEMENT_FILE = "config/portal/visibility_settlements.json"
 KMIRROR_CONTRACT = "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc"
 OUT = "artifacts/reconciliation/emp001_january_honest_reconciliation.json"
@@ -49,7 +43,6 @@ def load_settlement_record():
 
 
 async def load_db():
-<<<<<<< origin/main
     dsn = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
     if dsn and not re.match(r"(?i)^postgres(ql)?://", dsn):
         # Post-cutover the CRM lives in Azure SQL (KoreNetProd, crm schema);
@@ -111,51 +104,6 @@ async def load_db():
         return (dict(emp) if emp else None), (dict(ben) if ben else None)
     finally:
         await conn.close()
-=======
-    # CRM lives in Azure SQL (crm schema). Connection string from
-    # KORENET_CRM_SQL_CONNECTION_STRING, else the shared Scripts/_sql_env.py
-    # resolution (KORENET_SQL_CONNECTION_STRING ...). Optional: no connection
-    # string -> (None, None), exactly as before. Read-only SELECTs only.
-    import asyncio
-
-    repo_root = os.environ.get("REPO_ROOT", os.getcwd())
-    scripts_dir = os.path.join(repo_root, "Scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-    from _sql_env import connect as sql_connect
-    from _sql_env import try_sql_connection_string
-
-    dsn = (
-        os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
-        or try_sql_connection_string()
-    )
-    if not dsn:
-        return None, None
-
-    def _query():
-        conn = sql_connect(dsn, timeout=30)
-        try:
-            emp = conn.fetchrow(
-                "SELECT employee_id, full_name, account_number, bank_name, swift_bic, "
-                "branch_code, currency, kyc_status, sanctions_status, risk_rating, "
-                "beneficiary_id FROM crm.crm_payroll_employees "
-                "WHERE employee_id='EMP-001'"
-            )
-            ben = None
-            if emp and emp["beneficiary_id"]:
-                # crm_payroll_employees.beneficiary_id references crm_beneficiaries.id
-                ben = conn.fetchrow(
-                    "SELECT beneficiary_id, name, account_number, bic, bank_name, "
-                    "branch_code, screening_status, status FROM crm.crm_beneficiaries "
-                    "WHERE id=$1",
-                    emp["beneficiary_id"],
-                )
-            return (dict(emp) if emp else None), (dict(ben) if ben else None)
-        finally:
-            conn.close()
-
-    return await asyncio.to_thread(_query)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 
 
 def build(settlement, emp, ben):
