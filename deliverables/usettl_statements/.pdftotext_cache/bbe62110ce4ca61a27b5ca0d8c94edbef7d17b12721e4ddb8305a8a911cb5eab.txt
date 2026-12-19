@@ -1,0 +1,601 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REIGSSISUTEE--R --supSeOrVseEdResEpIGriNor-VstAaUteLmTenBtAs S· EacDct·sD10O·Cv-RauElFtsU9S·Tc-rEeMditIR3A· TinEsStr-A4CCTS-2026121E0T· FRUESSHE T T L Emirates NBD · node desks emirates-nbd · BIC EBILAEAD · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Sovereign vault -- EBIL-SOV-PERPETUAL-4C8D2E61 · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-EMIRATES-ACCTS-20261210
+
+TE S
+
+Balance: seededBalanceAed: 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Source: config\vaults\omega777-me-nostro-estate.v1.yaml
+
+· EM I RA M
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 1017889456
+
+Type
+NOT EVIDENCED
+
+1017889457
+
+NOT EVIDENCED
+
+1017889458
+
+NOT EVIDENCED
+
+1017889459
+
+NOT EVIDENCED
+
+ENBD-ESCROW-AED ENBD-SETTLEMENT-AED ENBD-TREASURY-AED
+
+LIABILITY / ESCROW
+ASSET / SETTLEMENT
+ASSET / TREASURY
+
+CCY AED USD EUR GBP AED AED AED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Basis config vault/corridor topology · E001+E002+E002 config vault/corridor topology · E001 config vault/corridor topology · E001 config vault/corridor topology · E001 config account topology · E003
+config account topology · E003
+config account topology · E003
+
+3 · NOSTRO ACCOUNTS
+
+Nostro ENBD-NOSTRO-AED NOSTRO-AED-G05
+
+Rail / Correspondent
+NOT EVIDENCED
+Emirates NBD · BAP-AED-G05
+
+NOSTRO-EBIL-AED-00 Emirates NBD · BAP-EBILAEAD-AE-001 1
+
+CCY
+AED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Facility / Balance config account topology · E003 config vault/corridor topology · E004
+config vault/corridor topology · E005+E005
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+EBIL-SOV-PERPETUAL-4C8D2 NOT EVIDENCED E61
+
+Currency
+NOT EVIDENCED
+
+EBILAEAD_AED_CORRIDOR NOT EVIDENCED
+
+AED
+
+EBILAEAD_CORRIDOR
+
+NOT EVIDENCED
+
+AED
+
+EBILAEAD_EUR_CORRIDOR NOT EVIDENCED
+
+EUR
+
+EBILAEAD_GBP_CORRIDOR NOT EVIDENCED
+
+GBP
+
+EBILAEAD_USD_CORRIDOR NOT EVIDENCED
+
+USD
+
+ENBD-INSTITUTIONAL-5E8F9 INSTITUTIONAL / Emirates NBD AED
+
+A1B
+
+Institutional Vault
+
+Balance seededBalanceAed: 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+SOV-AED-GLOBAL-EST
+
+NOT EVIDENCED
+
+AED
+
+masterBalance: AED 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state E005
+ACTIVE · E001 ACTIVE · E002+E002 ACTIVE · E001 ACTIVE · E001 ACTIVE · E001 LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E006 E004
+
+Vault Id
+
+Type / custody
+
+Currency
+
+VAULT-EMIRATES-NBD-7456 NCD custody / settlement vault 294B
+
+USD
+
+POOL-EBILAEAD-AED
+
+liquidity pool / config vault/corridor AED topology
+
+POOL-EBILAEAD-USD
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-EBILAEAD-EUR
+
+liquidity pool / config vault/corridor EUR topology
+
+POOL-EBILAEAD-GBP
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-EBILAEAD
+
+liquidity pool / config vault/corridor AED topology
+
+POOL-EBILAEAD
+
+liquidity pool / config vault/corridor AED topology
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E007 ACTIVE · E001 ACTIVE · E001 ACTIVE · E001 ACTIVE · E001 ACTIVE · E002 E002
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+1017889456
+
+SOV-EBILAEAD-AED-TRE NOT EVIDENCED ASURY
+
+1017889457
+
+SOV-EBILAEAD-USD-TRE NOT EVIDENCED ASURY
+
+1017889458
+
+SOV-EBILAEAD-EUR-TRE NOT EVIDENCED ASURY
+
+1017889459
+
+SOV-EBILAEAD-GBP-TRE NOT EVIDENCED ASURY
+
+ENBD-ESCROW-AED ENBD-ESCROW-AED
+
+NOT EVIDENCED
+
+ENBD-NOSTRO-AED ENBD-NOSTRO-AED
+
+NOT EVIDENCED
+
+ENBD-SETTLEMENT- ENBD-SETTLEMENT-AED NOT EVIDENCED AED
+
+ENBD-TREASURY-A ENBD-TREASURY-AED ED
+
+NOT EVIDENCED
+
+NOSTRO-AED-G05 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-EBIL-AED-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E001+E002+E 002 E001
+E001
+E001
+E003 E003 E003
+E003
+E004 E005+E005
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account ENBD-TREASURY-AED
+
+CCY AED
+
+NOT EVIDENCED
+
+ENBD-NOSTRO-AED
+
+AED
+
+NOT EVIDENCED
+
+ENBD-PROFILE
+
+AED
+
+Credit line
+
+Vault / pairing Status
+
+AED 500,000,000.00 · overdraft AED 500,000,000.00
+
+BAP-EBILAEADKORE-TREASUR Y-AE-001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E003
+
+AED 500,000,000.00 · overdraft AED 500,000,000.00
+
+BAP-EBILAEADKORE-TREASUR Y-AE-001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E003
+
+AED 50,000,000.00 · overdraft AED 50,000,000.00
+
+BAP-EBILAEADKORE-TREASUR Y-AE-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E008
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-EMIRATES-NBD-20251229-30D874 · AEDD7D433056 · CLBK20251229F95CFC ISIN-REG-588F1D031F57 · CLEARSTREAM-NCD-EMIRATES-NBD-20251229 · 29122501/27E66BFB-6515-44E2-B91E-5228 4cc4181b-0477-4fad-9e68-a19c3c962aca · VAULT-EMIRATES-NBD-7456294B · ca9a33d4dab6f8d00d25f6215f61678d11ff8bb4167e0599d5e62a65ac90b4cb SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 700012345678 · ZKBKCHZZ-700012345678 · 2300123456701 UBSWCHZH-2300123456701 · 1002050012345678 · DEUTDEFF-1002050012345678 876543210987 · INGBNL2A-876543210987 · RABONL2U-315286624 487256901234 · ABNANL2A-487256901234 · 309634689012
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Emirates NBD | beneficiaryBank: Emirates NBD | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: EMIRAEADXXX | bic: EMIRAEADXXX | currency: USD | vault_id: VAULT-EMIRATES-NBD-7456294B | account_ref: CLEARSTREAM-NCD-EMIRATES-NBD-20251229 | state: REGISTERED | issuer: Emirates NBD | holder: Kore Collective Pty Ltd | principal: USD 260,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-29T02:35:49.127891+00:00 / 2030-12-28T02:35:49.127891+00:00 | annual interest / maturity value: USD 13,000,000,000.00 / USD 325,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251229-ee28a653 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-EMIRATES-NBD-20 251229-30D874, AEDD7D433056, CLBK20251229F95CFC, ISIN-REG-588F1D031F57, CLEARSTREAM-NCD-E MIRATES-NBD-20251229, 29122501/27E66BFB-651544E2-B91E-5228, 4cc4181b -0477-4fad-9e68-a19c3c962 aca, VAULT-EMIRATESNBD-7456294B, ca9a33d4d ab6f8d00d25f6215f61678d1 1ff8bb4167e0599d5e62a65a c90b4cb
+
+E007+E00 9
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E002 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E010
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "DUIBAEAD", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "EMIRAEADXXX", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251229,
+
+E011
+
+2020118214, TREASURY-
+
+KORE-COLLECTIVE,
+
+260000000000, EMIRATES
+
+-NBD-20251229-30D874,
+
+AEDD7D433056
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Emirates NBD Bank / ENBD / EBILAEADXXX
+
+DIRECT / AED
+
+NOT EVIDENCED
+
+Emirates NBD Bank PJSC CORRESPONDENT / AED SWIFT, RTGS, REAL_TIME
+
+/ ENBD / EBILAEAD
+
+/ recon REAL_TIME
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+overdraft True limit AED 50,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+Eviden ce
+E003
+E008
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Emirates NBD Bank PJSC AED / ENBD / EBILAEAD
+
+SWIFT/PENDING_BANK_CREDENTIAL S, UAEFTS_RTGS/PENDING_BANK_C REDENTIALS, UAE_IPP/PENDING_B ANK_CREDENTIALS, H2H_FILE/PEN DING_BANK_CREDENTIALS, OPEN_B ANKING/PENDING_BANK_CREDENTIA LS
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+confirmed-bic-and-legal-entit y, production-and-sandbox-api -specifications, source-ip-cidrs, destination-fqdns-and-ports, oauth-client-and-scopes, mtls-certificate-chain, webhook-egress-cidrs, sftp-host-key-fingerprints, s ettlement-account-and-currenc y-matrix, operations-and-secu rity-contacts
+
+E012
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T21:51:11.259Z post=True read=True sync=True -·0 SWIFT, RTGS E013+E014+E015
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-EBILAEAD-KORE-TREASURY-AE-001 emirates-nbd agent-emirates-nbd EBILAEAD-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-EBILAEAD-KORE-TREASURY-AE-001 MANDATE-BAP-EBILAEAD-KORE-TREASURY-AE-001 DEL-BAP-EBILAEAD-KORE-TREASURY-AE-001 KSSCP-CERT-BAP-EBILAEAD-KORE-TREASURY-AE-001 AE 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-EBILAEAD-KORE-TREASURY-AE-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+E013+E01
+
+separately signed artifact is supplied 4+E015
+
+NOT EVIDENCED unless
+
+E013+E01
+
+separately signed artifact is supplied 4+E015
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-EMIRATES-NBD-20261210_034637 2026-12-10 03:46:37 UTC 3ad90b555ad952e260f0b7338dfa2856ec7e18c328284f1db2e597bbfc5b8d91 EBILAEAD: ISO 9362 correspondent directory match: EMIRATES NBD BANK PJSC Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012
+
+Source artifact config\vaults\emirates-nbd-multi-currency-corridors.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\emirates-nbd.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-me-nostro-estate.v1.yaml artifacts\direct_db_vault_creation_report.json docs\multi_bank_treasury_ncd\all_ncds_20251229_023549.json config\banks\emirates-nbd.yaml docs\multi_bank_treasury_ncd\Emirates_NBD_NCD_5Y_5PCT_20251229_023549.pdf config\vaults\vault-recon-backfill.v1.json docs\multi_bank_treasury_ncd\all_escrows_20251229_023549.json config\banks\emirates-banks.yaml
+
+Ref E013 E014 E015 E016
+
+Source artifact config/usettl/member-bank-roots.json site\usettl\banks\emirates-nbd\USETTL_PAIRING_MANIFEST_EMIRATES_NBD.docx site\usettl\banks\emirates-nbd\USETTL_MANIFEST_EMIRATES_NBD.pdf config/accounts/correspondents/middle_east-1.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:37 UTC. Payload SHA-256 3ad90b555ad952e260f0b7338dfa2856ec7e18c328284f1db2e597bbfc5b8d91.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:37 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Emirates NBD node desk
+
+SEALED · USETTL
+
+

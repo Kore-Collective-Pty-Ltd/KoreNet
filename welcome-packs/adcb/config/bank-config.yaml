@@ -1,0 +1,27 @@
+bank:
+  name: "Abu Dhabi Commercial Bank PJSC"
+  swiftCode: "ADCBAEAA"
+  branchCode: ""
+  country: "AE"
+  currency: "AED"
+  jurisdiction: "CBUAE"
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  weeklyLimit: 500000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+  - type: "INTRA_BANK_BOOK_TRANSFER"
+    enabled: true
+
+# Owner-instructed onboarding 2026-12-10 (Kore Collective Pty Ltd + Bryan Wayne
+# Maiden). Bank-side account numbers/IBANs are PENDING_BANK_ISSUE — nothing here
+# asserts bank-confirmed state. Hydration figures are owner-declared registry
+# seeding (treasury 100B AED, nostro 20B AED), not bank-confirmed balances.

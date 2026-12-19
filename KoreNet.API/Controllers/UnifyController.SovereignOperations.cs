@@ -238,7 +238,7 @@ namespace KoreNet.API.Controllers
                 if (!overrideActive)
                     return SovereignFailGate.BadRequest("MISSING_ENTITY", "EntityId or AccountNumber required");
                 request.EntityId = Request.Headers["X-Entity-Id"].FirstOrDefault() ?? "SOVEREIGN_GLOBAL";
-                request.AccountNumber ??= Request.Headers["X-Account-Number"].FirstOrDefault() ?? "421058796";
+                request.AccountNumber ??= Request.Headers["X-Account-Number"].FirstOrDefault();
                 request.SwiftCode ??= Request.Headers["X-Swift-Code"].FirstOrDefault() ?? "SBZAZAJJ";
             }
 

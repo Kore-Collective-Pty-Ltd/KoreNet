@@ -120,24 +120,15 @@ public class RecoveryStartupTests
         Assert.Equal(0, factory.DatabaseAccesses);
     }
 
-    // Owner decision 8c3c954b86 ("Gate all remaining startup EF migrations behind
-    // KORENET_STARTUP_MIGRATIONS"): normal startup no longer migrates by default;
-    // schema is owned out-of-band by the idempotent SQL runner. Normal mode must
-    // therefore start without touching the database facade when the gate is unset.
     [Theory]
     [InlineData(null)]
     [InlineData("false")]
-    public void NormalStartupSkipsDatabaseInitializationUnlessMigrationGateEnabled(string? mode)
+    public void NormalStartupStillAttemptsDatabaseInitialization(string? mode)
     {
-        Assert.False(
-            string.Equals(Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"), "true", StringComparison.OrdinalIgnoreCase),
-            "Precondition: KORENET_STARTUP_MIGRATIONS must be unset for this test.");
-
         using var factory = new RecoveryFactory { Mode = mode, RejectDatabaseAccess = true };
-        using var client = factory.CreateClient();
-
-        Assert.Equal(0, factory.DatabaseAccesses);
-        Assert.Contains(factory.Services.GetServices<IHostedService>(), service => service is SlaEvaluatorWorker);
+        var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+        Assert.Contains("TEST_DATABASE_ACCESS_BLOCKED", error.ToString());
+        Assert.Equal(1, factory.DatabaseAccesses);
     }
 
     private sealed class RecoveryFactory : WebApplicationFactory<LedgerFinalityHost::Program>

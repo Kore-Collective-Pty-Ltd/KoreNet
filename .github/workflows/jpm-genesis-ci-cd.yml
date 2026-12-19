@@ -154,8 +154,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /KoreNet.JPM.Genesis.Module/
+            /Common.Fabric/
+            /Fabric.Data/
+            /KoreNet.Common/
+            /KoreNet.Sentinel.Contracts/
+            /RailSync.Contracts/
+            /Directory.Build.props
+            /Directory.Build.targets
+            /Directory.Packages.props
+            /NuGet.config
+            /global.json
           sparse-checkout-cone-mode: false
 
       - name: Login to Azure Container Registry
@@ -171,12 +180,22 @@ jobs:
         with:
           driver: docker-container
 
+      - name: Stage minimal build context
+        # Repo-root contexts transfer 100k+ files into buildkit and the
+        # COPY . . layer fills runner disk; stage only the project closure.
+        run: |
+          mkdir -p .docker-ctx
+          cp -r KoreNet.JPM.Genesis.Module Common.Fabric Fabric.Data KoreNet.Common KoreNet.Sentinel.Contracts RailSync.Contracts .docker-ctx/
+          for f in Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.config global.json; do
+            [ -f "$f" ] && cp "$f" .docker-ctx/ || true
+          done
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           builder: ${{ steps.buildx.outputs.name }}
-          context: .
-          file: KoreNet.JPM.Genesis.Module/Dockerfile
+          context: .docker-ctx
+          file: ./.docker-ctx/KoreNet.JPM.Genesis.Module/Dockerfile
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}

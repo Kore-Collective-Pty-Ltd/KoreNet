@@ -1,0 +1,953 @@
+L CONSOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED ISSUE -- supersedes prior statements · accts
+
+· DOC-REF UST-BANK-ACCTS-20261210 ·
+
+7 · vaults 3 · credit 6 · instr 1
+
+N
+
+FERTESHU
+
+S
+
+E
+
+T
+
+T
+
+Bank of Uganda · node desks bank-of-uganda · BIC UGBAUGKA · issued 2026-12-10T03:46Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- CITIUS33_USD_CORRIDOR · type bank-edge paired vault · bank-edge statement/confirmation
+
+USETTL
+SEALED
+UST-BANK-ACCTS-20261210
+
+NK
+
+I UM T
+
+BA
+
+Vault base evidence -- CSRB-UGX-ALLOC-087 · type config vault/corridor topology
+
+·
+
+Balance: amount: UGX 150T retained as the local-currency PAID leg of ALLOC-086 under the USD-declared/local-paid rule 150,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Corporate account 10958274 · credit line USD 0.00 (Sovereign Corridor Facility) · pairing BAP-UGBAUGKA-KORE-CENTRAL-UG-001
+
+Corporate account BOU-RTGS-OPS-001 · credit line UGX 0.00 (RTGS Settlement) · pairing BAP-UGBAUGKA-KORE-CENTRAL-UG-001
+
+Source: bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\confirmations\BANK_OF_UGANDA_AccountConf irmation_10958274_Kore_Collective_Pty_Ltd_-_USD_Corridor_Hub_20261030_100423.pdf · config\vaults\csrb-currency-vault-pairing.v1.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 10958274
+
+Type
+Sovereign Hub Account (USD via CITIUS33) / TREASURY
+
+CCY USD
+
+BOU-RTGS-OPS-001
+
+RTGS Operations Account / OPERATIONAL
+
+UGX
+
+PENDING-ACCOUNT-OPENING settlement_corridor UGX
+
+SOV-UGBAUGKA-UGX-TREAS URY
+
+Sovereign Treasury Account (Corridor) / TREASURY
+
+UGX
+
+UGBAUGKA-SETTLEMENT-UG Settlement Account
+
+X
+
+(UGX) /
+
+OPERATIONAL
+
+UGBAUGKA-TREASURY-UGX
+
+Treasury Account (UGX) / TREASURY
+
+UGX UGX
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+UGBAUGKA-NOSTRO- Bank Of Uganda · UGBAUGKA UGX
+
+4 · VAULT INVENTORY
+
+Vault Id CITIUS33_USD_CORRIDOR
+
+Type / custody bank-edge paired vault
+
+CSRB-UGX-ALLOC-087
+
+NOT EVIDENCED
+
+Balance
+
+Basis
+
+balance USD 50,000,000,000.00 · available USD 50,000,000,000.00 · credit line USD 0.00 (Sovereign Corridor Facility)
+
+CITIUS33_USD_CORRIDOR · E010+E015
+
+balance UGX 586,000,000.00 · available UGX 586,000,000.00 · credit line UGX 0.00 (RTGS Settlement)
+
+UGBAUGKA_CORRIDOR · E011+E016
+
+NOT EVIDENCED
+
+config vault/corridor topology · E026
+
+balance UGX 115,000,000,000,000.00 · available UGX 115,000,000,000,000.00 · credit line UGX 0.00 (Sovereign Debt Settlement Facility)
+
+UGBAUGKA_CORRIDOR · E012+E017
+
+balance UGX 0.00 · available UGBAUGKA_CORRIDOR · UGX 0.00 · credit line UGX 0.00 E002+E006 (Facility)
+
+balance UGX 0.00 · available UGBAUGKA_CORRIDOR · UGX 0.00 · credit line UGX 0.00 E003+E007 (Facility)
+
+CCY UGX
+
+Facility / Balance
+balance UGX 0.00 · credit line UGX 0.00 (Facility)
+
+Currency
+
+Balance
+
+Pairing state
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+E010
+
+UGX 150T retained as the local-currency PAID leg of ALLOC-086 under the USD-d eclared/local-pai d rule
+
+amount: UGX 150T retained as the local-currency PAID leg of ALLOC-086 under the USD-declared/local-paid rule 150,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E027
+
+Vault Id UGBAUGKA_CORRIDOR
+POOL-UGBAUGKA-UGX
+N/A (UGX 0.00)
+N/A (UGX 0.00)
+N/A (UGX 0.00)
+N/A (UGX 0.00)
+N/A (UGX 0.00)
+N/A (UGX 0.00)
+CITIUS33-USD-POOL (USD 50,000,000,000.00) POOL-UGBAUGKA-UGX (UGX 115,000,000,000,000.00) POOL-UGBAUGKA-UGX (UGX 115,000,000,000,000.00) CITIUS33-USD-POOL (USD 50,000,000,000.00) POOL-UGBAUGKA-UGX (UGX 115,000,000,000,000.00) POOL-UGBAUGKA-UGX (UGX 115,000,000,000,000.00)
+
+Type / custody
+
+Currency
+
+Corridor Settlement /
+
+UGX
+
+settlement_corridor / custodian kcsa
+
+-sovereign-custodian@korenet.vip
+
+liquidity pool / config vault/corridor UGX topology
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance UGX 0.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state ACTIVE · E026+E009
+ACTIVE · E026 E001 E002 E003 E005 E006 E007 E010 E011 E012 E015 E016 E017
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+10958274
+
+NOT EVIDENCED
+
+branch Bank of Uganda Head Office
+
+BOU-RTGS-OPS-001 NOT EVIDENCED
+
+branch Bank of Uganda Head Office
+
+PENDING-ACCOUNT- SOV-UGBAUGKA-UGX-TR NOT EVIDENCED
+
+OPENING
+
+EASURY
+
+SOV-UGBAUGKA-UG NOT EVIDENCED X-TREASURY
+
+branch Bank of Uganda Head Office
+
+UGBAUGKA-NOSTR NOT EVIDENCED O-UGX
+
+branch Head Office
+
+UGBAUGKA-SETTLE NOT EVIDENCED MENT-UGX
+
+branch Head Office
+
+UGBAUGKA-TREASU NOT EVIDENCED RY-UGX
+
+branch Head Office
+
+Officer / pairing officer N/A · manager N/A officer N/A · manager N/A
+NOT EVIDENCED
+officer N/A · manager N/A
+officer N/A · manager N/A
+officer N/A · manager N/A
+officer N/A · manager N/A
+
+Evidence E010+E015 E011+E016 E026
+E012+E017
+E001+E005
+E002+E006
+E003+E007
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+
+Ledger account
+
+CCY
+
+UGBAUGKA-NOSTR UGBAUGKA-NOSTRO-UG UGX
+
+O-UGX
+
+X
+
+Credit line UGX 0.00 (Facility)
+
+UGBAUGKA-SETTLE UGBAUGKA-SETTLEMEN UGX
+
+MENT-UGX
+
+T-UGX
+
+UGX 0.00 (Facility)
+
+Vault / pairing Status
+
+UGBAUGKA_CO RRIDOR · BAP-U GBAUGKA-KOR E-CENTRAL-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+UGBAUGKA_CO RRIDOR · BAP-U GBAUGKA-KOR E-CENTRAL-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+Account
+
+Ledger account
+
+CCY
+
+UGBAUGKA-TREASU UGBAUGKA-TREASURY- UGX
+
+RY-UGX
+
+UGX
+
+10958274
+
+10958274
+
+USD
+
+BOU-RTGS-OPS-001 BOU-RTGS-OPS-001
+
+UGX
+
+SOV-UGBAUGKA-UG SOV-UGBAUGKA-UGX-TR UGX
+
+X-TREASURY
+
+EASURY
+
+Credit line
+
+Vault / pairing Status
+
+UGX 0.00 (Facility)
+
+UGBAUGKA_CO RRIDOR · BAP-U GBAUGKA-KOR E-CENTRAL-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+USD 0.00 (Sovereign Corridor Facility)
+
+CITIUS33_USD_C ORRIDOR · BAPUGBAUGKA-KO RE-CENTRAL-UG -001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E010
+
+UGX 0.00 (RTGS Settlement)
+
+UGBAUGKA_CO RRIDOR · BAP-U GBAUGKA-KOR E-CENTRAL-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E011
+
+UGX 0.00 (Sovereign Debt Settlement Facility)
+
+UGBAUGKA_CO RRIDOR · BAP-U GBAUGKA-KOR E-CENTRAL-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E012
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS CURRENCY-VAULT-PAIRING-001 · DISBURSEMENT-001 · DISBURSEMENT KORESAFE-KC-USDT-VAULT-001 · 1024426245830751 · 3000000000000 1000000000000 · 100000000000 · 1500000000000 660000000000 · 500000000000 · 10000000000000 215000000000 · 200000000000 · 400000000000 12000000000000 · 5000000000000 · 50000000000000 60000000000000 · 150000000000 · 150000000000000 DIRECTIVE-20261010 · 250000000000 · INSTITUTIONS
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CSRB-CURRENCY-VAULT-PAIRING-001 | binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony. | bic: IVESZAJJ | pairingRef: config/vaults/investec-vault-pairing.yaml | vaultPrefix: INV-ZAR | bic: CHASUS33 | pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml | vaultPrefix: JPM-USD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, CURRENCY-V AULT-PAIRING-001, DISBURSEMENT-001, DISBURSEMENT, 20260926, KORESAFE-KC -USDT-VAULT-001, 1024426245830751, 3000000000000, 1000000000000, 100000000000, 50000000000, 15000000000, 10000000000, 5000000000, 1000000000, 1500000000000, 660000000000, 500000000000, 10000000000000, 215000000000, 200000000000, 400000000000, 12000000000000, 20000000000, 5000000000000, 50000000000000, 2000000000, 60000000000000, 100000000, 150000000, 150000000000, 150000000000000, 500000000, DIRECTIVE-20261010, 250000000000, 400000000, 4586932206, INSTITUTIONS, 4150000000000, DIRECTIVE-20260929
+
+E027
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T14:14:46.222Z post=True read=True sync=True -·0 SWIFT, RTGS E028+E029+E030+E031
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-UGBAUGKA-KORE-CENTRAL-UG-001 bank-of-uganda agent-bank-of-uganda UGBAUGKA-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-UGBAUGKA-KORE-CENTRAL-UG-001 MANDATE-BAP-UGBAUGKA-KORE-CENTRAL-UG-001 DEL-BAP-UGBAUGKA-KORE-CENTRAL-UG-001 KSSCP-CERT-BAP-UGBAUGKA-KORE-CENTRAL-UG-001 UG 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-UGBAUGKA-KORE-CENTRAL-UG-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro uniss, swift-mx, rtn, ledger treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+digital notarization / Kore Society Sovereign DAO authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager N/A
+
+bank officer
+
+N/A
+
+bank-edge seal / authentication
+
+Bank Of Uganda
+
+bank-edge seal / authentication
+
+Bank Of Uganda
+
+bank-edge seal / authentication
+
+Bank Of Uganda
+
+bank-edge seal / authentication
+
+BW Maiden / General Benjii
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E015+E 016+E017 +E018+E0 19+E020+ E021
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E015+E 016+E017 +E018+E0 19+E020+ E021
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E015+E 016+E017 +E018+E0 19+E020+ E021
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E015+E 016+E017 +E018+E0 19+E020+ E021
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E004+E01 3+E014
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+account-confirmation
+
+seal: SOV-AUTH-12AB4751B90D | mTLS cert: MTLS-SA-927FD283EAF2 | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-0AFEA7AB072B | mTLS cert: MTLS-SA-21437DE1F473 | multi-sig: True (2-of-2)
+
+E002
+
+account-confirmation
+
+seal: SOV-AUTH-39B56A0FCF07 | mTLS cert: MTLS-SA-21FBF3F95121 | multi-sig: True (2-of-2)
+
+E003
+
+statement
+
+seal: SOV-AUTH-C8ECE4D50194 | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Bank Of Uganda (Reg. N/A) vault-confirmation
+
+bank-edge seal / authentication
+
+Bank of Uganda
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Bank of Uganda
+
+account-confirmation
+
+bank-edge seal / authentication
+
+Bank of Uganda
+
+account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Bank of Uganda (Reg. Central Bank of the Republic of Uganda)
+
+vault-confirmation
+
+Bank of Uganda (Reg. Central Bank of the Republic of Uganda)
+
+vault-confirmation
+
+Bank of Uganda (Reg. Central Bank of the Republic of Uganda)
+
+vault-confirmation
+
+Bank of Uganda (Reg. Central Bank of the Republic of Uganda)
+
+vault-confirmation
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-D66997E708A9 | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-0B4512F90A4A | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-0E487A6C9AC9 | mTLS cert: MTLS-SA-5334B6FC601C | multi-sig: NOT EVIDENCED
+
+E008
+
+seal: SOV-AUTH-9F436BAA4848 | mTLS cert: MTLS-SA-E1BCBD8F5AE7 | multi-sig: True (2-of-2)
+
+E010
+
+seal: SOV-AUTH-16E0B0B78204 | mTLS cert: MTLS-SA-6865A6B8DF6F | multi-sig: True (2-of-2)
+
+E011
+
+seal: SOV-AUTH-4DE7044126E8 | mTLS cert: MTLS-SA-23B9EF6DC276 | multi-sig: True (2-of-2)
+
+E012
+
+seal: SOV-AUTH-54D601FE5219 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E015
+
+seal: SOV-AUTH-12AE58A1C07C | E016 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-EAD4F462B18F | E017 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A086E4C1DABC | mTLS cert: MTLS-SA-5CEC3965E768 | multi-sig: NOT EVIDENCED
+
+E018
+
+seal: SOV-AUTH-97F704E1C0BD | mTLS cert: MTLS-SA-1521A442719A | multi-sig: NOT EVIDENCED
+
+E019
+
+seal: SOV-AUTH-65D365431551 | mTLS cert: MTLS-SA-24F49BEB2CD2 | multi-sig: NOT EVIDENCED
+
+E020
+
+seal: SOV-AUTH-9587ED7F4B38 | mTLS cert: MTLS-SA-D127432CC9FF | multi-sig: NOT EVIDENCED
+
+E021
+
+NOT EVIDENCED unless
+
+E028+E02
+
+separately signed artifact is supplied 9+E030+E
+
+031
+
+NOT EVIDENCED unless
+
+E028+E02
+
+separately signed artifact is supplied 9+E030+E
+
+031
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / UGBAUGKA-NOSTRO-UGX
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+UGBAUGKA-CONF-STAMP-20 28B7085B60533CF3 261030-D091FA8B
+
+Document hash / response
+
+Evidenc e
+
+7bb2e6e75feb4d0959311 7867ffabf5ac5e89bcee2b d03d3ab1a6da95c3e0e1a / 200 OK - BANK VERIFIED
+
+E001
+
+Artifact / account
+account-confirmation / UGBAUGKA-SETTLEMENT-UGX
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+UGBAUGKA-CONF-STAMP-20 7953789FEFA2E551 261030-48B8639C
+
+account-confirmation / UGBAUGKA-TREASURY-UGX
+
+UGBAUGKA-CONF-STAMP-20 7689B949B8C8DB1C 261030-4D837F38
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / UGBAUGKA-NOSTRO-UGX
+
+UGBAUGKA-STMT-STAMP-20 FED33D0E3EA96339 261030-306BDFC3
+
+statement /
+
+UGBAUGKA-STMT-STAMP-20 076C20AE4143A077
+
+UGBAUGKA-SETTLEMENT-UGX 261030-8A9C4FB9
+
+statement / UGBAUGKA-TREASURY-UGX
+
+UGBAUGKA-STMT-STAMP-20 1DC3D2357B9CA411 261030-9CDE17D5
+
+vault-confirmation / NOT EVIDENCED
+
+UGBAUGKA-VCONF-STAMP- E08F72AC87E6F76D 20261030-D5817C09
+
+vault-summary / UGBAUGKA_CORRIDOR
+
+UGBAUGKA-VAULT-STAMP- 02E880F6893EE233 20261030-07572223
+
+account-confirmation / 10958274
+
+BANK_OF_UGANDA-CONF-S BDA145C5E2CFA1D2 TAMP-20261030-D59A14A5
+
+account-confirmation / BOU-RTGS-OPS-001
+
+BANK_OF_UGANDA-CONF-S 1A0FC604B86BCBA5 TAMP-20261030-CD27F5CA
+
+account-confirmation / SOV-UGBAUG BANK_OF_UGANDA-CONF-S 860C152F7E1E6DC8
+
+KA-UGX-TREASURY
+
+TAMP-20261030-066BFD78
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / 10958274
+
+BANK_OF_UGANDA-STMT-S B7C530CE1F47898B TAMP-20261030-4CB983C7
+
+statement / BOU-RTGS-OPS-001
+
+BANK_OF_UGANDA-STMT-S 423592CDC3EEEC71 TAMP-20261030-E541727D
+
+statement / SOV-UGBAUGKA-UGX-T BANK_OF_UGANDA-STMT-S 8505D18DAA7492C7
+
+REASURY
+
+TAMP-20261030-A1F63339
+
+Document hash / response
+
+Evidenc e
+
+b81af683d72cb27edbd9c 919a4d6ca2a11867bf624 b09816ed9ffa688455779 a / 200 OK - BANK VERIFIED
+
+E002
+
+f9e0f0e4d778845c3341a E003 1dba98ba6e30409df4295 46dd7696d31151c5a495e d / 200 OK - BANK VERIFIED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+53d913109e46b47c971a1 E005 be55bcf7def70d44df0f79 1e8e37ba0a317449b9ac5 / NOT EVIDENCED
+
+644461065e432345acf3f E006 0f8f423b7a5f1d04c1656 178914587f0d8d7850d79 3 / NOT EVIDENCED
+
+381e9d85043a1f346514c 4f658707fb4d8189682e3 330fa4bbf0aab0d9ec65ca / NOT EVIDENCED
+
+E007
+
+1401b986c0ba0fc025490 ec882fada09ba1f03a9c32 607568328548efa28ca91 / NOT EVIDENCED
+
+E008
+
+178724319a59ca49a057f 0439d629b6585e2d7d5e 489b582b661b94947a03 87c / NOT EVIDENCED
+
+E009
+
+9a3a44fa7b314a36833d4 4b198fe411cce2f7f36560 ec88f2a85357fa579b813 / 200 OK - BANK VERIFIED
+
+E010
+
+485fdae1029a628d28e52 E011 39dc20d8c36bd8734364 1e4e0174718d83c52d015 4e / 200 OK - BANK VERIFIED
+
+1f287a232567de067b16e 8fa2de5781ac921aeb18ff 13ab1a3479f5bc8229d8a / 200 OK - BANK VERIFIED
+
+E012
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E013
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E014
+
+ffa49289ead11344db7a6 110d19d0765a06574860 d013ca460e6b9bd19fa84 10 / NOT EVIDENCED
+
+E015
+
+e4d5feaef0095a999a8308 E016 adfae335277dd32ab07f3 c8dc3338df52066fe18f4 / NOT EVIDENCED
+
+183b352750f0610fec21e 090cb678dd66f05ee16e2 36a78217cde033e92e689 1 / NOT EVIDENCED
+
+E017
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+vault-confirmation / NOT EVIDENCED
+
+BANK_OF_UGANDA-VCONF- AADEBAB4212D45CD STAMP-20261030-AAD7F0EE
+
+fcc25a95cce064cefaf9ca b7088632ce01ae3f69153 8400321d4e6948f9097bd / NOT EVIDENCED
+
+E018
+
+vault-confirmation / NOT EVIDENCED
+
+BANK_OF_UGANDA-VCONF- 1E559240EE120A20 STAMP-20261030-7D82234B
+
+47e8a4e153c8a4ce387bf 8b8aa73eae6a975ab9eb0 33b8cdb2eec041ecbd7dd 9 / NOT EVIDENCED
+
+E019
+
+vault-confirmation / NOT EVIDENCED
+
+BANK_OF_UGANDA-VCONF- CEC5BFC86F34E783 STAMP-20261030-00A8929A
+
+af36a18d307c6a0ffea674 0e792225e4defdaa048ce 7e3a80a0be06c1d27a0f5 / NOT EVIDENCED
+
+E020
+
+vault-confirmation / NOT EVIDENCED
+
+BANK_OF_UGANDA-VCONF- CF28367741069FA2 STAMP-20261030-FF9A0941
+
+9eab707a9c870e7c9bdd9 54e833b3e8306e63e47df 633340165a226707217e 76 / NOT EVIDENCED
+
+E021
+
+vault-summary / NOT EVIDENCED
+
+BANK_OF_UGANDA-VAULT- 41A94D8A02241492 STAMP-20261030-6A0E1BD6
+
+a70ac3110b1b56f55716e 48dc55a20cd07e45e4029 d0495fbf07120b3a1ad0f 0 / NOT EVIDENCED
+
+E022
+
+vault-summary / NOT EVIDENCED
+
+BANK_OF_UGANDA-VAULT- F94D7BEB87471F7B STAMP-20261030-953A5956
+
+22ec7027de48f61fcfb0cf da36764897775b548bfd8 3fc01de894f1f9f9f4688 / NOT EVIDENCED
+
+E023
+
+vault-summary / NOT EVIDENCED
+
+BANK_OF_UGANDA-VAULT- C118A19124FF1273 STAMP-20261030-D51E53AA
+
+9e274d0a782e1a97e5a59 7ac8085074ff5394b7262 2e5270199a6ac7d10a94a b / NOT EVIDENCED
+
+E024
+
+vault-summary / NOT EVIDENCED
+
+BANK_OF_UGANDA-VAULT- E05C8A671B85142C STAMP-20261030-ED2C351D
+
+a860098e8e82e795794fd e39560650afed75a6863b 2f37deefb6e3e21e25decd / NOT EVIDENCED
+
+E025
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-BANK-OF-UGANDA-20261210_034629 2026-12-10 03:46:29 UTC a336d5d435c589c22da78f4f004a6fb63bff27124f9598e829a30bc6400045d0 UGBAUGKA: ISO 9362 correspondent directory match: BANK OF UGANDA Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006
+
+Source artifact
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\confirmations\UGBAUGKA_AccountConfirmation_UGB AUGKA-NOSTRO-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\confirmations\UGBAUGKA_AccountConfirmation_UGB AUGKA-SETTLEMENT-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\confirmations\UGBAUGKA_AccountConfirmation_UGB AUGKA-TREASURY-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\letters\UGBAUGKA_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\statements\UGBAUGKA_Statement_UGBAUGKA-NOST RO-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\statements\UGBAUGKA_Statement_UGBAUGKA-SETT LEMENT-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+
+Ref E007 E008 E009 E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032
+
+Source artifact
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\statements\UGBAUGKA_Statement_UGBAUGKA-TREA SURY-UGX_Kore_Collective_Pty_Ltd_-_Bank_Of_Uganda_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\vaults\UGBAUGKA_VaultConfirmation_UGBAUGKA_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank Of Uganda (UGBAUGKA)\vaults\UGBAUGKA_Vault_Summary_UGBAUGKA_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\confirmations\BANK_OF_UGANDA_AccountCo nfirmation_10958274_Kore_Collective_Pty_Ltd_-_USD_Corridor_Hub_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\confirmations\BANK_OF_UGANDA_AccountCo nfirmation_BOU-RTGS-OPS-001_KoreNet_Uganda_Treasury_-_RTGS_Operations_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\confirmations\BANK_OF_UGANDA_AccountCo nfirmation_SOV-UGBAUGKA-UGX-TREASURY_Kore_Collective_Pty_Ltd_-_Sovereign_Corridor_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\letters\BANK_OF_UGANDA_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\letters\BANK_OF_UGANDA_Bank_Side_Enablement_Request_20261030_102621.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\statements\BANK_OF_UGANDA_Statement_109 58274_Kore_Collective_Pty_Ltd_-_USD_Corridor_Hub_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\statements\BANK_OF_UGANDA_Statement_BO U-RTGS-OPS-001_KoreNet_Uganda_Treasury_-_RTGS_Operations_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\statements\BANK_OF_UGANDA_Statement_SO V-UGBAUGKA-UGX-TREASURY_Kore_Collective_Pty_Ltd_-_Sovereign_Corridor_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_VaultConfirmation_UGBAUGKA_CORRIDOR_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_VaultConfirmation_bank-of-uganda-callable-20b-001_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_VaultConfirmation_bank-of-uganda-infinity-15b-001_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_VaultConfirmation_bank-of-uganda-reserve-15b-001_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_Vault_Summary_UGBAUGKA_CORRIDOR_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_Vault_Summary_bank-of-uganda-callable-20b-001_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_Vault_Summary_bank-of-uganda-infinity-15b-001_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Bank of Uganda (BANK_OF_UGANDA)\vaults\BANK_OF_UGANDA_Vault_Summary_bank-of-uganda-reserve-15b-001_20261030_100423.pdf
+config\vaults\bank-of-uganda-corridor-vault-pairing.yaml
+config\vaults\csrb-currency-vault-pairing.v1.yaml
+config/usettl/member-bank-roots.json
+site\usettl\banks\bank-of-uganda\USETTL_PAIRING_MANIFEST_BANK_OF_UGANDA.docx
+site\usettl\banks\bank-of-uganda\01_PAIRING_MANIFEST.pdf
+site\usettl\banks\bank-of-uganda\USETTL_MANIFEST_BANK_OF_UGANDA.pdf
+config/accounts/correspondents/africa_east.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:29 UTC. Payload SHA-256 a336d5d435c589c22da78f4f004a6fb63bff27124f9598e829a30bc6400045d0.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:29 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+Bank-side countersignature
+________________________________ Bank of Uganda node desk
+
+

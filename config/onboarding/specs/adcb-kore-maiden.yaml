@@ -1,0 +1,63 @@
+# Onboarding spec — Abu Dhabi Commercial Bank (ADCBAEAA) x Kore Collective Pty Ltd
+# and Bryan Wayne Maiden, owner-instructed 2026-12-10:
+# "onboard adcb with usettl node desk pairing and treasury account corresponding
+# accounts commercial account and personal account and all other topology for
+# Kore Collective Pty Ltd and Bryan Wayne Maiden all contact details and
+# signatories and beneficiaries and mandate as per usual bw maiden ... and
+# nostros ... hydrate nostro with 20B AED and treasury account with 100B AED"
+#
+# TRUTH POSTURE: all bank-side account numbers are PENDING_BANK_ISSUE — no
+# ADCB account, IBAN or API credential has been evidenced. Hydration amounts
+# are OWNER-DECLARED registry seeding, marked not-bank-confirmed everywhere
+# they appear, exactly like the omega777 Owner-Declared hydration pattern.
+# The USETTL member registry entry BAP-ADCBAEAA-KORE-TREASURY-AE-001 already
+# exists (ADMITTED, routes SWIFT+RTGS) — this spec completes the topology.
+
+bank:
+  code: ADCB
+  name: "Abu Dhabi Commercial Bank PJSC"
+  swiftCode: ADCBAEAA
+  country: AE
+  region: MIDDLE_EAST
+  timezone: "Asia/Dubai"
+  regulator: CBUAE
+  baseCurrency: AED
+  currencies: [AED, USD, EUR, GBP, SAR]
+  ledgerModelType: CORRESPONDENT
+  accountingStandard: IFRS
+  prefundingRequired: false
+  minimumBalance: 10000
+  frameworks: [FATF, "Basel III", "CBUAE Regulations", "UAE AML Law"]
+
+vault:
+  vaultId: ADCBAEAA_CORRIDOR
+  pairingId: PAIR-ADCBAEAA
+  treasuryAccountId: SOV-ADCBAEAA-PENDING
+  status: PAIRED-PENDING-CEREMONY
+
+nostro:
+  accountNumber: "PENDING_BANK_ISSUE"
+  currency: AED
+  status: PENDING_ACCOUNT_DETAILS
+  settlementWindow: "CBUAE_RTGS"
+
+beneficiary:
+  beneficiaryId: BEN-ADCBAEAA-KORECOL-001
+  name: "Kore Collective Pty Ltd"
+  accountNumber: "PENDING_BANK_ISSUE"
+  type: CORPORATE
+  currency: AED
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  verified: false
+  trusted: false
+
+rails: [SWIFT_GPI, CBUAE_RTGS, INTRA_BANK_BOOK_TRANSFER]
+
+agents:
+  prefix: ADCB-AE
+  region: uaenorth
+  edge: true
+
+serviceBus: false

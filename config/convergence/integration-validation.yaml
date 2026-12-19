@@ -1,0 +1,13 @@
+generatedAt: '2026-12-11T16:09:09+00:00'
+generatedBy: world-convergence-fanout-layer — owner-directed 2026-12-11
+plane: INTEGRATION_CROSS_INTEGRATION_VALIDATION
+integration: 'every institution artifact cross-references: accounts <-> pairing manifest <-> vault pairing <-> onboarding spec <-> nostro <->
+  corridor <-> settlement registration'
+crossIntegration: 'convergence manifests cross-bind: handshake <-> omnivision <-> onekore <-> sphere <-> hydration <-> awakenings <-> tiers <->
+  capabilities <-> sync <-> entities'
+validation:
+  schemaValidation: yaml/json structural validation on every generated artifact (run post-generation)
+  referentialIntegrity: pairing ids, mandate ids, vault ids, profile ids resolve across artifacts
+  evidenceIntegrity: no artifact may assert bank-confirmed state; PENDING_BANK_ISSUE enforced
+monitoring: continuous validation through sync-orchestrations SYNC-EVIDENCE-CHAIN
+enhancement: 'self-improvement plane: k-alef evaluation + memory governance feeding convergence refinement'

@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-EBILAEAD-KORE-TREASURY-AE-001",
+<<<<<<< origin/main
   "bankNodeId": "emirates-nbd-bank-pjsc",
   "edgeNodeId": "emirates-nbd-bank-pjsc-agent-node",
+=======
+  "bankNodeId": "emirates",
+  "edgeNodeId": "emirates-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "EBILAEAD-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-EBILAEAD-KORE-TREASURY-AE-001",

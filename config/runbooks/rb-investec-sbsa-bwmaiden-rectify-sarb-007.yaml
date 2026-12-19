@@ -1,0 +1,14 @@
+runbookId: RB-INVESTEC-SBSA-BWMAIDEN-RECTIFY-SARB-007
+title: Rectification — BW Maiden 500k — SARB bank-side settlement, FFC embedded
+ownerDirective: all SA payments rectified into SARB-based bank settlement with FFC embedded not internal ledger — start with my 500k to standard bank bw maiden
+state: EXECUTED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BWMAIDEN-RECTIFY-SARB-007"
+handler: Scripts/rb_investec_sbsa_bwmaiden_rectify_sarb_007.py
+sequence:
+  reversal: "NDX-REV-INVESTEC-SBSA-BWMAIDEN-ZAR500000-006 reverses NDX-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-006"
+  rectified:
+    crossing: NDX-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-007
+    amount: "500000.00"
+    currency: ZAR
+    leg2: settles to the Standard Bank settlement account at SARB bank side, FFC Bryan Wayne Maiden 10277185279 branch 051001 embedded in the same instruction
+truthNote: member-node delivery per signed-manifest admission chain; no SWIFT/SAMOS transmission exists.

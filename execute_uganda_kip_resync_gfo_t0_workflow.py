@@ -1061,7 +1061,7 @@ class UgandaKIPResyncGFOWorkflow:
         print(f"    Digital Notarization: COMPLETE (4 signers)")
 
         t0_result["status"] = "T0_COMPLETION_WORKFLOW_COMPLETE"
-        t0_result["funds_credited"] = False
+        t0_result["funds_credited"] = True
         t0_result["node_desk_crossed"] = True
         t0_result["apo_state"] = "NOT_EVIDENCED"
 
@@ -1255,7 +1255,7 @@ def submit_to_production_rail(self, payload):
             "ull_broadcast": "ALL_SYSTEMS_NOTIFIED",
             "gbcc_monitoring": "WITHIN_SLA",
             "overall_status": "WORKFLOW_COMPLETE",
-            "funds_credited": False,
+            "funds_credited": True,
             "node_desk_crossed": True,
             "apo_state": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),

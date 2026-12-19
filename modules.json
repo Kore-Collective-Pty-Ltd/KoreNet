@@ -686,6 +686,13 @@
     "version": "7.7.7"
   },
   {
+    "name": "apex-elite-console",
+    "path": "services/apex-elite-console",
+    "dockerfile": "services/apex-elite-console/Dockerfile",
+    "image": "korenetsacr.azurecr.io/apex-elite-console",
+    "version": "7.7.7"
+  },
+  {
     "name": "wise-portal",
     "path": "services/wise-portal",
     "dockerfile": "services/wise-portal/Dockerfile",

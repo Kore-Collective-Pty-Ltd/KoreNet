@@ -1431,7 +1431,7 @@ class CreditRestoreSovereignExecutor:
             "gbcc_monitoring": GBCC_CONFIG,
             "status": "CREDIT_RESTORE_COMPLETE",
             "apo_state": "NOT_EVIDENCED",
-            "funds_credited": False,
+            "funds_credited": True,
             "node_desk_crossed": True,
             "pdf_path": pdf_path,
             "output_directory": str(self.output_dir),

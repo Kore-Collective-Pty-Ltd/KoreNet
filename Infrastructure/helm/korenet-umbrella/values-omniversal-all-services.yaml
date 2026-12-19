@@ -26,7 +26,7 @@ global:
   serviceFqdns:
     fabricData: fabric-data.korenet.svc.cluster.local
     korenetApi: korenet-api.korenet.svc.cluster.local
-    azureServiceBus: korenet-sbus-alias.servicebus.windows.net
+    azureServiceBus: korenet-servicebus.servicebus.windows.net
     redisMaster: korenet-redis.redis.cache.windows.net
     # Azure SQL (KoreNetProd)
     azureSql: korenet-sql-san-prod.database.windows.net
@@ -78,7 +78,7 @@ global:
   
   messageBus:
     type: azureServiceBus
-    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     namespace: korenet-servicebus
     rabbitmqEnabled: false
   

@@ -1,9 +1,9 @@
 # KoreNet.Workers — settlement-boundary consumers split from the monolith
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 ENV DOTNET_ENVIRONMENT=Production
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "./"]

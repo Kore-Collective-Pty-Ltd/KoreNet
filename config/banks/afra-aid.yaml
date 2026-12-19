@@ -1,0 +1,16 @@
+bankCode: AFRAID
+bankName: AFRA-AID — owner-named sovereign institution (details pending)
+swiftCode: AFRAIDZX
+institutionClass: SOVEREIGN_INSTITUTION
+jurisdiction:
+  country: ZA
+  regulator: PENDING_OWNER_DETAILS
+  region: AFRICA
+  timezone: Africa/Johannesburg
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

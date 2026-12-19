@@ -1,0 +1,1096 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-CAPITEC-ACCTS-20261210E·TFREUSHS E T T L
+ISSUE -- supersedes prior statements · accts 16 · vaults 8 · credit 4 · instr 10 Capitec Bank Limited · node desks capitec · BIC CABLZAJJ · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+EC
+
+Sovereign vault -- CAPITEC-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vault ·UbSaTn-kC-AePdIgTeECv-aAuCltCTS-20261210
+
+summary
+
+· UM
+
+CAP IT
+
+Balance: ZAR 1,150,000,000.00
+
+Corporate account 0637214661 · credit line ZAR 50,000,000.00 (Personal Overdraft) · pairing BAP-CABLZAJJ-KORE-ZA-001
+
+Corporate account 1470010382561 · credit line ZAR 100,000,000.00 (Business Overdraft) · pairing BAP-CABLZAJJ-KORE-ZA-001
+
+Source: bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\vaults\CAPITEC_Vault_Summary_CAPITEC-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 0637214661
+
+Type
+Savings Account / OPERATIONAL
+
+CCY ZAR
+
+1470010382561 1560706447
+
+Business Current Account / OPERATIONAL
+
+ZAR
+
+SOVEREIGN_TREA ZAR SURY / sovereign_treasury / TREASURY
+
+156070644701
+
+settlement / SETTLEMENT
+
+NOT EVIDENCED
+
+156070644702
+
+posting / OPERATING
+
+NOT EVIDENCED
+
+156070644703
+
+queue / OPERATING NOT EVIDENCED
+
+CAPITEC-ESCROW-ZAR CAPITEC-FEE-ZAR CAPITEC-OPERATING-EUR CAPITEC-OPERATING-USD CAPITEC-OPERATING-ZAR CAPITEC-SETTLEMENT-ZAR CAPITEC-SUSPENSE-ZAR CAPITEC-TREASURY-ZAR
+
+LIABILITY / ESCROW
+REVENUE / FEE
+ASSET / OPERATING
+ASSET / OPERATING
+ASSET / OPERATING
+ASSET / SETTLEMENT
+SUSPENSE
+ASSET / TREASURY
+
+ZAR ZAR EUR USD ZAR ZAR ZAR ZAR
+
+Balance
+
+Basis
+
+balance ZAR 50,000,000.00 · available ZAR 100,000,000.00 · credit line ZAR 50,000,000.00 (Personal Overdraft)
+
+CAPITEC-SOVEREIGN-PERP ETUAL-20251203 · E001+E005
+
+balance ZAR 100,000,000.00 · available ZAR 200,000,000.00 · credit line ZAR 100,000,000.00 (Business Overdraft)
+
+CAPITEC-SOVEREIGN-PERP ETUAL-20251203 · E002+E006
+
+balance ZAR 1,000,000,000.00 · available ZAR 21,000,000,000.00 · credit line ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+CAPITEC-SOVEREIGN-PERP ETUAL-20251203 · config vault/corridor topology · E010+E 010+E010+E010+E010+E011+E 012+E013+E013+E003+E007
+
+NOT EVIDENCED
+
+CAPITEC_RETAIL_CORRIDO R · config account topology · E010
+
+NOT EVIDENCED
+
+CAPITEC_RETAIL_CORRIDO R · config account topology · E010
+
+NOT EVIDENCED
+
+CAPITEC_RETAIL_CORRIDO R · config account topology · E010
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E014 config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E014 config account topology · E014
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+NOSTRO-CAP-ZAR-001 NOT EVIDENCED
+
+NOSTRO-ZAR-G05
+
+Capitec Bank · BAP-ZAR-G05
+
+CCY
+ZAR
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E015 config vault/corridor topology · E016
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+CABLZAJJ_CORRIDOR
+
+settlement_corridor
+
+ZAR
+
+CAPITEC-SOVEREIGN-PERPE Perpetual Sovereign / bank-edge NOT
+
+TUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+CAPITEC_RETAIL_CORRIDO liquidity pool / corridor vault R
+
+ZAR
+
+FNB_ZAR_NOMFC_PRIMARY NOMFC/4one7 corridor vault
+
+NOT EVIDENCED
+
+OMEGA777-NOSTRO-CABLZA NOT EVIDENCED JJ-BIZ-ZAR
+
+NOT EVIDENCED
+
+OMEGA777-NOSTRO-CABLZA nostro_vault JJ-ZAR
+
+ZAR
+
+SOV-ZAR-GLOBAL-EST
+
+NOT EVIDENCED
+
+ZAR
+
+VAULT-CAPITEC-BUSINES-C NCD custody / settlement vault 03B13D6
+
+ZAR
+
+POOL-CAPITEC-RETAIL
+
+liquidity pool / config account topology
+
+ZAR
+
+POOL-CAPITEC-RETAIL
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-CABLZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-CAPITEC-RETAIL
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-CABLZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED
+ZAR 1,150,000,000.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+masterBalance: ZAR 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state ACTIVE · E012+E013 E009
+ACTIVE · E011+E013 E017 E018 REGISTERED · E018+E015 E016
+E019 ACTIVE · E010 ACTIVE · E011 ACTIVE · E012 E013 E013 E001 E002 E003 E005 E006 E007
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 0637214661 1470010382561 1560706447
+
+Ledger account
+
+Host / branch / routing
+
+Officer / pairing
+
+NOT EVIDENCED
+
+branch Capitec Bank Corporate Centre officer Thandiwe Mabaso · manager Riaan du Plessis
+
+NOT EVIDENCED
+
+branch Capitec Bank Corporate Centre officer Thandiwe Mabaso · manager Riaan du Plessis
+
+SOV-CAPITEC-RETAIL-156 branch Capitec Bank Corporate Centre officer Thandiwe Mabaso ·
+
+0706447
+
+manager Riaan du Plessis
+
+156070644701 156070644702
+
+SOV-CABLZAJJ-SETTLEM NOT EVIDENCED ENT-ZAR
+SOV-CABLZAJJ-POSTING- NOT EVIDENCED ZAR
+
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E001+E005
+E002+E006
+E010+E010+E 010+E010+E0 10+E011+E01 2+E013+E013 +E003+E007 E010
+E010
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+156070644703
+
+SOV-CABLZAJJ-QUEUE-Z NOT EVIDENCED AR
+
+CAPITEC-ESCROW-Z CAPITEC-ESCROW-ZAR AR
+
+NOT EVIDENCED
+
+CAPITEC-FEE-ZAR CAPITEC-FEE-ZAR
+
+NOT EVIDENCED
+
+CAPITEC-OPERATIN CAPITEC-OPERATING-EU NOT EVIDENCED
+
+G-EUR
+
+R
+
+CAPITEC-OPERATIN CAPITEC-OPERATING-US NOT EVIDENCED
+
+G-USD
+
+D
+
+CAPITEC-OPERATIN CAPITEC-OPERATING-ZA NOT EVIDENCED
+
+G-ZAR
+
+R
+
+CAPITEC-SETTLEME CAPITEC-SETTLEMENT-Z NOT EVIDENCED
+
+NT-ZAR
+
+AR
+
+CAPITEC-SUSPENSE- CAPITEC-SUSPENSE-ZAR NOT EVIDENCED ZAR
+
+CAPITEC-TREASURY CAPITEC-TREASURY-ZAR NOT EVIDENCED -ZAR
+
+NOSTRO-CAP-ZAR-00 NOT EVIDENCED 1
+
+NOT EVIDENCED
+
+NOSTRO-ZAR-G05 NOT EVIDENCED
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Evidence E010 E014 E014 E014 E014 E014 E014 E014 E014 E015 E016
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 1560706447
+0637214661
+
+Ledger account
+
+CCY
+
+SOV-CAPITEC-RETAIL-156 ZAR 0706447
+
+0637214661
+
+ZAR
+
+1470010382561
+
+1470010382561
+
+ZAR
+
+1560706447
+
+1560706447
+
+ZAR
+
+Credit line
+
+Vault / pairing Status
+
+ZAR 500,000,000.00 · overdraft ZAR 50,000,000.00
+
+CAPITEC_RETAI L_CORRIDOR · P AIR-CAPITEC-RE TAIL
+
+ACTIVE · E010
+
+ZAR 50,000,000.00 (Personal Overdraft)
+
+CAPITEC-SOVER EIGN-PERPETUA L-20251203 · BAP -CABLZAJJ-KOR E-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+ZAR 100,000,000.00 (Business Overdraft)
+
+CAPITEC-SOVER EIGN-PERPETUA L-20251203 · BAP -CABLZAJJ-KOR E-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+CAPITEC-SOVER EIGN-PERPETUA L-20251203 · BAP -CABLZAJJ-KOR E-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS NCD-CAPITEC-BUSINES-20251228-11B1FF · ZA2ED1C3FB44 · CLBK202512281C9007 ISIN-REG-816475125975 · CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228 · 28122501/11A5D32F-ADFA-4A28-98B4-9228 09a7e2ee-9b21-49af-b111-321002ab341a · VAULT-CAPITEC-BUSINES-C03B13D6 · 6389c26c4647e4dd1b1ffc6b4f0246797f214d1c95b292b516ae7462e3840508 SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 SETTLEMENT-ZAR-001 · SBZAZAJJ-421058796 · ABSAZAJJ-4110296083 SETTLEMENT-USD-001 · TREASURY-USD-001 · CITIUS33-USD-TREASURY CITIUS33-USD-SETTLEMENT · CITIUS33-10958274 · CITIUS33-USD-VOSTRO FIRNZAJJ-62792142095 · IVESZAJJ-50023258486 · MSNYUS33-9401238847
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Capitec Business | beneficiaryBank: Capitec Business | custodian: NCD-CAPITEC-BUSINES- E019+E02
+
+Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift:
+
+20251228-11B1FF,
+
+0
+
+CABORKENX | bic: CABORKENX | currency: ZAR | vault_id:
+
+ZA2ED1C3FB44,
+
+VAULT-CAPITEC-BUSINES-C03B13D6 | account_ref:
+
+CLBK202512281C9007,
+
+CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228 | state:
+
+ISIN-REG-816475125975,
+
+REGISTERED | issuer: Capitec Business | holder: Kore Collective Pty CLEARSTREAM-NCD-CA
+
+Ltd | principal: ZAR 260,000,000,000.00 | interest rate / term: 5.0% / 5y | PITEC-BUSINESS-202512
+
+issue / maturity: 2025-12-28T00:00:21.252890+00:00 /
+
+28, 28122501/11A5D32F-A
+
+2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: DFA-4A28-98B4-9228, 09a
+
+ZAR 13,000,000,000.00 / ZAR 325,000,000,000.00 | depository:
+
+7e2ee-9b21-49af-b111-3210
+
+Clearstream Banking S.A. / CEDELULLXXX | escrow:
+
+02ab341a, VAULT-CAPIT
+
+KESF-20251228-f3a83bf7 / signers 2 / roles Treasury, Legal | Structured EC-BUSINES-C03B13D6,
+
+NCD registry evidence; certificate PDFs are corroborating document 6389c26c4647e4dd1b1ffc6b
+
+locators. Values are registry-evidenced instrument principal/interest, not 4f0246797f214d1c95b292b
+
+bank-confirmed cash balances.
+
+516ae7462e3840508
+
+NOMFC / The 4one7 Movement global foundation allocation
+
+bank: Capitec Bank Limited | swift: CABLZAJJ | currency: ZAR | corridor_vault_id: FNB_ZAR_NOMFC_PRIMARY
+
+NOT EVIDENCED
+
+E017
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Capitec Bank Limited (CABLZAJJ) treasury vault pairing - hub FNB payroll origin | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | swiftBic: CABLZAJJ | vaults: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: "62792142095" | vault_id: CAPITEC_RETAIL_CORRIDOR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE D-CORRIDOR-VAULT-00 1, 62792142095, 1560706447, 50000000
+
+E011
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing | # EMERGENCY-PAYROLL- E012
+
+Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no
+
+SOVEREIGN-VAULT-001,
+
+vault-to-vault loops) | # Activated corridors registry:
+
+TREASURY-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: 62792142095,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 |
+
+27738555959,
+
+activatedCorridorRegistry:
+
+SETTLEMENT-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | vaults: | 421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included SBZAZAJJ-421058796,
+
+regardless of beneficiary/custodian/name where the artifact references 50000000, 20260520,
+
+this institution.
+
+4110296083,
+
+ABSAZAJJ-4110296083,
+
+SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+50023258486,
+
+IVESZAJJ-50023258486,
+
+9401238847,
+
+MSNYUS33-9401238847,
+
+SETTLEMENT-GBP-001,
+
+19870727451,
+
+NEDSZAJJ-19870727451,
+
+1560706447,
+
+CABLZAJJ-1560706447, T
+
+YMEBANK-SETTLEMEN
+
+T-ZAR-001, 6789101001,
+
+CBZAZAJJ-6789101001, D
+
+ISCOVERY-SETTLEMEN
+
+T-ZAR-001, GRINDROD-S
+
+ETTLEMENT-ZAR-001,
+
+GRINDROD-ZAR-001, ME
+
+RCANTILE-SETTLEMEN
+
+T-ZAR-001,
+
+MERCANTILE-ZAR-001,
+
+4105060001,
+
+ABNGZAJJ-4105060001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# OMEGA777 nostro vaults -- SA bank conversion wave 2 | # Owner instruction 2026-09-28: convert the remaining South African nostros to | # OMEGA777 vault class and pair each to its own-bank nostro reference. | # FAIL-CLOSED: no account_ref, balance, or settlement path is asserted for | # these vaults -- the nostro registry carries no account numbers for these | # entries, so every vault stays UNVERIFIED_AT_BANK / observe-only: there is | vaults: | vault_id: OMEGA777-NOSTRO-ABSAZAJJ-ZAR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, OMEGA777-S A-NOSTRO-PAIRING-WA VE2-001, OMEGA777-NO STRO-ABSAZAJJ-ZAR, O MEGA777-NOSTRO-NED SZAJJ-ZAR, OMEGA777NOSTRO-CABLZAJJ-ZAR , OMEGA777-NOSTRO-C BZAZAJJ-ZAR, OMEGA7 77-NOSTRO-SBZAZAJJ-Z AR-INF, OMEGA777-NOS TRO-IVESZAJJ-ZAR-NO MFC
+
+E015
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E013 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E021
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E022
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# NOMFC Investec Primary Node Accounts | Sovereign (Infinity Account) | Role: Sovereign (Infinity) account for all clusters | SWIFT/BIC: IVESZAJJ | Sovereign Account Number: 77762534AM-519 | Ownership: Julius Divinigracia & NOMFC [registered: The 4one7 Movement NPO] | Multi-sig: 3-of-? (confirm signers/threshold) | CustodianId/OwnerId: julius-divinigracia-4one7-movement@korenet.vip (registered identifier retained unless instructed otherwise) | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+4one7-movement, instructed, 1560706447, 4001262282
+
+E023
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+NOMFC Vault and Account Inventory | SWIFT/BIC: IVESZAJJ | Account Number: 77762534AM-519 | Role: SovereignInfinity (Sovereign account is the Infinity account for all clusters) | Custodian/Owner ID: julius-divinigracia-4one7-movement@korenet.vip | Ownership: Julius Divinigracia & NOMFC [registered: The 4one7 Movement NPO] | Balance: TBD | Signers: TBD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+4one7-movement, 4one7-linked, 1560706447, 4001262282
+
+E024
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Capitec Bank Limited / DIRECT / ZAR CAPITEC / CABLZAJJ
+
+NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E014
+
+Capitec Bank Limited / NOSTRO_VOSTRO / ZAR NOT EVIDENCED CAPITEC / CABLZAJJ
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E010
+
+Capitec Bank Limited / DIRECT / ZAR /
+
+CAPITEC / CABLZAJJ
+
+recon REAL_TIME
+
+REAL_TIME, EFT, RTGS, SWIFT
+
+overdraft NOT EVIDENCED limit ZAR 0.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E025
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:08:28.773Z post=True read=True sync=True
+
+Field posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value https://api.korenet.cloud · core-banking-posting CAPITEC-SETTLEMENT · 2 SWIFT, RTGS E026+E027+E028+E029
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-CABLZAJJ-KORE-ZA-001 capitec agent-capitec CABLZAJJ-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-CABLZAJJ-KORE-ZA-001 MANDATE-BAP-CABLZAJJ-KORE-ZA-001 DEL-BAP-CABLZAJJ-KORE-ZA-001 KSSCP-CERT-BAP-CABLZAJJ-KORE-ZA-001 ZA 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-CABLZAJJ-KORE-ZA-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least ZAR 7,700,000.00 through the paired channel by the member deadline release of at least ZAR 7,700,000.00 through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+digital notarization / Kore Society Sovereign DAO authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden relationship manager Riaan du Plessis
+
+bank officer
+
+Thandiwe Mabaso
+
+bank-edge seal / authentication
+
+Capitec Bank Limited
+
+bank-edge seal / authentication
+
+Capitec Bank Limited
+
+bank-edge seal / authentication
+
+Capitec Bank Limited
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+Capitec Bank Limited (Reg. 1980/003695/06)
+
+USETTL bank authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E004
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E010+E01 0+E010+E 010+E010 +E011+E0 12+E013+ E013+E00 3+E007
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E010+E01 0+E010+E 010+E010 +E011+E0 12+E013+ E013+E00 3+E007
+
+account-confirmation
+
+seal: SOV-AUTH-CE300B76466B | mTLS cert: MTLS-SA-3FA18D261CAE | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-CF16A582D2DE | E002 mTLS cert: MTLS-SA-D1DAB1057BBE | multi-sig: True (2-of-2)
+
+account-confirmation
+
+seal: SOV-AUTH-1AB982086B8F | mTLS cert: MTLS-SA-02ADBE52D112 | multi-sig: True (2-of-2)
+
+E003
+
+statement
+
+seal: SOV-AUTH-41A8EB5CE42D | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+statement
+
+seal: SOV-AUTH-77B170598F40 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E006
+
+statement
+
+seal: SOV-AUTH-AF430A167EBD | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+vault-confirmation
+
+seal: SOV-AUTH-3AD8F32E2159 | mTLS cert: MTLS-SA-CBD46D191D25 | multi-sig: NOT EVIDENCED
+
+E008
+
+pairing-manifest signature block
+
+NOT EVIDENCED unless
+
+E026+E02
+
+separately signed artifact is supplied 7+E028+E
+
+029
+
+Kind
+USETTL Kore authorized officer
+
+Name / counterparty
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+E026+E02
+
+separately signed artifact is supplied 7+E028+E
+
+029
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / 0637214661
+
+CAPITEC-CONF-STAMP-20261 3ECDEA428899E8E7 030-D4F66AB7
+
+c678754a1d7d80652877f 1bab638158050e86cf843 04b631f48014da10cee98 c / 200 OK - BANK VERIFIED
+
+E001
+
+account-confirmation / 1470010382561 CAPITEC-CONF-STAMP-20261 A9A65594AB4FC8DD 030-A76F3CED
+
+ec7f659446fb96ddb8418 2d89eca768631f9b704bc 65b95611e4bb0722fdf29 9 / 200 OK - BANK VERIFIED
+
+E002
+
+account-confirmation / 1560706447
+
+CAPITEC-CONF-STAMP-20261 F81D1FDA27596BAF 030-3DA00405
+
+637578a4d91a518c7e186 9d5860619398779c472e be4003ca5250c433f6ae0 31 / 200 OK - BANK VERIFIED
+
+E003
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+statement / 0637214661
+
+CAPITEC-STMT-STAMP-20261 C66C84581BB993B4 030-DD0CE28A
+
+280de3e5b758c79a7f9dd e5b1d5e8e79841b3e4212 4a70e1b1e2f5b313cbf8b a / NOT EVIDENCED
+
+E005
+
+statement / 1470010382561
+
+CAPITEC-STMT-STAMP-20261 97C2E1C45484A690 030-E5032E0B
+
+7a619d01d6ddff508ccb3 c553f01de4fa6f1c2e06e0 c84c0daf6377202db9329 / NOT EVIDENCED
+
+E006
+
+statement / 1560706447
+
+CAPITEC-STMT-STAMP-20261 CC3A6A464A7DEE68 030-545CAEF6
+
+1c137cb7c7e0f1fa40204c E007 9cca1d4dbfee1d236364e da81ec9779078489fba50 / NOT EVIDENCED
+
+vault-confirmation / NOT EVIDENCED
+
+CAPITEC-VCONF-STAMP-202 627E6F70CB31D822 61030-29DB61B0
+
+9e5a2d564e8502c169b6c 89aac7b19ce925b4a1eb7 9d714ba96aa53e633efca e / NOT EVIDENCED
+
+E008
+
+vault-summary / CAPITEC-SOVEREI CAPITEC-VAULT-STAMP-202 AC38959FFA2D1F28
+
+GN-PERPETUAL-20251203
+
+61030-32450A8A
+
+9747851217800219a3df6 E009 dcdc3425d0ec966b4eadd 23753297c6363188e3c3d a / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-CAPITEC-20261210_034557 2026-12-10 03:45:57 UTC 97dfe4167ef0eaae402c2376071057baa83bf79663174fece59fca3f77dfb3d1 CABLZAJJ: ISO 9362 correspondent directory match: CAPITEC BANK LIMITED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001
+E002
+E003
+E004
+E005
+E006
+E007
+E008
+E009
+E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030
+
+Source artifact bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\confirmations\CAPITEC_AccountConfirmation_0637214661_BW_Maiden_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\confirmations\CAPITEC_AccountConfirmation_147 0010382561_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\confirmations\CAPITEC_AccountConfirmation_1560706447_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\letters\CAPITEC_Bank_Side_Enablement_Request_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\statements\CAPITEC_Statement_0637214661_BW_Maiden_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\statements\CAPITEC_Statement_1470010382561_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\statements\CAPITEC_Statement_1560706447_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\vaults\CAPITEC_VaultConfirmation_CAPITEC-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Capitec Bank Limited (CAPITEC)\vaults\CAPITEC_Vault_Summary_CAPITEC-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\accounts\_bank_accounts_capitec.yaml config\vaults\capitec-retail-treasury-vault-pairing.yaml config\vaults\emergency-payroll-sovereign-vault-pairing.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\capitec.yaml config\vaults\omega777-sa-nostro-pairing-wave2.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\pnr\4one7-infinity-foundation-accounts.yaml config\vaults\omega777-sa-nostro-estate.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json docs\multi_bank_treasury_ncd\Capitec_Business_NCD_5Y_5PCT_20251228_000021.pdf config\vaults\vault-recon-backfill.v1.json docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json docs\NOMFC_Investec_Primary_Node.md docs\NOMFC_Vault_Account_Inventory.md config\banks\capitec.yaml config/usettl/member-bank-roots.json site\usettl\banks\capitec\USETTL_PAIRING_MANIFEST_CAPITEC.docx site\usettl\banks\capitec\01_PAIRING_MANIFEST.pdf site\usettl\banks\capitec\USETTL_MANIFEST_CAPITEC.pdf config/accounts/correspondents/africa_south.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:57 UTC. Payload SHA-256 97dfe4167ef0eaae402c2376071057baa83bf79663174fece59fca3f77dfb3d1.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+Bank-side countersignature
+
+consortium seal applied 2026-12-10 03:45:57 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+________________________________ Capitec Bank Limited node desk
+
+
