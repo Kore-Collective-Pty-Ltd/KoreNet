@@ -65,6 +65,17 @@ EVIDENCE_DIR = Path(os.environ.get(
     "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO_ROOT / "deployments" / "sovereign_evidence"))
 PAIRING_CONFIG = REPO_ROOT / "config" / "vaults" / "kraken-vault-pairing.yaml"
 
+# Sovereign evidence artifacts are resolved dynamically: the newest artifact
+# matching each family pattern wins (optionally pinned via params
+# sovereignEvidenceCorrelation). Fresh genuine evidence always satisfies the
+# gate; the original May generation is simply the oldest candidate.
+SOVEREIGN_EVIDENCE_PATTERNS = {
+    "boardSignoff": "full_bank_onboarding/board_signoffs/deutsche-bank-*.json",
+    "fullOnboarding": "full_bank_onboarding/full-onboard-*.json",
+    "globalActivation": "global_activations/global-*.json",
+}
+
+# Kept for backwards-compatibility evidence references in tests and docs.
 SOVEREIGN_EVIDENCE_ARTIFACTS = {
     "boardSignoff": "full_bank_onboarding/board_signoffs/deutsche-bank-SOV-RESUME-ALL-20260521.json",
     "fullOnboarding": "full_bank_onboarding/full-onboard-SOV-RESUME-ALL-20260521.json",
@@ -224,27 +235,94 @@ def validate_scalar_params(params: dict) -> Optional[str]:
     return None
 
 
-def check_sovereign_evidence() -> Dict[str, Any]:
+def _validate_board_signoff(data: Any) -> Dict[str, bool]:
+    blob = json.dumps(data).lower() if not isinstance(data, str) else data.lower()
+    return {
+        "bankSlugOk": "deutsche-bank" in blob,
+        "bicOk": "deutdeff" in blob,
+    }
+
+
+def _validate_full_onboarding(data: Any) -> Dict[str, Any]:
+    """The artifact must cover deutsche-bank with overallOk true and must not be
+    a dry-run report (a rehearsal artifact is evidence of nothing)."""
+    out: Dict[str, Any] = {"coversBank": False, "overallOk": False, "notDryRun": True}
+    if not isinstance(data, dict):
+        return out
+    if data.get("dryRun") is True:
+        out["notDryRun"] = False
+    for entry in data.get("results") or []:
+        if isinstance(entry, dict) and entry.get("slug") == "deutsche-bank":
+            out["coversBank"] = True
+            out["overallOk"] = entry.get("overallOk") is True
+            if entry.get("dryRun") is True:
+                out["notDryRun"] = False
+            break
+    return out
+
+
+def _resolve_evidence_artifact(label: str, correlation_pin: Optional[str]) -> tuple:
+    """Newest matching artifact wins; when correlation_pin is set only artifacts
+    whose filename contains it are candidates. Returns (path, data, problem)."""
+    pattern = SOVEREIGN_EVIDENCE_PATTERNS[label]
+    candidates = sorted(EVIDENCE_DIR.glob(pattern),
+                        key=lambda p: p.stat().st_mtime if p.is_file() else 0,
+                        reverse=True)
+    if correlation_pin:
+        candidates = [c for c in candidates if correlation_pin in c.name]
+    problems: List[str] = []
+    for path in candidates:
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            problems.append(f"{path.name}: unreadable ({str(exc)[:80]})")
+            continue
+        # full-onboarding artifacts from runs of other banks do not cover
+        # deutsche-bank — skip them rather than failing on them.
+        if label == "fullOnboarding":
+            v = _validate_full_onboarding(data)
+            if not v["coversBank"] and len(candidates) > 1:
+                continue
+        return path, data, None
+    problem = problems[-1] if problems else "no artifact matches pattern"
+    return None, None, problem
+
+
+def check_sovereign_evidence(params: Optional[dict] = None) -> Dict[str, Any]:
+    params = params or {}
+    correlation_pin = params.get("sovereignEvidenceCorrelation")
     result: Dict[str, Any] = {"gate": "sovereignEvidence", "artifacts": {}}
+    if correlation_pin:
+        result["correlationPin"] = correlation_pin
     all_ok = True
-    for label, rel in SOVEREIGN_EVIDENCE_ARTIFACTS.items():
-        path = EVIDENCE_DIR / rel
-        entry: Dict[str, Any] = {"path": str(path), "present": path.is_file()}
-        if entry["present"]:
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-                entry["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-                if label == "boardSignoff":
-                    blob = json.dumps(data).lower()
-                    entry["bankSlugOk"] = "deutsche-bank" in blob
-                    entry["bicOk"] = "deutdeff" in blob
-                    entry["valid"] = entry["bankSlugOk"] and entry["bicOk"]
-                else:
-                    entry["valid"] = True
-            except (json.JSONDecodeError, OSError) as exc:
-                entry["valid"] = False
-                entry["error"] = str(exc)[:200]
-        if not entry.get("present") or entry.get("valid") is False:
+    for label in SOVEREIGN_EVIDENCE_PATTERNS:
+        path, data, problem = _resolve_evidence_artifact(label, correlation_pin)
+        entry: Dict[str, Any] = {"path": str(path) if path else None,
+                                 "present": path is not None}
+        if path is not None:
+            entry["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            if label == "boardSignoff":
+                v = _validate_board_signoff(data)
+                entry.update(v)
+                entry["valid"] = v["bankSlugOk"] and v["bicOk"]
+            elif label == "fullOnboarding":
+                v = _validate_full_onboarding(data)
+                entry.update(v)
+                entry["valid"] = v["coversBank"] and v["overallOk"] and v["notDryRun"]
+                if not entry["valid"]:
+                    entry["problem"] = ("artifact does not show a completed non-dry-run "
+                                        "deutsche-bank onboarding (coversBank/overallOk/notDryRun)")
+            else:
+                entry["valid"] = True
+                if isinstance(data, dict) and data.get("dryRun") is True:
+                    entry["valid"] = False
+                    entry["problem"] = "artifact is a dry-run report — evidence of nothing"
+        else:
+            entry["valid"] = False
+            entry["problem"] = problem
+        if not entry.get("valid"):
             all_ok = False
         result["artifacts"][label] = entry
     result["status"] = "PASS" if all_ok else "FAIL"
@@ -561,7 +639,7 @@ def phase_kraken_credit(transport: Transport, api_base: str, cid: str, kore_id: 
 def run_preflight(transport: Transport, api_base: str, cid: str, params: dict) -> Dict[str, Any]:
     jwt_token, jwt_source = resolve_fleet_jwt()
     gates: Dict[str, Any] = {}
-    gates["sovereignEvidence"] = check_sovereign_evidence()
+    gates["sovereignEvidence"] = check_sovereign_evidence(params)
     gates["pairingConfig"] = check_pairing_config(params)
     gates["ullBridgeHealth"] = probe_bridge_health(transport, api_base, cid, jwt_token)
     gates["krakenSecretsExistence"] = check_kraken_secrets_exist()
