@@ -29,7 +29,7 @@ service:
   targetPort: 5026
   name: http
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
