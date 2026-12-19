@@ -348,7 +348,7 @@ CREATE TABLE overdraft_releases (
     id UNIQUEIDENTIFIER PRIMARY KEY,
     release_ref NVARCHAR(128) UNIQUE NOT NULL,
     facility_id UNIQUEIDENTIFIER REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
-    drawdown_id UNIQUEIDENTIFIER REFERENCES overdraft_drawdowns(id) ON DELETE SET NULL,
+    drawdown_id UNIQUEIDENTIFIER REFERENCES overdraft_drawdowns(id) ON DELETE NO ACTION,
     amount NUMERIC(20,2) NOT NULL,
     auth_level NVARCHAR(64),
     lick_signature NVARCHAR(MAX),
