@@ -49,6 +49,41 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
         }
         /// <summary>
+        /// Shared-secret signature gate for the anonymous ingest/* receivers.
+        /// Secret resolves env POST_SETTLEMENT_WEBHOOK_SECRET -> config
+        /// PostSettlement:WebhookSecret -> Key Vault POST-SETTLEMENT-WEBHOOK-SECRET.
+        /// When a secret is configured the timestamped-HMAC scheme
+        /// (X-Webhook-Signature / X-Webhook-Timestamp over the raw body) is
+        /// enforced and unsigned calls get 401. When NO secret is configured the
+        /// request is accepted with a warning — these ingest endpoints return
+        /// simulated receipts (persisted: false) and mutate nothing.
+        /// TODO(owner): provision POST_SETTLEMENT_WEBHOOK_SECRET to fail closed.
+        /// </summary>
+        private async Task<IActionResult?> VerifyIngestSignatureAsync(string endpoint, CancellationToken ct)
+        {
+            var secret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                "POST_SETTLEMENT_WEBHOOK_SECRET", "PostSettlement:WebhookSecret",
+                "POST-SETTLEMENT-WEBHOOK-SECRET", _configuration, _logger, ct);
+
+            var (outcome, _) = await WebhookSignatureVerifier.VerifyAsync(Request, secret, ct: ct);
+            switch (outcome)
+            {
+                case WebhookSignatureVerifier.VerifyOutcome.Valid:
+                    return null;
+                case WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+                    // TODO(owner): unsigned ingest — no secret configured.
+                    _logger.LogWarning(
+                        "PostSettlement {Endpoint} accepted WITHOUT signature verification: no POST_SETTLEMENT_WEBHOOK_SECRET configured",
+                        endpoint);
+                    return null;
+                default:
+                    _logger.LogWarning(
+                        "PostSettlement {Endpoint} rejected: signature verification failed ({Outcome})",
+                        endpoint, outcome);
+                    return Unauthorized(new { error = "invalid_signature", detail = outcome.ToString() });
+            }
+        }
+        /// <summary>
         /// Ingest Bank Ack.
         /// </summary>
         /// <param name="request">The request payload.</param>
@@ -59,10 +94,16 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/bank-ack")]
-        // TODO(owner): requires signature verification — currently anonymous
+        // Webhook signature contract: X-Webhook-Signature/X-Webhook-Timestamp
+        // timestamped HMAC over the raw body, enforced whenever
+        // POST_SETTLEMENT_WEBHOOK_SECRET / PostSettlement:WebhookSecret / Key
+        // Vault POST-SETTLEMENT-WEBHOOK-SECRET is provisioned.
         [AllowAnonymous]
+        [EnableRequestBodyBuffering]
         public async Task<IActionResult> IngestBankAck([FromBody] IngestBankAckRequest request, CancellationToken ct)
         {
+            var ingestAuth = await VerifyIngestSignatureAsync("ingest/bank-ack", ct);
+            if (ingestAuth != null) return ingestAuth;
             try
             {
                 _logger.LogInformation("Ingesting bank ACK for payment {PaymentId}, role: {BankRole}, status: {AckStatus}",
@@ -117,10 +158,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/settlement-confirmation")]
-        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
+        [EnableRequestBodyBuffering]
         public async Task<IActionResult> IngestSettlementConfirmation([FromBody] IngestSettlementConfirmationRequest request, CancellationToken ct)
         {
+            var ingestAuth = await VerifyIngestSignatureAsync("ingest/settlement-confirmation", ct);
+            if (ingestAuth != null) return ingestAuth;
             try
             {
                 _logger.LogInformation("Ingesting settlement confirmation for payment {PaymentId}, clearing system: {ClearingSystem}",
@@ -175,10 +218,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/posting-visibility")]
-        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
+        [EnableRequestBodyBuffering]
         public async Task<IActionResult> IngestPostingVisibility([FromBody] IngestPostingVisibilityRequest request, CancellationToken ct)
         {
+            var ingestAuth = await VerifyIngestSignatureAsync("ingest/posting-visibility", ct);
+            if (ingestAuth != null) return ingestAuth;
             try
             {
                 _logger.LogInformation("Ingesting posting visibility for payment {PaymentId}, visible: {IsVisible}",

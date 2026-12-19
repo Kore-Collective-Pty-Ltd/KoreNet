@@ -122,6 +122,87 @@ class CommandCenterSnapshotTests(TestCase):
             self.assertEqual(cc.main(["--registry", str(bad), "--out", str(out)]), 1)
             self.assertFalse(out.exists())
 
+    def test_omega_topology_covers_every_supernode_without_inventing_control_planes(
+        self,
+    ):
+        snap = _build()
+        topology = snap["omegaTopology"]
+        self.assertEqual(topology["schema"], "korenet.omega-topology/v1")
+        self.assertEqual(
+            topology["evidenceMode"], "BUILD_TIME_DECLARED_AND_SOURCE_EVIDENCE_ONLY"
+        )
+        planes = {p["id"]: p for p in topology["superPlanes"]}
+        self.assertEqual({"SUPER01", "SUPER02", "SUPER03"}, set(planes))
+        self.assertNotIn("UNMAPPED", planes)
+        self.assertEqual(
+            sum(p["nodeCount"] for p in planes.values()), len(snap["nodes"])
+        )
+        for plane in planes.values():
+            self.assertIn("DERIVED_PRESENTATION", plane["evidenceState"])
+            self.assertIn("NOT_A_REGISTERED_CONTROL_PLANE", plane["evidenceState"])
+
+    def test_node_desk_topology_is_runbook_evidence_not_runtime_assertion(self):
+        node_desk = _build()["omegaTopology"]["nodeDesk"]
+        self.assertEqual(node_desk["runbookId"], "RB-RTN-GLOBAL-DESKS-001")
+        self.assertEqual(node_desk["deskCount"], 33)
+        self.assertEqual(node_desk["usettl"]["memberCount"], 75)
+        self.assertEqual(node_desk["contract"]["movesMoney"], False)
+        self.assertEqual(node_desk["contract"]["submitsBankInstructions"], False)
+        self.assertIn("RUNTIME_NOT_PROBED", node_desk["evidenceState"])
+        self.assertTrue(
+            all("NOT_RUNTIME_PROBED" in d["evidenceState"] for d in node_desk["desks"])
+        )
+
+    def test_kutg_topology_reflects_canonical_source_state_machines(self):
+        kutg = _build()["omegaTopology"]["kutg"]
+        self.assertTrue(kutg["canonicalIdentity"]["sourcePresent"])
+        self.assertEqual(kutg["canonicalIdentity"]["aliasCount"], 21)
+        self.assertEqual(kutg["finality"]["stateCount"], 18)
+        self.assertEqual(kutg["finality"]["terminalState"], "IrrevocablyFinal")
+        self.assertEqual(kutg["settlementStateMachine"]["stateCount"], 7)
+        self.assertEqual(
+            kutg["settlementStateMachine"]["terminalStates"], ["Settled", "Failed"]
+        )
+        self.assertTrue(kutg["settlementStateMachine"]["invalidTransitionRejected"])
+        self.assertTrue(kutg["finality"]["internalEvidenceNeverFinal"])
+        self.assertGreaterEqual(kutg["iso20022"]["modulePathCount"], 1)
+        self.assertTrue(kutg["nodeDeskVerification"]["sourcePresent"])
+
+    def test_settlement_connectors_are_declarative_and_quant_is_fail_closed(self):
+        connectors = _build()["omegaTopology"]["settlementConnectors"]
+        self.assertEqual(connectors["authority"]["executionStage"], "DECLARATION_ONLY")
+        self.assertEqual(connectors["bankInstallExamples"]["count"], 17)
+        quant = connectors["rails"]["quant"]
+        self.assertEqual(quant["status"], "FEATURE_FLAGGED_DISABLED")
+        self.assertFalse(quant["enabled"])
+        self.assertEqual(quant["executionAuthority"], "NONE")
+        self.assertFalse(quant["movesMoney"])
+        self.assertEqual(quant["evidenceState"], "FEATURE_FLAGGED_DISABLED_FAIL_CLOSED")
+        self.assertIn(
+            "NOT_AVAILABLE", connectors["rails"]["tokenizedDeposits"]["evidenceState"]
+        )
+        self.assertIn(
+            "NOT_AVAILABLE",
+            connectors["rails"]["eligibleDigitalAssets"]["evidenceState"],
+        )
+        self.assertTrue(
+            all(
+                c["verificationState"]
+                == "DECLARED_CONFIG_UNVERIFIED_NOT_LIVE_CONNECTIVITY"
+                for c in connectors["bankInstallExamples"]["connectors"]
+            )
+        )
+
+    def test_genesis_topology_is_declared_authority_not_runtime_proof(self):
+        genesis = _build()["omegaTopology"]["genesisBlock07"]
+        self.assertEqual(
+            genesis["evidenceState"], "DECLARED_AUTHORITY_NOT_RUNTIME_PROOF"
+        )
+        self.assertEqual(genesis["executionStage"], "DECLARATION_ONLY")
+        self.assertTrue(genesis["moduleSourcePresent"])
+        self.assertTrue(genesis["genesis"]["canFinalise"])
+        self.assertGreater(genesis["universalSettlement"]["finalisationGateCount"], 0)
+
     def test_account_numbers_are_masked(self):
         text = json.dumps(_build(), ensure_ascii=False)
         self.assertIsNone(re.search(r"\d{6,}", text.replace(SHA, "")))

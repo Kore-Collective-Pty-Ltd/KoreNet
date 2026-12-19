@@ -78,7 +78,7 @@ TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
-    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net"
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
 )
 # Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
@@ -207,11 +207,6 @@ EF_PROJECTS = [
         "context": "KoreNetLedgerDbContext",
     },
     {
-        "id": "efcore-approvalsdbcontext",
-        "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
-        "context": "ApprovalsDbContext",
-    },
-    {
         "id": "efcore-bankservdbcontext",
         "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
         "context": "BankservDbContext",
@@ -292,6 +287,13 @@ EF_PROJECTS_EXEMPT = {
     # service deployment pipelines, not the bulk runner.
     "KoreWorkflow.Fabric.Module",
     "src/KoreNet.AzureSql",
+    # Approvals reads and writes the fabric-owned approval tables through the
+    # dbo synonyms created by migrations-sql/dc16-dbo-fabric-synonyms.sql.
+    # The physical tables are created/owned by the fabric-schema SQL authority
+    # (db/azure-sql/010_consolidated.sql); EF must not try to CREATE TABLE
+    # over the synonyms or seed ownership history for them. Keep the legacy
+    # migration inventory visible here but outside bulk-runner management.
+    "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure",
     # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
     # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
     # bootstrapper already performs the same out-of-band drift reconciliation
@@ -319,6 +321,10 @@ SQL_MIGRATION_SOURCES = [
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
+    # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
+    # path owns its ordering and execution.
+    "db/postgres/migrations": "PostgreSQL dialect owned by the Python PostgreSQL migration path; excluded from SQL Server bulk execution",
     # T-SQL service-schema scripts deferred from bulk execution pending review -
     # they may be owned by individual service deployments.
     "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - deferred pending ownership review",
@@ -337,6 +343,10 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     "services/payment-confirmation-fabric/pcf/migrations": "T-SQL service schema (pcf.StateRecords/StateHistory) owned by payment-confirmation-fabric deployment",
     "services/tier-one-trading/migrations": "T-SQL (001_workspace_sqlserver.sql) - SQL Server service schema owned by tier-one-trading deployment",
     "src/KoreNet.Ksscp/Persistence/Migrations": "T-SQL service schema (ksscp.Registry/RegistryHistory, Latin1_General_100_BIN2 collation) owned by KoreNet.Ksscp",
+    # Retired PostgreSQL deployment trees are evidence/history only. They are
+    # not live SQL Server schema sources and must not fail the coverage gate.
+    "retired/pg-deploy-db-migrations/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
+    "retired/pg-deploy-db-postgres/postgres/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
 }
 
 
@@ -1687,7 +1697,10 @@ def execute_ef_migrations(
         return aggregate
 
     conn = _resolve_ef_connection_string(conn_parts)
-    sql_conn = SQL_CONNECTION_STRING or conn
+    # DATABASE_CONNECTION_STRING is the legacy Postgres/fabric connection in the
+    # deployed cron environment. Never let that global fallback override the
+    # SQL Server-specific resolution above when wiring design-time factories.
+    sql_conn = conn or SQL_CONNECTION_STRING
     env = os.environ.copy()
     env["KORENET_SQL_CONNECTION_STRING"] = sql_conn
     env["AZURE_SQL_CONNECTION_STRING"] = sql_conn

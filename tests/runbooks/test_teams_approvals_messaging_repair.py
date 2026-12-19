@@ -37,7 +37,7 @@ def context(monkeypatch, *, execute: bool = False) -> None:
 def records(subscription=None):
     return {
         "namespace": {
-            "id": "/subscriptions/test/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus",
+            "id": "/subscriptions/test/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-premium",
             "properties": {"status": "Active"},
         },
         "topic": {"name": runbook.TOPIC, "status": "Active"},
@@ -183,7 +183,7 @@ def test_post_create_failure_deletes_only_created_subscription(monkeypatch):
 
 
 def test_arm_targets_are_fixed_to_canonical_resources():
-    assert runbook.NAMESPACE_URL.endswith("/namespaces/korenet-servicebus")
+    assert runbook.NAMESPACE_URL.endswith("/namespaces/korenet-servicebus-premium")
     assert runbook.TOPIC_URL.endswith("/topics/korenet-graph-events")
     assert runbook.SUBSCRIPTION_URL.endswith(
         "/topics/korenet-graph-events/subscriptions/teams-approval-integration"

@@ -119,7 +119,7 @@ namespace Common.Fabric.Services
             _encryptionService = encryptionService;
 
             var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
-            _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         #region Core Open Banking Operations

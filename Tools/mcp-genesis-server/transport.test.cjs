@@ -172,7 +172,9 @@ test('stateless HTTP responses survive alternating replicas without cookies', { 
     const base = servers[0].base;
     const health = await fetch(`${base}/healthz`, { signal: AbortSignal.timeout(5000) });
     assert.equal(health.status, 200);
-    assert.equal((await health.json()).postgresConfigured, false);
+    const healthBody = await health.json();
+    assert.equal(healthBody.sqlConfigured, false);
+    assert.equal(healthBody.postgresConfigured, false);
     const readiness = await fetch(`${base}/readyz`, { signal: AbortSignal.timeout(5000) });
     assert.equal(readiness.status, 503);
     await readiness.body.cancel();

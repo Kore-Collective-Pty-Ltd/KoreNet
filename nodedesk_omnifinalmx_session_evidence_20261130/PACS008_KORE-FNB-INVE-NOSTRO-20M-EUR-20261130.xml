@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20261130-546106AD</MsgId>
+      <CreDtTm>2026-11-30T14:18:23.534237+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-FNB-INVE-NOSTRO-20M-EUR-20261130</InstrId>
+        <EndToEndId>INVESTECNOSTRO5002325848601(IVESZAJJ)-END2END</EndToEndId>
+        <TxId>TX20261130141823</TxId>
+        <UETR>4915b1d9-3d38-47e3-afd9-469800d12d33</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">20000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-30</IntrBkSttlmDt>
+      <Cdtr><Nm>Investec nostro 5002325848601 (IVESZAJJ)</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>5002325848601</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>KORE-FNB-INVE-NOSTRO-20M-EUR-20261130</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

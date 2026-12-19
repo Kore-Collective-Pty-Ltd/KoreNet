@@ -79,3 +79,10 @@ metrics:
   enabled: true
   port: 9090
   path: /metrics
+
+# Workload Identity: when enabled the pod authenticates via the AKS
+# workload-identity webhook and AZURE_CLIENT_SECRET is NOT injected.
+workloadIdentity:
+  enabled: false
+  tenantId: ""
+  clientId: ""

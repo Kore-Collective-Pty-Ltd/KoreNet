@@ -35,7 +35,7 @@ grep -c "bitcoin-service" /tmp/bitcoin-service-helm-test.yaml || echo "No bitcoi
 
 echo ""
 echo "🔍 Checking for required secrets in template..."
-grep -c "bitcoin-credentials\|compliance-secrets\|external-api-secrets\|bitcoin-service-secrets\|postgresql-credentials" /tmp/bitcoin-service-helm-test.yaml || echo "No secret references found"
+grep -c "bitcoin-credentials\|compliance-secrets\|external-api-secrets\|bitcoin-service-secrets" /tmp/bitcoin-service-helm-test.yaml || echo "No secret references found"
 
 echo ""
 echo "🔍 Checking for ingress configuration..."
