@@ -358,7 +358,11 @@ def main() -> None:
         "data": calldata,
     }
     signed = acct.sign_transaction(tx)
-    send = rpc("eth_sendRawTransaction", [signed.rawTransaction.hex()], correlation_id)
+    raw = getattr(signed, "raw_transaction", None) or getattr(signed, "rawTransaction")
+    raw_hex = raw.hex()
+    if not raw_hex.startswith("0x"):
+        raw_hex = "0x" + raw_hex
+    send = rpc("eth_sendRawTransaction", [raw_hex], correlation_id)
     if "error" in send:
         fail(correlation_id, "broadcast rejected", error=str(send["error"])[:300])
     tx_hash = send.get("result")
