@@ -532,6 +532,10 @@ namespace KoreNet.API.Tests
                 t.ErrorMessage = errorMessage;
                 return Task.FromResult(t);
             }
+            public Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+                Microsoft.Extensions.Configuration.IConfiguration configuration,
+                int batchSize = 200, CancellationToken ct = default)
+                => Task.FromResult(new TruthGuardConflictSweep());
             public Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer) => throw new NotImplementedException();
             public Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey) => throw new NotImplementedException();
             public Task<IReadOnlyList<TreasuryTransfer>> ClaimPendingTransfersAsync(int batchSize, TimeSpan leaseTimeout, CancellationToken ct = default) => throw new NotImplementedException();
