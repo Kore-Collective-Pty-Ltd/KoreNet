@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/moneysupply
+  digest: "sha256:b0353dcc71edb03aa5f482396b5d8eb8ce3e86eba7a1b253afdcb198246eaed0"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''
