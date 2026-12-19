@@ -565,5 +565,87 @@
    "ABSANostroConnector": "0xd25222d7397cc62f03b5f3ed06e4f41738c1c0b8",
    "FACTORY": "0xa8d61c5c6f11557eddd7a94d9f2e1961816dfda5"
   }
+ },
+ "bridgeLayer": {
+  "wiredAt": "2026-12-19",
+  "note": "Lock-mint bridges wired: signers added, asset registrations, BRIDGE_ROLE on wrapped tokens. Governed bridges; relayer service not yet running.",
+  "chains": {
+   "korechain-7777": {
+    "lockMintBridge": "0x13bCed3c2340d42C67889deb6605A9b97f55E4Df",
+    "signers": [
+     "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+     "0x1BdcF255Bc7a95F8f9Ebe3649CCd569A7270ca04"
+    ],
+    "threshold": 2,
+    "signerCount": 2,
+    "registrations": [
+     {
+      "originChainId": 7778,
+      "originToken": "native-AMTS",
+      "local": "0x0cec225c336A788786EcF0BdC14B2054D6eCEC1B",
+      "label": "AMTS->WAMTS",
+      "bridgeRoleGranted": true
+     }
+    ],
+    "vaultReserveOracle": {
+     "address": "0x26fdFf4E71E9AF4445042F74C86ad6526A3EF7E9",
+     "deployBlock": 310,
+     "txHash": "0x986250b9f158b2ca57b22e2e622c26a589d752f9c7eef97364c4dd5c566a654b"
+    }
+   },
+   "amitis-7778": {
+    "lockMintBridge": "0x58D68281C07885c082a338455D550B1F83237c6c",
+    "signers": [
+     "0x265552f4257fc4B89AdCaBd590AA94E49424B9E6",
+     "0x42F20A7fCFA170a04a611B36a46dF87A3fF028F1"
+    ],
+    "threshold": 2,
+    "signerCount": 2,
+    "registrations": [
+     {
+      "originChainId": 7777,
+      "originToken": "M1",
+      "local": "0xe4f02a8dc9780928B2ec355A0C3950D5e21eD9Fb",
+      "label": "M1->WM1",
+      "bridgeRoleGranted": true
+     }
+    ],
+    "vaultReserveOracle": {
+     "address": "0x3990Ca63906F1b0772e6eAd3d4713bbC241bc488",
+     "txHash": "0x2c0be86b3616c8b1427c7deb858f5cd5a660a08c7d74fc76f95065e238aaceba",
+     "note": "corrects earlier misattribution; verified 11KB code on-chain"
+    }
+   },
+   "ethereum-mainnet": {
+    "lockMintBridge": "0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23",
+    "signers": [
+     "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+     "0x1BdcF255Bc7a95F8f9Ebe3649CCd569A7270ca04"
+    ],
+    "threshold": 2,
+    "signerCount": 2,
+    "registrations": [
+     {
+      "originChainId": 7778,
+      "local": "0x35754624e8e4b50253598b1cbc546288cda72030",
+      "label": "AMTS->WAMTS"
+     },
+     {
+      "originChainId": 7777,
+      "local": "0x4fbd8868c6f6b365fb03eeb05449674e655b2567",
+      "label": "M1->WM1"
+     },
+     {
+      "originChainId": 7777,
+      "local": "0xa752998d8e73eaeca74d1e92a4bd0925862575ea",
+      "label": "DC->WDC"
+     }
+    ],
+    "vaultReserveOracle": {
+     "address": "0x06723f85b6cbc6f16e15f8773dca88e0503d34ca"
+    },
+    "koreBTCBridge": "0x228e764f4e54c52c67e2f3d45b0675076155437d"
+   }
+  }
  }
 }
