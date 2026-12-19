@@ -53,7 +53,8 @@ namespace KoreNet.API.Controllers
                     request.Memo ?? string.Empty,
                     request.IdempotencyKey ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     request.BypassBitcoinCore,
-                    request.UseHotWallet
+                    request.UseHotWallet,
+                    request.ApprovalRequestId
                 );
                 if (result.Success)
                 {

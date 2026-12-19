@@ -16,19 +16,22 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly FabricServiceTokenProvider _fabricTokens;
+        private readonly ICryptoWithdrawalApprovalGate _approvalGate;
 
         public VaultWithdrawalService(
             IVaultHandler vaultHandler,
             IPdfConfirmationService pdfService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            FabricServiceTokenProvider fabricTokens)
+            FabricServiceTokenProvider fabricTokens,
+            ICryptoWithdrawalApprovalGate approvalGate)
         {
             _vaultHandler = vaultHandler;
             _pdfService = pdfService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _fabricTokens = fabricTokens;
+            _approvalGate = approvalGate;
         }
 
         /// <summary>
@@ -202,11 +205,12 @@ namespace KoreNet.API.Services
             string memo,
             string idempotencyKey,
             bool bypassBitcoinCore,
-            bool useHotWallet)
+            bool useHotWallet,
+            string? approvalRequestId = null)
         {
             var transactionId = _koreIdService.GenerateTransactionKoreId();
             var timestamp = DateTime.UtcNow;
-            
+
             try
             {
                 await _auditTrail.LogAsync("CryptoWithdrawalInitiated", new
@@ -221,6 +225,34 @@ namespace KoreNet.API.Services
                     idempotencyKey,
                     timestamp
                 });
+
+                // Assets the vault relay cannot send go to manual treasury
+                // processing — no approval is consumed for a path that never
+                // reaches the gate.
+                var normalizedAsset = cryptocurrency.Trim().ToUpperInvariant();
+                var relaySupported = normalizedAsset is "BTC" or "BITCOIN" or "ETH" or "ETHEREUM" or "USDT" or "USDC";
+                if (!relaySupported)
+                {
+                    await _auditTrail.LogAsync("CryptoWithdrawal_ManualProcessingRequired", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        cryptocurrency,
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        network,
+                        reason = $"Cryptocurrency {cryptocurrency} requires manual treasury processing"
+                    });
+
+                    return new CryptoWithdrawalResult
+                    {
+                        Success = false,
+                        TransactionId = transactionId,
+                        Status = "pending_manual_processing",
+                        ErrorMessage = $"Cryptocurrency {cryptocurrency} requires manual treasury processing - contact treasury@korenet.cloud",
+                        ErrorDetails = "PENDING_MANUAL_PROCESSING"
+                    };
+                }
 
                 var vaultBalance = await _vaultHandler.GetBalanceAsync(vaultId);
                 var requiredBalance = (double)amount;
@@ -244,6 +276,40 @@ namespace KoreNet.API.Services
                         Status = "failed",
                         ErrorMessage = "Insufficient vault balance",
                         ErrorDetails = $"Vault balance: {vaultBalance} {cryptocurrency}, Required: {requiredBalance} {cryptocurrency}"
+                    };
+                }
+
+                // Maker-checker gate: the approval is matched against this exact
+                // withdrawal and consumed before anything is broadcast or debited.
+                var gateDecision = await _approvalGate.AuthorizeAndConsumeAsync(
+                    new CryptoWithdrawalApprovalClaim(
+                        approvalRequestId,
+                        vaultId,
+                        cryptocurrency,
+                        amount,
+                        destinationAddress,
+                        transactionId,
+                        CryptoWithdrawalApprovalGate.NormalizeNetwork(network),
+                        CryptoWithdrawalApprovalGate.VaultVenue));
+                if (!gateDecision.Authorized)
+                {
+                    await _auditTrail.LogAsync("CryptoWithdrawalApprovalRefused", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        cryptocurrency,
+                        amount,
+                        code = gateDecision.Code,
+                        approvalRequestId = gateDecision.ApprovalRequestId
+                    });
+
+                    return new CryptoWithdrawalResult
+                    {
+                        Success = false,
+                        TransactionId = transactionId,
+                        Status = CryptoWithdrawalResult.ApprovalRefusedStatus,
+                        ErrorMessage = gateDecision.Reason,
+                        ErrorDetails = gateDecision.Code
                     };
                 }
 
