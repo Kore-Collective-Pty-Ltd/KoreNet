@@ -880,3 +880,16 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Ledger-of-record direct SQL access (learned 2026-12-16)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly queryable
+read-only from inside the cluster: `kubectl exec` into `deploy/mcp-sql-crm`
+(-n korenet-copilot) and use the pod's own `mssql` (tedious) module with
+`authentication: { type: "azure-active-directory-default" }` — the pod's
+managed identity is already authorized. Do NOT use the ADO-style connection
+string in the env (`Authentication=Active Directory Default` silently drops
+credentials in tedious → empty-user login failures). Write scripts under
+`/tmp` (container FS is read-only). Key stores: `persistence.transactions`,
+`settlement.payment`, `fabric.nostro_transactions`, `payments_sa.transactions`,
+`crm.crm_payments`.
