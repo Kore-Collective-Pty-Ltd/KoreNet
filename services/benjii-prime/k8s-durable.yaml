@@ -76,7 +76,7 @@ spec:
             - name: VECTORMESH_PATH
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
-              value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+              value: "http://127.0.0.1:9101/mcp"
           volumeMounts:
             - name: korechain-data
               mountPath: /data
