@@ -48,9 +48,12 @@ public sealed class FleetBankSidePoster : IBankSidePoster
 
     public async Task<BankSidePostingReceipt> PostPresettlementAsync(CanonicalTransfer t, CancellationToken ct)
     {
-        // 1: the bank's own core ledger — the primary channel.
+        // 1: the bank's own core ledger — the primary channel. Bank-side
+        // account ids resolve per-transfer (RoutingAttributes) so each bank's
+        // real ledger accounts are used; fleet options are the fallback.
         var core = await TryCoreBankingPostAsync(t, StpOpKinds.Presettlement,
-            _opt.InfinityFacilityAccountId, _opt.SettlementInTransitAccountId, ct);
+            BankAccount(t, "bankFacilityAccountId", _opt.InfinityFacilityAccountId),
+            BankAccount(t, "bankSettlementAccountId", _opt.SettlementInTransitAccountId), ct);
         if (core is not null) return core;
 
         // 2: configured bank-side GL/account posting endpoint.
@@ -135,44 +138,123 @@ public sealed class FleetBankSidePoster : IBankSidePoster
 
         var url = $"{_opt.CoreBankingConnectorsUrl.TrimEnd('/')}/api/v1/connectors/" +
                   $"{Uri.EscapeDataString(connectorId)}/posting/execute";
+
+        // The connector contract posts a single DEBIT/CREDIT leg. Every call
+        // here moves value OUT of accountId toward counterpartyAccount, so the
+        // core posting type is DEBIT; the STP operation kind remains bound in
+        // the reference, narrative and execution identity.
+        const string postingType = "DEBIT";
+        var operation = kind.ToLowerInvariant();
+        var paymentIdentity = $"{t.PaymentId}:{operation}";
+        var executionId = $"{t.IdempotencyKey}-{operation}";
+        var reference = $"{kind}:{t.PaymentId}";
+        var remittanceInfo = $"{kind} {t.PaymentId} corr {t.CorrelationId}" +
+                             (ack is not null ? $" bankRef {ack.BankReference}" : "");
+        const string authorizedBy = "stp-settlement-pipeline";
+        var valueDate = DateTime.UtcNow;
+
+        // CoreBankingConnectorBase verifies an application-level LICK signature
+        // over this exact pipe-delimited payload (separate from the monolith's
+        // whole-body x-lick headers). The decimal spelling must match the wire
+        // form because decimal scale is significant to the receiving binder.
+        var amountWire = FleetHttp.ToPythonCanonicalJson(t.Amount);
+        var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var lickPayload = string.Join('|',
+            accountId ?? string.Empty,
+            amountWire,
+            t.Currency ?? string.Empty,
+            postingType,
+            valueDate.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+            reference,
+            authorizedBy,
+            counterpartyAccount ?? string.Empty,
+            t.Beneficiary.LegalName ?? string.Empty,
+            remittanceInfo,
+            executionId,
+            t.ExternalReference ?? string.Empty);
+        var lickSignature = _http.SignLickPayload(lickPayload, lickTimestamp);
+        if (lickSignature is null)
+        {
+            _log.LogWarning(
+                "core-banking posting {Kind} for {PaymentId} cannot be signed — connector channel unoperable",
+                kind, t.PaymentId);
+            return null;
+        }
+
         var resp = await _http.PostSignedAsync(url, new
         {
             accountId,
             amount = t.Amount,
             currency = t.Currency,
-            postingType = kind,
-            valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-            reference = $"{kind}:{t.PaymentId}",
+            postingType,
+            valueDate,
+            reference,
             counterpartyAccount,
             counterpartyName = t.Beneficiary.LegalName,
-            remittanceInfo = $"{kind} {t.PaymentId} corr {t.CorrelationId}" +
-                             (ack is not null ? $" bankRef {ack.BankReference}" : ""),
+            remittanceInfo,
+            bookingInstructionId = executionId,
             uetr = t.ExternalReference,
-            authorizedBy = "stp-settlement-pipeline",
-            paymentId = t.PaymentId,
-            executionId = $"{t.IdempotencyKey}-{kind.ToLowerInvariant()}"
+            authorizedBy,
+            paymentId = paymentIdentity,
+            executionId,
+            lickSignature,
+            lickTimestamp
         }, t, ct);
 
-        if (!resp.IsSuccessStatusCode)
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        JsonElement doc = default;
+        var hasDoc = false;
+        try
         {
-            _log.LogWarning(
-                "core-banking posting {Kind} for {PaymentId} refused: HTTP {Status} — next channel",
-                kind, t.PaymentId, (int)resp.StatusCode);
-            return null;
+            doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+            hasDoc = true;
+        }
+        catch (JsonException)
+        {
+            // handled by the status classification below — never fabricate a result
         }
 
-        var body = await resp.Content.ReadAsStringAsync(ct);
-        var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
         string? Str(params string[] names)
         {
+            if (!hasDoc) return null;
             foreach (var n in names)
                 if (doc.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String)
                     return v.GetString();
             return null;
         }
-        var success = doc.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+        var success = hasDoc && doc.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
         var state = Str("postingState", "posting_state", "state") ?? "UNKNOWN";
+        var reason = Str("rejectReason", "errorCode", "errorMessage", "error");
         var txId = Str("transactionId", "transaction_id", "postingId", "posting_id");
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            // A duplicate/indeterminate guard rejection means an earlier posting
+            // may exist. Never fail over from that — failover can double-post.
+            if (IsAmbiguousCorePostingOutcome(state, reason) || resp.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                throw new InvalidOperationException(
+                    $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: " +
+                    $"HTTP {(int)resp.StatusCode} {state} {reason}");
+            }
+
+            var refusedBeforePosting = resp.StatusCode is System.Net.HttpStatusCode.Unauthorized
+                or System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound;
+            var definitiveRejection = (resp.StatusCode is System.Net.HttpStatusCode.BadRequest
+                or System.Net.HttpStatusCode.UnprocessableEntity)
+                && string.Equals(state, "REJECTED", StringComparison.OrdinalIgnoreCase);
+            if (refusedBeforePosting || definitiveRejection)
+            {
+                _log.LogWarning(
+                    "core-banking posting {Kind} for {PaymentId} refused before posting: HTTP {Status} {State} {Err} — next channel",
+                    kind, t.PaymentId, (int)resp.StatusCode, state, reason);
+                return null;
+            }
+
+            throw new InvalidOperationException(
+                $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: " +
+                $"HTTP {(int)resp.StatusCode} {state} {reason}");
+        }
 
         if (success && string.Equals(state, "POSTED", StringComparison.OrdinalIgnoreCase))
         {
@@ -190,17 +272,23 @@ public sealed class FleetBankSidePoster : IBankSidePoster
             };
         }
 
-        if (!success || state is "REJECTED" or "REVERSED")
+        if (IsAmbiguousCorePostingOutcome(state, reason))
+        {
+            throw new InvalidOperationException(
+                $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: {state} {reason}" +
+                (txId is not null ? $" (tx {txId})" : ""));
+        }
+
+        if (!success || string.Equals(state, "REJECTED", StringComparison.OrdinalIgnoreCase))
         {
             _log.LogWarning(
                 "core-banking posting {Kind} for {PaymentId} refused by {Connector}: {State} {Err}",
-                kind, t.PaymentId, connectorId, state, Str("errorMessage", "rejectReason", "error"));
+                kind, t.PaymentId, connectorId, state, reason);
             return null;
         }
 
-        // PENDING / HELD / SUSPENSE / UNKNOWN — the bank may still complete it.
         throw new InvalidOperationException(
-            $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: {state}" +
+            $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: {state} {reason}" +
             (txId is not null ? $" (tx {txId})" : ""));
     }
 
@@ -254,7 +342,8 @@ public sealed class FleetBankSidePoster : IBankSidePoster
     {
         // 1: the bank's own core ledger — settlement-in-transit → beneficiary.
         var core = await TryCoreBankingPostAsync(t, StpOpKinds.BankCredit,
-            _opt.SettlementInTransitAccountId, t.Destination.Address, ct, ack);
+            BankAccount(t, "bankSettlementAccountId", _opt.SettlementInTransitAccountId),
+            t.Destination.Address, ct, ack);
         if (core is not null) return core;
 
         // 2: the verified bank ack IS the credit evidence — "after ack the
@@ -316,7 +405,8 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         try
         {
             await TryCoreBankingPostAsync(t, StpOpKinds.PresettlementRelease,
-                _opt.SettlementInTransitAccountId, _opt.InfinityFacilityAccountId, ct);
+                BankAccount(t, "bankSettlementAccountId", _opt.SettlementInTransitAccountId),
+                BankAccount(t, "bankFacilityAccountId", _opt.InfinityFacilityAccountId), ct);
         }
         catch (Exception ex)
         {
@@ -343,6 +433,27 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         }
         await Task.CompletedTask;
     }
+
+    private static bool IsAmbiguousCorePostingOutcome(string? state, string? reason)
+    {
+        var s = state?.Trim().ToUpperInvariant();
+        if (s is "PENDING" or "HELD" or "SUSPENSE" or "UNKNOWN" or "REVERSED")
+            return true;
+        var r = reason?.ToUpperInvariant() ?? string.Empty;
+        return r.Contains("DUPLICATE", StringComparison.Ordinal)
+            || r.Contains("INDETERMINATE", StringComparison.Ordinal)
+            || r.Contains("PAYMENT_IDENTITY", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Bank-side account ids must be accounts on the BANK's ledger, not
+    /// KoreNet-side labels. A transfer may pin them via RoutingAttributes
+    /// ["bankFacilityAccountId"] / ["bankSettlementAccountId"]; the fleet
+    /// options are the fallback.
+    /// </summary>
+    private static string BankAccount(CanonicalTransfer t, string attr, string fallback) =>
+        t.RoutingAttributes.TryGetValue(attr, out var v) && !string.IsNullOrWhiteSpace(v)
+            ? v : fallback;
 
     private static string? FirstString(JsonElement doc, params string[] names)
     {
