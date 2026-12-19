@@ -1,0 +1,52 @@
+{
+ "operation": "BRIDGE_RELAYER_AND_ORACLE_FEED_REMEDIATION",
+ "completedAt": "2026-12-19T18:20:00Z",
+ "oracleFeeds": {
+  "korechain": {
+   "oracle": "0x26fdFf4E71E9AF4445042F74C86ad6526A3EF7E9",
+   "txHash": "0x423123734b434db345582bd9d4bf7bf03f99a3ad17db96bedf7d2d3bc3aaa4d3",
+   "block": 319
+  },
+  "amitis": {
+   "oracle": "0x3990Ca63906F1b0772e6eAd3d4713bbC241bc488",
+   "txHash": "0xfac67c7a28b50f3853a9eef0d32150e6f3b478a341e62025ffbb9e2a00d9d3bf",
+   "block": 77
+  },
+  "ethereum": {
+   "oracle": "0x06723f85b6cbc6f16e15f8773dca88e0503d34ca",
+   "grantTx": "0x2e309ece67368646f8a42da6db0aa1ea88291e1102745270a9bdc5098f2932ae",
+   "reportTx": "0x7422558cc88a5359727322b3c1b7031038f5fe9ea89c8287d48a231c402ac730",
+   "block": 26666131
+  },
+  "values": {
+   "koreChainValueUsd6": 7762777777777770000,
+   "amtisMirrorQuantity": "7777777777777.77",
+   "totalValueUsd6": 7762777777777770000,
+   "note": "vault is 1:1:1 mirror fiat==M1==AMTS at parity (owner 2026-12-19). totalValue is the single estate value, not additive across mirrors. custody M1 is 7,762,777,777,777.77 because ~15B M1 is deployed in bridge-lock collateral and pool liquidity; system-wide M1 position remains 7,777,777,777,777.77."
+  },
+  "amtsScaleDiscovery": "AMTS is 6dp-denominated (uamts=wei mapping); an early mis-scaled report (7.5x, additive) exists in oracle history at lower nonces \u2014 superseded by the parity reports above"
+ },
+ "vaultTopup": {
+  "tx": "0x99e83335b00013445a9dfc31b94c538c11441debbe976fdf1f7cf454dfe4dd32",
+  "block": 74,
+  "postBalance": "7777777777777.77 AMTS exact"
+ },
+ "relayer": {
+  "deployment": "bridge-relayer in korechain-mainnet",
+  "source": "deploy/k8s/bridge-relayer/relayer.js",
+  "relayerRoles": {
+   "korechain": "granted blk 320",
+   "amitis": "granted blk 78"
+  },
+  "endToEndProof": {
+   "lockTx": "0xd51e33698ea86bbbcc99cdef181893d71e41af4f7cfe20ebd7acc0e413f8e225",
+   "lockBlock": 323,
+   "amount": "100 M1",
+   "mintTx": "0x7a632d39f64b121cc50c5c84a687ec57dd31b0811913bbd3f2f455f0cd1ce61b",
+   "mintedOn": "amitis 7778",
+   "verified": "WM1 totalSupply == mintauth balance == 100000000 on-chain"
+  },
+  "honestPosture": "both federation signer keys per direction are custodied by the relayer service (fleet custody model); the 2-of-2 threshold is enforced on-chain regardless. recipient = original lock sender. burn-return path (burnForUnlock) not yet relayed.",
+  "incident": "on first deployment the relayer relayed the bootstrap-era 2B AMTS lock, double-minting 2B WAMTS on KoreChain against collateral already backing the manual bootstrap mints. Excess burned in full: tx 0xb44e1cef93d026fbb09873d2d8081472153ac2f35290f26a936443c7c6c7d48c blk 322; supply after burn exactly 1B (bootstrap) vs 2B locked collateral backing 1B+1B across both chains. Relayer now initializes at chain heads; historical bootstrap locks are excluded by design."
+ }
+}
