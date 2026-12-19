@@ -1,0 +1,53 @@
+{
+ "manifestVersion": "1.0",
+ "revocationState": "Active",
+ "pairingId": "BAP-BARCUGKX-KORE-TREASURY-UG-001",
+ "bankNodeId": "absa-uganda",
+ "edgeNodeId": "agent-absa-uganda",
+ "bankTenantId": "BARCUGKX-TENANT",
+ "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+ "trustAnchorId": "TA-BAP-BARCUGKX-KORE-TREASURY-UG-001",
+ "mandateId": "MANDATE-BAP-BARCUGKX-KORE-TREASURY-UG-001",
+ "delegationId": "DEL-BAP-BARCUGKX-KORE-TREASURY-UG-001",
+ "pairingCertificate": "KSSCP-CERT-BAP-BARCUGKX-KORE-TREASURY-UG-001",
+ "allowedOperations": [
+  "PAYMENT_INSTRUCTION",
+  "DELIVERY_STATUS",
+  "GPI_TRACK",
+  "LEDGER_SYNC",
+  "RECONCILIATION",
+  "SETTLEMENT_CONFIRM",
+  "INSTRUCTION_INGEST"
+ ],
+ "allowedMessageTypes": [
+  "PAYMENT",
+  "SETTLEMENT",
+  "LEDGER",
+  "RECONCILIATION",
+  "TREASURY",
+  "OPS",
+  "TECHNICAL",
+  "SECURITY",
+  "GOVERNANCE",
+  "COMPLIANCE"
+ ],
+ "allowedLedgerScopes": [
+  "settlement",
+  "reconciliation",
+  "nostro",
+  "vostro"
+ ],
+ "allowedSettlementScopes": [
+  "swift-mx",
+  "pacs008",
+  "rtn",
+  "gpi"
+ ],
+ "allowedCommunicationScopes": [
+  "treasury",
+  "ops"
+ ],
+ "jurisdiction": "UG",
+ "issuedAt": "2026-11-24T00:00:00Z",
+ "expiresAt": "2027-11-24T00:00:00Z"
+}
