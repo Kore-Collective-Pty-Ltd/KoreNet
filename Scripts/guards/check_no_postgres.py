@@ -43,7 +43,6 @@ ALLOWED_PREFIXES = (
     "config/certification/evidence/",  # certification evidence + SBOMs
     "deliverables/",  # generated deliverable packs
     "Receipts/",  # signed receipts/evidence
-    "evidence/",  # frozen operational evidence (same class as Receipts/ and artifacts/)
     "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
     # pg2sql regression tests: they must name the retired drivers to assert absence.
     "tests/test_rb_settlement_supersession_runbooks_sql.py",

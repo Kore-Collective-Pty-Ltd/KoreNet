@@ -15,9 +15,7 @@ spec:
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "fabric-data.selectorLabels" . | nindent 8 }}
-        azure.workload.identity/use: "true"
+      labels: {{ include "fabric-data.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -62,8 +60,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            - name: AZURE_CLIENT_SECRET
-              value: ""
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
