@@ -355,10 +355,10 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+            {{- $sbMiEmitted := false }}
             {{- if (.Values.standardBankCredentials | default dict).enabled }}
             - name: Azure__KeyVault__Url
               value: {{ printf "https://%s.vault.azure.net/" .Values.standardBankCredentials.keyVaultName | quote }}
-            {{- $sbMiEmitted := false }}
             {{- if (.Values.standardBankCredentials | default dict).managedIdentityClientId }}
             - name: StandardBankCredentials__ManagedIdentityClientId
               value: {{ .Values.standardBankCredentials.managedIdentityClientId | quote }}
