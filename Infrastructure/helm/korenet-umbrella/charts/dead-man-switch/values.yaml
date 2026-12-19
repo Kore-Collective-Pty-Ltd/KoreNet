@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/dead-man-switch
+  digest: "sha256:df925a4e70fa17d9a9612e0d556894dfd48603d8e542957611106e96a652a9b3"
   tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:

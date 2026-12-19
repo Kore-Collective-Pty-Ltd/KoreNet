@@ -29,7 +29,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: veritas
-          image: "{{ .Values.image.registry }}/kore-veritas:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.registry }}/kore-veritas{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - name: AZURE_SERVICEBUS_CONNECTION_STRING

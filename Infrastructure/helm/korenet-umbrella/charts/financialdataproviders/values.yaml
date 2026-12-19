@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/financialdataproviders
+  digest: "sha256:e7b9cc500e226a6143f27e7142c4841bd49b3eee5557255bc1f7ad28935c0840"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''
