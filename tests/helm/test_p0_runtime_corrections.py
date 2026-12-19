@@ -277,3 +277,40 @@ def test_bob_readiness_certificate_is_dedicated_gateway_owned_g3_client_cert():
     assert "client auth" in spec["usages"]
     assert "server auth" not in spec["usages"]
     assert spec["privateKey"]["rotationPolicy"] == "Always"
+
+def test_runbook_executor_codifies_bob_rollout_mtls_binding():
+    manifest = ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "deployment.yaml"
+    docs = [
+        doc for doc in yaml.safe_load_all(manifest.read_text(encoding="utf-8")) if doc
+    ]
+    deployment = next(doc for doc in docs if doc.get("kind") == "Deployment")
+    template_spec = deployment["spec"]["template"]["spec"]
+    container = next(
+        item
+        for item in template_spec["containers"]
+        if item["name"] == "mcp-runbook-executor"
+    )
+    env = {item["name"]: item for item in container["env"]}
+    mounts = {item["name"]: item for item in container["volumeMounts"]}
+    volumes = {item["name"]: item for item in template_spec["volumes"]}
+
+    assert (
+        env["BOB_ROLLOUT_CLIENT_CERT_FILE"]["value"]
+        == "/mnt/bob-rollout-mtls/tls.crt"
+    )
+    assert (
+        env["BOB_ROLLOUT_CLIENT_KEY_FILE"]["value"]
+        == "/mnt/bob-rollout-mtls/tls.key"
+    )
+    assert env["BOB_ROLLOUT_CA_FILE"]["value"] == "/mnt/bob-rollout-mtls/ca.crt"
+    assert mounts["bob-rollout-mtls"]["mountPath"] == "/mnt/bob-rollout-mtls"
+    assert mounts["bob-rollout-mtls"]["readOnly"] is True
+    secret = volumes["bob-rollout-mtls"]["secret"]
+    assert secret["secretName"] == "github-actions-runbook-ci-mtls"
+    assert secret["defaultMode"] == 288
+    assert [(item["key"], item["path"]) for item in secret["items"]] == [
+        ("tls.crt", "tls.crt"),
+        ("tls.key", "tls.key"),
+        ("ca.crt", "ca.crt"),
+    ]
+
