@@ -1366,9 +1366,9 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "korenet/escrow": {
-      "digest": "sha256:618ff11308ea5ae9a5e12e21470b53ad62568938feedf18a299f856b76ea1da0",
+      "digest": "sha256:379254d1e020779dd0e373977cec96f14178dd92f54a06793ca41a3f3a342e1e",
       "tag": "77.7.7",
-      "resolvedFrom": "real-20260805-1723"
+      "resolvedFrom": "live-20261214-post-escrow-008-009"
     },
     "korenet/eternal-dragon": {
       "digest": "sha256:9b5b41a0721c6bd55ae8913746537df83fb7a35d9d82f670487b0dc42f882961",
