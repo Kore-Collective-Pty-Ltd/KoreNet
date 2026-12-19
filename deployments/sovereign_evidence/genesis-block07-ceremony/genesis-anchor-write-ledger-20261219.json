@@ -1,0 +1,16 @@
+{
+  "artifact": "genesis-anchor-write-record",
+  "runbook": "RB-BLOCK07-CANONICAL-VERIFY-001",
+  "written_at_utc": "2026-12-19T07:41:13Z",
+  "table": "KoreNetProd.ledger.genesis_anchors",
+  "anchor_id": "1e62e1a4-40d2-46a6-add0-c8362d36b9b7",
+  "genesis_block": 7,
+  "genesis_sequence": 5,
+  "anchor_hash": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "payload_hash": "f97a26193b321ef9389a9eb23a507f353f34b81d4442142bcce88002e3c86148",
+  "previous_block_hash": "0xeab9b719e4bab8b6600e0f043c5eed6af2e92df640de943ae7811957241f7a49",
+  "m1_burn_tx": "0x3e8e43dc430a34b5ad4e806a31d490a1ff6412fb9ebbf3a47fd3ad4fe87037d6",
+  "quorum": "3-of-3 HSM (owner, cosigner-bryan, cosigner-zaheer) \u2014 korenet-genesis-hsm.vault.azure.net",
+  "supersedes": "sequence 3 anchor (2-of-3 owner+bryan payload), which remains in the chain unmodified",
+  "note": "append-only insert; no existing rows altered. Verification of B07-01..19 documented in BLOCK07-CEREMONY-INSTRUCTIONS.txt (16 PASS pre-ceremony, quorum now bound)."
+}
