@@ -30,6 +30,7 @@ class PaymentState(str, Enum):
     ESCROW_OPEN = "ESCROW_OPEN"
     ESCROW_LOCK = "ESCROW_LOCK"
     OMEGA_RELEASE_AUTHORIZED = "OMEGA_RELEASE_AUTHORIZED"
+    PRESERTTLED = "PRESERTTLED"
     RAIL_DISPATCH = "RAIL_DISPATCH"
     RAIL_ACKNOWLEDGED = "RAIL_ACKNOWLEDGED"
     ATOMIC_SETTLEMENT = "ATOMIC_SETTLEMENT"
@@ -115,7 +116,12 @@ _TRANSITIONS: Dict[PaymentState, Set[PaymentState]] = {
         PaymentState.BLOCKED,
         PaymentState.FAILED,
     },
-    PaymentState.OMEGA_RELEASE_AUTHORIZED: {PaymentState.RAIL_DISPATCH, PaymentState.FAILED},
+    PaymentState.OMEGA_RELEASE_AUTHORIZED: {
+        PaymentState.PRESERTTLED,
+        PaymentState.RAIL_DISPATCH,
+        PaymentState.FAILED,
+    },
+    PaymentState.PRESERTTLED: {PaymentState.RAIL_DISPATCH, PaymentState.FAILED},
     PaymentState.RAIL_DISPATCH: {PaymentState.RAIL_ACKNOWLEDGED, PaymentState.FAILED},
     PaymentState.RAIL_ACKNOWLEDGED: {PaymentState.ATOMIC_SETTLEMENT, PaymentState.FAILED},
     PaymentState.ATOMIC_SETTLEMENT: {PaymentState.LEDGER_DEBIT_POSTED, PaymentState.FAILED},
