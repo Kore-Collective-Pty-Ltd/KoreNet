@@ -10,6 +10,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/jpm
+  digest: "sha256:f6db6611df70a0eeaeeb6fef44f3a06d419d3d5577505656324fcbad86358a1f"
   tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:

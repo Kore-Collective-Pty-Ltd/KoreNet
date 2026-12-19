@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/satellitemesh
+  digest: "sha256:c12c7a46b4750773a9a663b481ab7e1f8252871bbae68a8bf3fb5e2a4b8849cf"
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''

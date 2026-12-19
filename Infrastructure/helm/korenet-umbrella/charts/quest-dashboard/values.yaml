@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/quest-dashboard
+  digest: "sha256:791f50028f5a9459a47124d39facb5b3f38fab5bfe215d9988ec75cbfb913f8f"
   pullPolicy: Always
   tag: "questrestore-e55764745e@sha256:791f50028f5a9459a47124d39facb5b3f38fab5bfe215d9988ec75cbfb913f8f"
 imagePullSecrets: []
