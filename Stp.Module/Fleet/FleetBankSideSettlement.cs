@@ -56,7 +56,11 @@ public sealed class FleetBankSidePoster : IBankSidePoster
             BankAccount(t, "bankSettlementAccountId", _opt.SettlementInTransitAccountId), ct);
         if (core is not null) return core;
 
-        // 2: configured bank-side GL/account posting endpoint.
+        // 2: configured bank-side GL/account posting endpoint. Only a
+        // definitive pre-posting refusal may fail over: a transport error,
+        // 5xx, conflict, malformed response, or missing posting evidence is
+        // indeterminate, and failover after any of those can double the
+        // facility position.
         if (!string.IsNullOrWhiteSpace(_opt.BankSideGlEndpoint))
         {
             try
@@ -76,36 +80,117 @@ public sealed class FleetBankSidePoster : IBankSidePoster
                     beneficiaryAccount = t.Destination.Address
                 }, t, ct);
 
-                if (resp.IsSuccessStatusCode)
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                JsonElement doc = default;
+                var hasDoc = false;
+                try
                 {
-                    var body = await resp.Content.ReadAsStringAsync(ct);
-                    var doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
-                    var reference = FirstString(doc, "postingId", "posting_id", "entryId", "entry_id", "reference")
-                                    ?? $"GL-PRE-{t.PaymentId}";
-                    var postingId = FirstString(doc, "postingId", "posting_id", "id") ?? reference;
-                    return new BankSidePostingReceipt
-                    {
-                        PostingId = postingId,
-                        Kind = StpOpKinds.Presettlement,
-                        Channel = "BANK_GL",
-                        Reference = reference,
-                        FacilityAccountId = _opt.InfinityFacilityAccountId,
-                        SettlementAccountId = _opt.SettlementInTransitAccountId
-                    };
+                    doc = JsonSerializer.Deserialize<JsonElement>(body, FleetJson.Opts);
+                    hasDoc = true;
+                }
+                catch (JsonException)
+                {
+                    // classified below — never fabricate a posting result
                 }
 
-                // Any non-success — refusal or indeterminate — falls through to
-                // the DLT failover. A presettlement is facility evidence, not
-                // the payment itself; the approved failover rail carries it.
-                _log.LogWarning(
-                    "bank-side GL presettlement HTTP {Status} for {PaymentId} — failing over to DLT",
-                    (int)resp.StatusCode, t.PaymentId);
+                string? Str(params string[] names)
+                {
+                    if (!hasDoc) return null;
+                    foreach (var n in names)
+                        if (doc.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String)
+                            return v.GetString();
+                    return null;
+                }
+                var success = hasDoc && doc.TryGetProperty("success", out var sv)
+                    && sv.ValueKind == JsonValueKind.True;
+                var successFalse = hasDoc && doc.TryGetProperty("success", out var sf)
+                    && sf.ValueKind == JsonValueKind.False;
+                var state = Str("postingState", "posting_state", "state");
+                var reason = Str("rejectReason", "errorCode", "errorMessage", "error");
+                var postingId = Str("postingId", "posting_id", "id", "transactionId", "transaction_id");
+                var reference = Str("entryId", "entry_id", "reference", "postingId", "posting_id", "transactionId", "transaction_id");
+
+                if (IsAmbiguousPostingOutcome(state, reason)
+                    || resp.StatusCode == System.Net.HttpStatusCode.Conflict)
+                {
+                    throw new InvalidOperationException(
+                        $"bank-side GL presettlement for {t.PaymentId} indeterminate: " +
+                        $"HTTP {(int)resp.StatusCode} {state} {reason}");
+                }
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var refusedBeforePosting = resp.StatusCode is System.Net.HttpStatusCode.Unauthorized
+                        or System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound;
+                    var definitiveRejection = (resp.StatusCode is System.Net.HttpStatusCode.BadRequest
+                        or System.Net.HttpStatusCode.UnprocessableEntity)
+                        && string.Equals(state, "REJECTED", StringComparison.OrdinalIgnoreCase)
+                        && postingId is null && reference is null;
+                    if (!refusedBeforePosting && !definitiveRejection)
+                    {
+                        throw new InvalidOperationException(
+                            $"bank-side GL presettlement for {t.PaymentId} indeterminate: " +
+                            $"HTTP {(int)resp.StatusCode} {state} {reason}");
+                    }
+                    _log.LogWarning(
+                        "bank-side GL presettlement definitively refused before posting for {PaymentId}: HTTP {Status} {State} {Err} — failing over to DLT",
+                        t.PaymentId, (int)resp.StatusCode, state, reason);
+                }
+                else
+                {
+                    if (!hasDoc)
+                    {
+                        throw new InvalidOperationException(
+                            $"bank-side GL presettlement for {t.PaymentId} returned a non-JSON response — posting state unproven");
+                    }
+
+                    var rejected = successFalse
+                        || string.Equals(state, "REJECTED", StringComparison.OrdinalIgnoreCase);
+                    if (rejected)
+                    {
+                        if (postingId is not null || reference is not null)
+                        {
+                            throw new InvalidOperationException(
+                                $"bank-side GL presettlement for {t.PaymentId} contradictory: rejected with posting evidence {postingId ?? reference}");
+                        }
+                        _log.LogWarning(
+                            "bank-side GL presettlement definitively rejected for {PaymentId}: {State} {Err} — failing over to DLT",
+                            t.PaymentId, state, reason);
+                    }
+                    else
+                    {
+                        var unrecognizedState = !string.IsNullOrWhiteSpace(state)
+                            && !string.Equals(state, "POSTED", StringComparison.OrdinalIgnoreCase);
+                        var posted = success
+                            || string.Equals(state, "POSTED", StringComparison.OrdinalIgnoreCase)
+                            || postingId is not null || reference is not null;
+                        if (unrecognizedState || !posted)
+                        {
+                            throw new InvalidOperationException(
+                                $"bank-side GL presettlement for {t.PaymentId} unproven: state {state ?? "absent"}, success {(success ? "true" : "false")}");
+                        }
+                        if (postingId is null && reference is null)
+                        {
+                            throw new InvalidOperationException(
+                                $"bank-side GL presettlement for {t.PaymentId} claimed success without a posting reference");
+                        }
+
+                        return new BankSidePostingReceipt
+                        {
+                            PostingId = postingId ?? reference!,
+                            Kind = StpOpKinds.Presettlement,
+                            Channel = "BANK_GL",
+                            Reference = reference ?? postingId!,
+                            FacilityAccountId = _opt.InfinityFacilityAccountId,
+                            SettlementAccountId = _opt.SettlementInTransitAccountId
+                        };
+                    }
+                }
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
             {
-                _log.LogWarning(ex,
-                    "bank-side GL presettlement unreachable for {PaymentId} — failing over to DLT",
-                    t.PaymentId);
+                throw new InvalidOperationException(
+                    $"bank-side GL presettlement for {t.PaymentId} indeterminate — not failing over", ex);
             }
         }
         else
@@ -231,7 +316,7 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         {
             // A duplicate/indeterminate guard rejection means an earlier posting
             // may exist. Never fail over from that — failover can double-post.
-            if (IsAmbiguousCorePostingOutcome(state, reason) || resp.StatusCode == System.Net.HttpStatusCode.Conflict)
+            if (IsAmbiguousPostingOutcome(state, reason) || resp.StatusCode == System.Net.HttpStatusCode.Conflict)
             {
                 throw new InvalidOperationException(
                     $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: " +
@@ -272,7 +357,7 @@ public sealed class FleetBankSidePoster : IBankSidePoster
             };
         }
 
-        if (IsAmbiguousCorePostingOutcome(state, reason))
+        if (IsAmbiguousPostingOutcome(state, reason))
         {
             throw new InvalidOperationException(
                 $"core-banking posting {kind} for {t.PaymentId} indeterminate on {connectorId}: {state} {reason}" +
@@ -434,7 +519,7 @@ public sealed class FleetBankSidePoster : IBankSidePoster
         await Task.CompletedTask;
     }
 
-    private static bool IsAmbiguousCorePostingOutcome(string? state, string? reason)
+    private static bool IsAmbiguousPostingOutcome(string? state, string? reason)
     {
         var s = state?.Trim().ToUpperInvariant();
         if (s is "PENDING" or "HELD" or "SUSPENSE" or "UNKNOWN" or "REVERSED")
