@@ -10,6 +10,7 @@ from Scripts.collect_runtime_receipts import (
     infer_commit_from_tag,
     load_build_receipts,
     load_deployment_receipt_evidence,
+    load_supplemental_evidence,
     matching_build_receipts,
     pods_for_workload,
     split_image,
@@ -450,6 +451,105 @@ class RuntimeReceiptTests(unittest.TestCase):
             "deployment receipt is current but shallow: immutable deployment id, timestamp, and artifact digest are not recorded by the pipeline receipt",
             result["evidenceIssues"],
         )
+
+
+class SupplementalEvidenceTests(unittest.TestCase):
+    EXEC_RECEIPT = None
+
+    def _target(self):
+        return {
+            "serviceName": "CRM",
+            "namespace": "default",
+            "kind": "deployment",
+            "name": "crm",
+            "container": "app",
+        }
+
+    def _supplemental(self, readback="PASS", sync="PASS", rollback="PASS"):
+        return {
+            "receiptType": "GO_LIVE_SUPPLEMENTAL_EVIDENCE",
+            "serviceName": "CRM",
+            "authenticatedReadback": {"status": readback},
+            "crossSystemSync": {"status": sync},
+            "rollbackVerification": {"status": rollback},
+        }
+
+    def _evidence(self, digest, commit):
+        execution_receipt = {
+            "schemaVersion": "omega777.deployment-execution/v1",
+            "receiptType": "DEPLOYMENT_EXECUTION",
+            "site": "CRM",
+            "serviceName": "crm",
+            "namespace": "default",
+            "kind": "deployment",
+            "workloadRef": "default/deployment/crm",
+            "buildId": "129",
+            "commitSha": commit,
+            "deployedImageDigest": digest,
+            "deploymentTimestampUtc": "2026-01-01T01:00:00Z",
+            "status": "ROLLOUT_COMPLETE",
+            "deploymentExecutionId": "129:DeployCRM:default/deployment/crm",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "default-deploy-crm-execution-receipt.json").write_text(
+                json.dumps(execution_receipt), encoding="utf-8"
+            )
+            yield load_deployment_receipt_evidence(Path(tmp))
+
+    def test_load_supplemental_evidence_keys_by_service(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "crm-supplemental.json").write_text(
+                json.dumps(self._supplemental()), encoding="utf-8"
+            )
+            (Path(tmp) / "other.json").write_text("{}", encoding="utf-8")
+            ev = load_supplemental_evidence(Path(tmp))
+        self.assertIn("CRM", ev)
+        self.assertEqual(ev["CRM"]["authenticatedReadback"]["status"], "PASS")
+
+    def _evaluate(self, supplemental):
+        digest = "sha256:" + "a" * 64
+        commit = "b" * 40
+        evidence = next(self._evidence(digest, commit))
+        target = self._target()
+        live_image = f"registry.example/app@{digest}"
+        assessment = assess_deployment_receipt(
+            target, live_image, evidence, expected_digest=digest
+        )
+        return evaluate_receipt(
+            target,
+            workload(live_image),
+            None,
+            [pod(digest), pod(digest)],
+            [],
+            "2026-01-02T00:00:00Z",
+            "corr",
+            {"status": "NOT_CHECKED", "reason": "HTTP probe disabled"},
+            deployment_receipt=assessment,
+            supplemental=supplemental,
+        )
+
+    def test_verified_when_all_evidence_classes_proven(self):
+        result = self._evaluate(self._supplemental())
+        self.assertEqual(result["verificationStatus"], "VERIFIED")
+        self.assertNotIn(
+            "authenticated production readback not performed by read-only collector",
+            result["evidenceIssues"],
+        )
+        sup = result["evidenceSource"]["supplementalEvidence"]
+        self.assertEqual(sup["crossSystemSync"]["status"], "PASS")
+        self.assertEqual(sup["rollbackVerification"]["status"], "PASS")
+
+    def test_stays_partially_verified_without_readback(self):
+        result = self._evaluate(self._supplemental(readback="FAIL"))
+        self.assertEqual(result["verificationStatus"], "PARTIALLY_VERIFIED")
+        self.assertIn(
+            "authenticated production readback not performed by read-only collector",
+            result["evidenceIssues"],
+        )
+
+    def test_no_supplemental_stays_partially_verified(self):
+        result = self._evaluate(None)
+        self.assertEqual(result["verificationStatus"], "PARTIALLY_VERIFIED")
 
 
 if __name__ == "__main__":

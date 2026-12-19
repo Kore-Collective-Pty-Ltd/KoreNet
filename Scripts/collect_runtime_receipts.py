@@ -271,6 +271,30 @@ def load_build_receipts(directory: Path | None) -> list[dict[str, Any]]:
     return receipts
 
 
+def load_supplemental_evidence(directory: Path | None) -> dict[str, dict[str, Any]]:
+    """Load GO_LIVE_SUPPLEMENTAL_EVIDENCE receipts keyed by serviceName.
+
+    These carry evidence classes the read-only collector cannot self-produce:
+    authenticatedReadback, crossSystemSync, rollbackVerification.
+    """
+    evidence: dict[str, dict[str, Any]] = {}
+    if not directory or not directory.exists():
+        return evidence
+    for path in sorted(directory.rglob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("receiptType") != "GO_LIVE_SUPPLEMENTAL_EVIDENCE":
+            continue
+        service = data.get("serviceName")
+        if service:
+            evidence[str(service)] = data
+    return evidence
+
+
 def workload_key(namespace: str | None, kind: str | None, name: str | None) -> str:
     return f"{namespace}/{kind}/{name}".lower()
 
@@ -819,6 +843,7 @@ def evaluate_receipt(
     acr_error: str | None = None,
     acr_metadata: dict[str, Any] | None = None,
     deployment_receipt: dict[str, Any] | None = None,
+    supplemental: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     evidence_issues: list[str] = []
     service = target["serviceName"]
@@ -988,14 +1013,31 @@ def evaluate_receipt(
         evidence_issues.append(
             "deployment execution receipt unavailable; Kubernetes rollout observation is not deployment proof"
         )
-    evidence_issues.append(
-        "authenticated production readback not performed by read-only collector"
-    )
+    supplemental_readback = (supplemental or {}).get("authenticatedReadback") or {}
+    readback_proven = supplemental_readback.get("status") == "PASS"
+    if not readback_proven:
+        evidence_issues.append(
+            "authenticated production readback not performed by read-only collector"
+        )
 
+    deployment_current = bool(
+        deployment_receipt
+        and "PASS" in str(deployment_receipt.get("status") or "")
+    )
     if readiness == "FAIL" or health == "FAIL" or drift == 1:
         verification_status = "FAILED"
     elif workload_error:
         verification_status = "BLOCKED"
+    elif (
+        readback_proven
+        and deployment_current
+        and build_id
+        and commit_sha
+        and health == "PASS"
+        and readiness == "PASS"
+        and drift == 0
+    ):
+        verification_status = "VERIFIED"
     else:
         verification_status = "PARTIALLY_VERIFIED"
 
@@ -1032,6 +1074,11 @@ def evaluate_receipt(
             "buildReceipt": build_receipt,
             "latestMatchingBuildReceipt": latest_receipt,
             "deploymentReceipt": deployment_receipt,
+            "supplementalEvidence": {
+                "authenticatedReadback": (supplemental or {}).get("authenticatedReadback"),
+                "crossSystemSync": (supplemental or {}).get("crossSystemSync"),
+                "rollbackVerification": (supplemental or {}).get("rollbackVerification"),
+            },
             "logicalModule": target.get("logicalModule"),
         },
         "verificationTimestampUtc": verification_time,
@@ -1047,10 +1094,12 @@ def collect(
     resolve_acr: bool,
     http_probe: bool,
     deployment_receipt_dir: Path | None = None,
+    supplemental_evidence_dir: Path | None = None,
 ) -> dict[str, Any]:
     verification_time = utcnow()
     receipts = load_build_receipts(build_receipt_dir)
     deployment_evidence = load_deployment_receipt_evidence(deployment_receipt_dir)
+    supplemental_evidence = load_supplemental_evidence(supplemental_evidence_dir)
     acr_metadata_cache: dict[str, dict[str, Any]] = {}
     output = []
     for target in targets:
@@ -1137,6 +1186,7 @@ def collect(
                 acr_error,
                 acr_metadata,
                 deployment_receipt,
+                supplemental_evidence.get(target["serviceName"]),
             )
         )
     return {
@@ -1162,6 +1212,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--build-receipt-dir", type=Path)
     parser.add_argument("--deployment-receipt-dir", type=Path)
+    parser.add_argument("--supplemental-evidence-dir", type=Path)
     parser.add_argument("--resolve-acr", action="store_true")
     parser.add_argument("--http-probe", action="store_true")
     parser.add_argument(
@@ -1179,6 +1230,7 @@ def main(argv: list[str] | None = None) -> int:
         args.resolve_acr,
         args.http_probe,
         args.deployment_receipt_dir,
+        supplemental_evidence_dir=args.supplemental_evidence_dir,
     )
     if args.include_not_applicable:
         result.setdefault("applicabilityNotes", []).append(
