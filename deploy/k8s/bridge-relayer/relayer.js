@@ -17,6 +17,9 @@ const BRIDGE_ABI = [
   "function registrations(bytes32) view returns (address,uint256,address,bool)"
 ];
 const ERC20_ABI = ["event Transfer(address indexed,address indexed,uint256)"];
+const BURN_TOPIC = null; // computed below via iface
+const BURN_ABI = ["event BurnForUnlock(uint256 indexed burnId, address indexed wrapped, address indexed burner, uint256 amount, uint256 originChainId, bytes32 originRecipient)",
+                  "function transfer(address,uint256) returns (bool)"];
 
 const cfg = {
   korechain: {
@@ -122,6 +125,52 @@ function initStateAtHead(state, kcHead, amHead) {
   return state;
 }
 
+async function scanBurns(state, providers) {
+  // BurnForUnlock on amitis (WM1 burned) -> release M1 on korechain from the lock
+  // BurnForUnlock on korechain (WAMTS burned) -> release native AMTS on amitis from the lock
+  const iface = new ethers.Interface(BURN_ABI);
+  const topic = iface.getEvent("BurnForUnlock").topicHash;
+  for (const side of ["amitis", "korechain"]) {
+    const src = providers[side];
+    const head = await src.getBlockNumber();
+    const key = side + "BurnBlock";
+    let from = state[key] ? state[key] + 1 : head; // no historical lookback: bootstrap-era burns out of scope
+    if (state[key] == null) { state[key] = head; continue; }
+    if (from > head) continue;
+    const logs = await src.getLogs({ address: cfg[side].bridge, topics: [topic], fromBlock: from, toBlock: head });
+    for (const l of logs) {
+      const txh = l.transactionHash + "-" + l.logIndex;
+      if (state.seen[txh]) continue;
+      const parsed = iface.parseLog({ topics: l.topics, data: l.data });
+      const amount = BigInt(parsed.args.amount);
+      const recip32 = parsed.args.originRecipient;
+      const recipient = "0x" + recip32.slice(-40);
+      const origin = side === "amitis" ? "korechain" : "amitis";
+      console.log("[burn]", side, "amt", amount.toString(), "-> release on", origin);
+      try {
+        const lockKey = process.env[origin.toUpperCase() + "_LOCK_KEY"];
+        const lockSigner = new ethers.Wallet(lockKey.replace(/^0x/, ""), providers[origin]);
+        if (side === "amitis") {
+          // release M1 ERC20 on korechain
+          const m1 = new ethers.Contract(process.env.KORECHAIN_M1, ["function transfer(address,uint256) returns (bool)"], lockSigner);
+          const tx = await m1.transfer(recipient, amount, { gasLimit: 200000 });
+          const r = await tx.wait();
+          console.log(r.status === 1 ? "[RELEASED] M1 on korechain tx " + tx.hash : "[release-revert]");
+        } else {
+          // release native AMTS on amitis
+          const tx = await lockSigner.sendTransaction({ to: recipient, value: amount, gasLimit: 100000 });
+          const r = await tx.wait();
+          console.log(r.status === 1 ? "[RELEASED] AMTS on amitis tx " + tx.hash : "[release-revert]");
+        }
+      } catch (e) {
+        console.log("[release-err]", String(e.shortMessage || e.message).slice(0, 120));
+      }
+      state.seen[txh] = true;
+    }
+    state[key] = head;
+  }
+}
+
 (async () => {
   const providers = {
     korechain: new ethers.JsonRpcProvider(cfg.korechain.rpc),
@@ -138,6 +187,7 @@ function initStateAtHead(state, kcHead, amHead) {
     const state = loadState();
     try { await scanKorechain(state, providers, bridges); } catch (e) { console.log("[err-kc]", String(e).slice(0, 120)); }
     try { await scanAmitis(state, providers, bridges); } catch (e) { console.log("[err-am]", String(e).slice(0, 120)); }
+    try { await scanBurns(state, providers); } catch (e) { console.log("[err-burn]", String(e).slice(0, 120)); }
     saveState(state);
     await new Promise(r => setTimeout(r, 20000));
   }
