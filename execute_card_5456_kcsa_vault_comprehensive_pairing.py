@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
+<<<<<<< origin/main
+Card 401600XXXXXX5456 - KCSA Vault Comprehensive Pairing & Configuration
+=======
 Card 4016000013075456 - KCSA Vault Comprehensive Pairing & Configuration
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 Dissolves current pairings, pairs with kcsa_vault, syncs and initializes with vault as primary funding source unlimited,
 tops up 10M ZAR, and registers the PAN with the funding source.
 """
@@ -679,7 +683,11 @@ class Card5456KCSAVaultComprehensive:
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
+<<<<<<< origin/main
+    print("CARD 401600XXXXXX5456 - KCSA VAULT COMPREHENSIVE PAIRING")
+=======
     print("CARD 4016000013075456 - KCSA VAULT COMPREHENSIVE PAIRING")
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     print("=" * 80)
 
     try:

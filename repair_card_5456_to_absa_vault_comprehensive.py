@@ -236,7 +236,11 @@ JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_BEARER = os.getenv("JWT_BEARER")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
+<<<<<<< origin/main
+CARD_NUMBER = "401600XXXXXX5456"
+=======
 CARD_NUMBER = "4016000013075456"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 CARD_LAST_4 = "5456"
 CARD_NETWORK = "Visa"
 

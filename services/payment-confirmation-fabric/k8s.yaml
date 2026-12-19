@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.4.1-evidence-2a1c90e976@sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:repair-20261218@sha256:e919ce5f4997d591a86b808989b6bee25e9f54983269db1ae5bcf4b4d55d71b4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -104,6 +104,13 @@ spec:
                   name: korenet-secrets
                   key: PCF_LICK_KEY
                   optional: true
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
           readinessProbe:
             httpGet:
               path: /readyz
@@ -117,6 +124,7 @@ spec:
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 20
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 50m

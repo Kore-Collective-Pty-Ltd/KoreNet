@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-WFBIUS6S-KORE-TREASURY-US-001",
+<<<<<<< origin/main
+  "bankNodeId": "wells-fargo",
+  "edgeNodeId": "wells-fargo-agent-node",
+=======
   "bankNodeId": "wells",
   "edgeNodeId": "wells-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "WFBIUS6S-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-WFBIUS6S-KORE-TREASURY-US-001",

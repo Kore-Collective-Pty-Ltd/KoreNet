@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BAGHGHAC-KORE-TREASURY-GH-001",
+<<<<<<< origin/main
+  "bankNodeId": "bank-of-ghana",
+  "edgeNodeId": "bank-of-ghana-agent-node",
+=======
   "bankNodeId": "bank",
   "edgeNodeId": "bank-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BAGHGHAC-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BAGHGHAC-KORE-TREASURY-GH-001",

@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-MASGSGSG-KORE-TREASURY-SG-001",
+<<<<<<< origin/main
+  "bankNodeId": "monetary-authority-singapore",
+  "edgeNodeId": "monetary-authority-singapore-agent-node",
+=======
   "bankNodeId": "monetary",
   "edgeNodeId": "monetary-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "MASGSGSG-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-MASGSGSG-KORE-TREASURY-SG-001",

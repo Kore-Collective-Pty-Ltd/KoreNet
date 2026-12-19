@@ -58,6 +58,31 @@ CASES = [
     ("declaration outside root", {**VALID, "bankDeclarationRef": "config/accounts/x.yaml"}, {}, "must be a path under config/vaults/"),
     ("missing declaration file", {**VALID, "bankDeclarationRef": "config/vaults/no-such-bank.yaml"}, {}, "bank declaration not found"),
     ("valid params reach the db step", dict(VALID), {}, "KORENET_PG_CONNECTION_STRING is required"),
+<<<<<<< origin/main
+    (
+        "operational vault type reaches the db step",
+        {
+            **VALID,
+            "bankDeclarationRef": "config/vaults/omega777-barclays-tokenisation-m1-vault.yaml",
+            "vaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+            "currency": "USD",
+        },
+        {},
+        "KORENET_PG_CONNECTION_STRING is required",
+    ),
+    (
+        "canonical M1 token vault reaches the db step",
+        {
+            **VALID,
+            "bankDeclarationRef": "config/vaults/omega777-barclays-tokenisation-m1-vault.yaml",
+            "vaultId": "OMEGA777-BARCGB22-TOKENISATION-M1",
+            "currency": "M1",
+        },
+        {},
+        "KORENET_PG_CONNECTION_STRING is required",
+    ),
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 ]
 
 

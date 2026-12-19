@@ -332,9 +332,15 @@ class KoreNetProductionCardFunding:
 
         sarah_card = {
             "cardholder": "SARAH BETH THOMPSON",
+<<<<<<< origin/main
+            "card_number": "446616XXXXXX6824",
+            "expiry_date": "09/30",
+            "cvv": "***",
+=======
             "card_number": "4466166301626824",
             "expiry_date": "09/30",
             "cvv": "828",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             "represents": "Infinite Power Systems, LLC",
         }
 

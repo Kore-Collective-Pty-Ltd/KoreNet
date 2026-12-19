@@ -33,6 +33,8 @@ resources:
     cpu: 500m
     memory: 4Gi
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -513,3 +515,6 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+serviceAccount:
+  create: false
+  name: korenet-deploy

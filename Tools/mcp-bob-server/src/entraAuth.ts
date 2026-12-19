@@ -36,6 +36,9 @@ interface JwtPayload {
   scp?: string;
   scope?: string;
   roles?: string[];
+  appid?: string;
+  azp?: string;
+  oid?: string;
 }
 
 const JWKS_TTL_MS = 60 * 60 * 1000;
@@ -49,8 +52,13 @@ export function entraAuthEnabled(): boolean {
 export function createEntraAuth(): (req: Request, res: Response, next: NextFunction) => Promise<void> {
   const tenantId = (process.env['ENTRA_TENANT_ID'] ?? '').trim();
   const audience = (process.env['ENTRA_AUDIENCE'] ?? '').trim();
-  const issuer = (process.env['ENTRA_ISSUER'] ?? '').trim()
-    || `https://login.microsoftonline.com/${tenantId}/v2.0`;
+  const issuerOverride = (process.env['ENTRA_ISSUER'] ?? '').trim();
+  const acceptedIssuers = new Set(issuerOverride ? [issuerOverride] : [
+    `https://login.microsoftonline.com/${tenantId}/v2.0`,
+    // AKS workload-identity client-credentials tokens for this resource are
+    // v1 tokens and use the v1 STS issuer form.
+    `https://sts.windows.net/${tenantId}/`,
+  ]);
   const jwksUrl = `https://login.microsoftonline.com/${tenantId}/discovery/v2.0/keys`;
 
   if (!tenantId || !audience) {
@@ -76,9 +84,14 @@ export function createEntraAuth(): (req: Request, res: Response, next: NextFunct
 
   function audienceMatches(aud: string | string[] | undefined): boolean {
     if (aud === undefined) return false;
-    const allowed = [audience];
+    const allowed = new Set([audience]);
+    if (audience.startsWith('api://')) {
+      allowed.add(audience.slice('api://'.length));
+    } else {
+      allowed.add(`api://${audience}`);
+    }
     const claim = Array.isArray(aud) ? aud : [aud];
-    return claim.some((a) => allowed.includes(a));
+    return claim.some((a) => allowed.has(a));
   }
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -101,11 +114,13 @@ export function createEntraAuth(): (req: Request, res: Response, next: NextFunct
       if (!valid) throw new Error('bad signature');
       const payload = decodeSegment<JwtPayload>(p);
       const now = Date.now();
-      if (payload.iss !== issuer) throw new Error('issuer mismatch');
+      if (!payload.iss || !acceptedIssuers.has(payload.iss)) throw new Error('issuer mismatch');
       if (!audienceMatches(payload.aud)) throw new Error('audience mismatch');
       if (payload.exp !== undefined && now > payload.exp * 1000 + CLOCK_SKEW_MS) throw new Error('token expired');
       if (payload.nbf !== undefined && now < payload.nbf * 1000 - CLOCK_SKEW_MS) throw new Error('token not yet valid');
-      if (!payload.sub) throw new Error('missing subject');
+      if (!payload.sub && !payload.appid && !payload.azp && !payload.oid) {
+        throw new Error('missing subject or client identity');
+      }
       (req as Request & { entra?: JwtPayload }).entra = payload;
       next();
     } catch (e) {

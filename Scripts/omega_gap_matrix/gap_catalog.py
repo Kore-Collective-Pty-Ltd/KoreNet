@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """OMEGA GAP MATRIX — curated, evidence-linked gap catalogue.
 
 Every entry is traceable to a file that exists in this repository or to a
@@ -25,6 +26,7 @@ risk          risk of performing the remediation itself
 validation    how completion is proven
 owner         HUMAN | ENGINEERING | OPERATOR | EXTERNAL  (who can actually close it)
 """
+
 
 from __future__ import annotations
 
@@ -378,6 +380,7 @@ GAPS: list[dict] = [
         "credentials are likewise identical. Only Standard Bank H2H has distinct, digit-bearing "
         "credentials (35 / 64 / 22).",
         "evidence": [
+            "QUANTIFIED LIVE 2026-12-13 via the G-P0-012 audit stream (24h, koreconfigsa): 6.9M vault reads, of which only 1.9M (28%) succeed - 3.79M are 403 and 1.2M are 404. WELLSFARGO-ACH-API-KEY does not exist yet is requested 670k times/day (404 hot-loop by korenet-fleet-wi-10); CAPITEC-CLIENT-ID/SECRET/API-KEY/API-BASE-URL/SANDBOX-CLIENT-ID are requested ~166k times/day EACH by regional fleet identities (korenet-fleet-wi-australiaeast-01 891k, wus2-02 797k, wus2-01 693k, wi-13 565k, koreacentral-01 235k) and every one is 403 - the secrets the fleet hydrates either do not exist or the identities lack RBAC, so edge nodes retry-loop hydration continuously. The placeholder-credential finding is therefore not only a provisioning gap but an active cost/throttling noise source on the vault plane",
             "Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)",
             "Recorded finding: standard-bank-rails-credential-state",
             "services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour",
@@ -433,25 +436,50 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P0-012",
-        "title": "Key Vault audit logging absent on all 21 vaults",
+        "title": "Key Vault audit logging absent on all vaults",
         "families": ["F70", "F72", "F95", "F13"],
         "severity": "P0",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "Closed 2026-12-12. All 28 Key Vaults (including the six per-bank edge vaults, koreconfigsa and "
+        "both managed HSMs) carry the single canonical AuditEvent diagnostic setting "
+        "'korenet-tenant-audit' streaming into the korenet-kv Log Analytics workspace, whose retention "
+        "was raised from 30 to 365 days. Duplicate legacy streams (korenet-keyvault-audit on 27 vaults, "
+        "KeyVaultLogging on 2) are retired. Ingestion is validated end-to-end: test secret reads appear "
+        "in the workspace within minutes and the live stream carries ~67k SecretGet events per 15 minutes. "
+        "The remediation surfaced two corrections to the original finding: a pre-existing audit pipeline "
+        "into korenet-kv was live and near-real-time all along (the zero-coverage measurement was wrong "
+        "because data-plane reads DO reach that workspace), and the purpose-built law-korenet-tenant-audit "
+        "workspace in southafricanorth silently never ingested a single Key Vault event in six hours in "
+        "either destination mode, so the canonical stream uses the proven workspace instead. Per owner "
+        "instruction the AppServiceCertificateLock CanNotDelete locks on koreconfigsa and korenet-kv "
+        "were removed to permit the fix; their configuration is preserved in the evidence file.",
+=======
         "state": "OPEN",
         "claim": "az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, "
         "including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. "
         "55 Log Analytics workspaces exist; nothing was ever wired to them.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
-            "Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)",
+            "docs/omega-gap-matrix/evidence/G-P0-012-keyvault-audit-final-20261212.json",
+            "Infrastructure/keyvault-audit/enable-keyvault-audit.sh — idempotent apply + --verify mode",
         ],
+<<<<<<< origin/main
+        "impact": "The question 'which principal read this bank credential, and when' is now answerable with "
+        "365-day retention. The audit data immediately showed five distinct principals reading "
+        "koreconfigsa secrets 85k-230k times each per 3-hour window.",
+=======
         "impact": "The question 'which principal read this bank credential, and when' cannot be answered. "
         "Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision "
         "to narrow a vault role assignment and contradicts the estate's own auditability doctrine.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 4,
         "mode": "CREATE",
         "wave": 1,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Log ingestion cost across 21 vaults should be sized before enabling.",
+        "risk": "Ingestion volume is high (~7M events/day); cost accrues in the korenet-kv workspace and should "
+        "be reviewed by the owner. The two vault locks remain removed per the owner instruction.",
         "validation": [
             "AuditEvent diagnostic setting present on every vault, declared as IaC in-repo",
             "A test secret read appears in the workspace",
@@ -533,6 +561,15 @@ GAPS: list[dict] = [
             "Recorded finding: private-keys-committed-rotation-required",
             "korenet_portal/packs_meta/*/CREDENTIALS.txt — client_secret + HS256 JWT secret committed",
             "Detector: git ls-files '*.b64'",
+            "PAN/CVV material (2026-12-13): 86 Luhn-valid PANs truncated to first6+last4 and 36 stored "
+            "CVVs stripped across 50 files (PRs #9162-#9164); Scripts/audit_pan_card_data.py + "
+            ".github/workflows/card-data-guard.yml now fail CI on any new card-context PAN; "
+            "config/audit/pan-redaction-manifest.json records REMEDIATED status - git history "
+            "and card rotation remain owner action",
+            "Bank account numbers (2026-12-13): 54 truncated in 43 dead artifacts (#9165); 29 live "
+            "config surfaces (config/accounts, config/vaults, deploy yaml, institutions.json, "
+            "emea registry, one test) still carry load-bearing account numbers pending Key Vault "
+            "reference migration - flagged for owner, not masked",
         ],
         "impact": "Every committed key is compromised regardless of the untracking. Mitigating factor: the five "
         "leaked superadmin certs are self-signed and chain to nothing in the live trust bundle, so they "
@@ -675,7 +712,7 @@ GAPS: list[dict] = [
         "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "CLOSED",
         "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
         "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
         "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
@@ -696,6 +733,7 @@ GAPS: list[dict] = [
             "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
             "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
             "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
+            "VERIFIED REMEDIATED 2026-12-13: live GET /sentinel/config/v1/status on sentinel-krpt-api (kubectl port-forward, prod) returns mode=LIVE, tiersConfigured=6, triggersConfigured=8, all five invariants true; pod startup logs confirm config loaded with 6 tiers and 8 triggers. The governed redeploy the gap prescribed has happened. Residual: /api/krpt/recent is empty because no trigger has fired yet (expected, not a defect); config/banks krptTriggers consumer wiring remains a separate item",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
         "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
@@ -760,13 +798,14 @@ GAPS: list[dict] = [
         "title": "Governance records that agents are instructed to read are untracked in git",
         "families": ["F100", "F12", "F95"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary "
         "packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, "
         "ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.",
         "evidence": [
             "Recorded finding: active-governance-model, section 2026-08-01",
             "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+            "VERIFIED TRACKED 2026-12-13: docs/runbooks/registration/ now holds 46 tracked files on main including the canonical boundary packet (7,480 bytes) plus QUORUM_REQUEST_*, ATTESTATION_SIGN_REQUEST_* and registration records - the untracked claim is stale. Remaining validation: runtime fail-closed behavior when governance cannot be resolved (design property, not yet independently verified)",
         ],
         "impact": "The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, "
         "so an agent that cannot resolve its governance is operating ungoverned.",
@@ -930,14 +969,45 @@ GAPS: list[dict] = [
         "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
         "families": ["F100", "F12", "F20"],
         "severity": "P1",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "PnrShadowAttestationValidator previously read static configuration only; it did not measure a real "
+                 "rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 "
+                 "(commit f65f0b4271): validator rewritten to require signed measured evidence; override path "
+                 "quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the "
+                 "authoritative standalone PNR control plane now runs the measured-evidence validator and reports "
+                 "shadowAttestationValid=true from the signed rehearsal artifact.",
+=======
         "state": "OPEN",
         "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real "
         "rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override "
         "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
             "Recorded finding: master-sovereign-armed-gate-boundary",
             "KoreOps.PNR.Module (verified present 2026-09-05)",
             "docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work",
+            "f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor "
+            "payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + "
+            "evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; "
+            "ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST "
+            "artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
+            "First genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 — "
+            "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} "
+            "(all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). "
+            "Residual hardening follow-up outside this closure: master_sovereign_arm_readiness.py / "
+            "rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for "
+            "FULL-STACK-V1, not signatures.",
+            "2026-12-12 live closure evidence: KoreOps.PNR.StandaloneHost rebuilt as "
+            "korenetsacr.azurecr.io/koreops-pnr:20261212-956c0218f2@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10 "
+            "from commit 956c0218f26 and rolled out to deployment korenet/koreops-pnr (1/1 ready). The signed artifact "
+            "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json was independently "
+            "verified offline against the production LICK key (evidenceHashValid=true, lickSignatureValid=true), provisioned "
+            "to the persistent PNR volume at /app/state/pnr/evidence, and PNR_SHADOW_EVIDENCE_DIR is configured on the deployment. "
+            "Credentialed GET https://pnr.korenet.cloud/api/v1/pnr/go-live/status returned HTTP 200 with state=Armed, "
+            "killSwitchArmed=false, crmAnchored=true, crmAnchoredStatus=ARMED, oracleProofAttached=true, "
+            "shadowAttestationValid=true and shadowAttestationFailures=[]. "
+            "The static Completed posture was removed from deploy/k8s/koreops-pnr/deployment.yaml.",
         ],
         "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible "
         "risk is downstream real payments once corridors open.",
@@ -960,7 +1030,7 @@ GAPS: list[dict] = [
         "title": "Ingress hostname ownership is contested — oldest claimant wins, silently",
         "families": ["F02", "F76", "F89"],
         "severity": "P1",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud "
         "resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a "
         "wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so "
@@ -968,6 +1038,42 @@ GAPS: list[dict] = [
         "evidence": [
             "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
             "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05",
+            "2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, "
+            "nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 "
+            "ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — "
+            "verified identical routing config before/after) and surgically removed 8 shadowed rules "
+            "from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, "
+            "korenet-akskoreneet-accounts-orchestrator). Backups: "
+            "docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + "
+            "G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.",
+            "2026-12-05 GitOps reversion finding: ~20 deleted ingresses were recreated by ArgoCD apps "
+            "korenet-akskoreneet and kip-platform (OutOfSync/Degraded, auto-heal). Live kubectl "
+            "deletions are NOT durable — desired state in GitOps sources still carries the duplicate "
+            "claims. Non-GitOps deletions (104 ingresses incl. korenet-cloud-wildcard) stayed deleted; "
+            "wildcard *.korenet.cloud false-health surface is gone. Steady-state contested count after "
+            "recreation: 65 path collisions. See "
+            "docs/omega-gap-matrix/evidence/G-P1-006-gitops-reversion-20261205.md for the contested "
+            "cluster breakdown (api.korenet.cloud three-way route-split vs umbrella monolith; "
+            "umbrella-vs-standalone duplicates on ~13 hosts; intra-umbrella accounts/quest).",
+            "2026-12-05 chart audit: Infrastructure/helm/korenet-umbrella is internally clean — 0 "
+            "duplicate hosts across 388 subchart values.yaml + templates. All remaining contested "
+            "claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner "
+            "decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).",
+            "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into "
+            "cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.",
+            "2026-12-06 durable remediation COMPLETE: contested claims fixed at GitOps source and "
+            "deployed via ArgoCD app korenet-akskoreneet (ApplicationSet "
+            "korenet-umbrella-multicluster targetRevision -> main 86fbb6a8341). Merged: #8996 "
+            "api.korenet.cloud consolidated into charts/korenet-api edgeFanout (156 paths, one "
+            "default-ns ingress preserving every live-winning backend; 18 route-split ingresses + "
+            "korenet-ns standalone copies deleted live); #8962 chart-level dedupe of 9 subcharts; "
+            "#9003 values-adopt globalmesh ingress re-enable fix; #9008 final 4 host dedupe "
+            "(korecard/korecard-grpc/cardportal/eternal-gateway — standalone winners kept); #9009 "
+            "toggle-management committed conflict-marker fix that was wedging all syncs. Live audit "
+            "post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 — --fail-on-contested "
+            "now exits 0. Readiness tooling done-when landed same day: golive_readiness_check.py "
+            "--verify-ingress refuses UNOWNED_HOST/INGRESS_UNVERIFIED scores (PR #9020); all 26 "
+            "registry hosts verified ingress-owned live. G-P1-006 CLOSED.",
         ],
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
         "return false greens.",
@@ -1126,9 +1232,22 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-012",
-        "title": "Duplicate component identities across the tree (8 name-collision groups)",
+        "title": "Duplicate component identities across the tree (name-collision groups)",
         "families": ["F02", "F89"],
         "severity": "P1",
+<<<<<<< origin/main
+        "state": "PARTIAL",
+        "claim": "The original 8-group claim was partially inverted on inspection. Root KoreNet.Data was dead as a "
+        "build input: no .csproj or .sln consumer referenced it, KoreNet.Data.Migrator.Tests references "
+        "src\\KoreNet.Data (the live shared data-access library), and neither live korenet-data Deployment "
+        "(default: fabric-data:vaultfix-11.0.2, korenet ns: korenet-api image) runs an image built from the "
+        "root copy's Dockerfile. The root copy has been deleted along with the unused root Dockerfile.korenet, "
+        "its solution entry and the CI matrix leg that built it. KoreNet.Config is a different case: the root "
+        "copy is actively referenced by multiple projects and Dockerfiles, and the pair is materially "
+        "different, so it was not deleted. src/KoreNet.Persistence.Postgres was already removed in the "
+        "Postgres purge. src/infrastructure, src/core and src/services contain source and are not measurably "
+        "dead; the TypeScript collision pairs hold distinct implementations rather than copies.",
+=======
         "state": "OPEN",
         "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one "
         "directory carrying source, affecting 16 components. The original count of 20 included 12 "
@@ -1140,9 +1259,13 @@ GAPS: list[dict] = [
         "counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and "
         "src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so "
         "they build and can silently diverge from the copy actually in use.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)",
+            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups (regenerated after the fix)",
             "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
+            "live cluster 2026-12-12: default/korenet-data runs fabric-data:vaultfix-11.0.2-73d497c; "
+            "korenet/korenet-data runs korenet-api:20261210-oraclefix2 (itself a mislabeled deployment, tracked "
+            "under topology drift); neither uses the deleted root source",
         ],
         "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the "
         "same mechanism that produced the split-brain deployment topology.",
@@ -1158,6 +1281,11 @@ GAPS: list[dict] = [
             "Each canonical component name resolves to exactly one owning directory"
         ],
         "owner": "ENGINEERING",
+        "remaining": [
+            "KoreNet.Config root/src pair: both live, materially different; needs a consolidation decision, not deletion",
+            "TypeScript collision pairs with distinct implementations: rename or consolidate per owning team",
+            "korenet/korenet-data Deployment runs the korenet-api image: mislabeled workload, separate topology item",
+        ],
     },
     {
         "id": "G-P1-013",
@@ -1173,6 +1301,32 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
+<<<<<<< origin/main
+            "2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the "
+            "identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged "
+            "KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/"
+            "CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally "
+            "hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and "
+            "korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology "
+            "as G-P1-012). acquisition-bond capability IS real inside the monolith "
+            "(AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the "
+            "korenet-api image; only the default-ns 77.7.66 deployment is stale.",
+            "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) "
+            "from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.",
+            "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
+            "Live: deleted default/acquisition-bond{,-grpc} ingresses (standalone helm release "
+            "acquisition-bond, rev 2) and korenet/korenet-akskoreneet-{balkc-ledger,carbon-credits,"
+            "bullion-backed-carbon} ingresses (ArgoCD umbrella). Helm: all 7 standalone releases "
+            "(default+korenet ns) upgraded --reuse-values with ingress.enabled=false so stored "
+            "values cannot re-arm them. GitOps: values-adopt.yaml sets ingress.enabled=false for "
+            "carbon-credits and bullion-backed-carbon; branch values.yaml already carries "
+            "balkc-ledger.enabled=false and acquisition-bond ingress+grpcIngress disabled. "
+            "bullion-backed-carbon added — same zero-implementation facade pattern (umbrella "
+            "subchart ran korenet-api image under a product hostname). Post-fix probe: "
+            "acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of "
+            "the merged values. Internal workloads left running (ClusterIP only, no public "
+            "surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
+=======
             "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
             "Live: deleted default/acquisition-bond{,-grpc} and korenet/korenet-akskoreneet-"
             "{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses. Helm: all 7 standalone "
@@ -1182,6 +1336,7 @@ GAPS: list[dict] = [
             "grpcIngress already disabled). bullion-backed-carbon added: same facade pattern "
             "(korenet-api image under a product hostname). Workloads keep running ClusterIP-only. "
             "Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
         "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
@@ -1256,26 +1411,46 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-016",
-        "title": "Six unremediated forced-acknowledgement scripts remain",
+        "title": "Forced-acknowledgement scripts remediated to zero",
         "families": ["F64", "F13"],
         "severity": "P1",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "All remaining scripts that asserted a counterparty outcome without a verified acknowledgement "
+        "have been remediated. The final five offenders "
+        "(execute_200m_usd_jpm_chase_consummate_investments_e2e, execute_bw_maiden_r10k_fnb_omnifinal_mx_t0, "
+        "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0, execute_uganda_kip_resync_gfo_t0_workflow, "
+        "execute_5000_credit_restore_sovereign_stack) each hardcoded funds_credited=True despite performing "
+        "no bank I/O and labelling neighbouring fields UNCONFIRMED/NOT_EVIDENCED; the fabricated literal is "
+        "now the fail-closed honest value in every case. The burn-down list in "
+        "tests/test_no_fabricated_bank_acknowledgements.py is empty and the ratchet baseline is zero, so CI "
+        "fails the moment any file anywhere in the tree introduces a fabricated counterparty outcome.",
+=======
         "state": "OPEN",
         "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
         "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
         "comprehensive_forced_operations, hamilton_150m_kip_resync, "
         "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "evidence": [
-            "tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6",
-            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply",
+            "tests/test_no_fabricated_bank_acknowledgements.py — UNREMEDIATED empty, BASELINE_UNREMEDIATED_COUNT=0",
+            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard, with "
+            "execute_stb_treasury_transfer_2720m_zar_innovators.py as the pinned reference implementation",
         ],
+<<<<<<< origin/main
+        "impact": "Closed. The template for invented bank replies no longer exists in the tree, and the detector "
+        "gates any reintroduction.",
+=======
         "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
         "exists to prevent.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 0,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Deletion needs owner approval; these are financial scripts.",
+        "risk": "Deletion needs owner approval; these are financial scripts. Remediation kept the scripts intact "
+        "as historical artifacts with truthful fail-closed values rather than deleting them.",
         "validation": ["BASELINE_UNREMEDIATED_COUNT reaches zero"],
         "owner": "HUMAN",
     },
@@ -1284,6 +1459,21 @@ GAPS: list[dict] = [
         "title": "Kubernetes secret projection rides an over-privileged shared identity",
         "families": ["F70", "F72", "F11"],
         "severity": "P1",
+<<<<<<< origin/main
+        "state": "PARTIAL",
+        "claim": "Remediated 2026-12-12 with a material correction enabled by the G-P0-012 audit stream: the "
+        "'KoreNet Email Service' shared identity is NOT consumer-less - it performs over a million "
+        "successful SecretGet operations per day against koreconfigsa, so the original narrowing plan "
+        "would have caused a production outage. The audit evidence instead showed zero write operations "
+        "in 30 days, so the vault-scope Key Vault Secrets Officer (write) grant was removed while the "
+        "evidence-justified Secrets User read grant remains. The validation criterion 'vault-scope "
+        "Secrets Officer held by no shared authentication identity' is met for the named identity.",
+        "evidence": [
+            "docs/omega-gap-matrix/evidence/G-P1-017-shared-identity-narrowing-20261212.json",
+        ],
+        "impact": "Write access to the platform secret store no longer rides a shared authentication identity. "
+        "The audit stream now makes every remaining grant answerable per-principal.",
+=======
         "state": "OPEN",
         "claim": "The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets "
         "Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has "
@@ -1294,21 +1484,30 @@ GAPS: list[dict] = [
         ],
         "impact": "A shared authentication identity carries write access to the platform secret store. Because Key "
         "Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 5,
         "mode": "REPAIR",
         "wave": 1,
-        "blockedBy": ["G-P0-012"],
+        "blockedBy": [],
         "complexity": "MEDIUM",
         "risk": "Narrow ONLY the Key Vault role assignments. Never disable the app registration or rotate its "
+<<<<<<< origin/main
+        "secrets - it is heavily shared for Graph/OIDC authentication.",
+=======
         "secrets — it is heavily shared for Graph/OIDC authentication.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "validation": [
             "Dedicated per-purpose identities with secret-scoped grants",
             "Vault-scope Secrets Officer held by no shared authentication identity",
         ],
         "owner": "OPERATOR",
+        "remaining": [
+            "16 write-capable assignments on koreconfigsa reviewed against 30d audit evidence 2026-12-12: id-korenet-api-kv-2 narrowed Officer->User (377k reads, zero writes, verified live); uami-mcp-eventbus/id-korenet-api-kv/Bryan Maiden keep write (active writers); deployer identities + Devin Integration + Shaun Johannes flagged for owner decision (episodic/zero use); akskoreneet-agentpool is infra-managed",
+            "Dedicated per-purpose identities with secret-scoped grants: the million-reads-per-day consumer pattern itself should move to a workload identity, but that is an architecture program, not a role edit",
+        ],
     },
     # =====================================================================
-    # P2 — MEDIUM. Blocks OMEGA and above.
+    # P2 - MEDIUM. Blocks OMEGA and above.
     # =====================================================================
     {
         "id": "G-P2-001",
@@ -1483,6 +1682,19 @@ GAPS: list[dict] = [
         "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
         "families": ["F02", "F89"],
         "severity": "P2",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "Verified remediated 2026-12-12. Full scan of all 8,484 tracked C# sources: zero non-UTF-8 "
+        "bytes, zero \r\r\n sequences. The named offender Common.Fabric/Services/ReconciliationService.cs "
+        "was additionally verified clean on main directly (valid UTF-8, no corrupted line endings). "
+        "The corruption described in the original finding was repaired by intervening workstream "
+        "commits; no byte-lossy transform is currently outstanding.",
+        "evidence": [
+            "full-tree scan 2026-12-12: 8484 tracked .cs files, 0 non-UTF-8, 0 cr-cr-lf",
+            "Common.Fabric/Services/ReconciliationService.cs verified valid UTF-8 on main (55,491 bytes)",
+        ],
+        "impact": "Bulk transforms over these files no longer risk silent data loss in production financial code.",
+=======
         "state": "OPEN",
         "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
         "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
@@ -1491,6 +1703,7 @@ GAPS: list[dict] = [
             "Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"
         ],
         "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "tierCap": 6,
         "mode": "REPAIR",
         "wave": 5,
@@ -1536,6 +1749,11 @@ GAPS: list[dict] = [
             "config/fleet/quantum-sovereign-mesh-topology.option3.yaml (verified present 2026-09-05)",
             "AGENTS.md — MCP Hub Load On Demand section",
             "Recorded finding: mcp-hub-grant-vs-registry-drift",
+            "2026-12-13: Scripts/audit_agent_tool_grants.py + agent-tool-grant-guard.yml CI gate live. "
+            "First scan quantified the drift exactly: 64 of 71 manifests grant at least one gated write "
+            "family without AGENTS.md authorization (wildcard server/* grants include write ops). "
+            "config/audit/agent-tool-grant-baseline.json burn-downs the current violations; CI fails "
+            "on any NEW unauthorized grant",
         ],
         "impact": "Drift between the declared grant and the served catalogue would widen agent authority silently, "
         "which AGENTS.md classifies as an always-gated change.",
@@ -1665,12 +1883,25 @@ GAPS: list[dict] = [
         "title": "Stranded capacity-bound workloads and stale image tags recur",
         "families": ["F77", "F03"],
         "severity": "P3",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "VERIFIED REMEDIATED 2026-12-13: universal-validator-0 Running 12d, bitcoin-supersonic-0 "
+        "Running 12d, zero Pending pods cluster-wide (kubectl field-selector status.phase=Pending "
+        "returned empty). Original claim was stale - intervening capacity/scheduling work resolved both "
+        "named workloads. Original text: universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
+        "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
+        "requests. Neither is an outage: the working bitcoin-node serves the payment path.",
+        "evidence": [
+            "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'",
+            "Live verification 2026-12-13: validators/universal-validator-0 Running 12d; bitcoin-supersonic/bitcoin-supersonic-0 Running 12d; kubectl get pods -A --field-selector=status.phase=Pending returns zero rows",
+=======
         "state": "OPEN",
         "claim": "universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
         "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
         "requests. Neither is an outage: the working bitcoin-node serves the payment path.",
         "evidence": [
             "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Permanent red signals train operators to ignore red.",
         "tierCap": 13,
@@ -1689,10 +1920,21 @@ GAPS: list[dict] = [
         "title": "Fabric capacity billed hourly should be paused between uses",
         "families": ["F91"],
         "severity": "P4",
+<<<<<<< origin/main
+        "state": "CLOSED",
+        "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable. REMEDIATED 2026-12-13: "
+        "capacity suspended live (ARM-verified state Paused) and the documented pause/resume "
+        "procedure tied to workload scheduling shipped as "
+        "Infrastructure/fabric/capacity-pause-resume.md.",
+        "evidence": [
+            "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section",
+            "Live state verified Paused 2026-12-13 via ARM; resume/suspend commands in Infrastructure/fabric/capacity-pause-resume.md",
+=======
         "state": "OPEN",
         "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable.",
         "evidence": [
             "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         ],
         "impact": "Avoidable recurring cost with no functional effect.",
         "tierCap": 14,
@@ -1708,8 +1950,11 @@ GAPS: list[dict] = [
 
 
 # ---------------------------------------------------------------------------
+
 # External dependency register (PART 21, output 29)
+
 # ---------------------------------------------------------------------------
+
 EXTERNAL_DEPENDENCIES: list[dict] = [
     {
         "id": "EXT-001",
@@ -1873,6 +2118,30 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
     },
 ]
 
+<<<<<<< origin/main
+
+# ---------------------------------------------------------------------------
+
+# FAMILY OWNERSHIP DECISIONS (G-P2-001)
+
+#
+
+# discover.py derives family ownership mechanically from component path/name
+
+# keywords; capability embedded in differently-named components is invisible to
+
+# that rule. FAMILY_OWNERSHIP records the curated per-family decision for the 17
+
+# families G-P2-001 assessed: OWNED | ASSIGN_OWNER | STAYS_EMBEDDED, with the
+
+# implementing component paths as evidence. It is a decision record only and
+
+# does not change componentCount.
+
+# ---------------------------------------------------------------------------
+
+
+=======
 # ---------------------------------------------------------------------------
 # FAMILY OWNERSHIP DECISIONS (G-P2-001)
 #
@@ -1884,6 +2153,7 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
 # does not change componentCount.
 # ---------------------------------------------------------------------------
 
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 FAMILY_OWNERSHIP: dict[str, dict] = {
     # ------------------------------------------------------------- registries
     "F16": {

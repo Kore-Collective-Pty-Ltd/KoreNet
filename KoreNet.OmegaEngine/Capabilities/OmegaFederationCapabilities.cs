@@ -299,7 +299,11 @@ public sealed class OmegaMemoryService : IOmegaCapabilityService
             consentRecorded,
             consentRecorded ? deletable : [],
             unsupported,
+<<<<<<< origin/main
+            consentRecorded && replicas.Count > 0 && unsupported.Count == 0);
+=======
             consentRecorded && unsupported.Count == 0);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
 
     private static string DuplicateKey(MemoryItem item) =>
@@ -458,7 +462,13 @@ public sealed class OmegaCommandService : IOmegaCapabilityService
 
     private static CommandSignal EffectiveSignal(CommandNode node, DateTimeOffset now)
     {
+<<<<<<< origin/main
+        if (node.PlaceholderMetrics || node.MetricsAt is null
+            || node.MetricsAt.Value > now
+            || now - node.MetricsAt.Value > TimeSpan.FromMinutes(5))
+=======
         if (node.PlaceholderMetrics || node.MetricsAt is null || now - node.MetricsAt.Value > TimeSpan.FromMinutes(5))
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             return CommandSignal.Unknown;
         return node.Signal;
     }
@@ -589,8 +599,13 @@ public sealed class OmegaTopologyService : IOmegaCapabilityService
     {
         var from = byId[edge.From].Category;
         var to = byId[edge.To].Category;
+<<<<<<< origin/main
+        return (string.Equals(from, "AI_FEDERATION", StringComparison.OrdinalIgnoreCase) && InstitutionalCategories.Contains(to))
+            || (string.Equals(to, "AI_FEDERATION", StringComparison.OrdinalIgnoreCase) && InstitutionalCategories.Contains(from));
+=======
         return (from == "AI_FEDERATION" && InstitutionalCategories.Contains(to))
             || (to == "AI_FEDERATION" && InstitutionalCategories.Contains(from));
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     }
 
     private static List<string> Fanout(IReadOnlyDictionary<string, List<string>> adjacency, string rootNodeId)

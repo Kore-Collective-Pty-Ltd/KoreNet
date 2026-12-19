@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BNPAFRPP-KORE-TREASURY-FR-001",
+<<<<<<< origin/main
+  "bankNodeId": "bnp-paribas",
+  "edgeNodeId": "bnp-paribas-agent-node",
+=======
   "bankNodeId": "bnp",
   "edgeNodeId": "bnp-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BNPAFRPP-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BNPAFRPP-KORE-TREASURY-FR-001",

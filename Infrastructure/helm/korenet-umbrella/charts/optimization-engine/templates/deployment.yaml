@@ -16,9 +16,11 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         app: optimization-engine
         version: {{ .Chart.AppVersion }}
     spec:
+      serviceAccountName: korenet-deploy
       containers:
         - name: optimization-engine
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -96,8 +98,18 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
+<<<<<<< origin/main
+                  name: fabric-pg-connection
+                  key: connectionString
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: pg-real-connection-string
+=======
                   name: korenet-secrets
                   key: database-connection-string
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:

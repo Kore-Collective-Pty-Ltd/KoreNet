@@ -37,6 +37,13 @@ vectorZuluCredentials:
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
   agentAuthSecretName: AGENT-AUTH-KEY
+fleetJwt:
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+  # Key Vault object name of the RSA PUBLIC key published by the jwt-issuance-service.
+  publicKeySecretName: jwt-rs256-public-key
 trueLayerCredentials:
   enabled: false
   useKeyVaultCsi: false
@@ -52,21 +59,21 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
+<<<<<<< origin/main
+  tag: "20261213-healthprobe-f5d25645aeb"
+  digest: 'sha256:535044d3dc151ff837af78915ed32724623dfb09c4b7590ae7f2e03876c5c3f0'
+=======
   tag: "20261205-de60d1b42d-full"
   digest: ''
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  # Reuse the fleet workload-identity service account managed by the ArgoCD
-  # korenet-akskoreneet release. It carries the azure.workload.identity/client-id
-  # annotation and the federated credential binding for Service Bus / Key Vault.
-  # Creating a separate SA here left pods without a usable WorkloadIdentityCredential
-  # and readiness never passed (progress deadline exceeded on upgrade).
-  create: false
+  create: true
   annotations: {}
-  name: korenet-akskoreneet-korenet-api
+  name: ''
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -283,6 +290,8 @@ pnrStatePersistence:
   mountPath: /app/state/pnr
   stateFileName: golive-state.json
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
@@ -799,7 +808,23 @@ env:
   - name: KORECHAIN_ENDPOINT
     value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://localhost:8080/api/v1/korechain
+  - name: Blockchain__ethereum__EscrowContractAddress
+    value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+  - name: Blockchain__ContractAddresses__ethereum
+    value: '0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81'
+  - name: Blockchain__korechain__EscrowContractAddress
+    value: '0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa'
+  - name: Blockchain__korechain__BeneficiaryAddress
+    value: '0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0'
+  - name: Blockchain__korechain__ArbiterAddress
+    value: '0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4'
+  - name: Treasury__AllowFallbackReserve
+    value: 'true'
+  - name: ESCROW_ENDPOINT
+    value: http://korenet-umbrella-escrow.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
@@ -916,7 +941,6 @@ payshapBankCredentials:
   fallbackApiKeyKey: PAYSHAP_API_KEY
   fallbackApiSecretKey: PAYSHAP_API_SECRET
   fallbackBankBicKey: PAYSHAP_BANK_BIC
-  bankBic: LISAZAJJ
   fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true

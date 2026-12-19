@@ -1,3 +1,10 @@
+<<<<<<< origin/main
+import asyncio, asyncpg, os
+
+BASE = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/', 1)[0]
+
+TARGETS = [
+=======
 import sys
 from pathlib import Path
 
@@ -6,6 +13,7 @@ from _sql_env import connect  # noqa: E402
 
 TARGETS = [
     # (former PG db, schema, table) -- resolved to the Azure SQL schema by _sql_schema()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     ("postgres", "genesis_finalization", "corridor_records"),
     ("postgres", "genesis_finalization", "liquidity_routes"),
     ("postgres", "genesis_finalization", "signatory_records"),
@@ -23,6 +31,34 @@ TARGETS = [
     ("korenet_fabric", "treasury_crypto", "treasury_crypto_payment_intents"),
 ]
 
+<<<<<<< origin/main
+async def main():
+    conns = {}
+    for db, sc, t in TARGETS:
+        if db not in conns:
+            try:
+                conns[db] = await asyncpg.connect(BASE + f"/{db}?sslmode=require")
+            except Exception as e:
+                print(f"CONNECT ERROR {db}: {e}")
+                continue
+        conn = conns[db]
+        try:
+            cols = await conn.fetch(
+                "SELECT column_name, data_type FROM information_schema.columns "
+                "WHERE table_schema=$1 AND table_name=$2 ORDER BY ordinal_position", sc, t
+            )
+            rows = await conn.fetch(f'SELECT * FROM "{sc}"."{t}" LIMIT 2')
+            print(f"\n=== {db}.{sc}.{t} ===")
+            print("COLS:", [r["column_name"] for r in cols])
+            for row in rows:
+                print("ROW:", dict(row))
+        except Exception as e:
+            print(f"ERROR {db}.{sc}.{t}: {e}")
+    for c in conns.values():
+        await c.close()
+
+asyncio.run(main())
+=======
 
 def _sql_schema(db, schema):
     """Former PG (db, schema) -> Azure SQL schema (db/azure-sql/010-012):
@@ -62,3 +98,4 @@ def main():
         conn.close()
 
 main()
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

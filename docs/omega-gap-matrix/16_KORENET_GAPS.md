@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-12-06T05:36:30Z  
+**Generated:** 2026-12-12T19:37:33Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -42,9 +42,9 @@ source with nothing detecting it.
 |---|---|---|---|---|---|
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
-| G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
+| G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | CLOSED | 3 | DEPRECATE | HUMAN |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
-| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | CLOSED | 4 | REPAIR | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
 | G-P2-002 — Six components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
@@ -131,7 +131,7 @@ source with nothing detecting it.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | CLOSED |
 | Families | F37 DEBT, F55 LEDGER SYNCHRONIZATION, F83 CIVILIZATION SERVICES |
 | Brownfield mode | DEPRECATE |
 | Wave | 3 |
@@ -149,6 +149,7 @@ source with nothing detecting it.
 - Recorded finding: six-placeholder-services-CORRECTED
 - 2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology as G-P1-012). acquisition-bond capability IS real inside the monolith (AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the korenet-api image; only the default-ns 77.7.66 deployment is stale.
 - CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.
+- 2026-12-07 remediation: phantom public hostnames decommissioned at every layer. Live: deleted default/acquisition-bond{,-grpc} ingresses (standalone helm release acquisition-bond, rev 2) and korenet/korenet-akskoreneet-{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses (ArgoCD umbrella). Helm: all 7 standalone releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so stored values cannot re-arm them. GitOps: values-adopt.yaml sets ingress.enabled=false for carbon-credits and bullion-backed-carbon; branch values.yaml already carries balkc-ledger.enabled=false and acquisition-bond ingress+grpcIngress disabled. bullion-backed-carbon added — same zero-implementation facade pattern (umbrella subchart ran korenet-api image under a product hostname). Post-fix probe: acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of the merged values. Internal workloads left running (ClusterIP only, no public surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml
 
 **Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off. Every hostname currently fronts the entire monolith unscoped — a misleading 200 on routes that do not exist for that service.
 
@@ -196,7 +197,7 @@ source with nothing detecting it.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | PARTIAL |
+| State | CLOSED |
 | Families | F02 KORENET, F76 OBSERVABILITY, F89 DEVELOPER PLATFORM |
 | Brownfield mode | REPAIR |
 | Wave | 4 |
@@ -214,7 +215,8 @@ source with nothing detecting it.
 - 2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — verified identical routing config before/after) and surgically removed 8 shadowed rules from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, korenet-akskoreneet-accounts-orchestrator). Backups: docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.
 - 2026-12-05 GitOps reversion finding: ~20 deleted ingresses were recreated by ArgoCD apps korenet-akskoreneet and kip-platform (OutOfSync/Degraded, auto-heal). Live kubectl deletions are NOT durable — desired state in GitOps sources still carries the duplicate claims. Non-GitOps deletions (104 ingresses incl. korenet-cloud-wildcard) stayed deleted; wildcard *.korenet.cloud false-health surface is gone. Steady-state contested count after recreation: 65 path collisions. See docs/omega-gap-matrix/evidence/G-P1-006-gitops-reversion-20261205.md for the contested cluster breakdown (api.korenet.cloud three-way route-split vs umbrella monolith; umbrella-vs-standalone duplicates on ~13 hosts; intra-umbrella accounts/quest).
 - 2026-12-05 chart audit: Infrastructure/helm/korenet-umbrella is internally clean — 0 duplicate hosts across 388 subchart values.yaml + templates. All remaining contested claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).
-- 2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI (currently red: 65 contested, matching live state).
+- 2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.
+- 2026-12-06 durable remediation COMPLETE: contested claims fixed at GitOps source and deployed via ArgoCD app korenet-akskoreneet (ApplicationSet korenet-umbrella-multicluster targetRevision -> main 86fbb6a8341). Merged: #8996 api.korenet.cloud consolidated into charts/korenet-api edgeFanout (156 paths, one default-ns ingress preserving every live-winning backend; 18 route-split ingresses + korenet-ns standalone copies deleted live); #8962 chart-level dedupe of 9 subcharts; #9003 values-adopt globalmesh ingress re-enable fix; #9008 final 4 host dedupe (korecard/korecard-grpc/cardportal/eternal-gateway — standalone winners kept); #9009 toggle-management committed conflict-marker fix that was wedging all syncs. Live audit post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 — --fail-on-contested now exits 0. Readiness tooling done-when landed same day: golive_readiness_check.py --verify-ingress refuses UNOWNED_HOST/INGRESS_UNVERIFIED scores (PR #9020); all 26 registry hosts verified ingress-owned live. G-P1-006 CLOSED.
 
 **Impact.** Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.
 

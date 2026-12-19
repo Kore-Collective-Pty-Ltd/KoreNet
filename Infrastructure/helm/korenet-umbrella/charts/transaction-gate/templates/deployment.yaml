@@ -17,6 +17,7 @@ spec:
       labels: {{ include "transaction-gate.selectorLabels" . | nindent 8 }}
         azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -87,6 +88,19 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: DB_CONNECTION_STRING
+<<<<<<< origin/main
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+=======
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: KORE_DB_PROVIDER
               value: sqlserver
             - name: FABRIC_DB_PROVIDER

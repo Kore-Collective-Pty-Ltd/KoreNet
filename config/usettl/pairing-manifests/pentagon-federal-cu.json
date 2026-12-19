@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-PENFUS33-KORE-TREASURY-US-001",
+<<<<<<< origin/main
+  "bankNodeId": "pentagon-federal-cu",
+  "edgeNodeId": "pentagon-federal-cu-agent-node",
+=======
   "bankNodeId": "pentagon",
   "edgeNodeId": "pentagon-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "PENFUS33-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-PENFUS33-KORE-TREASURY-US-001",

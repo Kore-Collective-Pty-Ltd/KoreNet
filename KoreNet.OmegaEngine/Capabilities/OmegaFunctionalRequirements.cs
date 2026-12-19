@@ -21,10 +21,12 @@ public sealed class OmegaAutonomyService : IOmegaCapabilityService
 
     public bool IsPermitted(ActionRequest request, IReadOnlyList<Delegation> delegations) =>
         delegations.Any(d =>
-            string.Equals(d.GrantedScope, request.Scope, StringComparison.Ordinal)
+            !string.IsNullOrWhiteSpace(request.Scope)
+            && !string.IsNullOrWhiteSpace(d.DelegatorScope)
+            && string.Equals(d.GrantedScope, request.Scope, StringComparison.Ordinal)
             && d.ExpiresAt >= request.At
-            && d.DelegatorScope.Split(':', StringSplitOptions.RemoveEmptyEntries)
-                .Contains(request.Scope.Split(':')[0]));
+            && (string.Equals(d.DelegatorScope, d.GrantedScope, StringComparison.Ordinal)
+                || d.GrantedScope.StartsWith(d.DelegatorScope + ":", StringComparison.Ordinal)));
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -108,8 +110,13 @@ public sealed class OmegaTrustService : IOmegaCapabilityService
             new System.Security.Cryptography.HMACSHA256(keyBytes).ComputeHash(bytes)).ToLowerInvariant();
     }
 
-    public static bool Verify(string key, string payload, string signature) =>
-        string.Equals(Sign(key, payload), signature, StringComparison.Ordinal);
+    public static bool Verify(string key, string payload, string signature)
+    {
+        var expected = System.Text.Encoding.UTF8.GetBytes(Sign(key, payload));
+        var presented = System.Text.Encoding.UTF8.GetBytes(signature);
+        return expected.Length == presented.Length
+               && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expected, presented);
+    }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
@@ -189,7 +196,8 @@ public sealed class OmegaGovernanceService : IOmegaCapabilityService
     public sealed record Mandate(string Id, int RequiredApprovals, IReadOnlyList<string> EligibleSigners);
 
     public bool QuorumMet(Mandate mandate, IReadOnlyList<string> approvals) =>
-        approvals.Distinct(StringComparer.Ordinal)
+        mandate.RequiredApprovals > 0
+        && approvals.Distinct(StringComparer.Ordinal)
             .Count(mandate.EligibleSigners.Contains) >= mandate.RequiredApprovals;
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
@@ -227,10 +235,21 @@ public sealed class OmegaLedgerService : IOmegaCapabilityService
     public IReadOnlyList<string> Validate(Posting posting, IReadOnlySet<string> accounts)
     {
         var errors = new List<string>();
+        if (posting.Lines.Count < 2)
+            errors.Add($"{posting.Id}: insufficient lines");
         if (posting.Lines.Sum(l => l.Debit) != posting.Lines.Sum(l => l.Credit))
             errors.Add($"{posting.Id}: unbalanced");
-        foreach (var l in posting.Lines.Where(l => !accounts.Contains(l.Account)))
-            errors.Add($"{posting.Id}: unknown account {l.Account}");
+        foreach (var l in posting.Lines)
+        {
+            if (!accounts.Contains(l.Account))
+                errors.Add($"{posting.Id}: unknown account {l.Account}");
+            if (l.Debit < 0 || l.Credit < 0)
+                errors.Add($"{posting.Id}: negative amount on {l.Account}");
+            if (l.Debit > 0 && l.Credit > 0)
+                errors.Add($"{posting.Id}: mixed-side line on {l.Account}");
+            if (l.Debit == 0 && l.Credit == 0)
+                errors.Add($"{posting.Id}: zero-value line on {l.Account}");
+        }
         return errors;
     }
 
@@ -270,9 +289,11 @@ public sealed class OmegaSettlementService : IOmegaCapabilityService
 
     public SettlementState Evaluate(Settlement s, IReadOnlyList<string> requiredEvidence)
     {
-        if (s.Evidence.Any(e => !s.VerifiedEvidence.Contains(e)))
+        if (s.Evidence.Any(e => !s.VerifiedEvidence.Contains(e))
+            || s.VerifiedEvidence.Any(v => !s.Evidence.Contains(v)))
             return SettlementState.Failed;
-        return requiredEvidence.All(r => s.VerifiedEvidence.Contains(r))
+        return requiredEvidence.Count > 0
+               && requiredEvidence.All(r => s.VerifiedEvidence.Contains(r))
             ? SettlementState.Final : SettlementState.Pending;
     }
 
@@ -406,6 +427,8 @@ public sealed class OmegaAssuranceService : IOmegaCapabilityService
     public (bool Ready, IReadOnlyList<string> Missing) Assess(ReadinessCheck check)
     {
         var missing = check.Required.Where(r => !check.Verified.Contains(r)).ToList();
+        if (check.Required.Count == 0)
+            missing.Add("readiness-criteria-missing");
         return (missing.Count == 0, missing);
     }
 

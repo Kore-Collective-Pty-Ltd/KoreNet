@@ -27,6 +27,22 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
+<<<<<<< origin/main
+        // appsettings placeholders ("#{VAR}#", "${VAR}") are not substituted at
+        // runtime — skip them so resolution falls through to real env vars.
+        static string? Real(string? v)
+        {
+            var t = v?.Trim();
+            return string.IsNullOrEmpty(t) || t.StartsWith("#{", StringComparison.Ordinal) ||
+                   t.StartsWith("${", StringComparison.Ordinal) ? null : t;
+        }
+        var connectionString = Real(configuration["Teams:ApprovalNotifications:ConnectionString"])
+            ?? Real(configuration["MessageBus:ServiceBusConnectionString"])
+            ?? Real(configuration["SERVICEBUS_CONNECTION_STRING"]);
+        var namespaceFqdn = Real(configuration["Teams:ApprovalNotifications:ServiceBusNamespace"])
+            ?? Real(configuration["SERVICE_BUS_NAMESPACE_FQDN"])
+            ?? Real(configuration["MessageBus:Namespace"]);
+=======
         var connectionString = FirstResolvedConfigurationValue(
             configuration["Teams:ApprovalNotifications:ConnectionString"],
             configuration["MessageBus:ServiceBusConnectionString"],
@@ -35,6 +51,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
             configuration["Teams:ApprovalNotifications:ServiceBusNamespace"],
             configuration["SERVICE_BUS_NAMESPACE_FQDN"],
             configuration["MessageBus:Namespace"]);
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {

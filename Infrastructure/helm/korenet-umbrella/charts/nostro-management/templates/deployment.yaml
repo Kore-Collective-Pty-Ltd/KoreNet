@@ -17,6 +17,7 @@ spec:
       labels: {{ include "nostro-management.selectorLabels" . | nindent 8 }}
         azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -91,7 +92,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: sql-connection-string
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
@@ -100,8 +101,8 @@ spec:
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: korenet-sql-connection
-                  key: KORENET_SQL_CONNECTION_STRING
+                  name: korenet-secrets
+                  key: sql-connection-string
             - name: SentinelLedgerFinality__WorkersEnabled
               value: "false"
             - name: ENCRYPTION_KEY
@@ -114,6 +115,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+<<<<<<< origin/main
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+=======
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -129,11 +137,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: sql-connection-string
             - name: KORE_DB_PROVIDER
               value: sqlserver
             - name: FABRIC_DB_PROVIDER

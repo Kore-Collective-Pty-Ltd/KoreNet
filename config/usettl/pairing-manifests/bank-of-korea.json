@@ -2,8 +2,13 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-BOKRKRSE-KORE-TREASURY-KR-001",
+<<<<<<< origin/main
+  "bankNodeId": "bank-of-korea",
+  "edgeNodeId": "bank-of-korea-agent-node",
+=======
   "bankNodeId": "bank",
   "edgeNodeId": "bank-agent-node",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "BOKRKRSE-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BOKRKRSE-KORE-TREASURY-KR-001",
