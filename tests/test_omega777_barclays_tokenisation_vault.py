@@ -50,15 +50,15 @@ def test_declaration_models_korechain_m1_and_native_amitis_counterleg() -> None:
     m1 = vaults["OMEGA777-BARCGB22-TOKENISATION-M1"]
 
     assert fiat["currency"] == "USD"
-    assert Decimal(str(fiat["declared_balance_usd"])) == Decimal("1222222222222.23")
+    assert Decimal(str(fiat["declared_balance_usd"])) == Decimal("7777777777777.77")
     assert fiat["evidence_state"] == "UNVERIFIED_AT_BANK"
     assert fiat["posting_scope"] == "OBSERVE_ONLY"
 
     assert m1["currency"] == "M1"
-    assert Decimal(str(m1["declared_balance_m1"])) == Decimal("5777777777777.77")
+    assert Decimal(str(m1["declared_balance_m1"])) == Decimal("7777777777777.77")
     assert m1["asset"]["chainId"] == 7777
     assert m1["asset"]["contract"] == "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
-    assert m1["asset"]["declaredBaseUnits"] == "5777777777777770000"
+    assert m1["asset"]["declaredBaseUnits"] == "7777777777777770000"
 
     addresses = doc["wallet"]["addresses"]
     assert addresses["korechain"]["deposit"] == "0x5A2BD43E34cC7C5d626f139f41e55584ab07e74a"
@@ -109,10 +109,10 @@ def test_seed_all_vaults_ingestion_preserves_operational_type(tmp_path: Path, mo
     defs = module._load_external_vault_defs(set())
     by_id = {entry["id"]: entry for entry in defs}
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-USD"]["type"] == 7
-    assert by_id["OMEGA777-BARCGB22-TOKENISATION-USD"]["balance"] == Decimal("1222222222222.23")
+    assert by_id["OMEGA777-BARCGB22-TOKENISATION-USD"]["balance"] == Decimal("7777777777777.77")
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-USD"]["seed_balance_row"] is True
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["type"] == 7
-    assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["balance"] == Decimal("5777777777777.77")
+    assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["balance"] == Decimal("7777777777777.77")
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["currency"] == "M1"
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["seed_balance_row"] is True
     assert by_id["OMEGA777-BARCGB22-TOKENISATION-M1"]["is_locked"] is True

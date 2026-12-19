@@ -1,0 +1,74 @@
+runbookId: RB-BANK-VAULT-FUND-001
+version: "1.0.0"
+status: ACTIVE
+title: Fund Declared Bank Vault to Declared Amount (Locked, Zero-Limit Preserved)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BANK-VAULT-FUND-001"
+
+contract:
+  movesMoney: true
+  createsNonZeroBalance: true
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-12-19
+  executablePosture: live-production
+  rollbackOnFailure: true
+  directDatabaseWrites: canonical-vault-tables-only
+
+requiredParameters: [executionIntentObject, bankDeclarationRef, allocationRegisterRef, vaultId]
+optionalParameters: [execute]
+
+executionIntent:
+  runbookId: RB-BANK-VAULT-FUND-001
+  requestedAction: FUND_DECLARED_BANK_VAULT_TO_DECLARED_AMOUNT
+
+fundingPolicy:
+  canonicalVaultTable: fabric.Vaults
+  canonicalBalanceTable: fabric.VaultBalances
+  amountSource: declaration-only
+  allocationAuthorizationRequired: true
+  allocationStatusRequired: AUTHORIZED_FOR_GOVERNED_DISBURSEMENT
+  allocationRegisterRoot: config/blockchain/
+  keepsVaultLocked: true
+  keepsZeroLimits: true
+  keepsQuarantined: true
+  # The controlling rules: the amount can only ever come from the reviewed
+  # declaration, and the funding must be authorized by a sealed CSRB allocation
+  # whose amount, currency and receiving vault match exactly.
+  declarationRequired: true
+  declarationRoot: config/vaults/
+
+refuses:
+  - Any parameter naming a balance, amount, credit or funding value.
+  - Any parameter attempting to unlock the vault or set a non-zero limit.
+  - A vaultId the declaration does not name.
+  - A vault that does not already exist locked and QUARANTINED with zero limits.
+  - A vault at a non-zero balance that is not already exactly the declared amount.
+  - An unsealed allocation register, or one without a matching authorized allocation.
+  - A bankDeclarationRef outside config/vaults/, or containing "..".
+
+postConditions:
+  - fabric.Vaults.Balance and fabric.VaultBalances.AvailableBalance equal the declared amount.
+  - ReservedBalance remains zero; IsLocked remains true; all movement limits remain zero.
+  - RegulatoryComplianceLevel remains QUARANTINED.
+  - The audit trail gains a BANK_VAULT_FUNDED_CSRB_ALLOCATION event naming the allocation id.
+  - Any invariant breach rolls the transaction back and fails the runbook.
+
+notThisRunbook:
+  - Unlocking the vault or raising a limit — activation is separately gated.
+  - Asserting bank-side confirmation — an external dependency, separately evidenced.
+  - Minting M1 or moving value on-chain — a separate chain-level governed operation.
+  - Creating or amending the CSRB allocation itself, which is a sealed register amendment.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_bank_vault_fund_001.py
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors
