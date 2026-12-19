@@ -48,12 +48,12 @@ vaults:
     currency: ZAR
     role: nostro_vault
     vault_class: OMEGA777
-    state: DISABLED
-    hydrated_balance_zar: 0
-    hydration_source: removed_pending_reonboarding
+    state: PAIRED
+    hydrated_balance_zar: 215750000
+    hydration_source: NOSTRO-SBSA-ZAR-001 (nostro registry balance)
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank of South Africa
-    account_ref: ""
+    account_ref: "421058796"
     nostro_ref: NOSTRO-SBSA-ZAR-001
     railsync_node: korenet.bank-rail.standardbank.production.southafricanorth
     pairings:
