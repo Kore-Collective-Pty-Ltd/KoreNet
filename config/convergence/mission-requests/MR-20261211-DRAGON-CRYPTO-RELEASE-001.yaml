@@ -26,7 +26,8 @@ ask:
   honestOutcomeRequired: true
   ownerPosition: "if he can't he can't — not a debate; owner is aware of the bunkers"
 registryObservations:
-  - config/vaults/royal-dragon-vault-cluster.yaml shows Bunker BTC (VII), Bunker ETH
+  - >-
+    config/vaults/royal-dragon-vault-cluster.yaml shows Bunker BTC (VII), Bunker ETH
     (VIII) and Bunker Stable (IX) all at initial_balance: 0 — registry-empty.
     Any real custody would live outside the registry and must be evidenced to
     the platform before orchestration can be more than a request.
