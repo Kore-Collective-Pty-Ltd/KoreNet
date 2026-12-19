@@ -22,6 +22,16 @@ public static class StpRails
     ];
 
     public static bool IsSupported(string rail) => All.Contains(rail);
+
+    /// <summary>
+    /// Rails whose FINAL requires a verified bank-issued acknowledgement or
+    /// independently proven external settlement. USETTLE settles on the
+    /// internal book; DLT settles on chain finality evidence — neither waits
+    /// on a bank ack.
+    /// </summary>
+    public static bool RequiresBankSideEvidence(string? rail) =>
+        !string.Equals(rail, USETTLE, StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(rail, DLT, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
