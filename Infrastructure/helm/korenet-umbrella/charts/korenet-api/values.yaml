@@ -73,6 +73,12 @@ service:
     targetPort: 8080
 ingress:
   enabled: true
+  apiOrigin:
+    enabled: false
+    host: api-origin.korenet.cloud
+    tlsSecret: ""
+    apimSourceIpAllowlist: []
+    annotations: {}
   sovereignExternal:
     enabled: true
     annotations: {}
