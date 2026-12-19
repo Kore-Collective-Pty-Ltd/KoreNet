@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-ZA-001",
-<<<<<<< origin/main
   "bankNodeId": "standard-bank",
   "edgeNodeId": "standard-bank-agent-node",
-=======
-  "bankNodeId": "standard",
-  "edgeNodeId": "standard-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SBZAZAJJ-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SBZAZAJJ-KORE-TREASURY-ZA-001",

@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-RBISINBB-KORE-TREASURY-IN-001",
-<<<<<<< origin/main
   "bankNodeId": "reserve-bank-india",
   "edgeNodeId": "reserve-bank-india-agent-node",
-=======
-  "bankNodeId": "reserve",
-  "edgeNodeId": "reserve-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "RBISINBB-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-RBISINBB-KORE-TREASURY-IN-001",

@@ -222,11 +222,7 @@ def _publish_vault_error(secret_name: str, detail: str) -> None:
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
         ns = os.environ.get(
             "AZURE_SERVICEBUS_NAMESPACE",
-<<<<<<< origin/main
             "korenet-sbus-alias.servicebus.windows.net"
-=======
-            "korenet-servicebus-premium.servicebus.windows.net"
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         )
         cred = get_azure_credential()
         with ServiceBusClient(fully_qualified_namespace=ns, credential=cred) as sbc:

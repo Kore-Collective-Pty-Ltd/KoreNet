@@ -481,23 +481,7 @@ async def mcp_proxy(request: Request):
     token = auth[7:].strip()
     try:
         claims = verify_token(token)
-<<<<<<< origin/main
     except Exception:
-=======
-    except Exception as exc:
-        try:
-            unverified = jwt.decode(token, options={"verify_signature": False})
-            log.warning(
-                "token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
-                exc,
-                unverified.get("iss"),
-                unverified.get("aud"),
-                unverified.get("tid"),
-                unverified.get("azp"),
-            )
-        except Exception:
-            log.warning("token rejected: %s", exc)
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         audit("chatgpt.auth.denied", corr_id, reason="invalid bearer token")
         return oauth_challenge(corr_id, invalid=True)
 

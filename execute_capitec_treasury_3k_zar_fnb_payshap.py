@@ -454,11 +454,7 @@ SOURCE_TREASURY = {
     "bank_name": "Capitec Bank Limited",
     "swift_bic": "CABLZAJJ",
     "branch_code": "470010",
-<<<<<<< origin/main
     "account_number": "470010XXXXXX3202",
-=======
-    "account_number": "4700101203143202",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "account_name": "Kore Collective Pty Ltd - Capitec Business Operational Treasury",
     "eft_participant": True,
     "payshap_enabled": True,

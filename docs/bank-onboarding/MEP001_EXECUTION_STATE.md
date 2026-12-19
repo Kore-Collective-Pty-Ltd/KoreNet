@@ -175,7 +175,6 @@ MEP001:a15e605a-5d0f-4974-b6a2-7f5bb45a84df (safe — never dispatched).
 STATE: unchanged in essence — KoreNet-side engineering complete and proven;
 the unlock is bank-side: CF Access exemption/service token or IP admission
 for 4.221.183.36 (the locked static IP). MEP001 re-present is one command.
-<<<<<<< origin/main
 
 ## 2026-12-12 update — relay DEPLOYED and chained; bank sees 102.202.205.16
 
@@ -199,5 +198,3 @@ for 4.221.183.36 (the locked static IP). MEP001 re-present is one command.
 
 INFRASTRUCTURE COMPLETE. Everything now stands behind one permanent IP the bank
 can admit. MEP001 remains one command away, same idempotency key.
-=======
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
