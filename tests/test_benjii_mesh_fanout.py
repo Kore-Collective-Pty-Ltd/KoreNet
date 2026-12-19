@@ -435,3 +435,45 @@ def test_fanout_no_authorization_header_without_jwt_secret():
     fo = MeshFanout(transport=fake, env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local"})
     fo.fan_out(_entry())
     assert "Authorization" not in calls[0]["headers"]
+
+
+def test_knowledge_graph_plane_uses_cold_path_tolerant_timeout():
+    """The graph plane must tolerate the EKG cold-start path (observed live:
+    the write lands server-side beyond the default 5s client timeout)."""
+    seen: List[float] = []
+
+    def fake(url, payload, headers, timeout):
+        seen.append(timeout)
+        return {"ok": True}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "KNOWLEDGE_GRAPH_URL": "http://ekg.local",
+            "SOVEREIGN_GATEWAY_URL": "http://gw.local",
+        },
+    )
+    fo.fan_out(_entry())
+    # first call is the graph plane (declared before the gateway in PLANES),
+    # second is the gateway at the default timeout.
+    assert seen[0] == 15.0
+    assert seen[1] == 5.0
+
+
+def test_default_timeout_env_override():
+    """MESH_FANOUT_TIMEOUT_SECONDS overrides the default, not plane-specific."""
+    seen: List[float] = []
+
+    def fake(url, payload, headers, timeout):
+        seen.append(timeout)
+        return {"ok": True}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "SOVEREIGN_GATEWAY_URL": "http://gw.local",
+            "MESH_FANOUT_TIMEOUT_SECONDS": "9",
+        },
+    )
+    fo.fan_out(_entry())
+    assert seen[0] == 9.0
