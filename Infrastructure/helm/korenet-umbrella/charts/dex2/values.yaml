@@ -4,6 +4,7 @@ replicaCount: 1
 # production-proven apex tag.
 image:
   repository: korenetsacr.azurecr.io/dex-dashboard
+  digest: "sha256:a2ce2f82ddc87beacbac003287c445ddbf5b9af101fa8720bf5f6556823cfa2e"
   tag: m365-browser-20260915-428eeecac2db
   pullPolicy: Always
 

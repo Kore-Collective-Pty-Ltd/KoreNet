@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-krpt-api
+  digest: "sha256:e8648a9d8d9fb8b28ac89dc5f98e05a454d0aca54e0d6adc1045683065e0e4d0"
   pullPolicy: Always
   tag: "77.7.7"
 imagePullSecrets:

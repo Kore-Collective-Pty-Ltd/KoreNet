@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/kore-jpm-visibility-godmode
+  digest: "sha256:a3df0cb83807610cf4092befc0fdfbfbc44e0508951d5ae56ffed335dcd45a86"
   tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:
