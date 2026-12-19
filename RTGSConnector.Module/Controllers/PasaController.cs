@@ -30,12 +30,6 @@ public class PasaController : ControllerBase
                 ? StatusCode(502, result)
                 : Ok(result);
         }
-        catch (RailNotProvisionedException ex)
-        {
-            // Deterministic pre-submission refusal — surfaced with explicit FAILED
-            // evidence so callers may fail over or terminate; never an unknown outcome.
-            return StatusCode(502, new { error = ex.Message, uetr = request.Uetr, state = "FAILED", disposition = "RAIL_ENDPOINT_UNPROVISIONED", failClosed = true, preSubmission = true });
-        }
         catch (ArgumentException ex)   { return BadRequest(new { error = ex.Message }); }
         catch (UnauthorizedAccessException ex) { return StatusCode(401, new { error = ex.Message }); }
         catch (Exception ex)

@@ -193,3 +193,42 @@ force tool availability in a chat. Keep the existing private app identity,
 verify the policy-filtered Entra MCP URL in its actual binding, and capture
 real ChatGPT initialize, tools/list and presence tool results before claiming
 activation. No new permission tier or production release is granted here.
+<<<<<<< origin/main
+=======
+
+## MCP servers (v0.15.0)
+
+`mcp.json` declares five named servers. All point at the same governed,
+Entra-authenticated, policy-filtered edge — they are named entry points,
+not separate backends:
+
+| Server | Focus | URL |
+|---|---|---|
+| `korenet-sovereign` | Full sovereign intelligence surface | `https://mcp-sovereign-entra.korenet.cloud/mcp` |
+| `node-desk` | `nodedesk.*` / `usettl.*` crossings and membership | same |
+| `payroll` | `payroll.*` planning and evidence | same |
+| `sovereign-bridge` | `korenet.*`, `treasury.*`, `bank.*`, `fabric.*`, `benjii.*`, `global_benjii.*` | same |
+| `mcp-hub` | All-tools aggregate (every tool the policy exposes) | same |
+
+Each server carries the same Entra OAuth block in `plugin.json` →
+`extensions.com.openai.mcpServers.<name>.auth`:
+
+- Client ID: `40509499-c09d-481f-ba4b-8e514efcad0f` (provided client, `client_secret_post`)
+- Authorization URL: `https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize`
+- Token URL: `https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token`
+- Scopes: `openid profile email offline_access https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation`
+- Resource (sent by ChatGPT): `https://mcp-sovereign-entra.korenet.cloud/mcp`
+
+The client secret is entered once in the workspace connector form — never in this package.
+
+Merged from KoreNet plugin v2: `korenet-sovereign`, `node-desk-usettle`,
+`iron-sheikh` and `nodedesk-swarm` skills.
+
+
+## v0.16.0 — unified Sovereign Identity Fabric
+The earlier five-server v0.15 layout above is historical. The current package declares only `korenet-sovereign`; Node Desk, payroll, bridge, MCP Hub, Work IQ, Executor, Finality and Ledger Truth remain named tools on the same gateway, not separate OAuth connectors. Reconnect the upgraded package if the host requires consent. Existing browser SSO may reduce prompts; connector tokens cannot be copied from another app. See `skills/sovereign-identity-fabric/SKILL.md` for delegated Graph identity proof and Azure/Dev Box diagnostics. The Entra edge now handles all 20 m365.* routes with caller-delegated OBO, no app-only fallback. Internal fleet workloads retain their separate identities. Production consent and live authorization acceptance remain mandatory. No production entitlement is granted by this package.
+
+
+### Deployment acceptance
+The edge resource app is currently configured as `40509499-c09d-481f-ba4b-8e514efcad0f`. Provision `KORENET-ENTRA-EDGE-OBO-CLIENT-SECRET` in `koreconfigsa` only after verifying that the credential belongs to that resource application. Do not assume the separate ChatGPT OAuth client secret belongs to this app. The CSI provider mounts the secret read-only; grant the existing workload identity secret-specific access through authorized infrastructure governance. Confirm minimum required delegated Graph permissions and consent per operation; do not grant blanket roles. Build and scan the new immutable edge image, pin its digest in the deployment manifest, run canary tests using two different users and denied-access cases, then obtain independent release approval. A successful OBO /me check proves identity only, not all operation permissions or settlement. No legacy app-only fallback is permitted for m365.* through this edge.
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f

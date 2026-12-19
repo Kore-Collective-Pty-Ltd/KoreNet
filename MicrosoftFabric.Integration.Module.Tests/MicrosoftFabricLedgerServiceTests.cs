@@ -66,7 +66,7 @@ public sealed class MicrosoftFabricLedgerServiceTests
     [InlineData("Server=koresql0001.database.windows.net;Database=KoreNetProd;Encrypt=False", false)]
     [InlineData("Server=koresql0001.eastus.cloudapp.azure.com;Database=KoreNetProd;Encrypt=True", false)]
     [InlineData("Server=koresql0001.database.windows.net;Encrypt=True", false)]
-    [InlineData("Host=legacy-npg.example.invalid;Database=korenet_fabric;SSL Mode=Require", false)]
+    [InlineData("Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=test;Password=test;SSL Mode=Require", false)]
     [InlineData("", false)]
     public void LedgerOptionsValidateAgainstAuthoritativeAzureSql(string connectionString, bool expectedValid)
     {

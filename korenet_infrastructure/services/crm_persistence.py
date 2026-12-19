@@ -10,11 +10,11 @@ When the connection string is unset the managers fall back to pure in-memory
 mode (dev/test).
 
 Tables used (live schema):
-    crm.crm_contacts(id uniqueidentifier pk, manager_contact_id nvarchar uniq, ..., data nvarchar(max))
-    crm.crm_beneficiaries(id uniqueidentifier pk, beneficiary_id nvarchar uniq, ...)
-    crm.crm_beneficiary_links(link_id nvarchar pk, contact_id nvarchar, beneficiary_id nvarchar, ...)
-    crm.crm_interactions(interaction_id nvarchar pk, contact_id nvarchar, ..., data nvarchar(max))
-    crm.crm_audit_trail(audit_id nvarchar pk, entity_type, entity_id, action, ..., data nvarchar(max))
+    crm_contacts(id uniqueidentifier pk, manager_contact_id nvarchar uniq, ..., data nvarchar(max))
+    crm_beneficiaries(id uniqueidentifier pk, beneficiary_id nvarchar uniq, ...)
+    crm_beneficiary_links(link_id nvarchar pk, contact_id nvarchar, beneficiary_id nvarchar, ...)
+    crm_interactions(interaction_id nvarchar pk, contact_id nvarchar, ..., data nvarchar(max))
+    crm_audit_trail(audit_id nvarchar pk, entity_type, entity_id, action, ..., data nvarchar(max))
 
 All writes are best-effort-but-loud: a persistence failure is logged and
 re-raised so callers never silently lose financial CRM state.
@@ -66,22 +66,21 @@ def _sql_dt_or_raw(value: Any) -> Any:
         return value
 
 
-class CRMPostgresStore:
+class CRMSqlStore:
     """Synchronous pyodbc-backed store for CRM entities.
 
-    The historical ``CRMPostgresStore`` name is retained so existing callers
-    keep resolving; the backend is Azure SQL via pyodbc.
+    Canonical Azure SQL CRM store backed by pyodbc.
     """
 
     def __init__(self, dsn: Optional[str] = None) -> None:
         self._dsn = (dsn or get_crm_dsn()).strip()
         if not self._dsn:
-            raise ValueError("CRMPostgresStore requires a non-empty connection string")
+            raise ValueError("CRMSqlStore requires a non-empty connection string")
         self._conn = None
         self._lock = threading.Lock()
         self._schema_ready = False
         self.ensure_schema()
-        logger.info("CRMPostgresStore initialised (DB-backed CRM persistence active)")
+        logger.info("CRMSqlStore initialised (DB-backed CRM persistence active)")
 
     # ------------------------------------------------------------------
     # connection management
@@ -144,15 +143,15 @@ class CRMPostgresStore:
             return
         # Bridge column for the CRMManager text contact_id (live PK is uniqueidentifier id).
         self._exec(
-            "IF COL_LENGTH('crm.crm_contacts', 'manager_contact_id') IS NULL "
-            "ALTER TABLE crm.crm_contacts ADD manager_contact_id NVARCHAR(450)"
+            "IF COL_LENGTH('crm_contacts', 'manager_contact_id') IS NULL "
+            "ALTER TABLE crm_contacts ADD manager_contact_id NVARCHAR(450)"
         )
         self._exec(
             "IF NOT EXISTS (SELECT 1 FROM sys.indexes "
             "WHERE name = N'uq_crm_contacts_manager_id' "
-            "AND object_id = OBJECT_ID(N'crm.crm_contacts')) "
+            "AND object_id = OBJECT_ID(N'crm_contacts')) "
             "CREATE UNIQUE INDEX uq_crm_contacts_manager_id "
-            "ON crm.crm_contacts(manager_contact_id) "
+            "ON crm_contacts(manager_contact_id) "
             "WHERE manager_contact_id IS NOT NULL"
         )
         self._schema_ready = True
@@ -165,7 +164,7 @@ class CRMPostgresStore:
         p = self._contact_params(d, cid)
         self._exec(
             """
-            MERGE crm.crm_contacts WITH (HOLDLOCK) AS target
+            MERGE crm_contacts WITH (HOLDLOCK) AS target
             USING (
                 SELECT ? AS manager_contact_id, ? AS contact_type, ? AS status,
                        ? AS full_name, ? AS organization_name, ? AS email,
@@ -296,7 +295,7 @@ class CRMPostgresStore:
 
     def get_contact(self, contact_id: str) -> Optional[Dict[str, Any]]:
         row = self._fetchone(
-            "SELECT data FROM crm.crm_contacts WHERE manager_contact_id = ?",
+            "SELECT data FROM crm_contacts WHERE manager_contact_id = ?",
             (contact_id,),
         )
         if not row or row.get("data") is None:
@@ -306,19 +305,19 @@ class CRMPostgresStore:
 
     def delete_contact(self, contact_id: str) -> None:
         self._exec(
-            "DELETE FROM crm.crm_contacts WHERE manager_contact_id = ?", (contact_id,)
+            "DELETE FROM crm_contacts WHERE manager_contact_id = ?", (contact_id,)
         )
 
     def list_contacts(self, tenant_id: Optional[str] = None) -> List[Dict[str, Any]]:
         if tenant_id:
             rows = self._fetchall(
-                "SELECT data FROM crm.crm_contacts "
+                "SELECT data FROM crm_contacts "
                 "WHERE manager_contact_id IS NOT NULL AND tenant_id = ?",
                 (tenant_id,),
             )
         else:
             rows = self._fetchall(
-                "SELECT data FROM crm.crm_contacts WHERE manager_contact_id IS NOT NULL"
+                "SELECT data FROM crm_contacts WHERE manager_contact_id IS NOT NULL"
             )
         out = []
         for r in rows:
@@ -334,7 +333,7 @@ class CRMPostgresStore:
     def upsert_beneficiary(self, b: Any) -> None:
         self._exec(
             """
-            MERGE crm.crm_beneficiaries WITH (HOLDLOCK) AS target
+            MERGE crm_beneficiaries WITH (HOLDLOCK) AS target
             USING (
                 SELECT ? AS beneficiary_id, ? AS name, ? AS account_number,
                        ? AS bic, ? AS bank_name, ? AS branch_code,
@@ -408,13 +407,13 @@ class CRMPostgresStore:
             "bank_name, branch_code, beneficiary_type, status, country, currency, "
             "email, phone, reference, tenant_id, screening_status, payment_count, "
             "total_paid_zar, last_payment_at, created_at "
-            "FROM crm.crm_beneficiaries WHERE beneficiary_id = ?",
+            "FROM crm_beneficiaries WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
     def delete_beneficiary(self, beneficiary_id: str) -> None:
         self._exec(
-            "DELETE FROM crm.crm_beneficiaries WHERE beneficiary_id = ?",
+            "DELETE FROM crm_beneficiaries WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
@@ -425,13 +424,13 @@ class CRMPostgresStore:
             return self._fetchall(
                 "SELECT TOP (?) beneficiary_id, name, account_number, bic, bank_name, "
                 "beneficiary_type, status, country, currency, tenant_id, "
-                "screening_status FROM crm.crm_beneficiaries WHERE tenant_id = ?",
+                "screening_status FROM crm_beneficiaries WHERE tenant_id = ?",
                 (limit, tenant_id),
             )
         return self._fetchall(
             "SELECT TOP (?) beneficiary_id, name, account_number, bic, bank_name, "
             "beneficiary_type, status, country, currency, tenant_id, "
-            "screening_status FROM crm.crm_beneficiaries",
+            "screening_status FROM crm_beneficiaries",
             (limit,),
         )
 
@@ -441,7 +440,7 @@ class CRMPostgresStore:
     def upsert_link(self, d: Dict[str, Any]) -> None:
         self._exec(
             """
-            MERGE crm.crm_beneficiary_links WITH (HOLDLOCK) AS target
+            MERGE crm_beneficiary_links WITH (HOLDLOCK) AS target
             USING (
                 SELECT ? AS link_id, ? AS contact_id, ? AS beneficiary_id,
                        ? AS is_primary, ? AS linked_at, ? AS linked_by,
@@ -474,7 +473,7 @@ class CRMPostgresStore:
 
     def delete_link(self, contact_id: str, beneficiary_id: str) -> None:
         self._exec(
-            "DELETE FROM crm.crm_beneficiary_links "
+            "DELETE FROM crm_beneficiary_links "
             "WHERE contact_id = ? AND beneficiary_id = ?",
             (contact_id, beneficiary_id),
         )
@@ -482,14 +481,14 @@ class CRMPostgresStore:
     def links_for_contact(self, contact_id: str) -> List[Dict[str, Any]]:
         return self._fetchall(
             "SELECT link_id, contact_id, beneficiary_id, is_primary, linked_at, "
-            "linked_by, tenant_id FROM crm.crm_beneficiary_links WHERE contact_id = ?",
+            "linked_by, tenant_id FROM crm_beneficiary_links WHERE contact_id = ?",
             (contact_id,),
         )
 
     def link_for_beneficiary(self, beneficiary_id: str) -> Optional[Dict[str, Any]]:
         return self._fetchone(
             "SELECT TOP 1 link_id, contact_id, beneficiary_id, is_primary "
-            "FROM crm.crm_beneficiary_links WHERE beneficiary_id = ?",
+            "FROM crm_beneficiary_links WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
@@ -500,14 +499,14 @@ class CRMPostgresStore:
         interaction_id = d.get("interaction_id") or f"INT-{uuid.uuid4().hex[:12]}"
         self._exec(
             """
-            INSERT INTO crm.crm_interactions (
+            INSERT INTO crm_interactions (
                 interaction_id, contact_id, interaction_type, subject, description,
                 outcome, reference_id, reference_type, performed_by, tenant_id,
                 created_at, data
             )
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
-                SELECT 1 FROM crm.crm_interactions WHERE interaction_id = ?
+                SELECT 1 FROM crm_interactions WHERE interaction_id = ?
             )
             """,
             (
@@ -531,13 +530,13 @@ class CRMPostgresStore:
         audit_id = d.get("audit_id") or f"AUD-{uuid.uuid4().hex[:12]}"
         self._exec(
             """
-            INSERT INTO crm.crm_audit_trail (
+            INSERT INTO crm_audit_trail (
                 audit_id, entity_type, entity_id, action, actor, tenant_id,
                 lick_signature, [timestamp], data
             )
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
-                SELECT 1 FROM crm.crm_audit_trail WHERE audit_id = ?
+                SELECT 1 FROM crm_audit_trail WHERE audit_id = ?
             )
             """,
             (

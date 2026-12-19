@@ -3,24 +3,19 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 
 namespace CardManagementPortal.Module.Services
 {
     public class ConsoleAuditTrail : IAuditTrail
     {
         private readonly ILogger<ConsoleAuditTrail> _logger;
+        private readonly IMessageBus _messageBus;
 
-        // Construction must stay dependency-free beyond ILogger: this type is registered
-        // as the singleton IAuditTrail, and any dependency on IMessageBus deadlocks the
-        // whole module — MessageBus itself depends on IAuditTrail, so the resolution
-        // graph cycles (ConsoleAuditTrail -> IMessageBus -> MessageBus -> IAuditTrail)
-        // and the first resolution parks every request thread forever. The pairing is
-        // unworkable even when lazily resolved, because MessageBus audits every publish
-        // through IAuditTrail, which would recurse without bound. Audit durability for
-        // this module is the structured container log below, matching this class's name.
-        public ConsoleAuditTrail(ILogger<ConsoleAuditTrail> logger)
+        public ConsoleAuditTrail(ILogger<ConsoleAuditTrail> logger, IMessageBus messageBus)
         {
             _logger = logger;
+            _messageBus = messageBus;
         }
 
         public async Task LogAsync(string action, object data)
@@ -72,13 +67,12 @@ namespace CardManagementPortal.Module.Services
             };
 
             _logger.LogInformation(
-                "Audit event. CorrelationId={CorrelationId} Topic={Topic} Category={Category} Action={Action} Envelope={Envelope}",
+                "Audit event publishing. CorrelationId={CorrelationId} Topic={Topic} Category={Category} Action={Action}",
                 envelope.correlationId,
                 topic,
                 category,
-                action,
-                JsonSerializer.Serialize(envelope));
-            await Task.CompletedTask;
+                action);
+            await _messageBus.PublishAsync(topic, envelope);
         }
     }
 }

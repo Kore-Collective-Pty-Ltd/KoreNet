@@ -21,7 +21,7 @@ Core connection strings (Referenced)
 - Redis
   - KV Secret: Redis-ConnectionString
   - AppSetting: ConnectionStrings__Redis
-  - Example: redis:6379,password=<redacted:rotate>,ssl=False,abortConnect=False
+  - Example: redis:6379,password=redis_pwd,ssl=False,abortConnect=False
 - FabricDb
   - KV Secret: FabricDb-ConnectionString
   - AppSetting: ConnectionStrings__FabricDb

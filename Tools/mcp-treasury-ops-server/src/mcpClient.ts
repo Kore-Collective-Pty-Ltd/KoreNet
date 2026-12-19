@@ -2,10 +2,10 @@
  * Minimal MCP JSON-RPC over Streamable-HTTP client.
  *
  * Used ONLY to honour the fleet write/read contracts:
- *   - reads  → the SQL MCP server (sql-mcp / mcp-sql, Azure SQL) via `sql_query`
+ *   - reads  → the postgres MCP server (postgres-mcp) via `postgres_query`
  *   - writes → the fabric-proxy MCP server (fabric-proxy-mcp) via `fabric_*`
  *
- * We never talk to the database directly and never issue a Fabric write except
+ * We never talk to PostgreSQL directly and never issue a Fabric write except
  * through the fabric-proxy front door — this client is that hop. It performs a
  * single-shot `initialize` handshake, captures the `mcp-session-id`, then calls
  * `tools/call`. Responses may be JSON or SSE (`text/event-stream`); both are

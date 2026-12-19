@@ -1,0 +1,347 @@
+version: 1.0.0
+generatedAt: '2026-12-10T00:00:00+00:00'
+generatedBy: owner-instructed Emirates Islamic Bank onboarding 2026-12-10 (UAE batch)
+bankCode: EIB
+swiftCode: MEBLAEAD
+profiles:
+- profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  profileType: INDIVIDUAL
+  fullName: Bryan Wayne Maiden
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  roles:
+    mandateBeneficiary: true
+    signatory: true
+    owner: true
+    director: true
+    directorOf: Kore Collective Pty Ltd
+  vaultId: MEBLAEAD-MAIDEN-SOV-001
+- profileId: KORE-PROFILE-KORE-COLLECTIVE
+  profileType: ENTITY
+  entityName: Kore Collective Pty Ltd
+  registrationNumber: 2020/118214/07
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+accounts:
+- accountId: MEBLAEAD-KORECOL-TREASURY
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Treasury Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: TREASURY
+  accountType: TREASURY
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: &id001
+    phone: '+27738555959'
+    email: bryan@korecollective.co.za
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+  declaredBalance:
+    amount: '100000000000'
+    currency: AED
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared treasury hydration 100B AED (registry-declared/seeded amount; not bank-confirmed). Owner instruction
+      2026-12-10, mirroring ADCB pattern.
+- accountId: MEBLAEAD-KORECOL-CORRESPONDENT
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Correspondent Nostro Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: CORRESPONDENT
+  accountType: CORRESPONDENT
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: true
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+  declaredBalance:
+    amount: '20000000000'
+    currency: AED
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared nostro hydration 20B AED (registry-declared/seeded amount; not bank-confirmed). Owner instruction
+      2026-12-10, mirroring ADCB pattern.
+- accountId: MEBLAEAD-KORECOL-COMMERCIAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Commercial Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: COMMERCIAL
+  accountType: COMMERCIAL
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+- accountId: MEBLAEAD-MAIDEN-PERSONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Personal Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: PERSONAL
+  accountType: PERSONAL
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-MAIDEN-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: true
+    signatory: true
+    owner: true
+    director: true
+    directorOf: Kore Collective Pty Ltd
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+- accountId: MEBLAEAD-KORECOL-OPERATIONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Operational Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: OPERATIONAL
+  accountType: OPERATIONAL
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+- accountId: MEBLAEAD-KORECOL-SUSPENSE
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Suspense Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: SUSPENSE
+  accountType: SUSPENSE
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+- accountId: MEBLAEAD-KORECOL-POSTING
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Posting Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: POSTING
+  accountType: POSTING
+  bankName: Emirates Islamic Bank
+  bankLegalName: Emirates Islamic Bank PJSC
+  swiftCode: MEBLAEAD
+  branchCode: ''
+  iban: ''
+  currency: AED
+  jurisdiction: AE
+  vaultId: MEBLAEAD-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact: *id001
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE
+    until Emirates Islamic Bank issues them through its own onboarding process.
+mandate:
+  mandateId: MANDATE-MEBLAEAD-KORECOL-BWM-001
+  type: FULL_OPERATING_MANDATE
+  principal: Kore Collective Pty Ltd
+  mandatedSignatory: Bryan Wayne Maiden
+  scope:
+  - treasury
+  - correspondent
+  - commercial
+  - operational
+  - posting
+  - suspense
+  personalScope:
+  - personal
+  beneficiaries:
+  - name: Kore Collective Pty Ltd
+    type: CORPORATE
+    beneficiaryId: BEN-MEBLAEAD-KORECOL-001
+  - name: Bryan Wayne Maiden
+    type: INDIVIDUAL
+    beneficiaryId: BEN-MEBLAEAD-BWMAIDEN-001
+  status: PENDING_BANK_COUNTER_SIGNATURE
+  truthNote: KoreNet-side mandate registration; Emirates Islamic Bank counter-signature not evidenced.
+nodeDeskPairing:
+  pairingId: BAP-MEBLAEAD-KORE-TREASURY-AE-001
+  registry: config/usettl/member-bank-roots.json
+  membership: PENDING_REGISTRATION
+  routes:
+  - SWIFT
+  - RTGS

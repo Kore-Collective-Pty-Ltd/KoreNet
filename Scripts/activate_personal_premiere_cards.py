@@ -35,70 +35,110 @@ if not LICK_HMAC_KEY:
 CARDS = [
     {
         "cardId": "VCARD-20251116081846-5841",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX9739",
+=======
+        "cardNumber": "4546387789919739",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Ernest Saunders",
         "accountNumber": "40-05-16-88625131",
         "iban": "GB90HBUK40051688625131"
     },
     {
         "cardId": "VCARD-20251116081846-2209",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX1494",
+=======
+        "cardNumber": "4546385897131494",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Zaheer Sheikh",
         "accountNumber": "40-05-16-54484851",
         "iban": "GB45HBUK40051654484851"
     },
     {
         "cardId": "VCARD-20251116081846-6873",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX6557",
+=======
+        "cardNumber": "4546382047796557",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Thabiso Morrison Mokoena",
         "accountNumber": "40-05-16-66209262",
         "iban": "GB60HBUK40051666209262"
     },
     {
         "cardId": "VCARD-20251116081846-4913",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX8899",
+=======
+        "cardNumber": "4546384862548899",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Princess Lwandisa Majali",
         "accountNumber": "40-05-16-97746555",
         "iban": "GB83HBUK40051697746555"
     },
     {
         "cardId": "VCARD-20251116081846-8606",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX6639",
+=======
+        "cardNumber": "4546384085966639",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Elise Tshilumba",
         "accountNumber": "40-05-16-39869697",
         "iban": "GB11HBUK40051639869697"
     },
     {
         "cardId": "VCARD-20251116081846-3594",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX7944",
+=======
+        "cardNumber": "4546388893717944",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Brett Aiden Riley",
         "accountNumber": "40-05-16-40197971",
         "iban": "GB85HBUK40051640197971"
     },
     {
         "cardId": "VCARD-20251116081846-9854",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX6734",
+=======
+        "cardNumber": "4546389127086734",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "David Andrew Ford",
         "accountNumber": "40-05-16-17761627",
         "iban": "GB77HBUK40051617761627"
     },
     {
         "cardId": "VCARD-20251116081846-3434",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX2674",
+=======
+        "cardNumber": "4546386120932674",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Phillip Smith",
         "accountNumber": "40-05-16-17750331",
         "iban": "GB04HBUK40051617750331"
     },
     {
         "cardId": "VCARD-20251116081846-4312",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX9023",
+=======
+        "cardNumber": "4546381620279023",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Bryan Wayne Maiden",
         "accountNumber": "40-05-16-57190042",
         "iban": "GB15HBUK40051657190042"
     },
     {
         "cardId": "VCARD-20251116081846-4104",
+<<<<<<< origin/main
         "cardNumber": "454638XXXXXX0275",
+=======
+        "cardNumber": "4546380383380275",
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
         "accountHolder": "Francis Hendrika van Heerden",
         "accountNumber": "40-05-16-39462139",
         "iban": "GB09HBUK40051639462139"

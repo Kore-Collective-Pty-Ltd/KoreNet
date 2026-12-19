@@ -495,7 +495,11 @@ AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SE
 
 # Azure Service Bus
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
+<<<<<<< origin/main
     "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
+=======
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus-premium.servicebus.windows.net"
+>>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 )
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 SERVICEBUS_TOPIC = os.getenv("SERVICEBUS_TOPIC", "korenet-events")

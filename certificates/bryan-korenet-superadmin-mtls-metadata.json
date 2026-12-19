@@ -84,7 +84,7 @@
     "pem": "bryan-korenet-superadmin-mtls.pem",
     "pfx": "bryan-korenet-superadmin-mtls.pfx"
   },
-  "pfxPassword": "REDACTED_ROTATE",
+  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/bryan-korenet-superadmin-mtls-pfx-password",
   "azureKeyVault": {
     "vaultName": "korenet-kv",
     "secretName": "bryan-korenet-superadmin-mtls-pfx"

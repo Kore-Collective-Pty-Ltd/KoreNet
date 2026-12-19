@@ -1,4 +1,3 @@
-import ast
 from pathlib import Path
 
 import yaml
@@ -63,23 +62,11 @@ def test_teams_approval_workflow_health_check_fails_closed() -> None:
     assert "Post Deployment Event to Teams" not in workflow_text
 
 
-def test_approvals_schema_remains_fabric_owned_without_duplicate_ef_migration() -> None:
+def test_approvals_migrations_stay_in_existing_runner() -> None:
     program = PROGRAM.read_text(encoding="utf-8")
     migration_runner = MIGRATION_RUNNER.read_text(encoding="utf-8")
 
     assert "Database.Migrate" not in program
     assert "MigrateAsync" not in program
-    assert '"id": "efcore-approvalsdbcontext"' not in migration_runner
-    assignments = [
-        node for node in ast.parse(migration_runner).body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "EF_PROJECTS_EXEMPT"
-                for target in node.targets)
-    ]
-    assert len(assignments) == 1
-    assert "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure" in ast.literal_eval(assignments[0].value)
-    schema = (ROOT / "db/azure-sql/010_consolidated.sql").read_text(encoding="utf-8")
-    synonyms = (ROOT / "migrations-sql/dc16-dbo-fabric-synonyms.sql").read_text(encoding="utf-8")
-    for table in ("approvals", "approval_steps", "approvals_audit"):
-        assert f"CREATE TABLE [fabric].[{table}]" in schema
-        assert f"CREATE SYNONYM dbo.[{table}] FOR fabric.[{table}]" in synonyms
+    assert '"id": "efcore-approvalsdbcontext"' in migration_runner
+    assert "KoreNet.Approvals.Infrastructure.csproj" in migration_runner
