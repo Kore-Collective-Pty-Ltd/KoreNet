@@ -1,18 +1,10 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
-<<<<<<< origin/main
  "generated": "2026-12-05T15:23:25.234439+00:00",
  "estate": {
   "filesWalked": 103893,
   "archiveFilesExcluded": 1230,
   "canonicalUnits": 10914,
-=======
- "generated": "2026-12-07T03:32:57.709691+00:00",
- "estate": {
-  "filesWalked": 103915,
-  "archiveFilesExcluded": 1231,
-  "canonicalUnits": 10863,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "topLevelLooseFileExts": {
    "": 10,
    ".2": 1,
@@ -52,11 +44,7 @@
    ".html": 63,
    ".jpg": 1,
    ".js": 10,
-<<<<<<< origin/main
    ".json": 997,
-=======
-   ".json": 955,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
    ".kip-reports": 1,
    ".koreid": 1,
    ".korenet": 1,
@@ -80,15 +68,9 @@
    ".pl": 1,
    ".png": 142,
    ".props": 2,
-<<<<<<< origin/main
    ".ps1": 281,
    ".psm1": 2,
    ".py": 3535,
-=======
-   ".ps1": 280,
-   ".psm1": 2,
-   ".py": 3487,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
    ".realtime-service": 1,
    ".rtn": 1,
    ".sh": 204,
@@ -116,19 +98,11 @@
    ".{n": 1,
    ".{name": 1
   },
-<<<<<<< origin/main
   "utilityScriptsAtRoot": 4030,
   "academyCoursePackages": 37,
   "examArtifacts": 37,
   "certificationTracks": 37,
   "ciWorkflows": 234,
-=======
-  "utilityScriptsAtRoot": 3981,
-  "academyCoursePackages": 37,
-  "examArtifacts": 37,
-  "certificationTracks": 37,
-  "ciWorkflows": 233,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "observedK8sWorkloads": 15397,
   "infrastructurePackages": {
    "_root": 21,
@@ -147,15 +121,9 @@
    "edge-nodes": 96,
    "executor-deploy-guard": 2,
    "fabric": 4,
-<<<<<<< origin/main
    "helm": 3105,
    "identity": 12,
    "k8s": 276,
-=======
-   "helm": 3107,
-   "identity": 12,
-   "k8s": 260,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
    "korechain-anchoring": 18,
    "koredoctor": 9,
    "koredoctor_bundle": 13,
@@ -243,7 +211,6 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-<<<<<<< origin/main
   "total": 372,
   "bySeverity": {
    "high": 49,
@@ -282,46 +249,6 @@
   "SECURED": 1526,
   "SOURCE_VERIFIED": 10554,
   "SYNTAX_VERIFIED": 10530,
-=======
-  "total": 366,
-  "bySeverity": {
-   "high": 45,
-   "medium": 321
-  },
-  "byGap": {
-   "missing-audit": 16,
-   "missing-build": 1,
-   "missing-connected": 7,
-   "missing-deployConfig": 7,
-   "missing-deployed": 171,
-   "missing-docs": 120,
-   "missing-observable": 7,
-   "missing-secured": 8,
-   "missing-tests": 29
-  }
- },
- "stateCounts": {
-  "ACADEMY_COVERED": 10863,
-  "AUDIT_EXISTENCE_VERIFIED": 10863,
-  "AUDIT_INDEXED": 944,
-  "BUILDABLE": 541,
-  "CANONICAL_INVENTORY_REGISTERED": 41,
-  "CERTIFICATION_COVERED": 10863,
-  "CI_PIPELINE_PRESENT": 10863,
-  "CONNECTED": 1129,
-  "DEPLOYED": 473,
-  "DEPLOY_CONFIG_PRESENT": 524,
-  "DISCOVERED": 10863,
-  "DOCUMENTED": 10743,
-  "OBSERVABLE": 1383,
-  "OMEGA_FINAL": 10863,
-  "OMEGA_FULL": 10863,
-  "READY_REPLICAS_OBSERVED": 464,
-  "REGISTERED": 10863,
-  "SECURED": 1522,
-  "SOURCE_VERIFIED": 10503,
-  "SYNTAX_VERIFIED": 10480,
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "TEST_ARTIFACTS_PRESENT": 524
  },
  "avgCompletionPct": 99.6

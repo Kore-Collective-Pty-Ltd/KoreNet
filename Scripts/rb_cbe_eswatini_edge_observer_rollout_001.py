@@ -21,6 +21,7 @@ import yaml
 
 RUNBOOK_ID = "RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+EXPECTED_REQUESTED_ACTION = "ROLLOUT_CBE_ESWATINI_EDGE_OBSERVER_SHADOW"
 AZURE_MANAGEMENT_SCOPE = "https://management.azure.com/.default"
 AZURE_MANAGEMENT_ENDPOINT = "https://management.azure.com"
 AKS_API_VERSION = "2024-10-01"
@@ -436,6 +437,18 @@ def validate_parameters(
         dns_zone_resource_id
     ):
         raise ValidationError("dnsZoneResourceId must identify the korenet.cloud zone")
+    intent = params.get("executionIntentObject")
+    if not isinstance(intent, dict):
+        raise ValidationError("executionIntentObject is required")
+    if intent.get("runbookId") not in (None, RUNBOOK_ID):
+        raise ValidationError("executionIntentObject.runbookId does not match this runbook")
+    if intent.get("requestedAction") != EXPECTED_REQUESTED_ACTION:
+        raise ValidationError(
+            f"executionIntentObject.requestedAction must be {EXPECTED_REQUESTED_ACTION}"
+        )
+    for flag in ("movesMoney", "financialExecution", "enablesPaymentRails", "linksVaults"):
+        if intent.get(flag) is not False:
+            raise ValidationError(f"executionIntentObject.{flag} must be false")
     bindings = params.get("bindings")
     if not isinstance(bindings, dict) or set(bindings) != set(BANKS):
         raise ValidationError(
@@ -445,7 +458,7 @@ def validate_parameters(
     required = {
         "workloadIdentityClientId",
         "bankServerWorkloadIdentityClientId",
-        "sqlHost",
+        "sqlServerFqdn",
         "sqlUsername",
         "mtlsClientCaSecret",
         "tlsSecret",
@@ -484,9 +497,9 @@ def validate_parameters(
             raise ValidationError(
                 f"{bank} regulator licence reference is not verified input"
             )
-        if not values["sqlHost"].endswith(".database.windows.net"):
+        if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(
-                f"{bank} sqlHost is not an Azure SQL FQDN"
+                f"{bank} sqlServerFqdn is not an Azure SQL FQDN"
             )
         if PLACEHOLDER_RE.search(values["sqlUsername"]):
             raise ValidationError(f"{bank} sqlUsername is not verified input")
@@ -556,7 +569,7 @@ def helm_arguments(
             "bank.sarbLicense="
             + binding.get("sarbLicenseReference", "UNVERIFIED-DEFERRED"),
             "--set-string",
-            f"database.host={binding['sqlHost']}",
+            f"database.host={binding['sqlServerFqdn']}",
             "--set-string",
             f"database.username={binding['sqlUsername']}",
             "--set-string",

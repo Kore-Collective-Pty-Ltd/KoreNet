@@ -84,11 +84,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "metrobank",
-<<<<<<< origin/main
     "namespace": "korenet-servicebus-premium",
-=======
-    "namespace": "korenet-servicebus",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

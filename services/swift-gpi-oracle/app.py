@@ -272,7 +272,11 @@ def gpi_search(key: str):
         try:
             cur.execute(
                 """
-                     SELECT TOP (5) * FROM escrow.EscrowSettlements
+                     SELECT TOP (5) * FROM (
+                         SELECT * FROM korenet.EscrowSettlements
+                         UNION ALL
+                         SELECT * FROM escrow.EscrowSettlements
+                     ) AS escrow_settlements
                      WHERE [EscrowId]=? OR [Uetr]=?
                          OR [BankInstructionReference]=?
                          OR [BeneficiaryAccountNumber]=?
@@ -533,7 +537,11 @@ def gpi_status(uetr: str):
                                 SELECT TOP (1) [EscrowId], [Uetr], [BankInstructionReference], [Amount], [Currency],
                                              [BeneficiaryBankName], [BeneficiaryAccountNumber], [FinalStatus],
                                              [VaultDebitSucceeded], [SwiftDispatchSucceeded], [TreasurySignedAt]
-                                FROM escrow.EscrowSettlements
+                                FROM (
+                                    SELECT * FROM korenet.EscrowSettlements
+                                    UNION ALL
+                                    SELECT * FROM escrow.EscrowSettlements
+                                ) AS escrow_settlements
                                 WHERE [Uetr] = ?
                                     AND [FinalStatus] IN ('INITIATED_AWAITING_BANK_CONFIRMATION','SETTLED_INTERNAL')
                                     AND [VaultDebitSucceeded] = 1

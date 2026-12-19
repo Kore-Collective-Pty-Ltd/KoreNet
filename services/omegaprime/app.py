@@ -446,35 +446,6 @@ def fleet_agent_detail(agent_id: str) -> Dict[str, Any]:
     return _call(_registry.fleet_agent_detail, agent_id)
 
 
-<<<<<<< origin/main
-=======
-# ------------------------------------------------- intelligence fleet (W012)
-
-
-@app.get("/api/v1/intel/fleet")
-def intel_fleet_overview(timeout: float = Query(default=3.0, le=10.0)) -> Dict[str, Any]:
-    """Wave 012: financial + sovereign/jurisdictional intelligence fleet —
-    live /health probes across the omega30 financial fleet and the
-    sovereign identity anchors. Read-only."""
-    import intel_fleet
-
-    return intel_fleet.fleet_overview(timeout)
-
-
-@app.get("/api/v1/intel/fleet/{service_id}")
-def intel_fleet_detail(service_id: str,
-                       timeout: float = Query(default=3.0, le=10.0)
-                       ) -> Dict[str, Any]:
-    import intel_fleet
-
-    detail = intel_fleet.fleet_detail(service_id, timeout)
-    if detail is None:
-        raise HTTPException(status_code=404,
-                            detail=f"unknown intelligence service: {service_id}")
-    return detail
-
-
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
 # ----------------------------------------------------- approval inbox
 
 

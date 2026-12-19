@@ -2,13 +2,8 @@
   "manifestVersion": "1.0",
   "revocationState": "Active",
   "pairingId": "BAP-SARBZAJP-KORE-TREASURY-ZA-001",
-<<<<<<< origin/main
   "bankNodeId": "south-african-reserve-bank",
   "edgeNodeId": "south-african-reserve-bank-agent-node",
-=======
-  "bankNodeId": "south",
-  "edgeNodeId": "south-agent-node",
->>>>>>> e825439803fa980310c513c4d8e9dcba54a47a0f
   "bankTenantId": "SARBZAJP-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SARBZAJP-KORE-TREASURY-ZA-001",
