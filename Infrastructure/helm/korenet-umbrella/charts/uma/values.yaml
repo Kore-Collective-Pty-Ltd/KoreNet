@@ -2,7 +2,6 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/uma
-  digest: "sha256:a94aa535b16d814f326ca317e78567c29dd3753611db3f443d16a0a48c33444e"
   tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
   pullPolicy: IfNotPresent
 

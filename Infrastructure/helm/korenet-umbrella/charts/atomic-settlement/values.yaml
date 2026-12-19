@@ -2,7 +2,6 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/atomic-swap
-  digest: "sha256:8a636b068dfa7a8754676b7d359d61bbcf06251539b919f687280484108a9f91"
   tag: "sql-latest"
   pullPolicy: Always
 service:

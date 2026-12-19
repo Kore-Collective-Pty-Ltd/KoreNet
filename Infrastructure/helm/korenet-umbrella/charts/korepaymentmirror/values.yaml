@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korepaymentmirror
-  digest: "sha256:0fb262ec4d21e7448709f4eac2962d4e8319558f572001c7d315a429e0683941"
   pullPolicy: Always
   tag: "77.7.8-sqlcutover"
 nameOverride: ''

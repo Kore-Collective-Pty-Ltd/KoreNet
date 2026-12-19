@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/deploymentorchestrator
-  digest: "sha256:1d74806814222dd2c604b947249ddc06afd8e4a0e255b6c9ef186d078e775c90"
   pullPolicy: Always
   tag: "zero-live-ee5a14451874-20261015004211-proto1"
 nameOverride: ''

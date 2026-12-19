@@ -5,7 +5,6 @@ image:
   # koremesh rev 1, namespace default). Previously mis-pointed at korenet-api,
   # which would clobber the running mesh on any bare helm upgrade.
   repository: korenetsacr.azurecr.io/korenet/koremesh
-  digest: "sha256:3c07c8cb62ddac22ed37ca6d9fbb9e119a13791b1bd176cc9d9ca02331d7c499"
   tag: "77.7.7"
   pullPolicy: Always
 service:
