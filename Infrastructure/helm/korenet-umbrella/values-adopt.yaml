@@ -264,10 +264,6 @@ afri-commodity-nexus:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -544,10 +540,6 @@ afri-token:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -812,10 +804,6 @@ africa-dashboard:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:63d7a05765e31830ee1f0a3ec214764b3fc23e7bcd47a30d930509cd73af8039
     repository: korenetsacr.azurecr.io/africa-dashboard
@@ -1113,10 +1101,6 @@ alie:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -1377,10 +1361,6 @@ azureaifoundry:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:a6a21f77af2cdf0c4de67a7e3f69aeedba48e445d3ff5e19ed5348f4d01c5657
     repository: korenetsacr.azurecr.io/azureaifoundry
@@ -1710,10 +1690,6 @@ benjii-allocation:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -1837,10 +1813,6 @@ benjii-commandcenter:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -2163,10 +2135,6 @@ benjii-frontend:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:57263e8bc3a5b49625b1239d11b359635b62101914a1b2858de03f1bfe2d0692
     repository: korenetsacr.azurecr.io/benjii
@@ -2285,10 +2253,6 @@ binance:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -2573,10 +2537,6 @@ bitcoinservice:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -2858,10 +2818,6 @@ bonds:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -3134,10 +3090,6 @@ bridge-bsc-polygon:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:ece9bdd764b3403e2f1bb16a9a01ab2d81f77ab3f13d9fc09db0f163906af5dc
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
@@ -3256,10 +3208,6 @@ bridge-deployment:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -3536,10 +3484,6 @@ bridge-eth-btc:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -3816,10 +3760,6 @@ bridge-tron-eth:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4098,10 +4038,6 @@ bullion-backed-carbon:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4380,10 +4316,6 @@ carbon-credits:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4405,11 +4337,6 @@ cardcorrespondence:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -4641,10 +4568,6 @@ cardcorrespondence:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -4918,10 +4841,6 @@ cardprocessor:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -5202,10 +5121,6 @@ cardtokenvault:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -5488,10 +5403,6 @@ certifications:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -5618,10 +5529,6 @@ chain-deployment:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -5898,10 +5805,6 @@ command-dashboard:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: AUTH_SUPERADMIN_EMAILS
     value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,thabiso.mokoena@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud,lara@korenet.cloud,luke@korenet.cloud,francis@korenet.cloud,kris@korenet.cloud,michael@korenet.cloud,morrisonbank@korenet.cloud
   fullnameOverride: command-dashboard
@@ -6169,10 +6072,6 @@ community-projects-tax:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -6449,10 +6348,6 @@ deploy-job:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -6860,10 +6755,6 @@ diamond-certification:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -7142,10 +7033,6 @@ digitalbridge:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -7426,10 +7313,6 @@ emirates-islamic-bank-module:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -7701,10 +7584,6 @@ energy-credits:
       secretKeyRef:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -8281,10 +8160,6 @@ extensions:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e
     repository: korenetsacr.azurecr.io/extensions
@@ -8397,10 +8272,6 @@ flashloan-service:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -8935,10 +8806,6 @@ form-43-101:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9217,10 +9084,6 @@ frontliners:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -9500,10 +9363,6 @@ fux-token:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9784,10 +9643,6 @@ gfv-tokens:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -10324,10 +10179,6 @@ globalpassport:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -10607,10 +10458,6 @@ gold-tourism:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -10719,10 +10566,6 @@ governance-dashboard:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -10999,10 +10842,6 @@ grafana-dashboard:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -11285,10 +11124,6 @@ green-bonds:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -11403,10 +11238,6 @@ gssc:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -11683,10 +11514,6 @@ help-token:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -12217,10 +12044,6 @@ inspectorgadget:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   fullnameOverride: inspectorgadget
   image:
     digest: sha256:101ba3861d28fce1fa571e1209a0a2bf7f4ec6cf2ded8f2a9b50088b48b4c1bc
@@ -12493,10 +12316,6 @@ iot-rfid-tracking:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -12775,10 +12594,6 @@ itt:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -12801,16 +12616,6 @@ itt:
 itt-dashboard:
   enabled: true
   env:
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -13053,10 +12858,6 @@ itt-dashboard:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -13337,10 +13138,6 @@ jurist:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -13640,10 +13437,6 @@ kcsa:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -14169,10 +13962,6 @@ kip:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -14354,16 +14143,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         key: Azure__Storage__ConnectionString
         name: korenet-secrets
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        key: ConnectionStrings__Redis
-        name: korenet-secrets
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        key: ConnectionStrings__SentinelDb
-        name: korenet-secrets
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14514,11 +14293,6 @@ korecardgateway:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -14750,10 +14524,6 @@ korecardgateway:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -15299,10 +15069,6 @@ koredex:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -15590,10 +15356,6 @@ koreexchange:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -15875,10 +15637,6 @@ korefleet:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -15906,11 +15664,6 @@ korepaymentmirror:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom:
-      secretKeyRef:
-        key: ConnectionStrings__FabricSqlDb
-        name: korenet-secrets
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16504,10 +16257,6 @@ kraken:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -16784,10 +16533,6 @@ morrison:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -16930,10 +16675,6 @@ network-token-service:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -17057,10 +16798,6 @@ nft:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -17336,10 +17073,6 @@ nomfc-community:
       secretKeyRef:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -17621,10 +17354,6 @@ nvidiaaifoundry-integration:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -17750,10 +17479,6 @@ okx:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -18018,10 +17743,6 @@ onofframp:
       secretKeyRef:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   image:
     digest: sha256:08351b9f8da4cac16dd082f49fe56451dc260c70a255e3085b9be9c1bf7c57d3
     repository: korenetsacr.azurecr.io/onofframp
@@ -18295,10 +18016,6 @@ payblockx:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -18818,10 +18535,6 @@ paystack:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -19101,10 +18814,6 @@ physical-storage-network:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -19383,10 +19092,6 @@ rememberme:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -19668,10 +19373,6 @@ revolut:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -19958,10 +19659,6 @@ rrr:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -20249,10 +19946,6 @@ sahara:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -20531,10 +20224,6 @@ skr-issuance:
       secretKeyRef:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -20812,10 +20501,6 @@ smartcity:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -21095,10 +20780,6 @@ spot-commodity-exchange:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21379,10 +21060,6 @@ stablecoin:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -21667,10 +21344,6 @@ sustainable-gold:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21892,10 +21565,6 @@ token-launch:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -22178,10 +21847,6 @@ tokenization:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -22297,10 +21962,6 @@ ual:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: FABRIC_DATA_API_ENDPOINT
     value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local/api/v1
   image:
@@ -22580,10 +22241,6 @@ ucc:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -22870,10 +22527,6 @@ ufg:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
   - name: DB_PROVIDER
@@ -23001,10 +22654,6 @@ usa:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -23346,10 +22995,6 @@ vale:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
         optional: false
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -23370,16 +23015,6 @@ vale:
       memory: 256Mi
 vip-portal:
   env:
-    - name: ConnectionStrings__KoreNetDb
-      valueFrom:
-        secretKeyRef:
-          name: korenet-secrets
-          key: database-connection-string
-    - name: ConnectionStrings__SqlServerConnection
-      valueFrom:
-        secretKeyRef:
-          name: korenet-secrets
-          key: sql-connection-string
   enabled: true
   ingress:
     enabled: true
@@ -23655,10 +23290,6 @@ wise:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
   - name: APP_ENV
     value: production
   - name: APP_VERSION
