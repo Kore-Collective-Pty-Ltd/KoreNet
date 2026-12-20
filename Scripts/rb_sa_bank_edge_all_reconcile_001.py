@@ -20,17 +20,22 @@ SPEC.loader.exec_module(STACKS)
 
 
 def emit(status: str, correlation_id: str, **payload: Any) -> None:
-    print(json.dumps({
-        "eventType": "bank.edge.sa_stacks.runbook",
-        "timestampUtc": STACKS.utc_now(),
-        "correlationId": correlation_id,
-        "causationId": correlation_id,
-        "runbookId": RUNBOOK_ID,
-        "status": status,
-        "movesMoney": False,
-        "bankInstructionSent": False,
-        **payload,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "eventType": "bank.edge.sa_stacks.runbook",
+                "timestampUtc": STACKS.utc_now(),
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "runbookId": RUNBOOK_ID,
+                "status": status,
+                "movesMoney": False,
+                "bankInstructionSent": False,
+                **payload,
+            },
+            indent=2,
+        )
+    )
 
 
 def reject(correlation_id: str, reason: str) -> int:
@@ -101,7 +106,9 @@ def main() -> int:
         context = params.get("context", STACKS.DEFAULT_CONTEXT)
         if context != STACKS.DEFAULT_CONTEXT:
             return reject(correlation_id, "Unexpected Kubernetes context")
-        if params.get("publishExternal") not in (False, None) or params.get("publishDns") not in (False, None):
+        if params.get("publishExternal") not in (False, None) or params.get(
+            "publishDns"
+        ) not in (False, None):
             return reject(correlation_id, "Public DNS publication is not in scope")
         if intent["execute"] is not True and params.get("execute") is True:
             return reject(correlation_id, "Conflicting execution flags")
@@ -112,31 +119,83 @@ def main() -> int:
     slugs = list(STACKS.BANKS)
     try:
         STACKS.ensure_kubeconfig(context)
-        plan, temporary = STACKS.prepare_plan(context, slugs, include_secret_preflight=True)
+        plan, temporary = STACKS.prepare_plan(
+            context, slugs, include_secret_preflight=True
+        )
         with temporary:
             if not execute:
-                evidence = STACKS.write_evidence("runbook-plan", {"context": context, "banks": plan}, correlation_id)
-                emit("PREPARED", correlation_id, execute=False, evidence=str(evidence), bankCount=len(slugs))
+                evidence = STACKS.write_evidence(
+                    "runbook-plan", {"context": context, "banks": plan}, correlation_id
+                )
+                emit(
+                    "PREPARED",
+                    correlation_id,
+                    execute=False,
+                    evidence=str(evidence),
+                    bankCount=len(slugs),
+                )
                 return 0
             results = {}
             for slug in slugs:
                 values = STACKS.read_yaml_file(STACKS.config_path(slug))
-                prior = STACKS.helm_release_state(context, STACKS.BANKS[slug], required=False)
+                prior = STACKS.helm_release_state(
+                    context, STACKS.BANKS[slug], required=False
+                )
                 try:
-                    STACKS.helm_upgrade(context, slug, STACKS.config_path(slug), take_ownership=prior.get("storageDriver") != "configmap")
+                    STACKS.helm_upgrade(
+                        context,
+                        slug,
+                        STACKS.config_path(slug),
+                        take_ownership=prior.get("storageDriver") != "configmap",
+                    )
                     verification = STACKS.verify_bank(context, slug, values)
-                    results[slug] = {"status": "VERIFIED", "priorRevision": prior.get("revision"), "priorStorageDriver": prior.get("storageDriver"), **verification}
+                    results[slug] = {
+                        "status": "VERIFIED",
+                        "priorRevision": prior.get("revision"),
+                        "priorStorageDriver": prior.get("storageDriver"),
+                        **verification,
+                    }
                 except Exception as exc:
                     current = {}
                     try:
                         current = STACKS.helm_release_state(context, STACKS.BANKS[slug])
                     except Exception as release_error:
                         current = {"releaseReadError": str(release_error)}
-                    evidence = STACKS.write_evidence("runbook-execute-failed", {"context": context, "banks": results, "failure": {"bank": slug, "namespace": STACKS.BANKS[slug], "error": str(exc), "releaseAfterFailure": current, "completedBanks": sorted(results)}}, correlation_id)
-                    emit("TECHNICALLY BLOCKED", correlation_id, evidence=str(evidence), completedBanks=sorted(results), failure={"bank": slug, "error": str(exc)})
+                    evidence = STACKS.write_evidence(
+                        "runbook-execute-failed",
+                        {
+                            "context": context,
+                            "banks": results,
+                            "failure": {
+                                "bank": slug,
+                                "namespace": STACKS.BANKS[slug],
+                                "error": str(exc),
+                                "releaseAfterFailure": current,
+                                "completedBanks": sorted(results),
+                            },
+                        },
+                        correlation_id,
+                    )
+                    emit(
+                        "TECHNICALLY BLOCKED",
+                        correlation_id,
+                        evidence=str(evidence),
+                        completedBanks=sorted(results),
+                        failure={"bank": slug, "error": str(exc)},
+                    )
                     return 10
-            evidence = STACKS.write_evidence("runbook-execute", {"context": context, "banks": results}, correlation_id)
-            emit("VERIFIED", correlation_id, execute=True, evidence=str(evidence), bankCount=len(results))
+            evidence = STACKS.write_evidence(
+                "runbook-execute",
+                {"context": context, "banks": results},
+                correlation_id,
+            )
+            emit(
+                "VERIFIED",
+                correlation_id,
+                execute=True,
+                evidence=str(evidence),
+                bankCount=len(results),
+            )
             return 0
     except Exception as exc:
         emit("TECHNICALLY BLOCKED", correlation_id, error=str(exc))
