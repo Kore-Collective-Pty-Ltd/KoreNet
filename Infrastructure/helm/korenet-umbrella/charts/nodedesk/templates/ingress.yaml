@@ -1,0 +1,72 @@
+{{- if and .Values.enabled .Values.ingress.enabled }}
+# Dedicated host: nodedesk.korenet.cloud — full Node Desk HTTP surface.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nodedesk
+  labels:
+    app: nodedesk
+    app.kubernetes.io/name: nodedesk
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        {{- range .Values.ingress.hosts }}
+        - {{ .host | quote }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: nodedesk
+                port:
+                  number: {{ $.Values.service.port }}
+          {{- end }}
+    {{- end }}
+---
+# api.korenet.cloud path mount: /api/v1/nodedesk/* -> /* on the Node Desk service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nodedesk-api-paths
+  labels:
+    app: nodedesk
+    app.kubernetes.io/name: nodedesk
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+    {{- range .Values.ingress.apiPaths }}
+    nginx.ingress.kubernetes.io/rewrite-target: {{ .rewriteTarget | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        {{- range .Values.ingress.apiPaths }}
+        - {{ .host | quote }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    {{- range .Values.ingress.apiPaths }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          - path: {{ .pathRegex | default .path | quote }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: nodedesk
+                port:
+                  number: {{ $.Values.service.port }}
+    {{- end }}
+{{- end }}
