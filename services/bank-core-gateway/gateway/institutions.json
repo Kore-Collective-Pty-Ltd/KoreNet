@@ -934,6 +934,11 @@
         "vaultId": "LISAZAJJ-TENANT-ACC-777-KOREZAJJ",
         "accountName": "KoreNet nostro at Mercantile",
         "accountType": "NOSTRO"
+      },
+      "777-MORRISON": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-MORRISON",
+        "accountName": "Morrison Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
       }
     }
   },
@@ -2500,6 +2505,16 @@
       "777-KOREZAJJ": {
         "vaultId": "KOREZAJJ-TENANT-ACC-777-KOREZAJJ",
         "accountName": "KoreNet ZAR vostro mirror - nostro 777-KOREZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      }
+    }
+  },
+  "morrison-bank": {
+    "tenantVaultId": "MORRISON-TENANT",
+    "accounts": {
+      "777-MORRISON": {
+        "vaultId": "MORRISON-TENANT-ACC-777-MORRISON",
+        "accountName": "Morrison Bank ZAR vostro mirror - nostro 777-MORRISON hosted at Mercantile (LISAZAJJ)",
         "accountType": "VOSTRO"
       }
     }
