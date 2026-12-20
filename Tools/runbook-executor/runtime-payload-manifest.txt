@@ -4392,6 +4392,7 @@ config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml|config/runbooks/RB-MCP-SETTLE
 config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml|config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml
+retired/pg-deploy-runbooks-postgres/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml
 config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml|config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
 config/runbooks/RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001.yaml|config/runbooks/RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001.yaml
 config/runbooks/RB-MONEY-001.yaml|config/runbooks/RB-MONEY-001.yaml
@@ -4693,7 +4694,6 @@ config/vaults/wise-revolut-vault-pairing.yaml|config/vaults/wise-revolut-vault-p
 config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml|config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml
 db/azure-sql/030_bridge_arena_ledgerlive.sql|db/azure-sql/030_bridge_arena_ledgerlive.sql
 db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql|db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
-deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip|deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 deploy/k8s/bofa-prologis-edge.yaml|deploy/k8s/bofa-prologis-edge.yaml
 deploy/k8s/globalpipelines/deployment.yaml|deploy/k8s/globalpipelines/deployment.yaml
 deploy/k8s/korenet-platform.yaml|deploy/k8s/korenet-platform.yaml

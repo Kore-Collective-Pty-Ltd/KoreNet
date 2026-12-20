@@ -50,13 +50,15 @@ live ingress. Those are state-changing production operations and require a
 registered runbook, fresh approval envelope, PNR preflight, kill-switch clear,
 and the exact runbook confirmation phrase.
 
-The managed-identity error relay design is approved, but live deployment remains
-blocked until APIM has an implemented and tested relay
-that publishes gateway failures to `korenet-infrastructure-errors`. The current
-`on-error` policy marks the response and preserves correlation, but headers are
-not a substitute for EventBus delivery. The existing authenticated
-`/api/v1/events/error` endpoint cannot be used for invalid-token failures until
-APIM's identity is explicitly accepted by that endpoint.
+The managed-identity error relay is implemented on `mcp-eventbus`
+(`POST /error-relay` publishes `apim.gateway.error` envelopes to
+`korenet-infrastructure-errors`; `GET /error-relay/readyz` is the RB-DEPLOY-001
+preflight). Live deployment still requires the runbook executor rollout, a fresh
+approval envelope, PNR Armed, kill-switch clear, and the exact confirmation
+phrase. The `on-error` policy forwards error context through APIM's
+system-assigned managed identity (`authentication-managed-identity` against
+`api://korenet-fleet`); caller restriction is available via the
+`APIM_ERROR_RELAY_CLIENT_IDS` environment variable on the eventbus deployment.
 
 The parameter file uses the approved `https://api-origin.korenet.cloud` backend.
 That DNS record and its TLS certificate do not exist yet and must be provisioned
@@ -68,6 +70,7 @@ either break routing or create a loop.
 
 - Provision an origin-only DNS hostname and TLS certificate for the AKS ingress.
 - Bind the public APIM custom domain and certificate through Key Vault.
-- Implement and verify the approved managed-identity error relay.
+- ~~Implement and verify the approved managed-identity error relay.~~ Done —
+  `mcp-eventbus` `/error-relay` + `/error-relay/readyz`.
 - Validate the OpenID metadata endpoint from APIM.
 - Run smoke tests for one .NET controller route and one FastAPI fallback route.

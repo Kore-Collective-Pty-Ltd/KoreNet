@@ -4,7 +4,6 @@ metadata:
   name: {{ include "ethereum-node-api.fullname" . }}
   labels: {{ include "ethereum-node-api.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:

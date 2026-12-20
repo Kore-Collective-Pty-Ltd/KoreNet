@@ -1139,10 +1139,6 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
-    - name: KORE_DB_PROVIDER
-      value: "sqlserver"
-    - name: FABRIC_DB_PROVIDER
-      value: "sqlserver"
     - name: CONNECTIONSTRINGS__FABRICSQLDB
       valueFrom:
         secretKeyRef:
@@ -2969,7 +2965,7 @@ migrationRunnerCron:
   suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261220-ff6505c53f-coverage"
+    tag: "20261220-a18619ddae-gates"
 
 workflow-job:
   enabled: true
