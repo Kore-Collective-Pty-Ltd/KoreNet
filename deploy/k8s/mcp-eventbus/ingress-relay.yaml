@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-eventbus-relay
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-eventbus
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "token-authenticated-relay"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-eventbus-relay.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-eventbus-relay.korenet.cloud
+      http:
+        paths:
+          - path: /error-relay/readyz
+            pathType: Exact
+            backend:
+              service:
+                name: mcp-eventbus
+                port:
+                  number: 8080
+          - path: /error-relay
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-eventbus
+                port:
+                  number: 8080
