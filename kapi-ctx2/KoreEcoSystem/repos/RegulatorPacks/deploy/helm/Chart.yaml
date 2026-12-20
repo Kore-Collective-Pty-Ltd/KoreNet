@@ -1,7 +1,0 @@
-apiVersion: v2
-name: regulatorpacks
-description: Helm chart for RegulatorPacks service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-dependencies: []
