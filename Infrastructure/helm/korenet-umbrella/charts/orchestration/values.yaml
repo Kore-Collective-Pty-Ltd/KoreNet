@@ -1,4 +1,3 @@
-enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
@@ -61,8 +60,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: "KoreNetProd"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -81,7 +78,7 @@ env:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus-premium
+    value: korenet-servicebus
   - name: REDIS_HOST
     value: korenet-redis.redis.cache.windows.net
   - name: REDIS_PORT

@@ -60,7 +60,8 @@ public static class OmegaProbeDigest
             System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
-    /// <summary>True only for a 64-character hexadecimal SHA-256 digest representation.</summary>
-    public static bool IsSha256Hex(string? digest) =>
-        digest is { Length: 64 } && digest.All(Uri.IsHexDigit);
+    /// <summary>True when the value is a 64-char lowercase-or-uppercase hex SHA-256 digest.</summary>
+    public static bool IsSha256Hex(string? value) =>
+        !string.IsNullOrEmpty(value) && value.Length == 64
+        && value.All(Uri.IsHexDigit);
 }

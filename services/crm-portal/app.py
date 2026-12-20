@@ -4250,16 +4250,8 @@ def create_payment():
 # a bare status flip to SETTLED/CREDITED/COMPLETED etc. is not beneficiary-credit
 # evidence (payment_truth classes: BENEFICIARY_CREDIT / END_TO_END required).
 _TERMINAL_PAYMENT_STATUSES = {
-    "SETTLED",
-    "CREDITED",
-    "COMPLETED",
-    "CONFIRMED",
-    "POSTED",
-    "FINAL",
-    "RELEASED",
-    "PAID",
-    "RECONCILED",
-    "SETTLEMENT_COMPLETE",
+    "SETTLED", "CREDITED", "COMPLETED", "CONFIRMED", "POSTED", "FINAL",
+    "RELEASED", "PAID", "RECONCILED", "SETTLEMENT_COMPLETE",
 }
 
 
@@ -9748,16 +9740,6 @@ def _luhn_check_digit(number: str) -> int:
     return (10 - (total % 10)) % 10
 
 
-def _mask_pan(pan: Optional[str]) -> Optional[str]:
-    """Truncate a full PAN to first 6 + last 4 (PCI-DSS 3.4.1); other values pass through."""
-    if not pan:
-        return pan
-    digits = str(pan).replace(" ", "").replace("-", "")
-    if digits.isdigit() and 13 <= len(digits) <= 19:
-        return digits[:6] + "*" * (len(digits) - 10) + digits[-4:]
-    return pan
-
-
 def _generate_koreone_card_number(employee_id: str) -> str:
     """Stable Visa-format PAN (BIN 4916) for KoreOne Black physical card."""
     import hashlib
@@ -9830,6 +9812,13 @@ def _generate_sovereign_card_number(card_id: str, network: Optional[str]) -> str
     return partial + str(_luhn_check_digit(partial))
 
 
+def _generate_sovereign_card_cvv(card_id: str, pan: str) -> str:
+    import hashlib
+
+    seed = hashlib.sha256(f"SOVEREIGN-CVV:{card_id}:{pan}".encode()).digest()
+    return f"{(int.from_bytes(seed[:2], 'big') % 900) + 100:03d}"
+
+
 def _format_expiry_mmyy(month: Optional[int], year: Optional[int]) -> Optional[str]:
     """Return ``MMYY`` from numeric (`month`, `year`) if both are usable."""
     try:
@@ -9842,8 +9831,12 @@ def _format_expiry_mmyy(month: Optional[int], year: Optional[int]) -> Optional[s
     return f"{m:02d}{str(y)[-2:]}"
 
 
-# PCI-DSS 3.3.2: CVVs are never generated, persisted or returned by the CRM.
-# card_cvv columns are always written as NULL.
+def _generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
+    import hashlib
+
+    seed = hashlib.sha256(f"CVV:{card_form}:{employee_id}:{pan}".encode()).digest()
+    val = int.from_bytes(seed[:2], "big") % 900 + 100
+    return f"{val:03d}"
 
 
 def _generate_card_expiry(employee_id: str) -> dict:
@@ -9908,8 +9901,8 @@ async def _link_payroll_cards_to_crm_views(
                     r["full_name"],
                     card_type,
                     last_four,
-                    _mask_pan(pan) or None,
-                    None,
+                    pan or None,
+                    r["card_cvv"],
                     exp or None,
                     pan[:4] if len(pan) >= 4 else None,
                     amount,
@@ -10067,7 +10060,7 @@ async def _ensure_koreone_card_pair(
     notes: str,
     ts: str,
 ):
-    """Idempotently provision physical + virtual KoreOne cards with PAN and expiry (no CVV)."""
+    """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
     expiry = _generate_card_expiry(eid)
     physical_ref = f"PROV-PHYS-{eid}"
     virtual_ref = f"PROV-VIRT-{eid}"
@@ -10084,10 +10077,14 @@ async def _ensure_koreone_card_pair(
     )
     if physical_row and physical_row["card_number"]:
         physical_pan = physical_row["card_number"]
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
+            eid, physical_pan, "PHYSICAL"
+        )
         physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
         physical_ref = physical_row["load_ref"]
     else:
         physical_pan = _generate_koreone_card_number(eid)
+        physical_cvv = _generate_card_cvv(eid, physical_pan, "PHYSICAL")
         physical_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
@@ -10097,8 +10094,8 @@ async def _ensure_koreone_card_pair(
                     physical_ref,
                     eid,
                     card_scheme,
-                    _mask_pan(physical_pan),
-                    None,
+                    physical_pan,
+                    physical_cvv,
                     physical_exp,
                     amount_usd,
                     loaded_by,
@@ -10114,10 +10111,14 @@ async def _ensure_koreone_card_pair(
     )
     if virtual_row and virtual_row["card_number"]:
         virtual_pan = virtual_row["card_number"]
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
+            eid, virtual_pan, "VIRTUAL"
+        )
         virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
         virtual_ref = virtual_row["load_ref"]
     else:
         virtual_pan = _generate_virtual_koreone_card_number(eid)
+        virtual_cvv = _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
         virtual_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
@@ -10127,8 +10128,8 @@ async def _ensure_koreone_card_pair(
                     virtual_ref,
                     eid,
                     virtual_scheme,
-                    _mask_pan(virtual_pan),
-                    None,
+                    virtual_pan,
+                    virtual_cvv,
                     virtual_exp,
                     physical_ref,
                     amount_usd,
@@ -10147,7 +10148,8 @@ async def _ensure_koreone_card_pair(
         "physical_card": {
             "load_ref": physical_ref,
             "card_form": "PHYSICAL",
-            "card_number": _mask_pan(physical_pan),
+            "card_number": physical_pan,
+            "card_cvv": physical_cvv,
             "card_expiry_mmyy": physical_exp,
             "card_expiry_display": f"{physical_exp[:2]}/{physical_exp[2:]}",
             "card_scheme": card_scheme,
@@ -10155,7 +10157,8 @@ async def _ensure_koreone_card_pair(
         "virtual_card": {
             "load_ref": virtual_ref,
             "card_form": "VIRTUAL",
-            "card_number": _mask_pan(virtual_pan),
+            "card_number": virtual_pan,
+            "card_cvv": virtual_cvv,
             "card_expiry_mmyy": virtual_exp,
             "card_expiry_display": f"{virtual_exp[:2]}/{virtual_exp[2:]}",
             "card_scheme": virtual_scheme,
@@ -10407,6 +10410,7 @@ def issue_card_load():
                 eid = emp["employee_id"]
                 card_number = _generate_koreone_card_number(eid)
                 expiry = _generate_card_expiry(eid)
+                cvv = _generate_card_cvv(eid, card_number, "PHYSICAL")
                 ref = f"LOAD-{ts}-{eid}"
                 await conn.execute(
                     *main_query(
@@ -10416,8 +10420,8 @@ def issue_card_load():
                             ref,
                             eid,
                             card_scheme,
-                            _mask_pan(card_number),
-                            None,
+                            card_number,
+                            cvv,
                             expiry["mmyy"],
                             amount_usd,
                             load_type,
@@ -10431,7 +10435,8 @@ def issue_card_load():
                         "employee_id": eid,
                         "full_name": emp["full_name"],
                         "load_ref": ref,
-                        "card_number": _mask_pan(card_number),
+                        "card_number": card_number,
+                        "card_cvv": cvv,
                         "card_expiry_mmyy": expiry["mmyy"],
                         "amount_usd": amount_usd,
                     }
@@ -10474,7 +10479,7 @@ def issue_visa_direct():
                     (),
                     (
                         txn_ref,
-                        _mask_pan(card_number),
+                        card_number,
                         amount_usd,
                         currency,
                         loaded_by,
@@ -10523,7 +10528,7 @@ def issue_mc_send():
                     (),
                     (
                         txn_ref,
-                        _mask_pan(card_number),
+                        card_number,
                         amount_usd,
                         currency,
                         loaded_by,
@@ -14288,6 +14293,7 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
     "expiry_year",
     "last_four",
     "card_number",
+    "card_cvv",
     "card_expiry_mmyy",
     "card_bin",
     "billing_address",
@@ -14306,6 +14312,7 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
 _CARD_PUT_ADMIN_ONLY_FIELDS: frozenset = frozenset(
     (
         "card_number",
+        "card_cvv",
         "card_expiry_mmyy",
         "card_bin",
         "available_balance",
@@ -14380,8 +14387,7 @@ def put_card(card_id: str):
     params: List[Any] = []
     for field in _CARD_PUT_ALLOWED_FIELDS:
         if field in data:
-            value = data.get(field)
-            params.append(_mask_pan(value) if field == "card_number" else value)
+            params.append(data.get(field))
             updates.append(f"{field}=${len(params)}")
     if not updates:
         return jsonify({"ok": True, "updated": []})
@@ -14808,11 +14814,11 @@ def activate_all_sovereign_cards():
                         }
                         addr_source = None
 
-                    # Sovereign-rail PAN / expiry issuance.  Idempotent --
+                    # Sovereign-rail PAN / CVV / expiry issuance.  Idempotent --
                     # never rotate an already-issued PAN, only fill blanks.
-                    # CVV is never issued or retained (PCI-DSS 3.3.2).
                     network = (r["network"] or "").upper() or None
                     existing_pan = r["card_number"]
+                    existing_cvv = r["card_cvv"]
                     existing_expiry = r["card_expiry_mmyy"]
                     expiry_from_months = _format_expiry_mmyy(
                         r["expiry_month"], r["expiry_year"]
@@ -14820,7 +14826,9 @@ def activate_all_sovereign_cards():
                     issued_pan = existing_pan or _generate_sovereign_card_number(
                         card_id, network
                     )
-                    issued_cvv = None
+                    issued_cvv = existing_cvv or _generate_sovereign_card_cvv(
+                        card_id, issued_pan
+                    )
                     issued_expiry = existing_expiry or expiry_from_months
                     if not issued_expiry:
                         # Default sovereign-rail expiry: 5 years from activation.
@@ -14874,7 +14882,7 @@ def activate_all_sovereign_cards():
                                 actor,
                                 stack_ref,
                                 lick_sig,
-                                _mask_pan(issued_pan),
+                                issued_pan,
                                 issued_cvv,
                                 issued_expiry,
                                 new_bin,

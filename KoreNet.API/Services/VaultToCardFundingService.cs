@@ -256,9 +256,7 @@ namespace KoreNet.API.Services
                 var sender = _serviceBusClient.CreateSender("staged-transactions");
                 await using var _ = sender;
                 var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
-                var message = new ServiceBusMessage(body);
-                global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(message, ledgerEntry, "service:korenet-api"); // PUB-05
-                await sender.SendMessageAsync(message);
+                await sender.SendMessageAsync(new ServiceBusMessage(body));
                 _logger.LogInformation("Staged transaction published to service bus for {TransactionId}", transactionId);
             }
             catch (Exception ex)

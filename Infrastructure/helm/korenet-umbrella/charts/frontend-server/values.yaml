@@ -283,8 +283,6 @@ enhancedCrossIntegration:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: "KoreNetProd"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -517,6 +515,3 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
-serviceAccount:
-  create: false
-  name: korenet-deploy

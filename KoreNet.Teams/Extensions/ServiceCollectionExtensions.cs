@@ -109,30 +109,13 @@ public static class ServiceCollectionExtensions
     // while still letting the outbox drain wherever Service Bus is reachable.
     internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
     {
-        var connectionString = FirstConfiguredValue(configuration,
-            "Teams:ApprovalNotifications:ConnectionString",
-            "MessageBus:ServiceBusConnectionString",
-            "SERVICEBUS_CONNECTION_STRING",
-            "AZURE_SERVICEBUS_CONNECTION_STRING",
-            "SERVICE_BUS_CONNECTION_STRING");
-        var namespaceFqdn = FirstConfiguredValue(configuration,
-            "Teams:ApprovalNotifications:ServiceBusNamespace",
-            "SERVICE_BUS_NAMESPACE_FQDN",
-            "MessageBus:NamespaceFqdn",
-            "MessageBus:Namespace");
-        return !string.IsNullOrWhiteSpace(connectionString) || !string.IsNullOrWhiteSpace(namespaceFqdn);
-    }
-
-    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
-    {
-        foreach (var key in keys)
-        {
-            var value = configuration[key];
-            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
-                return value;
-        }
-
-        return null;
+        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
+            ?? configuration["MessageBus:ServiceBusConnectionString"]
+            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
+        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
+            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
+        return (!string.IsNullOrWhiteSpace(connectionString) && !IsUnresolvedPlaceholder(connectionString))
+            || (!string.IsNullOrWhiteSpace(namespaceFqdn) && !IsUnresolvedPlaceholder(namespaceFqdn));
     }
 
     private static bool IsUnresolvedPlaceholder(string? value)
@@ -154,7 +137,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-            services.AddSingleton<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
             services.AddScoped<TeamsApprovalOutboxDispatcher>();
             services.AddHostedService<TeamsApprovalOutboxWorker>();
         }

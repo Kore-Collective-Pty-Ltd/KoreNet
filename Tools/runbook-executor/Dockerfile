@@ -46,7 +46,7 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
+RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
 
 # --- payload manifest mirror (assembled by payload-assembler from
 #     runtime-payload-manifest.txt; these COPYs are NOT executed directly) ---
@@ -3883,7 +3883,6 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
@@ -4906,7 +4905,6 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/crm-portal/migrations/002_crm_prod_alignment.sql ./services/crm-portal/migrations/002_crm_prod_alignment.sql
 # COPY services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql ./services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql
 # COPY services/crm-portal/migrations/005_crm_oauth_ephemera.sql ./services/crm-portal/migrations/005_crm_oauth_ephemera.sql
-# COPY services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql ./services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql
 # COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
 # COPY services/crm-portal/sqlserver_store.py ./services/crm-portal/sqlserver_store.py
 # COPY services/crm-portal/tools/crm_parity.py ./services/crm-portal/tools/crm_parity.py
@@ -4925,25 +4923,6 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 # COPY services/swift-gpi-oracle/k8s.yaml ./services/swift-gpi-oracle/k8s.yaml
 # COPY symbolic/core/koreid_display_service.py ./symbolic/core/koreid_display_service.py
-# COPY config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml ./config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml ./config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml ./config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-KCM1.yaml ./config/runbooks/RB-K777-DEPLOY-KCM1.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-KCM2.yaml ./config/runbooks/RB-K777-DEPLOY-KCM2.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-NCD.yaml ./config/runbooks/RB-K777-DEPLOY-NCD.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml
-# COPY config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml
-# COPY config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml ./config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml
-# COPY config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml ./config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml
-# COPY config/runbooks/RB-K777-PAYROLL-RELEASE.yaml ./config/runbooks/RB-K777-PAYROLL-RELEASE.yaml
-# COPY config/runbooks/RB-K777-PAYROLL-RESERVE.yaml ./config/runbooks/RB-K777-PAYROLL-RESERVE.yaml
-# COPY config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml ./config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml
-# COPY config/runbooks/RB-K777-ROLLBACK.yaml ./config/runbooks/RB-K777-ROLLBACK.yaml
-# COPY config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml ./config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml
-# COPY config/runbooks/RB-K777-TREASURY-RESERVE.yaml ./config/runbooks/RB-K777-TREASURY-RESERVE.yaml
-# COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
-# COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
-# COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -4969,7 +4948,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).

@@ -1,7 +1,6 @@
 runbookId: RB-ONBOARD-SBICSZMX-001
 version: "1.1.0"
-status: ACTIVE
-amendedBy: owner-directive-2026-11-30  # executable posture; shared shadow handler bound
+status: PENDING_IMPLEMENTATION
 title: Onboard Standard Bank Eswatini (SBICSZMX) - namespace, bank-agent node, edge mTLS gateway, registry rows
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-SBICSZMX-001"
@@ -209,7 +208,7 @@ executionIntent:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_bank_onboard_shadow_001.py  # shared spec-driven handler
+  scriptPath: Scripts/rb_onboard_sbicszmx_001.py # pending implementation; do not execute until authored and reviewed
   helmChart: Infrastructure/edge-nodes/helm/korenet-edge
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
@@ -276,10 +275,7 @@ blockers:
       No bank-confirmed endpoints, credentials or allowlist for Standard Bank Eswatini.
       endpoint_host and credential/certificate references stay NULL; the edge
       reports degraded/unverified until issued.
-
-
-# Evidence carried from feat/runbook-registration-api-treasury execution records:
-  - id: SCRIPT-EXECUTED-2026-11-30
+  - id: SCRIPT-NOT-IMPLEMENTED
     impact: >-
       Executor authored and run 2026-11-30; dry-run verified then executed
       against live substrate (see implementation.scriptPath).

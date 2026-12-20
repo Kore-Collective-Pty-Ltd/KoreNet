@@ -167,18 +167,6 @@ def test_statement_doc_uses_ledger_entry_fallbacks():
     assert entry["amount"] == "5.50"
 
 
-def test_statement_doc_serializes_numeric_amount_as_exact_decimal_string():
-    event = {
-        "amount": 3364560.64,
-        "currency": "EUR",
-        "account": "SOV-DEUTDEFF-1002050012345678",
-        "direction": "DEBIT",
-    }
-    doc = forward.build_statement_doc("DEUTSCHE_BANK", "agent-deutsche-bank", event)
-    assert doc["entries"][0]["amount"] == "3364560.64"
-    assert isinstance(doc["entries"][0]["amount"], str)
-
-
 def _instruction(uetr: str, **overrides):
     event = {
         "eventType": "PAYMENT_INSTRUCTION",

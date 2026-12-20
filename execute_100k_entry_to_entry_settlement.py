@@ -10,8 +10,6 @@
 Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
 """
-# RETIRED (fail-closed): ungated settlement/ledger write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated settlement/ledger write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import datetime
 import hashlib

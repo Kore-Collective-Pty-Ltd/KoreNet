@@ -12,8 +12,7 @@
 
 runbookId: RB-EFG-LU-SWIFT-SUBMIT-001
 version: "1.0.0"
-status: ACTIVE
-amendedBy: owner-directive-2026-11-30  # handler bound; spec preconditions still fail-closed
+status: PENDING_IMPLEMENTATION
 risk: CRITICAL
 title: USD 10M SWIFT payment to BHIVARE DIPAK JAYSING at EFG Bank Luxembourg
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EFG-LU-SWIFT-SUBMIT-001"
@@ -206,9 +205,9 @@ implementation:
   executionPath: python-script
   scriptPath: Scripts/efg/rb_efg_lu_swift_submit_001.py
   writeGate: runbook-executor
-  executable: true
+  executable: false
   directExecutionSupported: false
-  disabledForExecution: false
+  disabledForExecution: true
 
 errorRouting:
   transmission: korenet-payment-errors

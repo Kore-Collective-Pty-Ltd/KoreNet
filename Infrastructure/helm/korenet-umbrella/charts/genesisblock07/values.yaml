@@ -1,15 +1,14 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/genesisblock07
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261212-redispatch"
-  digest: "sha256:d9129e2b4c0d1a1dcd48a3260c0e3b8b69dfabe5de598f004c5ba51be939677a"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: korenet-deploy
+  name: 'korenet-deploy'
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -54,18 +53,6 @@ ingress:
       port:
         number: 8080
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
-  - name: VECTOR_ZULU_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_JWT_SECRET
-  - name: VECTOR_ZULU_LICK_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_LICK_KEY
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:

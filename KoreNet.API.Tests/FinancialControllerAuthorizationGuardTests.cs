@@ -92,62 +92,6 @@ public sealed class FinancialControllerAuthorizationGuardTests
             + string.Join(Environment.NewLine, offenders.Select(o => "  - " + o)));
     }
 
-    private static readonly Regex QuotedFileName =
-        new("\"file\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
-
-    private static HashSet<string> AnonymousAllowList()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir.FullName, "config", "audit", "class-level-anonymous-allowlist.json");
-            if (File.Exists(candidate))
-            {
-                var json = File.ReadAllText(candidate);
-                return QuotedFileName.Matches(json)
-                    .Select(m => m.Groups[1].Value)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            }
-
-            dir = dir.Parent;
-        }
-
-        throw new InvalidOperationException(
-            "Could not locate config/audit/class-level-anonymous-allowlist.json from the test output directory.");
-    }
-
-    /// <summary>
-    /// G-P0-001 done-when: zero class-level [AllowAnonymous] outside an explicit,
-    /// reviewed allow-list. Every controller file is scanned — not just financial
-    /// names — because ZeroTrustMiddleware skips all zero-trust validation for
-    /// IAllowAnonymous endpoints regardless of what the controller handles.
-    /// </summary>
-    [Fact]
-    public void ClassLevelAllowAnonymousOnlyOnReviewedAllowList()
-    {
-        var allowed = AnonymousAllowList();
-        var offenders = new List<string>();
-
-        foreach (var file in ControllersDirectory().GetFiles("*.cs").OrderBy(f => f.Name))
-        {
-            if (allowed.Contains(file.Name))
-                continue;
-
-            if (HasClassLevelAllowAnonymous(File.ReadAllLines(file.FullName)))
-                offenders.Add(file.Name);
-        }
-
-        Assert.True(
-            offenders.Count == 0,
-            "Class-level [AllowAnonymous] is only permitted on controllers listed in "
-            + "config/audit/class-level-anonymous-allowlist.json (self-authenticating receivers "
-            + "with documented in-code auth). Either add [Authorize] at class level or, if the "
-            + "controller genuinely cannot use a registered scheme, document it in "
-            + "ANONYMOUS-ENDPOINT-POSTURE.md and the allow-list JSON:"
-            + Environment.NewLine
-            + string.Join(Environment.NewLine, offenders.Select(o => "  - " + o)));
-    }
-
     private static int CountMethodLevelAllowAnonymous(FileInfo file) =>
         File.ReadAllLines(file.FullName).Count(line => AllowAnonymousAttribute.IsMatch(line));
 

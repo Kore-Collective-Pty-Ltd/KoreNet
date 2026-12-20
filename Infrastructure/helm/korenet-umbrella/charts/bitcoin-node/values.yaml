@@ -9,7 +9,6 @@ image:
   repository: bitcoin/bitcoin
   pullPolicy: IfNotPresent
   tag: "27.0"
-  digest: "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
@@ -361,7 +360,7 @@ readinessProbe:
     command:
     - bitcoin-cli
     - -rpcuser=bitcoin
-    - -rpcpassword=<redacted:rotate>
+    - -rpcpassword=bitcoin123
     - getblockchaininfo
   initialDelaySeconds: 30
   periodSeconds: 10

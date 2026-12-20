@@ -3,11 +3,7 @@ kind: Job
 metadata:
   name: entry-to-entry-settlement-100k
   namespace: korenet-prod
-  annotations:
-    korenet.cloud/retired: "ungated-financial-write"
-    korenet.cloud/retired-reason: "Runs execute_100k_entry_to_entry_settlement.py (settlement execution) with no runbook gate; rebuild as a gated runbook."
 spec:
-  suspend: true
   ttlSecondsAfterFinished: 3600
   template:
     metadata:

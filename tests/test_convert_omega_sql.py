@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-TOOL = Path(__file__).resolve().parents[1] / "retired/pg-scripts/convert_omega_sql.py"
+TOOL = Path(__file__).resolve().parents[1] / "Scripts/convert_omega_sql.py"
 
 
 def test_retired_tool_fails_closed_on_import():

@@ -33,8 +33,6 @@ spec:
           ports:
             - containerPort: {{ $port }}
           env:
-            - name: Teams__ApprovalPersistence__ExpectedDatabase
-              value: KoreNetProd
             {{- include "korevault.secretEnv" . | nindent 12 }}
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}

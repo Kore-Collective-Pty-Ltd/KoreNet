@@ -1,0 +1,180 @@
+{
+ "batchId": "GENESIS-M1-DISTRIBUTION-001",
+ "title": "M1 genesis distribution \u2014 sealed monetary structure distributed to consortium banks",
+ "version": "1.0.0",
+ "status": "PREPARED-NOT-EXECUTED",
+ "preparedAtUtc": "2026-12-17T00:51:56Z",
+ "provenance": {
+  "genesisCommitment": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "genesisSeal": "deployments/sovereign_evidence/genesis-block07-ceremony/block07-sealed-envelope-SIGNED.json",
+  "chain": 7777,
+  "anchorBlock": 7,
+  "note": "Every leg in this batch is provenance-chained to the sealed Block 07 genesis. The batch does not exist independently of the seal."
+ },
+ "executionPosture": {
+  "movesMoney": true,
+  "executable": false,
+  "blockingGates": [
+   "owner confirmation phrase per batch",
+   "PNR preflight",
+   "maker/checker dual approval",
+   "bank-confirmed prefunding where the leg draws on a corridor vault (DECLARED entries do NOT satisfy release gates)",
+   "all OWNER-INPUT-REQUIRED slots filled \u2014 no placeholder may execute"
+  ],
+  "idempotency": "every leg carries a deterministic UETR; re-preparation yields identical identifiers, re-execution is safe-duplicate"
+ },
+ "monetaryAuthority": {
+  "m1_contract": "0x7ac4ed71f628501c596eec7fc7cc367bbe2a6df9",
+  "token_decimals": 6,
+  "burn_tx": "0x3e8e43dc430a34b5ad4e806a31d490a1ff6412fb9ebbf3a47fd3ad4fe87037d6",
+  "note": "distribution is the on-chain M1 allocation leg of the sealed monetary structure \u2014 execution is a chain transaction with signer quorum, not a bank rail instruction"
+ },
+ "allocationPolicy": "OWNER-INPUT-REQUIRED \u2014 no allocation table exists anywhere in the platform; weights per bank must be owner-supplied and become part of the permanent record",
+ "legs": [
+  {
+   "legId": "M1DIST-CSRB",
+   "uetr": "523b5f41-cb70-5a96-a453-b08d03a2c2fa",
+   "purpose": "CSRB sovereign grant allocation pool",
+   "allocation": "500T",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 500000000000000,
+   "status": "OWNER-DIRECTED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-TREASURY",
+   "uetr": "1e9d4cc1-9186-537d-9d1f-caaf34622023",
+   "purpose": "KoreNet treasury",
+   "allocation": "215B",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 215000000000,
+   "status": "OWNER-DIRECTED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-CHINA",
+   "uetr": "92157a86-2690-577d-aefb-935b2bca3c7f",
+   "purpose": "China sovereign allocation",
+   "allocation": "115T",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 115000000000000,
+   "status": "OWNER-DIRECTED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-USA",
+   "uetr": "ae0ad5c7-f53c-5b1c-b306-2a572659e15c",
+   "purpose": "USA grant",
+   "allocation": "200T - owner confirmed 'usa 200t for usa grant'",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 200000000000000,
+   "status": "OWNER-DIRECTED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-BANK-D",
+   "uetr": "41dc80bf-86fb-5f0e-94d5-784a7f89aca8",
+   "purpose": "Bank D allocation",
+   "allocation": "10T - 'possible' per owner: CONDITIONAL, pending bank identification",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 10000000000000,
+   "status": "CONDITIONAL - owner marked 'possible'; requires confirmation + bank identity",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-RBC-CAPITAL-US",
+   "uetr": "f6b35767-5c6b-5a42-88a9-1f0e9c8f5965",
+   "purpose": "RBC Capital at US Bank",
+   "allocation": "10B",
+   "amount_base_units": "DERIVE-AT-EXECUTION: amount x 10^6 at contract decimals",
+   "amount_usd_notional": 10000000000,
+   "status": "OWNER-DIRECTED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "PROVISIONED - disbursement gated on hydration evidence + beneficiary coordinates"
+  },
+  {
+   "legId": "M1DIST-ACB",
+   "uetr": "21754827-bc2c-5424-b27d-e5bd13bf95cb",
+   "purpose": "ACB - central bank allocation",
+   "amount_usd_notional": "OWNER-INPUT-REQUIRED",
+   "status": "PROVISIONED-ENTITY-UNCONFIRMED",
+   "decodeNote": "DECODE-FLAG: 'acb' - most likely African Central Bank; no institution by that exact name exists in the correspondent directory - confirm legal entity",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "provisioned only - cannot value or disburse until entity confirmed and amount supplied"
+  },
+  {
+   "legId": "M1DIST-AFRA",
+   "uetr": "cdde5994-d7b5-5d4d-b7e4-ff531de89676",
+   "purpose": "AFRA - African institution allocation",
+   "amount_usd_notional": "OWNER-INPUT-REQUIRED",
+   "status": "PROVISIONED-ENTITY-UNCONFIRMED",
+   "decodeNote": "DECODE-FLAG: 'afra ifich' is garbled - candidates: Afreximbank (African Export-Import Bank) or Africa Finance Corporation (AFC); both are real African supranational financial institutions - CONFIRM which",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "provisioned only - cannot value or disburse until entity confirmed and amount supplied"
+  },
+  {
+   "legId": "M1DIST-SARB",
+   "uetr": "08f0ab4d-53f9-584d-a57a-2b8b8181ffa4",
+   "purpose": "South African Reserve Bank - central bank allocation",
+   "amount_usd_notional": "OWNER-INPUT-REQUIRED",
+   "status": "PROVISIONED-ENTITY-UNCONFIRMED",
+   "decodeNote": "DECODE-CLEAR: SARB is the SA central bank, already the monetary authority anchor of Block 07 genesis",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "provisioned only - cannot value or disburse until entity confirmed and amount supplied"
+  },
+  {
+   "legId": "M1DIST-EACB",
+   "uetr": "3149cd8c-fff8-5dcc-b61e-1b4a410d66ca",
+   "purpose": "East African central bank allocation",
+   "amount_usd_notional": "OWNER-INPUT-REQUIRED",
+   "status": "PROVISIONED-ENTITY-UNCONFIRMED",
+   "decodeNote": "DECODE-FLAG: no single 'East African Central Bank' exists - the East African Community member states have separate central banks (Kenya CBK, Tanzania BoT, Uganda BoU, Rwanda NBR, Burundi BRB, South Sudan BSS); alternatively the East African monetary union project - CONFIRM which entity",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "posture": "provisioned only - cannot value or disburse until entity confirmed and amount supplied"
+  }
+ ],
+ "notes": [
+  "38 bank slots generated from the sovereign certificate bank panel (38 banks; pure rails excluded).",
+  "Distribution does not execute until the allocation table is complete and internally consistent \u2014 the consistency_rule is enforced as a hard gate."
+ ],
+ "recommendationBasis": {
+  "weighting": "SUPERSEDED by owner allocation table 2026-12-16 - equal-weight baseline retired",
+  "rationale": "No allocation policy exists anywhere in the platform and no weighting input is recorded in any verifiable registry. Equal weight invents nothing. Supply any weighting basis and it re-derives in minutes.",
+  "consistencyRule": "the distribution total is YOUR policy input - recommend a small opening tranche (low single-digit percent of M1) since distribution is irreversible on-chain"
+ },
+ "distributionTotal": {
+  "usd_notional": 825225000000000,
+  "human": "825.225T USD (500T CSRB + 215B treasury + 115T China + 200T USA + 10T Bank-D + 10B RBC)",
+  "m1CapCheck": "PASS - total within the sealed M1 structure (5000T); headroom 4174.775T",
+  "consistencyRule": "satisfied at these values; any change re-validates against the cap",
+  "note": "central bank allocations (ACB/AFRA/SARB/EACB) added as provisioned legs - NOT included in the 825.225T total until amounts are confirmed; total re-validates against the 5000T cap when they are",
+  "totalWaves": "prior allocation 825.225T + universal wave 988.000T = 1.813Q cumulative - within 5Q cap, headroom 3.187Q"
+ },
+ "bankPanelNote": "the 38-bank equal-weight slots are retired; distribution follows the owner allocation table above. Bank-level distribution (if any) is a further directive.",
+ "universalDistributionWave": {
+  "directive": "1Q total: all major institutions 1T each, all central banks 5T each (owner 2026-12-16)",
+  "poolNotional": "1Q (one quadrillion USD notional) - within sealed M1 structure of 5Q",
+  "centralBanks": {
+   "count": 190,
+   "perBank": 5000000000000,
+   "subtotal": 950000000000000,
+   "selectionMethod": "one canonical monetary authority per country derived from ISO 9362 correspondent directory - preferring 'central bank'/'reserve bank'/'national/state bank' names, excluding commercial/branches. PROVISIONAL: list needs owner-curation signoff because directory name-matching is imperfect"
+  },
+  "majorInstitutions": {
+   "count": 38,
+   "perInstitution": 1000000000000,
+   "subtotal": 38000000000000,
+   "selectionMethod": "the 38-bank sovereign consortium panel - the platform's own definition of major institutions; owner may extend"
+  },
+  "waveTotal": 988000000000000,
+  "waveTotalHuman": "988T USD (190 CBs x 5T + 38 institutions x 1T)",
+  "headroomInPool": 12000000000000,
+  "posture": "PROVISIONED-NOT-DISBURSED - every recipient requires confirmed coordinates; central bank payouts are the most externally-scrutinized payments in the system",
+  "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+ }
+}

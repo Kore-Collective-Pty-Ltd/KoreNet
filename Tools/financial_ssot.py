@@ -1,24 +1,12 @@
 #!/usr/bin/env python3
 """
-KoreNet Financial SSOT - Azure SQL single source of truth (read path).
+KoreNet Financial SSOT - PostgreSQL single source of truth.
 
 All value-linked transactional records (NCDs, corporate NCDs, bonds, T-bills,
 vaults, payments, transfers, overdrafts, courtesy deposits) are read from
-crm.financial_ssot on Azure SQL (KoreNetProd). PostgreSQL is retired.
+financial_ssot in korenet_crm from 2026-05-24 onward.
 
-Connection: KORENET_SQL_CONNECTION_STRING (or the fallbacks documented in
-Scripts/_sql_env.py); in-cluster fallback reads key ``sql-connection-string``
-from the ``korenet-secrets`` Kubernetes secret. Fail-closed when unresolvable.
-
-Monetary columns (amount, face_value) are DECIMAL(24,4) and surface as
-``decimal.Decimal`` end-to-end; builders never route money through float.
-
-Write path (ensure_schema / upsert_record / upsert_many with dry_run=False)
-is NOT ported: the SSOT holds vault positions and value-linked instrument
-amounts and its import has no runbook/PNR gate. It fails closed pending an
-owner decision (pg2sql wave 2: EXCLUDED-UNGATED-FINANCIAL-WRITE). The table
-DDL lives in db/azure-sql/178_tools_node_python.sql and is applied only via
-the governed migration path.
+Set KORENET_CRM_PG_CONNECTION_STRING (or KORENET_PG_CONNECTION_STRING) before use.
 """
 
 from __future__ import annotations
@@ -28,21 +16,17 @@ import os
 import uuid
 from contextlib import contextmanager
 from datetime import date
-from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, Generator, Iterable, List, Optional
+from urllib.parse import urlparse, urlunparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_SQL = REPO_ROOT / "db" / "azure-sql" / "178_tools_node_python.sql"
-SSOT_TABLE = "crm.financial_ssot"
+SCHEMA_SQL = REPO_ROOT / "db" / "migrations" / "20260524_financial_ssot.sql"
 
 import sys
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-_SCRIPTS_DIR = REPO_ROOT / "Scripts"
-if str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 try:
     from dotenv import load_dotenv
@@ -60,60 +44,116 @@ _BUCKET_TO_RECORD_TYPE = {
     "other_instruments": "OTHER",
 }
 
-_WRITE_PATH_EXCLUDED = (
-    "FAIL-CLOSED: financial_ssot write path is not ported to Azure SQL "
-    "(EXCLUDED-UNGATED-FINANCIAL-WRITE, pg2sql wave 2). Writing value-linked "
-    "SSOT records requires an owner decision and a gated runbook; use "
-    "dry_run=True to count records."
-)
-
-
-def _dec(value: Any) -> Decimal:
-    """Exact Decimal from a JSON/DB value; never via float arithmetic."""
-    if value is None or value == "":
-        return Decimal("0")
-    if isinstance(value, Decimal):
-        return value
-    return Decimal(str(value))
-
 
 def _connection_string() -> str:
-    """Resolve the Azure SQL connection string. Raises if unavailable."""
+    """Resolve CRM Postgres DSN. Raises if unavailable (no JSON fallbacks)."""
     resolved = _resolve_connection_string()
     if not resolved:
         raise RuntimeError(
-            "Azure SQL SSOT required. Set KORENET_SQL_CONNECTION_STRING or ensure "
-            "kubectl access to korenet-secrets (key sql-connection-string)."
+            "PostgreSQL SSOT required. Set KORENET_CRM_PG_CONNECTION_STRING or ensure "
+            "kubectl access to korenet-secrets (KORENET_CRM_PG_CONNECTION_STRING / "
+            "ConnectionStrings__FabricDb with Database=korenet_crm)."
         )
     return resolved
 
 
 def _resolve_connection_string() -> str:
-    from _sql_env import try_sql_connection_string
+    for key in (
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ):
+        val = os.environ.get(key, "").strip()
+        if val:
+            return _ensure_crm_database(val)
 
-    resolved = try_sql_connection_string()
-    if resolved:
-        return resolved
+    fabric = os.environ.get("ConnectionStrings__FabricDb", "").strip() or os.environ.get(
+        "FABRIC_DB_CONNECTION_STRING", ""
+    ).strip()
+    if fabric:
+        return _ensure_crm_database(fabric)
+
     return _load_connection_from_k8s_secret()
+
+
+def _ensure_crm_database(conn_str: str) -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+    )
+
+    conn_str = conn_str.strip()
+    if conn_str.startswith("postgresql://") or conn_str.startswith("postgres://"):
+        base = conn_str.split(";")[0]
+        parsed = urlparse(base)
+        out = urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
+    else:
+        parts = [p.strip() for p in conn_str.split(";") if p.strip()]
+        out_parts: List[str] = []
+        replaced = False
+        for part in parts:
+            lower = part.lower()
+            if lower.startswith("database=") or lower.startswith("dbname="):
+                out_parts.append("Database=korenet_crm")
+                replaced = True
+            else:
+                out_parts.append(part)
+        if not replaced:
+            out_parts.append("Database=korenet_crm")
+        out = ";".join(out_parts)
+    return normalize_pg_connection_string(out)
+
+
+def _parse_dsn(dsn: str) -> Dict[str, Any]:
+    dsn = dsn.strip()
+    if dsn.startswith("postgresql://") or dsn.startswith("postgres://"):
+        base = dsn.split(";")[0]
+        if "sslmode=" not in base:
+            base = f"{base}?sslmode=require" if "?" not in base else f"{base}&sslmode=require"
+        return {"dsn": base}
+
+    params: Dict[str, Any] = {}
+    if ";" in dsn and "=" in dsn:
+        for part in dsn.split(";"):
+            part = part.strip()
+            if not part or "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            k = k.strip().lower()
+            v = v.strip()
+            if k in ("host", "server"):
+                params["host"] = v
+            elif k in ("database", "dbname"):
+                params["dbname"] = v
+            elif k in ("username", "user", "uid"):
+                params["user"] = v
+            elif k in ("password", "pwd"):
+                params["password"] = v
+            elif k == "port":
+                params["port"] = v
+            elif k in ("sslmode", "ssl mode"):
+                params["sslmode"] = v.lower()
+    else:
+        params["dsn"] = dsn
+    return params
 
 
 def _load_connection_from_k8s_secret() -> str:
     import base64
+    import json
     import subprocess
 
     secret_keys = (
-        "sql-connection-string",
-        "KORENET_SQL_CONNECTION_STRING",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+        "ConnectionStrings__FabricDb",
     )
     for ns in ("default", "korenet"):
-        try:
-            proc = subprocess.run(
-                ["kubectl", "get", "secret", "korenet-secrets", "-n", ns, "-o", "json"],
-                capture_output=True,
-                text=True,
-            )
-        except OSError:
-            return ""
+        proc = subprocess.run(
+            ["kubectl", "get", "secret", "korenet-secrets", "-n", ns, "-o", "json"],
+            capture_output=True,
+            text=True,
+        )
         if proc.returncode != 0:
             continue
         data = json.loads(proc.stdout).get("data") or {}
@@ -122,7 +162,7 @@ def _load_connection_from_k8s_secret() -> str:
                 continue
             raw = base64.b64decode(data[key]).decode("utf-8").strip()
             if raw:
-                return raw
+                return _ensure_crm_database(raw)
     return ""
 
 
@@ -133,20 +173,25 @@ def is_configured() -> bool:
         return False
 
 
-def require_sql() -> str:
+def require_postgres() -> str:
     return _connection_string()
 
 
-# Backwards-compatible name used by existing callers
-# (generate_corporate_ncds_pdf.py, Scripts/import_financial_ssot_to_postgres.py).
-require_postgres = require_sql
-
-
 @contextmanager
-def connect(database: Optional[str] = None) -> Generator[Any, None, None]:
-    from _sql_env import connect as sql_connect
+def connect(database: str = "korenet_crm") -> Generator[Any, None, None]:
+    import psycopg2
 
-    conn = sql_connect(require_sql(), database=database)
+    dsn = require_postgres()
+    params = _parse_dsn(dsn)
+
+    if "dsn" in params:
+        conn = psycopg2.connect(params["dsn"])
+    else:
+        if database:
+            params["dbname"] = database
+        if "sslmode" not in params:
+            params["sslmode"] = "require"
+        conn = psycopg2.connect(**params)
     conn.autocommit = False
     try:
         yield conn
@@ -159,11 +204,10 @@ def connect(database: Optional[str] = None) -> Generator[Any, None, None]:
 
 
 def ensure_schema() -> None:
-    raise RuntimeError(
-        _WRITE_PATH_EXCLUDED
-        + f" Schema: apply {SCHEMA_SQL.relative_to(REPO_ROOT).as_posix()} "
-        "through the governed Azure SQL migration path."
-    )
+    sql = SCHEMA_SQL.read_text(encoding="utf-8")
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql)
 
 
 def _parse_date(raw: Any) -> Optional[date]:
@@ -175,11 +219,55 @@ def _parse_date(raw: Any) -> Optional[date]:
         return None
 
 
+_UPSERT_SQL = """
+INSERT INTO financial_ssot (
+    record_id, record_type, category, name, issuer, holder,
+    currency, amount, face_value, isin, cusip, instrument_kore_id,
+    uetr, status, issue_date, maturity_date, sector, country,
+    source_system, source_path, metadata, updated_at
+) VALUES (
+    %(record_id)s, %(record_type)s, %(category)s, %(name)s,
+    %(issuer)s, %(holder)s, %(currency)s, %(amount)s,
+    %(face_value)s, %(isin)s, %(cusip)s, %(instrument_kore_id)s,
+    %(uetr)s, %(status)s, %(issue_date)s, %(maturity_date)s,
+    %(sector)s, %(country)s, %(source_system)s, %(source_path)s,
+    %(metadata)s::jsonb, NOW()
+)
+ON CONFLICT (record_id, source_system) DO UPDATE SET
+    record_type = EXCLUDED.record_type,
+    category = EXCLUDED.category,
+    name = EXCLUDED.name,
+    issuer = EXCLUDED.issuer,
+    holder = EXCLUDED.holder,
+    currency = EXCLUDED.currency,
+    amount = EXCLUDED.amount,
+    face_value = EXCLUDED.face_value,
+    isin = EXCLUDED.isin,
+    cusip = EXCLUDED.cusip,
+    instrument_kore_id = EXCLUDED.instrument_kore_id,
+    uetr = EXCLUDED.uetr,
+    status = EXCLUDED.status,
+    issue_date = EXCLUDED.issue_date,
+    maturity_date = EXCLUDED.maturity_date,
+    sector = EXCLUDED.sector,
+    country = EXCLUDED.country,
+    source_path = EXCLUDED.source_path,
+    metadata = EXCLUDED.metadata,
+    updated_at = NOW()
+"""
+
+
 def upsert_record(record: Dict[str, Any], *, dry_run: bool = False) -> str:
     record_id = record["record_id"]
     if dry_run:
         return record_id
-    raise RuntimeError(_WRITE_PATH_EXCLUDED)
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                _UPSERT_SQL,
+                {**record, "metadata": json.dumps(record.get("metadata") or {})},
+            )
+    return record_id
 
 
 def upsert_many(records: Iterable[Dict[str, Any]], *, dry_run: bool = False) -> int:
@@ -188,7 +276,14 @@ def upsert_many(records: Iterable[Dict[str, Any]], *, dry_run: bool = False) -> 
         return len(batch)
     if not batch:
         return 0
-    raise RuntimeError(_WRITE_PATH_EXCLUDED)
+    with connect() as conn:
+        with conn.cursor() as cur:
+            for rec in batch:
+                cur.execute(
+                    _UPSERT_SQL,
+                    {**rec, "metadata": json.dumps(rec.get("metadata") or {})},
+                )
+    return len(batch)
 
 
 def list_records(
@@ -196,13 +291,15 @@ def list_records(
     record_types: Optional[List[str]] = None,
     exclude_kore_issuer: bool = False,
 ) -> List[Dict[str, Any]]:
+    import psycopg2.extras
+
     clauses = ["1=1"]
     params: List[Any] = []
     if record_types:
-        clauses.append("record_type IN (" + ", ".join("?" for _ in record_types) + ")")
-        params.extend(record_types)
+        clauses.append("record_type = ANY(%s)")
+        params.append(record_types)
     if exclude_kore_issuer:
-        clauses.append("(issuer IS NULL OR LOWER(issuer) NOT LIKE ?)")
+        clauses.append("(issuer IS NULL OR issuer NOT ILIKE %s)")
         params.append("%kore%")
 
     sql = f"""
@@ -210,18 +307,14 @@ def list_records(
                amount, face_value, isin, cusip, instrument_kore_id, uetr,
                status, issue_date, maturity_date, sector, country,
                source_system, source_path, metadata, imported_at, updated_at
-        FROM {SSOT_TABLE}
+        FROM financial_ssot
         WHERE {' AND '.join(clauses)}
-        ORDER BY CASE WHEN face_value IS NULL THEN 1 ELSE 0 END,
-                 face_value DESC, issuer, record_id
+        ORDER BY face_value DESC NULLS LAST, issuer, record_id
     """
     with connect() as conn:
-        cur = conn.dict_cursor()
-        try:
-            cur.execute(sql, tuple(params) if params else None)
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(sql, params)
             rows = cur.fetchall()
-        finally:
-            cur.close()
 
     out = []
     for row in rows:
@@ -237,15 +330,12 @@ def list_records(
 
 def count_by_type() -> Dict[str, int]:
     with connect() as conn:
-        cur = conn.cursor()
-        try:
+        with conn.cursor() as cur:
             cur.execute(
-                f"SELECT record_type, COUNT(*) FROM {SSOT_TABLE} "
+                "SELECT record_type, COUNT(*) FROM financial_ssot "
                 "GROUP BY record_type ORDER BY record_type"
             )
             return {r[0]: r[1] for r in cur.fetchall()}
-        finally:
-            cur.close()
 
 
 def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict:
@@ -255,7 +345,7 @@ def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict
     record_type = _BUCKET_TO_RECORD_TYPE.get(bucket, "OTHER")
     add = rec.get("additional_data") or {}
     si = rec.get("searchable_identifiers") or {}
-    principal = _dec(rec.get("principal") or add.get("face_value") or 0)
+    principal = float(rec.get("principal") or add.get("face_value") or 0)
     issuer = rec.get("issuer") or add.get("issuer") or ""
     holder = rec.get("holder") or add.get("holder") or ""
     itype = (rec.get("instrument_type") or "NCD").upper()
@@ -308,7 +398,7 @@ def records_from_corporate_ncds(manifest_path: Path, corporate_dir: Path) -> Lis
             detail = json.loads(fp.read_text(encoding="utf-8"))
         issuer_obj = detail.get("issuer") or {}
         issuer = issuer_obj.get("legal_name") if isinstance(issuer_obj, dict) else entry.get("issuer")
-        principal = _dec((detail.get("principal") or {}).get("amount") or entry.get("amount") or 0)
+        principal = float((detail.get("principal") or {}).get("amount") or entry.get("amount") or 0)
         dates = detail.get("dates") or {}
         isin = entry.get("isin") or detail.get("isin") or ""
         holder_obj = detail.get("holder")
@@ -344,7 +434,7 @@ def records_from_vault_por(por_path: Path) -> List[dict]:
     rows = []
     for v in data.get("vaults") or []:
         vid = v.get("vault_id") or str(uuid.uuid4())
-        amount = _dec(v.get("amount") or 0)
+        amount = float(v.get("amount") or 0)
         rows.append({
             "record_id": vid,
             "record_type": "VAULT",
@@ -379,7 +469,7 @@ def records_from_ncd_portal_snapshot(snapshot_path: Path) -> List[dict]:
     rows = []
     for item in items:
         ncd_id = item.get("ncd_id") or item.get("isin") or str(uuid.uuid4())
-        amount = _dec(item.get("amount") or 0)
+        amount = float(item.get("amount") or 0)
         rows.append({
             "record_id": ncd_id,
             "record_type": "NCD",

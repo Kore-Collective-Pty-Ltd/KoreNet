@@ -7,9 +7,6 @@ settlement-observability events onto the ``banking-rail-events`` topic:
     * ``StatementIngested``      — one per statement
     * ``BankCreditObserved``     — one per credit entry
     * ``BankDebitObserved``      — one per debit entry
-    * ``BankStatementIngest``    — one per statement, FULL fidelity payload
-      (every statement + entry field incl. ``source_*`` provenance) consumed by
-      the KoreNet.Ops.Workers statement-store bridge into Azure SQL.
 
 These feed the existing reconciliation pipeline (ReconciliationMatched /
 ReconciliationMismatch). Ingestion is **observability only** — it never mutates
@@ -119,10 +116,6 @@ class LedgerEntry:
     counterparty: str = ""
     remittance: str = ""
     uetr: str | None = None
-    booking_date: str = ""
-    end_to_end_id: str = ""
-    bank_reference: str = ""
-    counterparty_account: str = ""
 
     def __post_init__(self) -> None:
         side = self.side.upper()
@@ -152,17 +145,6 @@ class BankStatement:
     closing_balance: Decimal
     entries: Sequence[LedgerEntry]
     as_of: str = field(default_factory=_utcnow_iso)
-    # Statement-period dates (ISO-8601 strings; None when the source omits them).
-    statement_date: str | None = None
-    period_from: str | None = None
-    period_to: str | None = None
-    # Provenance of the raw bank payload — carried verbatim onto
-    # BankStatementIngest so the statement store can prove where a statement
-    # came from. None when the producing path cannot supply it.
-    source_channel: str | None = None
-    source_format: str | None = None
-    source_file_name: str | None = None
-    source_sha256: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "opening_balance", _money(self.opening_balance))
@@ -234,42 +216,12 @@ def _extract_balance(body: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
     return None
 
 
-def _str_or_none(value: Any) -> str | None:
-    """Render an optional scalar as a trimmed string; None/empty -> None."""
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
-
-
-def _counterparty_account_of(entry: Mapping[str, Any]) -> str:
-    """Counterparty account identifier — flat key or nested Id/IBAN object."""
-    value = _pick(
-        entry,
-        "counterpartyAccount",
-        "counterparty_account",
-        "creditorAccount",
-        "debtorAccount",
-        "CreditorAccount",
-        "DebtorAccount",
-        "counterpartyIban",
-        "CreditorIBAN",
-        "DebtorIBAN",
-    )
-    if isinstance(value, Mapping):
-        value = _pick(value, "iban", "IBAN", "id", "account", "Account")
-    return str(value).strip() if value is not None else ""
-
-
 def statement_from_api(
     account: str,
     body: Any,
     *,
     default_currency: str = "ZAR",
     statement_id: str | None = None,
-    source_channel: str | None = None,
-    source_format: str | None = None,
-    source_file_name: str | None = None,
 ) -> "BankStatement":
     """Map an Open Banking / camt.053-style statement JSON to a BankStatement.
 
@@ -277,23 +229,9 @@ def statement_from_api(
     generic camt.053). Raises ``ValueError`` on a body that cannot yield the
     required opening/closing balances or a parseable entry list (fail-closed —
     a malformed statement is never silently turned into an empty one).
-
-    ``source_sha256`` provenance: when ``body`` arrives as raw bytes/str the
-    digest is over those exact bytes (what the bank sent). When it arrives
-    already-parsed (the connectors' ``_http_*`` helpers JSON-decode before
-    returning) the digest is over ``json.dumps(body, sort_keys=True)`` — the
-    canonical form — because the transport's key order/whitespace are not
-    evidence. Documented choice: canonical-JSON hash, not raw-body hash, for
-    pre-parsed payloads.
     """
-    source_sha256: str | None = None
     if isinstance(body, (bytes, bytearray)):
-        raw = bytes(body)
-        source_sha256 = hashlib.sha256(raw).hexdigest()
-        body = raw.decode("utf-8", "replace")
-    elif isinstance(body, str):
-        raw = body.encode("utf-8")
-        source_sha256 = hashlib.sha256(raw).hexdigest()
+        body = body.decode("utf-8", "replace")
     if isinstance(body, str):
         try:
             body = json.loads(body)
@@ -301,71 +239,12 @@ def statement_from_api(
             raise ValueError(f"statement body is not valid JSON: {exc}") from exc
     if not isinstance(body, Mapping):
         raise ValueError("statement body must be a JSON object")
-    if source_sha256 is None:
-        source_sha256 = hashlib.sha256(
-            json.dumps(body, sort_keys=True, default=str).encode("utf-8")
-        ).hexdigest()
 
     # Some gateways wrap the statement in an envelope
     # (FNB: {"groupHeader": ..., "statement": {...}}).
     inner = body.get("statement")
     if isinstance(inner, Mapping):
         body = inner
-
-    # Statement period dates — camt.053 (statementDate / FrToDt) and
-    # Open-Banking JSON equivalents. Defensive: None when absent.
-    statement_date = _str_or_none(
-        _pick(
-            body,
-            "statementDate",
-            "statement_date",
-            "creDtTm",
-            "CreDtTm",
-            "StmtDt",
-        )
-    )
-    period_node = _pick(body, "period", "Period", "frToDt", "FrToDt", "frmbtofrtoDt")
-    period_from = period_to = None
-    if isinstance(period_node, Mapping):
-        period_from = _str_or_none(
-            _pick(
-                period_node,
-                "from",
-                "fromDate",
-                "FrDtTm",
-                "frDtTm",
-                "FrToDt",
-                "startDate",
-                "StartDtTm",
-            )
-        )
-        period_to = _str_or_none(
-            _pick(
-                period_node,
-                "to",
-                "toDate",
-                "ToDtTm",
-                "toDtTm",
-                "endDate",
-                "EndDtTm",
-            )
-        )
-    if period_from is None:
-        period_from = _str_or_none(
-            _pick(body, "periodFrom", "period_from", "fromDate", "from", "startDate")
-        )
-    if period_to is None:
-        period_to = _str_or_none(
-            _pick(body, "periodTo", "period_to", "toDate", "to", "endDate")
-        )
-    if period_node is not None and not isinstance(period_node, Mapping):
-        # FrToDt sometimes arrives as {"FrToDt": {"FrDtTm":..,"ToDtTm":..}} or a
-        # bare "YYYY-MM-DD/YYYY-MM-DD" range string.
-        text = str(period_node).strip()
-        if "/" in text:
-            head, _, tail = text.partition("/")
-            period_from = period_from or _str_or_none(head)
-            period_to = period_to or _str_or_none(tail)
 
     currency = str(_pick(body, "currency", "ccy") or default_currency).upper()
     opening = _extract_balance(
@@ -477,32 +356,6 @@ def statement_from_api(
                     or ""
                 ),
                 uetr=_pick(t, "uetr", "UETR", "endToEndId"),
-                booking_date=str(
-                    _pick(
-                        t,
-                        "bookingDate",
-                        "booking_date",
-                        "BookingDateTime",
-                        "bookingDateTime",
-                    )
-                    or ""
-                ),
-                end_to_end_id=str(
-                    _pick(t, "endToEndId", "EndToEndId", "end_to_end_id") or ""
-                ),
-                bank_reference=str(
-                    _pick(
-                        t,
-                        "bankReference",
-                        "BankReference",
-                        "bankTransactionReference",
-                        "BankTransactionReference",
-                        "InstrId",
-                        "instructionId",
-                    )
-                    or ""
-                ),
-                counterparty_account=_counterparty_account_of(t),
             )
         )
 
@@ -539,13 +392,6 @@ def statement_from_api(
         opening_balance=_money_str(opening),
         closing_balance=_money_str(closing),
         entries=entries,
-        statement_date=statement_date,
-        period_from=period_from,
-        period_to=period_to,
-        source_channel=source_channel,
-        source_format=source_format,
-        source_file_name=source_file_name,
-        source_sha256=source_sha256,
     )
 
 
@@ -793,61 +639,6 @@ class BankLedgerIngestor:
                 )
             elif agent_url:
                 forwarded += 1
-
-        # FULL-FIDELITY bridge message (G-P0-007): one BankStatementIngest per
-        # statement carrying every statement + entry field plus source_*
-        # provenance. Consumed by KoreNet.Ops.Workers BankStatementBridgeWorker
-        # which calls korenet-azuresql-host IngestBankStatement. Fail-closed via
-        # _safe_publish — a dropped bridge message is raised, never swallowed.
-        self._safe_publish(
-            BANKING_RAIL_EVENTS_TOPIC,
-            {
-                "eventType": "BankStatementIngest",
-                "messageType": "BankStatementIngest",
-                "bankId": bank_id,
-                "bic": bic,
-                "bankName": bank_name,
-                "statementId": statement.statement_id,
-                "account": statement.account,
-                "accountIdentifier": statement.account,
-                "currency": statement.currency,
-                "openingBalance": str(statement.opening_balance),
-                "closingBalance": str(statement.closing_balance),
-                "creditTotal": str(statement.credit_total()),
-                "debitTotal": str(statement.debit_total()),
-                "entryCount": len(statement.entries),
-                "balanced": statement.is_balanced(),
-                "statementDate": statement.statement_date,
-                "periodFrom": statement.period_from,
-                "periodTo": statement.period_to,
-                "sourceChannel": statement.source_channel,
-                "sourceFormat": statement.source_format,
-                "sourceFileName": statement.source_file_name,
-                "sourceSha256": statement.source_sha256,
-                "collectedAt": statement.as_of,
-                "correlationId": correlation_id,
-                "severity": "LOW",
-                "source": "bank-ledger-ingestion",
-                "timestamp": _utcnow_iso(),
-                "entries": [
-                    {
-                        "entryRef": e.entry_ref,
-                        "side": e.side,
-                        "amount": str(e.amount),
-                        "currency": e.currency,
-                        "valueDate": e.value_date,
-                        "bookingDate": e.booking_date,
-                        "counterparty": e.counterparty,
-                        "counterpartyAccount": e.counterparty_account,
-                        "remittance": e.remittance,
-                        "uetr": e.uetr,
-                        "endToEndId": e.end_to_end_id,
-                        "bankReference": e.bank_reference,
-                    }
-                    for e in statement.entries
-                ],
-            },
-        )
 
         # Statement-level summary event last (after entries are observed).
         self._safe_publish(

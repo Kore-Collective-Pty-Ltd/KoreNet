@@ -26,6 +26,7 @@ for module in "${MODULES[@]}"; do
   echo "Fixing ${CSPROJ}..."
   
   # Use stable versions available in NuGet
+  sed -i 's/Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.9"/Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0"/g' ${CSPROJ}
   sed -i 's/RabbitMQ.Client" Version="6.8.2"/RabbitMQ.Client" Version="6.8.1"/g' ${CSPROJ}
   
   echo "✓ Fixed ${CSPROJ}"

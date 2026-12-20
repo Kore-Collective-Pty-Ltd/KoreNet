@@ -111,7 +111,7 @@ KORECHAIN_ANCHOR_TX = "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a
 
 DEBTOR = {
     "name": "KORE COLLECTIVE PTY LTD",
-    "account": "488134XXXXXX0985",
+    "account": "4881349780280985",
     "bic": "BOFAUS3N",
     "aba": "026009593",
     "bank": "Bank of America, N.A.",

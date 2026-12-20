@@ -207,21 +207,14 @@ def build_payslip_context(
     statutory_deductions: Optional[list[dict[str, Any]]] = None,
 ) -> Dict[str, str]:
     """Map CRM payroll profile (+ optional funding vault) to template placeholders."""
-    from payroll_sovereign_policy import (
-        payroll_money,
-        pct_salary_benefit_amount,
-        to_payroll_currency,
-    )
-
     emp = profile.get("employee") or {}
     benefits = profile.get("benefits") or []
     ccy = (emp.get("currency") or "USD").upper()
-    # exact Decimal money throughout (no IEEE float arithmetic)
-    salary_raw = payroll_money(emp.get("salary_usd") or 0)
+    salary_raw = float(emp.get("salary_usd") or 0)
     amount_to_payroll_currency, fmt_benefit_amount_display, fmt_local_amount, fx_disclosure_for_currency = (
         _import_letter_fx()
     )
-    salary_local = to_payroll_currency(amount_to_payroll_currency, salary_raw, ccy)
+    salary_local, _ = amount_to_payroll_currency(salary_raw, ccy)
     now = datetime.now(timezone.utc)
     period_label = (pay_run or {}).get("period_label") or now.strftime("%B %Y")
     pay_date = str((pay_run or {}).get("value_date") or now.strftime("%Y-%m-%d"))
@@ -229,13 +222,15 @@ def build_payslip_context(
     cash_benefits = [
         b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")
     ]
-    total_benefits = Decimal("0")
+    total_benefits = 0.0
     for b in cash_benefits:
         if b.get("value_type") == "PCT_SALARY":
-            total_benefits += pct_salary_benefit_amount(salary_raw, b.get("pct_salary") or 0)
+            total_benefits += round(
+                salary_raw * float(b.get("pct_salary") or 0) / 100, 2
+            )
         else:
-            total_benefits += payroll_money(b.get("effective_value_usd") or 0)
-    total_benefits_local = to_payroll_currency(amount_to_payroll_currency, total_benefits, ccy)
+            total_benefits += float(b.get("effective_value_usd") or 0)
+    total_benefits_local, _ = amount_to_payroll_currency(total_benefits, ccy)
     tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
     stat_summary: Dict[str, Any] = dict(
         (pay_run or {}).get("statutory_summary")
@@ -283,9 +278,9 @@ def build_payslip_context(
     deduction_display: List[Dict[str, str]] = []
     tax_addition_display: List[Dict[str, str]] = []
     for row in deduction_rows:
-        amt = payroll_money(row.get("amount") or 0)
+        amt = Decimal(str(row.get("amount") or 0))
         label = str(row.get("label") or row.get("tax_type") or "Deduction")
-        amt_fmt = fmt_local_amount(ccy, amt)
+        amt_fmt = fmt_local_amount(ccy, float(amt))
         if gross_additive and not withhold:
             total_tax_added_local += amt
             tax_addition_display.append({"label": label, "amount": amt_fmt})
@@ -303,18 +298,18 @@ def build_payslip_context(
     )
     if withhold:
         gross_local = salary_local + total_benefits_local
-        net_local = gross_local - total_deductions_local
+        net_local = gross_local - float(total_deductions_local)
         if net_local < 0:
-            net_local = Decimal("0")
+            net_local = 0.0
     elif gross_additive:
         net_local = disbursement_local
         if stat_summary.get("gross_local") is not None:
-            gross_local = payroll_money(stat_summary["gross_local"])
+            gross_local = float(stat_summary["gross_local"])
         else:
-            gross_local = net_local + total_tax_added_local
+            gross_local = net_local + float(total_tax_added_local)
     elif stat_summary.get("gross_local") is not None:
         net_local = disbursement_local
-        gross_local = max(payroll_money(stat_summary["gross_local"]), net_local)
+        gross_local = max(float(stat_summary["gross_local"]), net_local)
     else:
         gross_local = disbursement_local
         net_local = disbursement_local
@@ -370,10 +365,10 @@ def build_payslip_context(
     for b in cash_benefits:
         vtype = b.get("value_type") or ""
         if vtype == "PCT_SALARY":
-            val = pct_salary_benefit_amount(salary_raw, b.get("pct_salary") or 0)
+            val = round(salary_raw * float(b.get("pct_salary") or 0) / 100, 2)
         else:
-            val = payroll_money(b.get("effective_value_usd") or 0)
-        val_local = to_payroll_currency(amount_to_payroll_currency, val, ccy)
+            val = float(b.get("effective_value_usd") or 0)
+        val_local, _ = amount_to_payroll_currency(val, ccy)
         period = "year" if vtype == "ANNUAL_LUMP" else "month"
         amt_str = fmt_local_amount(ccy, val_local)
         if withhold:
@@ -385,13 +380,8 @@ def build_payslip_context(
         if b.get("value_type") == "SERVICE":
             ben_lines.append(f"{b.get('name', 'Service')}: Included (non-cash)")
         elif b.get("value_type") == "TOKEN_GRANT":
-            # exact token count (legacy int(float(...)) silently truncated
-            # fractional grants)
-            tokens = payroll_money(b.get("token_amount") or 0)
-            amt_display = (
-                f"{int(tokens):,}" if tokens == tokens.to_integral_value() else f"{tokens:,f}"
-            )
-            ben_lines.append(f"{b.get('name', 'Token')}: {amt_display} KORE / yr")
+            amt = int(float(b.get("token_amount") or 0))
+            ben_lines.append(f"{b.get('name', 'Token')}: {amt:,} KORE / yr")
 
     pay_date_display = _format_pay_date_display(pay_date)
 
@@ -420,8 +410,8 @@ def build_payslip_context(
             "Gross (net + tax)" if gross_additive and not withhold else "Gross earnings"
         ),
         "net_pay": fmt_local_amount(ccy, net_local),
-        "total_deductions": fmt_local_amount(ccy, total_deductions_local),
-        "total_tax_added": fmt_local_amount(ccy, total_tax_added_local),
+        "total_deductions": fmt_local_amount(ccy, float(total_deductions_local)),
+        "total_tax_added": fmt_local_amount(ccy, float(total_tax_added_local)),
         "gross_additive": gross_additive and not withhold,
         "deductions_summary": "\n".join(deduction_lines) if deduction_lines else "None",
         "deduction_rows": deduction_display,

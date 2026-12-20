@@ -12,4 +12,3 @@ azure-identity==1.19.0
 # Event Fabric (capability #7) additional sinks (optional, env-activated).
 azure-eventhub==5.12.1
 azure-eventgrid==4.20.0
-azure-keyvault-secrets==4.8.0

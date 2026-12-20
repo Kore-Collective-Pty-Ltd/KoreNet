@@ -1,0 +1,39 @@
+runbookId: RB-DBSMBC-USD100T-X2-SMBC226-BOJMARINE-001
+title: Deutsche Bank SMBC nostro — 2 x USD 100T tranches (SMBC FFC 226 / BOJ settlement for Marine Foundation)
+ownerDirective: >-
+  just do the 2 x100 — 1 to smbc the 226 account ffc from db nostro for smbc
+  after crossing book reserve and register with universal settlement and the
+  other to bank of japan for marine foundation ffc — legs are the bank's job
+state: ACTIVE
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DBSMBC-USD100T-X2-SMBC226-BOJMARINE-001"
+handler: Scripts/rb_dbsmbc_usd100t_x2_smbc226_bojmarine_001.py
+tranches:
+  - id: TRANCHE-1-SMBC-226
+    amount: "100000000000000.00"
+    currency: USD
+    source: Deutsche Bank nostro for SMBC (owner-declared, preapproved 200T band)
+    sequence: crossing -> book -> reserve -> register with universal settlement -> settle
+    destination: SMBC — FFC the 226 account (owner-declared beneficiary reference)
+    ffcEmbedded: true
+    finalLeg: bank-side application — the bank's job
+  - id: TRANCHE-2-BOJ-MARINE
+    amount: "100000000000000.00"
+    currency: USD
+    source: Deutsche Bank nostro for SMBC (owner-declared, preapproved 200T band)
+    sequence: crossing -> book -> reserve -> register with universal settlement -> settle
+    destination: Bank of Japan settlement — for Marine Foundation, FFC embedded in same instruction
+    beneficiaryOfRecord:
+      name: Marine Foundation
+      bank: SMBC
+      account: "4108061"
+      branch: 200 Head Office
+      bic: SMBCJPJT
+      location: Marunouchi Tokyo
+    finalLeg: bank-side application — the bank's job
+    holdNote: this tranche executes to BOJ settlement level per owner instruction of this date; treaty-level delivery to Marine remains governed by TREATY-MARINE-FOUNDATION-USD201T registration
+truthNote: >-
+  Amounts, preapproval band and corridor are owner-declared. This runbook
+  records USETTL/node-desk member-ledger state only; it submits no bank
+  instruction and asserts no bank-confirmed movement. KoreNet has no SWIFT or
+  central-bank connectivity; bank-side placement is the authorised operator's
+  action using the emitted placement pack.

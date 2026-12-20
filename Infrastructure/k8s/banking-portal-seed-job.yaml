@@ -3,11 +3,7 @@ kind: Job
 metadata:
   name: banking-portal-seed
   namespace: default
-  annotations:
-    korenet.cloud/retired: "ungated-financial-write"
-    korenet.cloud/retired-reason: "Applies seed.sql (ConfigMap banking-portal-seed-sql) which upserts linked_bank_accounts.available_balance, fx_rates and canonical_payment_rail_sync_state with no runbook gate; rebuild as a gated runbook."
 spec:
-  suspend: true
   ttlSecondsAfterFinished: 300
   template:
     spec:

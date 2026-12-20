@@ -1,0 +1,98 @@
+{
+  "canonical_sha256": "7d2f06861080b98a663a4d0b94aff60207500f829c3534b1be5764a83124f0f5",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "F (Finality) AMBER: Fleet governance dry-run success=false",
+      "F (Finality) AMBER: All 56 fleet agents inactive (no heartbeats)",
+      "F (Finality) AMBER: Dual-plane agent self-report evidence missing from governance dry-run"
+    ],
+    "correlationId": "omega777-gates-1797192914",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "AMBER",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20261213-96D5FB98",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Fleet governance dry-run success=false",
+          "All 56 fleet agents inactive (no heartbeats)",
+          "Dual-plane agent self-report evidence missing from governance dry-run"
+        ],
+        "healthy": false,
+        "metrics": {
+          "agent_self_report_ratio": 0.0,
+          "agent_self_report_ratio_required": 0.8,
+          "communication_plane_fail_closed": false,
+          "communication_plane_status": "HEALTHY",
+          "dual_plane_liveness_evidence_present": false,
+          "fleet_agents_active": 0,
+          "fleet_agents_total": 56,
+          "governance_detail": "{\"correlationId\":\"omega777-gates-1797192914\",\"causationId\":\"omega777-gates-1797192914\",\"dryRun\":true,\"success\":false,\"failClosed\":true,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"omega777-gates-1797192914\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"korenet-ap",
+          "governance_fail_closed": true,
+          "governance_http_code": 200,
+          "governance_lick_signed": true,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": false,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "life_bridge",
+          "life_bridge_status": "ok",
+          "mtls_configured": false,
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "AMBER"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 57,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-12-13T20:16:31Z"
+  },
+  "lick_signature_hex": "c33932752d389242bd26041dcbead03bee83125efc774683c1bb319b94a199bf"
+}

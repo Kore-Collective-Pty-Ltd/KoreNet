@@ -25,10 +25,6 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 import benjii_outbound as bo
-try:
-    import agent_self_heartbeat as fleet_self_heartbeat
-except ImportError:  # local repo execution before the Docker shared-module copy
-    from services.shared import agent_self_heartbeat as fleet_self_heartbeat
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
 import fabric_bind as fb
@@ -105,10 +101,7 @@ def _init_bus() -> None:
         _sb_sender = None
 
 
-# Workload Identity token acquisition can be transiently throttled by Entra.
-# Bus startup must never block uvicorn or the self-liveness emitter; connect in
-# a daemon thread and let _event_sink pick up the sender when it becomes ready.
-threading.Thread(target=_init_bus, name="benjii-bus-init", daemon=True).start()
+_init_bus()
 
 
 def _event_sink(event: Dict[str, Any]) -> None:
@@ -271,11 +264,6 @@ app = FastAPI(
     version=VERSION,
     description="KoreNet single-authority control plane",
 )
-
-# Workstream A: emit only this agent's own LICK-authenticated heartbeat.
-# Missing identity/signing configuration disables emission explicitly; the
-# shared emitter never falls back to anonymous or roster-sweep liveness.
-fleet_self_heartbeat.install_fastapi_agent_self_heartbeat(app, event_sink=_event_sink)
 
 # ---- Q.U.E.S.T. request validation middleware (identity + signature + KoreID) --
 # Report-only until QUEST_ENFORCE=true, at which point every non-open request must

@@ -5,7 +5,7 @@
     "catalogue": "KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs",
     "bindings": "config/supernodes/omega-capability-bindings.v1.yaml",
     "snapshot": "config/supernodes/omega-endstate-evidence.v1.json",
-    "snapshotCapturedAt": "2026-12-17T05:16:33Z",
+    "snapshotCapturedAt": "2026-11-22T21:22:18Z",
     "snapshotEndpoint": "https://omega-portal.korenet.cloud"
   },
   "host": {
@@ -21,27 +21,27 @@
     }
   },
   "summary": {
-    "repositoryCatalogue": 91,
-    "deployedCatalogue": 77,
-    "liveConverged": true,
+    "repositoryCatalogue": 77,
+    "deployedCatalogue": 76,
+    "liveConverged": false,
     "byCertification": {
-      "NOT_CERTIFIED": 91
+      "NOT_CERTIFIED": 77
     },
     "byLiveState": {
-      "Certified": 77,
-      "NotDeployed": 14
+      "NotDeployed": 1,
+      "Operational": 76
     },
     "undeclaredDeployedEntries": []
   },
   "integration": {
     "permissions": "permissions:http://localhost:8080/omega/endstate/refresh:401",
-    "events": "events:sql:endstate-probe-383ae093c",
-    "deployment": "deployment:ingress:403|k8s:not-in-k8s",
+    "events": "events:sql:endstate-probe-23e331f37",
+    "deployment": "deployment:ingress:https://omega-portal.korenet.cloud",
     "monitoring": "monitoring:lights+health",
     "humanAdmin": "human-admin:console-rendered",
-    "recovery": "recovery:not-in-k8s",
-    "containerPosture": "posture:not-in-k8s",
-    "sbom": "sbom:assemblies=188:35dac4c4ff82effe"
+    "recovery": "recovery:no-owner-chain",
+    "containerPosture": "posture:401",
+    "sbom": "sbom:assemblies=191:bb6bbb03e66ca8e8"
   },
   "directiveNames": {
     "OmegaTranscendental": [
@@ -143,54 +143,6 @@
     ],
     "OmegaInfinity": [
       "OMEGA-A16"
-    ],
-    "OmegaFederation": [
-      "OMEGA-A18"
-    ],
-    "OmegaMemory": [
-      "OMEGA-A19"
-    ],
-    "OmegaCommand": [
-      "OMEGA-A20"
-    ],
-    "OmegaTopology": [
-      "OMEGA-A21"
-    ],
-    "OmegaEnterprise": [
-      "OMEGA-A22"
-    ],
-    "OmegaQuantum": [
-      "OMEGA-A23"
-    ],
-    "OmegaAI": [
-      "OMEGA-A24"
-    ],
-    "OmegaBlockchain": [
-      "OMEGA-A25"
-    ],
-    "OmegaFinancialEngineering": [
-      "OMEGA-A26"
-    ],
-    "OmegaGlobalCompliance": [
-      "OMEGA-A27"
-    ],
-    "OmegaAdvancedSecurity": [
-      "OMEGA-A28"
-    ],
-    "OmegaPredictiveAnalytics": [
-      "OMEGA-A29"
-    ],
-    "OmegaCrossChain": [
-      "OMEGA-A30"
-    ],
-    "OmegaSupreme": [
-      "OMEGA-A31"
-    ],
-    "OmegaSovereign": [
-      "OMEGA-A08"
-    ],
-    "OmegaEternal": [
-      "OMEGA-A10"
     ]
   },
   "capabilities": [
@@ -198,1149 +150,917 @@
       "catalogueId": "OMEGA-01",
       "name": "OmegaTranscendental",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-02",
       "name": "OmegaCelestial",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-03",
       "name": "OmegaUltra",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-04",
       "name": "OmegaPrime",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-05",
       "name": "Omega777",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-06",
       "name": "OmegaUnification",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-07",
       "name": "OmegaConvergence",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-08",
       "name": "OmegaGenesis",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-09",
       "name": "OmegaContinuum",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-10",
       "name": "OmegaNexus",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-11",
       "name": "OmegaSingularity",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-12",
       "name": "OmegaResonance",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-13",
       "name": "OmegaOmniscience",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-14",
       "name": "OmegaSymmetry",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-15",
       "name": "OmegaEternity",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-16",
       "name": "OmegaEquilibrium",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-17",
       "name": "OmegaSynthesis",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-18",
       "name": "OmegaAutogenesis",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGAAUTONOMY",
       "name": "OmegaAutonomy",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGAINTELLIGENCE",
       "name": "OmegaIntelligence",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGATRUST",
       "name": "OmegaTrust",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGASECURITY",
       "name": "OmegaSecurity",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGAGOVERNANCE",
       "name": "OmegaGovernance",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGALEDGER",
       "name": "OmegaLedger",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGASETTLEMENT",
       "name": "OmegaSettlement",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGALIQUIDITY",
       "name": "OmegaLiquidity",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGAORCHESTRATION",
       "name": "OmegaOrchestration",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGAASSURANCE",
       "name": "OmegaAssurance",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-19",
       "name": "OmegaFull",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-20",
       "name": "OmegaFinal",
       "tier": 20,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-21",
       "name": "OmegaFabric",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-22",
       "name": "OmegaEdge",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-23",
       "name": "OmegaGateway",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-24",
       "name": "OmegaWallet",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-25",
       "name": "OmegaPipeline",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-26",
       "name": "OmegaSentinel",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-27",
       "name": "OmegaWorkflow",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-28",
       "name": "OmegaIdentity",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-29",
       "name": "OmegaBusiness",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-30",
       "name": "OmegaCertification",
       "tier": 30,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-31",
       "name": "OmegaTruth",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-32",
       "name": "OmegaRipples",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-33",
       "name": "OmegaHarmonics",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-34",
       "name": "OmegaMerge",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-35",
       "name": "OmegaBankFactory",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-36",
       "name": "OmegaNodes",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-37",
       "name": "OmegaControl",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-38",
       "name": "OmegaConfig",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-39",
       "name": "OmegaDeploy",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-40",
       "name": "OmegaStress",
       "tier": 40,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-41",
       "name": "OmegaDigitalTwin",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-42",
       "name": "OmegaCausality",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-43",
       "name": "OmegaPredict",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-44",
       "name": "OmegaFinality",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-45",
       "name": "OmegaRecovery",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-46",
       "name": "OmegaCommerce",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-47",
       "name": "OmegaAcademy",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-48",
       "name": "OmegaAudit",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-49",
       "name": "OmegaSynchrony",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-50",
       "name": "OmegaEvolution",
       "tier": 50,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A01",
       "name": "OmegaCelestial",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A02",
       "name": "OmegaTranscendental",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A03",
       "name": "OmegaAbsolute",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A04",
       "name": "OmegaOmniVision",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A05",
       "name": "OmegaResonance",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A06",
       "name": "OmegaHorizon",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A07",
       "name": "OmegaSingularity",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A08",
       "name": "OmegaSovereign",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A09",
       "name": "OmegaRegenesis",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A10",
       "name": "OmegaEternal",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A11",
       "name": "OmegaMetamorphosis",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A12",
       "name": "OmegaCoherence",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A13",
       "name": "OmegaVanguard",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A14",
       "name": "OmegaQuorum",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A15",
       "name": "OmegaOmega",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A16",
       "name": "OmegaInfinity",
       "tier": 60,
-      "liveState": "Certified",
+      "liveState": "Operational",
       "verification": "Verified",
       "certification": "NOT_CERTIFIED",
       "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A17",
       "name": "OmegaInfinityPrime",
-      "tier": 60,
-      "liveState": "Certified",
-      "verification": "Verified",
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "evidence is internal probe output, not independent certification evidence",
-        "independent verifier identity missing",
-        "sealed MQSGA audit reference missing"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A18",
-      "name": "OmegaFederation",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A19",
-      "name": "OmegaMemory",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A20",
-      "name": "OmegaCommand",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A21",
-      "name": "OmegaTopology",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A22",
-      "name": "OmegaEnterprise",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A23",
-      "name": "OmegaQuantum",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A24",
-      "name": "OmegaAI",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A25",
-      "name": "OmegaBlockchain",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A26",
-      "name": "OmegaFinancialEngineering",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A27",
-      "name": "OmegaGlobalCompliance",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A28",
-      "name": "OmegaAdvancedSecurity",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A29",
-      "name": "OmegaPredictiveAnalytics",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A30",
-      "name": "OmegaCrossChain",
-      "tier": 60,
-      "liveState": null,
-      "verification": null,
-      "certification": "NOT_CERTIFIED",
-      "reasons": [
-        "not deployed: absent from the live end-state evaluator"
-      ]
-    },
-    {
-      "catalogueId": "OMEGA-A31",
-      "name": "OmegaSupreme",
       "tier": 60,
       "liveState": null,
       "verification": null,
@@ -1513,98 +1233,83 @@
     },
     {
       "node": "SN-CORE-KOREID",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-28",
-        "OMEGA-A23",
-        "OMEGA-A27",
-        "OMEGA-A28"
+        "OMEGA-28"
       ]
     },
     {
       "node": "SN-CORE-OMNIVIEW",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A04",
-        "OMEGA-A20"
+        "OMEGA-A04"
       ]
     },
     {
       "node": "SN-CORE-SENTINEL",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-26",
-        "OMEGA-A23",
-        "OMEGA-A27",
-        "OMEGA-A28"
+        "OMEGA-26"
       ]
     },
     {
       "node": "SN-CORE-KOREORACLE",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A06",
-        "OMEGA-A29"
+        "OMEGA-A06"
       ]
     },
     {
       "node": "SN-CHAIN-KORECHAIN",
-      "applicable": 4,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGA-36",
-        "OMEGA-44",
-        "OMEGA-A25",
-        "OMEGA-A30"
+        "OMEGA-44"
       ]
     },
     {
       "node": "SN-TREASURY-KOREVAULTS",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGALEDGER",
-        "OMEGA-24",
-        "OMEGA-A26"
+        "OMEGA-24"
       ]
     },
     {
       "node": "SN-SETTLE-PCF",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGASETTLEMENT",
-        "OMEGA-44",
-        "OMEGA-A26"
+        "OMEGA-44"
       ]
     },
     {
       "node": "SN-CORE-OMEGAPRIME",
-      "applicable": 3,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-04",
-        "OMEGA-A22",
-        "OMEGA-A31"
+        "OMEGA-04"
       ]
     },
     {
       "node": "SN-CORE-KOREMESH",
-      "applicable": 3,
+      "applicable": 2,
       "certified": 0,
       "capabilities": [
         "OMEGA-10",
-        "OMEGA-21",
-        "OMEGA-A21"
+        "OMEGA-21"
       ]
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
-      "applicable": 91,
+      "applicable": 77,
       "certified": 0,
       "capabilities": [
         "OMEGA-01",
@@ -1683,77 +1388,39 @@
         "OMEGA-A14",
         "OMEGA-A15",
         "OMEGA-A16",
-        "OMEGA-A17",
-        "OMEGA-A18",
-        "OMEGA-A19",
-        "OMEGA-A20",
-        "OMEGA-A21",
-        "OMEGA-A22",
-        "OMEGA-A23",
-        "OMEGA-A24",
-        "OMEGA-A25",
-        "OMEGA-A26",
-        "OMEGA-A27",
-        "OMEGA-A28",
-        "OMEGA-A29",
-        "OMEGA-A30",
-        "OMEGA-A31"
+        "OMEGA-A17"
       ]
     },
     {
       "node": "SN-AI-BENJII-PRIME",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGAORCHESTRATION",
-        "OMEGA-A18",
-        "OMEGA-A19",
-        "OMEGA-A24"
+        "OMEGAORCHESTRATION"
       ]
     },
     {
       "node": "SN-AI-INSPECTOR-GADGET",
-      "applicable": 2,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-48",
-        "OMEGA-A27"
+        "OMEGA-48"
       ]
     },
     {
       "node": "SN-AI-VECTORMESH",
-      "applicable": 4,
+      "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGAINTELLIGENCE",
-        "OMEGA-A19",
-        "OMEGA-A24",
-        "OMEGA-A29"
+        "OMEGAINTELLIGENCE"
       ]
     },
     {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
-      "applicable": 2,
-      "certified": 0,
-      "capabilities": [
-        "OMEGAORCHESTRATION",
-        "OMEGA-A18"
-      ]
-    },
-    {
-      "node": "SN-AI-CHATGPT",
       "applicable": 1,
       "certified": 0,
       "capabilities": [
-        "OMEGA-A18"
-      ]
-    },
-    {
-      "node": "SN-AI-COPILOT-TEAMS",
-      "applicable": 1,
-      "certified": 0,
-      "capabilities": [
-        "OMEGA-A18"
+        "OMEGAORCHESTRATION"
       ]
     }
   ],
@@ -1774,9 +1441,9 @@
       "requirement": "config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image."
     },
     {
-      "capability": "OMEGA-A17, OMEGA-A18, OMEGA-A19, OMEGA-A20, OMEGA-A21, OMEGA-A22, OMEGA-A23, OMEGA-A24, OMEGA-A25, OMEGA-A26, OMEGA-A27, OMEGA-A28, OMEGA-A29, OMEGA-A30, OMEGA-A31",
+      "capability": "OMEGA-A17",
       "owner": "KoreNet platform engineering (deployment)",
-      "requirement": "OmegaInfinityPrime, OmegaFederation, OmegaMemory, OmegaCommand, OmegaTopology and the ten world-expert/enterprise advanced capabilities are in the repository catalogue (91 entries) but not in the deployed portal snapshot (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+      "requirement": "OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
     },
     {
       "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",

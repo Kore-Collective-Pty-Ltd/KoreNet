@@ -21,6 +21,7 @@ RUN pip3 install \
     fastapi==0.104.1 \
     uvicorn==0.24.0 \
     redis==5.0.1 \
+    psycopg2-binary==2.9.9 \
     cryptography==41.0.7 \
     mnemonic==0.20 \
     bip32==3.4 \

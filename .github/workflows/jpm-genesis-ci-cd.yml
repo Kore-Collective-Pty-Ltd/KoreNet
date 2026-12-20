@@ -307,11 +307,6 @@ jobs:
               "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
             }
 
-      - name: Install kubelogin
-        uses: azure/use-kubelogin@v1
-        with:
-          kubelogin-version: 'v0.0.30'
-
       - name: Get AKS credentials
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing

@@ -2,7 +2,7 @@
 
 Price integrity, consensus, cross-chain movement and finality
 
-**Generated:** 2026-12-06T05:36:30Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -51,7 +51,7 @@ chain assertion must be re-derived from the chain, never read back from KoreNet'
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P2-009 — Oracle price integrity and bridge finality are asserted, not independently proven | **P2** | PARTIAL | 3 | EXTEND | ENGINEERING |
-| G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | **P3** | CLOSED | 6 | REPAIR | OPERATOR |
+| G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | **P3** | OPEN | 6 | REPAIR | OPERATOR |
 
 ## Detail
 
@@ -90,7 +90,7 @@ chain assertion must be re-derived from the chain, never read back from KoreNet'
 | | |
 |---|---|
 | Severity | **P3** |
-| State | CLOSED |
+| State | OPEN |
 | Families | F77 SRE, F03 KORECHAIN |
 | Brownfield mode | REPAIR |
 | Wave | 6 |
@@ -99,14 +99,11 @@ chain assertion must be re-derived from the chain, never read back from KoreNet'
 | Complexity | LOW |
 | Closable by | OPERATOR |
 
-**Claim.** universal-validator-0 has been Pending for roughly 257 days on capacity grounds. bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its requests. Neither is an outage: the working bitcoin-node serves the payment path. RESOLVED 2025-12-03: claim was stale — both workloads rescheduled ~2-3 days ago and are Running.
+**Claim.** universal-validator-0 has been Pending for roughly 257 days on capacity grounds. bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its requests. Neither is an outage: the working bitcoin-node serves the payment path.
 
 **Evidence.**
 
 - Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'
-- 2025-12-03 live census (akskoreneet, 7,321 pods): 0 Pending. universal-validator-0 Running 2d18h on aks-newpool; bitcoin-supersonic-0 Running 2d19h on dedicated bitcoin-core pool (node now fits requests). All payment-path bitcoin nodes Running.
-- Residual drift (follow-up, not this gap): Infrastructure/k8s/bitcoin-supersonic.yaml and Infrastructure/blockchain/universal-validator-*.yaml still declare the old broken sizing (replicas 3, smaller requests) — live-vs-IaC drift needs an OPERATOR decision on intended replica count.
-- Minor recurring red (out of scope): 24 Error pods — failed CronJob instances in default + korenet-copilot; default/koreacademy 7/8 readiness flapping.
 
 **Impact.** Permanent red signals train operators to ignore red.
 

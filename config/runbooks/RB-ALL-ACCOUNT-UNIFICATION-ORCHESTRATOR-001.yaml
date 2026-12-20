@@ -17,7 +17,7 @@ contract:
   executablePosture: live-production
   failClosed: true
 scope:
-  authoritativeAccountTable: dbo.linked_bank_accounts
+  authoritativeAccountTable: public.linked_bank_accounts
   inclusionRule: linked_at and id, vault_id, kore_id, account_number are present
   orchestrationSource: Fabric Gateway /api/accounts/entities
   endpoint: http://korenet-api.default.svc.cluster.local/api/Unify/orchestrator/execute

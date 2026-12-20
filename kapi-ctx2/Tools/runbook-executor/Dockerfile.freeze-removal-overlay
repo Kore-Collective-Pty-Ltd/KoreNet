@@ -1,0 +1,6 @@
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:fb976f5ed236e141cddf3c63555ca311e1133bfb9ad9a81382c5c24917edcfa9
+
+USER root
+COPY dist/changeFreeze.js /app/dist/changeFreeze.js
+RUN chown mcpuser:mcpgroup /app/dist/changeFreeze.js
+USER mcpuser

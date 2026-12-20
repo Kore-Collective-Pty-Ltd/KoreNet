@@ -539,7 +539,7 @@ def main():
 
     print("\n4. Zero-Trust Authentication Demo:")
     auth_result = security.zero_trust_authentication(
-        credentials={"username": "admin", "password": os.environ["KORENET_DIAGNOSTICS_PASSWORD"]},
+        credentials={"username": "admin", "password": "secure"},
         context={
             "ip_address": "10.0.0.1",
             "user_agent": "Mozilla",

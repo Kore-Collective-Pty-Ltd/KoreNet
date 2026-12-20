@@ -68,14 +68,11 @@ env:
   - name: Azure__KeyVault__Url
     value: https://koreconfigsa.vault.azure.net/
   - name: MessageBus__ServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__ServiceBus__TopicName
     value: korenet-events
   - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Redis__ConnectionString
+    value: korenet-redis.redis.cache.windows.net:6380,ssl=true,abortConnect=false
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: BRIDGE_MODE

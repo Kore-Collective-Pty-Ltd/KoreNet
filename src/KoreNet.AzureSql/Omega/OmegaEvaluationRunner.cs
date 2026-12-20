@@ -247,37 +247,21 @@ public sealed class OmegaEvaluationRunner
         string correlationId,
         CancellationToken ct)
     {
-        var openRows = await _db.OmegaRemediationWorkItems
-            .Where(w => w.CapabilityPk == capability.CapabilityPk
-                        && w.Status != OmegaWorkItemStatus.Closed
-                        && w.Status != OmegaWorkItemStatus.Verified)
-            .ToListAsync(ct);
-
-        // Re-evaluation covers every dimension and gate each run, so a requirement
-        // absent from the failure set now passes — the remediation is verified by
-        // the engine itself rather than left OPEN forever after the gates moved on.
-        var failing = result.FailedRequirements
-            .Select(f => (f.DimensionOrGate, f.Component))
-            .ToHashSet();
-        foreach (var item in openRows)
-        {
-            if (!failing.Contains((item.FailureRef, item.Component)))
-            {
-                item.Status = OmegaWorkItemStatus.Verified;
-                item.UpdatedAt = now;
-                item.Detail = (item.Detail is null ? string.Empty : item.Detail + " | ")
-                              + $"auto-verified {now:u}: requirement passes on re-evaluation";
-            }
-        }
-
         if (result.FailedRequirements.Count == 0)
         {
             return;
         }
 
+        var open = await _db.OmegaRemediationWorkItems
+            .Where(w => w.CapabilityPk == capability.CapabilityPk
+                        && w.Status != OmegaWorkItemStatus.Closed
+                        && w.Status != OmegaWorkItemStatus.Verified)
+            .Select(w => new { w.FailureRef, w.Component })
+            .ToListAsync(ct);
+
         foreach (var failure in result.FailedRequirements)
         {
-            if (openRows.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
+            if (open.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
             {
                 continue;
             }

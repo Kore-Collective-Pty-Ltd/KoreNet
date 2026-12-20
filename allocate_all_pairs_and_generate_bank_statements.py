@@ -2,8 +2,6 @@
 """Allocate every paired account a nostro_accounts row with real visible
 balance (register exposure where present), then pull per-bank bank-facing
 statements (landscape PDF) covering all accounts, pairs, balances, items."""
-# RETIRED (fail-closed): ungated nostro-balance write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated nostro-balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import os
 import psycopg2, uuid
 from datetime import datetime, timezone

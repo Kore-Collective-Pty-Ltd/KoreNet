@@ -80,8 +80,21 @@ namespace KoreNet.API.Onboarding.Controllers
             if (!await _security.CheckIdempotencyAsync(request.IdempotencyKey))
                 return Conflict(new { success = false, message = "Case already exists for this idempotency key" });
 
+            // Validate over the canonical form of the payload object exactly as it
+            // arrived on the wire — re-serializing the bound model would make validity
+            // depend on System.Text.Json layout details no off-platform signer can
+            // reproduce. The canonicalization matches the LICK signers byte-for-byte.
+            string signedPayload;
+            try
+            {
+                signedPayload = await ExtractCanonicalPayload();
+            }
+            catch (InvalidOperationException)
+            {
+                return BadRequest(new { success = false, message = "Invalid payload signature" });
+            }
             var signatureValid = await _security.ValidateSignatureAsync(
-                JsonSerializer.Serialize(request.Payload), request.Signature, request.Timestamp.ToString());
+                signedPayload, request.Signature, request.Timestamp.ToString());
             if (!signatureValid)
                 return BadRequest(new { success = false, message = "Invalid payload signature" });
 
@@ -653,6 +666,33 @@ namespace KoreNet.API.Onboarding.Controllers
         {
             try { return JsonSerializer.Deserialize<List<string>>(json) ?? new(); }
             catch { return new(); }
+        }
+
+        private async System.Threading.Tasks.Task<string> ExtractCanonicalPayload()
+        {
+            if (!Request.Body.CanSeek)
+                throw new InvalidOperationException("request body is not re-readable");
+            Request.Body.Position = 0;
+            string raw;
+            using (var reader = new System.IO.StreamReader(Request.Body, leaveOpen: true))
+            {
+                raw = await reader.ReadToEndAsync();
+                Request.Body.Position = 0;
+            }
+            if (string.IsNullOrEmpty(raw))
+                throw new InvalidOperationException("request body is empty");
+            using var doc = JsonDocument.Parse(raw);
+            foreach (var prop in doc.RootElement.EnumerateObject())
+            {
+                if (string.Equals(prop.Name, "payload", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Canonicalize the payload subtree exactly as the off-platform signer
+                    // does — compact separators, document order, no re-layout.
+                    return KoreNet.API.Services.BankOnboarding.OnboardingSecurityService
+                        .CanonicalizeForSigning(prop.Value.GetRawText());
+                }
+            }
+            throw new InvalidOperationException("payload property not found");
         }
     }
 

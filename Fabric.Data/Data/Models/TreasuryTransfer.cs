@@ -18,7 +18,7 @@ namespace Fabric.Data.Data.Models
     public class TreasuryTransfer
     {
         [Key]
-        [StringLength(100)]
+        [StringLength(50)]
         public string TransferId { get; set; } = string.Empty;
 
         [Required]

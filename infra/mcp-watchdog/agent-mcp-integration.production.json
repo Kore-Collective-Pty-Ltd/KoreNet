@@ -233,7 +233,7 @@
         "fabric.query",
         "fabric.execute",
         "fabric.confirmRoute",
-        "fabric.sqlExecute"
+        "fabric.postgresExecute"
       ],
       "healthEndpoint": "https://mcp-fabric-proxy.korenet.cloud/health",
       "applyToAgents": "all"

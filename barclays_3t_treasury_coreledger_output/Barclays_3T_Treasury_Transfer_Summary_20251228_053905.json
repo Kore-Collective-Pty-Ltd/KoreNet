@@ -1,0 +1,268 @@
+{
+  "transfer_id": "TT-BARC-1766900344",
+  "kore_id": "28122501/99C55605-B5D9-4BEA-8C0E-57B2",
+  "uetr": "a6da9611-e6d3-458b-8ce3-c1f55ba92a23",
+  "trn": "TT-20251228-429B",
+  "pid_code": "PID-20251228-C19FC5B3",
+  "ssi_code": "SSI-20211D91",
+  "escrow_id": "ESC-BARC-20251228-07E477D7",
+  "coreledger_posting_id": "CL-F2CF7E4FA3B8",
+  "blockchain_anchor": "186a9762c058bbf09e08ea44a3a93e63ff9ded941357808f62584dc77ef87ed0",
+  "amount": "3000000000000.00",
+  "amount_formatted": "GBP 3.00 Trillion",
+  "amount_in_words": "3 Trillion GBP",
+  "currency": "GBP",
+  "beneficiary": {
+    "account_name": "Barclays Treasury - Kore Collective Pty Ltd",
+    "account_number": "BARC-TREASURY-KORE-COLLECTIVE",
+    "bank_name": "Barclays Bank Plc",
+    "swift_code": "BARCGB22",
+    "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+    "country": "United Kingdom"
+  },
+  "settlement": {
+    "type": "T+0",
+    "status": "COMPLETED",
+    "rail": "SWIFT"
+  },
+  "compliance": {
+    "kyc_status": "CLEARED",
+    "aml_status": "CLEARED",
+    "sanctions_status": "CLEARED",
+    "risk_classification": "international"
+  },
+  "signatories": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor",
+      "signatureId": "SIG-BWM-GOV-001",
+      "role": "Primary_Authorizer"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer",
+      "signatureId": "SIG-GBJ-COO-001",
+      "role": "Secondary_Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign Authority",
+      "signatureId": "SIG-KSDAO-001",
+      "role": "Sovereign_Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Legal Notary",
+      "signatureId": "SIG-NOTARY-001",
+      "role": "Legal_Notarization"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2025-12-28T05:39:04.407762+00:00",
+      "operation": "Pre-Execution Validation",
+      "status": "SUCCESS",
+      "details": {
+        "kyc_aml_clearance": {
+          "status": "CLEARED",
+          "entity": "Kore Collective Pty Ltd",
+          "registration": "2020/118214/07",
+          "doc_id": "KYC-A55727AE"
+        },
+        "sanctions_screening": {
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF",
+            "FinCEN",
+            "FCA",
+            "PRA"
+          ]
+        },
+        "source_of_funds": {
+          "status": "VERIFIED",
+          "source": "Treasury Capital Injection",
+          "documentation": "Board Resolution / Treasury Authorization"
+        },
+        "treasury_authorization": {
+          "status": "APPROVED",
+          "approvers": [
+            "Bryan Wayne Maiden",
+            "General Benjii"
+          ],
+          "approval_id": "TREAS-0C584771"
+        },
+        "account_verification": {
+          "status": "VERIFIED",
+          "bank": "Barclays Bank Plc",
+          "swift": "BARCGB22",
+          "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY"
+        },
+        "risk_assessment": {
+          "status": "APPROVED",
+          "classification": "international",
+          "risk_level": "LOW"
+        }
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:04.670387+00:00",
+      "operation": "Create Escrow Contract",
+      "status": "API_UNAVAILABLE",
+      "details": {
+        "status_code": 401,
+        "escrow_id": "ESC-BARC-20251228-07E477D7"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:04.996073+00:00",
+      "operation": "Post to CoreLedger",
+      "status": "API_RESPONSE_ERROR",
+      "details": {
+        "status_code": 401,
+        "posting_id": "CL-F2CF7E4FA3B8"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.231751+00:00",
+      "operation": "Execute Settlement",
+      "status": "CONFIRMED_LOCALLY",
+      "details": {
+        "settlement_id": "SETTLE-TT-20251228-429B",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.466536+00:00",
+      "operation": "Blockchain Anchoring",
+      "status": "ANCHORED_LOCALLY",
+      "details": {
+        "anchor_hash": "186a9762c058bbf09e08ea44a3a93e63...",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.698988+00:00",
+      "operation": "Sync with Universal Visibility",
+      "status": "SYNCED_LOCALLY",
+      "details": {
+        "event_id": "UV-TT-BARC-1766900344",
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.961836+00:00",
+      "operation": "Broadcast to ULL",
+      "status": "BROADCAST_LOCALLY",
+      "details": {
+        "broadcast_id": "ULL-TT-BARC-1766900344",
+        "targets": 15,
+        "status_code": 400
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962486+00:00",
+      "operation": "Release Funds from Vault",
+      "status": "SUCCESS",
+      "details": {
+        "step": "release_funds",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "amount": 3000000000000.0,
+        "currency": "GBP",
+        "status": "RELEASED",
+        "timestamp": "2025-12-28T05:39:05.962474+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962505+00:00",
+      "operation": "Dissolve Vault Pairings",
+      "status": "SUCCESS",
+      "details": {
+        "step": "dissolve_pairings",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "preserved_accounts": [
+          "Vault_BOC_CBDC_Reserve",
+          "50023258486",
+          "BOC_VALE_LIQUIDITY_BRIDGE",
+          "Vault_BOC_Institutional"
+        ],
+        "status": "DISSOLVED",
+        "timestamp": "2025-12-28T05:39:05.962501+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962539+00:00",
+      "operation": "Sync with Master Vault",
+      "status": "SUCCESS",
+      "details": {
+        "step": "master_vault_sync",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "master_vault": "KORE-MASTER-VAULT",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:39:05.962534+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962552+00:00",
+      "operation": "Broadcast Completion",
+      "status": "SUCCESS",
+      "details": {
+        "step": "broadcast_completion",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "KoreLedger",
+          "KoreVault",
+          "OmnivisionUV",
+          "MasterVault",
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "CoreLedger",
+          "KoreOrchestrator"
+        ],
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2025-12-28T05:39:05.962549+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962566+00:00",
+      "operation": "Reinstate Vault Pairings",
+      "status": "SUCCESS",
+      "details": {
+        "step": "reinstate_pairings",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+        "status": "REINSTATED",
+        "timestamp": "2025-12-28T05:39:05.962563+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962610+00:00",
+      "operation": "Final ULL Sync",
+      "status": "SUCCESS",
+      "details": {
+        "step": "final_ull_sync",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:39:05.962606+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T05:39:05.962898+00:00",
+      "operation": "Generate MT103 Message",
+      "status": "SUCCESS",
+      "details": {
+        "uetr": "a6da9611-e6d3-458b-8ce3-c1f55ba92a23",
+        "trn": "TT-20251228-429B",
+        "amount": "GBP 3.00 Trillion"
+      }
+    }
+  ],
+  "api_responses": [],
+  "timestamp": "2025-12-28T05:39:05.963422+00:00"
+}

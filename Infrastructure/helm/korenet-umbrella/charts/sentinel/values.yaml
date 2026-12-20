@@ -8,10 +8,10 @@ imagePullSecrets:
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  create: false
+  create: true
   automount: true
   annotations: {}
-  name: korenet-deploy
+  name: ''
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'

@@ -11,10 +11,9 @@ spec:
     metadata:
       labels: { app: mcp-entra-edge, azure.workload.identity/use: "true" }
     spec:
-      serviceAccountName: mcp-korenet-sa
       containers:
         - name: mcp-entra-edge
-          image: korenetsacr.azurecr.io/mcp/entra-edge:0.3.8
+          image: korenetsacr.azurecr.io/mcp/entra-edge:0.3.3
           ports: [{ containerPort: 8080 }]
           env:
             - { name: ENTRA_TENANT_ID, value: "c44685be-fd01-4433-a3b6-c46d3e11b82c" }
@@ -24,12 +23,6 @@ spec:
             - name: MCP_UPSTREAM_TOKEN
               valueFrom:
                 secretKeyRef: { name: mcp-sovereign-gateway-secrets, key: sovereign-mcp-auth-token }
-            - name: ENTRA_OBO_CLIENT_SECRET_FILE
-              value: /mnt/entra-obo/edge-obo-secret
-          volumeMounts:
-            - name: entra-obo
-              mountPath: /mnt/entra-obo
-              readOnly: true
           readinessProbe:
             httpGet: { path: /readyz, port: 8080 }
             initialDelaySeconds: 5
@@ -37,33 +30,6 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 128Mi }
             limits: { cpu: 250m, memory: 256Mi }
-      volumes:
-        - name: entra-obo
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: mcp-entra-edge-obo
----
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
-metadata:
-  name: mcp-entra-edge-obo
-  namespace: korenet-copilot
-spec:
-  provider: azure
-  parameters:
-    usePodIdentity: "false"
-    useVMManagedIdentity: "false"
-    clientID: "fa3e9230-7400-47f2-8026-4588331f4689"
-    keyvaultName: koreconfigsa
-    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-    objects: |
-      array:
-        - |
-          objectName: KORENET-ENTRA-EDGE-OBO-CLIENT-SECRET
-          objectAlias: edge-obo-secret
-          objectType: secret
 ---
 apiVersion: v1
 kind: Service

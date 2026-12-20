@@ -20,20 +20,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY --chown=appuser:korenet services/external_integrations/ services/external_integrations/
-COPY --chown=appuser:korenet services/database/ services/database/
-COPY --chown=appuser:korenet database_service_pb2.py database_service_pb2_grpc.py ./
 COPY --chown=appuser:korenet chaincode/ chaincode/
-
-# Service-specific deps (pika, motor, prometheus-client, grpcio-reflection)
-# required by services.database.fabric_first_database_service.
-RUN pip install --no-cache-dir -r services/external_integrations/requirements.txt
 
 # Create necessary directories with correct ownership
 RUN mkdir -p /app/fabric /app/credentials /app/logs \
     && chown -R appuser:korenet /app/fabric /app/credentials /app/logs
 
 # Set environment variables
-ENV PYTHONPATH=/app:/app/services/database
+ENV PYTHONPATH=/app
 ENV FABRIC_NETWORK_PATH=/app/fabric/network
 ENV FABRIC_CHANNEL_NAME=korenet-channel
 ENV FABRIC_CHAINCODE_NAME=external-integration-chaincode

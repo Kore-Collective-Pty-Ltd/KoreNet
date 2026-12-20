@@ -31,7 +31,6 @@ import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac } from 'crypto';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { REGISTERED_ROLLOUT_RUNBOOKS } from './registeredRolloutRunbooks.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -534,70 +533,19 @@ function createMcpServer(): McpServer {
 
         const ns = namespace ?? 'default';
         const timeout = healthTimeoutSeconds ?? 180;
-        // The executor dispatches only runbookIds registered in its own
-        // registry — a synthesized RB-GOLIVE-* id has no dispatcher and would
-        // fail with "No dispatcher for runbookId". Map the (namespace, service)
-        // to the registered rollout runbook that owns that exact target.
-        const registered = REGISTERED_ROLLOUT_RUNBOOKS[`${ns}/${service}`];
-        if (!registered) {
-          const refusal = {
-            runbookId: null,
-            action: 'deployment.rollout',
-            executable: false,
-            service,
-            namespace: ns,
-            image,
-            confirmationPhrase: null,
-            executor: 'runbook-executor',
-            note:
-              'No registered runbook-executor dispatcher exists for this namespace/deployment. ' +
-              'A confirmation phrase against a synthesized RB-GOLIVE-* id would be rejected with ' +
-              '"No dispatcher for runbookId". Register a fixed-target rollout runbook in the ' +
-              'executor registry for this deployment first, then re-propose.',
-            correlationId,
-          };
-          const refusalLick = lickSign(JSON.stringify(refusal));
-          log(correlationId, 'MEDIUM', 'golive.proposeRolloutRunbook (unregistered target)', { service, namespace: ns });
-          return {
-            content: [
-              {
-                type: 'text',
-                text: JSON.stringify({
-                  ...refusal,
-                  lick: {
-                    signature: refusalLick.signature,
-                    timestamp: refusalLick.timestamp,
-                    nonce: refusalLick.nonce,
-                  },
-                }),
-              },
-            ],
-          };
-        }
-        if (registered.maximumHealthTimeoutSeconds && timeout > registered.maximumHealthTimeoutSeconds) {
-          throw new Error(
-            `healthTimeoutSeconds ${timeout} exceeds the registered maximum ${registered.maximumHealthTimeoutSeconds} for ${ns}/${service}`
-          );
-        }
-        const runbookId = registered.runbookId;
+        const runbookId = `RB-GOLIVE-ROLLOUT-${service.toUpperCase().replace(/[^A-Z0-9]/g, '-')}`;
         const parameters = {
           service,
           namespace: ns,
           image,
+          strategy: 'health-gated-rolling',
           healthTimeoutSeconds: timeout,
           autoRollbackOnFailure: true,
-          execute: false,
-          executionIntentObject: {
-            runbookId,
-            requestedAction: registered.requestedAction,
-            movesMoney: false,
-            setsCustomerVisible: true,
-          },
+          rollbackTo: 'previous-ready-replicaset',
         };
         const proposal = {
           runbookId,
           action: 'deployment.rollout',
-          executable: true,
           parameters,
           confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
           executor: 'runbook-executor',

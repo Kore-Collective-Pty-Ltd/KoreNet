@@ -68,7 +68,7 @@ describe('TrueLayer payment initiation runbook binding', () => {
     expect(src).toContain('Tl-Signature');
     expect(src).toContain('/v3/payments');
     expect(src).toContain('secp521r1');
-    // live path requires explicit dryRun=false; tests opt in explicitly
+    // dryRun defaults true; live path requires explicit execute/dryRun=false
     expect(src).toContain('mode=DRY-RUN');
     // never infers success from an unparseable 2xx
     expect(src).toContain('state UNKNOWN, do not retry');
@@ -133,7 +133,6 @@ describe('TrueLayer payment initiation runbook binding', () => {
       KORENET_CONFIRMATION_PHRASE: `CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`,
       KORENET_CORRELATION_ID: 'test-correlation',
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify({
-        dryRun: true,
         amountInMinor: 100,
         currency: 'EUR',
         beneficiaryName: 'Test Beneficiary',

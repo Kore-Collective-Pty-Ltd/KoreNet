@@ -53,13 +53,9 @@ def test_graph_aliases_use_canonical_shared_secret_keys():
     # still holds and is what this guard was added to protect.
     for chart in ("corridor-management",):
         text = deployment(chart)
-        # d2c7fc71 (2026-12-11) stripped the legacy azure-* shared keys fleet-wide;
-        # the chart now projects only the canonical MicrosoftGraph__* family, which
-        # test_graph_wave_two_projects_canonical_client_secret pins. What remains
-        # here is the proof the canonical projection is actually wired.
-        assert "key: MicrosoftGraph__TenantId" in text
-        assert "key: MicrosoftGraph__ClientId" in text
-        assert "key: MicrosoftGraph__ClientSecret" in text
+        assert "key: azure-tenant-id" in text
+        assert "key: azure-client-id" in text
+        assert "key: azure-client-secret" in text
 
     cardportal_values = (CHARTS / "cardportal/values.yaml").read_text(encoding="utf-8")
     assert "key: AZURE_AD_" not in cardportal_values

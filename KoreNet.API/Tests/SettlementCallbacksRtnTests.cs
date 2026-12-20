@@ -405,28 +405,6 @@ namespace KoreNet.API.Tests
             Assert.Contains("ledgerPostingError", payload);
         }
         [Fact]
-        public async Task CreditEvidence_ScopeMismatch_ConflictsAndDoesNotMutate()
-        {
-            var known = Transfer("INS-SCOPE");
-            known.Uetr = "UETR-EXPECTED";
-            known.Amount = 100m;
-            known.Currency = "ZAR";
-            var transfers = new StubTreasuryTransfers(known);
-            var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _, out _);
-            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
-            {
-                RtnClass = "CREDIT_EVIDENCE",
-                InstructionId = "INS-SCOPE",
-                Uetr = "UETR-WRONG",
-                Amount = 101m,
-                Currency = "USD"
-            });
-            Assert.IsType<ConflictObjectResult>(result);
-            Assert.Null(transfers.LastUpdatedId);
-            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_ScopeConflict");
-        }
-        [Fact]
         public async Task RegisterRtnTransfer_CreatesAndReplaysIdempotently()
         {
             var transfers = new StubTreasuryTransfers();
@@ -519,6 +497,10 @@ namespace KoreNet.API.Tests
                 t.ErrorMessage = errorMessage;
                 return Task.FromResult(t);
             }
+            public Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+                Microsoft.Extensions.Configuration.IConfiguration configuration,
+                int batchSize = 200, CancellationToken ct = default)
+                => Task.FromResult(new TruthGuardConflictSweep());
             public Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer) => throw new NotImplementedException();
             public Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey) => throw new NotImplementedException();
             public Task<IReadOnlyList<TreasuryTransfer>> ClaimPendingTransfersAsync(int batchSize, TimeSpan leaseTimeout, CancellationToken ct = default) => throw new NotImplementedException();

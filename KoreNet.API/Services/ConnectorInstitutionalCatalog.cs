@@ -58,6 +58,11 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
             ["ABN_AMRO"] = new[] { "ABNANL2A" },
             ["ABNAMRO"] = new[] { "ABNANL2A" },
             ["standardbank"] = new[] { "SBZAZAJJ" },
+            ["STANDARD_BANK"] = new[] { "SBZAZAJJ" },
+            ["SBZA"] = new[] { "SBZAZAJJ" },
+            ["SARB"] = new[] { "SARBZAJP" },
+            ["SARBZAJP"] = new[] { "SARBZAJP" },
+            ["RESBANK"] = new[] { "SARBZAJP" },
         };
 
     private static string[]? InstitutionPrefixesFor(string connectorId) =>

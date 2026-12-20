@@ -285,7 +285,11 @@ class RailEvidenceService:
         evidence = self._latest.get(bic) or self._load_latest_from_store(bic)
         if evidence is None:
             return None
-        result = dict(evidence)
+        return self._apply_proof_age(dict(evidence), max_age_seconds=max_age_seconds)
+
+    def _apply_proof_age(
+        self, result: Dict[str, Any], max_age_seconds: Optional[int] = None
+    ) -> Dict[str, Any]:
         proof_age = self._proof_age_seconds(result)
         max_age = max_age_seconds or self.config.proof_max_age_seconds
         result["proofAgeSeconds"] = proof_age
@@ -316,11 +320,24 @@ class RailEvidenceService:
         if refresh:
             return self.probe_many(selected, include_round_trip=include_round_trip)
         correlation_id = str(uuid.uuid4())
+        # Batch-load persisted rows once — per-BIC lookups would otherwise
+        # re-run the same SELECT 1000 for every connector (N fresh SQL
+        # connections, N full scans), which pushed this endpoint past 120s.
+        store_rows = self._load_evidence_rows(limit=1000)
+        persisted: Dict[str, Dict[str, Any]] = {}
+        for row in store_rows:
+            ev = row.get("evidence") if isinstance(row, dict) else None
+            if isinstance(ev, dict):
+                row_bic = ev.get("bankBic")
+                if row_bic and row_bic not in persisted:
+                    persisted[row_bic] = ev
         evidence: List[Dict[str, Any]] = []
         for bic in selected:
-            item = self.latest(bic)
+            item = self._latest.get(bic) or persisted.get(bic)
             if item is None:
                 item = self._missing_evidence_snapshot(bic, correlation_id)
+            else:
+                item = self._apply_proof_age(dict(item))
             evidence.append(item)
         return self._summary_from_evidence(evidence, correlation_id=correlation_id)
 

@@ -1,0 +1,37 @@
+{
+  "document_id": "US-WELLS_FARGO-20260118_154324-44C40CD2",
+  "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
+  "region": "UNITED_STATES",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "WELLS_FARGO",
+    "name": "Wells Fargo",
+    "swift": "WFBIUS6S",
+    "country": "US",
+    "core_system": "Hogan",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12
+  },
+  "credit_eligibility": {
+    "credit_line_backing": "ELIGIBLE",
+    "margin_requirement": "ELIGIBLE",
+    "liquidity_usage": "ELIGIBLE",
+    "collateral_posting": "ELIGIBLE",
+    "regulatory_capital": "ELIGIBLE"
+  },
+  "ambiguity_elimination": "NOTHING_BEHIND_IT_NOT_VALID",
+  "settlement_confirmation_sources": [
+    "IMAD_OMAD",
+    "FEDWIRE_CHIPS",
+    "KORENET_LEDGER"
+  ],
+  "diversion_emphasis": [
+    "Commercial banking posting delay",
+    "Treasury reconciliation lag"
+  ],
+  "default_action": "WITHDRAW ON SECOND BREACH",
+  "lick_signature": "LICK-2DCCC0938B6BBDCC09DB182A0B54A6C7",
+  "confirmation_hash": "3e87fca6e1c53d786e1468e0c3b050822cb0be7cefebf1b27ea45fa1d433b728"
+}

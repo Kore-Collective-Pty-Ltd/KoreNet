@@ -1,7 +1,7 @@
 runbookId: RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001
 version: "1.0.0"
 status: ACTIVE
-title: Bootstrap Standard Bank Eswatini observer Azure SQL Entra principals and schemas
+title: Bootstrap SBS Bank Eswatini observer Azure SQL Entra principals and schemas
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001"
 supersedes: RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001
@@ -26,6 +26,13 @@ requiredParameters:
 
 optionalParameters:
   - execute
+
+executionIntent:
+  requestedAction: BOOTSTRAP_SBS_ESWATINI_EDGE_MSSQL
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
 
 implementation:
   executionPath: python-script

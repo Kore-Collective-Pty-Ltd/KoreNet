@@ -45,7 +45,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import time
 from typing import AsyncIterator, Optional
 from uuid import uuid4
 
@@ -60,10 +59,14 @@ from .gpi_tracker import GpiTrackerClient
 from .models import AckSource
 from .parsers import ParseError
 from .provenance import ProvenanceError
-from .scoped_evidence import authorize, signed_context
 from .security import SecurityError, verify_webhook_signature
-from .service import capture_gpi, capture_message, capture_statement, capture_system_ack
-from .store import EvidenceConflictError, SqlServerStore, build_store
+from .service import (
+    capture_gpi,
+    capture_message,
+    capture_statement,
+    capture_system_ack,
+)
+from .store import EvidenceConflictError, build_store
 
 logger = logging.getLogger("ici.app")
 
@@ -138,94 +141,6 @@ async def _ingest_raw(
     except ParseError as exc:
         return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
     return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
-
-
-@app.post("/api/v1/institutional-evidence/{bank}/{message_type}")
-async def capture_institutional_evidence(
-    bank: str,
-    message_type: str,
-    request: Request,
-    settings: Settings = Depends(get_settings),
-) -> JSONResponse:
-    raw = await request.body()
-    try:
-        source = AckSource(message_type)
-        authorize(
-            settings,
-            "capture",
-            bank,
-            signed_context(settings.tenant_id, "capture", bank, source.value, raw),
-            request.headers.get("X-Kore-Institution-Signature"),
-        )
-    except (SecurityError, ValueError):
-        return JSONResponse(
-            {"error": "Institutional evidence authorization failed"}, status_code=401
-        )
-    if not isinstance(_store, SqlServerStore):
-        return JSONResponse(
-            {"error": "Durable evidence storage unavailable"}, status_code=503
-        )
-    try:
-        result = capture_message(
-            settings,
-            _store,
-            source=source,
-            raw=raw.decode("utf-8"),
-            correlation_id="",
-            reporting_bank=bank,
-        )
-    except EvidenceConflictError:
-        return JSONResponse({"error": "Conflicting evidence replay"}, status_code=409)
-    except (ParseError, UnicodeError):
-        return JSONResponse({"error": "Invalid confirmation"}, status_code=422)
-    return JSONResponse({"captured": True, "isNew": result.is_new}, status_code=201)
-
-
-@app.get("/api/v1/institutional-evidence/{bank}")
-async def read_institutional_evidence(
-    bank: str,
-    request: Request,
-    after: int = 0,
-    limit: int = 100,
-    settings: Settings = Depends(get_settings),
-) -> JSONResponse:
-    if not 0 <= after < 2**63 or not 1 <= limit <= 100:
-        return JSONResponse(
-            {"error": "Invalid evidence cursor or limit"}, status_code=422
-        )
-    issued = request.headers.get("X-Kore-Issued-At", "")
-    if (
-        len(issued) != 10
-        or not issued.isascii()
-        or not issued.isdecimal()
-        or abs(time.time() - int(issued)) > 60
-    ):
-        return JSONResponse(
-            {"error": "Institutional evidence authorization failed"}, status_code=401
-        )
-    try:
-        authorize(
-            settings,
-            "read",
-            bank,
-            signed_context(
-                settings.tenant_id, "read", bank, f"{after}/{limit}/{issued}"
-            ),
-            request.headers.get("X-Kore-Institution-Signature"),
-        )
-    except SecurityError:
-        return JSONResponse(
-            {"error": "Institutional evidence authorization failed"}, status_code=401
-        )
-    if not isinstance(_store, SqlServerStore):
-        return JSONResponse(
-            {"error": "Durable evidence storage unavailable"}, status_code=503
-        )
-    events = _store.read_confirmation_events(bank, after, limit)
-    return JSONResponse(
-        {"events": events, "nextCursor": events[-1]["sequence"] if events else after},
-        headers={"Cache-Control": "no-store"},
-    )
 
 
 @app.post("/api/v1/inward/mt910")

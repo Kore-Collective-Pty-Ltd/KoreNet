@@ -631,3 +631,35 @@ def test_pacs008_generate_rejects_invalid_body_with_422() -> None:
 
     assert response.status_code == 422, response.text
     assert response.json()["detail"]["error"] == "INVALID_PACS008_REQUEST"
+
+
+class CountingEvidenceDb(FakeEvidenceDb):
+    def __init__(self) -> None:
+        super().__init__()
+        self.get_calls = 0
+
+    def get_monitoring_metrics(self, metric_type=None, limit=100):
+        self.get_calls += 1
+        return super().get_monitoring_metrics(metric_type=metric_type, limit=limit)
+
+
+def test_summary_reads_store_once_not_per_bic() -> None:
+    """Regression: aggregate GET /evidence-health must not issue one
+    SELECT-per-connector — with ~30 connectors that pushed the endpoint
+    past 120s (N fresh SQL connections x 1000-row scans)."""
+    db = CountingEvidenceDb()
+    connectors = {
+        f"BIC{n:02d}XXX": FakeConnector(bic=f"BIC{n:02d}XXX", endpoint="")
+        for n in range(10)
+    }
+    service = RailEvidenceService(
+        connectors,
+        database=db,
+        config=RailEvidenceConfig(publish_events=False, proof_max_age_seconds=60),
+    )
+    result = service.summary()
+    assert result["total"] == 10
+    assert db.get_calls <= 1, (
+        f"summary() issued {db.get_calls} store reads for 10 connectors; "
+        "rows must be batch-loaded in a single query"
+    )

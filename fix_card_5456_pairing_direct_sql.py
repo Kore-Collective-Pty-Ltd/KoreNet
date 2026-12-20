@@ -2,7 +2,7 @@
 """
 Fix Card 5456 Pairing - Direct SQL Database Insert
 ==================================================
-Capitec card 401600XXXXXX5456 is declining because pairing was done via
+Capitec card 4016000013075456 is declining because pairing was done via
 MorrisonHandler which only creates audit logs, not database records.
 
 This script creates BankAccountPairing records directly via SQL, bypassing
@@ -256,7 +256,7 @@ class CardPairingDirectSQL:
         """Execute the complete pairing fix"""
         print("🔧 CARD 5456 PAIRING FIX - DIRECT SQL METHOD")
         print("=" * 60)
-        print(f"Card: 401600XXXXXX5456 (****5456)")
+        print(f"Card: 4016000013075456 (****5456)")
         print(f"Issue: Missing BankAccountPairing database records")
         print(f"Fix: Direct SQL insert bypassing EF schema mismatch")
         print("=" * 60)

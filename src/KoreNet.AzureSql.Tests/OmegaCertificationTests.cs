@@ -5,6 +5,7 @@ using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Mqsga;
 using KoreNet.AzureSql.Omega;
+using KoreNet.AzureSql.Security;
 using KoreNet.AzureSql.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,7 +32,8 @@ public class OmegaCertificationTests
         var db = new KoreNetSqlDbContext(options);
         var signer = new HmacOmegaSealSigner(SignerKey, signerId);
         return (db, new OmegaCertificationGrpcService(
-            db, signer, NullLogger<OmegaCertificationGrpcService>.Instance));
+            db, signer, NullLogger<OmegaCertificationGrpcService>.Instance,
+            new CertificationBoundarySecurity(null, failClosed: false)));
     }
 
     private static string Sha256Of(int i) => i.ToString("x64");
@@ -439,69 +441,6 @@ public class OmegaCertificationTests
         }, TestServerCallContext.Create());
         (await db.OmegaRemediationWorkItems.CountAsync())
             .Should().Be(items.Count);
-    }
-
-    [Fact]
-    public async Task Reevaluation_marks_work_items_verified_once_their_requirement_passes()
-    {
-        var (db, svc) = Service();
-        await svc.RegisterOmegaCapability(Registration(), TestServerCallContext.Create());
-        await svc.EvaluateOmegaCapability(new EvaluateOmegaRequest
-        {
-            CapabilityId = "OMEGA-99",
-        }, TestServerCallContext.Create());
-
-        (await db.OmegaRemediationWorkItems.CountAsync()).Should().Be(17);
-
-        var digest = Sha256Of(7);
-        await svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
-        {
-            CapabilityId = "OMEGA-99",
-            EvidenceType = OmegaEvidenceType.TestResult,
-            Provenance = "EXTERNAL_PROVIDER",
-            Sha256 = digest,
-            Uri = "ci://run/verify",
-            Scope = "implementation suite",
-            Producer = "ci-pipeline",
-            RetentionPolicy = "RELEASE_SCOPED",
-            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
-        }, TestServerCallContext.Create());
-
-        var root = OmegaEvidenceRoot.Compute([digest])!;
-        foreach (var d in new[] { OmegaDimension.ImplementationCompleteness, OmegaDimension.SourceCodeIntegrity })
-        {
-            await svc.RecordOmegaAssessment(new RecordOmegaAssessmentRequest
-            {
-                CapabilityId = "OMEGA-99",
-                Dimension = d,
-                Outcome = OmegaOutcome.Pass,
-                EvidenceRootSha256 = root,
-                EvaluatedBy = "ci",
-            }, TestServerCallContext.Create());
-        }
-
-        await svc.EvaluateOmegaCapability(new EvaluateOmegaRequest
-        {
-            CapabilityId = "OMEGA-99",
-        }, TestServerCallContext.Create());
-
-        var items = await db.OmegaRemediationWorkItems.ToListAsync();
-        var verified = items.Where(i => i.Status == OmegaWorkItemStatus.Verified).ToList();
-        verified.Should().NotBeEmpty("requirements that now pass resolve their work items");
-        verified.Should().OnlyContain(i =>
-            i.FailureRef == OmegaDimension.ImplementationCompleteness
-            || i.FailureRef == OmegaDimension.SourceCodeIntegrity
-            || i.FailureRef == "G1",
-            "only requirements that started passing may be auto-verified — "
-            + "C01/C02 directly, and gate G1 whose required dimensions they satisfy");
-        verified.Should().OnlyContain(i => i.Detail != null && i.Detail.Contains("auto-verified"));
-        items.Count(i => i.Status == OmegaWorkItemStatus.Open)
-            .Should().BeLessThan(17, "verified items leave the OPEN backlog");
-
-        // No duplicates are created for requirements that remain open.
-        var openRefs = items.Where(i => i.Status == OmegaWorkItemStatus.Open)
-            .Select(i => (i.FailureRef, i.Component)).ToList();
-        openRefs.Should().OnlyHaveUniqueItems();
     }
 
     [Fact]

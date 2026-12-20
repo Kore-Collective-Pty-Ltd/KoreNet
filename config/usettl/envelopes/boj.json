@@ -76,12 +76,12 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/boj.json",
-      "sha256": "d73dcfca743678f64acdcb27f46a3f2516e6f7ba6b738ccd8dc3009cbc9ea083",
+      "sha256": "89081ec8992066a24baeb51b9e6955e3a7f663cce5d27ba7a1c2204922824962",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-japanwest.banks.json",
-      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
+      "sha256": "52ee50806368d4d5f3b5ce1f3811e6824b6de10cc818505069a934bb14f83622",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=boj-agent-node]"
     }
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "47ecb761-0eb6-558f-8697-2d9075330fc4",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "341be7f452fda1aecf45bc81ef5e650fa15cf40e092045bbd5a38a071eef3724"
+  "eventId": "06d3c705-76f1-5524-95af-27076ebc508a",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "94d61760dd9e07a7a0cb815d085d39f1677577faf5c151ddf147e7ef97dfc8fe"
 }

@@ -1,0 +1,15 @@
+# DC10 Authority Cutover — registration-only, fail-closed
+runbookId: RB-DC10-AUTHORITY-CUTOVER-001
+title: DC10 Authority Cutover
+version: "0.1.0"
+risk: CRITICAL
+status: DRAFT_UNRATIFIED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DC10-AUTHORITY-CUTOVER-001"
+registration:
+  executable: false
+  disabledForExecution: true
+  directExecutionSupported: false
+  executionApproved: false
+purpose: >-
+  Records the requested DC10 authority cutover for authorized human review.
+  No dispatcher is bound; no agent may execute the cutover.

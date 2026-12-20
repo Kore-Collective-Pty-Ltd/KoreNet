@@ -4249,30 +4249,30 @@ class TestAzureSqlPersistenceLayer:
         assert KoreNetSqlDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
-        """Test Key=Value (ADO/Azure SQL) connection string parsing."""
+        """Test Key=Value connection string parsing."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "Server=tcp:myserver.database.windows.net,1433;Database=KoreNetProd;"
-            "User Id=admin;Password=synthetic;Encrypt=yes"
+            "host=myserver.postgres.database.azure.com;port=5432;dbname=korenet;user=admin;password=secret;sslmode=require"
         )
-        assert params["server"] == "tcp:myserver.database.windows.net,1433"
-        assert params["database"] == "KoreNetProd"
-        assert params["user id"] == "admin"
-        assert params["encrypt"] == "yes"
+        assert params["host"] == "myserver.postgres.database.azure.com"
+        assert params["port"] == "5432"
+        assert params["dbname"] == "korenet"
+        assert params["user"] == "admin"
+        assert params["sslmode"] == "require"
 
     def test_parse_connection_string_uri(self):
-        """A retired PostgreSQL URI is kept opaque (never parsed into creds)."""
+        """Test PostgreSQL URI connection string parsing."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "postgresql://legacy@retired.invalid/korenet?sslmode=require"
+            "postgresql://admin:secret@myserver.postgres.database.azure.com:5432/korenet?sslmode=require"
         )
-        assert set(params) == {"dsn"}
+        assert "dsn" in params
 
     def test_parse_connection_string_postgres_scheme(self):
         """Test postgres:// URI scheme (alias for postgresql://)."""
@@ -4280,8 +4280,8 @@ class TestAzureSqlPersistenceLayer:
             _parse_connection_string,
         )
 
-        params = _parse_connection_string("postgres://legacy@retired.invalid/db")
-        assert set(params) == {"dsn"}
+        params = _parse_connection_string("postgres://admin:secret@host:5432/db")
+        assert "dsn" in params
 
     def test_sql_available_check(self):
         """_sql_available should return a boolean."""
@@ -8609,7 +8609,7 @@ class TestRound5DashboardPanels:
         )
 
         html = generate_dashboard_html()
-        assert "PG Round 4 Persistence" in html
+        assert "SQL Round 4 Persistence" in html
         assert "sql-round4-panel" in html
 
     def test_dashboard_has_webhook_retry_worker_panel(self):

@@ -67,7 +67,7 @@ CANONICAL_TOOLS = """tools:
   - mcp: fabric-proxy-mcp
     tool: fabric.confirmRoute
   - mcp: fabric-proxy-mcp
-    tool: fabric.sqlExecute
+    tool: fabric.postgresExecute
   # -- filesystem (all tools) --
   - mcp: filesystem
   # -- foundry-toolkit-mcp --

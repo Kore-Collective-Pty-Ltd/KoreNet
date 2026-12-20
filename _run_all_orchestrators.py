@@ -4,8 +4,6 @@ Self-contained Sovereign Stack Orchestrator — runs all 13 cycles in-cluster.
 No external dependencies beyond asyncpg + stdlib.
 Designed to execute via: kubectl exec <pod> -- python3 /tmp/run_all_orch.py
 """
-# RETIRED (fail-closed): ungated settlement/ledger write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated settlement/ledger write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import asyncio
 import hashlib

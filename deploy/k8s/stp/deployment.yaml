@@ -29,7 +29,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: stp-module
-          image: korenetsacr.azurecr.io/stp-module:8.5.1@sha256:091a32360e8f2faf3e27a4b9e66b15d0673dae25d8ba4fd3f43db067f1050f30
+          image: korenetsacr.azurecr.io/stp-module:8.7.0@sha256:94840a26f8791152bf9f8b3d007feffc735f181799ea68f241f721a49f457e7a
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -100,6 +100,31 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_JWT_SECRET
+            # ─── Bank-side settlement extension (Stp:Fleet) ─────────────────
+            # Core-banking connectors module — executes presettlement and
+            # bank-credit postings on the ACTUAL bank core ledger
+            # (Temenos/Finacle/Flexcube/…). Per-transfer overrides via
+            # RoutingAttributes: coreBankingConnectorId, bankFacilityAccountId,
+            # bankSettlementAccountId. BankSideConnectorId left unset =
+            # connector channel fires only when a transfer names its bank's
+            # core — never guesses a bank.
+            - name: Stp__Fleet__CoreBankingConnectorsUrl
+              value: "http://corebanking-connectors.default.svc.cluster.local:8080"
+            # Bank-ack evidence — inward-confirmation-ingestor captures
+            # pain.002 / camt.054 / MT910 / camt.029 / gpi bank messages.
+            # {externalRef} is substituted with the transfer's UETR.
+            - name: Stp__Fleet__BankAckEvidenceUrl
+              value: "http://inward-confirmation-ingestor.default.svc.cluster.local/api/v1/evidence?uetr={externalRef}"
+            # DLT presettlement failover — korechain-settlement service lives
+            # in the default namespace.
+            - name: Stp__Fleet__KoreChainSettlementUrl
+              value: "http://korechain-settlement.default.svc.cluster.local"
+            # Settlement orchestration — Eternal Dragon Kingdom + Emperor
+            # Satoshi directives to the Benjii Prime orchestrator (shadow-mode
+            # steps). The manifest is always ALSO published on the settlement
+            # event bus — both channels.
+            - name: Stp__Fleet__SettlementOrchestratorUrl
+              value: "http://benjii-prime.default.svc.cluster.local/api/v1/prime/orchestrate"
           readinessProbe:
             httpGet:
               path: /healthz

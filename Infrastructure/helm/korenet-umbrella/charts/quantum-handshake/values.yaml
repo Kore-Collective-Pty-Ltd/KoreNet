@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5026
-  targetPort: 5026
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -80,8 +80,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: MessageBus__NamespaceFqdn
-    value: korenet-servicebus-premium.servicebus.windows.net
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

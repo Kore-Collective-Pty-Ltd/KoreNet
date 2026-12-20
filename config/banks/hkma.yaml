@@ -1,0 +1,16 @@
+bankCode: HKMA
+bankName: Hong Kong Monetary Authority
+swiftCode: HKMAHKHH
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: HK
+  regulator: HKMA
+  region: APAC
+  timezone: Asia/Hong_Kong
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

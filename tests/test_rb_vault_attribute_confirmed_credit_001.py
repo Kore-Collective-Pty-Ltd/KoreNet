@@ -211,11 +211,7 @@ def test_recognise_once_is_enforced_in_the_schema_not_only_in_code():
     merely discouraged.
     """
     migration = os.path.join(
-        ROOT,
-        "retired",
-        "pg-deploy-db-migrations",
-        "migrations",
-        "20260908_vault_attributions.sql",
+        ROOT, "db", "migrations", "20260908_vault_attributions.sql"
     )
     sql = open(migration, encoding="utf-8").read()
     assert "uq_vault_attribution_entry" in sql

@@ -25,7 +25,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         : base(
             "TreasuryHub",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
-            configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus-premium.servicebus.windows.net",
+            configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {

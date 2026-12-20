@@ -76,7 +76,7 @@
       "bank": "",
       "currency": "CNY",
       "accountNumber": "1560706447",
-      "vaultId": "BKCHCNBJ_CNY_CORRIDOR",
+      "vaultId": "BKCHCNBJ_CORRIDOR",
       "source": "config_existing",
       "stub": false,
       "accountType": "",

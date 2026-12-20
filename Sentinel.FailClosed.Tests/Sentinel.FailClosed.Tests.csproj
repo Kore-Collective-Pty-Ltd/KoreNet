@@ -26,7 +26,6 @@
     <ProjectReference Include="..\Sentinel\Core\Sentinel.Core.csproj" />
     <ProjectReference Include="..\services\sentinel-krpt-api\src\Sentinel.Krpt.Api\Sentinel.Krpt.Api.csproj" />
     <ProjectReference Include="..\BlockchainMonitor.Module\BlockchainMonitor.Module.csproj" />
-    <ProjectReference Include="..\CryptoHostService.Module\CryptoHostService.Module.csproj" />
   </ItemGroup>
 
 </Project>

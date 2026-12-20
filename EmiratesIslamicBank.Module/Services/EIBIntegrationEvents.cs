@@ -64,14 +64,12 @@ public sealed class EIBIntegrationEvents : IEIBIntegrationEvents, IAsyncDisposab
         {
             if (_client is null) throw new EIBEventDeliveryException();
             await using var sender = _client.CreateSender(topic);
-            var message = new ServiceBusMessage(json)
+            await sender.SendMessageAsync(new ServiceBusMessage(json)
             {
                 CorrelationId = correlationId,
                 Subject = payload.eventType,
                 ContentType = "application/json"
-            };
-            EventEnvelopeStamping.Apply(message, payload, "service:emirates-islamic-bank-module"); // PUB-05
-            await sender.SendMessageAsync(message);
+            });
         }
         catch (Exception)
         {

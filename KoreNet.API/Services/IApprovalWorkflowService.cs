@@ -14,6 +14,13 @@ namespace KoreNet.API.Services
         /// </summary>
         Task<ApprovalRequest> CreatePaymentApprovalAsync(PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default);
         Task<ApprovalRequest> CreateKoreBankTransferReviewAsync(KoreBankTransferReviewRequest request, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Create a Pending maker-checker approval for a crypto withdrawal (vault
+        /// relay or SpectraCoin exchange). Venue and network are bound into the
+        /// approval metadata; never auto-approves.
+        /// </summary>
+        Task<ApprovalRequest> CreateCryptoWithdrawalApprovalAsync(CryptoWithdrawalApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default);
         Task<ApprovalRequest> GetApprovalRequestAsync(string requestId);
         Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(
             string userId,

@@ -9,7 +9,6 @@ metadata:
 spec:
   schedule: {{ (.Values.migrationRunnerCron.schedule | default "0 2 * * *") | quote }}
   concurrencyPolicy: Forbid
-  suspend: {{ (.Values.migrationRunnerCron.suspend | default false) }}
   failedJobsHistoryLimit: 3
   successfulJobsHistoryLimit: 3
   jobTemplate:
@@ -312,10 +311,10 @@ spec:
               resources:
                 limits:
                   cpu: "2"
-                  memory: 4Gi
+                  memory: 24Gi
                 requests:
                   cpu: 500m
-                  memory: 1Gi
+                  memory: 4Gi
               livenessProbe:
                 httpGet:
                   path: /live

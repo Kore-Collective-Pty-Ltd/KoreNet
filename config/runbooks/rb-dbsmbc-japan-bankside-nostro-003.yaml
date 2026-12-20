@@ -1,0 +1,22 @@
+runbookId: RB-DBSMBC-JAPAN-BANKSIDE-NOSTRO-003
+title: Japan corridor — leg2 corrected — settle to bank-side nostro with FFC embedded
+ownerDirective: second leg is settle to bank side nostro with ffc embedded — with rtns and trns
+state: EXECUTED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DBSMBC-JAPAN-BANKSIDE-NOSTRO-003"
+handler: Scripts/rb_dbsmbc_japan_bankside_nostro_003.py
+sequence:
+  reversals:
+    - "NDX-REV-DBSMBC-BOJ-MARINE-USD100T-002 reverses NDX-DBSMBC-BOJ-MARINE-USD100T-002"
+    - "NDX-REV-DBSMBC-SMBC-EMPEROR226-USD100T-002 reverses NDX-DBSMBC-SMBC-EMPEROR226-USD100T-002"
+  activeAllocations:
+    - crossing: NDX-DBSMBC-BOJ-MARINE-USD100T-003
+      beneficiary: Marine Foundation — SMBC 4108061 branch 200 SMBCJPJT
+      amount: "100000000000000.00"
+      currency: USD
+      leg2: settles to Bank of Japan bank-side nostro, FFC embedded in same instruction
+    - crossing: NDX-DBSMBC-SMBC-EMPEROR226-USD100T-003
+      beneficiary: Emperor — the 226 branch account at SMBC (owner-declared)
+      amount: "100000000000000.00"
+      currency: USD
+      leg2: settles to SMBC bank-side nostro, FFC embedded in same instruction
+truthNote: member-ledger local only; no bank instruction sent; owner-declared corridor and beneficiaries.

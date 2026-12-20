@@ -1,0 +1,513 @@
+{
+ "batchId": "GENESIS-PREFUNDING-001",
+ "title": "Genesis prefunding batch \u2014 corridor vault activation across the SA bank panel",
+ "version": "1.0.0",
+ "status": "PREPARED-NOT-EXECUTED",
+ "preparedAtUtc": "2026-12-17T00:51:56Z",
+ "provenance": {
+  "genesisCommitment": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "genesisSeal": "deployments/sovereign_evidence/genesis-block07-ceremony/block07-sealed-envelope-SIGNED.json",
+  "chain": 7777,
+  "anchorBlock": 7,
+  "note": "Every leg in this batch is provenance-chained to the sealed Block 07 genesis. The batch does not exist independently of the seal."
+ },
+ "executionPosture": {
+  "movesMoney": true,
+  "executable": false,
+  "blockingGates": [
+   "owner confirmation phrase per batch",
+   "PNR preflight",
+   "maker/checker dual approval",
+   "bank-confirmed prefunding where the leg draws on a corridor vault (DECLARED entries do NOT satisfy release gates)",
+   "all OWNER-INPUT-REQUIRED slots filled \u2014 no placeholder may execute"
+  ],
+  "idempotency": "every leg carries a deterministic UETR; re-preparation yields identical identifiers, re-execution is safe-duplicate"
+ },
+ "fundingHub": {
+  "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+  "bank_bic": "FIRNZAJJ",
+  "funding_entity": "The 4one7 Movement NPO Foundation",
+  "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025",
+  "source_config": "config/pnr/4one7-infinity-foundation-accounts.yaml"
+ },
+ "legs": [
+  {
+   "legId": "PREFUND-001-FIRNZAJJ",
+   "uetr": "ba4cb301-c989-594c-af1f-fbdd1de252b0",
+   "prefund_ref": "PREFUND-ZAR-FNB-001",
+   "purpose": "activate corridor vault FIRNZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "First National Bank",
+    "bic": "FIRNZAJJ",
+    "corridor_vault_id": "FIRNZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+    "nostro_ref": "NOSTRO-FNB-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-002-SBZAZAJJ",
+   "uetr": "c6fc2782-918f-5328-9666-ef00a9657ccb",
+   "prefund_ref": "PREFUND-ZAR-STANDARD-001",
+   "purpose": "activate corridor vault STANDBANK_ZAR_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Standard Bank of South Africa",
+    "bic": "SBZAZAJJ",
+    "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+    "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-STD-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-003-ABSAZAJJ",
+   "uetr": "3b28d2e8-0f07-5a6a-95bd-5d8229c88049",
+   "prefund_ref": "PREFUND-ZAR-ABSA-001",
+   "purpose": "activate corridor vault ABSAZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Absa Bank Limited",
+    "bic": "ABSAZAJJ",
+    "corridor_vault_id": "ABSAZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-ABSA-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-ABSA-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-004-NEDSZAJJ",
+   "uetr": "1c86888b-ed7a-5e43-b8cd-1f683149567d",
+   "prefund_ref": "PREFUND-ZAR-NEDBANK-001",
+   "purpose": "activate corridor vault NEDSZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Nedbank Limited",
+    "bic": "NEDSZAJJ",
+    "corridor_vault_id": "NEDSZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-NEDBANK-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-NED-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-005-IVESZAJJ",
+   "uetr": "4a271283-cbad-5796-b4d6-36700c6ba611",
+   "prefund_ref": "PREFUND-ZAR-INVESTEC-001",
+   "purpose": "activate corridor vault IVESZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Investec Bank Limited",
+    "bic": "IVESZAJJ",
+    "corridor_vault_id": "IVESZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-INV-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-INV-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-006-CABLZAJJ",
+   "uetr": "4518fcfc-4ba9-59b3-b183-9570fc053019",
+   "prefund_ref": "PREFUND-ZAR-CAPITEC-001",
+   "purpose": "activate corridor vault CAPITEC_RETAIL_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Capitec Bank Limited",
+    "bic": "CABLZAJJ",
+    "corridor_vault_id": "CAPITEC_RETAIL_CORRIDOR",
+    "ssi_ref": "KORE-CAPITEC-RETAIL-ZAR-001",
+    "nostro_ref": "NOSTRO-CAP-RETAIL-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-007-AFRCZAJJ",
+   "uetr": "927831eb-5f27-5e1b-a5e8-2668b30a4406",
+   "prefund_ref": "PREFUND-ZAR-AFRICAN-001",
+   "purpose": "activate corridor vault AFRCZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "African Bank Limited",
+    "bic": "AFRCZAJJ",
+    "corridor_vault_id": "AFRCZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-AFR-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-008-CBZAZAJJ",
+   "uetr": "19d74057-5190-5961-a795-8771d131225d",
+   "prefund_ref": "PREFUND-ZAR-TYME-001",
+   "purpose": "activate corridor vault CBZAZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "TymeBank Limited",
+    "bic": "CBZAZAJJ",
+    "corridor_vault_id": "CBZAZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-TYMEBANK-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-TYME-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-009-DISCZAJJ",
+   "uetr": "8e6e69d8-511b-5602-9e49-3316ccdce673",
+   "prefund_ref": "PREFUND-ZAR-DISCOVERY-001",
+   "purpose": "activate corridor vault DISCZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Discovery Bank Limited",
+    "bic": "DISCZAJJ",
+    "corridor_vault_id": "DISCZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-DISCOVERY-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-DISC-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-010-BIDVZAJJ",
+   "uetr": "d9127f71-d15d-51d5-a28b-eb2621011e1a",
+   "prefund_ref": "PREFUND-ZAR-BIDVEST-001",
+   "purpose": "activate corridor vault BIDVZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Bidvest Bank Limited",
+    "bic": "BIDVZAJJ",
+    "corridor_vault_id": "BIDVZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-BIDVEST-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-BIDVEST-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-011-GRIDZAJJ",
+   "uetr": "6e370823-395f-5f88-b2a1-ef74345e3b5c",
+   "prefund_ref": "PREFUND-ZAR-GRINDROD-001",
+   "purpose": "activate corridor vault GRIDZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Grindrod Bank Limited",
+    "bic": "GRIDZAJJ",
+    "corridor_vault_id": "GRIDZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-GRINDROD-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-GRINDROD-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-012-SASFZAJJ",
+   "uetr": "33596247-6261-5473-97a4-56405346abb4",
+   "prefund_ref": "PREFUND-ZAR-SASFIN-001",
+   "purpose": "activate corridor vault SASFZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Sasfin Bank Limited",
+    "bic": "SASFZAJJ",
+    "corridor_vault_id": "SASFZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-SASFIN-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-SASFIN-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-013-LISAZAJJ",
+   "uetr": "51a5e08a-58de-527c-8052-543759ca3a77",
+   "prefund_ref": "PREFUND-ZAR-MERCANTILE-001",
+   "purpose": "activate corridor vault LISAZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Mercantile Bank Limited",
+    "bic": "LISAZAJJ",
+    "corridor_vault_id": "LISAZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-MERCANTILE-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-MERCANTILE-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-014-UBANZAJJ",
+   "uetr": "e8a63994-ea6c-5efe-911f-61d09f6aa54e",
+   "prefund_ref": "PREFUND-ZAR-UBANK-001",
+   "purpose": "activate corridor vault UBANZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Ubank Limited",
+    "bic": "UBANZAJJ",
+    "corridor_vault_id": "UBANZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-UBANK-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-UBANK-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-015-EMLMZAJJ",
+   "uetr": "5d1597e2-23e7-5c03-bb27-e2e7046aa0dc",
+   "prefund_ref": "PREFUND-ZAR-EML-001",
+   "purpose": "activate corridor vault EMLMZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Ithala SOC Ltd (EML Mutual)",
+    "bic": "EMLMZAJJ",
+    "corridor_vault_id": "EMLMZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-EML-MUTUAL-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-EML-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-016-ITHLZAJJ",
+   "uetr": "98021425-bc83-5907-8dcb-26cb52bcfe27",
+   "prefund_ref": "PREFUND-ZAR-ITHALA-001",
+   "purpose": "activate corridor vault ITHLZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Ithala Development Finance Corporation",
+    "bic": "ITHLZAJJ",
+    "corridor_vault_id": "ITHLZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-ITHALA-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-ITHALA-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-017-SLIBZAJJ",
+   "uetr": "ae5ecbaa-2e54-5fe6-a966-0b50ac978f88",
+   "prefund_ref": "PREFUND-ZAR-STANLIB-001",
+   "purpose": "activate corridor vault SLIBZAJJ_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "STANLIB",
+    "bic": "SLIBZAJJ",
+    "corridor_vault_id": "SLIBZAJJ_CORRIDOR",
+    "ssi_ref": "KORE-STANLIB-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-STANLIB-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  },
+  {
+   "legId": "PREFUND-018-FIRNZAJJ",
+   "uetr": "5c6dfe73-6814-577e-ab7a-fca94dbb80c5",
+   "prefund_ref": "PREFUND-ZAR-RMB-001",
+   "purpose": "activate corridor vault RMB_ZAR_CORRIDOR",
+   "debtor": {
+    "entity": "The 4one7 Movement NPO Foundation",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "authority_ref": "JD-AUTH-INFINITY-GLOBAL-2025"
+   },
+   "creditor": {
+    "bank": "Rand Merchant Bank",
+    "bic": "FIRNZAJJ",
+    "corridor_vault_id": "RMB_ZAR_CORRIDOR",
+    "ssi_ref": "KORE-RMB-SETTLEMENT-ZAR-001",
+    "nostro_ref": "NOSTRO-RMB-ZAR-001"
+   },
+   "amount": 77777777,
+   "currency": "ZAR",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "prefundingStatus": "DECLARED",
+   "releaseGate": "BLOCKED \u2014 entry is DECLARED not BANK_CONFIRMED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION"
+  }
+ ],
+ "notes": [
+  "18 corridor legs generated 1:1 from sa-infinity-prefunding.v1.yaml.",
+  "CRITICAL: every entry is DECLARED \u2014 none satisfies a release gate. Bank-side attestation must arrive before any leg can execute, regardless of owner signoff."
+ ],
+ "recommendationBasis": {
+  "perCorridorAmount": 77777777,
+  "rationale": "ZAR 77,777,777 per corridor = 10x the individual beneficiary leg; absorbs inaugural wave plus operating float. Total across 18 corridors ZAR 1,399,999,986 drawn on the 4one7 hub - hub balance is OWNER-DECLARED and unverified, itself a release-gate concern.",
+  "totalPrefunding": 1399999986,
+  "alternative": "if the hub cannot evidence 1.4bn ZAR, scale uniformly - the per-corridor figure is a policy choice, not an externally-derived requirement"
+ }
+}

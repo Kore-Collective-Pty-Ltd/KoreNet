@@ -90,16 +90,6 @@ spec:
             - name: KORENET_PAYMENT_TRUTH_STORE_DIR
               value: {{ (.Values.paymentTruth | default dict).mountPath | default "/var/lib/payment-truth" | quote }}
             {{- end }}
-            - name: KORE_ESCROW_SIGNER_ROSTER_PATH
-              value: {{ (.Values.escrowSignerRoster | default dict).rosterPath | default "/app/config/escrow-signers/escrow-signers.roster.json" | quote }}
-            {{- if (.Values.serviceAuth | default dict).vaultUri }}
-            - name: ServiceAuth__VaultUri
-              value: {{ .Values.serviceAuth.vaultUri | quote }}
-            {{- end }}
-            {{- if (.Values.bondPortal | default dict).allowedOrigins }}
-            - name: BondPortal__AllowedOrigins
-              value: {{ .Values.bondPortal.allowedOrigins | quote }}
-            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -609,10 +599,27 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
             {{- if (.Values.workloadIdentity | default dict).enabled }}
+            - name: AZURE_CLIENT_ID
+              value: {{ .Values.workloadIdentity.clientId | quote }}
             - name: StandardBankCredentials__ManagedIdentityClientId
               value: {{ .Values.workloadIdentity.clientId | quote }}
             {{- else }}
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:
@@ -764,9 +771,6 @@ spec:
             - name: pnr-golive-state
               mountPath: {{ .Values.pnrStatePersistence.mountPath | default "/app/state/pnr" }}
             {{- end }}
-            - name: escrow-signer-roster
-              mountPath: {{ (.Values.escrowSignerRoster | default dict).mountPath | default "/app/config/escrow-signers" | quote }}
-              readOnly: true
       volumes:
         - name: krpt-config
           configMap:
@@ -774,10 +778,6 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
-        - name: escrow-signer-roster
-          configMap:
-            name: {{ (.Values.escrowSignerRoster | default dict).configMapName | default "escrow-signer-roster" | quote }}
-            optional: true
         {{- if (.Values.emergencyPayrollPairing | default dict).enabled }}
         - name: payroll-pairing-config
           configMap:

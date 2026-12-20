@@ -30,6 +30,54 @@ public sealed class FleetOptions
     public string EftRailKey { get; set; } = "PASA";
     public string SamosRailKey { get; set; } = "RTGS";
     public int HttpTimeoutSeconds { get; set; } = 30;
+
+    // ─── Bank-side settlement extension ────────────────────────────────────
+    /// <summary>
+    /// Core-banking connectors module base URL — the surface that executes
+    /// posting instructions against the ACTUAL bank core (Temenos, Finacle,
+    /// Flexcube, Mambu, …) on the bank's own ledger. Posts go to
+    /// {url}/api/v1/connectors/{connectorId}/posting/execute.
+    /// Empty = connector channel not operable.
+    /// </summary>
+    public string CoreBankingConnectorsUrl { get; set; } = "";
+
+    /// <summary>
+    /// Default core-banking connector id (the bank whose books settlement
+    /// posts to). A transfer may override via RoutingAttributes
+    /// ["coreBankingConnectorId"]. Empty = connector channel disabled.
+    /// </summary>
+    public string BankSideConnectorId { get; set; } = "";
+
+    /// <summary>
+    /// Generic bank-side GL/account posting seam — an explicitly configured
+    /// endpoint that accepts presettlement and bank-credit postings onto a
+    /// bank's own books. Secondary channel behind the core-banking connector.
+    /// Empty = seam not operable → every presettlement fails over to DLT.
+    /// </summary>
+    public string BankSideGlEndpoint { get; set; } = "";
+
+    /// <summary>
+    /// Optional upstream bank-ack evidence surface (pain.002 / camt.054 /
+    /// MT910 ingestor). May contain {paymentId} and {externalRef} placeholders.
+    /// Empty = only ack evidence ingested via the STP API is honoured.
+    /// </summary>
+    public string BankAckEvidenceUrl { get; set; } = "";
+
+    /// <summary>
+    /// Fleet orchestrator endpoint that accepts settlement-orchestration
+    /// directives for Eternal Dragon Kingdom + Emperor Satoshi — the Benjii
+    /// Prime orchestrate surface (POST /api/v1/prime/orchestrate, shadow-mode
+    /// steps). The manifest is ALWAYS also published on the settlement event
+    /// bus, so orchestration is delivered on both channels. Empty = event bus
+    /// only.
+    /// </summary>
+    public string SettlementOrchestratorUrl { get; set; } = "";
+
+    /// <summary>Infinity/nostro facility account the presettlement is drawn from.</summary>
+    public string InfinityFacilityAccountId { get; set; } = "infinity-nostro-facility";
+
+    /// <summary>KoreChain asset used for the DLT presettlement failover leg.</summary>
+    public string DltPresettlementAsset { get; set; } = "KORE";
 }
 
 internal static class FleetJson
@@ -115,6 +163,10 @@ public sealed class FleetHttp
                 sb.Append(b ? "true" : "false"); return;
             case string str:
                 sb.Append(JsonSerializer.Serialize(str)); return;
+            case DateTime dt:
+                sb.Append(JsonSerializer.Serialize(dt)); return;
+            case DateTimeOffset dto:
+                sb.Append(JsonSerializer.Serialize(dto)); return;
             case decimal dec:
                 AppendPythonNumber(sb, dec); return;
             case double dbl:
@@ -178,6 +230,35 @@ public sealed class FleetHttp
         var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{canonical}\n{ts}"));
         req.Headers.TryAddWithoutValidation("x-lick-ts", ts.ToString());
         req.Headers.TryAddWithoutValidation("x-lick-sig", Convert.ToHexString(sig).ToLowerInvariant());
+    }
+
+    /// <summary>
+    /// Signs an application-level LICK payload with the same key and canonicalisation
+    /// contract as Common.Fabric.Security.LickSigner. Returns null when no key is
+    /// configured; callers must treat that channel as unoperable rather than
+    /// fabricating a signature.
+    /// </summary>
+    public string? SignLickPayload(string payload, long ts)
+    {
+        if (_lickKey is null) return null;
+        var canonical = CanonicalizeLickPayload(payload);
+        using var hmac = new System.Security.Cryptography.HMACSHA256(_lickKey);
+        var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{canonical}\n{ts}"));
+        return Convert.ToHexString(sig).ToLowerInvariant();
+    }
+
+    private static string CanonicalizeLickPayload(string payload)
+    {
+        if (string.IsNullOrWhiteSpace(payload)) return string.Empty;
+        try
+        {
+            using var doc = JsonDocument.Parse(payload);
+            return JsonSerializer.Serialize(doc.RootElement);
+        }
+        catch (JsonException)
+        {
+            return payload.Trim();
+        }
     }
 
     /// <summary>LICK-signed JSON POST against a monolith endpoint.</summary>

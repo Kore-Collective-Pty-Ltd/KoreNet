@@ -32,8 +32,6 @@ spec:
             - containerPort: 8080
               protocol: TCP
           env:
-            - name: Teams__ApprovalPersistence__ExpectedDatabase
-              value: KoreNetProd
             {{- if .Values.env }}
 {{- $reservedEnv := dict "AUTH_SESSION_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AzureServiceBus__ConnectionString" true "KORENET_JWT_SECRET" true "SERVICEBUS_CONNECTION_STRING" true}}
             {{- range $item := .Values.env }}

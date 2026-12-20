@@ -1,21 +1,21 @@
-# Kore Academy ONLINE Â— Certification Platform Completion Record
+# Kore Academy ONLINE — Certification Platform Completion Record
 
-**Publication.** KN-WP-022-ONLINE Â· Certification Â· Sovereign Academy (Online Build)
+**Publication.** KN-WP-022-ONLINE · Certification · Sovereign Academy (Online Build)
 **Publisher.** Kore Collective (Pty) Ltd (Reg. 2020/118214/07)
-**Framework.** Sovereign institutional white paper Â— Kore Nation
-**Status.** Production (online build) Â· operated by the Kore Academy Secretariat.
-**Cross-references.** KN-WP-022 (Kore Academy programme), KN-WP-023 (KoreChain-DLT Certification), KN-WP-024 (KoreNet Certification Â— Role Families).
+**Framework.** Sovereign institutional white paper — Kore Nation
+**Status.** Production (online build) · operated by the Kore Academy Secretariat.
+**Cross-references.** KN-WP-022 (Kore Academy programme), KN-WP-023 (KoreChain-DLT Certification), KN-WP-024 (KoreNet Certification — Role Families).
 
-![Kore Academy Â— sovereign hero plate](assets/heroes/koreacademy.png)
+![Kore Academy — sovereign hero plate](assets/heroes/koreacademy.png)
 
-> *The doctrine of KN-WP-022 made operational: a sovereign online campus that teaches, examines, credentials, and anchors Â— and degrades gracefully before it ever breaks.*
+> *The doctrine of KN-WP-022 made operational: a sovereign online campus that teaches, examines, credentials, and anchors — and degrades gracefully before it ever breaks.*
 
 ---
 
 ## 1. Abstract & Status
 
 This paper is the **completion record** for the KoreAcademy ONLINE certification
-platform Â— the live, deployable software realisation of the Kore Academy
+platform — the live, deployable software realisation of the Kore Academy
 programme defined doctrinally in KN-WP-022. Where KN-WP-022 establishes *why*
 certification is a constitutional prerequisite of the Kore Nation, this paper
 records *what was built and shipped*: the running portal at
@@ -28,7 +28,7 @@ The platform is built as a Python/Flask service under `services/koreacademy/`.
 A learner signs in with Microsoft 365 (all tenant users are welcome;
 `@korenet.cloud` users are elevated to admin roles by the shared
 `korenet_auth` middleware), studies server-rendered curriculum, asks a
-grounded AI tutor for help, sits a graded exam, and Â— on a pass Â— earns a
+grounded AI tutor for help, sits a graded exam, and — on a pass — earns a
 verifiable, LICK-stamped KoreNet credential that can be anchored to the
 KoreLedger/KoreChain provenance chain, minted into a KorePassport verifiable
 credential, expressed as a Symbolic sovereign seal, and surfaced to QU.E.S.T.
@@ -36,11 +36,11 @@ operator-readiness, OneKore identity, and KoreHQ executive telemetry.
 
 **Status: Production (online build).** The online platform is operational and
 deployed under the KoreNet zero-trust ingress. It mirrors the platform-wide
-doctrinal posture Â— fail-closed where money or state changes, **fail-open
-where the surface is educational** Â— and is intentionally additive to the
+doctrinal posture — fail-closed where money or state changes, **fail-open
+where the surface is educational** — and is intentionally additive to the
 parent programme: it does not replace the Board of Examiners, the sovereign
 laboratory corridors, or the runtime `EntitlementResolver` described in
-KN-WP-022 Â§Â§ 7Â–11. It is the doctrine made browsable.
+KN-WP-022 §§ 7–11. It is the doctrine made browsable.
 
 ---
 
@@ -49,8 +49,8 @@ KN-WP-022 Â§Â§ 7Â–11. It is the doctrine made browsable.
 The online build delivers the following, all merged and operating:
 
 - **65-unit institutional catalogue (online).** A frozen catalogue of the full
-  institutional curriculum Â— 35 Kore Academy units, 26 KoreChain-DLT units, and
-  4 Role-Family units (KN-WP-022/023/024 axes) Â— is vendored as JSON and served
+  institutional curriculum — 35 Kore Academy units, 26 KoreChain-DLT units, and
+  4 Role-Family units (KN-WP-022/023/024 axes) — is vendored as JSON and served
   read-only by the running portal via `catalogue_full.py`. A compact,
   hand-authored set of server-rendered online courses (eight tracks) provides
   the immediately examinable learning path in `courses.py`.
@@ -139,7 +139,7 @@ in PostgreSQL.
 driver is importable and the `koreacademy` schema initialises; otherwise the
 thread-safe in-memory `LearnerStore`. `PostgresLearnerStore` subclasses the
 in-memory store so that *any* runtime backend error degrades transparently to
-the parent implementation and logs a single structured warning Â— the portal
+the parent implementation and logs a single structured warning — the portal
 never breaks because the database hiccups. Only the learner email already
 present in the credential record is persisted; no additional PII.
 
@@ -164,7 +164,7 @@ selects one of two modes automatically per call:
 **Grounding and guardrails.** Every prompt is grounded in the supplied course's
 lesson material and a compact statement of KoreNet doctrine; a hard refusal
 guardrail instructs the model never to invent or guess specific financial
-figures, balances, rates, account numbers, or credentials Â— if a value is not
+figures, balances, rates, account numbers, or credentials — if a value is not
 in the lessons, the tutor says so and points the learner to the authoritative
 read-only tools or their operator. The module imports with zero required env,
 guards every optional import, carries a `correlationId` on every log line, and
@@ -193,9 +193,9 @@ when its remote surface is unconfigured or unreachable. No adapter mutates
 | Surface | Adapter | Wired by env | Online behaviour | Offline / fail-open behaviour |
 |---|---|---|---|---|
 | **KorePassport** (verifiable credentials) | `passport.py` | `KORE_PASSPORT_URL` | POSTs a LICK-signed W3C-style VC (`did:kore:academy` issuer, `LickHmac2024` proof) and marks `anchored=true` | Returns the locally LICK-signed VC with `anchored=false`; `verify()` recomputes the proof over the stable signable core |
-| **OneKore / KoreID** (sovereign identity) | `onekore.py` | `ONEKORE_URL` / `KOREID_URL` | Resolves portal email ? KoreID persona + role family; links credential to the KoreID | Deterministically derives a stable `K-Â…` KoreID and infers a TEC/ADM/GOV/OPS role family from roles + email (raw email never logged) |
+| **OneKore / KoreID** (sovereign identity) | `onekore.py` | `ONEKORE_URL` / `KOREID_URL` | Resolves portal email ? KoreID persona + role family; links credential to the KoreID | Deterministically derives a stable `K-…` KoreID and infers a TEC/ADM/GOV/OPS role family from roles + email (raw email never logged) |
 | **KoreHQ** (executive command centre) | `korehq.py` | `KOREHQ_URL` | POSTs an academy SITREP envelope (learners, credentials, attempts, top tracks, posture) | Buffers the SITREP in an in-memory ring so the dashboard feed stays fresh |
-| **QU.E.S.T.** (operator readiness) | `quest.py` | `QUEST_URL` | POSTs a readiness attestation and merges the response | Derives a readiness tier (NONE/ORIENTED/OPERATOR/COMMANDER) locally; **`armed_go_live` is forced `false` on every attestation** Â— informational only, never a live GO-LIVE arming |
+| **QU.E.S.T.** (operator readiness) | `quest.py` | `QUEST_URL` | POSTs a readiness attestation and merges the response | Derives a readiness tier (NONE/ORIENTED/OPERATOR/COMMANDER) locally; **`armed_go_live` is forced `false` on every attestation** — informational only, never a live GO-LIVE arming |
 | **Symbolic** (sovereign seal) | `symbolic.py` | LICK key env (else dev key) | n/a (self-contained, stdlib only) | Mints a deterministic seal: `symbol_id`, glyph, base32 token, Bond-of-Honour line, LICK, and a self-contained SVG sigil; `verify_symbol()` recomputes the LICK |
 | **AI/ML registry** (model governance) | `aiml.py` | `MLFLOW_TRACKING_URI` / Azure OpenAI endpoint | Tags the registry MLflow- or Foundry-backed | Returns the static sovereign default registry + transparent analytics/recommendations |
 | **KoreLedger / KoreChain** (anchoring) | `anchor.py` | `KORECHAIN_URL` | Double-anchors the credential (ULL ref + remote chain ref), emits `chain_event`, `double_anchor=true` | Produces a deterministic local ULL anchor + LICK proof (`anchored=false`); `get_provenance()` returns source ? ULL anchor ? ledger proof |
@@ -239,7 +239,7 @@ production entitlement.
   *educational*, every remote dependency (model, database, chain, bus,
   identity, HQ, passport, QU.E.S.T.) degrades gracefully rather than erroring
   the learner. This is the deliberate inverse of the platform's fail-**closed**
-  posture for payments and runbooks Â— and the adapters enforce the boundary:
+  posture for payments and runbooks — and the adapters enforce the boundary:
   QU.E.S.T. attestations can never claim a live arming, and the platform issues
   no production entitlement.
 - **Hardened runtime.** The pod runs as non-root, read-only root filesystem,
@@ -257,7 +257,7 @@ production entitlement.
   `_log_*` helpers that never raise and never emit secrets. Modules that import
   it lazily fall back to stdlib JSON logging when it is unavailable.
 - **Business metrics.** `metrics.py` is a pure-stdlib, thread-safe Prometheus
-  exposition surface in the `koreacademy_` namespace Â— `enrollments_total`,
+  exposition surface in the `koreacademy_` namespace — `enrollments_total`,
   `exam_attempts_total`, `exams_passed_total`, `credentials_issued_total`
   (by track), `tutor_calls_total` (by mode), `anchors_total` (by result),
   plus `exam_pass_ratio` and `exam_score_average` gauges. It starts no server;
@@ -272,9 +272,9 @@ production entitlement.
   to `sentinel-events` for fleet topology/heartbeat consumption (agent id
   `mcp-koreacademy`). Publication is fail-open and never blocks the portal.
 - **Monitoring pack.** A set of monitoring artifacts is provisioned under
-  `Infrastructure/monitoring/` Â— `koreacademy-servicemonitor.yaml`,
+  `Infrastructure/monitoring/` — `koreacademy-servicemonitor.yaml`,
   `koreacademy-prometheusrule.yaml`, `koreacademy-hpa.yaml`,
-  `koreacademy-pdb.yaml`, and `koreacademy-networkpolicy.yaml` Â— to wire
+  `koreacademy-pdb.yaml`, and `koreacademy-networkpolicy.yaml` — to wire
   Prometheus scraping of the academy metrics, alerting rules, horizontal
   autoscaling, a pod disruption budget, and network isolation around the
   deployment.
@@ -289,7 +289,7 @@ production entitlement.
   **Import smoke** (imports every adjacent module; asserts the core
   `store`/`metrics`/`anchor` import, reports the rest), **Curriculum
   integrity** (runs the curriculum self-check and asserts the generator writes
-  **0** new artefact files and leaves no uncommitted course changes Â— i.e. the
+  **0** new artefact files and leaves no uncommitted course changes — i.e. the
   catalogue is complete), and **Pytest** (runs `tests/test_koreacademy_modules.py`
   when present). Consistent with repository doctrine, this workflow is
   **CI-only**; GitHub Actions deploy is intentionally absent (deploy workflows
@@ -304,7 +304,7 @@ production entitlement.
 - **Identity & secrets.** The pod runs under the `koreacademy-sa` ServiceAccount
   with Azure Workload Identity; `AZURE_*` (M365 OAuth), the shared session
   signing key, the LICK key, and connection strings are sourced from
-  `korenet-secrets` (`envFrom Â… optional: true`), never inlined.
+  `korenet-secrets` (`envFrom … optional: true`), never inlined.
 - **Production rollout discipline.** Per repository operating orders, production
   KoreNet rollouts use Azure DevOps Pipelines with GitHub as the external
   source, or the documented `az login` fallback scripts; GitHub remains the
@@ -339,14 +339,14 @@ production entitlement.
 
 ## 10. References
 
-- **KN-WP-022** Â— *Kore Academy Â— The KoreNet Certification Programme*
+- **KN-WP-022** — *Kore Academy — The KoreNet Certification Programme*
   (`docs/whitepapers/koreacademy.md`). The doctrinal parent: levels, tracks,
   examination architecture, board quorum, issuance/anchoring, runtime
   integration.
-- **KN-WP-023** Â— *KoreNet Distributed Ledger Technology Certification
+- **KN-WP-023** — *KoreNet Distributed Ledger Technology Certification
   (KoreChain-DLT)* (`docs/whitepapers/korechain-certification.md`). The ledger
   substrate axis and double-anchoring doctrine realised by `anchor.py`.
-- **KN-WP-024** Â— *KoreNet Certification Â— Role Families*
+- **KN-WP-024** — *KoreNet Certification — Role Families*
   (`docs/whitepapers/korenet-certification-roles.md`). The TEC/ADM/GOV/OPS role
   axis inferred by the OneKore adapter.
 - **Source of truth (running platform).** `services/koreacademy/` (portal,

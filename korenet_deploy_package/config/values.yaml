@@ -1269,7 +1269,7 @@ bitcoin-node:
 
     rpcUser: bitcoin
 
-    rpcPassword: <redacted:rotate>
+    rpcPassword: bitcoin123
 
     walletName: kcsa-vault
 

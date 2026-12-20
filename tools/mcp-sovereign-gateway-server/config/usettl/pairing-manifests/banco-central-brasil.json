@@ -1,0 +1,53 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-BCBRBRDF-KORE-TREASURY-BR-001",
+  "bankNodeId": "banco",
+  "edgeNodeId": "banco-agent-node",
+  "bankTenantId": "BCBRBRDF-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-BCBRBRDF-KORE-TREASURY-BR-001",
+  "mandateId": "MANDATE-BCBRBRDF-WORLDCONV-001",
+  "delegationId": "DEL-BAP-BCBRBRDF-KORE-TREASURY-BR-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-BCBRBRDF-KORE-TREASURY-BR-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "BR",
+  "issuedAt": "2026-12-11T14:30:55+00:00",
+  "expiresAt": "2027-12-11T00:00:00Z"
+}

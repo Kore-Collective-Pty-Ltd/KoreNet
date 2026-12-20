@@ -2,7 +2,7 @@
 
 Ledger integrity, settlement state, reserves, treasury and liquidity
 
-**Generated:** 2026-12-06T05:36:30Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -35,7 +35,7 @@ proof artifacts, the self-asserted reconciliation flags and the self-issued ackn
 | Posting / availability state | NOT EVIDENCED | Depends on the absent statement store |
 | Reconciliation | STRUCTURALLY IMPOSSIBLE | No statement table exists (G-P0-007) |
 | Reserve accounting | NOT EVIDENCED | 374 of 408 nostro rows carry placeholder account numbers (G-P0-006) |
-| Collateral | OWNED DIRECTORY | services/korecollateral owns the family; 379 source mentions, capability verification outstanding |
+| Collateral | UNOWNED | 379 source mentions, no owning component (G-P2-001) |
 | Treasury | PRESENT, UNVERIFIED | Reservation service is correct; not wired to direct dispatch (G-P1-001) |
 | Liquidity | PRESENT | Classify -> haircut -> pools -> pairs implemented with `Decimal` money and a 1% initial release |
 | Bank reconciliation | ABSENT | G-P0-007 |
@@ -59,21 +59,21 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | PARTIAL | 0 | EXTEND | ENGINEERING |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | CLOSED | 0 | REPAIR | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
-| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | PARTIAL | 2 | REPAIR | ENGINEERING |
+| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | REUSE | EXTERNAL |
-| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | CLOSED | 0 | REPAIR | HUMAN |
-| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | CLOSED | 2 | INTEGRATE | ENGINEERING |
+| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
+| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
-| G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | **P2** | CLOSED | 3 | REUSE | ENGINEERING |
+| G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | **P2** | OPEN | 3 | REUSE | ENGINEERING |
 
 ## Detail
 
@@ -82,7 +82,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
 | Brownfield mode | EXTEND |
 | Wave | 0 |
@@ -91,35 +91,34 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Wired 2026-12-02 (repo; not yet deployed): MapCallbackIngress() is now called in Program.cs (POST /api/v1/callbacks, POST /api/v1/callback, GET /api/v1/callbacks/{correlationId}) with HmacCallbackSignatureVerifier DI from Callbacks:SigningSecret/CALLBACK_SIGNING_SECRET — absent secret fails closed 503, present-but-short rejected at ctor. ICallbackArchive (SqlCallbackArchive, durable dbo.jpm_callback_archive on Azure SQL, no TTL) is registered and InitializeAsync runs at startup; CallbackUnifierService.ProcessCallbackAsync now archives every non-HTTP-ingress callback before processing (archive-before-ack, archive failure propagates fail-closed; HTTP path skips via archiveCallbackId marker — no double-archive). Both helm charts' ingresses corrected grpcPort/GRPC → httpPort/HTTP; umbrella values.yaml adds optional Callbacks__SigningSecret secretKeyRef (jpm-callback-secrets/CALLBACK_SIGNING_SECRET). 9/9 JPMHandlers.Tests pass incl. 5 new ingress tests (signed→202+archive, unsigned→401 dead-letter, unconfigured→503, GET 200/404). Remaining: image build+deploy, secret provisioning, live ingress dedupe, and the JPMorgan wire contract is still unconfirmed (endpoints deliberately schema-agnostic; RequireAuthorization means JPM must present a korenet-fleet JWT AND X-Signature HMAC).
+**Claim.** The originally recorded defect — a fake responder returning 200 {"status":"ok"} on every path while discarding the body — is no longer present. default/kore-jpm-callback-unifier runs the real ASP.NET Core service (image jwt-failclosed-20260731-1551, 3/3 ready) behind a zero-trust ingress auth-url, and every unauthenticated path now returns 401 from nginx. Two defects remain. First, the service defines no HTTP POST route at all: Program.cs calls MapControllers() but the project has no controllers and no MapPost, so the only HTTP surface is MapGet("/"), /health and Swagger. An authenticated POST to /api/v1/callback reaches a 404, not a handler; inbound callbacks are accepted only over gRPC. Second, CallbackUnifierService.SaveCallbackAsync writes to Redis with TimeSpan.FromDays(30) and to no durable store, so a counterparty bank's record of a payment or settlement is deleted by design 30 days after receipt.
 
 **Evidence.**
 
-- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Program.cs — MapCallbackIngress() + ICallbackSignatureVerifier + ICallbackArchive registrations
-- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Endpoints/CallbackIngressEndpoints.cs — archive-before-2xx, HMAC verify, dead-letter malformed, 503 when secret unconfigured
-- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Services/CallbackUnifierService.cs — ArchiveReceivedAsync archives gRPC/internal callbacks (correlationId else callbackId, SHA-256 digest)
-- Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/{templates/ingress.yaml,values.yaml} — httpPort + optional signing-secret env
-- KoreNet.JPM.Totality/JPMHandlers.Tests/CallbackIngressTests.cs — 5 TestServer tests, 9/9 suite green, dotnet build clean
-- Still outstanding: deploy, jpm-callback-secrets/CALLBACK_SIGNING_SECRET provisioning (>=32 bytes, Key Vault-sourced), duplicate-ingress reconciliation on jpm-callback.korenet.cloud
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier — no Controllers directory; no MapPost or HttpPost anywhere in the project
+- kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 — StringSetAsync with a 30-day TTL is the only persistence
+- Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401
+- Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly
+- KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml — the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress
 
-**Impact.** Closed in code: callbacks now have an authenticated, signature-verified HTTP surface with durable SQL archive (no expiry) ahead of any Redis caching. Not closed in production until deployed and the counterparty contract confirmed.
+**Impact.** A counterparty bank posting a payment or settlement callback over HTTPS reaches a service with no route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, so the evidence of what the bank told us expires well inside any financial retention obligation.
 
-**Remediation risk.** Deploying changes an external counterparty path. The JPMorgan wire contract (path variants, payload schema, JWT expectation) is not in the repo — endpoints are schema-agnostic by design, but owner/counterparty confirmation is required before go-live.
+**Remediation risk.** Blocked on a fact that is not in the repository: the protocol, path and payload JPMorgan actually posts. Building an HTTP endpoint without the counterparty integration specification would be inventing the contract. Confirm whether the bank was ever intended to call gRPC, or whether an HTTP endpoint was assumed and never written, before any code is added. Changing the ingress or deploying a callback processor is a change to an external counterparty path.
 
 **Done when.**
 
-- Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL — code done (dbo.jpm_callback_archive), pending deploy
-- Callback retrievable by correlation id after the cache would have expired — GET endpoint live post-deploy
-- Malformed payload dead-lettered, never 200-ACKed — verified in tests
-- Counterparty-visible acknowledgement matches internal persistence — archive-before-ack verified in tests
-- Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets — chart fixed; live dedupe pending deploy
+- Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL
+- Callback retrievable by correlation id after the cache would have expired
+- Malformed payload dead-lettered, never 200-ACKed
+- Counterparty-visible acknowledgement matches internal persistence
+- Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets
 
 ### G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work
 
 | | |
 |---|---|
 | Severity | **P0** |
-| State | CLOSED |
+| State | PARTIAL |
 | Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -128,7 +127,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. CLOSED 2026-12-04: image provenance resolved — every live pod serves gunicorn truthful_app:app (dynamic Flask backend, truthful_app.py and truthful_pages.py md5-identical to repo HEAD); the fabricated static activity feed exists only in unserved app.py dead code. Duplicate ingresses removed, failed helm release 'superadmin-dashboard' uninstalled, orphaned default-ns deployment deleted; single canonical backend per tier remains (korenet-akskoreneet umbrella at the edge, korenet-superadmin-dashboard internal). Evidence: docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json.
+**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.
 
 **Evidence.**
 
@@ -136,13 +135,10 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
 - services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
 - tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
-- .github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755
-- Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {"detail":"Authentication required"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal
-- Provenance verification 2026-12-04: all live pods run 'gunicorn truthful_app:app'; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f and truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c byte-identical to repo HEAD; live /health returns the truthful observability payload; docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json
 
 **Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
 
-**Remediation risk.** RESOLVED 2026-12-04: provenance established — the running pods were always the repo-built truthful_app entrypoint (md5-verified against HEAD); app.py was dead code. Original risk note: live and repo behaviour appeared divergent because app.py in the image still carried the fabricated feed while never being served.
+**Remediation risk.** The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced — it exists in no repository clone.
 
 **Done when.**
 
@@ -196,16 +192,13 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Code-complete since 2026-09-13 (commit 9d4d48db8b): StandardBankIso20022LedgerAckStore is the DI-registered production store (Program.cs:2351/2553) — durable settlement.payment + settlement.bank_ack writes via FabricDbContext, upsert-per-family idempotency, unknown-UETR acks create ACK_RECEIVED_UNMATCHED payment rows (never dropped), TryGet survives restart. The in-memory ConcurrentDictionary store is no longer DI-registered (unit tests only). 58/58 ack-store tests pass. Deployed: default/korenet-korenet-api runs korenet-api:20261201-282d5a977e — post-dates the 2026-09-13 commit, so the durable store is live. Remaining: observe a real ack row in settlement.bank_ack (requires a live Standard Bank pain.002/pacs.002 or bank poll).
+**Claim.** Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.
 
 **Evidence.**
 
 - Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)
-- KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)
-- KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
-- Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
-- 2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments (2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.
-- 2026-12-05 verification: edge deployment default/korenet-korenet-api (api.korenet.cloud, image 20261204-bd53938913) carries STANDARD_BANK_ISO20022_LIVE=1, STANDARD_BANK_H2H_ARMED=true, STANDARD_BANK_ARMED=true. STANDARD_BANK_WEBHOOK_SECRET is provisioned nowhere (KV koreconfigsa checked) — the push path fails closed 401 by design; the poll path needs no webhook secret. Dual-writer dedupe VERIFIED safe: UpsertAck (EF) and StandardBankBankAckPersister (raw SQL) emit identical SHA-256 lowercase-hex payload hashes and same message_type, so the persister's WHERE NOT EXISTS matches the EF row and inserts nothing — no double-write on one webhook. Non-UUID UETR rejection confirmed correct per ISO 20022 (UETR is defined as UUID). Remaining is purely external: one owner-approved Standard Bank dispatch so a real pain.002/pacs.002 or poll lands an ack row.
+- FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)
+- StandardBankIso20022AckStore — still ConcurrentDictionary
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -239,7 +232,6 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - Tools/seed_nostro_and_payments.py — the seeding source
 - config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)
 - Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision
-- Write-path remediation verified 2026-12-05: NostroAccountIntegrity rejects WF-SPV-* placeholders and non-digit account numbers; IsReconciled/LastReconciliationDate are insert/update-immutable; MarkReconciledAsync is the only flag-setter, gated by AutonomyLatch + statement reference. NEW 2026-12-05: migrations-sql/nostro-integrity-constraints.sql adds NOT VALID CHECK constraints on fabric.nostro_accounts — bank-issued digit-only account_number and is_reconciled=>=last_reconciliation_date — closing the raw-SQL bypass-writer hole at the store (constraints reject all new/updated rows immediately; existing 408 rows grandfathered until the gated data-repair runbook quarantines them, after which they can be VALIDATEd).
 
 **Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and overstates by 3.22x from duplicates alone, before the cross-currency addition and the float type. A payment sourced from such a row has no funding.
 
@@ -258,7 +250,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
 | Brownfield mode | REPAIR |
 | Wave | 2 |
@@ -267,15 +259,13 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Bridge built AND deployed 2026-12-03 (commit 5bce21c79a): producers emit full-fidelity BankStatementIngest messages (source_sha256 over raw received bytes, period dates, booking_date/end_to_end_id/bank_reference/remittance per entry); KoreNet.Ops.Workers hosts BankStatementBridgeWorker consuming banking-rail-events -> IngestBankStatementRequest -> korenet-azuresql-host:8081 with RecordCollectionAttempt + dead-letter/abandon discipline. DEPLOYED: SB subscription korenet-ops-bank-statement-bridge on korenet-servicebus-premium/banking-rail-events; korenet-ops-ops-workers rolled to korenet-ops-workers@sha256:93c4ff74 (logs: 'BankStatementBridgeWorker listening on banking-rail-events/korenet-ops-bank-statement-bridge -> http://korenet-azuresql-host:8081'); bank-ledger-puller CronJob on bank-ledger-puller@sha256:e491bfcb, manual job Completed cleanly (ingested:0 — honest, no bank channel delivers yet). Remaining: first real bank-originated statement — still requires owner-side bank material (KSSCP 46 bindings PROVISIONED_AWAITING_ENDPOINT, SFTP/EBICS credentials pending). Original finding: the previously recorded claim - that no statement table exists - missed settlement.inward_statements and settlement.inward_statement_entries (41-schema estate, properly modelled with raw_payload_hash/evidence_ref provenance) — both hold ZERO rows; inward-confirmation-ingestor does write them (traffic issue, not missing producer). Every is_reconciled flag in the estate therefore remains self-asserted.
+**Claim.** The previously recorded claim - that no statement table exists - searched for BankStatements, BankTransactions, StatementLines and bank_statements and missed the tables that are there. settlement.inward_statements and settlement.inward_statement_entries exist across the 41-schema estate and are properly modelled: statement_reference, sequence_number, opening and closing balance with dates, raw_payload_hash and evidence_ref for provenance, and per-entry value_date vs entry_date, credit_debit, is_reversal, account_servicer_reference and uetr. Both hold ZERO rows. The conclusion therefore stands - every is_reconciled flag in the estate is self-asserted, including all 408 nostro rows - but the missing work is a bank feed, not a schema.
 
 **Evidence.**
 
 - Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
 - korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
 - Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0
-- Full producer-path audit 2026-12-03: a SECOND statement store exists — src/KoreNet.AzureSql BankStatement/BankStatementEntry/BankStatementCollection (KoreNetSqlDbContext DbSets, migration 20260921020524, gRPC IngestBankStatement/GetBankStatement/ListStatements/FindEntryByUetr/RecordCollectionAttempt in korenet_data.proto, idempotent on (BankBic, StatementId)) — and NO client anywhere in the repo calls the ingest RPC
-- Existing pipelines (bank_ledger_ingestion -> banking-rail-events Service Bus topic, h2h_statement_channel MT940/camt.053, standard_bank/csob_sk collectors, KSSCP feed sweep 46 bindings all PROVISIONED_AWAITING_ENDPOINT, Correspondent MirrorStatement store, inward-collector -> ICI) all write elsewhere — none reach either statement store
 
 **Impact.** Reconciliation is unattainable in practice while the statement store is empty, so no reconciliation flag anywhere in the estate is evidence-backed. The blocker is narrower than recorded: the modelling is done and the remaining work is connecting a real bank channel to it.
 
@@ -343,7 +333,6 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
 - korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
 - korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
-- 2026-12-03 deployment: POST /api/universal/ledger/post is live behind authorization and the Service Bus core-ledger-entries topic plus universal-settlement-oracle subscription now exist. This establishes a candidate canonical write/fanout path, but convergence is not proven: no owner-approved financial write was executed and the legacy divergent stores remain populated.
 
 **Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
 
@@ -377,8 +366,6 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - Recorded finding: standard-bank-rails-credential-state
 - services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour
 - korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate
-- Full per-bank audit 2026-12-03 (config/banking/rails-credentials-audit.md + cronjob SPC mappings): Standard Bank H2H is the provisioned-pattern reference (KV STANDARD-BANK-* -> SPC + dedicated CSI secret-provider-standardbank.yaml -> sb-edge allowlisted egress); Capitec best-covered; FNB/Absa/Nedbank/Investec/TymeBank/BankZero PARTIAL (client-id/secret only, endpoint registry defaults); Stanlib + EFG LU + Morgan Stanley/ABN AMRO/Clearstream/Euroclear/Aceudo placeholders REPLACE_ME; CSOB-SK SFTP/EBICS/FTPS mapped but values pending (private-key path incomplete); SGBD BH has no SPC/KV mapping or feed binding at all; ~20 US/international stubs unmapped
-- KSSCP feeds.v1.json: 46 bank bindings ALL PROVISIONED_AWAITING_ENDPOINT — no bank-side channel material delivered
 
 **Impact.** No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.
 
@@ -395,7 +382,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P1** |
-| State | CLOSED |
+| State | OPEN |
 | Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -404,28 +391,27 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | LOW |
 | Closable by | HUMAN |
 
-**Claim.** RESOLVED: all six named scripts no longer fabricate a counterparty acknowledgement. absa_treasury_mj_laas_100m_gfo, absa_treasury_mj_laas_30m_gfo, comprehensive_forced_operations and wells_fargo_cottonwood_title_500m_gfo were converted to hash-bound offline proposal adapters (no execution capability, no ack literals). absa_uganda_treasury_transfer_150k_usd_joel_cox now records ack_type UNVERIFIED with every ack detail already UNVERIFIED; hamilton_150m_kip_resync now reports funds_credited/funds_spendable as NOT_EVIDENCED, matching its own _w12_defabricate convention. Both removed from tests/test_no_fabricated_bank_acknowledgements.py UNREMEDIATED.
+**Claim.** Six scripts still assert a counterparty outcome without a verified acknowledgement: absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, comprehensive_forced_operations, hamilton_150m_kip_resync, wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.
 
 **Evidence.**
 
-- tests/test_no_fabricated_bank_acknowledgements.py — burn-down list no longer contains any of the six
+- tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6
 - services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
-- Scripts/convert_offline_financial_proposals.py + docs/omega-gap-matrix/REMAINING_INPUT_BLOCKERS.json — the conversion path used for the four non-compiling scripts
 
 **Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
 
-**Remediation risk.** None outstanding — no deletion was required; scripts were de-fabricated in place or already converted to offline proposal adapters.
+**Remediation risk.** Deletion needs owner approval; these are financial scripts.
 
 **Done when.**
 
-- None of the six named scripts appears in tests/test_no_fabricated_bank_acknowledgements.py UNREMEDIATED and none matches FABRICATION_PATTERN
+- BASELINE_UNREMEDIATED_COUNT reaches zero
 
 ### G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers
 
 | | |
 |---|---|
 | Severity | **P1** |
-| State | CLOSED |
+| State | PARTIAL |
 | Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
 | Brownfield mode | INTEGRATE |
 | Wave | 2 |
@@ -434,15 +420,13 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths. RESOLVED 2025-12-03 (commit b1bd1f0fff): all four direct ISO 20022 dispatch paths now reserve.
+**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.
 
 **Evidence.**
 
 - `KoreNet.API/Services/TreasuryReservationService.cs`
 - KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
 - Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
-- b1bd1f0fff: FNB/StandardBank/Capitec orchestration services already wired (prior waves, verified); AbnAmroApiService.InitiateAsync now calls ReserveAsync before any network I/O, releases on failure, resolves commit/release on polled bank status (ACCC/SETTLED->commit, RJCT/DECLIN->release, ambiguous->stays reserved). Fail-closed via AbnAmroApi:RequireReservation (default true), 72h TTL parity. 20/20 AbnAmro + 78/78 Iso20022 tests green.
-- Residual: paymentId->reservationId mapping is in-memory (pod restart loses it; reservation stays RESERVED until TTL sweep — funds held not lost); reserved amount comes from request field not pain.001 XML (future hardening: cross-check).
 
 **Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
 
@@ -468,14 +452,11 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | OPERATOR |
 
-**Claim.** Root cause identified 2026-12-03: there is no korenetprod NAMESPACE — 'korenetprod' is the AKS resource group/cluster identity. The real duplication is default<->korenet on akskoreneet: default holds a stale REVISION-1 helm release 'korenet' from 2026-04-14 never uninstalled, while korenet is the ArgoCD-managed umbrella (installed 2026-10-20, ApplicationSet korenet-umbrella-multicluster). Duplicated firing pairs confirmed live: credit-settlement (*/15 both), credit-reconciler (*/10 both), lick-autofix TRIPLE-firing (default + two korenet copies). Inverted ownership: default/korenet-ledger-monitor runs the real ledger_monitor.py while the korenet twin is an exit-0 stub. The recorded pay-recon 'mutating POST + || true' object does NOT exist live or in repo — repo copy is a suspended health-check GET. One real || true success-masker WAS found and fixed: sentinel-trigger-checks-cronjob.yaml ran sentinel_trigger_checks.py || true, hiding T01-T04 security findings — exit code now propagates (manifest fix committed; apply is owner-gated).
+**Claim.** pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler and ledger monitor.
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)
-- Live analysis 2026-12-03: helm list -A shows default fleet rev1 2026-04-14 vs korenet rev3+ 2026-10-20 ArgoCD-managed; 78 cronjobs enumerated, duplication matrix built
-- deploy/k8s/sentinel/sentinel-trigger-checks-cronjob.yaml — || true removed from sentinel_trigger_checks.py invocation (exits 1 on T01-T04 findings)
-- Owner decision needed: uninstall/suspend stale default-ns helm release 'korenet' — resolves all default<->korenet duplication but default-only jobs (broker-bridge-sync, lick-key-sync, crm-crypto-reconciliation, intel/omega jobs) target default-ns resources and must be verified first
 
 **Impact.** A deliberate operator control was silently defeated by a duplicate namespace, and the success signal is meaningless. Financial jobs are double-firing.
 
@@ -555,7 +536,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P2** |
-| State | CLOSED |
+| State | OPEN |
 | Families | F60 PAYMENT RAILS, F63 CLEARING |
 | Brownfield mode | REUSE |
 | Wave | 3 |
@@ -564,15 +545,11 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000. RESOLVED as correct-constraint documentation: enforcement verified in committed code.
+**Claim.** PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000.
 
 **Evidence.**
 
-- `KoreNet.API/Controllers/PayShapController.cs:157`
-- PayShapService.cs:26,65-67,82-83,109-110 — MaxTxnAmountZar=3000m, ArgumentException above limit
-- Workers/Rails/PayShapRailProvider.cs:22,53-55,67-76 — CanHandle refuses >R3,000 ZAR so over-limit value falls through to the next rail; explicit PayShap instructions fail visibly
-- MovementOrchestratorWorker.cs:179-189 + TransferRailRoutingService.cs:36-49 — CanHandle-gated selection, unmatched transfers DLQ not PayShap
-- Caveat: dailyLimitZar is declared metadata only — no cumulative daily tracking exists; per-transaction enforcement satisfies the stated validation.
+- `KoreNet.API/Controllers/PayShapController.cs:161`
 
 **Impact.** Any treasury-value proposal routed over PayShap is off by roughly six orders of magnitude. The Standard Bank H2H on-us book transfer is the correct rail for that value band.
 

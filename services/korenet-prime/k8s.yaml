@@ -52,24 +52,6 @@ spec:
               value: "true"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: ""  # set to enable the Service Bus event sink (Workload Identity)
-            # Workstream A fleet self-liveness: KoreNet Prime emits only its own
-            # fleet-registry bot identity; secrets remain Key Vault references.
-            - name: FLEET_AGENT_ID
-              value: "6479bf13-bfc5-4524-ac92-229400f56156"
-            - name: FLEET_SELF_HEARTBEAT_ENABLED
-              value: "true"
-            - name: KORENET_API_BASE
-              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-            - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-bond-connection-string
             - name: KORENET_PRIME_EVENT_TOPIC
               value: "sentinel-events"
             # Event Fabric (capability #7) additional sinks — optional, Workload Identity.

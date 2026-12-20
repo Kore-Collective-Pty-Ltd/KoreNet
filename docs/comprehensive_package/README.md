@@ -27,7 +27,7 @@
 
 ### Portal Access
 - **URL:** https://cards.korenet.cloud/login
-- **Initial Password:** <redacted:rotate> (change required on first login)
+- **Initial Password:** KoreOne2024! (change required on first login)
 - **MFA:** Required for all accounts
 
 ## Production Endpoints

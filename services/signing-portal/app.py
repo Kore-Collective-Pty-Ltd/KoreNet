@@ -29,7 +29,6 @@ import os
 import sys
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
 
 from flask import (
     Flask,
@@ -49,7 +48,6 @@ if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
 import signing_mcp  # noqa: E402
-import quorum_sign  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
@@ -133,75 +131,6 @@ def _is_signer_pending(env: dict, email: str) -> bool:
         s["email"].lower() == email and s["status"] == "pending"
         for s in env.get("signers", [])
     )
-
-
-def _quorum_context(env: dict, user: dict) -> Optional[dict]:
-    """If this envelope is a quorum-request projection, return signing context."""
-    try:
-        payload_obj = json.loads(env.get("payload") or "{}")
-    except (ValueError, TypeError):
-        return None
-    if payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
-        return None
-    request_doc = payload_obj.get("request") or {}
-    request_id = request_doc.get("requestId") or ""
-    if not request_id:
-        return None
-
-    signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
-    authorized = {
-        s.get("signerId")
-        for s in request_doc.get("authorizedSigners", [])
-    }
-    registry = quorum_sign.registry_read(request_id)
-    portal_voted = {s.get("signerId") for s in registry.get("signatures", [])}
-    # Merge signatures already committed in the request file itself.
-    file_voted = {s.get("signerId") for s in request_doc.get("signatures", [])}
-    voted = portal_voted | file_voted
-    via_portal = portal_voted
-
-    id_to_email = {sid: email for email, sid in quorum_sign.EMAIL_TO_SIGNER.items()}
-
-    status = quorum_sign.quorum_status(request_doc)
-    # Overlay portal-minted votes so the UI reflects registry state.
-    status["signed"] = sorted(voted)
-    status["pending"] = [
-        s["signerId"]
-        for s in request_doc.get("authorizedSigners", [])
-        if s["signerId"] not in voted
-    ]
-    status["obtained"] = len(voted) >= status["required"]
-    signer_rows = [
-        {
-            "signerId": s["signerId"],
-            "email": id_to_email.get(s["signerId"], ""),
-            "voted": s["signerId"] in voted,
-            "viaPortal": s["signerId"] in via_portal,
-            "viaFile": s["signerId"] in file_voted,
-        }
-        for s in request_doc.get("authorizedSigners", [])
-    ]
-
-    latest = None
-    for s in registry.get("signatures", []):
-        if s.get("signerId") == signer_id:
-            latest = s
-
-    return {
-        "requestId": request_id,
-        "runbookId": request_doc.get("runbookId"),
-        "status": status,
-        "mySignerId": signer_id,
-        "myAuthorized": bool(signer_id and signer_id in authorized),
-        "myVoted": bool(signer_id and signer_id in voted),
-        "mySignature": latest,
-        "signerRows": signer_rows,
-        "canVote": bool(
-            signer_id
-            and signer_id in authorized
-            and signer_id not in voted
-        ),
-    }
 
 
 def _build_signature(*, envelope: dict, user: dict, method: str, value: str) -> dict:
@@ -457,7 +386,6 @@ _ENVELOPE_BODY = """
 
 <div class="card">
     <h2>Signers</h2>
-    <div class="hint" style="margin-bottom:10px">Approval quorum: {{ env.quorumSize or env.signers|length }} of {{ env.signers|length }} valid signature(s) required.</div>
     <table>
         <tr><th>#</th><th>Signer</th><th>Status</th><th>Signature</th></tr>
         {% for s in env.signers %}
@@ -488,50 +416,6 @@ _ENVELOPE_BODY = """
         {% endfor %}
     </table>
 </div>
-
-{% if quorum %}
-<div class="card">
-    <h2>Sovereign quorum — {{ quorum.runbookId }}</h2>
-    <div class="row">
-        <div><label>Request</label><div style="font-size:12px;word-break:break-all">{{ quorum.requestId }}</div></div>
-        <div><label>Quorum</label><div style="font-size:13px">{{ quorum.status.signed|length }}/{{ quorum.status.required }} required</div></div>
-        <div><label>State</label><div style="font-size:13px">{% if quorum.status.obtained %}<span style="color:#00ff88">QUORUM REACHED (portal registry)</span>{% else %}collecting signatures{% endif %}</div></div>
-    </div>
-    <table>
-        <tr><th>Signer</th><th>Email</th><th>Quorum vote</th></tr>
-        {% for row in quorum.signerRows %}
-        <tr>
-            <td>{{ row.signerId }}</td>
-            <td>{{ row.email }}</td>
-            <td>{% if row.voted %}<span style="color:#00ff88">signed{% if row.viaPortal %} (portal){% elif row.viaFile %} (committed){% endif %}</span>{% else %}<span style="color:#8b949e">pending</span>{% endif %}</td>
-        </tr>
-        {% endfor %}
-    </table>
-    <div class="hint" style="margin-top:8px">
-        This button casts the <b>authoritative</b> Ed25519 quorum signature using your
-        sovereign signing key held in Key Vault (signing-portal-wi, secret-scoped).
-        The private key never leaves the vault boundary; only the signature is recorded.
-        Signatures must still be merged into
-        <code>docs/runbooks/registration/QUORUM_REQUEST_*.json</code> to satisfy the runbook gate.
-    </div>
-    {% if quorum.mySignature %}
-    <div class="sig-block" style="margin-top:10px">
-        <div class="sig-meta">Your quorum signature ({{ quorum.mySignature.signerId }}):<br>
-        <span style="word-break:break-all">{{ quorum.mySignature.signatureB64 }}</span><br>
-        signed {{ quorum.mySignature.signedUtc }}</div>
-    </div>
-    {% endif %}
-    {% if quorum.canVote %}
-    <form method="post" action="{{ url_for('quorum_sign_envelope', envelope_id=env.id) }}" style="margin-top:12px" onsubmit="return confirm('Cast your sovereign Ed25519 quorum signature for {{ quorum.requestId }}? This is the authoritative governance vote.')">
-        <button type="submit" class="btn primary">Cast quorum signature as {{ quorum.mySignerId }}</button>
-    </form>
-    {% elif quorum.myVoted %}
-    <div class="hint" style="margin-top:10px;color:#00ff88">You have already voted in this quorum.</div>
-    {% elif not quorum.myAuthorized %}
-    <div class="hint" style="margin-top:10px">Your account is not an authorized signer on this request.</div>
-    {% endif %}
-</div>
-{% endif %}
 
 {% if env.creatorSignature %}
 <div class="card">
@@ -623,10 +507,6 @@ _NEW_ENVELOPE_BODY = """
         <input type="text" name="signers" required placeholder="alice@korenet.cloud, bob@korenet.cloud">
         <div class="hint">Include yourself ({{ user.email }}) if you also need to sign. Each signer must hold a KoreNet M365 login.</div>
 
-        <label>Approval quorum — signatures required (optional)</label>
-        <input type="number" name="quorum_size" min="1" placeholder="Leave blank to require every signer">
-        <div class="hint">Use 1 for “send to everyone, first valid signature completes”. The envelope still routes to every listed signer.</div>
-
         <label>Your signature (creator)</label>
         <input type="text" name="creator_signature" placeholder="{{ user.name }}">
         <div class="hint">Typed name adopted as your signature on the payload at creation.</div>
@@ -704,14 +584,6 @@ def new_envelope():
         if e.strip()
     ]
     signers = [{"email": e} for e in signer_emails]
-    quorum_size = None
-    quorum_raw = (request.form.get("quorum_size") or "").strip()
-    if quorum_raw:
-        try:
-            quorum_size = int(quorum_raw)
-        except ValueError:
-            flash("Approval quorum must be a whole number.", "err")
-            return _page("New Envelope", _NEW_ENVELOPE_BODY, user=user), 400
 
     creator_sig = None
     typed = (request.form.get("creator_signature") or "").strip()
@@ -740,7 +612,6 @@ def new_envelope():
             signers=signers,
             message=message,
             creator_signature=creator_sig,
-            quorum_size=quorum_size,
         )
     except StoreError as exc:
         flash(str(exc), "err")
@@ -766,7 +637,6 @@ def envelope_detail(envelope_id: str):
         chain = STORE.verify_audit_chain(envelope_id)
     except StoreError:
         chain = {"ok": False, "entries": 0}
-    quorum = _quorum_context(env, user)
     return _page(
         env["subject"],
         _ENVELOPE_BODY,
@@ -774,87 +644,9 @@ def envelope_detail(envelope_id: str):
         user=user,
         pill=_pill,
         chain=chain,
-        quorum=quorum,
         can_sign=env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
         is_creator=is_creator,
     )
-
-
-@app.route("/envelope/<envelope_id>/quorum-sign", methods=["POST"])
-def quorum_sign_envelope(envelope_id: str):
-    """Cast the authoritative Ed25519 quorum vote for a projected request.
-
-    The signature is produced with the signer's sovereign-signing-key-* secret
-    fetched from Key Vault via the pod's dedicated workload identity. The key
-    is used in memory only; only the signatureB64 is persisted (registry on
-    the shared volume + this envelope's audit trail).
-    """
-    user = _current_user()
-    env = STORE.get(envelope_id)
-    if env is None:
-        abort(404)
-    quorum = _quorum_context(env, user)
-    if quorum is None:
-        abort(404)
-    if not quorum["canVote"]:
-        flash("You are not an eligible pending signer for this quorum request.", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-
-    try:
-        payload_obj = json.loads(env.get("payload") or "{}")
-        request_doc = payload_obj["request"]
-        signature = quorum_sign.sign_quorum_request(request_doc, quorum["mySignerId"])
-    except quorum_sign.QuorumSignError as exc:
-        log.warning("quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc)
-        flash(f"Quorum signing failed (fail-closed): {exc}", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-    except Exception as exc:  # noqa: BLE001
-        log.exception("quorum sign unexpected error")
-        flash(f"Quorum signing failed: {type(exc).__name__}", "err")
-        return redirect(url_for("envelope_detail", envelope_id=envelope_id))
-
-    quorum_sign.registry_add(quorum["requestId"], signature)
-
-    # Also mark the portal envelope signer as signed so the UI reflects it.
-    if _is_signer_pending(env, user["email"]):
-        ts = _now_iso()
-        env_signature = {
-            "method": "quorum-ed25519",
-            "value": signature["signatureB64"],
-            "payloadSha256": env.get("payloadSha256"),
-            "signedAt": ts,
-            "signer": {"email": user["email"], "name": user["name"]},
-            "signatureDigest": signature_digest(
-                payload_sha256=env.get("payloadSha256") or "",
-                signer_email=user["email"],
-                method="quorum-ed25519",
-                value=signature["signatureB64"],
-                ts=ts,
-            ),
-            "quorumRequestId": quorum["requestId"],
-            "quorumSignerId": quorum["mySignerId"],
-        }
-        try:
-            STORE.record_signature(
-                envelope_id=envelope_id,
-                signer_email=user["email"],
-                signature=env_signature,
-                actor_ip=_actor_ip(),
-            )
-        except StoreError as exc:
-            log.warning("envelope signature record failed: %s", exc)
-
-    reg = quorum_sign.registry_read(quorum["requestId"])
-    obtained = len({s.get("signerId") for s in reg.get("signatures", [])}) >= int(
-        (payload_obj.get("request") or {}).get("quorumPolicy", {}).get("quorumSize", 3)
-    )
-    flash(
-        f"Quorum signature cast as {quorum['mySignerId']} "
-        f"(signatureB64 recorded in portal registry). "
-        + ("QUORUM REACHED in portal registry." if obtained else "Waiting on remaining signers."),
-        "ok",
-    )
-    return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
 
 @app.route("/envelope/<envelope_id>/sign", methods=["POST"])

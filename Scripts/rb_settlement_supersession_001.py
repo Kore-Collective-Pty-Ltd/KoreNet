@@ -37,7 +37,6 @@ import os
 import re
 import subprocess
 import sys
-from contextlib import closing
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -50,21 +49,9 @@ from Scripts.rb_settlement_identity_repair_001 import extract  # noqa: E402
 
 RUNBOOK_ID = "RB-SETTLEMENT-SUPERSESSION-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+DATABASE = "korenet_fabric"
 
-# Azure SQL (PostgreSQL is retired). The database is pinned exactly as the
-# legacy path pinned korenet_fabric, so a connection string that points at any
-# other catalogue cannot silently redirect the write.
-DATABASE = "KoreNetProd"
-SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
-SECRET_NAMESPACE = "default"
-SECRET_NAME = "korenet-secrets"
-SECRET_KEY = "sql-connection-string"
-
-# PostgreSQL text comparison is case-sensitive; the Azure SQL default collation
-# is not. A binary collation keeps twin lookup exactly as strict as it was.
-_BIN = "COLLATE Latin1_General_100_BIN2"
-
-_UNIDENTIFIED = "(uetr IS NULL OR TRIM(uetr) = '')"
+_UNIDENTIFIED = "(uetr IS NULL OR btrim(uetr) = '')"
 
 REASON = (
     "degraded TT duplicate of authoritative VFC leg; identical on all financial fields"
@@ -85,60 +72,35 @@ class Pair:
 
 
 def _connection_string() -> str:
-    """Resolve the Azure SQL connection string, fail closed. Never printed.
-
-    The shared helper's environment resolution (``KORENET_SQL_CONNECTION_STRING``
-    first) wins; otherwise the Key Vault-backed cluster secret is read.
-    """
-    from Scripts._sql_env import try_sql_connection_string
-
-    conn = try_sql_connection_string(SQL_ENV_VAR)
-    if not conn:
-        out = subprocess.run(
-            [
-                "kubectl",
-                "--context",
-                "akskoreneet",
-                "-n",
-                SECRET_NAMESPACE,
-                "get",
-                "secret",
-                SECRET_NAME,
-                "-o",
-                "json",
-            ],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=True,
-        ).stdout
-        encoded = (json.loads(out).get("data") or {}).get(SECRET_KEY)
-        if not encoded:
-            raise RuntimeError(
-                f"FAIL-CLOSED: secret {SECRET_NAMESPACE}/{SECRET_NAME} has no "
-                f"'{SECRET_KEY}' key"
-            )
-        conn = base64.b64decode(encoded).decode().strip()
-    if not conn or re.match(r"(?i)^\s*postgres(ql)?://", conn):
-        raise RuntimeError(
-            "FAIL-CLOSED: resolved connection string is not an Azure SQL "
-            "connection string; PostgreSQL is retired."
-        )
-    return conn
-
-
-def _connect():
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    from Scripts._sql_env import connect, to_pyodbc
-
-    return connect(to_pyodbc(_connection_string()), timeout=30, database=DATABASE)
+    out = subprocess.run(
+        [
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+    raw = base64.b64decode(
+        json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
+    ).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", raw, count=1)
 
 
 def plan(cursor) -> tuple[list[Pair], list[str]]:
     """Return (exact pairs, notes about everything deliberately skipped)."""
     cursor.execute(
         f"SELECT id, currency, amount, created_at, metadata "
-        f"FROM fabric.settlement_transactions WHERE {_UNIDENTIFIED}"
+        f"FROM settlement_transactions WHERE {_UNIDENTIFIED}"
     )
     candidates = []
     for row_id, currency, amount, created_at, metadata in cursor.fetchall():
@@ -151,7 +113,7 @@ def plan(cursor) -> tuple[list[Pair], list[str]]:
     for row_id, currency, amount, created_at, uetr in candidates:
         cursor.execute(
             "SELECT id, currency, amount, created_at, payment_id "
-            f"FROM fabric.settlement_transactions WHERE uetr {_BIN} = ? AND id <> ?",
+            "FROM settlement_transactions WHERE uetr = %s AND id <> %s",
             (uetr, row_id),
         )
         twins = cursor.fetchall()
@@ -183,18 +145,10 @@ def assert_no_chains(cursor, pairs: list[Pair]) -> None:
             "itself superseded. Refusing - resolve the chain first."
         )
 
-    # One JSON array parameter per id set replaces PostgreSQL's uuid[]: no
-    # 2100-parameter ceiling, and a malformed id fails the CAST.
     cursor.execute(
         "SELECT duplicate_id FROM kore_control.settlement_supersession "
-        "WHERE duplicate_id IN "
-        "(SELECT CAST([value] AS uniqueidentifier) FROM OPENJSON(?)) "
-        "OR authoritative_id IN "
-        "(SELECT CAST([value] AS uniqueidentifier) FROM OPENJSON(?))",
-        (
-            json.dumps([p.duplicate_id for p in pairs]),
-            json.dumps([p.authoritative_id for p in pairs]),
-        ),
+        "WHERE duplicate_id = ANY(%s::uuid[]) OR authoritative_id = ANY(%s::uuid[])",
+        ([p.duplicate_id for p in pairs], [p.authoritative_id for p in pairs]),
     )
     existing = [str(r[0]) for r in cursor.fetchall()]
     if existing:
@@ -222,16 +176,13 @@ def report(pairs: list[Pair], skipped: list[str]) -> None:
 
 
 def execute(cursor, pairs: list[Pair]) -> int:
-    require_autonomy(cursor, "settlement_supersession", dialect="mssql")
+    require_autonomy(cursor, "settlement_supersession")
     assert_no_chains(cursor, pairs)
     for p in pairs:
-        # recorded_at_utc carried DEFAULT now() in PostgreSQL; the Azure SQL
-        # table has no default, so the server clock is supplied explicitly.
         cursor.execute(
             "INSERT INTO kore_control.settlement_supersession "
-            "(duplicate_id, authoritative_id, uetr, currency, amount, reason, "
-            "recorded_at_utc, recorded_by) "
-            "VALUES (?, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?)",
+            "(duplicate_id, authoritative_id, uetr, currency, amount, reason, recorded_by) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
             (
                 p.duplicate_id,
                 p.authoritative_id,
@@ -251,10 +202,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
+    import psycopg
+
     try:
-        # closing() releases the connection; the inner ``with conn`` commits on
-        # a clean exit and rolls back on any exception (legacy driver semantics).
-        with closing(_connect()) as conn, conn:
+        with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
             with conn.cursor() as cursor:
                 pairs, skipped = plan(cursor)
                 report(pairs, skipped)

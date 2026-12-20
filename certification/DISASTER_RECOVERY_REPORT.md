@@ -1,6 +1,6 @@
 # Disaster Recovery Report
 
-Release: `rel-2026-10-20-fleet-c6d03ceb7f07`
+Release: `UNASSIGNED`
 Internal evidence review only; not external accreditation or sovereign certification.
 
 Verdict: **NOT_CERTIFIED**

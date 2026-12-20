@@ -1,0 +1,108 @@
+# Benjii Prime — PATH-RESTRICTED public ingress.
+#
+# The core service (k8s.yaml) is ClusterIP-only by design because Benjii Prime is
+# the sovereign SINGLE_AUTHORITY control plane (KoreID mint/verify, decision
+# aggregation, ML-deployment gating, kill-switch). This ingress exposes ONLY the
+# app-facing surface the KoreNation mobile app and the Benjii Prime Windows
+# orchestrator actually call — read/observe, gated-proposal planning, fail-closed
+# docs-sync, and CRM/memory/presence app data — and deliberately does NOT route
+# the sovereign-authority MUTATION paths, which stay internal:
+#
+#   NOT exposed (internal only): /api/v1/prime/instances, /drift,
+#   /ml-deployments/approve, /decisions/aggregate, /ingest-cycle, koreid mint/verify/validate,
+#   the kill-switch scenario, and runtime/release readiness.
+#
+#   Exposed KoreID surface: ONLY /api/v1/koreid/verify-lineage -- a read-only, fail-closed
+#   Phase-4 lineage-validation endpoint for verified external adapters (e.g. Vector Zulu).
+#   It leaks no registry/table/other identity and mutates nothing; mint/verify/validate
+#   stay internal.
+#
+# Auth posture: QUEST enforcement stays report-only (QUEST_ENFORCE unset) because
+# the mobile/desktop clients are unauthenticated fetch clients that cannot present
+# a JWT + LICK + KoreID; enabling it would 401 every call. The zero-trust auth-url
+# used by other benjii ingresses is intentionally omitted here for the same reason.
+# Protection is therefore: path restriction + TLS + rate limiting + ModSecurity.
+# Every exposed endpoint is read-only, a gated proposal, or fail-closed; none moves
+# money, arms a corridor, or mutates the authority registry.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: benjii-prime
+  namespace: default
+  labels:
+    app: benjii-prime
+    app.kubernetes.io/name: benjii-prime
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - benjii-prime.korenet.cloud
+        - benjiiprime.korenet.cloud
+        - benjiimirror.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: benjii-prime.korenet.cloud
+      http: &benjiiPrimeRoutes
+        paths:
+          # ---- honest service index ----
+          - path: /
+            pathType: Exact
+            backend: &benjiiPrime
+              service:
+                name: benjii-prime
+                port:
+                  number: 80
+          # ---- liveness / readiness ----
+          - path: /health
+            pathType: Prefix
+            backend: *benjiiPrime
+          - path: /healthz
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- read-only integration status ----
+          - path: /api/v1/agentos/overview
+            pathType: Exact
+            backend: *benjiiPrime
+          - path: /api/v1/controlplane/bindings
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- read / observe ----
+          - path: /api/v1/prime/operational
+            pathType: Prefix
+            backend: *benjiiPrime
+          - path: /api/v1/prime/status
+            pathType: Exact
+            backend: *benjiiPrime
+          - path: /api/v1/prime/autonomy-policy
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- gated-proposal planning (returns proposals; never executes) ----
+          - path: /api/v1/prime/orchestrate
+            pathType: Prefix
+            backend: *benjiiPrime
+          # ---- mesh event stream (read) ----
+          - path: /api/v1/mesh/records
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- shared VectorMesh memory + presence ----
+          - path: /api/v1/memory
+            pathType: Prefix
+            backend: *benjiiPrime
+          - path: /api/v1/presence
+            pathType: Prefix
+            backend: *benjiiPrime
+          # ---- read-only KoreID lineage validation ----
+          - path: /api/v1/koreid/verify-lineage
+            pathType: Exact
+            backend: *benjiiPrime
+    - host: benjiiprime.korenet.cloud
+      http: *benjiiPrimeRoutes
+    - host: benjiimirror.korenet.cloud
+      http: *benjiiPrimeRoutes

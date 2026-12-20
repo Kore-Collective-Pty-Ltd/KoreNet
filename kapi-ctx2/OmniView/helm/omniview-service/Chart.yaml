@@ -1,0 +1,15 @@
+apiVersion: v2
+name: omniview-service
+description: OmniView Universal Visibility Service for KoreNet
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - omniview
+  - visibility
+  - transactions
+  - ledger
+maintainers:
+  - name: Kore Collective
+    email: devops@korenet.cloud

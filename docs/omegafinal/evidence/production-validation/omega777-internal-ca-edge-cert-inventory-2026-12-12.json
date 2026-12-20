@@ -1,0 +1,214 @@
+{
+  "timestampUtc": "2026-12-12T16:11:33Z",
+  "operation": "inspect-sa-edge-internal-ca-certificates",
+  "secrets": [
+    {
+      "namespace": "bank-sbzazajj",
+      "secret": "standard-bank-client-ca",
+      "present": true,
+      "type": "Opaque",
+      "dataKeys": [
+        "ca.crt"
+      ],
+      "certificates": [
+        {
+          "key": "ca.crt",
+          "subject": "CN=KoreNet-standard-bank-Edge-Client-CA",
+          "issuer": "CN=KoreNet-standard-bank-Edge-Client-CA",
+          "notBefore": "Oct  5 11:07:38 2026 GMT",
+          "notAfter": "Oct  2 11:07:38 2036 GMT",
+          "sha256Fingerprint": "0D:34:91:62:15:FA:8C:5A:A8:22:16:CE:A4:DC:D1:0B:AE:86:EC:A1:89:A4:60:EC:86:81:B2:12:BE:F4:B2:69",
+          "subjectAltName": ""
+        }
+      ],
+      "keyMatches": {}
+    },
+    {
+      "namespace": "bank-sbzazajj",
+      "secret": "standard-bank-edge-tls",
+      "present": true,
+      "type": "kubernetes.io/tls",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ],
+      "certificates": [
+        {
+          "key": "tls.crt",
+          "subject": "CN=standardbank.edge.korenet.cloud",
+          "issuer": "CN=KoreNet-standard-bank-Edge-Client-CA",
+          "notBefore": "Oct  5 11:07:39 2026 GMT",
+          "notAfter": "Jan  7 11:07:39 2029 GMT",
+          "sha256Fingerprint": "80:BD:3F:71:EB:3B:C9:A0:22:AC:34:26:7E:D2:0A:9B:CB:F9:F9:11:09:77:55:22:B6:6C:01:35:8A:55:F7:87",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:standardbank.edge.korenet.cloud "
+        }
+      ],
+      "keyMatches": {
+        "tls.crt/tls.key": true
+      }
+    },
+    {
+      "namespace": "bank-sbzazajj",
+      "secret": "sbzazajj-client-cert",
+      "present": true,
+      "type": "Opaque",
+      "dataKeys": [
+        "ca.crt",
+        "client-chain.pem",
+        "tls.crt",
+        "tls.key"
+      ],
+      "certificates": [
+        {
+          "key": "ca.crt",
+          "subject": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:09:50 2026 GMT",
+          "notAfter": "Nov 28 14:09:50 2036 GMT",
+          "sha256Fingerprint": "63:95:D0:04:BF:19:C1:C7:3A:7E:E5:34:20:C1:3D:09:41:0B:9C:2D:9A:98:64:78:AF:14:9A:01:8A:38:AA:AB",
+          "subjectAltName": ""
+        },
+        {
+          "key": "tls.crt",
+          "subject": "CN=korenet-edge-client-sbzazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:17:07 2026 GMT",
+          "notAfter": "Nov 30 14:17:07 2028 GMT",
+          "sha256Fingerprint": "A9:B1:4B:AC:40:B1:B9:7C:E0:27:37:AF:09:2D:80:26:88:DE:6C:DF:12:9D:05:57:FA:61:58:6A:44:1F:48:9C",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:sbzazajj.edge.korenet.cloud "
+        },
+        {
+          "key": "client-chain.pem",
+          "subject": "CN=korenet-edge-client-sbzazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:17:07 2026 GMT",
+          "notAfter": "Nov 30 14:17:07 2028 GMT",
+          "sha256Fingerprint": "A9:B1:4B:AC:40:B1:B9:7C:E0:27:37:AF:09:2D:80:26:88:DE:6C:DF:12:9D:05:57:FA:61:58:6A:44:1F:48:9C",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:sbzazajj.edge.korenet.cloud "
+        }
+      ],
+      "keyMatches": {
+        "tls.crt/tls.key": true
+      }
+    },
+    {
+      "namespace": "bank-sbzazajj",
+      "secret": "sb-edge-tls",
+      "present": true,
+      "type": "kubernetes.io/tls",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ],
+      "certificates": [
+        {
+          "key": "tls.crt",
+          "subject": "CN=sbh2h.edge.korenet.cloud",
+          "issuer": "CN=YR1,O=Let's Encrypt,C=US",
+          "notBefore": "Dec  1 05:38:41 2026 GMT",
+          "notAfter": "Mar  1 05:38:40 2027 GMT",
+          "sha256Fingerprint": "48:25:68:02:94:4F:F1:CD:CD:5E:9E:66:E7:24:9E:02:0F:41:84:6D:EA:46:35:46:E5:45:E6:36:04:25:FE:E1",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:sbh2h.edge.korenet.cloud "
+        }
+      ],
+      "keyMatches": {
+        "tls.crt/tls.key": true
+      }
+    },
+    {
+      "namespace": "bank-lisazajj",
+      "secret": "mercantile-client-ca",
+      "present": true,
+      "type": "Opaque",
+      "dataKeys": [
+        "ca.crt"
+      ],
+      "certificates": [
+        {
+          "key": "ca.crt",
+          "subject": "CN=KoreNet-mercantile-Edge-Client-CA",
+          "issuer": "CN=KoreNet-mercantile-Edge-Client-CA",
+          "notBefore": "Nov 26 12:46:29 2026 GMT",
+          "notAfter": "Nov 23 12:46:29 2036 GMT",
+          "sha256Fingerprint": "7C:6B:5E:CE:B9:C6:AC:23:6E:B3:DD:D7:A7:19:4C:66:EE:CB:27:AF:FF:22:35:E0:55:59:3F:3D:95:1C:D6:5B",
+          "subjectAltName": ""
+        }
+      ],
+      "keyMatches": {}
+    },
+    {
+      "namespace": "bank-lisazajj",
+      "secret": "mercantile-edge-tls",
+      "present": true,
+      "type": "Opaque",
+      "dataKeys": [
+        "tls.crt",
+        "tls.key"
+      ],
+      "certificates": [
+        {
+          "key": "tls.crt",
+          "subject": "CN=mercantile.edge.korenet.cloud",
+          "issuer": "CN=KoreNet-mercantile-Edge-Client-CA",
+          "notBefore": "Nov 26 12:46:29 2026 GMT",
+          "notAfter": "Feb 28 12:46:29 2029 GMT",
+          "sha256Fingerprint": "58:0F:E7:E2:BB:4C:C7:B0:95:FE:F1:24:4D:94:D0:93:07:0E:E3:0F:31:55:4B:51:6F:35:C3:71:6E:C6:0C:A4",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:mercantile.edge.korenet.cloud "
+        }
+      ],
+      "keyMatches": {
+        "tls.crt/tls.key": true
+      }
+    },
+    {
+      "namespace": "bank-lisazajj",
+      "secret": "lisazajj-client-cert",
+      "present": true,
+      "type": "Opaque",
+      "dataKeys": [
+        "ca.crt",
+        "client-chain.pem",
+        "tls.crt",
+        "tls.key"
+      ],
+      "certificates": [
+        {
+          "key": "ca.crt",
+          "subject": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:09:50 2026 GMT",
+          "notAfter": "Nov 28 14:09:50 2036 GMT",
+          "sha256Fingerprint": "63:95:D0:04:BF:19:C1:C7:3A:7E:E5:34:20:C1:3D:09:41:0B:9C:2D:9A:98:64:78:AF:14:9A:01:8A:38:AA:AB",
+          "subjectAltName": ""
+        },
+        {
+          "key": "tls.crt",
+          "subject": "CN=korenet-edge-client-lisazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:15:49 2026 GMT",
+          "notAfter": "Nov 30 14:15:49 2028 GMT",
+          "sha256Fingerprint": "CE:33:6D:EF:0E:0D:E5:24:EE:37:1D:9B:4C:19:22:95:35:1B:5B:3D:C5:4F:BA:03:05:FD:D1:49:2A:B0:4F:74",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:lisazajj.edge.korenet.cloud "
+        },
+        {
+          "key": "client-chain.pem",
+          "subject": "CN=korenet-edge-client-lisazajj,OU=KoreNet Edge,O=Kore Collective Pty Ltd,C=ZA",
+          "issuer": "CN=KoreNet Bank-Edge Client CA,OU=KoreNet Treasury Operations,O=Kore Collective Pty Ltd,C=ZA",
+          "notBefore": "Dec  1 14:15:49 2026 GMT",
+          "notAfter": "Nov 30 14:15:49 2028 GMT",
+          "sha256Fingerprint": "CE:33:6D:EF:0E:0D:E5:24:EE:37:1D:9B:4C:19:22:95:35:1B:5B:3D:C5:4F:BA:03:05:FD:D1:49:2A:B0:4F:74",
+          "subjectAltName": "X509v3 Subject Alternative Name:      DNS:lisazajj.edge.korenet.cloud "
+        }
+      ],
+      "keyMatches": {
+        "tls.crt/tls.key": true
+      }
+    }
+  ],
+  "credentialValuesPrinted": false,
+  "receiptVersion": "omega777-internal-ca-edge-cert-inventory-2026-12-12",
+  "collapsedNatDnsPosture": "Per owner direction, bank edge DNS is intentionally collapsed behind the single NAT-gateway design; missing dedicated per-bank edge DNS records are not treated as faults.",
+  "mutationApplied": false,
+  "mutationReason": "All target Mercantile and Standard Bank edge CA, server TLS, and client certificate secrets were already present, valid, and key-matched in the SA edge cluster.",
+  "bankTrustLimitation": "Internal-CA certificates prove KoreNet edge identity only inside trust relationships that explicitly trust the KoreNet CA. They do not by themselves establish bank-side connectivity or replace bank-issued QWAC/OBWAC/Cloudflare trust."
+}
