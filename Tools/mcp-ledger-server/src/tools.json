@@ -1,38 +1,85 @@
 {
   "service": "ledger",
-  "baseEnv": "KORENET_API_URL",
-  "baseDefault": "http://korenet-api.default.svc.cluster.local:8080",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
   "errorTopic": "korenet-settlement-errors",
   "category": "settlement",
   "tools": [
     {
       "name": "ledger_getStatus",
-      "description": "Get ledger pipeline status (posted/settled/reconciled/anchored counts).",
-      "path": "/api/v1/ledger/monitoring",
+      "description": "Get ledger status.",
+      "path": "/api/ledger-dashboard/status",
       "params": []
     },
     {
-      "name": "ledger_getFinalityStatus",
-      "description": "Get ledger finality summary over ledger_finality.transactions (settled, violations, unsigned, missing chain hash).",
-      "path": "/api/v1/ledger/finality",
-      "params": []
-    },
-    {
-      "name": "ledger_getTruthState",
-      "description": "Get settlement truth status. Requires the MCP API token.",
-      "path": "/api/v1/financial-truth/settlement/truth-status",
-      "params": []
-    },
-    {
-      "name": "ledger_getCoreHealth",
-      "description": "Get core ledger health.",
-      "path": "/api/v1/coreledger/health",
+      "name": "ledger_getOverview",
+      "description": "Get ledger overview.",
+      "path": "/api/ledger-dashboard/overview",
       "params": []
     },
     {
       "name": "ledger_getMetrics",
-      "description": "Get core ledger metrics.",
-      "path": "/api/v1/coreledger/metrics",
+      "description": "Get ledger metrics.",
+      "path": "/api/ledger-dashboard/metrics",
+      "params": []
+    },
+    {
+      "name": "ledger_getLayers",
+      "description": "List ledger layers.",
+      "path": "/api/ledger-dashboard/layers",
+      "params": []
+    },
+    {
+      "name": "ledger_getLayer",
+      "description": "Get a ledger layer by id.",
+      "path": "/api/ledger-dashboard/layers/{layer_id}",
+      "params": [
+        {
+          "name": "layer_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "ledger_getRecentEntries",
+      "description": "Get recent ledger entries.",
+      "path": "/api/ledger-dashboard/entries/recent",
+      "params": []
+    },
+    {
+      "name": "ledger_getFinalityStatus",
+      "description": "Get ledger finality status.",
+      "path": "/api/ledger-dashboard/finality/status",
+      "params": []
+    },
+    {
+      "name": "ledger_getTruthState",
+      "description": "Get ledger truth state.",
+      "path": "/api/ledger-dashboard/truth/state",
+      "params": []
+    },
+    {
+      "name": "ledger_getBalkcStatus",
+      "description": "Get BALKC ledger status.",
+      "path": "/api/ledger-dashboard/balkc/status",
+      "params": []
+    },
+    {
+      "name": "ledger_getCoreHealth",
+      "description": "Get ledger core health.",
+      "path": "/api/ledger-dashboard/core/health",
+      "params": []
+    },
+    {
+      "name": "ledger_getAuditLog",
+      "description": "Get ledger audit log.",
+      "path": "/api/ledger-dashboard/audit/log",
+      "params": []
+    },
+    {
+      "name": "ledger_getReportingSnapshot",
+      "description": "Get ledger reporting snapshot.",
+      "path": "/api/ledger-dashboard/reporting/snapshot",
       "params": []
     }
   ]

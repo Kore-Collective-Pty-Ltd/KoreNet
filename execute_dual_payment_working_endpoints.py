@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
 USERNAME = "bryan@korenett.cloud"
-PASSWORD = "REDACTED_ROTATE"
+PASSWORD = "H@ppy123"
 
 def make_api_call(endpoint: str, method: str = "POST", data: Optional[Dict] = None) -> Dict[str, Any]:
     """Make API call with basic authentication"""

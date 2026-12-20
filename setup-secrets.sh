@@ -31,7 +31,7 @@ check_secret() {
     local key=$1
     local description=$2
     local required=${3:-true}
-
+    
     if grep -q "^${key}=" .env; then
         local value=$(grep "^${key}=" .env | cut -d'=' -f2-)
         if [[ -z "$value" || "$value" == "your-"* || "$value" == "sk_test_"* ]]; then
@@ -113,8 +113,8 @@ echo ""
 echo -e "${BLUE}🐳 Docker Setup (Alternative):${NC}"
 echo "If you prefer using Docker for local development:"
 echo ""
-echo "# Databases/cache are Azure managed services (Azure SQL,"
-echo "# Azure Cache for Redis). No local database/redis/broker to start."
+echo "# Databases/cache are Azure managed services (Azure Database for PostgreSQL,"
+echo "# Azure Cache for Redis). No local postgres/redis/broker to start."
 echo ""
 echo "# Update connection strings in .env to use Docker containers"
 

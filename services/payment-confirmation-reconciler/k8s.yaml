@@ -20,7 +20,6 @@ data:
   PCR_ESCALATE_AFTER_MINUTES: "30"
   PCR_MAX_BATCH: "500"
   PCR_WEBHOOK_AUTH_ENFORCE: "true"
-  PCR_CONSUMER_ENABLED: "true"
   PCR_REQUEST_TOPIC: "korenet-confirmation-requests"
   PCR_REQUEST_SUBSCRIPTION: "pcr-confirmation-consumer"
   PCR_RESPONSE_TOPIC: "korenet-confirmation-responses"
@@ -34,7 +33,7 @@ data:
   PCR_ACK_MESSAGE_FORMAT: "pacs028"
   PCR_MX_RECEIVER_BICS: ""
   PCR_PACS028_MESSAGE_TYPE: "pacs.028.001.03"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   # Read-only evidence/pending sources, consulted in priority order and
   # complementary (see DefaultSources): the HTTP evidence source (the inbound
   # bank-confirmation ingestor) is tried first, then the read-only settlement
@@ -102,11 +101,11 @@ spec:
             # Read-only connection to the authoritative settlement tables. Sourced
             # from the existing platform Key Vault-backed secret. Optional so the
             # service still starts (fail-closed, empty scans) if it is absent.
-            - name: KORENET_SQL_CONNECTION_STRING_ODBC
+            - name: SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: korenet-sql-connection
-                  key: KORENET_SQL_CONNECTION_STRING_ODBC
+                  name: korenet-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
                   optional: true
           readinessProbe:
             httpGet:

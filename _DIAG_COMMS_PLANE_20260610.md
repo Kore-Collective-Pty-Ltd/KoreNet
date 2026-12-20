@@ -8,7 +8,7 @@
 1. **Graph Communications Plane: PASS** — Delegated `ChannelMessage.Send` is admin-consented and operational. Test message successfully delivered to `korenet-ops` channel (msgId: `1781128317480`).
 2. **Teams Bot Two-Way Contract: PASS** — Bot endpoint (`msteams.korenet.cloud/api/messages`) is live (HTTP 405 on GET = correct), `isNotificationOnly: false` in manifest, ingress routing verified.
 3. **Agent Catalog: FAILED** — The interactive token used by the current session is MISSING `AppCatalog.Read.All` and `TeamworkAppSettings.Read.All` scopes. This is the **SINGLE highest-leverage blocker**. Licensing is NOT the issue (AGENT_365 + Microsoft_365_Copilot SKUs are active).
-4. **EventBus Routing Plane: PASS** — All 5 error routing topics exist in both `korenet-servicebus-premium` and `sb-korenet-mcp`. MCP eventbus workload identity (`dce02050`) has Azure Service Bus Data Sender at RG level.
+4. **EventBus Routing Plane: PASS** — All 5 error routing topics exist in both `korenet-servicebus` and `sb-korenet-mcp`. MCP eventbus workload identity (`dce02050`) has Azure Service Bus Data Sender at RG level.
 5. **MCP/Tool Plane: PASS** — All 12 MCP servers in `korenet-copilot` namespace are Running (0 restarts). Health endpoints return 200 OK.
 6. **GitHub Posture: PASS** — `gh` CLI confirms read access to `Kore-Collective-Pty-Ltd/KoreNet` (visibility: INTERNAL, branch: main). MCP GitHub server is running.
 7. **Cluster/Runtime: PASS** — Workload Identity enabled, OIDC issuer active, all bot/integration pods running.
@@ -36,7 +36,7 @@
 | 3.2 | Agents | Licensing (Microsoft_365_Copilot) | **PASS** | SKU active: M365_COPILOT_APPS, M365_COPILOT_TEAMS, COPILOT_STUDIO_IN_COPILOT_FOR_M365 |
 | 3.3 | Agents | Catalog API access | **FAILED** | `AppCatalog.Read.All` scope missing from delegated token. Cannot query or manage agent catalog. |
 | 3.4 | Agents | Admin consent request policy | **FAILED** | Cannot verify — Forbidden on `/policies/adminConsentRequestPolicy`. request-id: `5725e061-078c-4ecf-b7ae-a392f3ba88ac` |
-| 4.1 | EventBus | Namespace reachable (korenet-servicebus-premium) | **PASS** | Status: Active, TLS 1.2, PublicNetworkAccess: Enabled |
+| 4.1 | EventBus | Namespace reachable (korenet-servicebus) | **PASS** | Status: Active, TLS 1.2, PublicNetworkAccess: Enabled |
 | 4.2 | EventBus | Error topics exist (5/5) | **PASS** | korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors |
 | 4.3 | EventBus | sb-korenet-mcp topics (5/5) | **PASS** | All 5 error topics mirrored |
 | 4.4 | EventBus | DisableLocalAuth on sb-korenet-mcp | **PASS** | Enforced — requires Managed Identity |

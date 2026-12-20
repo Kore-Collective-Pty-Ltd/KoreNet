@@ -1,11 +1,12 @@
 """Entities schema — KoreID-anchored persistence for accounts, internet
 banking profiles, vault pairings, and credit lines.
 
-The PostgreSQL flexible-server counterpart DDL lives in
-``db/postgres/migrations/20260523000001_AddEntitiesSchema.sql``. This
-module emits the T-SQL counterpart for the ``entities`` schema inside the
-consolidated ``KoreNetProd`` Azure SQL database (each former logical
-database is a schema).
+Mirrors the DDL in
+``Fabric.Data/Migrations/20260523000001_AddEntitiesSchema.sql`` so the
+Python orchestrator and the .NET ``KoreNet.Data.Migrator`` converge on
+the same physical schema — now the ``entities`` schema inside the
+consolidated ``KoreNetProd`` Azure SQL database (PostgreSQL retired;
+each former logical database is a schema).
 
 Source of truth for the runtime ORM-style ``_InMemoryStore`` fallback:
 ``korenet_infrastructure/persistence/sql_database.py`` entities tables.

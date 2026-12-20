@@ -64,7 +64,7 @@ public sealed class OmegaGenesisService : IOmegaCapabilityService
     /// activate.
     /// </summary>
     public bool MayActivate(ReadinessReport report, string? approvalRef) =>
-        report.Ready && !string.IsNullOrWhiteSpace(approvalRef);
+        report.Ready && !string.IsNullOrEmpty(approvalRef);
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {

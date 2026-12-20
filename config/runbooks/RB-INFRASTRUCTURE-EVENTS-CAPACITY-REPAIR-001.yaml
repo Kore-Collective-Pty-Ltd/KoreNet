@@ -21,7 +21,7 @@ contract:
 fixedTarget:
   subscriptionSource: AZURE_SUBSCRIPTION_ID
   resourceGroup: korenetprod
-  namespace: korenet-servicebus-premium
+  namespace: korenet-servicebus
   topic: korenet-infrastructure-events
   targetMaxSizeInMegabytes: 5120
 

@@ -93,35 +93,35 @@ spec:
     app.kubernetes.io/instance: bitcoin-node
 ---
 # Source: bitcoin-node/templates/deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: bitcoin-node
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bitcoin-node
   labels:
     helm.sh/chart: bitcoin-node-7.7.7
     app.kubernetes.io/name: bitcoin-node
     app.kubernetes.io/instance: bitcoin-node
     app.kubernetes.io/version: "27.0"
-    app.kubernetes.io/managed-by: Helm
-spec:
-  replicas: 1
-  selector:
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
     matchLabels:
       app.kubernetes.io/name: bitcoin-node
-      app.kubernetes.io/instance: bitcoin-node
-  template:
-    metadata:
+      app.kubernetes.io/instance: bitcoin-node
+  template:
+    metadata:
       labels:
         app.kubernetes.io/name: bitcoin-node
-        app.kubernetes.io/instance: bitcoin-node
-    spec:
-      serviceAccountName: bitcoin-node
+        app.kubernetes.io/instance: bitcoin-node
+    spec:
+      serviceAccountName: bitcoin-node
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
-        runAsUser: 1000
-      containers:
-        - name: bitcoin-node
+        runAsUser: 1000
+      containers:
+        - name: bitcoin-node
           securityContext:
             capabilities:
               drop:
@@ -131,32 +131,32 @@ spec:
             runAsNonRoot: true
             runAsUser: 1000
             seccompProfile:
-              type: RuntimeDefault
-          image: "bitcoin/bitcoin:7.7.7"
-          imagePullPolicy: Always
-          command:
-            - bitcoind
-          args:
-            - -server=1
-            - -rpcallowip=0.0.0.0/0
-            - -rpcbind=0.0.0.0:8332
-            - -rpcuser=bitcoin
-            - -rpcpassword=bitcoin123
-            - -wallet=kcsa-vault
-            - -deprecatedrpc=create_bdb
-            - -txindex=1
-            - -daemon=0
-            - -printtoconsole=1
-            - -dbcache=8192
-            - -maxmempool=4096
-            - -maxconnections=250
-          ports:
-            - name: rpc
-              containerPort: 8332
-              protocol: TCP
-            - name: p2p
-              containerPort: 8333
-              protocol: TCP
+              type: RuntimeDefault
+          image: "bitcoin/bitcoin:7.7.7"
+          imagePullPolicy: Always
+          command:
+            - bitcoind
+          args:
+            - -server=1
+            - -rpcallowip=0.0.0.0/0
+            - -rpcbind=0.0.0.0:8332
+            - -rpcuser=bitcoin
+            - -rpcpassword=bitcoin123
+            - -wallet=kcsa-vault
+            - -deprecatedrpc=create_bdb
+            - -txindex=1
+            - -daemon=0
+            - -printtoconsole=1
+            - -dbcache=8192
+            - -maxmempool=4096
+            - -maxconnections=250
+          ports:
+            - name: rpc
+              containerPort: 8332
+              protocol: TCP
+            - name: p2p
+              containerPort: 8333
+              protocol: TCP
           livenessProbe:
             exec:
               command:
@@ -167,7 +167,7 @@ spec:
             failureThreshold: 3
             initialDelaySeconds: 60
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 10
           readinessProbe:
             exec:
               command:
@@ -178,19 +178,19 @@ spec:
             failureThreshold: 3
             initialDelaySeconds: 30
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 5
           resources:
             limits:
               cpu: 4000m
               memory: 8Gi
             requests:
               cpu: 1000m
-              memory: 2Gi
-          volumeMounts:
-            - name: bitcoin-data
-              mountPath: /.bitcoin
-              mountPath: /home/bitcoin/.bitcoin
-      volumes:
-        - name: bitcoin-data
-          persistentVolumeClaim:
+              memory: 2Gi
+          volumeMounts:
+            - name: bitcoin-data
+              mountPath: /.bitcoin
+              mountPath: /home/bitcoin/.bitcoin
+      volumes:
+        - name: bitcoin-data
+          persistentVolumeClaim:
             claimName: bitcoin-node-data

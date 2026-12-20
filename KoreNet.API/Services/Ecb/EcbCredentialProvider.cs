@@ -128,7 +128,7 @@ public sealed class EcbCredentialProvider : IEcbCredentialProvider
             });
         }
 
-        return global::Common.Fabric.Security.AzureCredentialFactory.Create();
+        return new DefaultAzureCredential();
     }
 
     private sealed record CacheEntry(EcbCredentialSnapshot Snapshot, DateTimeOffset CapturedAt);

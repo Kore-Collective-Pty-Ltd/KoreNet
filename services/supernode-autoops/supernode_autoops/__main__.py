@@ -57,33 +57,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="no OmegaPrime or Service Bus writes; gate treated as observe-only",
     )
     p.add_argument("--output", type=Path, help="write the cycle report JSON here")
-    p.add_argument(
-        "--intel",
-        action="store_true",
-        help="KoreNode Intelligence Engine: compute the read-only estate "
-             "assessment and exit (no probes, no work orders, no writes)",
-    )
-    p.add_argument(
-        "--state",
-        type=Path,
-        default=None,
-        help="optional infrastructure-state.v1.json to merge stage data",
-    )
     args = p.parse_args(argv)
-
-    if args.intel:
-        from .intel import run_intel
-
-        report = run_intel(
-            Path(args.registry),
-            Path(args.matrix) if args.matrix else None,
-            Path(args.state) if args.state else None,
-        )
-        text = json.dumps(report, indent=2, default=str)
-        if args.output:
-            args.output.write_text(text + "\n", encoding="utf-8")
-        sys.stdout.write(text + "\n")
-        return 0
 
     settings = Settings(
         registry_path=Path(args.registry),

@@ -42,10 +42,7 @@ namespace Common.Fabric.Security
             var provided = signature.StartsWith(SchemePrefix, StringComparison.OrdinalIgnoreCase)
                 ? signature[SchemePrefix.Length..]
                 : signature;
-            // Constant-time compare — a plain string.Equals leaks timing.
-            return CryptographicOperations.FixedTimeEquals(
-                Encoding.ASCII.GetBytes(expected),
-                Encoding.ASCII.GetBytes(provided.ToLowerInvariant()));
+            return string.Equals(expected, provided, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

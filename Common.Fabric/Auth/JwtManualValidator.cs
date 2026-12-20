@@ -93,74 +93,8 @@ public static class JwtManualValidator
         if (!CryptographicOperations.FixedTimeEquals(expectedSig, actualSig))
             throw new SecurityTokenException("HMAC-SHA256 signature validation failed");
 
-        return ValidatePayloadAndBuildPrincipal(Base64UrlDecode(parts[1]), tvp);
-    }
-
-    /// <summary>
-    /// Validates an RS256 (RSA-SHA256) JWT token against a caller-supplied RSA
-    /// public key — the asymmetric fleet-issuance path. The KoreNet jwt-issuance
-    /// service mints RS256 tokens (issuer https://auth.korenet.cloud) signed with
-    /// a Key Vault-held private key; the API only needs the PUBLIC key to verify
-    /// them, so no symmetric secret is shared with callers.
-    ///
-    /// Returns a ClaimsPrincipal on success, or null if the token is not an RS256
-    /// token (so other validators can try). Throws SecurityTokenException on
-    /// validation failure — fail-closed: a token that LOOKS like a fleet token
-    /// but fails signature/issuer/audience/lifetime validation is rejected, never
-    /// passed through.
-    /// </summary>
-    public static ClaimsPrincipal? ValidateRsaToken(
-        string rawToken,
-        TokenValidationParameters tvp,
-        RSA rsaPublicKey)
-    {
-        ArgumentNullException.ThrowIfNull(rsaPublicKey);
-
-        var parts = rawToken.Split('.');
-        if (parts.Length != 3)
-            return null;
-
-        // Decode header to check algorithm — only RS256 is accepted on this path.
-        var headerJson = Base64UrlDecode(parts[0]);
-        using var headerDoc = JsonDocument.Parse(headerJson);
-        var alg = headerDoc.RootElement.TryGetProperty("alg", out var algProp)
-            ? algProp.GetString() : null;
-
-        if (!string.Equals(alg, "RS256", StringComparison.Ordinal))
-            return null; // Not RS256 -- let other handlers try
-
-        // Verify the RS256 signature: RSASSA-PKCS1-v1_5 with SHA-256.
-        var signatureInput = Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}");
-        var actualSig = Base64UrlDecodeBytes(parts[2]);
-
-        bool signatureValid;
-        try
-        {
-            signatureValid = rsaPublicKey.VerifyData(
-                signatureInput,
-                actualSig,
-                HashAlgorithmName.SHA256,
-                RSASignaturePadding.Pkcs1);
-        }
-        catch (CryptographicException)
-        {
-            signatureValid = false;
-        }
-
-        if (!signatureValid)
-            throw new SecurityTokenException("RS256 signature validation failed");
-
-        return ValidatePayloadAndBuildPrincipal(Base64UrlDecode(parts[1]), tvp);
-    }
-
-    /// <summary>
-    /// Shared post-signature validation: lifetime, issuer (ValidIssuer or any of
-    /// ValidIssuers), audience allow-list, and ClaimsPrincipal construction.
-    /// Used by both the HMAC and the RS256 validation paths so the claim contract
-    /// is identical regardless of the signature algorithm.
-    /// </summary>
-    private static ClaimsPrincipal ValidatePayloadAndBuildPrincipal(string payloadJson, TokenValidationParameters tvp)
-    {
+        // Decode payload and validate claims
+        var payloadJson = Base64UrlDecode(parts[1]);
         using var payloadDoc = JsonDocument.Parse(payloadJson);
         var root = payloadDoc.RootElement;
 
@@ -187,24 +121,11 @@ public static class JwtManualValidator
             }
         }
 
-        // Validate issuer — accepts ValidIssuer (single) OR any entry in
-        // ValidIssuers, mirroring the audience allow-list behaviour.
+        // Validate issuer
         if (tvp.ValidateIssuer)
         {
             var iss = root.TryGetProperty("iss", out var issProp) ? issProp.GetString() : null;
-            var issOk = string.Equals(iss, tvp.ValidIssuer, StringComparison.Ordinal);
-            if (!issOk && tvp.ValidIssuers != null)
-            {
-                foreach (var validIssuer in tvp.ValidIssuers)
-                {
-                    if (string.Equals(iss, validIssuer, StringComparison.Ordinal))
-                    {
-                        issOk = true;
-                        break;
-                    }
-                }
-            }
-            if (!issOk)
+            if (!string.Equals(iss, tvp.ValidIssuer, StringComparison.Ordinal))
                 throw new SecurityTokenException($"Invalid issuer: '{iss}'");
         }
 

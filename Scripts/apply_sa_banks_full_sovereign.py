@@ -247,9 +247,6 @@ data:
 def write_bank_configs(banks: List[SaBankSpec], repo: Path) -> List[str]:
     written: List[str] = []
     for b in banks:
-        if not b.treasury_account:
-            written.append(f"SKIPPED {b.key}: treasury account removed pending re-onboarding")
-            continue
         acct_path = repo / "config" / "accounts" / f"_bank_accounts_{b.key}.yaml"
         acct_path.write_text(_bank_accounts_yaml(b), encoding="utf-8")
         written.append(str(acct_path))
@@ -444,13 +441,6 @@ def main() -> int:
             "configApplied": all(r["present"] for r in inv),
             "inventory": inv,
         }
-        if not b.treasury_account:
-            row["configApplied"] = False
-            row["apiGates"] = {"blocked": True}
-            row["apiOk"] = False
-            row["blockers"] = ["treasury account removed pending re-onboarding"]
-            matrix.append(row)
-            continue
         if not args.skip_api and token:
             headers = _headers(cid, token)
             api = apply_bank_api(b, cid, headers, REPO_ROOT)

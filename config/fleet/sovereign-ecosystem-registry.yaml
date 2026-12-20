@@ -43,9 +43,9 @@ domains:
   mcp:
     inventoryRef: config/fleet/service-inventory.option3.yaml
     watchdogRef: infra/mcp-watchdog/mcp-servers.json
-    fleetServices: [azuresql, redis, fabric-proxy, devin, foundry-toolkit, koreoracle, ull, control-plane, runbook-executor, eventbus, graph, github, korenet, atomic-settlement, escrow-smart-contracts, payments, settlement]
+    fleetServices: [postgres, redis, fabric-proxy, devin, foundry-toolkit, koreoracle, ull, control-plane, runbook-executor, eventbus, graph, github, korenet, atomic-settlement, escrow-smart-contracts, payments, settlement]
     externalHosts:
-      - mcp-sql.korenet.cloud
+      - mcp-postgres.korenet.cloud
       - mcp-redis.korenet.cloud
       - mcp-fabric-proxy.korenet.cloud
       - mcp-devin.korenet.cloud

@@ -3,7 +3,7 @@ using './main.bicep'
 param location = 'southafricanorth'
 param aksClusterName = 'akskoreneet'
 param acrName = 'korenetsacr'
-param serviceBusNamespaceName = 'korenet-servicebus-premium'
+param serviceBusNamespaceName = 'korenet-servicebus'
 // Supply the real Key Vault name at deploy time (no default — fail closed).
 param keyVaultName = 'korenet-kv'
 param k8sNamespace = 'default'

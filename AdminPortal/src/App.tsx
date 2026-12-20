@@ -16,7 +16,6 @@ import { TreasuryHub } from './components/TreasuryHub';
 import { OpsHub } from './components/OpsHub';
 import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
 import { ApprovalsHub } from './components/ApprovalsHub';
-import { EscrowSignOffPanel } from './components/EscrowSignOffPanel';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { OnboardingBundleDashboard } from './components/OnboardingBundleDashboard';
 import { OmegaCertificationMatrix } from './components/OmegaCertificationMatrix';
@@ -306,17 +305,6 @@ const App: React.FC = () => {
                   onUserAction={updateUserAction}
                 />
               } 
-            />
-            <Route
-              path="/escrow-signoff"
-              element={
-                <ErrorBoundary>
-                  <EscrowSignOffPanel
-                    user={authState.user!}
-                    token={authState.token!}
-                  />
-                </ErrorBoundary>
-              }
             />
             <Route
               path="/instrument-searchability"

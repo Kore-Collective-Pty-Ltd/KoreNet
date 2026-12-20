@@ -62,22 +62,6 @@ spec:
               value: ""   # set to enable the Service Bus event sink
             - name: OMEGAPRIME_EVENT_TOPIC
               value: "omegaprime-events"
-            - name: FLEET_AGENT_KEY
-              value: "omegaprime"
-            - name: FLEET_AGENT_ID
-              value: "omegaprime"
-            - name: FLEET_AGENT_DISPLAY_NAME
-              value: "OmegaPrime"
-            - name: FLEET_API_BASE_URL
-              value: "http://fastapi:8080"
-            - name: Fleet__ServiceBusNamespaceFqdn
-              value: "korenet-servicebus-premium.servicebus.windows.net"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-                  optional: true
           readinessProbe:
             httpGet: { path: /health, port: http }
             initialDelaySeconds: 5

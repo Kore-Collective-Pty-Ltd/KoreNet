@@ -6,7 +6,7 @@
 # or affect messages on any existing consumer's subscription.
 set -euo pipefail
 
-NAMESPACE="${SB_NAMESPACE:-korenet-servicebus-premium}"
+NAMESPACE="${SB_NAMESPACE:-korenet-servicebus}"
 RESOURCE_GROUP="${SB_RESOURCE_GROUP:-}"
 if [ -z "$RESOURCE_GROUP" ]; then
   RESOURCE_GROUP=$(az servicebus namespace list --query "[?name=='${NAMESPACE}'].resourceGroup" -o tsv)

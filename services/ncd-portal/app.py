@@ -1108,8 +1108,8 @@ def generate_ncd_pack(params):
     # custody-registration guard still requires external verification before
     # any Euroclear document or status is emitted.
     _registration_destination = (
-        (params.get("registration_destination") or "").strip().upper()
-    )
+        params.get("registration_destination") or ""
+    ).strip().upper()
     if _registration_destination and _registration_destination not in (
         ecgov.REGISTRATION_DESTINATIONS
     ):
@@ -1118,15 +1118,17 @@ def generate_ncd_pack(params):
             f"{', '.join(ecgov.REGISTRATION_DESTINATIONS)}"
         )
     if _registration_destination:
-        include_euroclear = ecgov.is_euroclear_destination(_registration_destination)
+        include_euroclear = ecgov.is_euroclear_destination(
+            _registration_destination
+        )
     else:
         include_euroclear = params.get("include_euroclear", True)
         _registration_destination = (
             "EUROCLEAR_BANK" if include_euroclear else "OTHER_CSD"
         )
     _euroclear_infrastructure = (
-        (params.get("euroclear_infrastructure") or "").strip().upper()
-    )
+        params.get("euroclear_infrastructure") or ""
+    ).strip().upper()
     if include_euroclear:
         if _euroclear_infrastructure not in ecgov.EUROCLEAR_INFRASTRUCTURES:
             _euroclear_infrastructure = (
@@ -3358,11 +3360,7 @@ def _migration_euroclear_remediation() -> dict:
             "euroclear remediation backfill failed",
             error=str(exc),
         )
-        return {
-            "ok": False,
-            "error": str(exc),
-            "rerun": "POST /api/internal/euroclear/remediate",
-        }
+        return {"ok": False, "error": str(exc), "rerun": "POST /api/internal/euroclear/remediate"}
     remediated = 0
     failures = []
     for inst in instruments:
@@ -7385,73 +7383,14 @@ def api_apex_integration_status():
     )
 
 
-_READY_CACHE_SECONDS = float(os.environ.get("NCD_READY_CACHE_SECONDS", "30"))
-_READY_STALE_SECONDS = float(os.environ.get("NCD_READY_STALE_SECONDS", "120"))
-_READY_LOCK_WAIT_SECONDS = 10.0
-_ready_cache = {"count": None, "at": 0.0}
-_ready_cache_lock = threading.Lock()
-
-
-def _ready_registry_count():
-    """Registry size for /ready without queueing behind registry readers/writers.
-
-    /ready is polled every few seconds by the kubelet; a full SQL registry load
-    under the global registry lock on every call starved every other request
-    that needs the lock. A count read within _READY_CACHE_SECONDS is reused; a
-    refresh only takes the lock without waiting while a count younger than
-    _READY_STALE_SECONDS exists. Returns None when the registry is unreadable.
-    """
-    now = time.monotonic()
-    with _ready_cache_lock:
-        count, at = _ready_cache["count"], _ready_cache["at"]
-    if count is not None and now - at < _READY_CACHE_SECONDS:
-        return count
-    usable_stale = count is not None and now - at < _READY_STALE_SECONDS
-    acquired = (
-        _registry_lock.acquire(blocking=False)
-        if usable_stale
-        else _registry_lock.acquire(timeout=_READY_LOCK_WAIT_SECONDS)
-    )
-    if not acquired:
-        return count if usable_stale else None
-    try:
-        fresh = len(_load_registry())
-    except Exception as exc:
-        logging.error(
-            json.dumps(
-                {
-                    "event": "ready_registry_load_failed",
-                    "severity": "HIGH",
-                    "error": str(exc),
-                }
-            )
-        )
-        return None
-    finally:
-        _registry_lock.release()
-    with _ready_cache_lock:
-        _ready_cache["count"], _ready_cache["at"] = fresh, time.monotonic()
-    return fresh
-
-
 @app.route("/ready")
 def ready():
     if not _APP_READY:
         return jsonify({"status": "starting", "service": "ncd-portal"}), 503
     if not os.path.isdir(_PACKS_DIR) or not os.access(_PACKS_DIR, os.W_OK):
         return jsonify({"status": "not_ready", "reason": "packs volume"}), 503
-    count = _ready_registry_count()
-    if count is None:
-        return (
-            jsonify(
-                {
-                    "status": "not_ready",
-                    "service": "ncd-portal",
-                    "reason": "registry_unavailable",
-                }
-            ),
-            503,
-        )
+    with _registry_lock:
+        count = len(_load_registry())
     if count == 0:
         return jsonify(
             {
@@ -7980,11 +7919,15 @@ def api_update_instrument(ncd_id):
                     instrument["registration_destination"] = str(
                         data.get("registration_destination") or ""
                     ).upper()
-                    instrument["include_euroclear"] = ecgov.is_euroclear_destination(
-                        instrument["registration_destination"]
+                    instrument["include_euroclear"] = (
+                        ecgov.is_euroclear_destination(
+                            instrument["registration_destination"]
+                        )
                     )
                     if instrument["include_euroclear"]:
-                        infra = str(data.get("euroclear_infrastructure") or "").upper()
+                        infra = str(
+                            data.get("euroclear_infrastructure") or ""
+                        ).upper()
                         instrument["euroclear_infrastructure"] = (
                             infra
                             if infra in ecgov.EUROCLEAR_INFRASTRUCTURES
@@ -11385,9 +11328,7 @@ _GOV_ROLES = ("admin", "superadmin", "ncd_admin", "service")
 
 def _gov_not_found(registration_id):
     return (
-        jsonify(
-            {"success": False, "error": f"registration {registration_id} not found"}
-        ),
+        jsonify({"success": False, "error": f"registration {registration_id} not found"}),
         404,
     )
 
@@ -11666,7 +11607,11 @@ def api_euroclear_audit(rid):
 @require_role(*_GOV_ROLES)
 def api_euroclear_outbox():
     return jsonify(
-        {"outbox": _governance_engine().store.records("integration_error_outbox")}
+        {
+            "outbox": _governance_engine().store.records(
+                "integration_error_outbox"
+            )
+        }
     )
 
 

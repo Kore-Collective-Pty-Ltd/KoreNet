@@ -102,7 +102,7 @@ EVIDENCE_DIR = Path(os.environ.get("KORENET_EVIDENCE_DIR", ".tmp/evidence"))
 
 INFRA_BASE = os.environ.get(
     "KORENET_INFRA_BASE",
-    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000",
 )
 
 # currency -> declared hub->corridor lane (pairing YAMLs are the source of

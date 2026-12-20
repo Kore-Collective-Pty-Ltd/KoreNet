@@ -35,7 +35,7 @@ const cases = [
   },
 ];
 
-const source = readFileSync(join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
 const handler = readFileSync(join(__dirname, 'portalDeploymentRolloutRunbook.ts'), 'utf8');
 
 describe.each(cases)('$id registration', (item) => {

@@ -28,8 +28,7 @@ data:
 
     The registry is fail-closed (404 SNAPSHOT_NOT_PUBLISHED until first PUT),
     so this publisher keeps published domains fresh on a schedule. Payloads are
-    stored verbatim except for canonicalizing watchlist-entry source labels to
-    the consumer enum (uk->hmt, unknown->other); no domain data is reshaped.
+    stored verbatim — the script never reshapes domain data.
 
     Auth: mints a short-lived HS256 JWT from ``JWT_SECRET`` using the same
     contract the omega*-intelligence upstream clients use
@@ -105,41 +104,6 @@ data:
             return exc.code, exc.read()
 
 
-
-    # Canonical watchlist source labels accepted by the omega30-sanctions-intelligence
-    # WatchlistSource enum: ofac/un/eu/hmt/other. The upstream UK OFSI feed labels
-    # entries "uk"; map it to its canonical family "hmt" (UK HM Treasury / OFSI
-    # consolidated). Any other unknown label maps to "other" so one bad feed label
-    # cannot 500 every consumer report.
-    _SOURCE_LABEL_MAP = {"uk": "hmt"}
-    _SOURCE_LABELS = {"ofac", "un", "eu", "hmt", "other"}
-
-
-    def normalize_watchlist_sources(node) -> int:
-        """Recursively rewrite watchlist-entry source labels to the canonical set.
-
-        Returns the number of entries rewritten. Walks the whole payload so it is
-        robust to whichever key the producer nests the watchlist under.
-        """
-        fixed = 0
-        if isinstance(node, dict):
-            src = node.get("source")
-            if isinstance(src, str) and ("name" in node or "id" in node):
-                low = src.strip().lower()
-                if low in _SOURCE_LABEL_MAP:
-                    node["source"] = _SOURCE_LABEL_MAP[low]
-                    fixed += 1
-                elif low not in _SOURCE_LABELS:
-                    node["source"] = "other"
-                    fixed += 1
-            for value in node.values():
-                fixed += normalize_watchlist_sources(value)
-        elif isinstance(node, list):
-            for item in node:
-                fixed += normalize_watchlist_sources(item)
-        return fixed
-
-
     def publish_domain(domain: str, token: str, source: str, sink: str) -> bool:
         get_url = f"{source}/api/v1/{domain}/snapshot"
         status, raw = _request("GET", get_url, token, None)
@@ -159,10 +123,6 @@ data:
                 f"[{domain}] source GET returned empty/non-object payload", file=sys.stderr
             )
             return False
-
-        rewritten = normalize_watchlist_sources(payload)
-        if rewritten:
-            print(f"[{domain}] normalized {rewritten} watchlist source label(s)")
 
         put_url = f"{sink}/api/v1/{domain}/snapshot"
         status, raw = _request("PUT", put_url, token, json.dumps(payload).encode())

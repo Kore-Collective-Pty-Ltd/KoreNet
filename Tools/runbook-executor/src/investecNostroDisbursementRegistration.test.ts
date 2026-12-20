@@ -24,6 +24,23 @@ interface LegSpec {
 
 const LEGS: LegSpec[] = [
   {
+    // 2026-10-09 owner directive: this leg sources from Standard Bank treasury.
+    runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
+    specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
+    script: 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777',
+    sourceVaultId: 'STANDBANK_ZAR_CORRIDOR',
+    sourceNostroAccount: '421058796',
+    sourcePairingId: 'PAIR-OMG777-SB-NOSTRO-001',
+    beneficiaryAccount: '10277185279',
+    beneficiaryBic: 'SBZAZAJJ',
+    payeeIdentifier: 'BEN-SBZA-10277185279',
+    rtnNode: 'bank-standard-bank-southafricanorth',
+    // SBSA treasury -> SBSA beneficiary is intra-bank: book transfer, not SAMOS.
+    rail: 'INTRA_BANK_BOOK_TRANSFER',
+    amount: '7777777.77',
+  },
+  {
     // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
     runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
@@ -93,22 +110,6 @@ const LEGS: LegSpec[] = [
 ];
 
 describe('ZAR 7,777,777.77 trio disbursement runbooks (SBSA book transfer + 2 x ABSA KoreNet cheque)', () => {
-  test('SBSA treasury leg is hard-disabled after source-account removal', () => {
-    const runbookId = 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001';
-    const registration = index.slice(index.indexOf(`runbookId: '${runbookId}'`)).slice(0, 2_800);
-    expect(registration).toContain('disabledForExecution: true');
-    expect(registration).toContain("registrationStatus: 'DISABLED'");
-    expect(registration).toContain("implementationStatus: 'BLOCKED_SOURCE_ACCOUNT_REMOVED'");
-
-    const spec = parse(readFileSync(resolve(ROOT, 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml'), 'utf8')) as Record<string, any>;
-    expect(spec.status).toBe('DISABLED_SOURCE_ACCOUNT_REMOVED');
-    expect(spec.scope.sourceTreasuryAccountId).toBe('');
-    expect(spec.scope.sourceNostroAccount).toBe('');
-
-    const script = readFileSync(resolve(ROOT, 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py'), 'utf8');
-    expect(script).toContain('RETIRED: source treasury account removed');
-  });
-
   test.each(LEGS.map((l) => [l.runbookId, l] as const))(
     'registers and dispatches %s',
     (_id, leg) => {
@@ -234,13 +235,13 @@ describe('ZAR batch rail dispatch runbook', () => {
     const block = registration.slice(0, 2_800);
     expect(block).toContain(`specPath: '${batchSpec}'`);
     expect(block).toContain("executionPath: 'python-script-rail-dispatch'");
-    expect(block).toContain("registrationStatus: 'DISABLED'");
-    expect(block).toContain("implementationStatus: 'BLOCKED_SOURCE_ACCOUNT_REMOVED'");
-    expect(block).toContain('disabledForExecution: true');
+    expect(block).toContain("registrationStatus: 'ACTIVE'");
+    expect(block).toContain("implementationStatus: 'READY'");
     expect(block).toContain('eligibleOnlyAfterArming: true');
     expect(block).toContain('executionIntentRequired: true');
     expect(block).toContain('movesMoney: true');
     expect(block).toContain("risk: 'CRITICAL'");
+    expect(block).toContain('RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001');
     expect(index).toContain(`'${batchId}': '${batchScript}'`);
     expect(index).toContain(`|| runbookId === '${batchId}'`);
     expect(existsSync(resolve(ROOT, batchScript))).toBe(true);

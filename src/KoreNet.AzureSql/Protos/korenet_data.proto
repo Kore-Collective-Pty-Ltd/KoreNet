@@ -80,7 +80,6 @@ service OmegaCertificationService {
 
   // Continuous certification: drift intake and the remediation queue.
   rpc ReportOmegaDrift(ReportOmegaDriftRequest) returns (StatusResponse);
-  rpc ResolveOmegaDrift(ResolveOmegaDriftRequest) returns (StatusResponse);
   rpc ListOmegaWorkItems(ListOmegaWorkItemsRequest) returns (OmegaWorkItemListResponse);
 }
 
@@ -560,14 +559,6 @@ message ReportOmegaDriftRequest {
   string source = 4;
   string detail = 5;
   string correlation_id = 6;
-}
-
-message ResolveOmegaDriftRequest {
-  string capability_id = 1;
-  string signal_type = 2;        // empty resolves all signal types for the source
-  string source = 3;             // the producer identity that opened the signals
-  string resolution = 4;         // why the signals no longer hold
-  string correlation_id = 5;
 }
 
 message ListOmegaWorkItemsRequest {

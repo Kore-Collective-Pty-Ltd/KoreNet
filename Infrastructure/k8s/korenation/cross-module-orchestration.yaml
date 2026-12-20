@@ -1,3 +1,4 @@
+---
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -308,7 +309,7 @@ data:
       },
       "event_bus": {
         "rabbitmq": {
-          "endpoint": "korenet-sbus-alias.servicebus.windows.net",
+          "endpoint": "korenet-servicebus.servicebus.windows.net",
           "exchanges": {
             "cross_module_events": {
               "type": "topic",
@@ -497,10 +498,15 @@ spec:
           value: "watchdog.korenet:50051"
         - name: NVIDIA_AI_FOUNDRY_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: orchestrator-db-credentials
+              key: connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-sbus-alias.servicebus.windows.net"
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
@@ -602,6 +608,15 @@ spec:
             port:
               number: 50070
 ---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orchestrator-db-credentials
+  namespace: cross-module-orchestration
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
+---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -627,6 +642,7 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
