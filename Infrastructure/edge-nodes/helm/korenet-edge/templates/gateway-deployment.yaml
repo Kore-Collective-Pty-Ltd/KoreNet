@@ -34,40 +34,15 @@ spec:
       {{- end }}
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        fsGroup: 10001
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: edge-gateway
+        - name: mtls-gateway
           image: "{{ .Values.gateway.image.repository }}@{{ .Values.gateway.image.digest }}"
           imagePullPolicy: {{ .Values.gateway.image.pullPolicy }}
-          command:
-            - uvicorn
-            - edge_gateway.app:app
-            - --host
-            - 0.0.0.0
-            - --port
-            - "8443"
-            - --ssl-certfile
-            - /etc/korenet/tls/tls.crt
-            - --ssl-keyfile
-            - /etc/korenet/tls/tls.key
-            - --ssl-ca-certs
-            - /etc/korenet/client-ca/ca.crt
-            - --ssl-cert-reqs
-            - "2"
-          envFrom:
-            - configMapRef:
-                name: {{ include "korenet-edge.fullname" . }}-gateway
-          env:
-            - name: ICI_WEBHOOK_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: edge-gateway-secrets
-                  key: iciWebhookSecret
-                  optional: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -78,39 +53,45 @@ spec:
             - name: https
               containerPort: 8443
               protocol: TCP
+            - name: health
+              containerPort: 8080
+              protocol: TCP
           livenessProbe:
-            tcpSocket:
-              port: https
+            httpGet:
+              path: /healthz
+              port: health
+              scheme: HTTP
             initialDelaySeconds: 10
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 5
+            periodSeconds: 15
           readinessProbe:
-            tcpSocket:
-              port: https
+            httpGet:
+              path: /healthz
+              port: health
+              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 10
-            timeoutSeconds: 5
           resources:
             {{- toYaml .Values.gateway.resources | nindent 12 }}
           volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
             - name: tls
-              mountPath: /etc/korenet/tls
+              mountPath: /etc/nginx/tls
               readOnly: true
             - name: client-ca
-              mountPath: /etc/korenet/client-ca
+              mountPath: /etc/nginx/client-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: config
+          configMap:
+            name: {{ include "korenet-edge.fullname" . }}-gateway
         - name: tls
           secret:
             secretName: {{ (index .Values.ingress.tls 0).secretName }}
-            items:
-              - key: tls.crt
-                path: tls.crt
-              - key: tls.key
-                path: tls.key
         - name: client-ca
           secret:
             secretName: {{ .Values.ingress.mtls.clientCaSecret }}
