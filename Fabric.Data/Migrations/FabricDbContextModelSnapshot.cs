@@ -12566,6 +12566,74 @@ namespace Fabric.Data.Migrations
                     b.ToTable("TreasuryFedwireDetails", "fabric");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.GlAccountMappingEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("account_code");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("BankCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("bank_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("currency");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("MappingType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("mapping_type");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("payment_reference");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankCode", "Currency", "IsActive");
+
+                    b.HasIndex("MappingType", "Currency", "IsActive");
+
+                    b.HasIndex("PaymentReference", "Currency", "IsActive");
+
+                    b.ToTable("gl_account_mappings", "fabric");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.GatewayOverrideEntity", b =>
                 {
                     b.Property<string>("Rail")
@@ -27181,6 +27249,11 @@ namespace Fabric.Data.Migrations
                         .HasColumnType("nvarchar(11)")
                         .HasColumnName("bank_swift");
 
+                    b.Property<string>("BeneficiaryBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)")
+                        .HasColumnName("beneficiary_bic");
+
                     b.Property<string>("BranchCode")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
@@ -27212,8 +27285,8 @@ namespace Fabric.Data.Migrations
                         .HasColumnName("description");
 
                     b.Property<string>("GlAccount")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("gl_account");
 
                     b.Property<bool>("GlPosted")
@@ -27252,6 +27325,11 @@ namespace Fabric.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion")
                         .HasColumnName("row_version");
+
+                    b.Property<string>("SenderBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)")
+                        .HasColumnName("sender_bic");
 
                     b.Property<DateTime?>("SettledAt")
                         .HasColumnType("datetime2")
