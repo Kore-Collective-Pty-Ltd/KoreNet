@@ -61,6 +61,45 @@ namespace KoreNet.API.Controllers
             });
         }
         /// <summary>
+        /// Upsert bank-agent-node registry rows (railsync.bank_agent_node) for
+        /// governed shadow-onboarding runbooks. Service-to-service callers
+        /// authenticate via the ServiceAuth scheme (X-Service-Name/X-Service-Key);
+        /// interactive operators may use Bearer JWT. This is the only sanctioned
+        /// write path for the table — direct SQL writes are forbidden.
+        /// </summary>
+        /// <param name="request">Runbook/registry rows payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("bank-agent-nodes")]
+        [Authorize(AuthenticationSchemes = "ServiceAuth,Bearer")]
+        public async Task<IActionResult> ProvisionBankAgentNodes([FromBody] BankAgentNodesProvisionRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (!string.Equals(request.Table, "railsync.bank_agent_node", StringComparison.Ordinal))
+                return BadRequest(new { success = false, message = "table must be railsync.bank_agent_node" });
+            foreach (var row in request.Rows)
+            {
+                if (string.IsNullOrWhiteSpace(row.NodeId) || string.IsNullOrWhiteSpace(row.BankId)
+                    || string.IsNullOrWhiteSpace(row.BankName) || string.IsNullOrWhiteSpace(row.NodeSide)
+                    || string.IsNullOrWhiteSpace(row.Environment) || string.IsNullOrWhiteSpace(row.Region)
+                    || string.IsNullOrWhiteSpace(row.Protocol) || string.IsNullOrWhiteSpace(row.ApiVersion))
+                    return BadRequest(new { success = false, message = $"row {row.NodeId}: missing required field" });
+            }
+            var written = await _railsService.UpsertBankAgentNodesAsync(request.Rows, request.CorrelationId);
+            return Ok(new BankAgentNodesProvisionResponse
+            {
+                Success = true,
+                RowsUpserted = written,
+                NodeIds = request.Rows.Select(r => r.NodeId).ToArray(),
+                CorrelationId = request.CorrelationId,
+                Message = $"bank-agent-node registry rows upserted: {written}"
+            });
+        }
+
+        /// <summary>
         /// Get Rail.
         /// </summary>
         /// <param name="railId">The unique identifier.</param>
