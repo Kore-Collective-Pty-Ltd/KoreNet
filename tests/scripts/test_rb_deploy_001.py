@@ -288,6 +288,39 @@ def test_existing_apim_requires_runbook_ownership_tags() -> None:
             }
         )
     )
+
+    class DisplayNameLocationClient(Client):
+        def request(self, *args, **kwargs):
+            return FakeResponse(
+                200,
+                {
+                    "location": "East US",
+                    "sku": {"name": RUNBOOK.APIM_SKU},
+                    "tags": {
+                        "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+                        "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+                    },
+                },
+            )
+
+    assert RUNBOOK.apim_exists(DisplayNameLocationClient({}))
+
+    class WrongLocationClient(Client):
+        def request(self, *args, **kwargs):
+            return FakeResponse(
+                200,
+                {
+                    "location": "West US",
+                    "sku": {"name": RUNBOOK.APIM_SKU},
+                    "tags": {
+                        "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+                        "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+                    },
+                },
+            )
+
+    with pytest.raises(RuntimeError, match="location does not match"):
+        RUNBOOK.apim_exists(WrongLocationClient({}))
     with pytest.raises(RuntimeError, match="deletion"):
         RUNBOOK.validate_what_if_changes(
             {
@@ -318,6 +351,30 @@ def apim_body(state: str) -> dict[str, Any]:
 def test_wait_for_apim_ready_polls_through_provisioning(monkeypatch) -> None:
     responses = iter([None, apim_body("Creating"), apim_body("Succeeded")])
     monkeypatch.setattr(RUNBOOK, "apim_resource", lambda client: next(responses))
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_TIMEOUT_SECONDS", 30)
+
+    assert RUNBOOK.wait_for_apim_ready(object())["properties"][
+        "provisioningState"
+    ] == "Succeeded"
+
+
+def test_wait_for_apim_ready_retries_transient_arm_errors(monkeypatch) -> None:
+    calls = iter(
+        [
+            RuntimeError("ARM GET failed with HTTP 409: transitioning"),
+            apim_body("Succeeded"),
+        ]
+    )
+
+    def flaky(client):
+        item = next(calls)
+        if isinstance(item, Exception):
+            item.status_code = 409
+            raise item
+        return item
+
+    monkeypatch.setattr(RUNBOOK, "apim_resource", flaky)
     monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
     monkeypatch.setattr(RUNBOOK, "APIM_READY_TIMEOUT_SECONDS", 30)
 
