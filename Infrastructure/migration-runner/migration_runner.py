@@ -417,6 +417,13 @@ def find_sql_migration_dirs(root: str) -> List[str]:
         "_publish",
         ".artifacts",
         "helm",
+        # Context-dump trees committed at repo root (build/ACR artifacts and
+        # nested repo copies) - mirrors of canonical sources, never schema owners.
+        "kapi-ctx",
+        "kapi-ctx2",
+        "ubctx",
+        "_acr-ctx",
+        "_exec-buildctx",
     )
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip]
@@ -449,11 +456,15 @@ def assert_sql_source_coverage(root: str) -> None:
 def find_ef_migration_owners(root: str, max_depth: int = 5) -> Dict[str, int]:
     """Directories owning EF migrations, keyed by the project dir relative to root."""
     owners: Dict[str, int] = {}
+    # Context-dump trees committed at repo root (build/ACR artifacts and nested
+    # repo copies). They mirror canonical sources and own no schema of their own;
+    # walking them only produces duplicate-coverage noise at the gate.
+    artifact_trees = {"kapi-ctx", "kapi-ctx2", "ubctx", "_acr-ctx", "_exec-buildctx"}
     skip = {"bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts"}
     root_depth = root.rstrip(os.sep).count(os.sep)
 
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in skip]
+        dirnames[:] = [d for d in dirnames if d not in skip and d not in artifact_trees]
         if dirpath.count(os.sep) - root_depth >= max_depth:
             dirnames[:] = []
             continue
