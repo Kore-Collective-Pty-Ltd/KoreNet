@@ -40,7 +40,12 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CHART = REPO_ROOT / "Infrastructure" / "edge-nodes" / "helm" / "korenet-edge"
 CONFIG_DIR = REPO_ROOT / "Infrastructure" / "edge-nodes" / "configs"
-EVIDENCE_DIR = REPO_ROOT / "deployments" / "sovereign_evidence" / "sa_bank_edge_stacks"
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR",
+        str(REPO_ROOT / "deployments" / "sovereign_evidence"),
+    )
+) / "sa_bank_edge_stacks"
 RELEASE = "korenet-edge"
 DEFAULT_CONTEXT = "aks-korenet-banks-southafricanorth"
 DIGEST_RE = re.compile(r"^sha256:[a-f0-9]{64}$")
