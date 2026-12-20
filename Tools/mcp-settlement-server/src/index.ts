@@ -119,12 +119,15 @@ function httpsGetJson(
         port: u.port ? Number(u.port) : 443,
         path: `${u.pathname}${u.search}`,
         method: 'GET',
+        signal: AbortSignal.timeout(8000),
         servername: u.hostname,
         headers,
         ...(clientCert && clientKey ? { cert: clientCert, key: clientKey } : {}),
       },
       (res) => {
         let data = '';
+        res.on('error', reject);
+        res.on('aborted', () => reject(new Error('Incomplete KoreNet response')));
         res.on('data', (c) => (data += c));
         res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
       },
@@ -163,7 +166,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' };
   if (url.startsWith('https://')) {
     const { status, body } = await httpsGetJson(url, headers);
-    if (status < 200 || status >= 300) throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
+    if (status < 200 || status >= 300) throw new Error(`KoreNet API error ${status} for ${path.split('?')[0]}`);
     // Tolerant parse: body may be plain-text (e.g. "Healthy"); avoid a JSON parse throw.
     if (body.trim().length === 0) return {} as unknown;
     try {
@@ -172,8 +175,11 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
       return { status: body.trim(), raw: body } as unknown;
     }
   }
-  const response = await fetch(url, { method: 'GET', headers });
-  if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
+  const response = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(8000), redirect: 'error' });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`KoreNet API error ${response.status} for ${path.split('?')[0]}`);
+  }
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
   const text = await response.text();
   if (text.length === 0) return {} as unknown;
@@ -187,11 +193,19 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
+    if (tool === 'settlement.getReleasedToBeneficiary') {
+      const result = data as { source?: string; count?: number; transactions?: unknown[] } | null;
+      if (result?.source !== 'settlement_transactions' || !Array.isArray(result.transactions)
+          || result.count !== result.transactions.length) {
+        throw new Error('Missing or inconsistent scoped settlement response');
+      }
+    }
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
+    void routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context)
+      .catch(() => log(correlationId, 'HIGH', 'Error routing unavailable'));
     return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
@@ -274,11 +288,26 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'settlement_getReleasedToBeneficiary',
-    'Read transactions released to beneficiary ledger but not yet posted. READ-ONLY.',
-    { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
-    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+    'Read vault-scoped releases awaiting posting, or reconcile an existing settlement across all states. No bank credit assertion. READ-ONLY.',
+    {
+      vaultId: z.string().trim().min(1).max(100),
+      amount: z.string().regex(/^(?!0(?:\.0{1,2})?$)(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      view: z.enum(['released', 'reconcile']).default('released'),
+      uetr: z.string().uuid().optional(),
+      limit: z.number().int().min(1).max(500).default(100),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ vaultId, amount, currency, view, uetr, limit, correlationId }: {
+      vaultId: string; amount: string; currency: string; view: 'released' | 'reconcile';
+      uetr?: string; limit: number; correlationId?: string;
+    }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('settlement.getReleasedToBeneficiary', `/api/treasury/booking/released-to-beneficiary?limit=${limit}`, corrId, { limit });
+      const params = new URLSearchParams({ vaultId, amount, currency });
+      if (uetr) params.set('uetr', uetr);
+      if (view === 'released') params.set('limit', String(limit));
+      const route = view === 'reconcile' ? 'beneficiary-reconciliation' : 'released-to-beneficiary';
+      return readTool('settlement.getReleasedToBeneficiary', `/api/treasury/booking/${route}?${params}`, corrId, { view });
     }
   );
 
