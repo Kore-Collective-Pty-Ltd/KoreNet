@@ -127,16 +127,6 @@ STORAGE_CONNECTION_STRING = (
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
     {
-        "id": "efcore-aliedbcontext",
-        "rel_path": "ALIE.Module/ALIE.Module.csproj",
-        "context": "AlieDbContext",
-    },
-    {
-        "id": "efcore-block07dbcontext",
-        "rel_path": "Block07.Module/Block07.Module.csproj",
-        "context": "Block07DbContext",
-    },
-    {
         "id": "efcore-gsscdbcontext",
         "rel_path": "GSSC.Module/GSSC.Module.csproj",
         "context": "GSSCDbContext",
@@ -338,6 +328,16 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
+    # Compile-rotted modules (verified in-cluster 2026-12-20): they reference
+    # types absent from the current tree after the tree-restoration damage -
+    # ALIE.Module misses its protobuf-generated contract types (CS0246 on
+    # SignalType/StrategyType/DecisionStatus/...), Block07.Module references
+    # ExtinguishmentRecord which no longer exists in its stub-clobbered
+    # Block07Models.cs. Their failing builds also poison shared obj state and
+    # cascade phantom build failures into healthy projects. Exempt until the
+    # modules are repaired.
+    "ALIE.Module",
+    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
@@ -1823,6 +1823,16 @@ def execute_ef_migrations(
             # obj/ is excluded from the image (no project.assets.json), and
             # 'dotnet ef' does not restore implicitly - restore first or every
             # project fails with NETSDK1004.
+            # Keep compiler/build-server processes from accumulating across 30+
+            # serial project builds in one pod; a leaked server carries static
+            # state and memory pressure forward into later projects.
+            subprocess.run(
+                ["dotnet", "build-server", "shutdown"],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                env=env,
+            )
             restore = subprocess.run(
                 ["dotnet", "restore", proj_path, "--nologo"],
                 capture_output=True,
