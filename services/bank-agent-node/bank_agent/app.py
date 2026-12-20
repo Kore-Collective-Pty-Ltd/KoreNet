@@ -1344,4 +1344,10 @@ async def _startup() -> None:
         ).start()
 
     # Observer-tier self-report: emits NodeHeartbeat evidence to
-    # OBS_EVIDENCE_URL when configured — no-op otherwise. The a
+    # OBS_EVIDENCE_URL when configured — no-op otherwise. The agent's own
+    # claim of liveness, correctly AgentSelfReport-provenanced.
+    heartbeat.schedule_from_environment(__version__)
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8080)
