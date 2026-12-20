@@ -37,16 +37,6 @@ spec:
           {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           {{- end }}
-            - name: AZURE_TENANT_ID
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: azure-client-id
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -66,6 +56,16 @@ spec:
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
           env:
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
             - name: SentinelLedgerFinality__WorkersEnabled
               value: "false"
             # Operator-supplied extras from .Values.env (rendered FIRST
