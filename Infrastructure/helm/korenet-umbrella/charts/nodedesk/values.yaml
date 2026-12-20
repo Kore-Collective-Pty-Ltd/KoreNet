@@ -12,6 +12,8 @@ env:
     value: "8080"
   - name: HTTP_PORT
     value: "8080"
+  - name: USETTL_DIR
+    value: /data/usettl
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
