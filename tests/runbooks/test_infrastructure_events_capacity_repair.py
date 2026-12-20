@@ -50,7 +50,7 @@ def topic(max_size=1024, size=1_074_016_168):
 
 def test_fixed_target_is_infrastructure_events_topic():
     assert runbook.RESOURCE_GROUP == "korenetprod"
-    assert runbook.NAMESPACE == "korenet-servicebus"
+    assert runbook.NAMESPACE == "korenet-servicebus-premium"
     assert runbook.TOPIC == "korenet-infrastructure-events"
     assert runbook.TARGET_MAX_SIZE_MIB == 5120
     assert not hasattr(runbook, "SUBSCRIPTION_ID")

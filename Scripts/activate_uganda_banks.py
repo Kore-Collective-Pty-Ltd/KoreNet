@@ -276,7 +276,7 @@ def build_edge_node_config(spec: Dict[str, Any]) -> Dict[str, Any]:
             ],
         },
         "database": {
-            "host": f"pg-korenet-edge-{bank_slug}.postgres.database.azure.com",
+            "host": "korenet-sql-san-prod.database.windows.net",
             "name": f"db-edge-ledger-{bank_slug}",
         },
         "resources": {

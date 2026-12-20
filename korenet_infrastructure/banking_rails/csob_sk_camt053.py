@@ -79,6 +79,31 @@ def _entry_date(entry: Any) -> str:
     return ""
 
 
+def _entry_booking_date(entry: Any) -> str:
+    """``BookgDt`` only — the bank's booking date, distinct from value date."""
+    node = _find(entry, "BookgDt")
+    if node is None:
+        return ""
+    for kind in ("Dt", "DtTm"):
+        value = _text(_find(node, kind))
+        if value:
+            return value[:10]
+    return ""
+
+
+def _entry_party_account(entry: Any, is_credit: bool) -> str:
+    """Counterparty account (IBAN or other id) from RltdPties."""
+    party = "Dbtr" if is_credit else "Cdtr"
+    node = _find(_find(entry, "NtryDtls", "TxDtls"), "RltdPties", party)
+    if node is None:
+        return ""
+    for path in (("Id", "IBAN"), ("Id", "Othr", "Id"), ("IBAN",)):
+        value = _text(_find(node, *path))
+        if value:
+            return value
+    return ""
+
+
 def _entry_detail(entry: Any, *path: str) -> str:
     """Read a field from the first transaction detail block, if present."""
     details = _find(entry, "NtryDtls", "TxDtls")
@@ -157,6 +182,13 @@ def parse_camt053(
                 counterparty=_counterparty(entry, is_credit),
                 remittance=_entry_detail(entry, "RmtInf", "Ustrd"),
                 uetr=_entry_detail(entry, "Refs", "UETR") or None,
+                booking_date=_entry_booking_date(entry),
+                end_to_end_id=_entry_detail(entry, "Refs", "EndToEndId"),
+                bank_reference=(
+                    _entry_detail(entry, "Refs", "TxId")
+                    or _entry_detail(entry, "Refs", "InstrId")
+                ),
+                counterparty_account=_entry_party_account(entry, is_credit),
             )
         )
 
@@ -169,6 +201,16 @@ def parse_camt053(
             f"statement currency {currency} is not the expected {expected_currency}"
         )
 
+    # Statement period dates (camt.053: CreDtTm creation date, FrToDt range).
+    fr_to_dt = _find(statement_node, "FrToDt")
+    statement_date = _text(_find(statement_node, "CreDtTm")) or None
+    period_from = (
+        _text(_find(fr_to_dt, "FrDtTm"))[:10] if fr_to_dt is not None else None
+    ) or None
+    period_to = (
+        _text(_find(fr_to_dt, "ToDtTm"))[:10] if fr_to_dt is not None else None
+    ) or None
+
     return BankStatement(
         statement_id=statement_id,
         account=account,
@@ -176,6 +218,9 @@ def parse_camt053(
         opening_balance=opening,
         closing_balance=closing,
         entries=entries,
+        statement_date=statement_date,
+        period_from=period_from,
+        period_to=period_to,
     )
 
 

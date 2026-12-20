@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+import agent_self_heartbeat as agent_hb
 import benjii_outbound as bo
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
@@ -265,6 +266,8 @@ app = FastAPI(
     description="KoreNet single-authority control plane",
 )
 
+_SELF_HEARTBEAT = agent_hb.start_agent_self_heartbeat(SERVICE, logger=_log)
+
 # ---- Q.U.E.S.T. request validation middleware (identity + signature + KoreID) --
 # Report-only until QUEST_ENFORCE=true, at which point every non-open request must
 # carry a valid JWT (Key Vault key), a fresh per-agent LICK signature, and a valid
@@ -282,6 +285,7 @@ _QUEST_OPEN_PATHS = {
     # probes + the canary smoke-check). State-changing endpoints
     # (/api/v1/runtime/command, /simulation/*, /release/*) remain Quest-enforced.
     "/metrics",
+    "/api/memory/health",
     "/api/v1/runtime/health",
     "/api/v1/runtime/metrics",
     "/api/v1/runtime/policy/actions",
@@ -1684,6 +1688,27 @@ def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
 @app.get("/api/v1/mesh/stats")
 def mesh_stats() -> Dict[str, Any]:
     return MESH.stats()
+
+
+@app.get("/api/memory/health")
+def memory_health() -> Dict[str, Any]:
+    """Read-only VectorMesh health surface used by fleet service probes."""
+    persistence_error = _check_persistence()
+    stats = MESH.stats()
+    return {
+        "status": "healthy" if persistence_error is None else "degraded",
+        "service": SERVICE,
+        "memory": "vectormesh",
+        "durable": persistence_error is None,
+        "persistenceError": persistence_error,
+        "persistencePathConfigured": bool(_VECTORMESH_PATH),
+        "total": stats.get("total", 0),
+        "verified": stats.get("verified", 0),
+        "quarantined": stats.get("quarantined", 0),
+        "namespaces": stats.get("namespaces", {}),
+        "authority": PRIME.authority_kore_id,
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 # ---------------------------------------------------------------- shared memory + presence

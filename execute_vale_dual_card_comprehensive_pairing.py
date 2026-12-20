@@ -1014,9 +1014,9 @@ class ValeVaultDualCardComprehensive:
 
             print("\n📍 STEP 1: Pairing Card 1...")
             card1_info = self.pair_card_with_vale(
-                card_number="4016000013075456",
+                card_number="401600XXXXXX5456",
                 expiry="05/30",
-                cvv="835",
+                cvv="***",
                 cardholder_name="KORE COLLECTIVE, MR. BW MAIDEN",
                 card_nickname="CARD1",
             )
@@ -1024,9 +1024,9 @@ class ValeVaultDualCardComprehensive:
 
             print("\n📍 STEP 2: Pairing Card 2...")
             card2_info = self.pair_card_with_vale(
-                card_number="4397000015880142",
+                card_number="439700XXXXXX0142",
                 expiry="10/27",
-                cvv="629",
+                cvv="***",
                 cardholder_name="GUY VANDAL",
                 card_nickname="CARD2",
             )

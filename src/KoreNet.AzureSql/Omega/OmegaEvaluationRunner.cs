@@ -170,7 +170,10 @@ public sealed class OmegaEvaluationRunner
 
     /// <summary>
     /// Append a hash-chained audit event and commit immediately — the chain tip
-    /// must be settled before the next event reads it.
+    /// must be settled before the next event reads it. The read-tip-plus-insert
+    /// sequence is serialised across processes (see <see cref="AuditChainWriter"/>):
+    /// concurrent writers queue instead of colliding on the same tip and being
+    /// rejected by the chain trigger with SQL error 50021.
     /// </summary>
     public async Task EmitAuditAsync(
         string eventType,
@@ -181,11 +184,6 @@ public sealed class OmegaEvaluationRunner
         string correlationId,
         CancellationToken ct)
     {
-        var previousHash = await _db.AuditEvents.AsNoTracking()
-            .OrderByDescending(x => x.EventPk)
-            .Select(x => x.EntryHash)
-            .FirstOrDefaultAsync(ct);
-
         var entity = new AuditEvent
         {
             EventId = Guid.NewGuid().ToString("N"),
@@ -197,12 +195,9 @@ public sealed class OmegaEvaluationRunner
             CorrelationId = correlationId,
             OccurredAt = DateTimeOffset.UtcNow,
             RecordedAt = DateTimeOffset.UtcNow,
-            PreviousHash = previousHash,
         };
-        entity.EntryHash = KoreNetDataGrpcService.ComputeEntryHash(entity);
 
-        _db.AuditEvents.Add(entity);
-        await _db.SaveChangesAsync(ct);
+        await AuditChainWriter.AppendAsync(_db, entity, ct);
     }
 
     private async Task PersistGateResultsAsync(
@@ -247,21 +242,46 @@ public sealed class OmegaEvaluationRunner
         string correlationId,
         CancellationToken ct)
     {
+        var openRows = await _db.OmegaRemediationWorkItems
+            .Where(w => w.CapabilityPk == capability.CapabilityPk
+                        && w.Status != OmegaWorkItemStatus.Closed
+                        && w.Status != OmegaWorkItemStatus.Verified)
+            .ToListAsync(ct);
+
+        // Re-evaluation covers every dimension and gate each run, so a requirement
+        // absent from the failure set now passes — the remediation is verified by
+        // the engine itself rather than left OPEN forever after the gates moved on.
+        var failing = result.FailedRequirements
+            .Select(f => (f.DimensionOrGate, f.Component))
+            .ToHashSet();
+        foreach (var item in openRows)
+        {
+            if (!failing.Contains((item.FailureRef, item.Component)))
+            {
+                item.Status = OmegaWorkItemStatus.Verified;
+                // CK_omega_work_root_cause rejects any non-OPEN row without a
+                // root cause. An engine verification is precisely the case where
+                // there is no defect left to root-cause — record that conclusion
+                // rather than leaving the column null, or every re-evaluation of
+                // a healthy capability fails its save on SQL Server and the
+                // backlog can never drain.
+                item.RootCause ??=
+                    "No defect to root-cause: the failed requirement passes on re-evaluation, "
+                    + "so the certification engine itself verifies the item";
+                item.UpdatedAt = now;
+                item.Detail = (item.Detail is null ? string.Empty : item.Detail + " | ")
+                              + $"auto-verified {now:u}: requirement passes on re-evaluation";
+            }
+        }
+
         if (result.FailedRequirements.Count == 0)
         {
             return;
         }
 
-        var open = await _db.OmegaRemediationWorkItems
-            .Where(w => w.CapabilityPk == capability.CapabilityPk
-                        && w.Status != OmegaWorkItemStatus.Closed
-                        && w.Status != OmegaWorkItemStatus.Verified)
-            .Select(w => new { w.FailureRef, w.Component })
-            .ToListAsync(ct);
-
         foreach (var failure in result.FailedRequirements)
         {
-            if (open.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
+            if (openRows.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
             {
                 continue;
             }

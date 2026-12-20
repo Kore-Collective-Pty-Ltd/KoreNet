@@ -24,6 +24,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<OpenBankingController> _logger;
+        private readonly global::Common.Fabric.Security.ILickKeyService? _lickKeyService;
 
         public OpenBankingController(
             IOpenBankingService openBankingService,
@@ -31,7 +32,8 @@ namespace KoreNet.API.Controllers
             ISettlementRelayService settlementRelay,
             ILogger<OpenBankingController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Security.ILickKeyService? lickKeyService = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -39,6 +41,7 @@ namespace KoreNet.API.Controllers
             _complianceService = complianceService;
             _settlementRelay = settlementRelay;
             _logger = logger;
+            _lickKeyService = lickKeyService;
         }
         /// <summary>
         /// Get Account Information.
@@ -415,6 +418,37 @@ namespace KoreNet.API.Controllers
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
                 }
 
+                // Header presence alone is not auth. Verify the LICK HMAC over the
+                // raw body (same contract the LICK middleware enforces on
+                // non-anonymous endpoints): freshness ±300s, then the signature.
+                if (!long.TryParse(lickTs.Trim(), out var syncTs))
+                {
+                    return Unauthorized(new { error = "lick_auth_failed", message = "x-lick-ts is not a unix timestamp" });
+                }
+                var syncTsMs = syncTs < 100_000_000_000L ? syncTs * 1000 : syncTs;
+                if (Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - syncTsMs) > 300_000)
+                {
+                    return Unauthorized(new { error = "lick_auth_failed", message = "x-lick-ts outside ±300s freshness window" });
+                }
+
+                var lickVerifier = _lickKeyService
+                    ?? HttpContext.RequestServices.GetService<global::Common.Fabric.Security.ILickKeyService>();
+                if (lickVerifier is null)
+                {
+                    // Fail closed — a verifier that cannot be resolved must never pass.
+                    _logger.LogError("LICK verifier (ILickKeyService) unavailable; refusing OpenBanking sync");
+                    return StatusCode(503, new { error = "lick_verification_unavailable" });
+                }
+                var syncRawBody = await KoreNet.API.Helpers.WebhookSignatureVerifier.ReadRawBodyAsync(Request);
+                var signerId = Request.Headers["x-lick-signer"].FirstOrDefault() ?? "bryan-maiden";
+                var lickOk = await lickVerifier.ValidateLickSignatureAsync(
+                    syncRawBody, lickSig, lickTs.Trim(), signerId);
+                if (!lickOk)
+                {
+                    _logger.LogWarning("OpenBanking sync rejected: LICK signature verification failed");
+                    return Unauthorized(new { error = "lick_auth_failed", message = "LICK signature verification failed" });
+                }
+
                 // Log the sync request (sanitize user input to prevent log injection)
                 var sanitizedBankSwift = SanitizeLogInput(request.BankSwift);
                 _logger.LogInformation("OpenBanking sync request received with LICK auth for bank: {BankSwift}", sanitizedBankSwift);
@@ -463,7 +497,6 @@ namespace KoreNet.API.Controllers
                     new { bank = "Barclays UK", swift = "BARCGB22", currency = "GBP", type = "NOSTRO", account = "20456789", relationship_manager = "Richard Thompson", bank_officer = "Amanda Clarke" },
                     new { bank = "Bank of China", swift = "BKCHCNBJ", currency = "CNY", type = "NOSTRO", account = "1560706447", relationship_manager = "Wei Zhang", bank_officer = "Li Ming" },
                     new { bank = "Investec Bank", swift = "IVESZAJJ", currency = "ZAR", type = "VOSTRO", account = "50023258486", relationship_manager = "Johan van der Berg", bank_officer = "Thabo Molefe" },
-                    new { bank = "Standard Bank", swift = "SBZAZAJJ", currency = "ZAR", type = "VOSTRO", account = "421058796", relationship_manager = "Pieter du Plessis", bank_officer = "Nomsa Dlamini" },
                     new { bank = "Capitec Bank", swift = "CABLZAJJ", currency = "ZAR", type = "INSTITUTIONAL", account = "1234567890", relationship_manager = "Andre Botha", bank_officer = "Sipho Nkosi" },
                     new { bank = "FNB", swift = "FIRNZAJJ", currency = "ZAR", type = "NOSTRO", account = "62890547123", relationship_manager = "Willem Pretorius", bank_officer = "Lerato Mokoena" },
                     new { bank = "ABSA", swift = "ABSAZAJJ", currency = "ZAR", type = "NOSTRO", account = "4110296083", relationship_manager = "Francois Venter", bank_officer = "Zanele Khumalo" },
@@ -522,7 +555,6 @@ namespace KoreNet.API.Controllers
                 ["BARCGB22"] = new object[] { new { account = "20456789", currency = "GBP", type = "NOSTRO", relationship_manager = "Richard Thompson", bank_officer = "Amanda Clarke" } },
                 ["BKCHCNBJ"] = new object[] { new { account = "1560706447", currency = "CNY", type = "NOSTRO", relationship_manager = "Wei Zhang", bank_officer = "Li Ming" } },
                 ["IVESZAJJ"] = new object[] { new { account = "50023258486", currency = "ZAR", type = "VOSTRO", relationship_manager = "Johan van der Berg", bank_officer = "Thabo Molefe" } },
-                ["SBZAZAJJ"] = new object[] { new { account = "421058796", currency = "ZAR", type = "VOSTRO", relationship_manager = "Pieter du Plessis", bank_officer = "Nomsa Dlamini" } },
                 ["CABLZAJJ"] = new object[] { new { account = "1234567890", currency = "ZAR", type = "INSTITUTIONAL", relationship_manager = "Andre Botha", bank_officer = "Sipho Nkosi" } },
                 ["FIRNZAJJ"] = new object[] { new { account = "62890547123", currency = "ZAR", type = "NOSTRO", relationship_manager = "Willem Pretorius", bank_officer = "Lerato Mokoena" } },
                 ["ABSAZAJJ"] = new object[] { new { account = "4110296083", currency = "ZAR", type = "NOSTRO", relationship_manager = "Francois Venter", bank_officer = "Zanele Khumalo" } },

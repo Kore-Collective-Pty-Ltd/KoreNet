@@ -6,6 +6,9 @@ title: NCD Portal StatefulSet Rollout
 version: "1.2.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001"
+# Mirrors the executor registration (Tools/runbook-executor/src/index.ts).
+registrationStatus: ACTIVE
+executable: true
 
 safetyBoundary:
   scope: INFRASTRUCTURE_ONLY

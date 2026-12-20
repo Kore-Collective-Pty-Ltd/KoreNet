@@ -116,11 +116,11 @@ spec:
               drop: ["ALL"]
           resources:
             requests:
-              cpu: "50m"
-              memory: "128Mi"
+              cpu: "100m"
+              memory: "256Mi"
             limits:
-              cpu: "300m"
-              memory: "384Mi"
+              cpu: "1"
+              memory: "1Gi"
           startupProbe:
             httpGet:
               path: /health/live
