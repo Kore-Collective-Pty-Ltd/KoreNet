@@ -4,7 +4,6 @@ metadata:
   name: {{ include "gbcc.fullname" . }}
   labels: {{ include "gbcc.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

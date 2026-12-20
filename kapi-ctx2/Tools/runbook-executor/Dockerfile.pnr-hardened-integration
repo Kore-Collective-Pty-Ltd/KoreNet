@@ -1,6 +1,0 @@
-FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35 AS live
-FROM korenet-review/runbook-executor:sentinel-security-scriptfix-20260918
-COPY --from=live /app/dist/fnbSyncPrerequisites.js /app/dist/fnbSyncPrerequisites.js
-COPY --from=live /app/config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml /app/config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml
-COPY live-index.js /app/dist/index.js
-COPY execute_pnr_golive_route_repair_20260612.py /app/Scripts/execute_pnr_golive_route_repair_20260612.py
