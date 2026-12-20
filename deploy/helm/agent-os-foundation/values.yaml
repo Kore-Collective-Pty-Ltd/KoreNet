@@ -10,6 +10,9 @@ korenetPrime:
   # HA posture (>1 active writers) requires an owner-approved leader-election
   # design before it is raised. Template clamps replicas to >= 1.
   replicas: 1
+  # OmegaPrime Wave 002 durable-execution bridge (blank = bridge disabled,
+  # dispatch endpoint fails closed with 503).
+  omegaprimeBaseUrl: http://omegaprime.default.svc.cluster.local
   # Event Fabric sink (optional; blank = stdout-only).
   serviceBusFqdn: ""
   eventTopic: sentinel-events

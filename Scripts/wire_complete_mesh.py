@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wire the complete sovereign integration mesh on korenet-servicebus.
+"""Wire the complete sovereign integration mesh on korenet-servicebus-premium.
 
 Ensures two-way-hub subscriptions on all integration topics, activates the
 EventBus two-way hub bindings, publishes mesh wire-up events, and initializes

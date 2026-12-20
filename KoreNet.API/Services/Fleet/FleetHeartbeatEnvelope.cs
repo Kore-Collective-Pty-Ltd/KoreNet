@@ -24,7 +24,11 @@ namespace KoreNet.API.Services.Fleet
         /// <summary>Non-empty when the producer declares the heartbeat synthetic
         /// (e.g. <c>roster-sweep</c>) — emitted on the agent's behalf, never
         /// self-reported liveness.</summary>
-        string? Synthetic);
+        string? Synthetic,
+        /// <summary>Authenticated identity of the publishing agent when the
+        /// publisher is the agent itself. Bus consumers use this to distinguish
+        /// self-reported liveness from proxy/sweep activity.</summary>
+        string? PublisherAgentId);
 
     /// <summary>
     /// Pure parser for heartbeat envelopes.  No I/O, no DI — safe to unit-test
@@ -70,6 +74,7 @@ namespace KoreNet.API.Services.Fleet
             var eventsProcessed = ReadNullableInt(root, "eventsProcessed", "EventsProcessed");
             var reportedAt    = ReadDateTime(root, "reportedAt", "ReportedAt", "timestamp", "Timestamp", "lastHeartbeat");
             var synthetic     = ReadString(root, "synthetic", "Synthetic", "heartbeatMode");
+            var publisherAgentId = ReadString(root, "publisherAgentId", "publisher_agent_id", "PublisherAgentId");
 
             return new FleetHeartbeatEnvelope(
                 AgentId: agentId!,
@@ -79,7 +84,8 @@ namespace KoreNet.API.Services.Fleet
                 EventsProcessed: eventsProcessed,
                 ReportedAt: reportedAt,
                 CorrelationId: string.IsNullOrWhiteSpace(correlationId) ? null : correlationId,
-                Synthetic: string.IsNullOrWhiteSpace(synthetic) ? null : synthetic);
+                Synthetic: string.IsNullOrWhiteSpace(synthetic) ? null : synthetic,
+                PublisherAgentId: string.IsNullOrWhiteSpace(publisherAgentId) ? null : publisherAgentId);
         }
 
         private static string? ReadString(JsonElement root, params string[] names)

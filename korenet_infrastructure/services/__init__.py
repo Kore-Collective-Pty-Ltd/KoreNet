@@ -6439,6 +6439,7 @@ from .payment_velocity_monitor import PaymentVelocityMonitor
 from .paypack_generator import PayPackGenerator
 from .persistent_pipeline import PersistentExecution, PersistentPipeline
 from .pg_round4_persistence import PGRound4Persistence
+from .sql_round4_persistence import SqlRound4Persistence
 from .pipeline_orchestrator import PipelineExecution, PipelineOrchestrator, PipelineStep
 from .rate_limiter import RateLimitConfig, RateLimiter
 from .realtime_balance_monitor import RealTimeBalanceMonitor
@@ -6640,6 +6641,7 @@ __all__ = [
     "DeploymentStatus",
     "RedisRateBackend",
     "PGRound4Persistence",
+    "SqlRound4Persistence",
     "WebhookRetryWorker",
     "GrpcRuntime",
     "TenantApiMiddleware",
@@ -9700,6 +9702,7 @@ __all__ = [
     "DeploymentStatus",
     "RedisRateBackend",
     "PGRound4Persistence",
+    "SqlRound4Persistence",
     "WebhookRetryWorker",
     "GrpcRuntime",
     "TenantApiMiddleware",

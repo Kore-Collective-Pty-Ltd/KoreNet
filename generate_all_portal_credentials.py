@@ -84,7 +84,7 @@ portal_credentials = []
 
 for idx, holder in enumerate(all_cardholders, 1):
     # Generate initial password
-    initial_password = "KoreOne2024!"
+    initial_password = "REDACTED_ROTATE"
     
     # Generate password hash (SHA256 for demonstration)
     password_hash = hashlib.sha256(initial_password.encode()).hexdigest()

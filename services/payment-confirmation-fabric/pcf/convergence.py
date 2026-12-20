@@ -657,6 +657,27 @@ def _owner_statement_refutations(
     return out
 
 
+def _norm_account(value: Any) -> str:
+    return "".join(str(value or "").split())
+
+
+def _payment_payee_account(payment: Mapping[str, Any]) -> str:
+    return _norm_account(payment.get("payee_account"))
+
+
+def _payment_source_account(payment: Mapping[str, Any]) -> str:
+    return _norm_account(
+        payment.get("payer_account")
+        or payment.get("sending_account")
+        or payment.get("nostro_account_id")
+        or payment.get("nostro_account_ref")
+    )
+
+
+def _entry_account(entry: Mapping[str, Any]) -> str:
+    return _norm_account(entry.get("account"))
+
+
 def _decimal(value: Any) -> Optional[Decimal]:
     try:
         return Decimal(str(value)) if value not in (None, "") else None
@@ -670,8 +691,15 @@ def _customer_ledger_posted(
 ) -> LegResult:
     res = LegResult(DeliveryLeg.CUSTOMER_LEDGER_POSTED, LegState.UNOBSERVED)
     res.counter_evidence.extend(_owner_statement_refutations(ev, payment or {}))
+    payee_account = _payment_payee_account(payment or {})
     for e in ev.get("statement_entries", []):
         if str(e.get("credit_debit", "")).upper() in ("C", "CREDIT", "CRDT"):
+            # A credit is beneficiary evidence only when it lands on the
+            # beneficiary account named by the canonical instruction. Treasury
+            # hydration, nostro liquidity or any other credit — even for the
+            # same amount/UETR — cannot be promoted into customer posting.
+            if not payee_account or _entry_account(e) != payee_account:
+                continue
             res.evidence.append(
                 LegEvidence(
                     "settlement.inward_statement_entries",
@@ -889,7 +917,8 @@ def _spendable(
 
 
 def _source_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any
+    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 SOURCE side: DEBIT/RESERVATION + SETTLEMENT DEPARTURE proven.
 
@@ -906,8 +935,11 @@ def _source_reconciled(
                 detail="open source-side reconciliation break",
             )
         )
+    source_account = _payment_source_account(payment or {})
     for e in ev.get("statement_entries", []):
         if str(e.get("credit_debit", "")).upper() in ("D", "DEBIT", "DBIT"):
+            if not source_account or _entry_account(e) != source_account:
+                continue
             res.evidence.append(
                 LegEvidence(
                     "settlement.inward_statement_entries",
@@ -935,7 +967,8 @@ def _source_reconciled(
 
 
 def _destination_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any
+    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 DESTINATION side: BANK RECEIPT + GL POST + CUSTOMER CREDIT
     + VISIBILITY + AVAILABILITY proven for the destination."""
@@ -950,8 +983,11 @@ def _destination_reconciled(
                 detail="open destination-side reconciliation break",
             )
         )
+    payee_account = _payment_payee_account(payment or {})
     for e in ev.get("statement_entries", []):
         if str(e.get("credit_debit", "")).upper() in ("C", "CREDIT", "CRDT"):
+            if not payee_account or _entry_account(e) != payee_account:
+                continue
             res.evidence.append(
                 LegEvidence(
                     "settlement.inward_statement_entries",
@@ -1118,9 +1154,9 @@ def evaluate_convergence(
         if leg == DeliveryLeg.SPENDABLE:
             res, restricted = _spendable(ev)
         elif leg == DeliveryLeg.SOURCE_RECONCILED:
-            res = _source_reconciled(ev, report)
+            res = _source_reconciled(ev, report, payment)
         elif leg == DeliveryLeg.DESTINATION_RECONCILED:
-            res = _destination_reconciled(ev, report)
+            res = _destination_reconciled(ev, report, payment)
         elif leg == DeliveryLeg.CUSTOMER_LEDGER_POSTED:
             res = _customer_ledger_posted(ev, payment)
         else:

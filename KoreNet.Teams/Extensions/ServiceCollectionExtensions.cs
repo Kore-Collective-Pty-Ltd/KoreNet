@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Fabric.Data.Data;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(configuration.GetSection(TeamsRbacOptions.SectionName));
 
         AddApprovalPersistence(services, configuration);
+        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
         {
@@ -169,6 +171,7 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(_ => { });
         services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
+        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // This overload carries no configuration to inspect, so keep the stricter gate.
         // Approval notifications stay off: the sink cannot prove a webhook exists here.
         AddApprovalNotifications(services, persistenceConfigured: true, configuration: null);

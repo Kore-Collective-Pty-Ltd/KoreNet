@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'SilentlyContinue'
-$ns = 'korenet-servicebus'
+$ns = 'korenet-servicebus-premium'
 $rg = 'korenetprod'
 
 # Orphan topics had zero subscribers: events were discarded at the broker.

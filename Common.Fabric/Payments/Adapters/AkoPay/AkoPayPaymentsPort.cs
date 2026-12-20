@@ -47,7 +47,7 @@ namespace Common.Fabric.Payments.Adapters.AkoPay
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _logger = logger;
-            _secretClient = new SecretClient(new Uri(VaultUri), new DefaultAzureCredential());
+            _secretClient = new SecretClient(new Uri(VaultUri), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         private string BaseUrl =>

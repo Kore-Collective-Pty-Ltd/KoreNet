@@ -1342,7 +1342,7 @@ requires verified ownership/projection metadata and an approved scoped rollout.
 
 The owner-confirmed diagnostic ran once under correlation
 `65986abb-d86e-4475-9647-e16a0e521679`. The detailed audit record was recovered by
-non-destructive peeks from `korenet-servicebus.servicebus.windows.net`, topic
+non-destructive peeks from `korenet-sbus-alias.servicebus.windows.net`, topic
 `korenet-infrastructure-errors`, subscription `error-archiver`, sequence `197454`,
 enqueued `2026-09-14T16:47:21.078Z`. It reports:
 
@@ -1400,7 +1400,7 @@ Kubernetes events record candidate ReplicaSet `696d7b4f5b` scaling up at 13:47:1
 
 The generic executor message said `failed (exit 0)`. In [defaultKoreNetApiRolloutRunbook.ts](../../Tools/runbook-executor/src/defaultKoreNetApiRolloutRunbook.ts), nullish exit-code selection could preserve the successful rollout command's zero even when later verification failed. The source now selects a nonzero command result or defaults to 1, and records safe per-stage verification outcomes. Six mocked regressions pass, including service-health, public-health and binding failures with successful rollback. Approval, target selection, verification conditions and rollback actions are unchanged. This reporting fix is not yet deployed to the executor.
 
-The generic log initially did not identify the failed verification check. A subsequent authenticated, non-destructive Service Bus search recovered the detailed event from namespace `korenet-servicebus.servicebus.windows.net`, topic `korenet-infrastructure-errors`, subscription `error-archiver`: sequence `197426`, enqueued `2026-09-14T13:57:24.511Z`, correlation `6f1bd060-41d3-42d6-9d23-b5a9df6efe49`. The search used sequence-number peeks, not receive/complete operations; it inspected nine messages after a bounded seek.
+The generic log initially did not identify the failed verification check. A subsequent authenticated, non-destructive Service Bus search recovered the detailed event from namespace `korenet-sbus-alias.servicebus.windows.net`, topic `korenet-infrastructure-errors`, subscription `error-archiver`: sequence `197426`, enqueued `2026-09-14T13:57:24.511Z`, correlation `6f1bd060-41d3-42d6-9d23-b5a9df6efe49`. The search used sequence-number peeks, not receive/complete operations; it inspected nine messages after a bounded seek.
 
 The event confirms `liveImage` equals the candidate, `bindingsVerified=true`, `rollbackSet=COMPLETED`, and `rollbackRollout=COMPLETED`. Its ordered stderr fields are empty for rollout and deployment read, then contain `TypeError: fetch failed` for the internal service-health check, followed by an empty public-health error field. Compared with the adapter's fixed diagnostic order, this identifies the failed check as `http://korenet-api.default.svc.cluster.local:8080/health`, not image or binding verification. Confidence is high for the failed stage; the underlying DNS/socket/TLS cause was discarded by `String(error)` and cannot be reconstructed from this event.
 

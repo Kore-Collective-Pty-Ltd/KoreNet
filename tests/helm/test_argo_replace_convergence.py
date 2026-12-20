@@ -50,12 +50,12 @@ STRATEGIC_REPLACE_SERVICE_TEMPLATES = (
 )
 EXPECTED_SECRET_ENV = {
     "bank-onboarding": {
-        "AZURE_CLIENT_SECRET": "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
         "AUTH_SESSION_SECRET": "jwt-secret",
         "ConnectionStrings__ServiceBus": "SERVICEBUS_CONNECTION_STRING",
     },
     "bank-onboarding-enhanced": {
-        "AZURE_CLIENT_SECRET": "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
         "AUTH_SESSION_SECRET": "jwt-secret",
         "ConnectionStrings__ServiceBus": "SERVICEBUS_CONNECTION_STRING",
     },
