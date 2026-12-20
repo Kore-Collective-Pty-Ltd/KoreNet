@@ -3743,10 +3743,6 @@ korenet-api:
     claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
-    - host: api-origin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     - host: openbanking.korenet.cloud
       paths:
       - path: /
@@ -3794,7 +3790,6 @@ korenet-api:
     tls:
     - secretName: wildcardcloudcert-fullchain
       hosts:
-      - api-origin.korenet.cloud
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud
