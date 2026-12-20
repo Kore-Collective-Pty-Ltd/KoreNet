@@ -386,3 +386,38 @@ def test_replay_payload_envelope_resolves_account_and_amount():
     assert doc["entries"][0]["amount"] == "42.50"
     assert doc["entries"][0]["creditDebit"] == "CRDT"
     assert forward.statement_doc_error(doc) is None
+
+
+def test_instruction_store_roundtrip(tmp_path, monkeypatch):
+    path = tmp_path / "instructions.json"
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", str(path))
+
+    app_module._state.instructions["instr-1"] = {
+        "class": "CREDIT_EVIDENCE",
+        "observedAt": "2026-12-19T23:44:55+00:00",
+        "correlationId": "cid-1",
+        "history": [{"rtnClass": "CREDIT_EVIDENCE", "observedAt": "x"}],
+    }
+    app_module._persist_instructions()
+    assert path.exists()
+
+    app_module._state.instructions.clear()
+    app_module._load_instructions()
+    assert app_module._state.instructions["instr-1"]["class"] == "CREDIT_EVIDENCE"
+    assert app_module._state.instruction_store_error is None
+
+
+def test_instruction_store_disabled_is_noop(monkeypatch):
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", "")
+    app_module._state.instructions["instr-2"] = {"class": "CREDIT_EVIDENCE"}
+    app_module._persist_instructions()
+    assert app_module._state.instruction_store_error is None
+
+
+def test_instruction_store_corrupt_load_fails_visible(tmp_path, monkeypatch):
+    path = tmp_path / "instructions.json"
+    path.write_text("{not json", encoding="utf-8")
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", str(path))
+    app_module._load_instructions()
+    assert app_module._state.instruction_store_error is not None
+    assert "load failed" in app_module._state.instruction_store_error
