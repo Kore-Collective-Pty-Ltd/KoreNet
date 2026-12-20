@@ -4,7 +4,6 @@ metadata:
   name: {{ include "kors-golive.fullname" . }}
   labels: {{ include "kors-golive.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
