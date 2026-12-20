@@ -48,9 +48,12 @@ def test_forbidden_parameters_refused():
 
 def test_execution_intent_required_and_bound():
     assert rb.validate_execution_intent({}) is not None
-    assert rb.validate_execution_intent(
-        {"executionIntentObject": {"runbookId": "OTHER", "requestedAction": "X"}}
-    ) is not None
+    assert (
+        rb.validate_execution_intent(
+            {"executionIntentObject": {"runbookId": "OTHER", "requestedAction": "X"}}
+        )
+        is not None
+    )
     assert rb.validate_execution_intent(INTENT) is None
 
 
@@ -81,8 +84,9 @@ def test_dry_run_is_default(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(INTENT))
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", rb.CONFIRMATION_PHRASE)
     with pytest.raises(SystemExit) as exc:
-        rb.execute(rb.CONFIRMATION_PHRASE, params_override=INTENT,
-                   transport=_FakeTransport())
+        rb.execute(
+            rb.CONFIRMATION_PHRASE, params_override=INTENT, transport=_FakeTransport()
+        )
     # Gates will not be green (no sealed wallet, no JWT) -> exit 4
     assert exc.value.code in (0, 4)
     out = json.loads(capsys.readouterr().out)
@@ -106,11 +110,14 @@ def test_funding_attestations_fail_closed_without_evidence():
     gate = rb.check_funding_attestations({})
     assert gate["status"] == "UNVERIFIABLE"
     gate = rb.check_funding_attestations(
-        {"fundingEvidence": {
-            "dbDeskConfirmationRef": "DB-2026-001",
-            "ioltaAttorneySignoffRef": "ATTY-2026-002",
-            "standardBankScreeningRef": "SCR-2026-003",
-        }})
+        {
+            "fundingEvidence": {
+                "dbDeskConfirmationRef": "DB-2026-001",
+                "ioltaAttorneySignoffRef": "ATTY-2026-002",
+                "standardBankScreeningRef": "SCR-2026-003",
+            }
+        }
+    )
     assert gate["status"] == "PASS"
 
 

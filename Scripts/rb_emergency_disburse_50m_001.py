@@ -58,13 +58,21 @@ USDT_TOTAL = 40_000_000.0
 KORESAFE_WALLET_ID = "KORESAFE-BWMAIDEN-INF-20261219"
 KORESAFE_WALLET_SPEC = (
     Path(__file__).resolve().parent.parent
-    / "config" / "vaults" / "koresafe-bwmaiden-infinity-wallet.yaml"
+    / "config"
+    / "vaults"
+    / "koresafe-bwmaiden-infinity-wallet.yaml"
 )
 EXPECTED_SIGNERS = ["bryan-maiden", "general-benjii"]
 
-REPO_ROOT = Path(os.environ.get("KORENET_REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(os.environ.get(
-    "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO_ROOT / "deployments" / "sovereign_evidence"))
+REPO_ROOT = Path(
+    os.environ.get("KORENET_REPO_ROOT", Path(__file__).resolve().parent.parent)
+)
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR",
+        REPO_ROOT / "deployments" / "sovereign_evidence",
+    )
+)
 KEYGEN_EVIDENCE_GLOB = "koresafe-multichain-keygen-exec-*.json"
 
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
@@ -107,38 +115,101 @@ STD_BANK = {
 }
 
 LEGS: List[Dict[str, Any]] = [
-    {"legId": "A1-IOLTA-DREAMING", "amount": 7777777.77, "currency": "USD",
-     "purpose": "Dreaming In Colour — first draw against ALLOC-006",
-     "rail": "USD_WIRE", "mode": "instruct", "destination": WF_IOLTA},
-    {"legId": "A2-IOLTA-KORECOLLECTIVE", "amount": 17000000.00, "currency": "USD",
-     "purpose": "Kore Collective — IOLTA-held disbursement",
-     "rail": "USD_WIRE", "mode": "instruct", "destination": WF_IOLTA},
-    {"legId": "B1-BWM-STANDARD-BANK", "amount": 5000000, "currency": "ZAR",
-     "purpose": "BW Maiden signature account",
-     "rail": "SA_BANK_TRANSFER", "mode": "samos", "destination": STD_BANK},
-    {"legId": "B2-IOLTA-USD", "amount": 5000000, "currency": "USD",
-     "purpose": "Wells Fargo IOLTA — USD leg consolidated",
-     "rail": "USD_WIRE", "mode": "instruct", "destination": WF_IOLTA},
-    {"legId": "B3-BWM-KORESAFE", "amount": 5000000, "currency": "USDT",
-     "purpose": "Crypto consolidation leg 1",
-     "rail": "ERC20_USDT", "mode": "crypto", "destination": {"wallet": KORESAFE_WALLET_ID}},
-    {"legId": "B4-KORESAFE-NEW", "amount": 10000000, "currency": "USDT",
-     "purpose": "Crypto consolidation leg 2",
-     "rail": "ERC20_USDT", "mode": "crypto", "destination": {"wallet": KORESAFE_WALLET_ID}},
-    {"legId": "C1-KORESAFE-NEW", "amount": 25000000, "currency": "USDT",
-     "purpose": "Crypto consolidation leg 3",
-     "rail": "ERC20_USDT", "mode": "crypto", "destination": {"wallet": KORESAFE_WALLET_ID}},
+    {
+        "legId": "A1-IOLTA-DREAMING",
+        "amount": 7777777.77,
+        "currency": "USD",
+        "purpose": "Dreaming In Colour — first draw against ALLOC-006",
+        "rail": "USD_WIRE",
+        "mode": "instruct",
+        "destination": WF_IOLTA,
+    },
+    {
+        "legId": "A2-IOLTA-KORECOLLECTIVE",
+        "amount": 17000000.00,
+        "currency": "USD",
+        "purpose": "Kore Collective — IOLTA-held disbursement",
+        "rail": "USD_WIRE",
+        "mode": "instruct",
+        "destination": WF_IOLTA,
+    },
+    {
+        "legId": "B1-BWM-STANDARD-BANK",
+        "amount": 5000000,
+        "currency": "ZAR",
+        "purpose": "BW Maiden signature account",
+        "rail": "SA_BANK_TRANSFER",
+        "mode": "samos",
+        "destination": STD_BANK,
+    },
+    {
+        "legId": "B2-IOLTA-USD",
+        "amount": 5000000,
+        "currency": "USD",
+        "purpose": "Wells Fargo IOLTA — USD leg consolidated",
+        "rail": "USD_WIRE",
+        "mode": "instruct",
+        "destination": WF_IOLTA,
+    },
+    {
+        "legId": "B3-BWM-KORESAFE",
+        "amount": 5000000,
+        "currency": "USDT",
+        "purpose": "Crypto consolidation leg 1",
+        "rail": "ERC20_USDT",
+        "mode": "crypto",
+        "destination": {"wallet": KORESAFE_WALLET_ID},
+    },
+    {
+        "legId": "B4-KORESAFE-NEW",
+        "amount": 10000000,
+        "currency": "USDT",
+        "purpose": "Crypto consolidation leg 2",
+        "rail": "ERC20_USDT",
+        "mode": "crypto",
+        "destination": {"wallet": KORESAFE_WALLET_ID},
+    },
+    {
+        "legId": "C1-KORESAFE-NEW",
+        "amount": 25000000,
+        "currency": "USDT",
+        "purpose": "Crypto consolidation leg 3",
+        "rail": "ERC20_USDT",
+        "mode": "crypto",
+        "destination": {"wallet": KORESAFE_WALLET_ID},
+    },
 ]
 
 # Anything in this list is an attempt to write outcome rather than execute the
 # governed path, or to inject secret material through parameters.
 FORBIDDEN_PARAMETERS = (
-    "vaultCredit", "creditBalance", "seedAmount", "balance", "openingBalance",
-    "confirmed", "settled", "markConfirmed", "markSettled", "spendable",
-    "internalMint", "vaultToVault", "forceSuccess", "txHash", "transactionHash",
-    "transferId", "skipPreflight", "skipGates", "skipPreflightGates",
-    "autoRetry", "treatAmbiguousAsSuccess", "privateKey", "seedPhrase",
-    "usdtPrivateKey", "evmPrivateKey", "krakenApiKey", "krakenApiSecret",
+    "vaultCredit",
+    "creditBalance",
+    "seedAmount",
+    "balance",
+    "openingBalance",
+    "confirmed",
+    "settled",
+    "markConfirmed",
+    "markSettled",
+    "spendable",
+    "internalMint",
+    "vaultToVault",
+    "forceSuccess",
+    "txHash",
+    "transactionHash",
+    "transferId",
+    "skipPreflight",
+    "skipGates",
+    "skipPreflightGates",
+    "autoRetry",
+    "treatAmbiguousAsSuccess",
+    "privateKey",
+    "seedPhrase",
+    "usdtPrivateKey",
+    "evmPrivateKey",
+    "krakenApiKey",
+    "krakenApiSecret",
 )
 _FORBIDDEN_LOWER = {x.lower() for x in FORBIDDEN_PARAMETERS}
 
@@ -155,11 +226,18 @@ class GateFailure(Exception):
 # Transport abstraction — tests inject fakes; production uses urllib.
 # ---------------------------------------------------------------------------
 
+
 class Transport:
     """Minimal HTTP transport. Returns (status, body, error_kind)."""
 
-    def request(self, method: str, url: str, payload: Optional[dict] = None,
-                headers: Optional[dict] = None, timeout: int = 60) -> Tuple[int, Any, str]:
+    def request(
+        self,
+        method: str,
+        url: str,
+        payload: Optional[dict] = None,
+        headers: Optional[dict] = None,
+        timeout: int = 60,
+    ) -> Tuple[int, Any, str]:
         import urllib.error
         import urllib.request
 
@@ -181,8 +259,13 @@ class Transport:
                 return exc.code, json.loads(err_body), "ok"
             except json.JSONDecodeError:
                 return exc.code, {"_raw": err_body[:500]}, "unparseable_body"
-        except (urllib.error.URLError, ConnectionResetError, ConnectionAbortedError,
-                TimeoutError, OSError) as exc:
+        except (
+            urllib.error.URLError,
+            ConnectionResetError,
+            ConnectionAbortedError,
+            TimeoutError,
+            OSError,
+        ) as exc:
             return 0, {"error": str(exc)}, "transport"
 
 
@@ -209,6 +292,7 @@ def classify_phase_outcome(status: int, body: Any, transport_kind: str) -> str:
 # Gates and evidence
 # ---------------------------------------------------------------------------
 
+
 def load_params() -> dict:
     raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}")
     try:
@@ -229,8 +313,10 @@ def validate_execution_intent(params: dict) -> Optional[str]:
     if intent.get("runbookId") != RUNBOOK_ID:
         return f"execution intent mismatch: runbookId {intent.get('runbookId')!r} != {RUNBOOK_ID!r}"
     if intent.get("requestedAction") != REQUESTED_ACTION:
-        return (f"execution intent mismatch: requestedAction {intent.get('requestedAction')!r} "
-                f"!= {REQUESTED_ACTION!r}")
+        return (
+            f"execution intent mismatch: requestedAction {intent.get('requestedAction')!r} "
+            f"!= {REQUESTED_ACTION!r}"
+        )
     return None
 
 
@@ -253,9 +339,11 @@ def resolve_koresafe_evm_address() -> Tuple[Optional[str], str]:
     text = KORESAFE_WALLET_SPEC.read_text(encoding="utf-8")
     try:
         import yaml  # type: ignore
+
         data = yaml.safe_load(text) or {}
-        addr = (((data.get("wallet") or {}).get("addresses") or {})
-                .get("ethereum") or {}).get("deposit")
+        addr = (
+            ((data.get("wallet") or {}).get("addresses") or {}).get("ethereum") or {}
+        ).get("deposit")
     except ImportError:
         # Text-scan fallback: deposit address under the ethereum block.
         addr = None
@@ -268,11 +356,17 @@ def resolve_koresafe_evm_address() -> Tuple[Optional[str], str]:
             if in_eth and s.startswith("deposit:"):
                 addr = s.split(":", 1)[1].strip().strip('"').strip("'")
                 break
-            if in_eth and s.endswith(":") and not s.startswith(("chain", "standard", "asset", "deposit")):
+            if (
+                in_eth
+                and s.endswith(":")
+                and not s.startswith(("chain", "standard", "asset", "deposit"))
+            ):
                 break
     if not addr or not str(addr).startswith("0x") or len(str(addr)) != 42:
-        return None, ("ethereum deposit address is PENDING_KEYGEN/unbound — run "
-                      "RB-KORESAFE-MULTICHAIN-KEYGEN-001 and owner-seal the binding first")
+        return None, (
+            "ethereum deposit address is PENDING_KEYGEN/unbound — run "
+            "RB-KORESAFE-MULTICHAIN-KEYGEN-001 and owner-seal the binding first"
+        )
     status = _yaml_scalar_after(text, "status") or ""
     if "PENDING_KEYGEN" in status.upper():
         return None, f"wallet spec status still PENDING_KEYGEN: {status!r}"
@@ -280,7 +374,10 @@ def resolve_koresafe_evm_address() -> Tuple[Optional[str], str]:
 
 
 def check_koresafe_wallet_seal() -> Dict[str, Any]:
-    result: Dict[str, Any] = {"gate": "koresafeWalletSeal", "walletId": KORESAFE_WALLET_ID}
+    result: Dict[str, Any] = {
+        "gate": "koresafeWalletSeal",
+        "walletId": KORESAFE_WALLET_ID,
+    }
     address, problem = resolve_koresafe_evm_address()
     result["evmAddress"] = address
     if address is None:
@@ -288,9 +385,11 @@ def check_koresafe_wallet_seal() -> Dict[str, Any]:
         result["problem"] = problem
         return result
     # Keygen evidence must exist — declaration is not funding.
-    candidates = sorted(EVIDENCE_DIR.glob(KEYGEN_EVIDENCE_GLOB),
-                        key=lambda p: p.stat().st_mtime if p.is_file() else 0,
-                        reverse=True)
+    candidates = sorted(
+        EVIDENCE_DIR.glob(KEYGEN_EVIDENCE_GLOB),
+        key=lambda p: p.stat().st_mtime if p.is_file() else 0,
+        reverse=True,
+    )
     found = None
     for path in candidates:
         try:
@@ -299,10 +398,13 @@ def check_koresafe_wallet_seal() -> Dict[str, Any]:
             continue
         bindings = data.get("bindings") or {}
         if bindings.get("walletId") == KORESAFE_WALLET_ID and str(
-                bindings.get("status", "")).startswith(("BINDING-PROPOSAL", "SEALED")):
+            bindings.get("status", "")
+        ).startswith(("BINDING-PROPOSAL", "SEALED")):
             found = path
-            result["keygenEvidence"] = {"path": str(path),
-                                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+            result["keygenEvidence"] = {
+                "path": str(path),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
             break
     if found is None:
         result["status"] = "FAIL"
@@ -313,22 +415,36 @@ def check_koresafe_wallet_seal() -> Dict[str, Any]:
 
 
 def resolve_fleet_jwt() -> Tuple[Optional[str], str]:
-    token = (os.environ.get("SUPERADMIN_TOKEN") or os.environ.get("KORENET_ACCESS_TOKEN")
-             or os.environ.get("KORENET_JWT_TOKEN") or "").strip()
+    token = (
+        os.environ.get("SUPERADMIN_TOKEN")
+        or os.environ.get("KORENET_ACCESS_TOKEN")
+        or os.environ.get("KORENET_JWT_TOKEN")
+        or ""
+    ).strip()
     if token:
         return token, "env"
     try:
         sys.path.insert(0, str(REPO_ROOT / "Scripts"))
         from korenet_production_jwt import generate_production_jwt  # type: ignore
+
         return generate_production_jwt(), "korenet_production_jwt"
     except Exception as exc:
         return None, f"unavailable: {type(exc).__name__}"
 
 
-def check_usdt_source_funding(transport: Transport, api_base: str, cid: str,
-                              jwt_token: Optional[str], jwt_source: str) -> Dict[str, Any]:
-    result: Dict[str, Any] = {"gate": "usdtSourceFunding", "vaultId": USDT_SOURCE_VAULT_ID,
-                              "requiredUsdt": USDT_TOTAL, "jwtSource": jwt_source}
+def check_usdt_source_funding(
+    transport: Transport,
+    api_base: str,
+    cid: str,
+    jwt_token: Optional[str],
+    jwt_source: str,
+) -> Dict[str, Any]:
+    result: Dict[str, Any] = {
+        "gate": "usdtSourceFunding",
+        "vaultId": USDT_SOURCE_VAULT_ID,
+        "requiredUsdt": USDT_TOTAL,
+        "jwtSource": jwt_source,
+    }
     headers = {"X-Correlation-Id": cid}
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
@@ -337,11 +453,21 @@ def check_usdt_source_funding(transport: Transport, api_base: str, cid: str,
         result["problem"] = "no fleet JWT resolvable — vault balance unreadable"
         return result
     status, body, kind = transport.request(
-        "GET", f"{api_base}/api/v1/vaults/{USDT_SOURCE_VAULT_ID}", headers=headers, timeout=60)
+        "GET",
+        f"{api_base}/api/v1/vaults/{USDT_SOURCE_VAULT_ID}",
+        headers=headers,
+        timeout=60,
+    )
     result["httpStatus"] = status
     if status == 200 and isinstance(body, dict):
         spendable = None
-        for key in ("spendable", "availableBalance", "available", "totalBalance", "balance"):
+        for key in (
+            "spendable",
+            "availableBalance",
+            "available",
+            "totalBalance",
+            "balance",
+        ):
             if isinstance(body.get(key), (int, float)):
                 spendable = float(body[key])
                 result["balanceField"] = key
@@ -364,10 +490,14 @@ def check_usdt_source_funding(transport: Transport, api_base: str, cid: str,
             result["problem"] = f"spendable {spendable} < required {USDT_TOTAL}"
     elif status in (401, 403):
         result["status"] = "UNVERIFIABLE"
-        result["problem"] = f"HTTP {status} — fleet JWT rejected; balance honestly unverifiable"
+        result["problem"] = (
+            f"HTTP {status} — fleet JWT rejected; balance honestly unverifiable"
+        )
     elif status == 0:
         result["status"] = "UNVERIFIABLE"
-        result["problem"] = f"transport unreachable: {(body or {}).get('error', '')[:160]}"
+        result["problem"] = (
+            f"transport unreachable: {(body or {}).get('error', '')[:160]}"
+        )
     else:
         result["status"] = "UNVERIFIABLE"
         result["problem"] = f"HTTP {status}"
@@ -382,11 +512,17 @@ def check_funding_attestations(params: dict) -> Dict[str, Any]:
     ev = params.get("fundingEvidence")
     if not isinstance(ev, dict):
         result["status"] = "UNVERIFIABLE"
-        result["problem"] = ("parameters.fundingEvidence missing — required keys: "
-                             "dbDeskConfirmationRef, ioltaAttorneySignoffRef, "
-                             "standardBankScreeningRef")
+        result["problem"] = (
+            "parameters.fundingEvidence missing — required keys: "
+            "dbDeskConfirmationRef, ioltaAttorneySignoffRef, "
+            "standardBankScreeningRef"
+        )
         return result
-    required = ("dbDeskConfirmationRef", "ioltaAttorneySignoffRef", "standardBankScreeningRef")
+    required = (
+        "dbDeskConfirmationRef",
+        "ioltaAttorneySignoffRef",
+        "standardBankScreeningRef",
+    )
     missing = [k for k in required if not str(ev.get(k) or "").strip()]
     result["provided"] = {k: ev.get(k) for k in required if ev.get(k)}
     if missing:
@@ -397,11 +533,15 @@ def check_funding_attestations(params: dict) -> Dict[str, Any]:
     return result
 
 
-def run_preflight(transport: Transport, api_base: str, cid: str, params: dict) -> Dict[str, Any]:
+def run_preflight(
+    transport: Transport, api_base: str, cid: str, params: dict
+) -> Dict[str, Any]:
     jwt_token, jwt_source = resolve_fleet_jwt()
     gates: Dict[str, Any] = {}
     gates["koresafeWalletSeal"] = check_koresafe_wallet_seal()
-    gates["usdtSourceFunding"] = check_usdt_source_funding(transport, api_base, cid, jwt_token, jwt_source)
+    gates["usdtSourceFunding"] = check_usdt_source_funding(
+        transport, api_base, cid, jwt_token, jwt_source
+    )
     gates["fundingAttestations"] = check_funding_attestations(params)
     overall = "PASS"
     for gate in gates.values():
@@ -416,6 +556,7 @@ def run_preflight(transport: Transport, api_base: str, cid: str, params: dict) -
 # Execute-mode leg dispatch
 # ---------------------------------------------------------------------------
 
+
 def _auth_headers(cid: str, jwt_token: Optional[str]) -> Dict[str, str]:
     headers = {"X-Correlation-Id": cid}
     if jwt_token:
@@ -427,8 +568,14 @@ def _leg_uetr(leg_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{RUNBOOK_ID}:{leg_id}"))
 
 
-def dispatch_crypto_leg(transport: Transport, cid: str, kore_id: str,
-                        jwt_token: Optional[str], leg: dict, to_address: str) -> Dict[str, Any]:
+def dispatch_crypto_leg(
+    transport: Transport,
+    cid: str,
+    kore_id: str,
+    jwt_token: Optional[str],
+    leg: dict,
+    to_address: str,
+) -> Dict[str, Any]:
     body = {
         "sourceBridge": USDT_LANE["sourceBridge"],
         "fromVaultId": USDT_SOURCE_VAULT_ID,
@@ -450,21 +597,37 @@ def dispatch_crypto_leg(transport: Transport, cid: str, kore_id: str,
         "uetr": _leg_uetr(leg["legId"]),
     }
     url = f"{API_INTERNAL}{USDT_LANE['endpoint']}"
-    status, resp, kind = transport.request("POST", url, body,
-                                           _auth_headers(cid, jwt_token), timeout=120)
+    status, resp, kind = transport.request(
+        "POST", url, body, _auth_headers(cid, jwt_token), timeout=120
+    )
     outcome = classify_phase_outcome(status, resp, kind)
-    return {"phase": f"crypto:{leg['legId']}", "url": url, "httpStatus": status,
-            "outcome": outcome, "request": {k: v for k, v in body.items()
-                                             if k not in ("signers",)},
-            "ack": resp if isinstance(resp, dict) else {"raw": str(resp)[:300]},
-            "txRef": (resp.get("blockchainTxId") or resp.get("txHash")
-                      or resp.get("transferId") or resp.get("id")
-                      if isinstance(resp, dict) else None)}
+    return {
+        "phase": f"crypto:{leg['legId']}",
+        "url": url,
+        "httpStatus": status,
+        "outcome": outcome,
+        "request": {k: v for k, v in body.items() if k not in ("signers",)},
+        "ack": resp if isinstance(resp, dict) else {"raw": str(resp)[:300]},
+        "txRef": (
+            resp.get("blockchainTxId")
+            or resp.get("txHash")
+            or resp.get("transferId")
+            or resp.get("id")
+            if isinstance(resp, dict)
+            else None
+        ),
+    }
 
 
-def dispatch_samos_leg(transport: Transport, cid: str, kore_id: str,
-                       jwt_token: Optional[str], leg: dict,
-                       sender: dict, receiver: dict) -> Dict[str, Any]:
+def dispatch_samos_leg(
+    transport: Transport,
+    cid: str,
+    kore_id: str,
+    jwt_token: Optional[str],
+    leg: dict,
+    sender: dict,
+    receiver: dict,
+) -> Dict[str, Any]:
     dest = leg["destination"]
     body = {
         "uetr": _leg_uetr(leg["legId"]),
@@ -489,12 +652,18 @@ def dispatch_samos_leg(transport: Transport, cid: str, kore_id: str,
         "correlationId": cid,
     }
     url = f"{INFRA_BASE}/api/v1/samos/submit"
-    status, resp, kind = transport.request("POST", url, body,
-                                           _auth_headers(cid, jwt_token), timeout=120)
+    status, resp, kind = transport.request(
+        "POST", url, body, _auth_headers(cid, jwt_token), timeout=120
+    )
     outcome = classify_phase_outcome(status, resp, kind)
-    return {"phase": f"samos:{leg['legId']}", "url": url, "httpStatus": status,
-            "outcome": outcome, "request": body,
-            "ack": resp if isinstance(resp, dict) else {"raw": str(resp)[:300]}}
+    return {
+        "phase": f"samos:{leg['legId']}",
+        "url": url,
+        "httpStatus": status,
+        "outcome": outcome,
+        "request": body,
+        "ack": resp if isinstance(resp, dict) else {"raw": str(resp)[:300]},
+    }
 
 
 def record_instruct_leg(leg: dict) -> Dict[str, Any]:
@@ -522,16 +691,21 @@ def record_instruct_leg(leg: dict) -> Dict[str, Any]:
             "Deutsche Bank custodian desk wire instruction to "
             f"{dest.get('swift')} for account {dest.get('account')} — bank "
             "confirmation reference required before this leg can be marked "
-            "dispatched; instruction record is NOT evidence of payment"),
+            "dispatched; instruction record is NOT evidence of payment"
+        ),
         "attorneySignoffRef": "see parameters.fundingEvidence.ioltaAttorneySignoffRef",
     }
-    return {"phase": f"instruct:{leg['legId']}", "outcome": "INSTRUCTION_RECORDED",
-            "instruction": instruction}
+    return {
+        "phase": f"instruct:{leg['legId']}",
+        "outcome": "INSTRUCTION_RECORDED",
+        "instruction": instruction,
+    }
 
 
 # ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
+
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=f"Runbook {RUNBOOK_ID}")
@@ -557,15 +731,19 @@ def _seal_evidence(cid: str, result: dict) -> None:
         result["evidenceSealError"] = str(exc)[:200]
 
 
-def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
-            cli_execute: Optional[bool] = None,
-            transport: Optional[Transport] = None,
-            api_base: Optional[str] = None,
-            params_override: Optional[dict] = None) -> dict:
+def execute(
+    confirmation_phrase: str,
+    correlation_id: Optional[str] = None,
+    cli_execute: Optional[bool] = None,
+    transport: Optional[Transport] = None,
+    api_base: Optional[str] = None,
+    params_override: Optional[dict] = None,
+) -> dict:
     transport = transport or Transport()
     api_base = (api_base or API_BASE).rstrip("/")
-    cid = (correlation_id or os.environ.get("KORENET_CORRELATION_ID")
-           or str(uuid.uuid4())).strip()
+    cid = (
+        correlation_id or os.environ.get("KORENET_CORRELATION_ID") or str(uuid.uuid4())
+    ).strip()
     params = params_override if params_override is not None else load_params()
 
     result: Dict[str, Any] = {
@@ -579,8 +757,10 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
     runbook_env = os.environ.get("KORENET_RUNBOOK_ID", RUNBOOK_ID)
     if runbook_env != RUNBOOK_ID:
         result["reason"] = f"runbook id mismatch: {runbook_env!r}"
-        result["securityEvent"] = {"code": "RUNBOOK_ID_MISMATCH",
-                                   "topic": "korenet-infrastructure-errors"}
+        result["securityEvent"] = {
+            "code": "RUNBOOK_ID_MISMATCH",
+            "topic": "korenet-infrastructure-errors",
+        }
         print(json.dumps(result, indent=2, default=str))
         sys.exit(2)
 
@@ -589,9 +769,11 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
     provided = (confirmation_phrase or env_phrase or "").strip()
     if provided != CONFIRMATION_PHRASE:
         result["reason"] = "confirmation phrase mismatch"
-        result["securityEvent"] = {"code": "RUNBOOK_CONFIRMATION_MISMATCH",
-                                   "topic": "korenet-infrastructure-errors",
-                                   "severity": "HIGH"}
+        result["securityEvent"] = {
+            "code": "RUNBOOK_CONFIRMATION_MISMATCH",
+            "topic": "korenet-infrastructure-errors",
+            "severity": "HIGH",
+        }
         result["requiresHumanReview"] = True
         print(json.dumps(result, indent=2, default=str))
         sys.exit(2)
@@ -610,17 +792,26 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
 
     # --- Mode resolution: dryRun is the DEFAULT ---
     want_execute = bool(cli_execute) or params.get("execute") is True
-    explicit_dry = bool(cli_execute is False) or params.get("dryRun") is True or params.get("dry_run") is True
+    explicit_dry = (
+        bool(cli_execute is False)
+        or params.get("dryRun") is True
+        or params.get("dry_run") is True
+    )
     approved = params.get("approvedExecution") is True
     dry_run = not (want_execute and not explicit_dry and approved)
     result["dryRun"] = dry_run
-    result["modeResolution"] = {"wantExecute": want_execute, "explicitDry": explicit_dry,
-                                "approvedExecution": approved}
+    result["modeResolution"] = {
+        "wantExecute": want_execute,
+        "explicitDry": explicit_dry,
+        "approvedExecution": approved,
+    }
 
     kore_id = params.get("koreId") or f"KORE-{cid[:8].upper()}-EMERGENCY-DISBURSE"
     result["koreId"] = kore_id
-    result["legs"] = [{k: leg[k] for k in ("legId", "amount", "currency", "rail", "mode")}
-                      for leg in LEGS]
+    result["legs"] = [
+        {k: leg[k] for k in ("legId", "amount", "currency", "rail", "mode")}
+        for leg in LEGS
+    ]
 
     # --- Preflight (read-only, always runs) ---
     preflight = run_preflight(transport, api_base, cid, params)
@@ -628,10 +819,15 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
     koresafe_address = preflight["gates"]["koresafeWalletSeal"].get("evmAddress")
 
     if dry_run:
-        result["status"] = ("DRY_RUN_COMPLETE" if preflight["overall"] == "PASS"
-                            else "DRY_RUN_GATES_NOT_GREEN")
-        result["note"] = ("dry-run: no vault transfer, SAMOS, or crypto dispatch submitted. "
-                          "Read-only GET probes only; instruct legs emit records locally.")
+        result["status"] = (
+            "DRY_RUN_COMPLETE"
+            if preflight["overall"] == "PASS"
+            else "DRY_RUN_GATES_NOT_GREEN"
+        )
+        result["note"] = (
+            "dry-run: no vault transfer, SAMOS, or crypto dispatch submitted. "
+            "Read-only GET probes only; instruct legs emit records locally."
+        )
         result["submissions"] = []
         _seal_evidence(cid, result)
         print(json.dumps(result, indent=2, default=str))
@@ -640,15 +836,19 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
     # --- Execute mode: every preflight gate must PASS ---
     if preflight["overall"] != "PASS":
         result["status"] = "ABORTED_PREFLIGHT"
-        result["reason"] = (f"preflight overall {preflight['overall']} — fail-closed; "
-                            "execute mode requires every gate PASS")
+        result["reason"] = (
+            f"preflight overall {preflight['overall']} — fail-closed; "
+            "execute mode requires every gate PASS"
+        )
         result["requiresHumanReview"] = True
         _seal_evidence(cid, result)
         print(json.dumps(result, indent=2, default=str))
         sys.exit(3)
 
     jwt_token, _ = resolve_fleet_jwt()
-    sender = params.get("samosSender") if isinstance(params.get("samosSender"), dict) else {}
+    sender = (
+        params.get("samosSender") if isinstance(params.get("samosSender"), dict) else {}
+    )
 
     phases: List[Dict[str, Any]] = []
     halt: Optional[Dict[str, Any]] = None
@@ -658,14 +858,16 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
         if halt is not None:
             break
         if leg["mode"] == "crypto":
-            phase = dispatch_crypto_leg(transport, cid, kore_id, jwt_token,
-                                        leg, koresafe_address)
+            phase = dispatch_crypto_leg(
+                transport, cid, kore_id, jwt_token, leg, koresafe_address
+            )
             phases.append(phase)
             if phase["outcome"] != "SUCCESS":
                 halt = phase
         elif leg["mode"] == "samos":
-            phase = dispatch_samos_leg(transport, cid, kore_id, jwt_token,
-                                       leg, sender, leg["destination"])
+            phase = dispatch_samos_leg(
+                transport, cid, kore_id, jwt_token, leg, sender, leg["destination"]
+            )
             phases.append(phase)
             if phase["outcome"] != "SUCCESS":
                 halt = phase
@@ -676,9 +878,11 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
 
     result["phases"] = phases
     result["instructionsRecorded"] = len(instructions)
-    result["note"] = ("USD_WIRE legs are INSTRUCTION_RECORDED only — bank-side "
-                      "dispatch requires the Deutsche Bank custodian desk; this "
-                      "script never marks them sent or settled.")
+    result["note"] = (
+        "USD_WIRE legs are INSTRUCTION_RECORDED only — bank-side "
+        "dispatch requires the Deutsche Bank custodian desk; this "
+        "script never marks them sent or settled."
+    )
 
     if halt is None:
         result["status"] = "COMPLETED"
@@ -687,14 +891,20 @@ def execute(confirmation_phrase: str, correlation_id: Optional[str] = None,
         result["reason"] = (
             f"phase {halt['phase']} outcome {halt['outcome']} — ambiguous outcomes are never "
             "treated as success and never auto-retried. STOP_ON_FIRST_FAILURE. "
-            "Reconcile manually before any new attempt (new correlationId required).")
+            "Reconcile manually before any new attempt (new correlationId required)."
+        )
         result["requiresHumanReview"] = True
-        result["incident"] = {"topic": "korenet-payment-errors",
-                              "phase": halt["phase"], "correlationId": cid}
+        result["incident"] = {
+            "topic": "korenet-payment-errors",
+            "phase": halt["phase"],
+            "correlationId": cid,
+        }
     else:
         result["status"] = "HALTED_REFUSED"
-        result["reason"] = (f"phase {halt['phase']} refused by handler — distinct from transport "
-                            "ambiguity; no mutation confirmed. STOP_ON_FIRST_FAILURE.")
+        result["reason"] = (
+            f"phase {halt['phase']} refused by handler — distinct from transport "
+            "ambiguity; no mutation confirmed. STOP_ON_FIRST_FAILURE."
+        )
         result["requiresHumanReview"] = True
 
     _seal_evidence(cid, result)
@@ -710,7 +920,9 @@ def main() -> None:
         cli_execute = True
     elif args.dry_run:
         cli_execute = False
-    phrase = args.confirmation_phrase or os.environ.get("KORENET_CONFIRMATION_PHRASE", "")
+    phrase = args.confirmation_phrase or os.environ.get(
+        "KORENET_CONFIRMATION_PHRASE", ""
+    )
     execute(phrase, correlation_id=args.correlation_id, cli_execute=cli_execute)
 
 
