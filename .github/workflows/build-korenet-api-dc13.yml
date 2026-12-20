@@ -39,6 +39,7 @@ jobs:
             /KoreAegis.Module/
             /KoreChain.Validators/
             /KoreLedger.Module/
+            /KoreNation.Module/
             /KoreNet.API/
             /KoreNet.BankingLayers/
             /KoreNet.Common/

@@ -17470,7 +17470,7 @@ function createMcpServer(): McpServer {
     } else if (runbookId === SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_all_reconcile_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
+        confirmationPhrase, runbookId, parameters, 7_200_000
       );
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') {
