@@ -44,10 +44,11 @@ public sealed class OmegaEquilibriumService : IOmegaCapabilityService
         decimal drag = 0;
         foreach (var b in open)
         {
-            var weight = b.Severity switch
+            var weight = b.Severity.ToUpperInvariant() switch
             {
                 "BLOCKING" => 0.4m, "HIGH" => 0.2m,
-                "MEDIUM" => 0.1m, _ => 0.05m,
+                "MEDIUM" => 0.1m, "LOW" => 0.05m,
+                _ => 0.4m, // unknown severity is treated as blocking, never assumed low-risk
             };
             if (b.OpenedAt < now - breakSla)
             {
@@ -59,7 +60,8 @@ public sealed class OmegaEquilibriumService : IOmegaCapabilityService
         var index = Math.Max(0m, 1m - drag);
         return new StabilityReport(
             index, open.Count,
-            open.Count(b => b.Severity is "BLOCKING" or "HIGH"), stale);
+            open.Count(b => b.Severity.ToUpperInvariant() is "BLOCKING" or "HIGH"
+                || b.Severity.ToUpperInvariant() is not ("BLOCKING" or "HIGH" or "MEDIUM" or "LOW")), stale);
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)

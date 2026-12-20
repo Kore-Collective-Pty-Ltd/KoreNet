@@ -1,52 +1,55 @@
-replicaCount: 2
-image:
-  digest: sha256:b6c6c07dc6b51df6882c7f3af04cf3f48b3eb40fcd4ff7edf96d390e7333a3a1
+auth:
+  audience: api://korenet-edge
+  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
 bank:
-  slug: ubank
   code: UBNK
   name: Ubank
-  swiftBic: UBANZAJJ
   sarbLicense: SARB/PA/BL/2026/043394F77434
+  slug: ubank
+  swiftBic: UBANZAJJ
   tier: standard
-shadowMode:
-  enabled: true
-auth:
-  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
-  audience: api://korenet-edge
-serviceAccount:
-  annotations:
-    azure.workload.identity/client-id: 37f9596b-70e4-46cf-857a-7058893ffd19
-bankServer:
-  replicas: 2
-  workloadIdentityClientId: 0df46900-b396-4b30-8d53-85521eb55e4c
-  image:
-    digest: sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b
-  apiTokenSecret: ubank-bank-api-token
-  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
 bankAgent:
-  replicas: 2
   image:
-    digest: sha256:d57cd75b61e3a8a470c20a90e28b9a45deb17124968b4b512de05172690c7f8d
+    digest: sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831
   ingestorSecret: edge-gateway-secrets
   ingestorSecretKey: webhook-secret
+  replicas: 2
   serviceBusConnectionSecret: edge-gateway-secrets
   serviceBusConnectionSecretKey: serviceBusConnection
-gateway:
-  replicas: 2
-  serviceType: ClusterIP
+  serviceBusSubscription: ubank-ledger-sync
+  universalSettlementUrl: http://universal-settlement.korenet.svc.cluster.local
+bankServer:
+  apiTokenSecret: ubank-bank-api-token
   image:
-    digest: sha256:f71ac4f113fca1a96597e774865b604ec37b02fff9d86afc7399148f577698b7
+    digest: sha256:15e9eb9f8c003d7212849fbfe4bdb9a74b2573f3e52eeb28f0776eb588ab2058
+  replicas: 2
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
+  workloadIdentityClientId: 0df46900-b396-4b30-8d53-85521eb55e4c
+  apiTokenSecretKey: api-token
 database:
-  host: sql-sa-bank-observers-prod.database.windows.net
-  port: 1433
-  name: edge_ledger_ubank
-  username: edge-ubank-observer
   encrypt: 'true'
+  host: sql-sa-bank-observers-prod.database.windows.net
+  name: edge_ledger_ubank
+  port: 1433
+  username: edge-ubank-observer
+gateway:
+  image:
+    digest: sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af
+  replicas: 2
+  serviceType: LoadBalancer
+image:
+  digest: sha256:36dd54ac634da7818b00c04fd897cb834452c8fb8e617c31a64afe1572d7d2b1
 ingress:
   enabled: false
   mtls:
     clientCaSecret: ubank-client-ca
   tls:
-  - secretName: ubank-edge-tls
-    hosts:
+  - hosts:
     - ubank.edge.korenet.cloud
+    secretName: ubank-edge-tls
+replicaCount: 2
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: 37f9596b-70e4-46cf-857a-7058893ffd19
+shadowMode:
+  enabled: true

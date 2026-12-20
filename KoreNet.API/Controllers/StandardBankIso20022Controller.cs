@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Xml;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Services.StandardBank;
@@ -16,6 +17,8 @@ public class StandardBankIso20022Controller : ControllerBase
     private readonly IStandardBankIso20022OrchestrationService _orchestration;
     private readonly IStandardBankIso20022AckStore _ackStore;
     private readonly IStandardBankBankAckPersister _ackPersister;
+    private readonly IStandardBankAckEvidenceIntake _evidence;
+    private readonly IStandardBankAckPcfPublisher _pcf;
     private readonly ILogger<StandardBankIso20022Controller> _logger;
     private readonly IConfiguration _configuration;
 
@@ -23,12 +26,16 @@ public class StandardBankIso20022Controller : ControllerBase
         IStandardBankIso20022OrchestrationService orchestration,
         IStandardBankIso20022AckStore ackStore,
         IStandardBankBankAckPersister ackPersister,
+        IStandardBankAckEvidenceIntake evidence,
+        IStandardBankAckPcfPublisher pcf,
         ILogger<StandardBankIso20022Controller> logger,
         IConfiguration configuration)
     {
         _orchestration = orchestration;
         _ackStore = ackStore;
         _ackPersister = ackPersister;
+        _evidence = evidence;
+        _pcf = pcf;
         _logger = logger;
         _configuration = configuration;
     }
@@ -130,14 +137,7 @@ public class StandardBankIso20022Controller : ControllerBase
             return Unauthorized(new { error = "Invalid Standard Bank webhook signature" });
         }
 
-        request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pain.002.001.10" : request.MessageType;
-        request.Source = "STANDARD_BANK_WEBHOOK";
-        _ackStore.UpsertAck(request);
-        var persistence = await _ackPersister.PersistAsync(request, ct);
-        _logger.LogInformation(
-            "Standard Bank pain.002 received UETR={Uetr} status={Status} persistence={Persistence}",
-            request.Uetr, request.GroupStatus, persistence);
-        return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType, persistence = persistence.ToString() });
+        return await IngestAsync(request, "pain.002", ct);
     }
 
     [HttpPost("inbound/pacs002")]
@@ -151,14 +151,51 @@ public class StandardBankIso20022Controller : ControllerBase
             return Unauthorized(new { error = "Invalid Standard Bank webhook signature" });
         }
 
-        request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pacs.002.001.10" : request.MessageType;
+        return await IngestAsync(request, "pacs.002", ct);
+    }
+
+    private async Task<IActionResult> IngestAsync(StandardBankIso20022InboundAckRequest request,
+        string family, CancellationToken ct)
+    {
+        request.MessageType = string.IsNullOrWhiteSpace(request.MessageType)
+            ? family + ".001.10" : request.MessageType;
+        if (!request.MessageType.StartsWith(family + ".", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { error = "ACK message family does not match endpoint" });
         request.Source = "STANDARD_BANK_WEBHOOK";
-        _ackStore.UpsertAck(request);
+        BankAckIntakeResult evidence;
+        try
+        {
+            evidence = await _evidence.RecordAsync(request, family, ct);
+        }
+        catch (Exception ex) when (ex is ArgumentException or XmlException)
+        {
+            return BadRequest(new { error = "Invalid ACK XML or correlation" });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Standard Bank ACK evidence storage unavailable");
+            return StatusCode(503, new { error = "ACK evidence storage unavailable" });
+        }
+
         var persistence = await _ackPersister.PersistAsync(request, ct);
+        if (persistence is BankAckPersistOutcome.Failed or BankAckPersistOutcome.NotConfigured)
+            return StatusCode(503, new { accepted = false, evidenceHash = evidence.Hash, persistence = persistence.ToString() });
+        if (persistence == BankAckPersistOutcome.UnmatchedPayment)
+            return Accepted(new { accepted = true, correlated = false, evidenceHash = evidence.Hash });
+
+        try
+        {
+            await _pcf.PublishAsync(request, family, evidence, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Standard Bank ACK PCF projection unavailable hash={Hash}", evidence.Hash);
+            return StatusCode(503, new { accepted = false, evidenceHash = evidence.Hash, error = "PCF projection unavailable" });
+        }
         _logger.LogInformation(
-            "Standard Bank pacs.002 received UETR={Uetr} status={Status} persistence={Persistence}",
-            request.Uetr, request.GroupStatus, persistence);
-        return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType, persistence = persistence.ToString() });
+            "Standard Bank ACK retained and projected UETR={Uetr} type={Type} status={Status} hash={Hash} persistence={Persistence}",
+            request.Uetr, request.MessageType, request.TransactionStatus ?? request.GroupStatus, evidence.Hash, persistence);
+        return Ok(new { accepted = true, correlated = true, evidenceHash = evidence.Hash, persistence = persistence.ToString() });
     }
 
     [HttpGet("health")]

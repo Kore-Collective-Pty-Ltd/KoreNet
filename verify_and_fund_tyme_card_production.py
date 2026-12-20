@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Tyme Card Production Pairing and Funding - TOP PRIORITY
-Ensures card 4847956084075078 is properly paired with vault and funded with 5M ZAR
+Ensures card 484795XXXXXX5078 is properly paired with vault and funded with 5M ZAR
 Follows production workflow: pair → sync → initialize → fund → verify
 """
 
@@ -14,10 +14,10 @@ import requests
 API_BASE_URL = "https://api.korenet.cloud/api"
 
 CARD_CONFIG = {
-    "pan": "4847956084075078",
+    "pan": "484795XXXXXX5078",
     "last4": "5078",
     "expiryDate": "08/28",
-    "cvv": "711",
+    "cvv": "***",
     "cardholderName": "KORE COLLECTIVE",
     "phone3DS": "+27738555959",
 }

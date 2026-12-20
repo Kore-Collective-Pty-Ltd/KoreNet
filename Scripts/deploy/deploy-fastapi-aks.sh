@@ -16,6 +16,33 @@ REPO_ROOT="${10:-$(cd "${DEPLOY_DIR}/../.." && pwd)}"
 
 cd "${REPO_ROOT}"
 
+# Render the exact image into the manifests before applying them. This keeps
+# image and configuration changes on one rollout boundary instead of briefly
+# running the previous pinned image against the new pod template.
+python3 - "${IMAGE_REF}" "${REGISTRY}/korenet/korenet-infrastructure-fastapi" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+image_ref = sys.argv[1]
+repo = re.escape(sys.argv[2])
+pattern = re.compile(
+    rf"(^\s*image:\s*){repo}(?:@sha256:[0-9a-f]{{64}}|:[^\s]+)\s*$",
+    re.MULTILINE,
+)
+for manifest in (
+    "Infrastructure/k8s/korenet-infrastructure-fastapi.yaml",
+    "Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml",
+):
+    path = Path(manifest)
+    text = path.read_text(encoding="utf-8")
+    rendered, count = pattern.subn(lambda match: match.group(1) + image_ref, text)
+    if count < 1:
+        raise SystemExit(f"no FastAPI image reference rendered in {manifest}")
+    path.write_text(rendered, encoding="utf-8")
+    print(f"rendered {count} FastAPI image reference(s) in {manifest}: {image_ref}")
+PY
+
 kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
 kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml
 
@@ -28,6 +55,12 @@ for NS in "${NS_LIST[@]}"; do
     echo "Updating ${DEPLOYMENT_NAME} in namespace ${NS} -> ${IMAGE_REF}"
     kubectl -n "${NS}" set image "deployment/${DEPLOYMENT_NAME}" \
       "${CONTAINER_NAME}=${IMAGE_REF}"
+    DESIRED="$(kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" -o jsonpath='{.spec.replicas}')"
+    if [ "${DESIRED}" = "0" ]; then
+      echo "Deployment ${DEPLOYMENT_NAME} in ${NS} is intentionally scaled to 0; image updated, skipping rollout wait"
+      ROLLED=$((ROLLED + 1))
+      continue
+    fi
     kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=600s
     ROLLED=$((ROLLED + 1))
   fi

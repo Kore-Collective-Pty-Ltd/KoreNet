@@ -27,6 +27,7 @@ import uuid
 from typing import Any, Dict
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 # Canonical payment-truth controls (services/shared). The orchestrator's
 # convergence actions and its terminal-complete claim are internal outcomes
@@ -467,9 +468,14 @@ def _loop():
         time.sleep(CONFIG.cycle_interval_s)
 
 
+_loop_thread: threading.Thread | None = None
+
+
 @app.on_event("startup")
 def _startup():
-    threading.Thread(target=_loop, daemon=True).start()
+    global _loop_thread
+    _loop_thread = threading.Thread(target=_loop, daemon=True)
+    _loop_thread.start()
 
 
 @app.on_event("shutdown")
@@ -479,11 +485,50 @@ def _shutdown():
 
 @app.get("/healthz")
 def healthz():
+    # Liveness is process-local truth: the convergence loop thread must be
+    # alive. A process whose loop has died is a zombie that still answers
+    # HTTP — reporting ok here is what the detector calls a spoofed probe.
+    if _loop_thread is not None and not _loop_thread.is_alive():
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unhealthy", "reason": "convergence loop thread not running"},
+        )
     return {"status": "ok"}
 
 
 @app.get("/readyz")
 def readyz():
+    # Readiness = the dependencies a cycle actually needs, checked honestly:
+    #   1. payment-truth controls importable (no cycle may run without them)
+    #   2. the convergence map — the allowlisted action catalog — parses
+    #   3. the fencing lease backend resolves (the write path's guard rail)
+    # Each failure is a real 503, not a decorated 200.
+    if _outcome_decisions is None:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not-ready", "reason": "payment-truth controls unavailable"},
+        )
+    try:
+        load_convergence_map(CONFIG.convergence_map_file)
+    except Exception as exc:  # noqa: BLE001 — any parse failure means no safe cycle
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not-ready", "reason": f"convergence map unloadable: {exc}"},
+        )
+    if _DECISION_LOG_PATH:
+        # The durable decision log is a hard fail-closed dependency of every
+        # cycle — if its directory cannot accept appends, no convergence
+        # action may run. Probe the writability, not just the env var.
+        log_dir = os.path.dirname(_DECISION_LOG_PATH) or "."
+        if os.path.exists(_DECISION_LOG_PATH):
+            writable = os.access(_DECISION_LOG_PATH, os.W_OK)
+        else:
+            writable = os.path.isdir(log_dir) and os.access(log_dir, os.W_OK)
+        if not writable:
+            return JSONResponse(
+                status_code=503,
+                content={"status": "not-ready", "reason": "decision log path is not writable"},
+            )
     return {
         "status": "ready",
         "mode": CONFIG.convergence_mode,
@@ -494,7 +539,12 @@ def readyz():
 
 @app.get("/status")
 def status():
-    return dict(_state)
+    # Diagnostic rollup — enriched with the loop-thread truth so the payload
+    # reflects something checked, not just something remembered.
+    return dict(
+        _state,
+        loopThreadAlive=bool(_loop_thread is not None and _loop_thread.is_alive()),
+    )
 
 
 @app.post("/cycle")
