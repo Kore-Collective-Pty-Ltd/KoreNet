@@ -76,7 +76,7 @@ public static partial class KoreDb
                 ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING");
             if (!string.IsNullOrWhiteSpace(envCs) && !LooksLikeNpgsql(envCs))
-                return ApplySqlPoolCap(envCs);
+                return envCs;
 
             foreach (var candidate in new[]
                      {
@@ -88,7 +88,7 @@ public static partial class KoreDb
                      })
             {
                 if (!string.IsNullOrWhiteSpace(candidate) && !LooksLikeNpgsql(candidate))
-                    return ApplySqlPoolCap(candidate);
+                    return candidate;
             }
             return null;
         }
@@ -102,32 +102,6 @@ public static partial class KoreDb
                    ?? cfg?.GetConnectionString("SqlServer")
                    ?? cfg?.GetConnectionString("FabricDbSqlServer")
                    ?? cfg?.GetConnectionString(csName ?? "FabricDb");
-    }
-
-    /// <summary>
-    /// Appends a fleet-wide SqlClient pool ceiling to SQL Server connection
-    /// strings that do not already declare one. Without a cap every pod can
-    /// grow each pool to the 100-connection default; across hundreds of
-    /// services that multiplies into the thousands of sessions that saturated
-    /// KoreNetProd. Override with KORENET_SQL_MAX_POOL_SIZE; set to 0 or a
-    /// value &gt;= 100 to effectively disable. Strings already carrying
-    /// Max Pool Size / Pooling=, or non-SqlClient shapes (ODBC Driver=,
-    /// Npgsql Host=), are returned unchanged.
-    /// </summary>
-    public static string ApplySqlPoolCap(string? connectionString)
-    {
-        if (string.IsNullOrWhiteSpace(connectionString)) return connectionString!;
-        if (connectionString.IndexOf("Max Pool Size", StringComparison.OrdinalIgnoreCase) >= 0
-            || connectionString.IndexOf("Pooling=", StringComparison.OrdinalIgnoreCase) >= 0
-            || connectionString.IndexOf("Driver=", StringComparison.OrdinalIgnoreCase) >= 0
-            || LooksLikeNpgsql(connectionString))
-        {
-            return connectionString;
-        }
-
-        var raw = Environment.GetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE") ?? "50";
-        if (!int.TryParse(raw, out var cap) || cap <= 0 || cap >= 100) return connectionString;
-        return connectionString.TrimEnd(';') + $";Max Pool Size={cap}";
     }
 
     /// <summary>
@@ -145,7 +119,7 @@ public static partial class KoreDb
     public static DbConnection Create(string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return new SqlConnection(ApplySqlPoolCap(connectionString));
+        return new SqlConnection(connectionString);
     }
 
     /// <summary>Creates and opens a <see cref="DbConnection"/> for the active provider.</summary>
@@ -176,7 +150,7 @@ public static partial class KoreDb
         this DbContextOptionsBuilder builder, string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
+        return builder.UseSqlServer(connectionString);
     }
 
     public static DbContextOptionsBuilder<T> UseProvider<T>(
@@ -184,7 +158,7 @@ public static partial class KoreDb
         where T : DbContext
     {
         _ = IsSqlServer(provider);
-        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
+        return builder.UseSqlServer(connectionString);
     }
 
     /// <summary>Provider-aware "current UTC timestamp" SQL function name.</summary>
@@ -260,7 +234,7 @@ public static partial class KoreDb
     public static DbDataSource CreateDataSource(string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return new SqlServerDataSource(ApplySqlPoolCap(connectionString));
+        return new SqlServerDataSource(connectionString);
     }
 
     /// <summary>

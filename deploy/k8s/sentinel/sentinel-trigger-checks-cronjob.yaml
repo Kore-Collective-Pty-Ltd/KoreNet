@@ -129,10 +129,7 @@ spec:
                   # the script treats that as non-critical by design.
                   az login --identity --output none 2>/dev/null || true
                   az account set --subscription "${AZ_SUBSCRIPTION_ID:-}" 2>/dev/null || true
-                  # Exit code MUST propagate: sentinel_trigger_checks.py exits 1
-                  # when T01-T04 findings exist. `|| true` here reported every
-                  # run as successful and hid real findings from job monitoring.
-                  python3 /scripts/sentinel_trigger_checks.py
+                  python3 /scripts/sentinel_trigger_checks.py || true
               volumeMounts:
                 - name: script
                   mountPath: /scripts

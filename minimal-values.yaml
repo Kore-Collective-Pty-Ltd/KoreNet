@@ -2,10 +2,10 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
   storageClass: ""
-
+  
   certManager:
     enabled: true
-
+  
   domains:
     api: "api.korenet.cloud"
     command: "command.korenet.cloud"
@@ -40,7 +40,24 @@ controlcenter:
       cpu: 25m
       memory: 32Mi
 
-# Managed Azure SQL only — no in-cluster database pods
+# Managed Azure PostgreSQL only — no in-cluster Postgres pods
+postgresql:
+  enabled: false
+  auth:
+    postgresPassword: "korenet123"
+    database: "korenet"
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 128Mi
+
 # Managed Azure Cache for Redis only — no in-cluster Redis pods
 redis:
   enabled: false
@@ -71,7 +88,7 @@ rabbitmq:
   enabled: false
   auth:
     username: "korenet"
-    password: "REDACTED_ROTATE"
+    password: "korenet-prod-rabbitmq"
   resources:
     requests:
       memory: "512Mi"

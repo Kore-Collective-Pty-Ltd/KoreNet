@@ -71,7 +71,7 @@ namespace Fabric.Data.Entities
         public string? BranchCode { get; set; }
 
         [Column("gl_account")]
-        [MaxLength(100)]
+        [MaxLength(50)]
         public string? GlAccount { get; set; }
 
         [Column("description")]
@@ -100,14 +100,6 @@ namespace Fabric.Data.Entities
 
         [Column("retry_count")]
         public int RetryCount { get; set; }
-
-        [Column("sender_bic")]
-        [MaxLength(11)]
-        public string? SenderBic { get; set; }
-
-        [Column("beneficiary_bic")]
-        [MaxLength(11)]
-        public string? BeneficiaryBic { get; set; }
 
         [Column("row_version")]
         [Timestamp]

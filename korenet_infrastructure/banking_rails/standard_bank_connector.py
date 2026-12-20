@@ -942,8 +942,6 @@ class StandardBankConnector(SARailConnector):
                 "transactions": sb.get("transactions", []),
             },
             default_currency="ZAR",
-            source_channel="standard-bank-account-api",
-            source_format="open-banking-json",
         )
 
     def health_check(self) -> Dict[str, Any]:

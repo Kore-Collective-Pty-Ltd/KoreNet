@@ -70,7 +70,6 @@ namespace KoreNet.API.Controllers
                 ProviderReference = string.IsNullOrWhiteSpace(request.ProviderReference)
                     ? null : request.ProviderReference.Trim(),
                 InitiatedBy = initiatedBy,
-                MovementStatus = "DISPATCHED",
             };
 
             try

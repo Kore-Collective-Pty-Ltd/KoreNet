@@ -89,7 +89,7 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
         {
             StandardBankRail.Sandbox => "https://sandbox.standardbank.bank.korenet.cloud",
             StandardBankRail.H2H => "https://standardbank.bank.korenet.cloud",
-            _ => "https://openbanking.standardbank.co.za/open-banking/v3.1",
+            _ => "https://api.standardbank.co.za/open-banking/v3.1",
         };
 
         var vaultName = ResolveKeyVaultName();

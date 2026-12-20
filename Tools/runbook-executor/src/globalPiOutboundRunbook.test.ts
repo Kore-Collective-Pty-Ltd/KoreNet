@@ -16,12 +16,10 @@ const correlationId = '7c1e4d20-8a3b-4f6c-9d2e-5b0a1f3c8e47';
 const config: GlobalPiOutboundConfig = {
   apiBaseUrl: 'http://korenet-api.default.svc.cluster.local:8080',
   endpointPath: GLOBALPI_JPM_DEFAULT_ENDPOINT_PATH,
-  reservationPath: 'api/v1/treasury/reservations',
   apiToken: 'test-token',
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 60000,
   jwtSigningKeyFile: '/nonexistent',
-  tenantId: 'vector-zulu',
 };
 
 const SPEC = GLOBALPI_OUTBOUND_SPECS[1]; // JPM → BofA Fedwire, Delta Energis
@@ -34,7 +32,7 @@ function baseParameters(spec: GlobalPiOutboundSpec): Record<string, unknown> {
     uetr: spec.uetr,
     senderTreasuryId: 'TREASURY-AMERICAS-USD-001',
     senderBic: 'CHASUS33XXX',
-    senderAccountSecretRef: 'koreconfigsa/JPM-ACCOUNT-NUMBER',
+    senderAccountSecretRef: 'koreconfigsa/jpm-treasury-usd-001-account',
     beneficiaryId: spec.beneficiaryId,
     beneficiaryName: spec.beneficiaryName,
     beneficiaryBic: spec.beneficiaryBic,
@@ -45,7 +43,6 @@ function baseParameters(spec: GlobalPiOutboundSpec): Record<string, unknown> {
     rail: spec.rail,
     corridor: spec.corridor,
     purpose: spec.purpose,
-    sourceVaultId: spec.sourceVaultId,
     riskAttestations: [...spec.requiredRiskAttestations],
     clearedFundsAttested: true,
     complianceCleared: true,
@@ -81,51 +78,6 @@ function okRequest(captured?: { url?: string; init?: RequestInit }) {
   };
 }
 
-const TEST_RESERVATION_ID = '9a3d0d70-6c02-4f84-9c4f-4d20fe30f001';
-
-type MockRequest = (url: URL, init: RequestInit) => Promise<{ status: number; body: string }>;
-
-function reservationPrepareResponse(overrides: Record<string, unknown> = {}) {
-  return JSON.stringify({
-    reservationId: TEST_RESERVATION_ID,
-    vaultId: 'CHASUS33_CORRIDOR',
-    currency: 'USD',
-    amount: 688000,
-    status: 'RESERVED',
-    expiresAt: '2026-12-02T00:00:00Z',
-    correlationId,
-    idempotent: false,
-    ...overrides,
-  });
-}
-
-function reservationCommitResponse(overrides: Record<string, unknown> = {}) {
-  return JSON.stringify({
-    reservationId: TEST_RESERVATION_ID,
-    vaultId: 'CHASUS33_CORRIDOR',
-    currency: 'USD',
-    amount: 688000,
-    status: 'COMMITTED',
-    ...overrides,
-  });
-}
-
-function reservationAware(
-  paymentRequest: MockRequest,
-  prepareResponse?: { status: number; body: string },
-  commitResponse?: { status: number; body: string },
-): MockRequest {
-  return async (url: URL, init: RequestInit) => {
-    if (url.pathname.endsWith('/api/v1/treasury/reservations/prepare')) {
-      return prepareResponse ?? { status: 200, body: reservationPrepareResponse() };
-    }
-    if (url.pathname.endsWith(`/api/v1/treasury/reservations/${TEST_RESERVATION_ID}/commit`)) {
-      return commitResponse ?? { status: 200, body: reservationCommitResponse() };
-    }
-    return paymentRequest(url, init);
-  };
-}
-
 async function expectRejection(
   spec: GlobalPiOutboundSpec,
   overrides: Record<string, unknown>,
@@ -143,10 +95,10 @@ async function expectRejection(
 }
 
 describe('GlobalPI outbound specs', () => {
-  it('covers all eight ledger-sync instructions exactly once', () => {
-    expect(GLOBALPI_OUTBOUND_RUNBOOK_IDS.length).toBe(8);
+  it('covers all seven ledger-sync instructions exactly once', () => {
+    expect(GLOBALPI_OUTBOUND_RUNBOOK_IDS.length).toBe(7);
     const instructionIds = GLOBALPI_OUTBOUND_SPECS.map((s) => s.instructionId);
-    expect(new Set(instructionIds).size).toBe(8);
+    expect(new Set(instructionIds).size).toBe(7);
     expect(instructionIds).toEqual([
       'GLOBALPI-OUT-20261007-001',
       'GLOBALPI-OUT-20261007-002',
@@ -155,7 +107,6 @@ describe('GlobalPI outbound specs', () => {
       'GLOBALPI-OUT-20261007-005',
       'GLOBALPI-OUT-20261007-006',
       'GLOBALPI-OUT-20261007-007',
-      'GLOBALPI-OUT-20261201-001',
     ]);
   });
 
@@ -197,7 +148,7 @@ describe('executeGlobalPiOutbound', () => {
     expect(body['uetr']).toBe(SPEC.uetr);
     expect(typeof body['amount']).toBe('string');
     expect(body['amount']).toBe(SPEC.amount);
-    expect(body['senderAccountSecretRef']).toBe('koreconfigsa/JPM-ACCOUNT-NUMBER');
+    expect(body['senderAccountSecretRef']).toBe('koreconfigsa/jpm-treasury-usd-001-account');
     expect(String(captured.init?.headers && (captured.init.headers as Record<string, string>)['x-idempotency-key']))
       .toBe(SPEC.uetr);
     // The sender account never traverses the executor: only a secret ref.
@@ -217,31 +168,6 @@ describe('executeGlobalPiOutbound', () => {
     });
     expect(result.ackStage).toBe('PRE_ACK');
     expect(result.bankAcknowledgedAt).toBeNull();
-  });
-
-  it('keeps reservation-funded API acceptance at PRE_ACK without final credit', async () => {
-    const spec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    const paths: string[] = [];
-    const mock = reservationAware(async () => ({
-      status: 200,
-      body: bankResponse({ status: 'ACCEPTED', amount: 688000.00,
-        beneficiaryAccount: '012180001914237546' }),
-    }));
-    const result = await executeGlobalPiOutbound({
-      runbookId: spec.runbookId,
-      parameters: { ...baseParameters(spec), beneficiaryAccountNumber: '012180001914237546' },
-      correlationId, config,
-      request: async (url, init) => { paths.push(url.pathname); return mock(url, init); },
-    });
-    expect(paths).toHaveLength(3);
-    expect(paths[0]).toMatch(/reservations\/prepare$/);
-    expect(paths[1]).toMatch(/payment-orders$/);
-    expect(paths[2]).toMatch(/reservations\/[^/]+\/commit$/);
-    expect(result.treasuryReservationStatus).toBe('COMMITTED');
-    expect(result.ackStage).toBe('PRE_ACK');
-    expect(result.bankAcknowledgedAt).toBeNull();
-    expect(result.creditFinal).toBe(false);
-    expect(result.settlementEvidence).toBe('PENDING_BANK_CONFIRMATION');
   });
 
   it('maps a pain.002 acceptance to ACKNOWLEDGED with the bank timestamp', async () => {
@@ -414,166 +340,6 @@ describe('executeGlobalPiOutbound', () => {
     expect(result.beneficiaryName).toBe('Khadija Islam Perfume Trading L.L.C');
   });
 
-  it('submits the BBVA México leg only with all five risk attestations', async () => {
-    const bbvaSpec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    const params = baseParameters(bbvaSpec);
-    expect(params['amount']).toBe('688000.00');
-    expect(params['beneficiaryScreeningStatus']).toBe('UNSCREENED');
-
-    await expect(
-      executeGlobalPiOutbound({
-        runbookId: bbvaSpec.runbookId,
-        parameters: { ...params, riskAttestations: ['BBVA-MX-01', 'BBVA-MX-02'] },
-        correlationId,
-        config,
-        request: okRequest(),
-      }),
-    ).rejects.toThrow(/missing required flags: BBVA-MX-03, BBVA-MX-04, BBVA-MX-05/);
-
-    const captured: { url?: string; init?: RequestInit } = {};
-    const result = await executeGlobalPiOutbound({
-      runbookId: bbvaSpec.runbookId,
-      parameters: {
-        ...params,
-        beneficiaryAccountNumber: '012180001914237546',
-      },
-      correlationId,
-      config,
-      request: reservationAware(async (url, init) => {
-        captured.url = url.toString();
-        captured.init = init;
-        return {
-          status: 200,
-          body: bankResponse({
-            amount: 688000.00,
-            beneficiaryAccount: '012180001914237546',
-          }),
-        };
-      }),
-    });
-
-    expect(result.status).toBe('SUBMITTED');
-    expect(result.amount).toBe('688000.00');
-    expect(result.beneficiaryBic).toBe('BCMRMXMMXXX');
-    expect(result.creditFinal).toBe(false);
-    expect(result.sourceVaultId).toBe('CHASUS33_CORRIDOR');
-    expect(result.treasuryReservationId).toBe(TEST_RESERVATION_ID);
-    expect(result.treasuryReservationStatus).toBe('COMMITTED');
-    const body = JSON.parse(String(captured.init?.body)) as Record<string, unknown>;
-    expect(body['beneficiaryAccountNumber']).toBe('012180001914237546');
-    expect(body['beneficiaryBic']).toBe('BCMRMXMMXXX');
-    expect(body['corridor']).toBe('JPM-BBVA-MX');
-    expect(body['senderAccountSecretRef']).toBe('koreconfigsa/JPM-ACCOUNT-NUMBER');
-  });
-
-  it('refuses the BBVA leg when the signed source vault differs from the pinned vault', async () => {
-    const bbvaSpec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    let httpCalls = 0;
-    await expect(
-      executeGlobalPiOutbound({
-        runbookId: bbvaSpec.runbookId,
-        parameters: {
-          ...baseParameters(bbvaSpec),
-          beneficiaryAccountNumber: '012180001914237546',
-          sourceVaultId: 'UNPINNED-VAULT',
-        },
-        correlationId,
-        config,
-        request: reservationAware(async () => {
-          httpCalls += 1;
-          return { status: 200, body: bankResponse() };
-        }),
-      }),
-    ).rejects.toThrow(/sourceVaultId must be CHASUS33_CORRIDOR/);
-    expect(httpCalls).toBe(0);
-  });
-
-  it('does not dispatch BBVA when treasury reservation preparation is refused', async () => {
-    const bbvaSpec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    let paymentCalls = 0;
-    await expect(
-      executeGlobalPiOutbound({
-        runbookId: bbvaSpec.runbookId,
-        parameters: {
-          ...baseParameters(bbvaSpec),
-          beneficiaryAccountNumber: '012180001914237546',
-        },
-        correlationId,
-        config,
-        request: reservationAware(
-          async () => {
-            paymentCalls += 1;
-            return {
-              status: 200,
-              body: bankResponse({ amount: 688000.00, beneficiaryAccount: '012180001914237546' }),
-            };
-          },
-          { status: 409, body: 'insufficient cleared funds' },
-        ),
-      }),
-    ).rejects.toThrow(/source treasury reservation was not prepared; payment instruction not sent/);
-    expect(paymentCalls).toBe(0);
-  });
-
-  it('keeps the BBVA reservation open when payment submission outcome is unknown', async () => {
-    const bbvaSpec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    const paths: string[] = [];
-    await expect(
-      executeGlobalPiOutbound({
-        runbookId: bbvaSpec.runbookId,
-        parameters: {
-          ...baseParameters(bbvaSpec),
-          beneficiaryAccountNumber: '012180001914237546',
-        },
-        correlationId,
-        config,
-        request: reservationAware(async (url) => {
-          paths.push(url.pathname);
-          return { status: 500, body: 'bank connector timeout' };
-        }),
-      }),
-    ).rejects.toThrow(/outcome is UNKNOWN and requires bank inquiry/);
-    expect(paths.some((p) => p.includes('/release'))).toBe(false);
-    expect(paths.some((p) => p.includes('/commit'))).toBe(false);
-    expect(paths.filter((p) => p.includes('/payment-orders')).length).toBe(1);
-  });
-
-  it('requires treasury reconciliation if BBVA is bank-accepted but reservation commit fails', async () => {
-    const bbvaSpec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    await expect(
-      executeGlobalPiOutbound({
-        runbookId: bbvaSpec.runbookId,
-        parameters: {
-          ...baseParameters(bbvaSpec),
-          beneficiaryAccountNumber: '012180001914237546',
-        },
-        correlationId,
-        config,
-        request: reservationAware(
-          async () => ({
-            status: 200,
-            body: bankResponse({ amount: 688000.00, beneficiaryAccount: '012180001914237546' }),
-          }),
-          undefined,
-          { status: 500, body: 'database unavailable' },
-        ),
-      }),
-    ).rejects.toThrow(/bank instruction was accepted.*treasury reconciliation required/);
-  });
-
-  it('keeps the BBVA sender account resolved to the verified Key Vault secret', () => {
-    const specPath = path.join(
-      __dirname,
-      '../../..',
-      'config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml',
-    );
-    const text = fs.readFileSync(specPath, 'utf8');
-    expect(text).toContain('accountRef: "KV:koreconfigsa/JPM-ACCOUNT-NUMBER"');
-    expect(text).toContain('accountResolution: RESOLVED_VIA_KEYVAULT');
-    expect(text).toContain('accountSecretName: JPM-ACCOUNT-NUMBER');
-    expect(text).not.toContain('accountRef: UNRESOLVED');
-  });
-
   it('treats a non-2xx as UNKNOWN rather than a failed payment', async () => {
     await expect(
       executeGlobalPiOutbound({
@@ -700,7 +466,7 @@ describe('executeGlobalPiOutbound', () => {
 describe('runbooks_execute wiring', () => {
   const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
-  it('registers all eight specs via the shared spec table', () => {
+  it('registers all seven specs via the shared spec table', () => {
     // Registry entries are generated from GLOBALPI_OUTBOUND_SPECS, so the ids
     // live in the spec file rather than inline in index.ts.
     expect(index).toContain("from './globalPiOutboundRunbook'");

@@ -1,7 +1,5 @@
 # Payment Confirmation
 
-See also: [Payment Finality Through a Nostro Account With Further Credit](payment-finality-nostro-ffc.md).
-
 > How ledger evidence becomes lifecycle state. Payment Confirmation Fabric
 > (`services/payment-confirmation-fabric`) + Universal Payment Confirmation
 > + Incoming Confirmation.

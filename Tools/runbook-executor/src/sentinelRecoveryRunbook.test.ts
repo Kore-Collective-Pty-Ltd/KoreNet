@@ -518,7 +518,7 @@ describe('Sentinel credential authentication adapter', () => {
       MicrosoftGraph__TenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c',
       MicrosoftGraph__ClientId: '806affba-91cf-427b-b5bd-2442e24b4961',
       MicrosoftGraph__ClientSecret: 'fixture-graph-credential',
-      SERVICEBUS_CONNECTION_STRING: `Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=fixture;SharedAccessKey=${Buffer.from('fixture-service-bus-credential').toString('base64')}`,
+      SERVICEBUS_CONNECTION_STRING: `Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=fixture;SharedAccessKey=${Buffer.from('fixture-service-bus-credential').toString('base64')}`,
       ...overrides,
     };
     return args => {

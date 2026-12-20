@@ -16,7 +16,7 @@ Resolution order (first non-empty wins):
      ``SQL_USER``/``SQL_PASSWORD`` or AAD service-principal vars may complete it)
 
 ``connect()`` returns a lightweight compat wrapper whose cursors translate
-DB-API pyformat placeholders (``%s`` and ``%(name)s`` + mapping params) into
+psycopg2-style placeholders (``%s`` and ``%(name)s`` + mapping params) into
 pyodbc ``?`` positional markers, so ported scripts keep their execute() shape.
 """
 
@@ -206,7 +206,7 @@ class _DictRow(dict):
 
 
 class _CompatCursor:
-    """pyodbc cursor translating DB-API format/pyformat paramstyles (%s, %(name)s) to '?'."""
+    """pyodbc cursor translating psycopg2 paramstyles (%s, %(name)s) to '?'."""
 
     def __init__(self, cursor, dict_rows: bool = False):
         self._cur = cursor
@@ -280,7 +280,7 @@ class _CompatCursor:
 
 
 class _CompatConnection:
-    """Thin wrapper over pyodbc.Connection with legacy (libpq-era) DB-API ergonomics."""
+    """Thin wrapper over pyodbc.Connection with psycopg2-ish ergonomics."""
 
     def __init__(self, conn):
         self._conn = conn
@@ -316,7 +316,7 @@ class _CompatConnection:
 
     def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
                     **legacy):
-        """Legacy ``set_session`` analogue. ``readonly`` is advisory: the
+        """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
         self.readonly = bool(readonly)
@@ -351,7 +351,7 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
             database: str | None = None, **legacy_kwargs):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
-    ``legacy_kwargs`` swallows libpq-era connect kwargs that are meaningless
+    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
     on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
     user-style kwargs are NOT accepted — callers must pass a connstring.
     """

@@ -76,11 +76,9 @@ def test_mcp_images_are_immutable_and_identity_is_pinned() -> None:
     brain = (K8S / "mcp-brain-layer.yaml").read_text(encoding="utf-8")
 
     readonly_images = re.findall(
-        r'image: "?(korenetsacr\.azurecr\.io/mcp/[^\s"]+)"?', readonly
+        r'image: "(korenetsacr\.azurecr\.io/mcp/[^\"]+)"', readonly
     )
-    brain_images = re.findall(
-        r'image: "?(korenetsacr\.azurecr\.io/mcp/[^\s"]+)"?', brain
-    )
+    brain_images = re.findall(r'image: "(korenetsacr\.azurecr\.io/mcp/[^\"]+)"', brain)
 
     assert len(readonly_images) == 26
     assert len(brain_images) >= 10

@@ -1966,7 +1966,7 @@ estates:
   - currency: SGD
     masterVault: SOV-SGD-GLOBAL-EST
     corridorVault: CRR-SGD-GLOBAL-EST
-    masterBalance: "1000000000000.00"
+    masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
     bankCount: 3
@@ -2198,7 +2198,7 @@ estates:
   - currency: USD
     masterVault: SOV-USD-GLOBAL-EST
     corridorVault: CRR-USD-GLOBAL-EST
-    masterBalance: "2000000000000.00"
+    masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
     bankCount: 23

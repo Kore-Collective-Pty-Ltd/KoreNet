@@ -18,6 +18,7 @@ API = "https://api.korenet.cloud"
 
 BANKS = [
     ("CITIUS33", "Citibank", "10958274", "US"),
+    ("SBZAZAJJ", "Standard Bank", "421058796", "SARB"),
     ("FIRNZAJJ", "FNB", "62890547123", "SARB"),
     ("ABSAZAJJ", "ABSA", "4074735943", "SARB"),
     ("IVESZAJJ", "Investec", "50023258486", "SARB"),

@@ -211,32 +211,7 @@ namespace KoreNet.API.Services
                 await _progressService.UpdateProgressAsync(migrationId, MigrationStage.CREATING_VAULT, 80, "Creating multi-currency wallet", ct);
                 var supportedCurrencies = request.Currencies ?? new List<string> { "EUR", "USD", "ZAR" };
                 var walletCreation = await _walletService.CreateMultiCurrencyWalletAsync(productionUser.ProductionUserId, supportedCurrencies, ct);
-
-                if (!walletCreation.Success)
-                {
-                    await _progressService.UpdateProgressAsync(migrationId, MigrationStage.FAILED, -1, "Multi-currency wallet creation failed", ct);
-                    await _auditTrail.LogAsync("SANDBOX_MIGRATION_FAILED", new
-                    {
-                        migrationId,
-                        sandboxUserId = request.SandboxUserId,
-                        productionUserId = productionUser.ProductionUserId,
-                        reason = walletCreation.ErrorMessage,
-                        stage = "VAULT_CREATION",
-                        timestamp = DateTime.UtcNow
-                    });
-
-                    var walletFailureDuration = (DateTime.UtcNow - startTime).TotalSeconds;
-                    _metricsService.RecordMigrationCompleted(migrationId, false, walletFailureDuration);
-                    await _emailService.SendMigrationFailedEmailAsync(request.Email, migrationId, walletCreation.ErrorMessage, ct);
-
-                    return new UserMigrationResult
-                    {
-                        Success = false,
-                        ErrorMessage = walletCreation.ErrorMessage,
-                        Stage = "VAULT_CREATION"
-                    };
-                }
-
+                
                 _metricsService.RecordVaultCreation(walletCreation.Success);
                 await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.VAULT_CREATED, walletCreation, ct);
 

@@ -56,7 +56,6 @@ import {
   type GraphChatMessage,
   type ChannelRoute,
 } from './parse.js';
-import { startAgentSelfHeartbeat } from './selfHeartbeat.js';
 
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -129,11 +128,6 @@ const graphClient = GraphClient.initWithMiddleware({
 
 const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 const errorSender: ServiceBusSender = sbClient.createSender(ERROR_TOPIC);
-const agentSelfHeartbeat = startAgentSelfHeartbeat(
-  'graph-agent',
-  sbClient,
-  (message, fields) => log(String(fields['correlationId'] ?? 'heartbeat'), 'LOW', message, fields),
-);
 
 // ---------------------------------------------------------------------------
 // Error routing
@@ -405,7 +399,6 @@ function startHealthServer(): void {
 
 async function shutdown(): Promise<void> {
   log('shutdown', 'LOW', 'draining and closing Service Bus client');
-  agentSelfHeartbeat.stop();
   try {
     await sbClient.close();
   } catch {

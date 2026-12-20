@@ -37,28 +37,22 @@ builder.Services.AddHostedService<NarrativeMonitorWorker>();
 
 var host = builder.Build();
 
-// Startup migration convoy fix (mirrors KoreNet.API): schema application is
-// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
-// migrate by default; the gate exists only for deliberately controlled,
-// one-instance migration runs (e.g. a fresh database).
-var startupMigrationsEnabled = string.Equals(
-    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
-    "true",
-    StringComparison.OrdinalIgnoreCase);
-var migrationLogger = host.Services.GetRequiredService<ILoggerFactory>()
-    .CreateLogger("Sentinel.Inbound.DbMigrate");
-if (startupMigrationsEnabled)
+// Apply EF Core migrations at startup so the sentinel_inbound_* tables exist.
+// Mirrors Watchdog.Module: try MigrateAsync (via the module ensure, which
+// baselines pre-SqlServer migrations first), fall back to EnsureCreatedAsync,
+// and never let a schema failure kill the worker — runtime queries will surface it.
+using (var scope = host.Services.CreateScope())
 {
-    using var scope = host.Services.CreateScope();
     var sp = scope.ServiceProvider;
+    var logger = sp.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("Sentinel.Inbound.DbMigrate");
     try
     {
         await sp.EnsureSentinelInboundDatabaseAsync();
-        migrationLogger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
     catch (Exception ex)
     {
-        migrationLogger.LogError(ex, "Sentinel Inbound MigrateAsync failed; attempting EnsureCreatedAsync fallback.");
+        logger.LogError(ex, "Sentinel Inbound MigrateAsync failed; attempting EnsureCreatedAsync fallback.");
         try
         {
             var dbContext = sp.GetRequiredService<SentinelInboundDbContext>();
@@ -66,14 +60,9 @@ if (startupMigrationsEnabled)
         }
         catch (Exception createEx)
         {
-            migrationLogger.LogError(createEx, "Sentinel Inbound database ensure failed; workers will error until schema exists.");
+            logger.LogError(createEx, "Sentinel Inbound database ensure failed; workers will error until schema exists.");
         }
     }
-}
-else
-{
-    migrationLogger.LogInformation(
-        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 host.Run();

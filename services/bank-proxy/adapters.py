@@ -645,28 +645,6 @@ class StatementExportAdapter(ChannelAdapter):
         }
 
 
-def _mint_service_jwt(secret: str, ttl_s: int = 300) -> str:
-    import base64 as _b64
-    import time as _t
-
-    def enc(obj: Dict[str, Any]) -> str:
-        raw = json.dumps(obj, separators=(",", ":")).encode("utf-8")
-        return _b64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
-
-    now = int(_t.time())
-    signing_input = enc({"alg": "HS256", "typ": "JWT"}) + "." + enc(
-        {
-            "iss": os.environ.get("RAIL_JWT_ISSUER", "korenet.cloud"),
-            "aud": os.environ.get("RAIL_JWT_AUDIENCE", "api.korenet.cloud"),
-            "sub": "agent:bank-proxy",
-            "iat": now,
-            "exp": now + ttl_s,
-        }
-    )
-    sig = hmac.new(secret.encode("utf-8"), signing_input.encode("ascii"), hashlib.sha256).digest()
-    return signing_input + "." + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode("ascii")
-
-
 class KorenetRailIsoAdapter(ChannelAdapter):
     """ISO 20022 initiation channel via the in-cluster KoreNet rail controllers.
 
@@ -898,17 +876,6 @@ class KorenetRailIsoAdapter(ChannelAdapter):
             "X-KoreNet-BIC": self.bic,
             "User-Agent": "KoreNet-BankProxy/1.3",
         }
-        # The rail controllers authorise "Bearer,AgentApiKey"; LICK alone is not an
-        # accepted scheme there. The agent key is projected from the API's own
-        # secret, never inlined.
-        agent_key = os.environ.get("RAIL_AGENT_API_KEY", "").strip()
-        if agent_key:
-            headers["X-Api-Key"] = agent_key
-        # Controllers on plain [Authorize] (Standard Bank, Capitec) take Bearer only.
-        # Short-lived HS256 service token, same issuer/secret contract as node-desk.
-        jwt_secret = os.environ.get("RAIL_JWT_SECRET", "").strip()
-        if jwt_secret:
-            headers["Authorization"] = "Bearer " + _mint_service_jwt(jwt_secret)
         url = f"{self.base_url}/api/v1/{self.bank}/iso20022/initiate"
 
         last_transport_error = ""
@@ -958,7 +925,6 @@ class KorenetRailIsoAdapter(ChannelAdapter):
                         if isinstance(rj, dict):
                             for fk in (
                                 "standardBankPaymentId",
-                                "fnbPaymentId",
                                 "uetr",
                                 "status",
                                 "koreId",

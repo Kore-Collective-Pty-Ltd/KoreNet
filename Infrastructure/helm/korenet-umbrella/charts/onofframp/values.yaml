@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/onofframp
-  tag: "20261127-wave27"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
