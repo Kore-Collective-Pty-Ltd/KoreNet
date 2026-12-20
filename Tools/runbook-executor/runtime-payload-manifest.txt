@@ -4693,7 +4693,6 @@ config/vaults/wise-revolut-vault-pairing.yaml|config/vaults/wise-revolut-vault-p
 config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml|config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml
 db/azure-sql/030_bridge_arena_ledgerlive.sql|db/azure-sql/030_bridge_arena_ledgerlive.sql
 db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql|db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
-deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip|deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 deploy/k8s/bofa-prologis-edge.yaml|deploy/k8s/bofa-prologis-edge.yaml
 deploy/k8s/globalpipelines/deployment.yaml|deploy/k8s/globalpipelines/deployment.yaml
 deploy/k8s/korenet-platform.yaml|deploy/k8s/korenet-platform.yaml
