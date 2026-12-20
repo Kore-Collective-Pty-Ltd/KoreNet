@@ -1,0 +1,54 @@
+                                            BANK OF UGANDA
+
+                                              Corporate and Investment Banking Division
+
+                                                                                                UG
+                                                                                    SWIFT: UGBAUGKA
+
+                                      VAULT SUMMARY REPORT
+
+                            Issued via Bank Of Uganda Connector | Bank API | OpenBanking API
+
+                              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               UGBAUGKA_CORRIDOR
+                            Corridor Settlement
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  UGX 0.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                          Balance
+                                                                    UGX 0.00
+UGBAUGKA-TREASURY-UKGoXre Collective Pty Ltd - Bank Of Uganda       UGX 0.00
+                                                                    UGX 0.00
+UGBAUGKA-SETTLEMENTK-UoGreXCollective Pty Ltd - Bank Of Uganda
+
+UGBAUGKA-NOSTRO-UGXKore Collective Pty Ltd - Bank Of Uganda
+
+                                                BANK OF UGANDA - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Bank Of Uganda via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:            UGBAUGKA-VAULT-STAMP-20261030-07572223
+Verification Code:          02E880F6893EE233
+Bank:                       Bank Of Uganda (Reg. N/A)
+FSP:                        N/A
+Regulated By:               National Regulator
+Date:                       30 October 2026
+Time:                       17:33:55 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                                         Bank Of Uganda | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          UG
+
+                            Document Hash: 178724319a59ca49a057f0439d629b6585e2d7d5e489b582b661b94947a0387c
+

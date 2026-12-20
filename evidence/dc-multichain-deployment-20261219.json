@@ -1,0 +1,92 @@
+{
+  "operation": "DC_MULTICHAIN_DEPLOYMENT_AND_FULL_AMITIS_ESTATE",
+  "completedUtc": "2026-12-19T14:00:00Z",
+  "authority": "owner: deploy DC on each chain + monetarylayer + trading pairs; all coins/tokens; KBTC for amitis; agents dispatched (Emperor Satoshi COR-20261219T134917859907Z, Krypto COR-20261219T134923843708Z)",
+  "dc": {
+    "identity": "Kore Digital Currency (DC), ERC-20, 6dp, KoreStableV2 implementation per contract-registry.json tokens.DC",
+    "korechain7777": {
+      "dc": "0x8acD7d74fAb15d673e029a2CabFFD2a818aab71b",
+      "monetaryLayer": "0x089eE185f26357ccaeb2F894e2dbdB0c1baC2c1f",
+      "controllerWired": true,
+      "dcM1Pair": "0x9b964106d3b340B2ABe0d6a10bfBD25D9651B8d1",
+      "preExisting": "dormant 0x6Bc64a1d instance untouched (foreign admin, supply 0)"
+    },
+    "amitis7778": {
+      "dc": "0x1f6C1AeE71f59946EbD0111C0ae6Eb058e96F4C1",
+      "monetaryLayer": "0x6cbC84d710B9FD7Cd02aA4578375E4F2FcC3c162",
+      "controllerWired": true,
+      "dcM1Pair": "0x60Fb10605D9a3729351AD922B256b9452b444b9e"
+    }
+  },
+  "amitisFullEstate": {
+    "count": 33,
+    "evidenceConfigMap": "amitis-mainnet/estate-deploy-evidence.fullEstateDeployEvidence",
+    "contracts": {
+      "KoreStableV2(DC)": "0x1f6C1AeE71f59946EbD0111C0ae6Eb058e96F4C1",
+      "DissolutionClaimRegistry": "0x4b8284C1B3feF1aD978672c18F460515E09F7c6D",
+      "ReserveAttestationRegistry": "0xA6e2e7a082540E0A67235102FF325447F92da153",
+      "KorePaymentMirror": "0xC4D241F8962Eb9CD0133222AFfcdb089cFAbC724",
+      "KoreStable": "0x49B539D218a39b152cED7B8CDc206e03d568F2E9",
+      "KoreSilver": "0x7fFB8e0b948231d6a1DccE3608f20d92C875dD16",
+      "KoreSovereignCoin": "0x1A46da04F9278768e3Ce68c8ffB73BcB7EA1010b",
+      "KoreVault": "0x5ce52B09d040A91456308b9F3157d4D3b1E2aD9f",
+      "KoreNow": "0x7D2eDAd2D9bcA689F61743a3970C0f4491623d8c",
+      "MasterWallet": "0x0F4d507c34FC63b0013f7e298A5C9b820Bde2e25",
+      "SplitForwarder": "0xf650Ff8112460B7997DeE070B8AA94acc67eD016",
+      "CentralBankEscrowSystem": "0x75B05C250f71A4599082416EDad7cEd71d550049",
+      "WrappedKoreBTC": "0xeDd27de89cd5Fc46e66e6972C401A3E49a1826f5",
+      "EscrowVault": "0x6A25174439b436A2a44cB28E2e4f21b9778fFf5b",
+      "LockMintBridge": "0x58D68281C07885c082a338455D550B1F83237c6c",
+      "KoreBond": "0xFE396e61E4E47aF88E72C8e3d6eF4c8dcF035Af6",
+      "KoreUBI": "0xeE5F4F6390C0eF53F3733E8a61eb7AD9241a6bE5",
+      "KoreNetProofOfFundsRegistry": "0x975Fe6A33408246be948a4DB7B45527dD470F869",
+      "RegulatoryRegistrationSystem": "0xf3Bc9AD1Ee1Deeb3Ec269444776F483A6FC8EF13",
+      "LedgerSynchronizationSystem": "0x969dA2f1B15eE18120734eAd1729b858528ab76D",
+      "KoreDAO": "0xC4CEE1D51818D51946a5BeEA9a79f7b62804d972",
+      "BillOfLading": "0x5e194a135202f6e943B2c8432848190F9a676A18",
+      "GoldBackedToken": "0x6e4a7077cc34c4D8fcCe52Ce1249Ac605eBdA1B1",
+      "KoreChainNotary": "0xc20F21a09d18a1844F2D4D1b0B3fC722dd0eEb0A",
+      "KoreEscrow": "0x9e5f7F28C316524472cF83210763302d2bAd32EF",
+      "OmniversalEscrow": "0xFb7DA706AE7AbdEA347c8Fbfba9bAFA9FEC240c6",
+      "PaymentMirrorToken": "0xAa45E0996348c5D31ac2f6A5F06ecfEaA88471C9",
+      "ABSANostroConnector": "0x787Dac70D3f280a64c23C1edCB53c4358BC6df77",
+      "KoreCard": "0xE9FbE8115032079DFED0f57611380A8a453312E5",
+      "KoreBTCBridge": "0x86E004882e262df675ddA09B7045b83b14874a80",
+      "KoreNetIntegrated": "0x715E99F756e85d03Bd56F485B34b00f7542F1B37",
+      "DC_MonetaryLayerV2": "0x6cbC84d710B9FD7Cd02aA4578375E4F2FcC3c162",
+      "DC_M1_pair": "0x60Fb10605D9a3729351AD922B256b9452b444b9e"
+    },
+    "kbtc": {
+      "WrappedKoreBTC": "0xeDd27de89cd5Fc46e66e6972C401A3E49a1826f5",
+      "KoreBTCBridge": "0x86E004882e262df675ddA09B7045b83b14874a80"
+    }
+  },
+  "ethereum": {
+    "status": "NOT_POSSIBLE",
+    "reason": "no fleet key holds ETH on mainnet (mint authority, amitis deployer, vault key all 0.0 ETH); pod egress is TLS-filtered; registered DC address 0x6Bc64a1d has no mainnet code"
+  },
+  "honestBoundaries": [
+    "DC supply is zero everywhere \u2014 deployments only, no issuance instructed",
+    "DC/M1 pairs created but unseeded \u2014 no liquidity yet",
+    "dormant 0x6Bc6 DC on korechain may carry historical state under a foreign admin; registry now points to the live fleet instances",
+    "KBTC (WrappedKoreBTC+bridge) deployed but no BTC-backed issuance \u2014 requires the KoreBTC federation/relayer for real backing"
+  ],
+  "remediation": {
+    "completedUtc": "2026-12-19T14:35:00Z",
+    "korechain": {
+      "lockM1": "bridge-lock now holds 10.5B M1 (tx 0x957e4bf6 blk297 + 0x1e23f13b blk304)",
+      "dcM0": "2B",
+      "dcSupply": "2B",
+      "pair": "DC/M1 reserves 1B/1B at par (blk 309)",
+      "note": "1B DC + 1B M1 stranded in pair balance from corrected transfer-first flow - outside reserves, no skim; recorded as donation"
+    },
+    "amitis": {
+      "dcM0": "1B backed by korechain lock tx 0x957e4bf6",
+      "dcSupply": "1B",
+      "m1M0": "8.5B (+1B backed by same lock)",
+      "m1Supply": "8.5B",
+      "pair": "DC/M1 reserves 1B/1B at par (blk 65)"
+    },
+    "peg": "1 DC = 1 M1 (quote currency at par)"
+  }
+}

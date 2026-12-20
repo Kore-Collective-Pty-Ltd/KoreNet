@@ -1,0 +1,111 @@
+apiVersion: v1
+items:
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: superadmin-dashboard
+      meta.helm.sh/release-namespace: korenet
+      nginx.ingress.kubernetes.io/backend-protocol: HTTP
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+        more_set_headers "X-Frame-Options: SAMEORIGIN";
+        more_set_headers "X-Content-Type-Options: nosniff";
+        more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+        more_set_headers "X-XSS-Protection: 1; mode=block";
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: 100m
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    creationTimestamp: "2026-10-18T09:57:06Z"
+    generation: 3
+    labels:
+      app.kubernetes.io/instance: superadmin-dashboard
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: superadmin-dashboard
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: superadmin-dashboard-7.7.7
+      korenet.cloud/component: superadmin-dashboard
+      korenet.cloud/tier: omega-ultra-sovereign
+    name: superadmin-dashboard
+    namespace: korenet
+    resourceVersion: "1381655499"
+    uid: a28303ea-4cce-4aa7-a587-ab3e93ff9838
+  spec:
+    ingressClassName: nginx
+    rules:
+    - host: superadmin.korenet.cloud
+      http:
+        paths:
+        - backend:
+            service:
+              name: superadmin-dashboard
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+    tls:
+    - hosts:
+      - superadmin.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 172.191.98.135
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: superadmin-dashboard
+      meta.helm.sh/release-namespace: korenet
+      nginx.ingress.kubernetes.io/backend-protocol: GRPC
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+        more_set_headers "X-Frame-Options: SAMEORIGIN";
+        more_set_headers "X-Content-Type-Options: nosniff";
+        more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+        more_set_headers "X-XSS-Protection: 1; mode=block";
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    creationTimestamp: "2026-10-18T09:57:06Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/instance: superadmin-dashboard
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: superadmin-dashboard
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: superadmin-dashboard-7.7.7
+      korenet.cloud/component: superadmin-dashboard
+      korenet.cloud/tier: omega-ultra-sovereign
+    name: superadmin-dashboard-grpc
+    namespace: korenet
+    resourceVersion: "1374550091"
+    uid: d56fb93d-9b84-4d3e-868a-6492548774e7
+  spec:
+    ingressClassName: nginx
+    rules:
+    - host: admin-grpc.korenet.cloud
+      http:
+        paths:
+        - backend:
+            service:
+              name: superadmin-dashboard
+              port:
+                number: 50051
+          path: /
+          pathType: Prefix
+    tls:
+    - hosts:
+      - admin-grpc.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 172.191.98.135
+kind: List
+metadata:
+  resourceVersion: ""

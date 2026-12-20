@@ -131,6 +131,10 @@ for doc in docs:
     if not is_mcp:
         continue
     ann = md.get("annotations") or {}
+    if ann.get("korenet.cloud/mtls-exempt"):
+        # Documented exemption: ingress deliberately serves callers that cannot
+        # present client certs (e.g. Graph webhook, ChatGPT MCP plugin bearer).
+        continue
     if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
         continue

@@ -1,0 +1,54 @@
+      STANDARD BANK OF SOUTH AFRICA LIMITED
+
+                                  Corporate and Investment Banking Division
+
+                                                        5 Simmonds Street, Johannesburg, 2001, South Africa
+                                                                 SWIFT: SBZAZAJJ | Tel: +27 11 636 9111
+
+                    VAULT SUMMARY REPORT
+
+Issued via Standard Bank of South Africa Limited Connector | Bank API | OpenBanking API
+
+                         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203
+                            Perpetual Sovereign
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            General Benjii, BW Maiden
+      Insurance:            2
+      Authorized Signers:   5
+      Multi-Sig Threshold:  ZAR 1,778,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                                 Balance
+05100727463                 Kore Collective Pty Ltd                        ZAR 1,000,000,000.00
+000405161                   Kore Collective Pty Ltd - Commercial Treasury  ZAR 500,000,000.00
+051001834562                Agape Trading Pty Ltd                          ZAR 18,000,000.00
+051001927834                Koyana Projects Pty Ltd                        ZAR 10,000,000.00
+051001645723                Kore Collective Pty Ltd - Operational          ZAR 250,000,000.00
+
+                            STANDARD BANK OF SOUTH AFRICA LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Standard Bank of South Africa Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                                   authentication stack.
+
+Stamp Reference:            STANDARD_BANK-VAULT-STAMP-20261030-87F556E1
+Verification Code:          8F0D0CF0F746C856
+Bank:                       Standard Bank of South Africa Limited (Reg. 1962/000738/06)
+FSP:                        11287
+Regulated By:               South African Reserve Bank (SARB)
+Date:                       30 October 2026
+Time:                       10:04:23 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                    Standard Bank of South Africa Limited | Reg. No. 1962/000738/06 | FSP 11287 | Regulated by South African Reserve Bank (SARB)
+                                                                       5 Simmonds Street, Johannesburg, 2001, South Africa
+
+                                            Document Hash: a13de8cc6f00dbe18e3d13237fb8214ac529331f9dd8c67b79cf4dded848a013
+

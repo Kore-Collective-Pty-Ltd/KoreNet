@@ -1,0 +1,939 @@
+L CONSOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-WISE-ACCTS-20261210 · FERTESH U
+
+ISSUE -- supersedes prior statements · accts 13 · vaults 3 · credit 5 · instr 6
+
+N
+
+S
+
+E
+
+T
+
+T
+
+Wise Payments Limited · node desks wise · BIC TRWIGB2L · issued 2026-12-10T03:45Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Sovereign vault -- WISE-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vault · bank-UeSdTg-eWvIaSuEl-tAsCuCmTmS-2a0r2y61210
+
+SE
+
+I UM T
+
+W I
+
+Balance: GBP 15,000,000,000.00
+
+·
+
+Corporate account ESC-WISE-001-20260418 · credit line GBP 5,000,000,000.00 (Escrow Facility) · pairing NOT EVIDENCED
+
+Corporate account WISE-EUR-001 · credit line EUR 6,000,000,000.00 (EUR Reserve Credit Facility) · pairing NOT EVIDENCED
+
+Source: bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\vaults\WISE_Vault_Summary_WISE-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 8312441214
+
+Type Checking
+
+CCY USD
+
+92461400
+
+NOT EVIDENCED
+
+GBP
+
+ESC-WISE-001-20260418
+
+Escrow Facility /
+
+GBP
+
+OPERATIONAL
+
+WISE-ESCROW-USD WISE-EUR-001
+
+LIABILITY / ESCROW
+EUR Reserve Treasury Account / TREASURY
+
+USD EUR
+
+WISE-FEE-USD WISE-SETTLEMENT-EUR WISE-SETTLEMENT-GBP WISE-SETTLEMENT-USD WISE-SETTLEMENT-ZAR WISE-SPV-5B-GBP-001
+
+REVENUE / FEE USD
+
+ASSET / SETTLEMENT
+
+EUR
+
+ASSET /
+
+GBP
+
+SETTLEMENT
+
+ASSET / SETTLEMENT
+
+USD
+
+ASSET / SETTLEMENT
+
+ZAR
+
+Sovereign Treasury GBP Account / emea_finte ch_corridor / TREASURY
+
+WISE-TREASURY-MULTI WISE-USD-001
+
+ASSET / TREASURY
+USD Reserve Treasury Account / TREASURY
+
+USD USD
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+NOT EVIDENCED
+
+Rail / Correspondent
+NOT EVIDENCED
+
+4 · VAULT INVENTORY
+
+Balance
+
+Basis
+
+NOT EVIDENCED
+
+beneficiary receiving-account evidence · E012
+
+NOT EVIDENCED
+
+config vault/corridor topology · E013
+
+balance GBP 5,000,000,000.00 · available GBP 10,000,000,000.00 · credit line GBP 5,000,000,000.00 (Escrow Facility)
+
+WISE-SOVEREIGN-PERPETU AL-20251203 · E001+E006
+
+NOT EVIDENCED
+
+config account topology · E014
+
+balance EUR 2,000,000,000.00 · available EUR 8,000,000,000.00 · credit line EUR 6,000,000,000.00 (EUR Reserve Credit Facility)
+
+WISE-SOVEREIGN-PERPETU AL-20251203 · E002+E007
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+NOT EVIDENCED
+
+config account topology · E014
+
+balance GBP 5,000,000,000.00 · available GBP 20,000,000,000.00 · credit line GBP 15,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+WISE-SOVEREIGN-PERPETU AL-20251203 · config vault/corridor topology · E015+E016+E003+E008
+
+NOT EVIDENCED
+
+config account topology · E014
+
+balance USD 3,000,000,000.00 · available USD 12,000,000,000.00 · credit line USD 9,000,000,000.00 (USD Reserve Credit Facility)
+
+WISE-SOVEREIGN-PERPETU AL-20251203 · E004+E009
+
+CCY
+
+Facility / Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Vault Id TRWIGB22_CORRIDOR
+
+Type / custody emea_fintech_corridor
+
+Currency GBP
+
+Balance
+NOT EVIDENCED
+
+VAULT-WISE-9DE2D8DF
+
+NCD custody / settlement vault
+
+EUR
+
+WISE-SOVEREIGN-PERPETUA Perpetual Sovereign / bank-edge NOT
+
+L-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+POOL-TRWIGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-TRWIGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-TRWIGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+WISE-GBP-POOL (GBP 20,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-EUR-POOL (EUR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-GBP-POOL (GBP 20,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-USD-POOL (USD 15,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-GBP-POOL (GBP 20,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-EUR-POOL (EUR 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-GBP-POOL (GBP 20,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WISE-USD-POOL (USD 15,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+GBP 15,000,000,000.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state ACTIVE · E015+E013+E016 E017 E011
+ACTIVE · E015 E013 ACTIVE · E016 E001 E002 E003 E004 E006 E007 E008 E009
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+8312441214
+
+wise-cfsb-usd
+
+92461400
+
+NOT EVIDENCED
+
+ESC-WISE-001-202604 NOT EVIDENCED 18
+
+WISE-ESCROW-USD WISE-ESCROW-USD
+
+WISE-EUR-001
+
+NOT EVIDENCED
+
+Host / branch / routing routing 026073150
+NOT EVIDENCED
+branch Wise Corporate Banking
+NOT EVIDENCED
+branch Wise Corporate Banking
+
+WISE-FEE-USD
+
+WISE-FEE-USD
+
+WISE-SETTLEMENT- WISE-SETTLEMENT-EUR EUR
+
+WISE-SETTLEMENT- WISE-SETTLEMENT-GBP GBP
+
+WISE-SETTLEMENT- WISE-SETTLEMENT-USD USD
+
+WISE-SETTLEMENT- WISE-SETTLEMENT-ZAR ZAR
+
+WISE-SPV-5B-GBP-00 NOT EVIDENCED 1
+
+WISE-TREASURY-M WISE-TREASURY-MULTI ULTI
+
+WISE-USD-001
+
+NOT EVIDENCED
+
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+branch Wise Corporate Banking
+NOT EVIDENCED
+branch Wise Corporate Banking
+
+Officer / pairing
+
+Evidence
+
+NOT EVIDENCED
+
+E012
+
+NOT EVIDENCED
+
+E013
+
+officer Sophie Green · manager E001+E006 Daniel Roberts
+
+NOT EVIDENCED
+
+E014
+
+officer Sophie Green · manager E002+E007 Daniel Roberts
+
+NOT EVIDENCED
+
+E014
+
+NOT EVIDENCED
+
+E014
+
+NOT EVIDENCED
+
+E014
+
+NOT EVIDENCED
+
+E014
+
+NOT EVIDENCED
+
+E014
+
+officer Sophie Green · manager E015+E016+E
+
+Daniel Roberts
+
+003+E008
+
+NOT EVIDENCED
+
+E014
+
+officer Sophie Green · manager E004+E009 Daniel Roberts
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account WISE-PROFILE
+
+CCY GBP
+
+ESC-WISE-001-202604 ESC-WISE-001-20260418 GBP 18
+
+WISE-EUR-001
+
+WISE-EUR-001
+
+EUR
+
+WISE-SPV-5B-GBP-00 WISE-SPV-5B-GBP-001
+
+GBP
+
+1
+
+WISE-USD-001
+
+WISE-USD-001
+
+USD
+
+Credit line
+
+Vault / pairing Status
+
+GBP 5,000,000,000.00 · overdraft GBP 5,000,000,000.00
+
+NOT EVIDENCED
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E018
+
+GBP 5,000,000,000.00 (Escrow Facility)
+
+WISE-SOVEREIG N-PERPETUAL-2 0251203
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+EUR 6,000,000,000.00 (EUR Reserve Credit Facility)
+
+WISE-SOVEREIG N-PERPETUAL-2 0251203
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+GBP 15,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+WISE-SOVEREIG N-PERPETUAL-2 0251203
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+USD 9,000,000,000.00 (USD Reserve Credit Facility)
+
+WISE-SOVEREIG N-PERPETUAL-2 0251203
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-WISE-20251228-890B16 · GBCA7CF385E5 · CLBK2025122820FBB6 ISIN-REG-B0A2FAA38110 · CLEARSTREAM-NCD-WISE-20251228 · 28122501/42506906-A3A7-4B1D-AE75-C82A 66c467f7-73a5-4d72-8b91-318816bf74f2 · VAULT-WISE-9DE2D8DF · cff83d894c3c5c608bfca21639114d6dd6869268212acfa42bd0e61802bd3b35 EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 · SETTLEMENT-ZAR-001 SBZAZAJJ-421058796 · ABSAZAJJ-4110296083 · SETTLEMENT-USD-001 TREASURY-USD-001 · CITIUS33-USD-TREASURY · CITIUS33-USD-SETTLEMENT CITIUS33-10958274 · CITIUS33-USD-VOSTRO · FIRNZAJJ-62792142095 IVESZAJJ-50023258486 · MSNYUS33-9401238847 · SETTLEMENT-GBP-001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Wise | beneficiaryBank: Wise | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: TRABORKENX | bic: TRABORKENX | currency: EUR | vault_id: VAULT-WISE-9DE2D8DF | account_ref: CLEARSTREAM-NCD-WISE-20251228 | state: REGISTERED | issuer: Wise | holder: Kore Collective Pty Ltd | principal: EUR 52,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: EUR 2,600,000,000.00 / EUR 65,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-29c7c101 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-WISE-20251228-890 B16, GBCA7CF385E5, CLBK2025122820FBB6, IS IN-REG-B0A2FAA38110, CLEARSTREAM-NCD-WI SE-20251228, 28122501/42 506906-A3A7-4B1D-AE75C82A, 66c467f7-73a5-4d72 -8b91-318816bf74f2, VAU LT-WISE-9DE2D8DF, cff8 3d894c3c5c608bfca216391 14d6dd6869268212acfa42b d0e61802bd3b35
+
+E017+E01 9
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing | # EMERGENCY-PAYROLL- E015
+
+Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no
+
+SOVEREIGN-VAULT-001,
+
+vault-to-vault loops) | # Activated corridors registry:
+
+TREASURY-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: 62792142095,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 |
+
+27738555959,
+
+activatedCorridorRegistry:
+
+SETTLEMENT-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | vaults: | 421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included SBZAZAJJ-421058796,
+
+regardless of beneficiary/custodian/name where the artifact references 50000000, 20260520,
+
+this institution.
+
+4110296083,
+
+ABSAZAJJ-4110296083,
+
+SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+50023258486,
+
+IVESZAJJ-50023258486,
+
+9401238847,
+
+MSNYUS33-9401238847,
+
+SETTLEMENT-GBP-001,
+
+19870727451,
+
+NEDSZAJJ-19870727451,
+
+1560706447,
+
+CABLZAJJ-1560706447, T
+
+YMEBANK-SETTLEMEN
+
+T-ZAR-001, 6789101001,
+
+CBZAZAJJ-6789101001, D
+
+ISCOVERY-SETTLEMEN
+
+T-ZAR-001, GRINDROD-S
+
+ETTLEMENT-ZAR-001,
+
+GRINDROD-ZAR-001, ME
+
+RCANTILE-SETTLEMEN
+
+T-ZAR-001,
+
+MERCANTILE-ZAR-001,
+
+4105060001,
+
+ABNGZAJJ-4105060001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E013 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Wise (TRWIGB22) + Revolut (REVOGB21) EMEA fintech corridor vault pairing | pairingId: WISE-REVOLUT-VAULT-PAIRING-001 | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | vaults: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: "62792142095" | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, SETTLEMENT-GBP-001
+
+E016
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+sourceAccount: | vaultId: FNB_ZAR_NOMFC_PRIMARY | accountNumber: "62792142095" | swiftBic: FIRNZAJJ | corridorAccount: | label: Standard Bank Operational Account | vaultId: STANDBANK_ZAR_CORRIDOR | accountNumber: "421058796" | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+EMERGENCY-PAYROLL- E020 RELEASE, 62792142095, TREASURY-ZAR-001, 421058796, SETTLEMENT-ZAR-001
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E021
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Wise Payments Limited / DIRECT / USD WISE / TRWIGB2L
+
+NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E014
+
+Wise Payments Limited / NOSTRO_VOSTRO / GBP SWIFT, SEPA, FPS,
+
+WISE / TRWIGB22
+
+/ recon REAL_TIME OPEN_BANKING, ACH
+
+overdraft True limit GBP 5,000,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E018
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Field mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+digital notarization / Notary Public authorised signature
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+letter author / officer Bryan Maiden relationship manager Daniel Roberts
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+NOT EVIDENCED / bank evidenced contact
+
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E005
+E015+E01 6+E003+E 008
+
+Kind
+bank officer
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+USETTL bank authorized officer USETTL Kore authorized officer
+
+Name / counterparty Sophie Green Wise Payments Limited
+Wise Payments Limited
+Wise Payments Limited
+Wise Payments Limited
+BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii Wise Payments Limited (Reg. 07209813)
+NOT EVIDENCED NOT EVIDENCED
+
+Title / role NOT EVIDENCED / bank evidenced contact account-confirmation
+account-confirmation
+account-confirmation
+account-confirmation
+statement statement statement statement vault-confirmation
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED
+
+E015+E01 6+E003+E 008
+
+seal: SOV-AUTH-D7A63B423C4C | mTLS cert: MTLS-SA-1FCD70DBD48C | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-E5EA497CFD6C | mTLS cert: MTLS-SA-221B76E78D25 | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-305263A04B11 | mTLS cert: MTLS-SA-D525EE5BE0B1 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-4C1D2DF513F6 | mTLS cert: MTLS-SA-A471D31E4DB5 | multi-sig: True (2-of-2)
+
+E004
+
+seal: SOV-AUTH-3F4E89E65FFA | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-D27F54E53450 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E007
+
+seal: SOV-AUTH-B10BDCB631C8 E008 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-DC2E5FC54A5D E009 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-CF4BE3CE9964 | mTLS cert: MTLS-SA-4B99F3EDFF52 | multi-sig: NOT EVIDENCED
+
+E010
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / ESC-WISE-001-20260418
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+WISE-CONF-STAMP-20261030- 38C881FBA5262C1C 74A06461
+
+account-confirmation / WISE-EUR-001 WISE-CONF-STAMP-20261030- 5BBFC794D7414CEF 0E2CD039
+
+account-confirmation / WISE-SPV-5B-GBP-001
+
+WISE-CONF-STAMP-20261030- 7E4A9211AC5E4E86 A6FE1C17
+
+account-confirmation / WISE-USD-001 WISE-CONF-STAMP-20261030- 66BD613B5D3300E9 3639D6C7
+
+Document hash / response
+
+Evidenc e
+
+a8930e85269268a20cb9f eda4c7bc3fcaf91ec76e09 f7af7f1f696a2a2397973 / 200 OK - BANK VERIFIED
+
+E001
+
+7299116ddc7f8c7dadf2c 450ae428c7c5999209b9e 7fdc2b2463c2036364187 0 / 200 OK - BANK VERIFIED
+
+E002
+
+23fea4a30ccc0e3786243 4c62c75e19410f50fcf697 8ad61d058d778ad2053fc / 200 OK - BANK VERIFIED
+
+E003
+
+b9c83e714666556502ae8 E004 527457481005cb3a1e153 19fd0b9033e51ab1f1569 8 / 200 OK - BANK VERIFIED
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+statement / ESC-WISE-001-20260418 WISE-STMT-STAMP-20261030- 3ACD5E2686CC5ECC 0C234B6C
+
+af0d58856a63f19b4d81b E006 85a1372eb4eea7567d2b6 712306fb09d5681595d72 b / NOT EVIDENCED
+
+statement / WISE-EUR-001
+
+WISE-STMT-STAMP-20261030- D96A1D992DB3CD18 ED32B24C
+
+66f8b904f62ff296ecce51 07634fe3de41c0f7d6a51f 82179e46a35fb97a232c / NOT EVIDENCED
+
+E007
+
+statement / WISE-SPV-5B-GBP-001
+
+WISE-STMT-STAMP-20261030- FACFB80C8C5B44C9 4713CB65
+
+0280340030068bdc5519 d4eba8c59126aa11548f6 f45e915867b493f6816d5 8b / NOT EVIDENCED
+
+E008
+
+statement / WISE-USD-001
+
+WISE-STMT-STAMP-20261030- C98535483B40289D B00EB909
+
+348b3316e27b033010f2c 56902aabfc01ea465de44 125853be258683f409ac1 5 / NOT EVIDENCED
+
+E009
+
+vault-confirmation / NOT EVIDENCED
+
+WISE-VCONF-STAMP-2026103 F62FF3E90542EDFE 0-0B51D392
+
+853399dfe0b0ac1c91425 1d5d9092f7f51184821aa 80fffa6daee40a02d03cba / NOT EVIDENCED
+
+E010
+
+vault-summary / WISE-SOVEREIGN- WISE-VAULT-STAMP-2026103 733834A5D451AC28
+
+PERPETUAL-20251203
+
+0-59DA6FD4
+
+4ccf12d5ef9631479405d 411c3266dd06d2df7aa0a 73b90e86604cbb55110d 3a / NOT EVIDENCED
+
+E011
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-WISE-20261210_034512 2026-12-10 03:45:12 UTC c9f99e72394995005b7328d126bccce8a88d39a6d0b758c7ef1ccbb732d741fa TRWIGB2L: ISO 9362 correspondent directory match: WISE PAYMENTS LIMITED; TRWIGB22: ISO 9362 correspondent directory match: WISE PAYMENTS LIMITED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008
+
+Source artifact
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\confirmations\WISE_AccountConfirmation_ESCWISE-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\confirmations\WISE_AccountConfirmation_WISE-EUR-001_Kore_Collective_Pty_Ltd_-_EUR_Reserve_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\confirmations\WISE_AccountConfirmation_WISE-SPV-5B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\confirmations\WISE_AccountConfirmation_WISE-USD-001_Kore_Collective_Pty_Ltd_-_USD_Reserve_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\letters\WISE_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\statements\WISE_Statement_ESC-WISE-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\statements\WISE_Statement_WISE-EUR-001_Kore_Collective_Pty_Ltd_-_EUR_Reserve_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\statements\WISE_Statement_WISE-SPV-5B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+
+Ref E009
+E010
+E011
+E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022
+
+Source artifact bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\statements\WISE_Statement_WISE-USD-001_Kore_Collective_Pty_Ltd_-_USD_Reserve_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\vaults\WISE_VaultConfirmation_WISE-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Wise Payments Limited (WISE)\vaults\WISE_Vault_Summary_WISE-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\beneficiaries\guy-vandal-wise.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\wise.yaml config\vaults\emergency-payroll-sovereign-vault-pairing.yaml config\vaults\wise-revolut-vault-pairing.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config\banks\wise.yaml docs\multi_bank_treasury_ncd\Wise_NCD_5Y_5PCT_20251228_000021.pdf config\pnr\emergency-payroll.yaml docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/accounts/correspondents/europe_west-2.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:12 UTC. Payload SHA-256 c9f99e72394995005b7328d126bccce8a88d39a6d0b758c7ef1ccbb732d741fa.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:12 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Wise Payments Limited node desk
+
+SEALED · USETTL
+
+

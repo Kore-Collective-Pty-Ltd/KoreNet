@@ -1,0 +1,117 @@
+           SOUTH AFRICAN RESERVE BANK
+
+                          Corporate and Investment Banking Division
+
+                                                                                 ZA
+                                                                     SWIFT: SARBZAJ6
+
+         OFFICIAL ACCOUNT CONFIRMATION
+
+Issued via South African Reserve Bank Connector | Bank API | OpenBanking API
+
+              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          SARBZAJ6/CONF/20261030/SARBZAJ6-NOSTRO-ZAR/2441B63D
+                            30102612/F15F8A5E-71A9-4989-BC68-E590XX
+      Document Reference:   30 October 2026 at 17:33:55 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             SARBZAJ6-NOSTRO-ZAR
+Account Holder:             Kore Collective Pty Ltd - South African Reserve Bank
+Account Type:               Nostro Account (ZAR)
+Category:                   OPERATIONAL
+Bank:                       South African Reserve Bank
+SWIFT/BIC:                  SARBZAJ6
+Branch Code:                N/A
+Branch:                     Head Office
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+Relationship Manager:       N/A
+Bank Officer:               N/A
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          ZAR 0.00
+Credit Line:                ZAR 0.00 (Facility)
+Total Available:            ZAR 0.00
+Liquidity Pool:             N/A (ZAR 0.00)
+Vault Pairing:              SARBZAJ6_CORRIDOR
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/sarbzaj6/accounts/SARBZAJ6-NOSTRO-ZAR
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/SARBZAJ6-NOSTRO-ZAR
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/sarbzaj6/accounts/SARBZAJ6-NOSTRO-ZAR
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-2FDB3A12C6CF
+Seal Hash:            67784f24b5abb16d377eefda2dda6283c3ead7e035e11ec4e5b1dc3ee1bfd7f2...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-6092DBA13194
+mTLS Fingerprint:     3b2f1bba0820ddcc3a7ba7105253326b9aeb5d827e3c05b5...
+Handshake ID:         SQQH-0FAA66D78BC54152
+Handshake Status:     COMPLETE
+
+                                   SOUTH AFRICAN RESERVE BANK - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by South African Reserve Bank via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                                authentication stack.
+
+Stamp Reference:      SARBZAJ6-CONF-STAMP-20261030-5369E396
+Verification Code:    8A0BE39C8AB20FBD
+Bank:                 South African Reserve Bank (Reg. N/A)
+FSP:                  N/A
+Regulated By:         National Regulator
+Date:                 30 October 2026
+Time:                 17:33:55 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    9f99eb0f4ee10409b31c51321a3ab3a8967333e7...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    1c89eb39336af922ba2d0378b929b076582f5826...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    a6ad8463d5234d7c61a67f997b68b34acc9ab231...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  813999b205e7a32ed0a246ac07c98b43eb74cacf...
+Date:               30 October 2026
+
+                                 South African Reserve Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          ZA
+
+                             Document Hash: fde5fad34c07daa563e9cc3448aa83727e6f0799d26dffa09574e055774eba02
+

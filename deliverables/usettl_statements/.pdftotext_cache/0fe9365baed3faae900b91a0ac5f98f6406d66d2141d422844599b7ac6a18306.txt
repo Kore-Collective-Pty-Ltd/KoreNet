@@ -1,0 +1,39 @@
+HSBC UK BANK PLC
+Corporate and Investment Banking Division
+8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom SWIFT: HBUKGB4B | Tel: +44 20 7991 8888
+VAULT SUMMARY REPORT
+Issued via HSBC UK Bank PLC Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+HSBC-UK-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 GBP 70,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+HSBC-SPV-30B-GBP-001 Kore Collective Pty Ltd
+
+HSBC-USD-NOSTRO-001 Kore Collective Pty Ltd - USD Nostro
+
+ESC-HSBC-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+Balance GBP 30,000,000,000.00 USD 10,000,000,000.00 GBP 30,000,000,000.00
+
+HSBC UK BANK PLC - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by HSBC UK Bank PLC via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+HSBC_UK-VAULT-STAMP-20261030-4F090FE6 77048B6F37A25A11 HSBC UK Bank PLC (Reg. 9928412) N/A Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+HSBC UK Bank PLC | Reg. No. 9928412 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom
+Document Hash: cd23e134ddcb50d07acebaa004d956fbf8431b995c102bb86ad095f62e7b58fa
+
+

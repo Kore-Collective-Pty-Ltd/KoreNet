@@ -1,0 +1,783 @@
+L CONSORT
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-WELLS-ACCTS-20261210 ·EFTRESHU S E T T
+
+ISSUE -- supersedes prior statements · accts 10 · vaults 7 · credit 5 · instr 4
+
+N
+
+Wells Fargo Bank, N.A. · node desks wells-fargo · BIC WFBIUS6S · issued 2026-12-10T03:45Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+LS
+
+Sovereign vault -- WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired UvaSuTl-tW·EbLaLnSk-A-eCdCgTeSv-2a0u2l6t1210
+
+summary
+
+I UM · WE L
+
+Balance: USD 85,000,000,000.00
+
+Corporate account ESC-WF-001-20260418 · credit line USD 40,000,000,000.00 (Escrow Facility) · pairing BAP-WFBIUS6S-KORE-US-001
+
+Corporate account WF-EUR-NOSTRO-001 · credit line EUR 15,000,000,000.00 (Nostro Correspondent Facility) · pairing BAP-WFBIUS6S-KORE-US-001
+
+Source: bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\vaults\WELLS_FARGO_Vault_Summary_WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 2861998850
+
+Type
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+4942680135
+494268013501 494268013502 ESC-WF-001-20260418
+
+sovereign_treasury / USD TREASURY
+
+settlement / SETTLEMENT
+posting / OPERATING
+Escrow Facility / OPERATIONAL
+
+NOT EVIDENCED
+NOT EVIDENCED
+USD
+
+SOV-WFBIUS6S-4942680135 WF-SPV-40B-USD-001
+
+TREASURY
+
+USD
+
+Sovereign Treasury Account / TREASURY
+
+USD
+
+Balance
+
+Basis
+
+NOT EVIDENCED
+
+WFBIUS6S_MLG_IOLTA_TR UST · beneficiary receiving-account evidence · E011
+
+NOT EVIDENCED
+
+WFBIUS6S_CORRIDOR · config vault/corridor topology · E012+E013+E014
+
+NOT EVIDENCED
+
+WFBIUS6S_CORRIDOR · config account topology · E012
+
+NOT EVIDENCED
+
+WFBIUS6S_CORRIDOR · config account topology · E012
+
+balance USD 40,000,000,000.00 · available USD 80,000,000,000.00 · credit line USD 40,000,000,000.00 (Escrow Facility)
+
+WELLS-FARGO-SOVEREIGNPERPETUAL-20251203 · E001+E006
+
+NOT EVIDENCED
+
+WFBIUS6S_CORRIDOR · config account topology · E015
+
+balance USD 40,000,000,000.00 · available USD 160,000,000,000.00 · credit line USD 120,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+WELLS-FARGO-SOVEREIGNPERPETUAL-20251203 · E003+E008
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-USD-G23
+
+Rail / Correspondent Wells Fargo · BAP-USD-G23
+
+NOSTRO-WFC-USD-001 Wells Fargo Bank N.A.
+
+WF-EUR-NOSTRO-001 Wells Fargo Bank, N.A. · WFBIUS6S
+
+CCY
+NOT EVIDENCED
+NOT EVIDENCED
+EUR
+
+Facility / Balance config vault/corridor topology · E016
+config vault/corridor topology · E017
+balance EUR 5,000,000,000.00 · credit line EUR 15,000,000,000.00 (Nostro Correspondent Facility)
+
+4 · VAULT INVENTORY
+
+Vault Id KORE-VLT-2020731F-90E5
+
+Type / custody
+NOT EVIDENCED
+
+Currency
+NOT EVIDENCED
+
+Balance
+balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state E017
+
+Vault Id KORE-VLT-8BF34A78-53A2
+
+Type / custody
+NOT EVIDENCED
+
+SOV-USD-GLOBAL-EST
+
+NOT EVIDENCED
+
+Currency NOT EVIDENCED
+USD
+
+VAULT-WELLS-FARGO-0DB1 NCD custody / settlement vault 9C73
+
+USD
+
+WELLS-FARGO-SOVEREIGN- Perpetual Sovereign / bank-edge NOT
+
+PERPETUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+WFBIUS6S_CORRIDOR
+
+account corridor vault
+
+USD
+
+WFBIUS6S_USD_CORRIDOR NOT EVIDENCED
+
+NOT EVIDENCED
+
+POOL-WFBIUS6S
+
+liquidity pool / config account topology
+
+USD
+
+POOL-WFBIUS6S
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-WFBIUS6S
+
+liquidity pool / config vault/corridor USD topology
+
+WF-USD-POOL (USD 150,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WF-EUR-POOL (EUR 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WF-USD-POOL (USD 150,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WF-USD-POOL (USD 150,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WF-EUR-POOL (EUR 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+WF-USD-POOL (USD 150,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+USD 85,000,000,000.00
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E017
+E016
+E018 E010
+ACTIVE · E013+E014 E017 ACTIVE · E012 ACTIVE · E013 ACTIVE · E014 E001 E002 E003 E006 E007 E008
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+Officer / pairing
+
+2861998850
+
+wells-fargo
+
+branch Lake City Branch, 12739 Lake City Way NE, Seattle, WA 98125 · routing 125008547
+
+NOT EVIDENCED
+
+4942680135
+
+SOV-WFBIUS6S-494268013 NOT EVIDENCED 5
+
+NOT EVIDENCED
+
+494268013501
+
+SOV-WFBIUS6S-SETTLEM NOT EVIDENCED ENT-USD
+
+NOT EVIDENCED
+
+494268013502
+
+SOV-WFBIUS6S-POSTING- NOT EVIDENCED USD
+
+NOT EVIDENCED
+
+ESC-WF-001-20260418 NOT EVIDENCED
+
+branch Wells Fargo Corporate Treasury officer Sarah Thompson · manager Michael Galligan
+
+NOSTRO-USD-G23 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-WFC-USD-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-WFBIUS6S-4942 SOV-WFBIUS6S-494268013 NOT EVIDENCED
+
+680135
+
+5
+
+NOT EVIDENCED
+
+WF-EUR-NOSTRO-00 NOT EVIDENCED 1
+
+branch Wells Fargo Corporate Treasury officer Sarah Thompson · manager Michael Galligan
+
+Evidence E011
+E012+E013+E 014 E012 E012 E001+E006 E016 E017 E015 E002+E007
+
+Account
+
+Ledger account
+
+WF-SPV-40B-USD-001 NOT EVIDENCED
+
+Host / branch / routing
+
+Officer / pairing
+
+branch Wells Fargo Corporate Treasury officer Sarah Thompson · manager Michael Galligan
+
+Evidence E003+E008
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 4942680135
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+SOV-WFBIUS6S-494268013 USD 5
+
+WFC-PROFILE
+
+USD
+
+ESC-WF-001-20260418 ESC-WF-001-20260418
+
+USD
+
+WF-EUR-NOSTRO-00 WF-EUR-NOSTRO-001 1
+
+EUR
+
+WF-SPV-40B-USD-001 WF-SPV-40B-USD-001
+
+USD
+
+Credit line
+
+Vault / pairing Status
+
+USD 1,000,000,000.00 · overdraft USD 100,000,000.00
+
+WFBIUS6S_COR RIDOR · PAIR-WFBIUS6S
+
+ACTIVE · E012
+
+USD 50,000,000.00 ·
+
+BAP-WFBIUS6S-
+
+overdraft USD 50,000,000.00 KORE-US-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E019
+
+USD 40,000,000,000.00 (Escrow Facility)
+
+WELLS-FARGO-S EVIDENCED IN OVEREIGN-PERP BANK-EDGE AC ETUAL-20251203 COUNT-CONFIR · BAP-WFBIUS6S- MATION · E001 KORE-US-001
+
+EUR 15,000,000,000.00 (Nostro Correspondent Facility)
+
+WELLS-FARGO-S EVIDENCED IN OVEREIGN-PERP BANK-EDGE AC ETUAL-20251203 COUNT-CONFIR · BAP-WFBIUS6S- MATION · E002 KORE-US-001
+
+USD 120,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+WELLS-FARGO-S EVIDENCED IN OVEREIGN-PERP BANK-EDGE AC ETUAL-20251203 COUNT-CONFIR · BAP-WFBIUS6S- MATION · E003 KORE-US-001
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-WELLS-FARGO-20251228-57256D · US2582F3E1A9 · CLBK20251228EA2F94 ISIN-REG-61F676989FB4 · CLEARSTREAM-NCD-WELLS-FARGO-20251228 · 28122501/BAF35C36-DF0D-4574-A343-0546 8fe73d0c-5a5c-4570-b0ac-5f9617bc2996 · VAULT-WELLS-FARGO-0DB19C73 · b60bf704affc8096a97d672b3091dfa63721844524e5a4eab6a7d5e585d664c5 SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 700012345678 · ZKBKCHZZ-700012345678 · 2300123456701 UBSWCHZH-2300123456701 · 1002050012345678 · DEUTDEFF-1002050012345678 876543210987 · INGBNL2A-876543210987 · RABONL2U-315286624 487256901234 · ABNANL2A-487256901234 · 309634689012
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Wells Fargo | beneficiaryBank: Wells Fargo | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: WFBIUS6S | bic: WFBIUS6S | currency: USD | vault_id: VAULT-WELLS-FARGO-0DB19C73 | account_ref: CLEARSTREAM-NCD-WELLS-FARGO-20251228 | state: REGISTERED | issuer: Wells Fargo | holder: Kore Collective Pty Ltd | principal: USD 640,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: USD 32,000,000,000.00 / USD 800,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-a83c54da / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-WELLS-FARGO-202 51228-57256D, US2582F3E1A9, CLBK20251228EA2F94, ISIN-REG-61F676989FB4, CLEARSTREAM-NCD-W ELLS-FARGO-20251228, 2 8122501/BAF35C36-DF0D -4574-A343-0546, 8fe73d0c -5a5c-4570-b0ac-5f9617bc2 996, VAULT-WELLS-FAR GO-0DB19C73, b60bf704af fc8096a97d672b3091dfa637 21844524e5a4eab6a7d5e58 5d664c5
+
+E018+E02 0
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E013 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+**Account:** Media Law Group IOLTA Account -- Wells Fargo Bank INSTRUCTION,
+
+N.A., Account ...8850 | **Wire routing:** 121000248 · **SWIFT:** instructions, instrument,
+
+WFBIUS6S | Media Law Group IOLTA account referenced above,
+
+ACKNOWLEDGMENT,
+
+totaling **USD 24,777,777.77**. | Because this is a client-segregated 121000248, EMERGENCY
+
+attorney trust account, we require your | | # | Amount (USD) | Purpose -DISBURSE-50M-001,
+
+designation | Reference | | [ ] The IOLTA account is in good standing and KORECOLLECTIVE
+
+able to receive these wires. | [ ] You are the responsible attorney for the
+
+account and accept the deposits | [ ] Any required trust-accounting
+
+treatment (sub-ledger designation, | Included regardless of
+
+beneficiary/custodian/name where the artifact references this institution.
+
+E021
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E022
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Wells Fargo Bank, N.A. NOSTRO_VOSTRO / USD NOT EVIDENCED / WELLS_FA / WFBIUS6S
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E015
+
+Wells Fargo Bank, N.A. / WELLS_FARGO / WFBIUS6S
+
+NOSTRO_VOSTRO / USD NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E012
+
+Wells Fargo Bank, N.A. NOSTRO_VOSTRO / USD SWIFT, WIRE, ACH
+
+/ WFC / WFBIUS6S
+
+/ recon REAL_TIME
+
+overdraft True limit USD 50,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E019
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:10:17.731Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting 1301599765 · 2 SWIFT, RTGS E023+E024+E025+E026
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId
+
+Value BAP-WFBIUS6S-KORE-US-001 wells-fargo agent-wells-fargo
+
+Field bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value WFBIUS6S-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-WFBIUS6S-KORE-US-001 MANDATE-BAP-WFBIUS6S-KORE-US-001 DEL-BAP-WFBIUS6S-KORE-US-001 KSSCP-CERT-BAP-WFBIUS6S-KORE-US-001 US 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-WFBIUS6S-KORE-US-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+Evidence
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+Kind
+digital notarization / authorised signature
+letter author / officer
+relationship manager
+bank officer
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+Name / counterparty Notary Public
+Bryan Maiden Michael Galligan Sarah Thompson Wells Fargo Bank, N.A.
+Wells Fargo Bank, N.A.
+Wells Fargo Bank, N.A.
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+Wells Fargo Bank, N.A. (Reg. OCC-Charter-1)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact NOT EVIDENCED / bank evidenced contact account-confirmation
+account-confirmation
+account-confirmation
+statement
+statement
+statement
+vault-confirmation
+pairing-manifest signature block
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+NOT EVIDENCED
+
+E004+E00 5
+
+NOT EVIDENCED
+
+E001+E00 6
+
+NOT EVIDENCED
+
+E001+E00 6
+
+seal: SOV-AUTH-DCD35919D2BB | mTLS cert: MTLS-SA-26660422F52D | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-11729DC0527D | mTLS cert: MTLS-SA-F1B610EFDF1E | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-A130EB69638F | mTLS cert: MTLS-SA-C9E3A0207412 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-59B918BC908E | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-1C069CE519C1 | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-310F75500894 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E008
+
+seal: SOV-AUTH-37C7E03F8C6F | mTLS cert: MTLS-SA-114DE92371D8 | multi-sig: NOT EVIDENCED
+
+E009
+
+NOT EVIDENCED unless
+
+E023+E02
+
+separately signed artifact is supplied 4+E025+E
+
+026
+
+NOT EVIDENCED unless
+
+E023+E02
+
+separately signed artifact is supplied 4+E025+E
+
+026
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / ESC-WF-001-20260418
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+WELLS_FARGO-CONF-STAM 197E3C3EB7B0ECAD P-20261030-C9E97673
+
+account-confirmation / WF-EUR-NOSTRO-001
+
+WELLS_FARGO-CONF-STAM 2A9CEAB558CC69DF P-20261030-9F0CE44D
+
+account-confirmation / WF-SPV-40B-USD-001
+
+WELLS_FARGO-CONF-STAM 5317D7551F555096 P-20261030-043984D4
+
+Document hash / response
+
+Evidenc e
+
+74a703585153e19c79375 E001 76ed8fd4e0f0db38c62bd 59f6a828e848a02a06626 1 / 200 OK - BANK VERIFIED
+
+1eae60e04961c1f90c218 6b82e7d612542135fcd89 7a904710825cb623bfb34 4 / 200 OK - BANK VERIFIED
+
+E002
+
+21fb9647ab0f8cd8579b7 74bf2c8e52054158efa58f cee48edd76716e3db437a / 200 OK - BANK VERIFIED
+
+E003
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+statement / ESC-WF-001-20260418
+
+WELLS_FARGO-STMT-STAM E7FBBFED3135093A P-20261030-2C352A54
+
+8a4bde58e8fa6c741940b c3e4621410fad6bfbfdb1e e5e0256862023d8c67f3c / NOT EVIDENCED
+
+E006
+
+statement / WF-EUR-NOSTRO-001
+
+WELLS_FARGO-STMT-STAM 844F73A5ADE08673 P-20261030-CD505B75
+
+ee53f12dd2dca1505dd65 E007 04732c7901309a0a8fb04 209e0bcbefa2ca9ce89c54 / NOT EVIDENCED
+
+statement / WF-SPV-40B-USD-001
+
+WELLS_FARGO-STMT-STAM E87151F76349D804 P-20261030-777E06E2
+
+c74c45177528d3f8ba9d7 E008 6215275eee27219db5d24 9d876e34417fc2a81556c f / NOT EVIDENCED
+
+vault-confirmation / NOT EVIDENCED
+
+WELLS_FARGO-VCONF-STA F9E77BB3694802D6 MP-20261030-5D1115E9
+
+3df11dfa76bebeaaafa9f1 E009 39ec450792868f19ebf5c 044b5a4d5a8d469354e2d / NOT EVIDENCED
+
+vault-summary / WELLS-FARGO-SO WELLS_FARGO-VAULT-STA E4A5A8C4F5E8E0A4 VEREIGN-PERPETUAL-20251203 MP-20261030-9FE920F6
+
+47b8232c48d91d6a1be13 E010 cffe5f477c88a53ddeb3a4 3afc46fde4628c45d9538 / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-WELLS-FARGO-20261210_034530 2026-12-10 03:45:30 UTC d89132d32894f85d61f8d1980b2e50b2e1b6c066ecc2655f5a6c167f5b379f88 WFBIUS6S: ISO 9362 correspondent directory match: WELLS FARGO BANK, N.A. Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\confirmations\WELLS_FARGO_Acco untConfirmation_ESC-WF-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\confirmations\WELLS_FARGO_Acco untConfirmation_WF-EUR-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Nostro_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\confirmations\WELLS_FARGO_Acco untConfirmation_WF-SPV-40B-USD-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\letters\WELLS_FARGO_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\letters\WELLS_FARGO_Bank_Side_Enablement_Request_20261030_102621.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\statements\WELLS_FARGO_Statemen t_ESC-WF-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\statements\WELLS_FARGO_Statemen t_WF-EUR-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Nostro_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\statements\WELLS_FARGO_Statement_WF-SPV-40B-USD-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\vaults\WELLS_FARGO_VaultConfirm ation_WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+Ref E010
+E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027
+
+Source artifact bank_edge_docs_all\AMERICAS\United States (US)\Wells Fargo Bank, N.A. (WELLS_FARGO)\vaults\WELLS_FARGO_Vault_Summ ary_WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\beneficiaries\mlg-iolta-beneficiary.yaml config\accounts\_bank_accounts_wells-fargo.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\vaults\wells-fargo-treasury-vault-pairing.yaml config\accounts\wells-fargo.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-us-nostro-estate.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config\banks\wells-fargo.yaml docs\multi_bank_treasury_ncd\Wells_Fargo_NCD_5Y_5PCT_20251228_000021.pdf config\beneficiaries\mlg-iolta-inbound-instruction-20261011.md docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/usettl/member-bank-roots.json site\usettl\banks\wells-fargo\USETTL_PAIRING_MANIFEST_WELLS_FARGO.docx site\usettl\banks\wells-fargo\01_PAIRING_MANIFEST.pdf site\usettl\banks\wells-fargo\USETTL_MANIFEST_WELLS_FARGO.pdf config/accounts/correspondents/americas_north-2.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:30 UTC. Payload SHA-256 d89132d32894f85d61f8d1980b2e50b2e1b6c066ecc2655f5a6c167f5b379f88.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:30 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Wells Fargo Bank, N.A. node desk
+
+SEALED · USETTL
+
+

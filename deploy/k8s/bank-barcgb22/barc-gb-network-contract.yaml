@@ -1,0 +1,28 @@
+apiVersion: v1
+data:
+  accountCurrency: GBP
+  anonymousAuthPermitted: "false"
+  bankName: Barclays Bank PLC
+  bic: BARCGB22
+  channel: SWIFT_FIN
+  channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+  channelsSupported: SWIFT_FIN,ISO20022_H2H,FASTER_PAYMENTS,CHAPS,BACS
+  country: GB
+  hostKeyPinRequired: "true"
+  inboundStatementFormats: camt.053,MT940
+  inboundStatusFormats: pacs.002,MT910,camt.054
+  ledgerAccounts: '{}'
+  outboundMessageFormat: pacs.008.001.08
+  supportedRails: SWIFT_MT103,FASTER_PAYMENTS,CHAPS,BACS
+  swiftEquivalent: MT103
+  transmissionPath: runbook-executor
+  transmissionRunbookId: RB-BARC-GB-SWIFT-SUBMIT-001
+kind: ConfigMap
+metadata:
+  annotations:
+      {"apiVersion":"v1","data":{"accountCurrency":"GBP","anonymousAuthPermitted":"false","bankName":"Barclays Bank PLC","bic":"BARCGB22","channel":"SWIFT_FIN","channelState":"AWAITING_BANK_ISSUED_CREDENTIALS","channelsSupported":"SWIFT_FIN,ISO20022_H2H,FASTER_PAYMENTS,CHAPS,BACS","country":"GB","hostKeyPinRequired":"true","inboundStatementFormats":"camt.053,MT940","inboundStatusFormats":"pacs.002,MT910,camt.054","ledgerAccounts":"{}","outboundMessageFormat":"pacs.008.001.08","supportedRails":"SWIFT_MT103,FASTER_PAYMENTS,CHAPS,BACS","swiftEquivalent":"MT103","transmissionPath":"runbook-executor","transmissionRunbookId":"RB-BARC-GB-SWIFT-SUBMIT-001"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-bank-edge","korenet.cloud/bank-bic":"barcgb22"},"name":"barc-gb-network-contract","namespace":"bank-barcgb22"}}
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: barcgb22
+  name: barc-gb-network-contract
+  namespace: bank-barcgb22
