@@ -55,17 +55,35 @@ def test_apim_parameters_publish_the_pinned_runtime_versions() -> None:
 
 def test_apim_origin_is_bound_to_the_unified_gateway_ingress() -> None:
     values = yaml.safe_load((KORENET_API_CHART / "values.yaml").read_text("utf-8"))
-    ingress = values["ingress"]
-    hosts = {entry["host"]: entry["paths"] for entry in ingress["hosts"]}
-    tls_hosts = {host for entry in ingress["tls"] for host in entry.get("hosts", [])}
-    template = (KORENET_API_CHART / "templates" / "ingress.yaml").read_text("utf-8")
+    api_origin = (values["ingress"] | {}).get("apiOrigin") or {}
+    hosts = {entry["host"]: entry["paths"] for entry in values["ingress"]["hosts"]}
+    tls_hosts = {host for entry in values["ingress"]["tls"] for host in entry.get("hosts", [])}
+    origin_template = (
+        KORENET_API_CHART / "templates" / "ingress-api-origin.yaml"
+    ).read_text("utf-8")
 
-    assert hosts["api-origin.korenet.cloud"] == [{"path": "/", "pathType": "Prefix"}]
-    assert "api-origin.korenet.cloud" in tls_hosts
-    assert 'name: {{ include "korenet-api.fullname" $ }}' in template
+    # api-origin.korenet.cloud is claimed exclusively by the dedicated
+    # pass-through ingress (sole claimant for APIM backend + optional IP
+    # allowlist); it must not also appear on the shared fanout host list.
+    assert "api-origin.korenet.cloud" not in hosts
+    umbrella = yaml.safe_load(
+        (KORENET_API_CHART.parent.parent / "values-adopt.yaml").read_text("utf-8")
+    )
+    adopt_origin = ((umbrella.get("korenet-api") or {}).get("ingress") or {}).get(
+        "apiOrigin"
+    ) or {}
+    assert api_origin.get("host", "api-origin.korenet.cloud") == (
+        "api-origin.korenet.cloud"
+    )
+    assert adopt_origin.get("enabled") is True
+    assert "wildcardcloudcert-fullchain" in origin_template
+    assert 'path: /' in origin_template
+    assert 'pathType: Prefix' in origin_template
+    assert "whitelist-source-range" in origin_template
+    assert 'name: {{ include "korenet-api.fullname" . }}-api-origin' in origin_template
     assert (
         "number: {{ $.Values.ingress.backend.service.port.number | default 8080 }}"
-        in template
+        in origin_template
     )
 
 

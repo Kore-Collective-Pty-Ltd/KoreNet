@@ -27,3 +27,8 @@ param appInsightsSubscriptionId = '5ebb02ce-71f3-409b-91d3-e33bd7352b03'
 param appInsightsResourceGroupName = 'KoreNet'
 param appInsightsName = 'korenetai'
 param diagnosticSamplingPercentage = 25
+
+// APIM on-error managed-identity relay into KoreNet.API
+// (api/v1/gateway/error-relay -> korenet-infrastructure-errors).
+param errorRelayUrl = 'https://mcp-eventbus.korenet.cloud/error-relay'
+param errorRelayTokenResource = 'api://korenet-fleet'
