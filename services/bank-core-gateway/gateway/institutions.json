@@ -929,6 +929,11 @@
         "vaultId": "LISAZAJJ-TENANT-ACC-777-10277185279-ZAR",
         "accountName": "standardbank beneficiary nostro at Mercantile (10277185279 BW Maiden signature)",
         "accountType": "NOSTRO"
+      },
+      "777-KOREZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-KOREZAJJ",
+        "accountName": "KoreNet nostro at Mercantile",
+        "accountType": "NOSTRO"
       }
     }
   },
@@ -2446,6 +2451,56 @@
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Eswatini Bank / Swazi Bank",
         "accountType": "OPERATING",
         "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL \u2014 canonical SDSBSZMB kept"
+      }
+    }
+  },
+  "srb": {
+    "tenantVaultId": "SRESERVE-TENANT",
+    "accounts": {
+      "777-SRESERVE": {
+        "vaultId": "SRESERVE-TENANT-ACC-777-SRESERVE",
+        "accountName": "Sovereign Reserve Bank (SRB) ZAR vostro mirror - nostro 777-SRESERVE hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      }
+    }
+  },
+  "afra": {
+    "tenantVaultId": "AFRAZAJJ-TENANT",
+    "accounts": {
+      "777-AFRAZAJJ": {
+        "vaultId": "AFRAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority ZAR vostro mirror - nostro 777-AFRAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      }
+    }
+  },
+  "acb": {
+    "tenantVaultId": "ACBAZAJJ-TENANT",
+    "accounts": {
+      "777-ACBAZAJJ": {
+        "vaultId": "ACBAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank ZAR vostro mirror - nostro 777-ACBAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      }
+    }
+  },
+  "royal-sikhomo-bank": {
+    "tenantVaultId": "RSIKHOMO-TENANT",
+    "accounts": {
+      "777-RSIKHOMO": {
+        "vaultId": "RSIKHOMO-TENANT-ACC-777-RSIKHOMO",
+        "accountName": "Royal Sikhomo Bank ZAR vostro mirror - nostro 777-RSIKHOMO hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      }
+    }
+  },
+  "korenet": {
+    "tenantVaultId": "KOREZAJJ-TENANT",
+    "accounts": {
+      "777-KOREZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-KOREZAJJ",
+        "accountName": "KoreNet ZAR vostro mirror - nostro 777-KOREZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
       }
     }
   }
