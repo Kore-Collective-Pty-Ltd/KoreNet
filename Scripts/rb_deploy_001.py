@@ -24,7 +24,7 @@ EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_ACTION = "DEPLOY_KORENET_APIM_PHASE1"
 # Rebind whenever generated/ is regenerated, in the same commit.
 EXPECTED_ARTIFACT_SHA256 = (
-    "02320a7a711bd92db8b339bfd7fea4c0df3d533ac87aaeca164121aad800bcc7"
+    "aae252c81b87c5fdfe744860a49fdafbbb20fc3ab258cc49738a0fae05168e6f"
 )
 
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
