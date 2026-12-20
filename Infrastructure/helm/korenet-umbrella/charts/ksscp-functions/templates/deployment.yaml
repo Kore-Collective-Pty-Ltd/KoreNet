@@ -109,6 +109,7 @@ metadata:
   name: ksscp-functions-data
 spec:
   accessModes: [ "ReadWriteOnce" ]
+  storageClassName: {{ .Values.storage.className | default "default" }}
   resources:
     requests:
       storage: {{ .Values.storage.size }}
