@@ -176,8 +176,11 @@ def test_execute_deploys_only_after_all_preflights(monkeypatch, capsys) -> None:
         lambda client, payload: calls.append("deploy")
         or {"properties": {"provisioningState": "Succeeded"}},
     )
-    exists = iter([False, True])
-    monkeypatch.setattr(RUNBOOK, "apim_exists", lambda client: next(exists))
+    monkeypatch.setattr(
+        RUNBOOK,
+        "wait_for_apim_ready",
+        lambda client: {"properties": {"provisioningState": "Succeeded"}},
+    )
 
     assert RUNBOOK.main() == 0
     assert calls == ["deploy"]
@@ -298,6 +301,76 @@ def test_existing_apim_requires_runbook_ownership_tags() -> None:
                 }
             }
         )
+
+
+def apim_body(state: str) -> dict[str, Any]:
+    return {
+        "location": RUNBOOK.APIM_LOCATION,
+        "sku": {"name": RUNBOOK.APIM_SKU},
+        "tags": {
+            "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+            "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+        },
+        "properties": {"provisioningState": state},
+    }
+
+
+def test_wait_for_apim_ready_polls_through_provisioning(monkeypatch) -> None:
+    responses = iter([None, apim_body("Creating"), apim_body("Succeeded")])
+    monkeypatch.setattr(RUNBOOK, "apim_resource", lambda client: next(responses))
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_TIMEOUT_SECONDS", 30)
+
+    assert RUNBOOK.wait_for_apim_ready(object())["properties"][
+        "provisioningState"
+    ] == "Succeeded"
+
+
+def test_wait_for_apim_ready_fails_fast_on_terminal_state(monkeypatch) -> None:
+    monkeypatch.setattr(
+        RUNBOOK, "apim_resource", lambda client: apim_body("Failed")
+    )
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
+
+    with pytest.raises(RuntimeError, match="provisioning ended with failed"):
+        RUNBOOK.wait_for_apim_ready(object())
+
+
+def test_wait_for_apim_ready_times_out_while_absent(monkeypatch) -> None:
+    monkeypatch.setattr(RUNBOOK, "apim_resource", lambda client: None)
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_TIMEOUT_SECONDS", 0)
+
+    with pytest.raises(RuntimeError, match="did not reach Succeeded"):
+        RUNBOOK.wait_for_apim_ready(object())
+
+
+def test_execute_waits_for_apim_provisioning_without_rollback(
+    monkeypatch, capsys
+) -> None:
+    configure_environment(monkeypatch, execute=True)
+    configure_successful_preflight(monkeypatch)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda client, payload: {"properties": {"provisioningState": "Succeeded"}},
+    )
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_POLL_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(RUNBOOK, "APIM_READY_TIMEOUT_SECONDS", 30)
+    responses = iter([None, apim_body("Creating"), apim_body("Succeeded")])
+    monkeypatch.setattr(RUNBOOK, "apim_resource", lambda client: next(responses))
+    rollback_calls: list[str] = []
+    monkeypatch.setattr(
+        RUNBOOK,
+        "rollback_created_apim",
+        lambda client: rollback_calls.append(RUNBOOK.APIM_NAME) or None,
+    )
+
+    assert RUNBOOK.main() == 0
+    assert rollback_calls == []
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "COMPLETED"
+    assert event["apimProvisioningState"] == "Succeeded"
 
 
 def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
