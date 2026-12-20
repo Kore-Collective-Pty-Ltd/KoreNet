@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { parse } from 'yaml';
+
 import { dispatchPlatformRolloutRunbook, PLATFORM_ROLLOUT_RUNBOOK_ID } from './platformRolloutRunbook';
 
 describe('Platform control-plane rollout runbook', () => {
@@ -20,10 +22,30 @@ describe('Platform control-plane rollout runbook', () => {
     expect(source).toContain('runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID');
     expect(source).toContain("RUNBOOK_DISABLE_PLATFORM_ROLLOUT");
     expect(source).toContain("requiredParams: ['platformImage', 'watchdogImage', 'executionIntentObject']");
-    expect(source).toContain('movesMoney: false');
+    expect(source).toContain('movesMoney: true');
     expect(source).toContain('implementationStatus: \'READY\'');
     expect(source).toContain('runbookId === PLATFORM_ROLLOUT_RUNBOOK_ID');
     expect(source).toContain('dispatchPlatformRolloutRunbook(corrId, runbookId, parameters)');
+  });
+
+  test('registers remediation runbooks as ACTIVE non-money executable contracts in the image payload', () => {
+    const executorSpec = parse(fs.readFileSync(
+      path.resolve(__dirname, '..', '..', '..', 'config', 'runbooks', 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml'),
+      'utf8',
+    )) as { status?: string; confirmationPhrase?: string; contract?: { movesMoney?: boolean; approvalEnvelopeRequired?: boolean } };
+    const platformSpec = parse(fs.readFileSync(
+      path.resolve(__dirname, '..', '..', '..', 'config', 'runbooks', 'RB-PLATFORM-ROLLOUT-001.yaml'),
+      'utf8',
+    )) as { status?: string; confirmationPhrase?: string; contract?: { movesMoney?: boolean; approvalEnvelopeRequired?: boolean } };
+
+    for (const spec of [executorSpec, platformSpec]) {
+      expect(spec.status).toBe('ACTIVE');
+      expect(spec.contract?.movesMoney).toBe(true);
+      expect(spec.contract?.approvalEnvelopeRequired).toBe(true);
+      expect(spec.confirmationPhrase).toMatch(/^CONFIRM RUNBOOK EXECUTION: RB-/);
+    }
+    expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml');
+    expect(dockerfile).toContain('COPY config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml');
   });
 
   test('fails closed on mutable or wrong-repository images', () => {
@@ -83,5 +105,18 @@ describe('Platform control-plane rollout runbook', () => {
       /\["kubectl", "-n", WATCHDOG_NAMESPACE, "apply", "-f", "-"\]/,
     );
     expect(watchdogRelease).toMatch(/service:\r?\n  type: ClusterIP\r?\n  port: 8080\r?\n/);
+  });
+
+  test('uses service-account workload identity instead of shared client-secret env vars', () => {
+    expect(watchdogRelease).toContain('azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873');
+    expect(watchdogRelease).toContain('azure.workload.identity/use: "true"');
+    expect(rolloutScript).toContain('render_watchdog');
+    expect(handler).not.toContain('MicrosoftGraph__ClientSecret');
+    const chartDeployment = fs.readFileSync(
+      path.resolve(__dirname, '..', '..', '..', 'Infrastructure', 'helm', 'korenet-umbrella', 'charts', 'watchdog', 'templates', 'deployment.yaml'),
+      'utf8',
+    );
+    expect(chartDeployment).not.toMatch(/name: AZURE_CLIENT_ID\r?\n\s+valueFrom:\r?\n\s+secretKeyRef:/);
+    expect(chartDeployment).not.toMatch(/name: AZURE_CLIENT_SECRET\r?\n\s+valueFrom:\r?\n\s+secretKeyRef:/);
   });
 });

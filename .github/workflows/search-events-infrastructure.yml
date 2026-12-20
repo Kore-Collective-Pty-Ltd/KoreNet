@@ -32,7 +32,7 @@ concurrency:
 env:
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
   TOPIC: search-events
   IDENTITY: uami-korenet-default-sb
   FEDERATED_CREDENTIAL: fc-default-search-events

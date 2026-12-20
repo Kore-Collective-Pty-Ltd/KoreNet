@@ -335,6 +335,7 @@ public class Wave5Tests : IClassFixture<KsscpFixture>
         manifest.PairingId.Should().Be("P-9");
         manifest.AllowedOperations.Should().Contain("payment_receive");
         manifest.AllowedCommunicationScopes.Should().Contain("treasury");
+        manifest.RevocationState.Should().Be("Active");
     }
 
     [Fact]

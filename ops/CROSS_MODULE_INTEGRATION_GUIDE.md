@@ -88,7 +88,7 @@ if (response.Found)
 
 **Configuration:**
 - Username: `korenet`
-- Password: `korenet-prod-rabbitmq`
+- Password: `<redacted:rotate>`
 - Exchange: Direct
 - Queues: Topic-based
 

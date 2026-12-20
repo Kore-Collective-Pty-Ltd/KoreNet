@@ -471,11 +471,6 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
         var actor = Nullable(request.UserId) ?? ResolveCaller(context);
         var occurredAt = Instant(request.Timestamp) ?? DateTimeOffset.UtcNow;
 
-        var previousHash = await _db.AuditEvents.AsNoTracking()
-            .OrderByDescending(x => x.EventPk)
-            .Select(x => x.EntryHash)
-            .FirstOrDefaultAsync(context.CancellationToken);
-
         var entity = new Ev.AuditEvent
         {
             EventId = eventId,
@@ -493,25 +488,24 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
             Detail = request.Details.Count == 0 ? null : string.Join(";",
                 request.Details.OrderBy(p => p.Key, StringComparer.Ordinal)
                     .Select(p => $"{p.Key}={p.Value}")),
-            PreviousHash = previousHash,
         };
 
-        // Computed here, never taken from the caller: a chain hash supplied by the
-        // party being audited proves nothing.
-        entity.EntryHash = ComputeEntryHash(entity);
-
-        _db.AuditEvents.Add(entity);
+        // The predecessor link and entry hash are computed inside the serialised
+        // writer (F07): concurrent writers queue on the database application lock
+        // instead of reading the same tip and being rejected by the chain trigger
+        // with SQL error 50021. The hash is computed here, never taken from the
+        // caller: a chain hash supplied by the party being audited proves nothing.
         try
         {
-            await _db.SaveChangesAsync(context.CancellationToken);
+            await AuditChainWriter.AppendAsync(_db, entity, context.CancellationToken);
         }
-        catch (DbUpdateException ex)
+        catch (Exception ex) when (ex is not RpcException)
         {
-            // The chain trigger rejects a concurrent writer that read the same
-            // predecessor. Failing is correct; the caller retries onto the new tip.
+            // After the writer's own bounded retries a failure is a real chain or
+            // database fault, not a race — loud, never silently dropped.
             _db.ChangeTracker.Clear();
             throw new RpcException(new Status(StatusCode.Aborted,
-                "Audit chain advanced concurrently; retry. " + ex.GetBaseException().Message));
+                "Audit chain append failed; retry. " + ex.GetBaseException().Message));
         }
 
         return new StatusResponse { Success = true, Message = entity.EntryHash };

@@ -1,49 +1,69 @@
-# Capitec Bank Edge Node Configuration
+auth:
+  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
 bank:
-  slug: "capitec"
-  code: "CAP"
-  name: "Capitec Bank"
-  swiftBic: "CABLZAJJ"
-  sarbLicense: ""
-  tier: "standard"
-
-replicaCount: 2
-
+  code: CAP
+  name: Capitec Bank
+  sarbLicense: SARB/PA/BL/2026/043394F77434
+  slug: capitec
+  swiftBic: CABLZAJJ
+  tier: standard
+bankAgent:
+  image:
+    digest: sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831
+  ingestorSecret: edge-gateway-secrets
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
+  serviceBusSubscription: capitec-cap-ledger-sync
+  universalSettlementUrl: http://universal-settlement.korenet.svc.cluster.local:8080
+  ingestorSecretKey: webhook-secret
+bankServer:
+  apiTokenSecret: capitec-bank-api-token
+  image:
+    digest: sha256:15e9eb9f8c003d7212849fbfe4bdb9a74b2573f3e52eeb28f0776eb588ab2058
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
+  workloadIdentityClientId: d38e6b50-c2ec-41b6-8b83-da8d06f0af88
+  apiTokenSecretKey: api-token
+database:
+  host: sql-sa-bank-observers-prod.database.windows.net
+  name: edge_ledger_capitec
+  username: edge-capitec-observer
 edgeNode:
   centralCluster:
-    endpoint: "https://api.korenet.cloud"
-    grpcEndpoint: "grpc.korenet.cloud:443"
-    tunnelType: "wireguard"
+    endpoint: https://api.korenet.cloud
+    grpcEndpoint: grpc.korenet.cloud:443
+    tunnelType: wireguard
   compliance:
-    sarbEnabled: true
     popiaEnabled: true
     realTimeReporting: true
-  transactionRelay:
-    maxTpsPerBank: 8000
-    iso20022Enabled: true
-    swiftEnabled: true
+    sarbEnabled: true
   routing:
-    enforceJurisdictionRouting: true
     allowTransitNodes: false
+    defaultSettlementCurrency: ZAR
+    enforceJurisdictionRouting: true
     maxIntermediaryHops: 2
-    defaultSettlementCurrency: "ZAR"
-
+  transactionRelay:
+    iso20022Enabled: true
+    maxTpsPerBank: 8000
+    swiftEnabled: true
+gateway:
+  image:
+    digest: sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af
+  serviceType: LoadBalancer
+image:
+  digest: sha256:36dd54ac634da7818b00c04fd897cb834452c8fb8e617c31a64afe1572d7d2b1
 ingress:
   hosts:
-    - host: capitec.edge.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: capitec.edge.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  mtls:
+    clientCaSecret: capitec-client-ca
   tls:
-    - secretName: capitec-edge-tls
-      hosts:
-        - capitec.edge.korenet.cloud
-
-database:
-  host: ""
-  name: "edge_ledger_capitec"
-  username: ""
-
+  - hosts:
+    - capitec.edge.korenet.cloud
+    secretName: capitec-edge-tls
+replicaCount: 2
 resources:
   limits:
     cpu: 4000m
@@ -51,7 +71,6 @@ resources:
   requests:
     cpu: 50m
     memory: 256Mi
-
-bankAgent:
-  serviceBusConnectionSecret: edge-gateway-secrets
-  serviceBusConnectionSecretKey: serviceBusConnection
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: 1766a1d7-aa3d-4e9c-bafe-f40654287996

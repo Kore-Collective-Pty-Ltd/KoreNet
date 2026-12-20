@@ -4,34 +4,34 @@ using Android.OS;
 
 namespace KoreNetMobileApp;
 
-[Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+[Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTop,
+    ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode
+        | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+// Deep links: korenet://payment/{id}, korenet://approval/{id}, korenet://transfer/{id}
+// Payloads are references only — content is always re-fetched server-side with
+// auth; a deep link can never inject state.
+[IntentFilter(new[] { Android.Content.Intent.ActionView },
+    Categories = new[] { Android.Content.Intent.CategoryDefault, Android.Content.Intent.CategoryBrowsable },
+    DataScheme = "korenet", AutoVerify = false)]
 public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        
-        RequestPermissions();
+        Forward(Intent?.DataString);
     }
 
-    private void RequestPermissions()
+    protected override void OnNewIntent(Android.Content.Intent? intent)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(23))
-        {
+        base.OnNewIntent(intent);
+        Forward(intent?.DataString);
+    }
+
+    private static void Forward(string? dataString)
+    {
+        if (string.IsNullOrEmpty(dataString) || !Uri.TryCreate(dataString, UriKind.Absolute, out var uri))
             return;
-        }
-
-        var permissions = new[]
-        {
-            Android.Manifest.Permission.Internet,
-            Android.Manifest.Permission.AccessNetworkState,
-            Android.Manifest.Permission.WriteExternalStorage,
-            Android.Manifest.Permission.ReadExternalStorage,
-            Android.Manifest.Permission.Camera,
-            Android.Manifest.Permission.AccessFineLocation,
-            Android.Manifest.Permission.AccessCoarseLocation
-        };
-
-        RequestPermissions(permissions, 0);
+        App.HandleDeepLink(uri);
     }
 }

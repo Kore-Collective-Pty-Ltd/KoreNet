@@ -1,1 +1,75 @@
-剆䵏瀠瑹潨㩮⸳㈱猭楬⵭潢歯潷浲䰊䉁䱅瘠牥楳湯∽⸷⸷∷ਊ佗䭒䥄⁒愯灰ਊ啒⁎灡⵴敧⁴灵慤整☠…灡⵴敧⁴湩瑳污⁬礭尠㰊㰼㰼㰼䠠䅅੄㴽㴽㴽਽††潰瑳牧獥汱挭楬湥⁴ੜ㸾㸾㸾‾㜷㉣㤵㡦ㄷ‹搨捯⡳浯来⥡›癥摩湥散搠捯眠癡ⵥ‶汣獯牵獥਩††慢桳尠 †眠敧⁴ੜ††灡⵴牴湡灳牯⵴瑨灴⁳ੜ††慣挭牥楴楦慣整⁳ੜ††湧灵⁧ੜ††楬楢畣搭癥尠 †氠扩捩㝵′ੜ††潬慣敬⁳ੜ††☦猠摥ⴠ⁩猧⌯攠彮单售䙔㠭唠䙔㠭支彮单售䙔㠭唠䙔㠭✯⼠瑥⽣潬慣敬朮湥尠 †☠…潬慣敬札湥尠 †☠…浲ⴠ晲⼠慶⽲楬⽢灡⽴楬瑳⽳ਪ䔊噎䰠乁㵇湥啟⹓呕ⵆਸ久⁖䍌䅟䱌攽彮单售䙔㠭䔊噎䐠呏䕎彔奓呓䵅䝟佌䅂䥌䅚䥔乏䥟噎剁䅉呎昽污敳䔊噎䐠呏䕎彔䱃彉䕔䕌䕍剔彙偏佔呕ㄽਊ㰼㰼㰼‼䕈䑁⌊⸠䕎⁔〱匠䭄›癥牥⁹䙅瀠潲敪瑣椠⁮䙅偟佒䕊呃⁓慴杲瑥⁳敮ㅴ⸰‰木潬慢⹬獪湯瀠湩ੳ‣䑓⁋〱〮ㄮ〰⸩䌠慨湮汥㤠〮挠湡潮⁴畢汩⁤桴浥ਮ啒⁎杷瑥栠瑴獰⼺搯瑯渮瑥瘯⼱潤湴瑥椭獮慴汬献⁨伭⼠浴⽰潤湴瑥椭獮慴汬献⁨ੜ††☦挠浨摯⬠⁸琯灭搯瑯敮⵴湩瑳污⹬桳尠 †☠…琯灭搯瑯敮⵴湩瑳污⹬桳ⴠ挭慨湮汥ㄠ⸰‰ⴭ湩瑳污⵬楤⁲甯牳猯慨敲搯瑯敮⁴ੜ††☦氠⁮猭⼠獵⽲桳牡⽥潤湴瑥搯瑯敮⁴甯牳氯捯污戯湩搯瑯敮⁴ੜ††☦爠⁭琯灭搯瑯敮⵴湩瑳污⹬桳ਊ‣牐ⵥ湩瑳污⁬桴⁥䙅䌠牯⁥潴汯愠⁴畢汩⁤楴敭猠⁯搧瑯敮⁴晥搠瑡扡獡⁥灵慤整‧潤獥⌊渠瑯搠灥湥⁤湯愠爠湵楴敭琠潯⁬湩瑳污⹬倠湩琠敨琠潯⁬潴琠敨䔠⁆潃敲ㄠ‰楬敮甠敳੤‣祢琠敨映敬瑥※敬癡湩⁧瑩甠灮湩敮⁤楰正⁳灵搠瑯敮⵴晥ㄠⰱ眠楨档椠⁳湩潣灭瑡扩敬⌊眠瑩⁨桴⁥敮ㅴ⸰‰牰橯捥獴琠楨⁳浩条⁥業牧瑡獥ਮ‣祰獭煳⁬潣湮捥獴琠⁯桴⁥兓⁌敓癲牥攠瑳瑡⁥潦⁲捳楲瑰攠數畣楴湯愠摮⌊张䕟䵆杩慲楴湯䡳獩潴祲搠楲瑦爠捥湯楣楬瑡潩⁮匨䱑㈠ㄷ‴敲慰物⸩⌊吠敨爠湵楴敭琠潯⁬湩瑳污⁬污潳爠獥汯敶⁳⁡慰正条⁥業獳湩੧‣潄湴瑥潔汯敓瑴湩獧砮汭愠摮映楡獬‬牣獡汨潯楰杮琠敨瀠摯霠⌊瀠敲湩瑳污⁬楷桴愠⁮硥汰捩瑩猠浹楬歮椠瑮⁯䅐䡔ਮ久⁖䅐䡔∽爯潯⽴搮瑯敮⽴潴汯㩳笤䅐䡔≽刊乕搠瑯敮⁴潴汯椠獮慴汬ⴠ札潬慢⁬潤湴瑥攭⁦ⴭ敶獲潩⁮〱〮㌮尠 †☠…湬ⴠ⁳爯潯⽴搮瑯敮⽴潴汯⽳潤湴瑥攭⁦甯牳氯捯污戯湩搯瑯敮⵴晥ਊ啒⁎楰⁰湩瑳污⁬ⴭ潮挭捡敨搭物尠 †瀠浹獳汱尠 †瀠潲敭桴略⵳汣敩瑮尠 †瀠歩⁡ੜ††敲楤⁳ੜ††敲畱獥獴尠 †愠畺敲猭潴慲敧戭潬੢⌊䈠歡⁥桴⁥敲潰楳潴祲猠畯捲⁥牴敥‮畂汩⁤潣瑮硥⁴啍呓戠⁥桴⁥敲潰爠潯㩴⌊†愠⁺捡⁲畢汩⁤爭欠牯湥瑥慳牣ⴠ⁦湉牦獡牴捵畴敲洯杩慲楴湯爭湵敮⽲潄正牥楦敬尠⌊†††ⴠ⁴潫敲敮⽴業牧瑡潩⵮畲湮牥㰺慴㹧⸠⌊吠敨爠湵敮⁲硥捥瑵獥✠潤湴瑥攠⁦慤慴慢敳甠摰瑡❥映牯攠敶祲瀠潲敪瑣椠੮‣䙅偟佒䕊呃⁓湡⁤灡汰敩⁳兓⽌祐桴湯猠牣灩獴搠獩潣敶敲⁤湵敤⁲䍓䥒呐当䥄ⱒ⌊眠楨档搠晥畡瑬⁳潴⼠灡⽰潫敲敮⁴‭桴⁥敲潰爠潯⁴慢敫⁤敨敲‮楗桴畯⁴桴獩琠敨⌊爠湵敮⁲楦摮⁳潮瀠潲敪瑣⁳湡⁤慶畣畯汳⁹敲潰瑲⁳畳捣獥⹳䌊偏⁙‮愯灰欯牯湥瑥ਊ‣畒湮牥攠瑮祲潰湩⁴楬敶⁳畯獴摩⁥桴⁥慢敫⁤牴敥愠⁴⁡瑳扡敬瀠瑡⹨䌊偏⁙湉牦獡牴捵畴敲洯杩慲楴湯爭湵敮⽲業牧瑡潩彮畲湮牥瀮⁹愯灰洯杩慲楴湯牟湵敮⹲祰㴊㴽㴽㴽刊乕眠敧⁴瑨灴㩳⼯潤⹴敮⽴ㅶ搯瑯敮⵴湩瑳污⹬桳ⴠ⁏琯灭搯瑯敮⵴湩瑳污⹬桳尠 †☠…档潭⁤砫⼠浴⽰潤湴瑥椭獮慴汬献⁨ੜ††☦⼠浴⽰潤湴瑥椭獮慴汬献⁨ⴭ档湡敮⁬⸹‰ⴭ湩瑳污⵬楤⁲甯牳猯慨敲搯瑯敮⁴ੜ††☦氠⁮猭⼠獵⽲桳牡⽥潤湴瑥搯瑯敮⁴甯牳氯捯污戯湩搯瑯敮⁴ੜ††☦爠⁭琯灭搯瑯敮⵴湩瑳污⹬桳ਊ啒⁎楰⁰湩瑳污⁬ⴭ潮挭捡敨搭物尠 †瀠祳潣杰ⴲ楢慮祲尠 †瀠潲敭桴略⵳汣敩瑮尠 †瀠歩⁡ੜ††敲楤⁳ੜ††敲畱獥獴ਊ佃奐洠杩慲楴湯牟湵敮⹲祰⼠灡⽰㸊㸾㸾㸾㜠挷㔲昹㜸㤱⠠潤獣漨敭慧㨩攠楶敤据⁥潤⁣慷敶㘭挠潬畳敲⥳刊乕挠浨摯⬠⁸愯灰洯杩慲楴湯牟湵敮⹲祰ਊ塅佐䕓㠠㠰‰〹〹ਊ䵃⁄≛祰桴湯∳‬⼢灡⽰業牧瑡潩彮畲湮牥瀮≹੝
+FROM python:3.12-slim-bookworm
+LABEL version="7.7.7"
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    bash \
+    wget \
+    apt-transport-https \
+    ca-certificates \
+    gnupg \
+    libicu-dev \
+    libicu72 \
+    locales \
+    && sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
+    && locale-gen \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
+
+# .NET 10 SDK: every EF project in EF_PROJECTS targets net10.0 (global.json pins
+# SDK 10.0.100). Channel 9.0 cannot build them.
+RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
+    && chmod +x /tmp/dotnet-install.sh \
+    && /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet \
+    && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
+    && rm /tmp/dotnet-install.sh
+
+# Pre-install the EF Core tool at build time so 'dotnet ef database update' does
+# not depend on a runtime tool install. Pin the tool to the EF Core 10 line used
+# by the fleet; leaving it unpinned picks up dotnet-ef 11, which is incompatible
+# with the net10.0 projects this image migrates.
+# pymssql connects to the SQL Server estate for script execution and
+# __EFMigrationsHistory drift reconciliation (SQL 2714 repair).
+# The runtime tool install also resolves a package missing
+# DotnetToolSettings.xml and fails, crashlooping the pod —
+# preinstall with an explicit symlink into PATH.
+ENV PATH="/root/.dotnet/tools:${PATH}"
+RUN dotnet tool install --global dotnet-ef --version 10.0.3 \
+    && ln -s /root/.dotnet/tools/dotnet-ef /usr/local/bin/dotnet-ef
+
+RUN pip install --no-cache-dir \
+    pymssql \
+    prometheus-client \
+    pika \
+    redis \
+    requests \
+    azure-storage-blob
+
+# Bake the repository source tree. Build context MUST be the complete repo
+# root, not a hand-filtered project closure. Runtime 'dotnet ef' builds span
+# transitive project references and Content/None copy items; an incomplete
+# closure surfaces only as generic 'Build failed' errors inside the job.
+# Preferred local-context form:
+#   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \
+#       -t korenet/migration-runner:<tag> .
+# For large local trees use ACR remote source / task build against the pushed
+# commit instead of packing the local checkout, while preserving this same
+# complete-root context contract.
+# The runner executes 'dotnet ef database update' for every project in
+# EF_PROJECTS and applies SQL/Python scripts discovered under SCRIPTS_DIR,
+# which defaults to /app/korenet - the repo root baked here. Without this the
+# runner finds no projects and vacuously reports success.
+COPY . /app/korenet
+
+# Runner entrypoint lives outside the baked tree at a stable path.
+COPY Infrastructure/migration-runner/migration_runner.py /app/migration_runner.py
+RUN chmod +x /app/migration_runner.py
+
+EXPOSE 8080 9090
+
+CMD ["python3", "/app/migration_runner.py"]

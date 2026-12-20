@@ -8,7 +8,7 @@
 
 runbookId: RB-INVESTEC-FNB-BHAVIR-RANA-ZAR7777777-001
 version: "1.0.0"
-status: ACTIVE
+status: DISABLED_SOURCE_ACCOUNT_REMOVED
 title: Investec Nostro 50023258486 to RMB Private Bank Bhavir Rana ZAR 7,777,777.77 via SAMOS
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-BHAVIR-RANA-ZAR7777777-001"
@@ -28,14 +28,14 @@ contract:
   failClosed: true
 
   amendedBy: owner-directive-2026-11-22
-  executablePosture: live-production
+  executablePosture: disabled-source-account-removed
 scope:
   # 2026-10-07 owner directive: source switched from the FNB nostro at
   # Investec to the Standard Bank nostro account.
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
   sourcePairingId: PAIR-SBZAZAJJ
-  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
-  sourceNostroAccount: "421058796"
+  sourceTreasuryAccountId: ""
+  sourceNostroAccount: ""
   sourceBankBic: SBZAZAJJ
   beneficiaryId: BEN-FNB-62517810546
   beneficiaryName: Bhavir Rana
@@ -111,7 +111,8 @@ settlementStack:
 
 implementation:
   executionPath: manual-bank-placement-record-evidence
-  registrationStatus: PENDING_IMPLEMENTATION
+  registrationStatus: DISABLED
+  amendedBy: owner-directive-2026-11-30
   implementationStatus: PENDING
   disableEnv: RUNBOOK_DISABLE_INVESTEC_FNB_BHAVIR_RANA_ZAR7777777
 

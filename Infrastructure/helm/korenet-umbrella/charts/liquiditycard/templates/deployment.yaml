@@ -6,7 +6,6 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "general" }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

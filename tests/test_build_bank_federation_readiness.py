@@ -42,6 +42,37 @@ class BankFederationReadinessTests(TestCase):
     def test_gates_file_is_valid_and_covers_every_institutional_node(self):
         self.assertEqual(readiness.validate_gates(GATES, REGISTRY), [])
 
+    def test_registry_only_institutions_stay_ineligible_without_connectors(self):
+        for node_id in (
+            "SN-BANK-ZA-DISCOVERY",
+            "SN-BANK-ZA-EML-MUTUAL",
+            "SN-BANK-ZA-GRINDROD",
+            "SN-BANK-ZA-RMB",
+            "SN-BANK-ZA-SASFIN",
+            "SN-BANK-ZA-UBANK",
+        ):
+            node = _node(node_id)
+            if node["status"] != "CONNECTOR_MISSING":
+                continue
+            with self.subTest(node=node_id):
+                spec = GATES["banks"][node_id]
+                self.assertIsNone(spec.get("connector"))
+                self.assertFalse(spec.get("hosts"))
+                bank = _evaluate(node)
+                self.assertEqual(bank["gates"]["CONNECTOR_CODE"]["state"], "FAIL")
+                self.assertEqual(bank["readActivation"], "NOT_ELIGIBLE")
+                self.assertEqual(bank["paymentActivation"], "OUT_OF_SCOPE")
+                self.assertEqual(bank["settlementActivation"], "OUT_OF_SCOPE")
+
+    def test_stanlib_static_connector_does_not_establish_acceptance(self):
+        node = _node("SN-BANK-ZA-STANLIB")
+        spec = GATES["banks"][node["id"]]
+        self.assertEqual(spec["connector"]["class"], "StanlibConnector")
+        bank = _evaluate(node)
+        self.assertEqual(bank["readActivation"], "NOT_ELIGIBLE")
+        self.assertEqual(bank["paymentActivation"], "OUT_OF_SCOPE")
+        self.assertEqual(bank["settlementActivation"], "OUT_OF_SCOPE")
+
     def test_missing_institutional_entry_is_rejected(self):
         gates = copy.deepcopy(GATES)
         del gates["banks"]["SN-BANK-ZA-NEDBANK"]
