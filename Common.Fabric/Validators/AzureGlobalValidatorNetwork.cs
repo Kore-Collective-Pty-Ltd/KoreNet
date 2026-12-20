@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
 using Common.Fabric.Models;
@@ -511,7 +514,55 @@ namespace Common.Fabric.Validators
                    !string.IsNullOrWhiteSpace(rule.Type);
         }
 
-        private string GetRegionComplianceLevel(string region)
+        /// <summary>Heartbeat TTL self-registered ULL validators must renew within
+        /// the 30s worker loop; anything past this is treated as dead and pruned.</summary>
+        public static TimeSpan SelfHeartbeatTtl { get; } = TimeSpan.FromSeconds(120);
+
+        private static readonly HttpClient ProbeHttp = new() { Timeout = TimeSpan.FromSeconds(5) };
+
+        /// <summary>
+        /// Resolve the Azure region this host runs in. Fleet convention (see
+        /// KoreSovereignWebExtensions): AZURE_REGION env var, defaulting to the
+        /// southafricanorth home region. KORENET_REGION is accepted as an override.
+        /// </summary>
+        public static string ResolveHostRegion(IConfiguration configuration)
+        {
+            var configured = configuration["KORENET_REGION"]
+                ?? configuration["AZURE_REGION"]
+                ?? Environment.GetEnvironmentVariable("KORENET_REGION")
+                ?? Environment.GetEnvironmentVariable("AZURE_REGION");
+            return string.IsNullOrWhiteSpace(configured)
+                ? "southafricanorth"
+                : configured.Trim().ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// HTTP probe of a remote validator endpoint. Returns (status, latencyMs,
+        /// detail); unreachable endpoints return a null status with the exception
+        /// detail — a failed probe is evidence, not an exception.
+        /// </summary>
+        public static async Task<(int? Status, double? LatencyMs, string Detail)> ProbeAsync(Uri endpoint, CancellationToken ct)
+        {
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                using var resp = await ProbeHttp.GetAsync(endpoint, ct);
+                sw.Stop();
+                return ((int)resp.StatusCode, sw.Elapsed.TotalMilliseconds,
+                    resp.IsSuccessStatusCode ? "ok" : $"HTTP {(int)resp.StatusCode}");
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                sw.Stop();
+                return (null, sw.Elapsed.TotalMilliseconds, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public static string GetRegionComplianceLevel(string region)
         {
             return region switch
             {

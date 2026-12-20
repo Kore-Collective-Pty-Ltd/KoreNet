@@ -26,6 +26,14 @@ namespace PaymentFinality.Module.Services
         public string? NodeId { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+        /// <summary>Verified institutional credential bound to this evidence at the
+        /// inbound transport boundary; null/None means no institutional authentication.</summary>
+        public RtnInstitutionalAttestation? Attestation { get; set; }
+        /// <summary>Instruction-of-record amount carried by the evidence when the
+        /// evidence amount and the instruction amount can legitimately differ.</summary>
+        public decimal? InstructionAmount { get; set; }
+        /// <summary>Instruction-of-record ISO 4217 currency.</summary>
+        public string? InstructionCurrency { get; set; }
         public string RtnClass { get; set; } = string.Empty;
         public string? CorrelationId { get; set; }
         public DateTime ObservedAt { get; set; } = DateTime.UtcNow;

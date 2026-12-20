@@ -1,0 +1,28 @@
+{
+ "evidenceType": "ONCHAIN_BALANCE_VERIFICATION",
+ "performedUtc": "2026-12-19T01:11:00Z",
+ "performedBy": "devin-session (read-only eth_call; no state change)",
+ "chain": {
+  "name": "korechain-mainnet",
+  "chainId": 7777,
+  "chainIdVerified": true,
+  "rpcEndpoint": "https://rpc.korenet.cloud",
+  "latestBlock": 282
+ },
+ "contract": {
+  "address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+  "deployedCodeBytes": 6881,
+  "deployed": true,
+  "token": "M1/KUSDv2",
+  "decimals": 6
+ },
+ "boundAddress": "0x5A2BD43E34cC7C5d626f139f41e55584ab07e74a",
+ "method": "eth_call balanceOf(address) selector 0x70a08231 at latest block",
+ "result": {
+  "balanceBaseUnits": 0,
+  "balanceM1": "0.0"
+ },
+ "declaredBalanceM1": "5777777777777.77",
+ "interpretation": "VERIFIED_ZERO_BALANCE_CONSISTENT_WITH_UNFUNDED_DECLARATION. The on-chain balance is zero, which is the expected and truthful pre-funding state: no mint/transfer has occurred (funded=false). The declared inventory balance remains a declaration only \u2014 not backed on-chain \u2014 exactly as the certificate boundary states. This evidence converts OWNER_DECLARED_UNVERIFIED_ONCHAIN into VERIFIED_ZERO_PRE_FUNDING; it does NOT advance activation, which requires post-transaction balance verification after a governed mint.",
+ "amitisCounterleg": "NOT_VERIFIED \u2014 no Cosmos LCD endpoint reachable in this verification pass; Amitis leg remains unverified"
+}

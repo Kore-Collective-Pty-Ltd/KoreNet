@@ -25,4 +25,9 @@
     <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- tests/ is a nested xunit project (KoreNet.TransactionGate.Tests.csproj);
+         it must not be globbed into the library's compile -->
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
 </Project>

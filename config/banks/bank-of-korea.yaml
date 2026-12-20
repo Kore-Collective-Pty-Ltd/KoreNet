@@ -1,0 +1,16 @@
+bankCode: BOK
+bankName: Bank of Korea
+swiftCode: BOKRKRSE
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: KR
+  regulator: BOK
+  region: APAC
+  timezone: Asia/Seoul
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

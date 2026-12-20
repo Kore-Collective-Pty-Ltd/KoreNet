@@ -1,0 +1,121 @@
+runbookId: RB-CSRB-SMBC-KOICHI-PAYOUT-001
+title: CSRB ALLOC-212 SMBC Joint Escrow — Koichi Tsuda USD 1T Tranche-1 Payout
+version: "1.0.0"
+status: EXECUTABLE
+risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: false
+  amendedBy: owner-directive-2026-12-11
+  truthBoundary: >-
+    Intra-bank book transfer of the USD 1T tranche-1 from the ALLOC-212
+    KoreNet+SMBC joint-escrow subledger to the Koichi Tsuda SMBC beneficiary
+    account 226-5267429 on the SMBC bank-agent-node. Node-side subledger
+    visibility evidence only — external SMBC core-bank credit is never asserted
+    and still requires bank-issued evidence. ALLOC-213 is never touched.
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: true
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Live execution requires the source escrow hold CSRB-SMBC-ESCROW-ALLOC-212
+    ACTIVE on the bank node (currently absent after the 2026-12-06 node
+    restart wiped non-persisted holds — re-delivery via
+    RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001 required first), plus PNR armed,
+    kill-switch clear, exact confirmation phrase, execution intent, and a
+    parameter-bound RS256 approval envelope.
+
+implementation:
+  script: Scripts/rb_csrb_smbc_koichi_payout_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  allocationRegisterRef: config/blockchain/csrb-allocation-register.v1.28-amendments.json
+  allocationRegisterSealSha256: bd9fe24b317b73feb2be8d44a5e6ff6aa31401e33b1bcc61a964ab3d147e3ee7
+  pairingManifestRef: config/usettl/pairing-manifests/smbc.json
+  beneficiaryRef: config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
+  bankNodeBaseUrlCluster: http://smbc-agent-node.korenet.svc.cluster.local:8080
+  bankNodeBaseUrlPublicObservation: https://smbc-agent-node.korenet.cloud
+  runtimePrerequisites:
+    - sealed v1.28 register hash verified exactly
+    - SMBC pairing manifest Active with treasury scope and INSTRUCTION_INGEST operation
+    - SMBC bank-agent-node /health reachable
+    - source escrow hold CSRB-SMBC-ESCROW-ALLOC-212 ACTIVE with correct account and amount
+    - executor runtime image rebuilt/redeployed with this script
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+
+scope:
+  sourceAllocation: ALLOC-212
+  sourceHoldId: CSRB-SMBC-ESCROW-ALLOC-212
+  sourceSubledger: SUBLEDGER-SMBCJPJT-KOICHI-ALLOC-212-USD
+  amount: "1000000000000"
+  currency: USD
+  rail: INTRA_BANK_BOOK_TRANSFER
+  reference: "CSRB ALLOC-212 SMBC JOINT ESCROW - KOICHI TSUDA - TRANCHE 1 AFTER AUTHENTICATED HANDSHAKE"
+  beneficiary:
+    name: Koichi Tsuda
+    accountMasked: "226-****7429"
+    bank: Sumitomo Mitsui Banking Corporation
+    branch: Akabane Branch
+    bic: SMBCJPJT
+  alloc213Touched: false
+  escrowReleaseOfAlloc213Included: false
+  externalBankRailDispatchIncluded: false
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    correlationId:
+      type: string
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney, verificationOnly, executeMode]
+      properties:
+        runbookId:
+          const: RB-CSRB-SMBC-KOICHI-PAYOUT-001
+        requestedAction:
+          const: PAYOUT_ALLOC212_TRANCHE1_TO_KOICHI_TSUDA_SMBC
+        movesMoney:
+          const: true
+        verificationOnly:
+          const: false
+        executeMode:
+          const: true
+
+failurePolicy:
+  sourceHoldMissing: FAIL_CLOSED_NO_PAYOUT
+  sourceHoldAlreadyReleased: FAIL_CLOSED_NO_DUPLICATE_PAYOUT
+  readbackMismatch: FAIL_CLOSED
+  ingestorRejection: SURFACED_NOT_MASKED
+
+truthContract:
+  nodeSideVisibilityOnly: true
+  noExternalBankCreditAssertion: true
+  externalCreditRequires: bank-issued SMBC core credit advice or statement line
+  duplicatePayoutPrevented: true
+  alloc213Untouched: true

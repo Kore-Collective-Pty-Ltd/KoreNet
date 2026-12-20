@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace KoreNet.API.Models.CorePlatform
 {
@@ -93,6 +94,107 @@ namespace KoreNet.API.Models.CorePlatform
         public bool MfaEnabled { get; set; }
         public bool DeviceTrustEnabled { get; set; }
         public DateTime ExpiresAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class BankAgentNodeRowDto
+    {
+        [Required]
+        [MaxLength(450)]
+        [JsonPropertyName("node_id")]
+        public string NodeId { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("bank_id")]
+        public string BankId { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("bank_name")]
+        public string BankName { get; set; } = string.Empty;
+
+        [JsonPropertyName("bank_swift")]
+        public string? BankSwift { get; set; }
+
+        [Required]
+        [JsonPropertyName("node_side")]
+        public string NodeSide { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("environment")]
+        public string Environment { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("region")]
+        public string Region { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("tenant_id")]
+        public Guid TenantId { get; set; }
+
+        [JsonPropertyName("cluster")]
+        public string? Cluster { get; set; }
+
+        [JsonPropertyName("namespace")]
+        public string? Namespace { get; set; }
+
+        [Required]
+        [JsonPropertyName("protocol")]
+        public string Protocol { get; set; } = string.Empty;
+
+        [Required]
+        [JsonPropertyName("api_version")]
+        public string ApiVersion { get; set; } = string.Empty;
+
+        [JsonPropertyName("capabilities")]
+        public string[] Capabilities { get; set; } = Array.Empty<string>();
+
+        [JsonPropertyName("schema_versions")]
+        public string[] SchemaVersions { get; set; } = Array.Empty<string>();
+
+        [JsonPropertyName("endpoint_host")]
+        public string? EndpointHost { get; set; }
+
+        [JsonPropertyName("credential_reference")]
+        public string? CredentialReference { get; set; }
+
+        [JsonPropertyName("certificate_reference")]
+        public string? CertificateReference { get; set; }
+
+        [JsonPropertyName("enabled")]
+        public bool Enabled { get; set; }
+
+        [JsonPropertyName("production_enabled")]
+        public bool ProductionEnabled { get; set; }
+    }
+
+    public class BankAgentNodesProvisionRequest
+    {
+        [Required]
+        [MaxLength(64)]
+        [JsonPropertyName("runbookId")]
+        public string RunbookId { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [JsonPropertyName("correlationId")]
+        public string CorrelationId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        [JsonPropertyName("table")]
+        public string Table { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(1)]
+        [JsonPropertyName("rows")]
+        public BankAgentNodeRowDto[] Rows { get; set; } = Array.Empty<BankAgentNodeRowDto>();
+    }
+
+    public class BankAgentNodesProvisionResponse
+    {
+        public bool Success { get; set; }
+        public int RowsUpserted { get; set; }
+        public string[] NodeIds { get; set; } = Array.Empty<string>();
+        public string CorrelationId { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
     }
 

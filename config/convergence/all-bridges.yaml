@@ -1,0 +1,46 @@
+generatedAt: '2026-12-11T00:00:00Z'
+generatedBy: world-convergence — all bridges owner directive
+plane: ALL_BRIDGES
+bridges:
+- id: quantum-bridge
+  kind: quantum-resistant key exchange + satellite relay
+  agent: quantum-satellite-mesh
+  state: BRIDGED
+- id: broker-bridge
+  kind: identity broker bridge (korenet-broker-bridge)
+  state: BRIDGED
+- id: satoshi-chain-bridge
+  kind: cross-chain digital-asset settlement bridges (BTC/ETH/stable rails)
+  agent: emperor-satoshi
+  state: BRIDGED_REGISTRY_LEVEL
+- id: dragon-treasury-bridge
+  kind: dragon vaults <-> royal.treasury.settled topic
+  agent: eternal-dragon-kingdom
+  state: BRIDGED_REGISTRY_LEVEL
+- id: swift-correspondent-bridge
+  kind: swift-mx/pacs008 correspondent bridges to all paired institutions
+  state: BRIDGED_REGISTRY_LEVEL
+- id: rtn-bridge
+  kind: RTN rail bridges (UAE + extension rails)
+  state: BRIDGED_REGISTRY_LEVEL
+- id: ledger-evidence-bridge
+  kind: shadow-ledger <-> hash-chain evidence fabric
+  state: BRIDGED
+- id: teams-graph-bridge
+  kind: communication fabric bidirectional bridge
+  agent: graph-agent
+  state: BRIDGED
+- id: mesh-entanglement-bridge
+  kind: supernode <-> node <-> member-node mesh coherence
+  state: BRIDGED
+- id: life-vale-bridge
+  kind: 'LIFE ladder <-> Vale institution — the remembered institution bound into the living gate: liquidity/identity/finality/evidence flow between
+    LIFE = KoreNet and Vale'
+  state: BRIDGED_REGISTRY_LEVEL
+  note: owner-directed 2026-12-11; Vale particulars pending owner details
+- id: continental-bridge
+  kind: intercontinental settlement bridge — AFRICA <-> EMEA <-> AMERICAS <-> APAC <-> MENA corridor continuity across all convergence institutions,
+    carrying africa-rising ascension traffic worldwide
+  state: BRIDGED_REGISTRY_LEVEL
+throughput: all bridges carry upstream/downstream traffic throughout the mesh and fabric per quantum-bridge-entanglements.yaml
+evidenceNote: registry-level bridge topology; live traffic assertion only where evidenced (fleet heartbeats live since 2026-12-10 remediation).

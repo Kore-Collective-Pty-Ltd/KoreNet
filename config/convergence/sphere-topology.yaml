@@ -1,0 +1,18 @@
+generatedAt: '2026-12-11T14:36:30+00:00'
+generatedBy: world-convergence-global-layer — owner-directed 2026-12-11
+topology: SPHERE
+layers:
+  supernodes:
+  - id: SUPERNODE-BENJII-PRIME
+    role: master-orchestration-control-plane
+    agent: benjii-prime
+  - id: SUPERNODE-COMMANDER
+    role: tactical-fleet-orchestration
+    agent: the-commander
+  - id: SUPERNODE-SOVEREIGN-CLOUD
+    role: apex-cloud-plane
+    agent: sovereign-cloud
+  nodes: fleet agents per .github/agents — each an operational node in the sphere
+  memberNodes: bank edge nodes per config/usettl/pairing-manifests — each paired institution contributes a member node
+  workloads: per-node workloads inherit the hybrid shared contract (config/fleet/hybrid-shared-contract.option3.yaml)
+posture: quantum-sovereign uniform identity per AGENTS.md fleet baseline

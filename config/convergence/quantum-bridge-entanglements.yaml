@@ -1,0 +1,28 @@
+generatedAt: "2026-12-11T00:00:00Z"
+generatedBy: world-convergence — quantum bridge, mesh entanglements, upstream/downstream
+plane: QUANTUM_BRIDGE_ENTANGLEMENTS
+quantumBridge:
+  agent: quantum-satellite-mesh
+  role: out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity
+  state: BRIDGED_REGISTRY_LEVEL
+  links:
+    - supernodes <-> member bank nodes (quantum-resistant channels)
+    - emperor-satoshi digital-asset rails <-> fiat settlement fabric
+    - eternal-dragon dragon-vaults <-> royal treasury settlement topic
+entanglements:
+  meaning: mesh-level bindings where state coherence is shared across planes
+  pairs:
+    - ledger-truth <-> evidence-truth (hash-chain entanglement)
+    - heartbeat-liveness <-> governance-reader (fleet plane entanglement)
+    - hydration-registry <-> vault-custody (monetary entanglement)
+    - omnivision-observability <-> payment-pulse (telemetry entanglement)
+    - koreid-identity <-> mandate-enforcement (authority entanglement)
+upstream:
+  scope: kcm-upstream-sources, bank-side rails, central-bank RTGS feeds, swift network ingress
+  state: WIRED_REGISTRY_LEVEL
+downstream:
+  scope: settlement beneficiaries, nostro/vostro endpoints, treasury vaults, owner entities
+  state: WIRED_REGISTRY_LEVEL
+throughoutMeshAndFabric: >-
+  every convergence participant is reachable through the sphere topology mesh
+  and the hybrid shared contract fabric; no orphan nodes at registry level.

@@ -1,0 +1,167 @@
+# KoreNet MCP Atomic Settlement Server — Kubernetes manifests
+# Namespace: korenet-copilot   Cluster: akskoreneet
+#
+# Fleet service-to-service WRITE auth: the pod carries a projected
+# ServiceAccount token (audience "jwt-issuance") which the server exchanges at
+# the jwt-issuance-service for a short-lived RS256 fleet JWT (issuer
+# https://auth.korenet.cloud, audience korenet-fleet). The KoreNet .NET API
+# validates that token against the issuance service's public key on its default
+# bearer scheme. Entra workload-identity tokens were never accepted by the API
+# and are no longer used for KoreNet API calls.
+#
+# REQUIRED companion change: the jwt-issuance-service JWT_ISSUANCE_CALLERS
+# policy must grant system:serviceaccount:korenet-copilot:mcp-korenet-sa the
+# subject mcp-atomic-settlement, role execution_agent, audience korenet-fleet —
+# see Tools/jwt-issuance-service/k8s/jwt-issuance-service.yaml.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-atomic-settlement
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-atomic-settlement
+    app.kubernetes.io/part-of: korenet-mcp
+    app.kubernetes.io/version: "1.1.0"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-atomic-settlement
+  template:
+    metadata:
+      labels:
+        app: mcp-atomic-settlement
+        app.kubernetes.io/name: mcp-atomic-settlement
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: mcp-atomic-settlement
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+      containers:
+        - name: mcp-atomic-settlement
+          image: korenetsacr.azurecr.io/mcp/atomic-settlement:1.1.0-fleetjwt-1
+          imagePullPolicy: Always
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+            - configMapRef:
+                name: mcp-eventhub-config
+                optional: true
+            - secretRef:
+                name: mcp-bus-secrets
+          env:
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-bus-secrets
+                  key: BOND_SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-bus-secrets
+                  key: BOND_SERVICEBUS_CONNECTION_STRING
+            - name: EVENTHUB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-bus-secrets
+                  key: EVENTHUB_CONNECTION_STRING
+            - name: EH_CONSUMER_GROUP
+              value: mcp-atomic-settlement
+            - name: EH_HUBS
+              value: settlement-events,korenet-canonical-events
+            - name: SB_SUBSCRIPTION
+              value: mcp-atomic-settlement
+            # Fleet JWT issuance wiring. Defaults in code already match these;
+            # they are set explicitly so the contract is visible in the manifest.
+            - name: JWT_ISSUANCE_URL
+              value: "http://jwt-issuance-service.korenet-copilot.svc.cluster.local"
+            - name: JWT_ISSUANCE_CALLER_TOKEN_FILE
+              value: "/var/run/secrets/korenet/jwt-issuance/token"
+            - name: KORENET_JWT_SUBJECT
+              value: "mcp-atomic-settlement"
+            - name: KORENET_JWT_AUDIENCE
+              value: "korenet-fleet"
+            - name: KORENET_JWT_ROLE
+              value: "execution_agent"
+            - name: JWT_ISSUANCE_TIMEOUT_MS
+              value: "5000"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: jwt-issuance-caller-token
+              mountPath: /var/run/secrets/korenet/jwt-issuance
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        # Projected ServiceAccount token with the audience the jwt-issuance-service
+        # verifies via TokenReview (JWT_ISSUANCE_CALLER_AUDIENCE=jwt-issuance).
+        # Kubernetes rotates this automatically well before expiry.
+        - name: jwt-issuance-caller-token
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  audience: jwt-issuance
+                  expirationSeconds: 3600
+                  path: token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-atomic-settlement
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-atomic-settlement
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-atomic-settlement
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
+      protocol: TCP

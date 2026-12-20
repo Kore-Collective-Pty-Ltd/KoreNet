@@ -1,0 +1,111 @@
+name: Omniversal Docker Build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/omniversal-docker-build.yml'
+      - 'Infrastructure/blockchain/Dockerfile.omniversal-*'
+      - 'Infrastructure/docker/bridges/Dockerfile.omniversal-bridge'
+      - 'UniversalBridges.Service/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - '.dockerignore'
+      - 'korenet_infrastructure/**'
+      - 'unified_settlement/**'
+      - 'services/shared/**'
+      - 'api/**'
+      - 'config/**'
+      - 'governance/**'
+      - 'settlement_roots/**'
+      - 'symbolic/**'
+      - 'korenet_mtls_config.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bridge:
+    name: Build and check bridge image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            UniversalBridges.Service
+            Infrastructure/blockchain
+            Infrastructure/docker/bridges
+      - name: Build bridge using the repository-root context
+        run: |
+          set -euo pipefail
+          cmp Infrastructure/blockchain/Dockerfile.omniversal-bridge Infrastructure/docker/bridges/Dockerfile.omniversal-bridge
+          docker build --file Infrastructure/blockchain/Dockerfile.omniversal-bridge --tag local/omniversal-bridge:ci .
+      - name: Verify process listeners without external connectivity
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f omniversal-bridge-ci >/dev/null 2>&1 || true' EXIT
+          docker run --detach --network none --name omniversal-bridge-ci \
+            --env 'ASPNETCORE_URLS=http://+:8080;http://+:50051' local/omniversal-bridge:ci
+          for attempt in $(seq 1 30); do
+            if docker exec omniversal-bridge-ci curl -fsS -o /dev/null http://127.0.0.1:8080/health/live; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec omniversal-bridge-ci curl -fsS -o /dev/null http://127.0.0.1:8080/health/live
+          docker exec omniversal-bridge-ci curl -fsS -o /dev/null http://127.0.0.1:8080/health/ready
+          docker exec omniversal-bridge-ci curl -fsS -o /dev/null http://127.0.0.1:9090/metrics
+          docker exec omniversal-bridge-ci sh -c 'test "$(id -u)" -ne 0'
+
+  canonical-api:
+    name: Build SQL API image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: canonical
+            dockerfile: korenet_infrastructure/api/Dockerfile
+          - image: legacy-http
+            dockerfile: Infrastructure/blockchain/Dockerfile.omniversal-payment-processor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Infrastructure/blockchain
+            korenet_infrastructure
+            services/shared
+            api
+            config
+            governance
+            settlement_roots
+            unified_settlement
+            symbolic
+      - name: Build SQL-backed FastAPI image
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          set -euo pipefail
+          docker build --file "$DOCKERFILE" --tag local/korenet-fastapi:ci .
+      - name: Verify SQL driver and source presence offline, without starting payment services
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint python local/korenet-fastapi:ci -c '
+          import ast
+          import os
+          from pathlib import Path
+          from importlib.util import find_spec
+          import pyodbc
+          assert os.geteuid() != 0
+          assert "ODBC Driver 18 for SQL Server" in pyodbc.drivers()
+          assert all(find_spec(n) is None for n in ("psycopg", "psycopg2", "asyncpg"))
+          for name in ("korenet_infrastructure/api/app.py", "korenet_infrastructure/api/unified_settlement_router.py", "unified_settlement/korenet_wiring.py"):
+              ast.parse(Path("/app", name).read_text(encoding="utf-8"))
+          '

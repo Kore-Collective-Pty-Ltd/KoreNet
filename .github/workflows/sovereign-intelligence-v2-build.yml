@@ -1,0 +1,86 @@
+name: Sovereign Intelligence V2 build and package
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-sovereign-gateway-server/**'
+      - 'services/mcp-entra-edge/**'
+      - 'integrations/chatgpt/korenet-sovereign-intelligence/**'
+      - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
+      - 'config/usettl/**'
+      - 'config/certification/omega-certification-evidence.v1.json'
+      - '.github/workflows/sovereign-intelligence-v2-build.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked gateway dependencies
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: npm ci --ignore-scripts
+      - name: Compile gateway
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: npm run build
+      - name: Test Omega and MQSGA contracts
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs tests/executorRead.test.cjs
+      - name: Test durable Node Desk records
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
+      - name: Test amount-bearing Node Desk and USETTL registry boundary
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test tests/nodeDeskSettlement.test.cjs tests/nodeDeskAmountBearing.integration.test.cjs tests/usettlRegistryBundle.test.cjs tests/usettlKsscpRegistry.test.cjs
+      - name: Validate plugin identity and package
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import zipfile
+          root = Path('integrations/chatgpt/korenet-sovereign-intelligence')
+          manifest = json.loads((root / 'plugin.json').read_text())
+          mcp = json.loads((root / 'mcp.json').read_text())
+          assert manifest['name'] == 'korenet-sovereign-intelligence'
+          assert mcp['mcpServers']['korenet-sovereign'] == {
+              'type': 'streamable-http',
+              'url': 'https://mcp-sovereign-entra.korenet.cloud/mcp',
+          }
+          auth = manifest['extensions']['com.openai']['mcpServers']['korenet-sovereign']['auth']
+          assert auth['type'] == 'oauth'
+          assert auth['client']['mode'] == 'provided'
+          assert 'clientSecret' not in auth['client']
+          assert 'https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation' in auth['baseScopes']
+          for key in ('composerIcon', 'logo'):
+              assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
+          for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor'):
+              skill = root / 'skills' / name / 'SKILL.md'
+              assert skill.is_file() and ('name: ' + name + '\n') in skill.read_text()
+          gateway = Path('Tools/mcp-sovereign-gateway-server/src/index.ts').read_text()
+          policy = Path('services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml').read_text()
+          for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements'):
+              assert f"case '{name}':" in gateway
+              assert f"  {name}: READ" in policy
+          out = Path('artifacts')
+          out.mkdir(exist_ok=True)
+          with zipfile.ZipFile(out / 'korenet-sovereign-intelligence-v2.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+              for f in sorted(root.rglob('*')):
+                  if f.is_file():
+                      assert not f.is_symlink()
+                      assert f.name not in {'.env', 'credentials.json'}
+                      z.write(f, f.relative_to(root))
+          PY
+          sha256sum artifacts/korenet-sovereign-intelligence-v2.zip > artifacts/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-intelligence-v2-package
+          path: artifacts/
+          if-no-files-found: error
+# Package creation only; no environment mutation, plugin publication, or deploy.
