@@ -1823,16 +1823,6 @@ def execute_ef_migrations(
             # obj/ is excluded from the image (no project.assets.json), and
             # 'dotnet ef' does not restore implicitly - restore first or every
             # project fails with NETSDK1004.
-            # Keep compiler/build-server processes from accumulating across 30+
-            # serial project builds in one pod; a leaked server carries static
-            # state and memory pressure forward into later projects.
-            subprocess.run(
-                ["dotnet", "build-server", "shutdown"],
-                capture_output=True,
-                text=True,
-                timeout=120,
-                env=env,
-            )
             restore = subprocess.run(
                 ["dotnet", "restore", proj_path, "--nologo"],
                 capture_output=True,
@@ -1857,6 +1847,29 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
+            # Build explicitly first: surfaces real compiler errors in the log
+            # (dotnet ef builds at quiet verbosity and hides them), then ef runs
+            # with --no-build so its internal rebuild quirks cannot bite.
+            build_proc = subprocess.run(
+                ["dotnet", "build", proj_path, "--no-restore", "--nologo", "-v", "m", "/p:PublishAot=false"],
+                capture_output=True, text=True, timeout=1200, env=env,
+            )
+            build_output = ((build_proc.stdout or "") + (build_proc.stderr or "")).strip()
+            if build_proc.returncode != 0:
+                err_lines = [l for l in build_output.splitlines() if "error CS" in l or "error MSB" in l or "error NETSDK" in l or " error " in l]
+                first_errors = "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
+                proj_result["error"] = f"dotnet build failed (exit {build_proc.returncode})"
+                proj_result["output"] = build_output[-3000:]
+                logger.error(
+                    "[EF] FAIL %s (build exit %s): %s",
+                    context,
+                    build_proc.returncode,
+                    first_errors[-500:],
+                )
+                summary_lines.append(f"  FAIL  {context}: build exit {build_proc.returncode}")
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
@@ -1870,6 +1883,7 @@ def execute_ef_migrations(
                 context,
                 "--connection",
                 conn,
+                "--no-build",
             ]
             proc = subprocess.run(
                 cmd, capture_output=True, text=True, timeout=1200, env=env
