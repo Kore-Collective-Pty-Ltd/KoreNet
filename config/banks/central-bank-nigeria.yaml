@@ -1,0 +1,16 @@
+bankCode: CBN
+bankName: Central Bank of Nigeria
+swiftCode: CBNINGLA
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: NG
+  regulator: CBN
+  region: AFRICA
+  timezone: Africa/Lagos
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

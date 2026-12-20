@@ -1,0 +1,5 @@
+{
+  "schema": "korenet.bank-handover-overrides.v1",
+  "description": "Owner-set per-bank edge handover transport pins consumed by Scripts/generate_global_bank_handover_matrix.py. Key: bankNodeId. 'transports' is the ordered try-list for edge delivery — a subset of [\"direct\", \"qsm\"]; an empty list disables edge handover for that bank (fail-closed). Absent members use the default [\"direct\", \"qsm\"] ordering.",
+  "overrides": {}
+}

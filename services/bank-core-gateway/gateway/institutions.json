@@ -355,6 +355,11 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-021583773",
         "accountName": "Quei Architects Pty Ltd",
         "accountType": "CUSTOMER"
+      },
+      "050042726": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-050042726",
+        "accountName": "INDEXA SOUTH AFRICA (PTY) LTD",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1902,17 +1907,15 @@
         "accountType": "OPERATING",
         "evidence": "member postingAccountId - usettl registry sync"
       },
-      "BANKOFJAPAN-SETTLEMENT-USD": {
-        "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
-        "accountName": "Bank Of Japan Settlement USD Account",
-        "accountType": "NOSTRO",
-        "evidence": "merged from bank-of-japan connector key - same central bank under two connector keys"
-      },
       "BANKOFJAPAN-TREASURY-USD": {
         "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-TREASURY-USD",
         "accountName": "Bank Of Japan Treasury USD Account",
-        "accountType": "TREASURY",
-        "evidence": "merged from bank-of-japan connector key - same central bank under two connector keys"
+        "accountType": "TREASURY"
+      },
+      "BANKOFJAPAN-SETTLEMENT-USD": {
+        "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
+        "accountName": "Bank Of Japan Settlement USD Account",
+        "accountType": "NOSTRO"
       }
     }
   },

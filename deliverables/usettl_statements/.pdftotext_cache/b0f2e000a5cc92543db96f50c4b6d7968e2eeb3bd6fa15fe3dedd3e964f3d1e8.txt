@@ -1,0 +1,246 @@
+TL CONSO
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-DE-ACCTS-20261210 · FREESTH
+
+ISSUE -- supersedes prior statements · accts 1 · vaults 2 · credit 0 · instr 0
+
+N
+
+De Nederlandsche Bank · node desks de-nederlandse-bank · BIC FLORNL2A · issued 2026-12-10T03:45Z
+
+USET
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- FLORNL2A-EUR-TREASURY · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-DE-ACCTS-20261210
+
+DE
+
+Vault base evidence -- FLORNL2A_EUR_CORRIDOR · type config vault/corridor topology
+
+Source: config\vaults\omega777-nl-nostro-estate.v1.yaml
+
+R T I UM ·
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+NOSTRO-DNB-EUR-001 De Nederlandsche Bank · FLORNL2A · BAP-FLORNL2A-NL-001 · edge-dnb-westeurope
+
+CCY EUR
+
+Facility / Balance
+config vault/corridor topology · E001+E001+E001+E001+E001
+
+4 · VAULT INVENTORY
+
+Vault Id FLORNL2A-EUR-TREASURY
+
+Type / custody
+NOT EVIDENCED
+
+FLORNL2A_EUR_CORRIDOR NOT EVIDENCED
+
+Currency
+NOT EVIDENCED
+EUR
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E001
+E001
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+NOSTRO-DNB-EUR-0 NOT EVIDENCED 01
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing BAP-FLORNL2A-NL-001
+
+Evidence
+E001+E001+E 001+E001+E0 01
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T14:42:34.999Z post=True read=True sync=True -·0 SWIFT, SEPA, RTGS E002+E003+E004
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-FLORNL2A-KORE-CENTRAL-NL-001 de-nederlandse-bank agent-de-nederlandse-bank FLORNL2A-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-FLORNL2A-KORE-CENTRAL-NL-001 MANDATE-BAP-FLORNL2A-KORE-CENTRAL-NL-001 DEL-BAP-FLORNL2A-KORE-CENTRAL-NL-001 KSSCP-CERT-BAP-FLORNL2A-KORE-CENTRAL-NL-001 NL 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-FLORNL2A-KORE-CENTRAL-NL-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro target2, tips, sepa, ledger treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+E002+E00
+
+separately signed artifact is supplied 3+E004
+
+NOT EVIDENCED unless
+
+E002+E00
+
+separately signed artifact is supplied 3+E004
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-DE-NEDERLANDSE-BANK-20261210_034500 2026-12-10 03:45:00 UTC 9de3f6b4a18a5a5914fc495dbd8a77ad510ab80639a159ce7a8209e3148ea571 FLORNL2A: ISO 9362 correspondent directory match: DE NEDERLANDSCHE BANK N.V Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005
+
+Source artifact config\vaults\omega777-nl-nostro-estate.v1.yaml config/usettl/member-bank-roots.json site\usettl\banks\de-nederlandse-bank\USETTL_PAIRING_MANIFEST_DE_NEDERLANDSE_BANK.docx site\usettl\banks\de-nederlandse-bank\USETTL_MANIFEST_DE_NEDERLANDSE_BANK.pdf config/accounts/correspondents/europe_west-2.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:00 UTC. Payload SHA-256 9de3f6b4a18a5a5914fc495dbd8a77ad510ab80639a159ce7a8209e3148ea571.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:00 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ De Nederlandsche Bank node desk
+
+SEALED · USETTL
+
+

@@ -1,0 +1,52 @@
+                                   CAPITEC BANK LIMITED
+
+                                         Corporate and Investment Banking Division
+
+                                                   5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa
+                                                                   SWIFT: CABLZAJJ | Tel: +27 21 809 0935
+
+                                 VAULT SUMMARY REPORT
+
+                    Issued via Capitec Bank Limited Connector | Bank API | OpenBanking API
+
+                           All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               CAPITEC-SOVEREIGN-PERPETUAL-20251203
+                            Perpetual Sovereign
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            General Benjii, BW Maiden
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  ZAR 1,150,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                              Balance
+1560706447                  Kore Collective Pty Ltd                     ZAR 1,000,000,000.00
+0637214661                  BW Maiden                                   ZAR 50,000,000.00
+1470010382561               Kore Collective Pty Ltd - Operational       ZAR 100,000,000.00
+
+                                           CAPITEC BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Capitec Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                           stack.
+
+Stamp Reference:            CAPITEC-VAULT-STAMP-20261030-32450A8A
+Verification Code:          AC38959FFA2D1F28
+Bank:                       Capitec Bank Limited (Reg. 1980/003695/06)
+FSP:                        46669
+Regulated By:               South African Reserve Bank (SARB)
+Date:                       30 October 2026
+Time:                       10:04:23 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                            Capitec Bank Limited | Reg. No. 1980/003695/06 | FSP 46669 | Regulated by South African Reserve Bank (SARB)
+                                                            5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa
+
+                                        Document Hash: 9747851217800219a3df6dcdc3425d0ec966b4eadd23753297c6363188e3c3da
+

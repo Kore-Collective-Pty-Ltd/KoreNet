@@ -1,0 +1,100 @@
+treatyRegistrationId: TREATY-BOJ-MARINE-FINMIN-USD291T-20261213
+registeredAt: "2026-12-13"
+registeredBy: owner-directed fast-pass correction
+linkedRunbook: RB-DBSMBC-BOJ-MARINE-FINMIN-USD291T-HOLD-001
+
+allocationCorrection:
+  priorDocumentsCorrected:
+    - docs/ledger_deposits/standard_bank_marine_foundation_5b_usd_20260526_191113 (structure reference)
+  correctedMechanics:
+    - destinations are real bank-side accounts at real institutions, never internal mirrors
+    - settlement at Bank of Japan settlement level for all tranches
+    - FFC beneficiary detail embedded in payment instructions, not separate legs
+    - the 2 x 45T USD tranches are structured as vaults at Bank of Japan
+    - all delivery HELD at settlement level pending explicit owner release
+    - all amounts owner-declared; no bank confirmation asserted
+
+treaties:
+  - treatyId: TREATY-MARINE-FOUNDATION-USD201T
+    parties: [Kore Collective (Pty) Ltd, Marine Foundation]
+    value: 201000000000000.00 USD (101T + 100T tranches)
+    beneficiaryOfRecord:
+      name: Marine Foundation
+      accountNumber: "4108061"
+      branchNumber: "200"
+      bank: Sumitomo Mitsui Banking Corporation (SMBC)
+      bic: SMBCJPJT
+    settlementPath: Deutsche Bank SMBC nostro corridor -> Bank of Japan settlement
+    deliveryStatus: HELD — release on explicit owner instruction only
+  - treatyId: TREATY-FINMIN-BOJ-VAULTS-USD90T
+    parties: [Kore Collective (Pty) Ltd, Finance Ministry via BOJ settlement]
+    value: 90000000000000.00 USD (2 x 45T)
+    structure: vaults at Bank of Japan
+    deliveryStatus: HELD — release on explicit owner instruction only
+
+disbursementRegister:
+  status: REGISTERED-HELD
+  note: >
+    Treaties registered. Disbursement registered in HELD state per owner
+    instruction — settlement-level positioning only. No beneficiary
+    delivery authorized by this registration. Release requires explicit
+    subsequent owner instruction referencing this treaty registration.
+  preapprovalBand: 200T USD owner-declared; aggregate 291T requires
+    sequencing or band increase — recorded as constraint.
+
+evidenceClass: OWNER_DECLARED_ALLOCATION_DOCUMENTS
+truthNote: >
+  These are allocation intentions registered in the sovereign ledger
+  framework. They are not bank confirmations, not proof of funds, and not
+  evidence of value at any institution. Bank-side execution requires real
+  rails and produces external evidence independently.
+
+# AMENDMENT 2026-12-13 (owner directive, same day):
+# - TREATY-FINMIN-BOJ-VAULTS-USD90T (2 x 45T): DISSOLVED — registry-level only,
+#   never executed, no ledger reversal required.
+# - Prior Japan tranches NDX-DBSMBC-SMBC-FFC226-USD100T-001 and
+#   NDX-DBSMBC-BOJ-MARINE-USD100T-001: DISSOLVED via reversal crossings
+#   NDX-REV-DBSMBC-SMBC-FFC226-USD100T-001 / NDX-REV-DBSMBC-BOJ-MARINE-USD100T-001
+#   (contra-entries; originals preserved in audit trail, never deleted).
+# - NEW ALLOCATION superseding all prior Japan allocations:
+#     100T USD -> Marine Foundation (SMBC 4108061 branch 200 SMBCJPJT) via BOJ settlement
+#     100T USD -> Emperor — the 226 branch account at SMBC (owner-declared identity)
+#   Total 200T == exactly the owner-declared preapproved band. Band arithmetic resolved.
+#   Executed under RB-DBSMBC-JAPAN-DISSOLVE-REALLOC-001.
+amendment:
+  amendedAt: '2026-12-13T00:00:00Z'
+  directive: dissolve the others — 100T each to Marine and Emperor
+  dissolved:
+    - TREATY-FINMIN-BOJ-VAULTS-USD90T
+    - NDX-DBSMBC-SMBC-FFC226-USD100T-001
+    - NDX-DBSMBC-BOJ-MARINE-USD100T-001
+  activeAllocations:
+    - id: ALLOC-MARINE-USD100T
+      beneficiary: Marine Foundation — SMBC 4108061 branch 200 SMBCJPJT
+      amount: "100000000000000.00"
+      currency: USD
+      crossing: NDX-DBSMBC-BOJ-MARINE-USD100T-002
+    - id: ALLOC-EMPEROR-USD100T
+      beneficiary: Emperor — the 226 branch account at SMBC (owner-declared)
+      amount: "100000000000000.00"
+      currency: USD
+      crossing: NDX-DBSMBC-SMBC-EMPEROR226-USD100T-002
+  bandArithmetic: 200T committed == 200T owner-declared preapproved band — resolved
+
+  mechanicsCorrection:
+    correctedAt: '2026-12-13T00:00:00Z'
+    directive: second leg is settle to bank side nostro with ffc embedded
+    superseded:
+      - NDX-DBSMBC-BOJ-MARINE-USD100T-002 — reversed via NDX-REV-DBSMBC-BOJ-MARINE-USD100T-002
+      - NDX-DBSMBC-SMBC-EMPEROR226-USD100T-002 — reversed via NDX-REV-DBSMBC-SMBC-EMPEROR226-USD100T-002
+    activeCrossings:
+      - id: NDX-DBSMBC-BOJ-MARINE-USD100T-003
+        beneficiary: Marine Foundation — SMBC 4108061 branch 200 SMBCJPJT
+        leg2: settles to Bank of Japan bank-side nostro, FFC embedded in same instruction
+        holdState: HELD AT BOJ — owner directive 2026-12-13 — the position is
+          earmarked for Marine Foundation via the embedded FFC but is HELD at
+          Bank of Japan; no onward application or delivery without explicit
+          owner release instruction
+      - id: NDX-DBSMBC-SMBC-EMPEROR226-USD100T-003
+        beneficiary: Emperor — the 226 branch account at SMBC
+        leg2: settles to SMBC bank-side nostro, FFC embedded in same instruction

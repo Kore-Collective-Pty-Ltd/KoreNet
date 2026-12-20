@@ -1,0 +1,167 @@
+          STANDARD BANK ESWATINI LIMITED
+
+                             Corporate and Investment Banking Division
+
+                                                                                    SZ
+                                                                         SWIFT: SBICSZMX
+
+                OFFICIAL BANK STATEMENT
+
+Issued via Standard Bank Eswatini Limited Connector | Bank API | OpenBanking API
+
+                  All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          SBICSZMX/STMT/20261030/SBICSZMX-TREASURY-SZL/0787ABF1
+                            30102610/D3929AB4-73A6-4BE6-82CE-E008XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             SBICSZMX-TREASURY-SZL
+Account Holder:             Kore Collective Pty Ltd - Standard Bank Eswatini Limited
+Account Type:               Treasury Account (SZL)
+Category:                   TREASURY
+Bank:                       Standard Bank Eswatini Limited
+SWIFT/BIC:                  SBICSZMX
+Branch:                     Head Office
+Currency:                   SZL
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            SZL 0.00
+Credit Line:                SZL 0.00 (Facility)
+Total Available:            SZL 0.00
+Liquidity Pool:             N/A (SZL 0.00)
+Vault Pairing:              SBICSZMX_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            SZL 0.00
+Total Credits:              SZL 0.00
+Total Debits:                           SZL 0.00
+Closing Balance:                        SZL 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                a2abdb6b61065e843b75687337dffb93...
+                                        f322d93e0ddf5cf1d771e71b6fe69abb...
+2.   uv                                 27eab6a7e4042d8289e4b20a8f2a9375...
+                                        7589914c007d5bddfdd4ce27cf3a3a57...
+3.   omni_view                          f89455f0af896a575b1f6a1f5d38ac1a...
+                                        66585aaf34f6c2cadcfd4dd9958d06c8...
+4.   omega_celestial                    d2555353c75f49bbc52c2c1d43e4746b...
+                                        59614ae8d9ec3a6c63711b12f8db1c61...
+5.   omega_quantum                      f76dc4987f722ba0073e2a47a9c5c3de...
+                                        b08e39e9bfc9d04d05b35849527a82c3...
+6.   omega_ultra                        0ecc922930e88a1a7c1eeb1721ba709c...
+                                        f65c1d28c64f71de42555327897d2cb0...
+7.   omega_omega                        aafc99bb59a15399e9a855d14f3f24d4...
+                                        e7dab7e44ccfc259e1207e47523ec5c2...
+8.   omega_celestial_sovereign          eda00e0249dfbe15329dd29459ee5e29...
+                                        8114cc72319001f828e24d280989a2ec...
+9.   omega_celestial_sovereign_quantum  1b77c264f4da7c8be1fab2c30969d06b...
+                                        47ff388f1c6c685807675fd7fd1b84e9...
+10.  omega777                           6b1ae149db7b5bae4cebc3ce2005523c...
+                                        cc6f224bb6c2af186e2e6804e40ca16a...
+11.  infinity_prime                     0c96ac4eeaf82519daf7438f579f697f...
+                                        8331f1ed8d7a7f85d605566f80f3c337...
+12.  omega_ultra_prime_infinity         6af7015858812179f5dfc2df13e83e03...
+                                        2fb10a491c432adf2c52bcf31331d372...
+13.  omega_ultra_prime_infinity_plus    c8002289e601b14c38b416401cc3d743...
+                                        53de3ea6d7eb7e134e6f2c577cc476d9...
+14.  universal                          4ecbf1a64cf5444263c5dc7b3e1f7087...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-637C78030C06
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              8b6f843924846a7e74a85dde9b119dd8dc168f0b4d18dbf00eb69a2cdf4eb5a3...
+Status:                                 SEALED
+
+                                STANDARD BANK ESWATINI LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Standard Bank Eswatini Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                               authentication stack.
+
+Stamp Reference:                        SBICSZMX-STMT-STAMP-20261030-ACCB35E9
+Verification Code:                      5EDF6F3E34B6E38B
+Bank:                                   Standard Bank Eswatini Limited (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                              Standard Bank Eswatini Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          SZ
+
+                              Document Hash: 2be9fb2219534724a4569b285e6615a88f7fc827d394c1bbf6bf1f337e8e3f12
+

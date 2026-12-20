@@ -1,0 +1,42 @@
+# Beneficiary Linked Account — Bryan Wayne Maiden personal account at ADCB
+# Owner-instructed ADCB onboarding 2026-12-10. Bank-side identifiers
+# PENDING_BANK_ISSUE; ADCB confirmation not evidenced.
+
+beneficiaryId: BEN-ADCBAEAA-BWMAIDEN-001
+status: PENDING_VERIFICATION
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Bryan Wayne Maiden"
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+contact:
+  email: bryan@korecollective.co.za
+  phone: "+27738555959"
+
+account:
+  accountNumber: "PENDING_BANK_ISSUE"
+  iban: ""
+  accountName: "Bryan Wayne Maiden - Personal Account"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: AED
+  bankName: "Abu Dhabi Commercial Bank PJSC"
+  swiftCode: ADCBAEAA
+  branchCode: ""
+  country: AE
+
+trustProfile:
+  trusted: false
+  allowedRails:
+    - SWIFT_GPI
+    - CBUAE_RTGS
+    - INTRA_BANK_BOOK_TRANSFER
+
+vaultMapping:
+  vaultId: ADCBAEAA-MAIDEN-SOV-001
+  pairingId: PAIR-ADCBAEAA
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE

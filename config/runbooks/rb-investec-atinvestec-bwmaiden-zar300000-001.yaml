@@ -1,0 +1,13 @@
+runbookId: RB-INVESTEC-ATINVESTEC-BWMAIDEN-ZAR300000-001
+title: ZAR 300k BW Maiden — Investec settlement account at Investec, FFC embedded
+ownerDirective: 300k investec settlement account at investec ffc
+state: EXECUTED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-ATINVESTEC-BWMAIDEN-ZAR300000-001"
+handler: Scripts/rb_investec_atinvestec_bwmaiden_zar300000_001.py
+position:
+  crossing: NDX-INVESTEC-ATINVESTEC-BWMAIDEN-ZAR300000-001
+  amount: "300000.00"
+  currency: ZAR
+  placement: Investec settlement account at Investec
+  ffc: Bryan Wayne Maiden signature account 10277185279 branch 051001, embedded in the same instruction
+truthNote: member-node delivery per signed-manifest admission chain; no transmission exists.

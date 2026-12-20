@@ -1,4 +1,4 @@
-﻿using KoreNet.API.Models;
+using KoreNet.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.IO;
@@ -95,7 +95,35 @@ namespace KoreNet.API.Controllers
                         Message = "Request timestamp outside acceptable window"
                     });
                 }
-                var payloadJson = JsonSerializer.Serialize(request);
+                // Validate the signature over a canonical form derived from the exact
+                // request bytes as received: the signature property is excised (a payload
+                // cannot sign itself) and the rest re-serialized compactly in document
+                // order — the same canonicalization the off-platform LICK signers use.
+                // Re-serializing the bound model instead would make validity depend on
+                // System.Text.Json layout details no external signer can reproduce.
+                string payloadJson = string.Empty;
+                if (Request.Body.CanSeek)
+                {
+                    Request.Body.Position = 0;
+                    using (var rawReader = new StreamReader(Request.Body, leaveOpen: true))
+                    {
+                        payloadJson = await rawReader.ReadToEndAsync();
+                        Request.Body.Position = 0;
+                    }
+                }
+                if (string.IsNullOrEmpty(payloadJson))
+                {
+                    // Fail closed rather than validate a payload the caller did not send:
+                    // if the body cannot be re-read we cannot establish what was signed.
+                    _logger.LogWarning("Onboard signature validation: request body not re-readable");
+                    _telemetry.RecordInvalidPayload("body_unreadable", clientIp);
+                    return Unauthorized(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "Invalid payload signature"
+                    });
+                }
+                payloadJson = OnboardingSecurityService.CanonicalizeForSigning(payloadJson);
                 var signatureValid = await _security.ValidateSignatureAsync(
                     payloadJson, request.Signature, request.Timestamp.ToString());
                 if (!signatureValid)

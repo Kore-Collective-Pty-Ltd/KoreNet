@@ -1,0 +1,83 @@
+# Enrollment record for the INTERNAL Benjii twin instances registered with the
+# single-authority Benjii Prime federation plane (SINGLE_AUTHORITY), live on
+# FastAPI at /api/v1/benjii/twin since the NEXUS hardening release (PR #9335,
+# merge 8b4e83dec05d).
+#
+# Unlike config/federation/general-benjii-external-enrollment.v1.yaml (the
+# NOT_VERIFIED external Kore.ai system), every instance here is KORENET_HOSTED,
+# was probed live (HTTP 200 /health) immediately before registration, and was
+# registered through the authenticated federated endpoint on 2026-12-18.
+#
+# This file is a declaration of operational instance metadata only: it moves no
+# money, sends no messages, holds no credentials and grants no authority.
+# Registration state is durable in the cluster federation state store; this is
+# the repo-side evidence mirror.
+schema: korenet.internal-benjii-twin-enrollment/v1
+mode: SINGLE_AUTHORITY
+authority: benjii-prime
+authorityKoreIdPattern: KID-AGT-PRIME-<date>-<hex>
+federationEndpoint: https://fastapi.korenet.cloud/api/v1/benjii/twin
+registeredAt: "2026-12-18T23:20Z"
+registeredBy: owner-instruction (Bryan Maiden) via Devin
+alignmentSnapshot:
+  authority: benjii-prime
+  authorityMode: SINGLE_AUTHORITY
+  aligned: 4
+  quarantined: 0
+  snapshotAt: "2026-12-18T23:22:32.854374+00:00"
+  crossPodCoherence: VERIFIED
+
+twins:
+  - instanceId: general-benjii
+    module: GeneralBenjiiCommandCenter
+    version: "7.7.7"
+    endpoint: http://benjii.default.svc.cluster.local
+    koreId: KID-AGT-GENERAL-BENJII-20261218-7294d5d1373c
+    state: ALIGNED
+    evidence:
+      - { kind: HTTP_PROBE, result: OK, ref: "GET /health 200 module=GeneralBenjiiCommandCenter version=7.7.7 (in-cluster, pre-registration)" }
+      - { kind: REGISTRATION, result: OK, ref: "POST /api/v1/benjii/twin/register 200 state=ALIGNED koreIdValid=true" }
+      - { kind: HEARTBEAT, result: OK, ref: "POST .../heartbeat 200 with live health stateSummary" }
+  - instanceId: general-benjii-commandcenter
+    module: GeneralBenjiiCommandCenter
+    version: "7.7.7"
+    endpoint: http://korenet-benjii-commandcenter.default.svc.cluster.local
+    koreId: KID-AGT-BENJII-COMMANDCENTER-20261218-f579c885d6d4
+    state: ALIGNED
+    evidence:
+      - { kind: HTTP_PROBE, result: OK, ref: "GET /health 200 module=GeneralBenjiiCommandCenter version=7.7.7 (in-cluster, pre-registration)" }
+      - { kind: REGISTRATION, result: OK, ref: "POST /api/v1/benjii/twin/register 200 state=ALIGNED koreIdValid=true" }
+      - { kind: HEARTBEAT, result: OK, ref: "POST .../heartbeat 200 with live health stateSummary" }
+  - instanceId: general-benjii-allocation
+    module: GeneralBenjiiAllocation
+    version: "7.7.7"
+    endpoint: http://korenet-benjii-allocation.default.svc.cluster.local
+    koreId: KID-AGT-BENJII-ALLOCATION-20261218-f23b6dcb9b3b
+    state: ALIGNED
+    evidence:
+      - { kind: HTTP_PROBE, result: OK, ref: "GET /health 200 module=GeneralBenjiiAllocation version=7.7.7 (in-cluster, pre-registration)" }
+      - { kind: REGISTRATION, result: OK, ref: "POST /api/v1/benjii/twin/register 200 state=ALIGNED koreIdValid=true" }
+      - { kind: HEARTBEAT, result: OK, ref: "POST .../heartbeat 200 with live health stateSummary" }
+  - instanceId: benjii-controlplane
+    module: benjii-controlplane
+    version: "1.0.0"
+    endpoint: http://benjii-controlplane.default.svc.cluster.local
+    koreId: KID-AGT-BENJII-CONTROLPLANE-20261218-ef5c00f4522b
+    state: ALIGNED
+    evidence:
+      - { kind: HTTP_PROBE, result: OK, ref: "GET /health 200 service=benjii-controlplane (in-cluster, pre-registration)" }
+      - { kind: REGISTRATION, result: OK, ref: "POST /api/v1/benjii/twin/register 200 state=ALIGNED koreIdValid=true" }
+      - { kind: HEARTBEAT, result: OK, ref: "POST .../heartbeat 200 with live health stateSummary" }
+
+# Deliberate exclusions (honest scoping):
+excluded:
+  - { id: benjii-dashboard, reason: "Dashboard UI, not a Benjii agent instance — nothing to align." }
+  - { id: benjii-install, reason: "Installer tooling, not a Benjii agent instance." }
+  - { id: benjii-prime-staging, reason: "It IS the prime authority (same KID-AGT-PRIME authority), not a twin." }
+  - { id: SN-AI-GENERAL-BENJII-EXTERNAL, reason: "External Kore.ai system remains NOT_VERIFIED — no operator-supplied endpoint/auth evidence; see general-benjii-external-enrollment.v1.yaml." }
+
+# Identity note: KoreIDs use the platform's self-asserted agent-identity
+# convention evidenced by the prime authority (KID-AGT-<NAME>-<date>-<hex>).
+# The legacy v7.7.7 instances predate self-registration capability, so the
+# bindings were recorded here by the owner-instructed registration plane —
+# which is what the federation registry exists for.
