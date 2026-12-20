@@ -1,7 +1,0 @@
-<Project>
-  <!--
-    Local targets shadow for KoreNetMobileApp. Intentionally empty so the
-    repository-root Directory.Build.targets (gRPC proto generation message)
-    does not run for this MAUI app.
-  -->
-</Project>
