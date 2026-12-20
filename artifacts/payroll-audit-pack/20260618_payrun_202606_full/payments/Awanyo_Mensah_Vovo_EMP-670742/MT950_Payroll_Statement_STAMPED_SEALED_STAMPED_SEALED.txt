@@ -9,7 +9,7 @@ UETR          : 4421cdaf-c472-4aaf-ab04-4d6cb16813bf
 To Account    : TG53TG0550170814001843100140
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:41Z
 Entry Dir     : CREDIT

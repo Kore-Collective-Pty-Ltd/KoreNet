@@ -1,4 +1,4 @@
-# Investec infinity accounts (IsInfinityAccount=true)  pairing ID in comment
+# Investec infinity accounts (IsInfinityAccount=true)  pairing ID in comment
 50023258486  # disputed nostro / runbook source
 1014032004  # PAIR-D5B6D03759CE3DD1
 1015752799  # PAIR-84A465EEB6534CC8

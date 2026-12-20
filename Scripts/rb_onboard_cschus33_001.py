@@ -108,12 +108,23 @@ def subscription_exists() -> bool:
     return (
         run(
             [
-                "az", "servicebus", "topic", "subscription", "show",
-                "--namespace-name", SB_NAMESPACE,
-                "--resource-group", SB_RESOURCE_GROUP,
-                "--topic-name", SB_TOPIC,
-                "-n", SB_SUBSCRIPTION,
-                "--query", "status", "-o", "tsv",
+                "az",
+                "servicebus",
+                "topic",
+                "subscription",
+                "show",
+                "--namespace-name",
+                SB_NAMESPACE,
+                "--resource-group",
+                SB_RESOURCE_GROUP,
+                "--topic-name",
+                SB_TOPIC,
+                "-n",
+                SB_SUBSCRIPTION,
+                "--query",
+                "status",
+                "-o",
+                "tsv",
             ]
         ).stdout.strip()
         == "Active"
@@ -122,8 +133,11 @@ def subscription_exists() -> bool:
 
 def secrets_present() -> bool:
     proc = kubectl(
-        "get", "secret", SECRETS_NAME,
-        "-o", "jsonpath={.data}",
+        "get",
+        "secret",
+        SECRETS_NAME,
+        "-o",
+        "jsonpath={.data}",
         ns=NAMESPACE,
     )
     return proc.returncode == 0 and bool(proc.stdout.strip())
@@ -131,8 +145,11 @@ def secrets_present() -> bool:
 
 def deployment_ready() -> tuple[bool, str]:
     proc = kubectl(
-        "get", "deploy", DEPLOYMENT,
-        "-o", "jsonpath={.status.readyReplicas}/{.spec.replicas} "
+        "get",
+        "deploy",
+        DEPLOYMENT,
+        "-o",
+        "jsonpath={.status.readyReplicas}/{.spec.replicas} "
         "{.spec.template.spec.containers[0].image}",
         ns=NAMESPACE,
     )
@@ -145,16 +162,18 @@ def deployment_ready() -> tuple[bool, str]:
 
 def deployment_env_ok() -> bool:
     proc = kubectl(
-        "get", "deploy", DEPLOYMENT,
-        "-o", "jsonpath={.spec.template.spec.containers[0].env}",
+        "get",
+        "deploy",
+        DEPLOYMENT,
+        "-o",
+        "jsonpath={.spec.template.spec.containers[0].env}",
         ns=NAMESPACE,
     )
     if proc.returncode != 0:
         return False
     env = proc.stdout
     return all(
-        token in env
-        for token in (BANK_KEY, BANK_BIC, SB_SUBSCRIPTION, SB_TOPIC)
+        token in env for token in (BANK_KEY, BANK_BIC, SB_SUBSCRIPTION, SB_TOPIC)
     )
 
 
@@ -165,43 +184,58 @@ def apply_agent_deployment() -> subprocess.CompletedProcess:
         "metadata": {"name": DEPLOYMENT, "namespace": NAMESPACE},
         "spec": {
             "replicas": 1,
-            "selector": {"matchLabels": {"app": "bank-agent-node",
-                                       "bank": BANK_SLUG}},
+            "selector": {"matchLabels": {"app": "bank-agent-node", "bank": BANK_SLUG}},
             "template": {
-                "metadata": {"labels": {"app": "bank-agent-node",
-                                        "bank": BANK_SLUG}},
+                "metadata": {"labels": {"app": "bank-agent-node", "bank": BANK_SLUG}},
                 "spec": {
-                    "containers": [{
-                        "name": "bank-agent-node",
-                        "image": IMAGE,
-                        "env": [
-                            {"name": "KORENET_BANK_SLUG", "value": BANK_SLUG},
-                            {"name": "KORENET_BANK_KEY", "value": BANK_KEY},
-                            {"name": "KORENET_BANK_BIC", "value": BANK_BIC},
-                            {"name": "KORENET_EDGE_REGION",
-                             "value": "southafricanorth"},
-                            {"name": "BANK_SERVICE_BUS_TOPIC",
-                             "value": SB_TOPIC},
-                            {"name": "BANK_SERVICE_BUS_SUBSCRIPTION",
-                             "value": SB_SUBSCRIPTION},
-                            {"name": "SERVICE_BUS_CONNECTION",
-                             "valueFrom": {"secretKeyRef": {
-                                 "name": SECRETS_NAME,
-                                 "key": "serviceBusConnection"}}},
-                            {"name": "ICI_WEBHOOK_SECRET",
-                             "valueFrom": {"secretKeyRef": {
-                                 "name": SECRETS_NAME,
-                                 "key": "iciWebhookSecret"}}},
-                        ],
-                    }],
+                    "containers": [
+                        {
+                            "name": "bank-agent-node",
+                            "image": IMAGE,
+                            "env": [
+                                {"name": "KORENET_BANK_SLUG", "value": BANK_SLUG},
+                                {"name": "KORENET_BANK_KEY", "value": BANK_KEY},
+                                {"name": "KORENET_BANK_BIC", "value": BANK_BIC},
+                                {
+                                    "name": "KORENET_EDGE_REGION",
+                                    "value": "southafricanorth",
+                                },
+                                {"name": "BANK_SERVICE_BUS_TOPIC", "value": SB_TOPIC},
+                                {
+                                    "name": "BANK_SERVICE_BUS_SUBSCRIPTION",
+                                    "value": SB_SUBSCRIPTION,
+                                },
+                                {
+                                    "name": "SERVICE_BUS_CONNECTION",
+                                    "valueFrom": {
+                                        "secretKeyRef": {
+                                            "name": SECRETS_NAME,
+                                            "key": "serviceBusConnection",
+                                        }
+                                    },
+                                },
+                                {
+                                    "name": "ICI_WEBHOOK_SECRET",
+                                    "valueFrom": {
+                                        "secretKeyRef": {
+                                            "name": SECRETS_NAME,
+                                            "key": "iciWebhookSecret",
+                                        }
+                                    },
+                                },
+                            ],
+                        }
+                    ],
                 },
             },
         },
     }
     proc = subprocess.Popen(
         ["kubectl", "--context", CLUSTER, "apply", "-f", "-"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, text=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
     )
     out, err = proc.communicate(json.dumps(manifest))
     return subprocess.CompletedProcess(proc.args, proc.returncode, out, err)
@@ -235,8 +269,12 @@ def main() -> int:
         else:
             proc = kubectl("create", "ns", NAMESPACE)
             if proc.returncode != 0:
-                emit("FAILED", f"namespace create failed: {proc.stderr[:300]}",
-                     correlation_id, stage="namespace")
+                emit(
+                    "FAILED",
+                    f"namespace create failed: {proc.stderr[:300]}",
+                    correlation_id,
+                    stage="namespace",
+                )
                 return 6
             steps["namespace"] = "CREATED"
     else:
@@ -246,17 +284,30 @@ def main() -> int:
         if not execute:
             steps["subscription"] = "WOULD_CREATE"
         else:
-            proc = run([
-                "az", "servicebus", "topic", "subscription", "create",
-                "--namespace-name", SB_NAMESPACE,
-                "--resource-group", SB_RESOURCE_GROUP,
-                "--topic-name", SB_TOPIC,
-                "-n", SB_SUBSCRIPTION,
-            ])
+            proc = run(
+                [
+                    "az",
+                    "servicebus",
+                    "topic",
+                    "subscription",
+                    "create",
+                    "--namespace-name",
+                    SB_NAMESPACE,
+                    "--resource-group",
+                    SB_RESOURCE_GROUP,
+                    "--topic-name",
+                    SB_TOPIC,
+                    "-n",
+                    SB_SUBSCRIPTION,
+                ]
+            )
             if proc.returncode != 0:
-                emit("FAILED",
-                     f"subscription create failed: {proc.stderr[:300]}",
-                     correlation_id, stage="subscription")
+                emit(
+                    "FAILED",
+                    f"subscription create failed: {proc.stderr[:300]}",
+                    correlation_id,
+                    stage="subscription",
+                )
                 return 6
             steps["subscription"] = "CREATED"
     else:
@@ -275,23 +326,39 @@ def main() -> int:
         if not execute:
             steps["agentDeployment"] = f"WOULD_CREATE ({detail})"
         elif steps.get("secrets") == "PENDING_CREDENTIAL_ISSUANCE":
-            emit("FAILED",
-                 "cannot deploy agent without edge-gateway-secrets",
-                 correlation_id, stage="agentDeployment")
+            emit(
+                "FAILED",
+                "cannot deploy agent without edge-gateway-secrets",
+                correlation_id,
+                stage="agentDeployment",
+            )
             return 6
         else:
             proc = apply_agent_deployment()
             if proc.returncode != 0:
-                emit("FAILED", f"deployment apply failed: {proc.stderr[:300]}",
-                     correlation_id, stage="agentDeployment")
+                emit(
+                    "FAILED",
+                    f"deployment apply failed: {proc.stderr[:300]}",
+                    correlation_id,
+                    stage="agentDeployment",
+                )
                 return 6
-            kubectl("rollout", "status", f"deploy/{DEPLOYMENT}",
-                    "--timeout=180s", ns=NAMESPACE)
+            kubectl(
+                "rollout",
+                "status",
+                f"deploy/{DEPLOYMENT}",
+                "--timeout=180s",
+                ns=NAMESPACE,
+            )
             ready, detail = deployment_ready()
             steps["agentDeployment"] = "APPLIED" if ready else f"FAILED ({detail})"
             if not ready:
-                emit("FAILED", f"deployment not ready: {detail}",
-                     correlation_id, stage="agentDeployment")
+                emit(
+                    "FAILED",
+                    f"deployment not ready: {detail}",
+                    correlation_id,
+                    stage="agentDeployment",
+                )
                 return 6
     else:
         steps["agentDeployment"] = f"READY ({detail})"
@@ -303,8 +370,10 @@ def main() -> int:
 
     emit(
         "COMPLETED" if execute else "COMPLETED",
-        ("CSCHUS6S shadow substrate verified/provisioned; "
-         "bank-side prerequisites remain pending"),
+        (
+            "CSCHUS6S shadow substrate verified/provisioned; "
+            "bank-side prerequisites remain pending"
+        ),
         correlation_id,
         mode=mode,
         steps=steps,

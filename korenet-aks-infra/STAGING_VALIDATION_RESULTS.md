@@ -4,9 +4,9 @@
 
 The KoreNet staging environment (`akskoreneet-staging`) has been successfully deployed using Terraform and validated with core infrastructure services. This document provides comprehensive test results and recommendations for production deployment.
 
-**Validation Date**: October 21, 2025  
-**Cluster**: `akskoreneet-staging` in `korenet-staging` resource group  
-**Kubernetes Version**: v1.32.7  
+**Validation Date**: October 21, 2025
+**Cluster**: `akskoreneet-staging` in `korenet-staging` resource group
+**Kubernetes Version**: v1.32.7
 **Status**: ✅ **OPERATIONAL** - Ready for application workload testing
 
 ## Infrastructure Deployment Results
@@ -27,7 +27,7 @@ The KoreNet staging environment (`akskoreneet-staging`) has been successfully de
 | DNS Zone | ✅ Created | `korenet-staging.cloud` (Public) |
 | Log Analytics | ✅ Created | `logs-akskoreneet-staging` |
 
-**Total Nodes**: 6 nodes operational (all in "Ready" status)  
+**Total Nodes**: 6 nodes operational (all in "Ready" status)
 **Total Resources**: 15 Terraform-managed resources
 
 ### ⚠️ Partially Deployed (vCPU Quota Constraints)
@@ -54,14 +54,14 @@ The KoreNet staging environment (`akskoreneet-staging`) has been successfully de
 ```bash
 kubectl run curl-test --image=curlimages/curl:latest --rm -it --restart=Never -- curl -I http://nginx-test.default.svc.cluster.local
 ```
-**Result**: ✅ **PASS** - HTTP 200 OK received  
+**Result**: ✅ **PASS** - HTTP 200 OK received
 **Details**: Internal DNS resolution working, pod-to-pod connectivity established
 
 **Test 2: Service Discovery**
 ```bash
 kubectl get svc
 ```
-**Result**: ✅ **PASS** - All services discoverable via DNS  
+**Result**: ✅ **PASS** - All services discoverable via DNS
 **Services Tested**:
 - `postgresql.default.svc.cluster.local:5432` ✅
 - `redis-master.default.svc.cluster.local:6379` ✅
@@ -71,8 +71,8 @@ kubectl get svc
 ```bash
 kubectl expose deployment nginx-test --port=80 --type=LoadBalancer
 ```
-**Result**: ✅ **PASS** - External IP assigned: `51.8.198.82`  
-**Time to Provision**: ~30 seconds  
+**Result**: ✅ **PASS** - External IP assigned: `51.8.198.82`
+**Time to Provision**: ~30 seconds
 **Details**: Azure Load Balancer successfully provisioned and assigned public IP
 
 ### ⚠️ External Access
@@ -81,16 +81,16 @@ kubectl expose deployment nginx-test --port=80 --type=LoadBalancer
 ```bash
 curl -I http://51.8.198.82 --connect-timeout 10
 ```
-**Result**: ⚠️ **TIMEOUT** - Connection timeout after 10 seconds  
-**Expected**: This is normal - no ingress controller installed yet  
+**Result**: ⚠️ **TIMEOUT** - Connection timeout after 10 seconds
+**Expected**: This is normal - no ingress controller installed yet
 **Recommendation**: Install NGINX Ingress Controller for external access
 
 ## Application Services Validation
 
 ### ✅ PostgreSQL Database
 
-**Deployment Method**: Helm (Bitnami chart v18.1.1)  
-**Version**: PostgreSQL 18.0  
+**Deployment Method**: Helm (Bitnami chart v18.1.1)
+**Version**: PostgreSQL 18.0
 **Configuration**:
 - Username: `korenet`
 - Database: `korenet`
@@ -105,7 +105,7 @@ kubectl run psql-test --image=postgres:16 --rm -it --restart=Never \
 ```
 **Result**: ✅ **PASS**
 ```
-                                   version                                    
+                                   version
 ------------------------------------------------------------------------------
  PostgreSQL 18.0 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.2.0, 64-bit
 (1 row)
@@ -119,8 +119,8 @@ postgresql-0     1/1     Running   0          4m10s
 
 ### ✅ Redis Cache
 
-**Deployment Method**: Helm (Bitnami chart v23.2.1)  
-**Version**: Redis 8.2.2  
+**Deployment Method**: Helm (Bitnami chart v23.2.1)
+**Version**: Redis 8.2.2
 **Configuration**:
 - Master: 1 pod, 8Gi persistence, 256Mi memory, 100m CPU
 - Replica: 1 pod, 8Gi persistence
@@ -144,21 +144,21 @@ redis-replicas-0   1/1     Running   0          4m
 
 ### ❌ RabbitMQ Message Queue
 
-**Deployment Method**: Helm (Bitnami chart)  
-**Status**: ❌ **FAILED** - ImagePullBackOff  
-**Error**: `docker.io/bitnami/rabbitmq:4.1.3-debian-12-r1: not found`  
-**Root Cause**: Bitnami subscription changes (free tier limitations)  
-**Action Taken**: Deployment uninstalled  
+**Deployment Method**: Helm (Bitnami chart)
+**Status**: ❌ **FAILED** - ImagePullBackOff
+**Error**: `docker.io/bitnami/rabbitmq:4.1.3-debian-12-r1: not found`
+**Root Cause**: Bitnami subscription changes (free tier limitations)
+**Action Taken**: Deployment uninstalled
 **Recommendation**: Use alternative RabbitMQ image or deploy from official RabbitMQ Helm chart
 
 ## DNS Configuration
 
 ### ✅ Azure DNS Zone Created
 
-**Zone Name**: `korenet-staging.cloud`  
-**Type**: Public  
-**Location**: Global  
-**Resource Group**: `korenet-staging`  
+**Zone Name**: `korenet-staging.cloud`
+**Type**: Public
+**Location**: Global
+**Resource Group**: `korenet-staging`
 **Record Sets**: 2 (SOA and NS records)
 
 **DNS Zone Details**:
@@ -168,8 +168,8 @@ Location    MaxNumberOfRecordSets    Name                   NumberOfRecordSets  
 global      10000                    korenet-staging.cloud  2                     korenet-staging  Public
 ```
 
-**Status**: ✅ Created but not delegated  
-**Next Steps**: 
+**Status**: ✅ Created but not delegated
+**Next Steps**:
 - Add A records for services
 - Configure external-dns for automatic DNS management
 - Or delegate to GoDaddy if preferred
@@ -178,7 +178,7 @@ global      10000                    korenet-staging.cloud  2                   
 
 ### ✅ Network Security Group (NSG)
 
-**NSG Name**: `nsg-aks-staging`  
+**NSG Name**: `nsg-aks-staging`
 **Rules Configured**:
 1. **allow_https** (Priority 1001)
    - Direction: Inbound
@@ -198,7 +198,7 @@ global      10000                    korenet-staging.cloud  2                   
 
 ### ✅ API Server Access
 
-**Authorized IP Ranges**: Configured in Terraform (empty in staging for testing)  
+**Authorized IP Ranges**: Configured in Terraform (empty in staging for testing)
 **Recommendation**: Add specific IP ranges for production:
 - Devin: `52.183.72.253/32`
 - Bryan: `105.184.108.119/32`
@@ -207,7 +207,7 @@ global      10000                    korenet-staging.cloud  2                   
 
 ### ✅ State Resources
 
-**Backend**: Azure Storage Account  
+**Backend**: Azure Storage Account
 **Resources in State**: 15 resources
 
 **State List**:
@@ -269,8 +269,8 @@ aks-systempool-52428231-vmss000001    186m         9%     1456Mi          93%
 
 ### 1. vCPU Quota Exhaustion ⚠️
 
-**Issue**: 9 out of 12 node pools failed to deploy due to insufficient vCPU quota  
-**Impact**: Staging cluster has 6 nodes instead of planned 26 nodes  
+**Issue**: 9 out of 12 node pools failed to deploy due to insufficient vCPU quota
+**Impact**: Staging cluster has 6 nodes instead of planned 26 nodes
 **Quota Limits**:
 - Standard DSv3 Family: 2-4 vCPUs remaining (need 58 vCPUs)
 - Standard ESv3 Family: 2 vCPUs remaining (need 48 vCPUs)
@@ -284,16 +284,16 @@ aks-systempool-52428231-vmss000001    186m         9%     1456Mi          93%
 
 ### 2. RabbitMQ Image Pull Failure ❌
 
-**Issue**: Bitnami RabbitMQ image not available (subscription changes)  
-**Error**: `docker.io/bitnami/rabbitmq:4.1.3-debian-12-r1: not found`  
-**Impact**: RabbitMQ not deployed to staging  
+**Issue**: Bitnami RabbitMQ image not available (subscription changes)
+**Error**: `docker.io/bitnami/rabbitmq:4.1.3-debian-12-r1: not found`
+**Impact**: RabbitMQ not deployed to staging
 **Workaround**: Use official RabbitMQ Helm chart or deploy from Docker Hub official image
 
 ### 3. External Access Timeout ⚠️
 
-**Issue**: LoadBalancer external IP not accessible from internet  
-**Expected**: Normal behavior - no ingress controller installed  
-**Impact**: Cannot test external HTTP/HTTPS access yet  
+**Issue**: LoadBalancer external IP not accessible from internet
+**Expected**: Normal behavior - no ingress controller installed
+**Impact**: Cannot test external HTTP/HTTPS access yet
 **Next Steps**: Install NGINX Ingress Controller
 
 ## Recommendations
@@ -366,9 +366,9 @@ Before deploying to production, ensure:
 
 ### ✅ Ingress Controller Deployment
 
-**Deployment Method**: Helm (ingress-nginx/ingress-nginx)  
-**Namespace**: `ingress-nginx`  
-**Deployment Time**: ~1.5 minutes  
+**Deployment Method**: Helm (ingress-nginx/ingress-nginx)
+**Namespace**: `ingress-nginx`
+**Deployment Time**: ~1.5 minutes
 **Status**: ✅ **DEPLOYED AND OPERATIONAL**
 
 **LoadBalancer Configuration**:
@@ -377,13 +377,13 @@ NAME                       TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S
 ingress-nginx-controller   LoadBalancer   10.0.241.129   134.33.243.179   80:30830/TCP,443:32488/TCP
 ```
 
-**External IP**: `134.33.243.179`  
+**External IP**: `134.33.243.179`
 **Ports**: HTTP (80), HTTPS (443)
 
 ### ✅ Ingress Routing Validation
 
-**Test Application**: nginx-ingress-test (2 replicas)  
-**Service**: ClusterIP on port 80  
+**Test Application**: nginx-ingress-test (2 replicas)
+**Service**: ClusterIP on port 80
 **Ingress Host**: `test.staging.local`
 
 **Ingress Configuration**:
@@ -434,7 +434,7 @@ ETag: "68e54807-267"
 Accept-Ranges: bytes
 ```
 
-**Details**: 
+**Details**:
 - Ingress Controller successfully routing traffic to backend service
 - HTTP headers properly forwarded
 - Connection keep-alive working
@@ -486,9 +486,9 @@ The NGINX Ingress Controller is working correctly for internal cluster traffic. 
 
 ### ✅ ACR Authentication Configuration
 
-**Action**: Configured Azure Container Registry (korenetsacr) access for staging cluster  
-**Method**: Created Kubernetes docker-registry secret using Azure Service Principal credentials  
-**Secret Name**: `acr-secret`  
+**Action**: Configured Azure Container Registry (korenetsacr) access for staging cluster
+**Method**: Created Kubernetes docker-registry secret using Azure Service Principal credentials
+**Secret Name**: `acr-secret`
 **Status**: ✅ **SUCCESSFUL**
 
 **Commands Executed**:
@@ -506,9 +506,9 @@ kubectl create secret docker-registry acr-secret \
 
 ### ⚠️ KoreNet API Deployment
 
-**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
-**Image**: `korenetsacr.azurecr.io/korenet/api:7.7.7`  
-**Replicas**: 1  
+**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)
+**Image**: `korenetsacr.azurecr.io/korenet/api:7.7.7`
+**Replicas**: 1
 **Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
 
 **Deployment Status**: ✅ **DEPLOYED** (pod running but not ready)
@@ -538,9 +538,9 @@ Npgsql.NpgsqlException (0x80004005): Exception while connecting
 
 ### ⚠️ Fabric.Data Deployment
 
-**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
-**Image**: `korenetsacr.azurecr.io/fabric-data:7.7.7`  
-**Replicas**: 1  
+**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)
+**Image**: `korenetsacr.azurecr.io/fabric-data:7.7.7`
+**Replicas**: 1
 **Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
 
 **Deployment Status**: ✅ **DEPLOYED** (pod running but not ready)
@@ -563,7 +563,7 @@ info: Microsoft.Hosting.Lifetime[0]
 
 **Issue Identified**: ❌ **Port Configuration Mismatch**
 
-**Problem**: 
+**Problem**:
 - Application is listening on port **5001** (as shown in logs)
 - Service and health checks are configured for port **8080**
 - Readiness probe failing: `http-get http://:8080/health` returns connection refused
@@ -665,7 +665,7 @@ The KoreNet staging environment has been successfully deployed and validated usi
 
 The staging environment successfully demonstrates that the Terraform approach is viable for KoreNet infrastructure management. The minimal 6-node cluster is sufficient for validating application deployments, testing configurations, and building team expertise with Terraform before proceeding with production migration.
 
-**Next Steps**: 
+**Next Steps**:
 1. Fix Fabric.Data port configuration (update to port 5001 or configure app for 8080)
 2. Configure KoreNet API database connection (PostgreSQL connection string)
 3. Create ConfigMaps and Secrets for minimal staging configuration
@@ -676,7 +676,7 @@ The staging environment successfully demonstrates that the Terraform approach is
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: October 21, 2025  
-**Author**: Devin AI  
+**Document Version**: 1.0
+**Last Updated**: October 21, 2025
+**Author**: Devin AI
 **Session**: https://app.devin.ai/sessions/155433091cb4469d926583f870e135eb

@@ -16,8 +16,8 @@ import logging
 from datetime import datetime, timezone
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    sql_connect,
     resolve_sql_connection_string,
+    sql_connect,
 )
 
 logger = logging.getLogger(__name__)
@@ -32,7 +32,9 @@ async def _run(conn_str: str) -> dict:
             "SELECT CASE WHEN OBJECT_ID(N'uv_sync_ledger') IS NOT NULL THEN 1 ELSE 0 END"
         )
         if not exists:
-            skipped.append("uv_sync_ledger table absent — schema creation owns the default")
+            skipped.append(
+                "uv_sync_ledger table absent — schema creation owns the default"
+            )
         else:
             # Resolve synonyms the same way other migrations do: DDL cannot
             # target a synonym, only the base object.
@@ -78,7 +80,9 @@ async def _run(conn_str: str) -> dict:
                 if current_default and "'PENDING'" in current_default:
                     skipped.append("default already 'PENDING'")
                 else:
-                    await conn.execute(f"ALTER TABLE {table} DROP CONSTRAINT {default_name}")
+                    await conn.execute(
+                        f"ALTER TABLE {table} DROP CONSTRAINT {default_name}"
+                    )
                     await conn.execute(
                         f"ALTER TABLE {table} ADD CONSTRAINT {default_name} "
                         "DEFAULT 'PENDING' FOR current_state"

@@ -1071,14 +1071,18 @@ class TestSettlementPackGenerator:
         assert pack["sections"]["settlement_details"]["sarb_status"] == "PROCESSED"
         assert pack["sections"]["settlement_details"]["samos_status"] == "NOT_EVIDENCED"
         assert pack["sections"]["settlement_details"]["rtgs_status"] == "UNCONFIRMED"
-        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASE_UNCONFIRMED"
+        assert (
+            pack["sections"]["escrow_smart_contract"]["overall_status"]
+            == "RELEASE_UNCONFIRMED"
+        )
         assert len(pack["sections"]["escrow_smart_contract"]["layers"]) == 6
         assert len(pack["sections"]["gfo_force_local_post"]["operations"]) == 16
         assert pack["sections"]["lick_authentication"]["total_variants_applied"] == 33
         assert pack["sections"]["uv_authentication"]["total_variants_applied"] == 9
         assert pack["sections"]["compliance_certificate"]["aml_status"] == "UNVERIFIED"
         assert (
-            pack["sections"]["compliance_certificate"]["sanctions_status"] == "UNVERIFIED"
+            pack["sections"]["compliance_certificate"]["sanctions_status"]
+            == "UNVERIFIED"
         )
 
     def test_text_pack_format(self, tmp_output_dir):
@@ -8691,8 +8695,8 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            SqlRound4Persistence,
             RedisRateBackend,
+            SqlRound4Persistence,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )

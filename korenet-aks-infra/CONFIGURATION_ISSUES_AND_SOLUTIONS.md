@@ -23,7 +23,7 @@ builder.Services.Configure<KestrelServerOptions>(options =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
-    
+
     options.ListenAnyIP(443, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
@@ -301,7 +301,7 @@ livenessProbe:
 **Example Pattern:**
 ```csharp
 // Check for environment variable first
-var dbConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb") 
+var dbConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
     ?? builder.Configuration.GetConnectionString("FabricDb")
     ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=<redacted:rotate>";
 ```
@@ -446,7 +446,7 @@ The key takeaway is that container images must be built with environment-based c
 
 ---
 
-**Document Version:** 1.0  
-**Last Updated:** 2025-10-21  
-**Author:** Devin (AI Software Engineer)  
+**Document Version:** 1.0
+**Last Updated:** 2025-10-21
+**Author:** Devin (AI Software Engineer)
 **Related PR:** #1032 - Deploy Terraform staging environment

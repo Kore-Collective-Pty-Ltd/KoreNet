@@ -22,14 +22,13 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import domain_views  # noqa: E402
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-import truth_panel  # noqa: E402
-import domain_views  # noqa: E402
 
 app = Flask(__name__)
 
@@ -61,6 +60,7 @@ register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # --- Fleet Interaction + Operations feature layers ---
 from fleet_interaction import register_fleet_interaction  # noqa: E402
+
 _REQUEST_LOG = deque(maxlen=300)  # noqa: E402
 from operations import register_operations  # noqa: E402
 
@@ -741,6 +741,7 @@ def orchestration_page():
 def escrow_page():
     return _page("Escrow", "/escrow", domain_views.body("escrow"))
 
+
 # ──── Reconciliation Page ────
 @app.route("/reconciliation")
 def reconciliation_page():
@@ -767,22 +768,28 @@ def reconciliation_page():
       }).catch(e=>{ el.innerHTML = '<h3>Reconciliation Failed</h3><div style="color:#ffd700">'+e+'</div>'; });
     }
     </script>"""
-    return _page("Reconciliation", "/reconciliation", domain_views.body("reconcile") + form)
+    return _page(
+        "Reconciliation", "/reconciliation", domain_views.body("reconcile") + form
+    )
+
 
 # ──── Corridors Page ────
 @app.route("/corridors")
 def corridors_page():
     return _page("Corridors", "/corridors", domain_views.body("corridors"))
 
+
 # ──── Nostro/Vostro Page ────
 @app.route("/nostro")
 def nostro_page():
     return _page("Nostro / Vostro", "/nostro", domain_views.body("nostro"))
 
+
 # ──── Services Page ────
 @app.route("/services")
 def services_page():
     return _page("Service Registry", "/services", domain_views.body("registry"))
+
 
 # ──── Deployments Page ────
 DEPLOYMENTS = [
@@ -862,6 +869,7 @@ DEPLOYMENTS = [
 @app.route("/deployments")
 def deployments_page():
     return _page("Deployments", "/deployments", domain_views.body("deployments"))
+
 
 # ──── Transactions Page ────
 @app.route("/transactions")
@@ -986,50 +994,60 @@ def settlements_page():
 def treasury_page():
     return _page("Treasury", "/treasury", domain_views.body("treasury"))
 
+
 # ──── Payment Rails Page ────
 @app.route("/rails")
 def rails_page():
     return _page("Payment Rails", "/rails", domain_views.body("rails"))
+
 
 # ──── Sentinel Page ────
 @app.route("/sentinel")
 def sentinel_page():
     return _page("Sentinel", "/sentinel", domain_views.body("sentinel"))
 
+
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
     return _page("Watchdog", "/watchdog", domain_views.body("watchdog"))
+
 
 # ──── Health UI Page ────
 @app.route("/health-ui")
 def health_ui_page():
     return _page("Health Check", "/health-ui", domain_views.all_status_body())
 
+
 # ──── Alerts Page ────
 @app.route("/alerts")
 def alerts_page():
     return _page("Alerts", "/alerts", domain_views.body("alerts"))
+
 
 # ──── Blockchain Page ────
 @app.route("/blockchain")
 def blockchain_page():
     return _page("Blockchain", "/blockchain", domain_views.body("blockchain"))
 
+
 # ──── Global Mesh Page ────
 @app.route("/mesh")
 def mesh_page():
     return _page("Global Mesh", "/mesh", domain_views.body("mesh"))
+
 
 # ──── Bridges Page ────
 @app.route("/bridges")
 def bridges_page():
     return _page("Bridges", "/bridges", domain_views.body("bridges"))
 
+
 # ──── Gateways Page ────
 @app.route("/gateways")
 def gateways_page():
     return _page("Gateways", "/gateways", domain_views.body("gateways"))
+
 
 # ──── Command Log Page ────
 @app.route("/logs")
@@ -1044,13 +1062,19 @@ def logs_page():
     <div class="card"><h2>Inbound request log (this process, newest first)</h2>{rows or '<div style="color:#5a7a9e">No requests recorded yet.</div>'}</div>"""
     return _page("Command Log", "/logs", body)
 
+
 # ──── Configuration Page ────
 @app.route("/config")
 def config_page():
     rows = "".join(
         '<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">%s</td>'
         '<td>%s</td><td><span class="dot %s"></span>%s</td></tr>'
-        % (name, purpose, "dot-green" if present else "dot-yellow", "set" if present else "not set")
+        % (
+            name,
+            purpose,
+            "dot-green" if present else "dot-yellow",
+            "set" if present else "not set",
+        )
         for name, purpose, present in _config_rows()
     )
     body = f"""
@@ -1063,20 +1087,62 @@ def config_page():
 
 def _config_rows():
     rows = [
-        ("KORENET_API_URL", "KoreNet.API base URL", bool(os.environ.get("KORENET_API_URL", "").strip())),
-        ("AUTH_SESSION_SECRET", "session signing key", bool(os.environ.get("AUTH_SESSION_SECRET", "").strip())),
-        ("KORENET_JWT_SECRET", "fleet JWT signing secret", bool(os.environ.get("KORENET_JWT_SECRET", "").strip())),
-        ("KORENET_SERVICE_SECRET", "service-key header", bool(os.environ.get("KORENET_SERVICE_SECRET", "").strip() or os.environ.get("KORENET_SERVICE_KEY", "").strip())),
-        ("BLOCKCHAIN_MODE", "blockchain mode", bool(os.environ.get("BLOCKCHAIN_MODE", "").strip())),
-        ("OMEGA_ULTRA_MODE", "omega-ultra mode", bool(os.environ.get("OMEGA_ULTRA_MODE", "").strip())),
+        (
+            "KORENET_API_URL",
+            "KoreNet.API base URL",
+            bool(os.environ.get("KORENET_API_URL", "").strip()),
+        ),
+        (
+            "AUTH_SESSION_SECRET",
+            "session signing key",
+            bool(os.environ.get("AUTH_SESSION_SECRET", "").strip()),
+        ),
+        (
+            "KORENET_JWT_SECRET",
+            "fleet JWT signing secret",
+            bool(os.environ.get("KORENET_JWT_SECRET", "").strip()),
+        ),
+        (
+            "KORENET_SERVICE_SECRET",
+            "service-key header",
+            bool(
+                os.environ.get("KORENET_SERVICE_SECRET", "").strip()
+                or os.environ.get("KORENET_SERVICE_KEY", "").strip()
+            ),
+        ),
+        (
+            "BLOCKCHAIN_MODE",
+            "blockchain mode",
+            bool(os.environ.get("BLOCKCHAIN_MODE", "").strip()),
+        ),
+        (
+            "OMEGA_ULTRA_MODE",
+            "omega-ultra mode",
+            bool(os.environ.get("OMEGA_ULTRA_MODE", "").strip()),
+        ),
     ]
     for spec in domain_views.DOMAINS.values():
-        rows.append((spec["env"], spec["title"] + " upstream override", bool(os.environ.get(spec["env"], "").strip())))
+        rows.append(
+            (
+                spec["env"],
+                spec["title"] + " upstream override",
+                bool(os.environ.get(spec["env"], "").strip()),
+            )
+        )
     for _name, url_env, key_env in COMMANDOS_UPSTREAMS:
-        rows.append((url_env, _name + " desk URL", bool(os.environ.get(url_env, "").strip())))
+        rows.append(
+            (url_env, _name + " desk URL", bool(os.environ.get(url_env, "").strip()))
+        )
         if key_env:
-            rows.append((key_env, _name + " LICK signing key", bool(os.environ.get(key_env, "").strip())))
+            rows.append(
+                (
+                    key_env,
+                    _name + " LICK signing key",
+                    bool(os.environ.get(key_env, "").strip()),
+                )
+            )
     return rows
+
 
 # ──── API Endpoints ────
 @app.route("/api/v1/ops/deploy", methods=["POST"])
@@ -1232,7 +1298,14 @@ def _before_req():
 
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
-        _REQUEST_LOG.appendleft({"time": datetime.now(timezone.utc).strftime("%H:%M:%S"), "method": _req.method, "path": _req.path, "rid": g.request_id})
+        _REQUEST_LOG.appendleft(
+            {
+                "time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
+                "method": _req.method,
+                "path": _req.path,
+                "rid": g.request_id,
+            }
+        )
         app.logger.info(
             "request method=%s path=%s rid=%s",
             _req.method,

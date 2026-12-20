@@ -41,7 +41,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
         try
         {
             var httpClient = _httpClientFactory.CreateClient("KoreNetService");
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -64,7 +64,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
             AddLickSignature(httpRequest, json);
 
             using var response = await httpClient.SendAsync(httpRequest, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -77,7 +77,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
                     IsValid = true
                 };
             }
-            
+
             _logger.LogWarning("KoreNation citizenship validation returned {StatusCode} for KoreId {KoreId}", response.StatusCode, request.KoreId);
             return new KoreNationResponse { Status = "FAILED", IsValid = false };
         }
@@ -93,7 +93,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
         try
         {
             var httpClient = _httpClientFactory.CreateClient("KoreNetService");
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -116,7 +116,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
             AddLickSignature(httpRequest, json);
 
             using var response = await httpClient.SendAsync(httpRequest, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -129,7 +129,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
                     IsValid = true
                 };
             }
-            
+
             _logger.LogWarning("KoreNation citizen registration returned {StatusCode} for KoreId {KoreId}", response.StatusCode, request.KoreId);
             return new KoreNationResponse { Status = "FAILED", IsValid = false };
         }

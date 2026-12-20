@@ -73,18 +73,17 @@ sys.path.insert(
 )
 import korenet_cluster_keys as keys  # noqa: E402
 import korenet_mssql  # noqa: E402
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 import payment_truth as _pt  # noqa: E402
+
 # W7-FAB: (a) decisions must be DURABLE — record_script_decision appends the
 # KoreID-chained InternalOutcomeDecision to the durable JSONL decision log
 # (KORENET_SCRIPT_DECISION_LOG_PATH), not just in-process memory;
 # (b) rail/crypto dispatches get a durable (payment_id, instruction_hash)
 # idempotency claim BEFORE the POST so a retry after a timeout cannot
 # double-dispatch, and an ambiguous prior attempt fails closed.
-from payment_idempotency import (  # noqa: E402
-    PaymentGuard,
-    record_script_decision,
-)
+from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 _DECIDER = "script:rb_csrb_paired_wallet_funding_001"
 _PAYMENT_GUARD = None
@@ -95,6 +94,7 @@ def _get_payment_guard():
     if _PAYMENT_GUARD is None:
         _PAYMENT_GUARD = PaymentGuard()
     return _PAYMENT_GUARD
+
 
 RUNBOOK_ID = "RB-CSRB-PAIRED-WALLET-FUNDING-001"
 REQUESTED_ACTION = "FUND_CSRB_PAIRED_WALLETS"
@@ -212,14 +212,18 @@ def _record_decision(result, scope, decision, evidence_ref="", next_action=""):
         evidence_ref=evidence_ref,
         service="rb_csrb_paired_wallet_funding_001",
     )
-    entry = rec if rec is not None else {
-        "decision": decision,
-        "scope": scope,
-        "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
-        "decider": _DECIDER,
-        "durable": False,
-        "note": "payment_truth unavailable — decision NOT recorded",
-    }
+    entry = (
+        rec
+        if rec is not None
+        else {
+            "decision": decision,
+            "scope": scope,
+            "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+            "decider": _DECIDER,
+            "durable": False,
+            "note": "payment_truth unavailable — decision NOT recorded",
+        }
+    )
     result.setdefault("decisions", []).append(entry)
     return entry
 
@@ -337,8 +341,7 @@ def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
     """
     channel = path.rsplit("/", 1)[-1] or "dispatch"
     try:
-        claim = _get_payment_guard().claim(
-            payment_id, instruction, channel=channel)
+        claim = _get_payment_guard().claim(payment_id, instruction, channel=channel)
     except Exception as exc:
         return {
             "http": 0,
@@ -354,7 +357,7 @@ def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
             "_guard": "duplicate",
             "body": {
                 "error": "IDEMPOTENCY_GUARD: identical instruction already "
-                         "dispatched and acknowledged — not resubmitted",
+                "dispatched and acknowledged — not resubmitted",
                 "guardRefused": True,
                 "guardStatus": "duplicate",
             },
@@ -365,8 +368,8 @@ def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
             "_guard": "indeterminate",
             "body": {
                 "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
-                         "attempt outcome unknown — reconcile the original "
-                         "dispatch, never auto-resubmit",
+                "attempt outcome unknown — reconcile the original "
+                "dispatch, never auto-resubmit",
                 "guardRefused": True,
                 "guardStatus": "indeterminate",
             },
@@ -374,8 +377,9 @@ def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
     resp = _post(path, body)
     outcome = _dispatch_outcome(resp, ack_predicate)
     try:
-        _get_payment_guard().finish(payment_id, instruction, outcome,
-                                    detail=f"HTTP {resp.get('http')}")
+        _get_payment_guard().finish(
+            payment_id, instruction, outcome, detail=f"HTTP {resp.get('http')}"
+        )
     except Exception:
         pass
     return resp
@@ -484,9 +488,9 @@ def main() -> int:
 
     vault_credit_only = parameters.get("vaultCreditOnly") is True
     if vault_credit_only:
-        result["leg2Funding"]["mode"] = (
-            "skipped — vaultCreditOnly parameter set (vault-credit scope)"
-        )
+        result["leg2Funding"][
+            "mode"
+        ] = "skipped — vaultCreditOnly parameter set (vault-credit scope)"
 
     for r in [] if vault_credit_only else rows:
         (
@@ -562,9 +566,7 @@ def main() -> int:
             to_addr = effective_dest
             current_acct = str(ben_acct or "").strip()
             mutation_needed = bool(to_addr) and current_acct != to_addr
-            authorised_amendment = next(
-                (a for a in amendments if a.effective), None
-            )
+            authorised_amendment = next((a for a in amendments if a.effective), None)
             if mutation_needed and authorised_amendment is None:
                 _record_decision(
                     result,
@@ -591,8 +593,7 @@ def main() -> int:
                     result,
                     f"beneficiary_destination_amendment:{corr}",
                     _pt.DECISION_ACCEPT_FOR_PURPOSE,
-                    evidence_ref=authorised_amendment.ref
-                    or f"{RUNBOOK_ID}:{corr}",
+                    evidence_ref=authorised_amendment.ref or f"{RUNBOOK_ID}:{corr}",
                     next_action="none - authorised destination amendment applied",
                 )
                 with korenet_mssql.transaction(conn) as cur:
@@ -765,13 +766,13 @@ def main() -> int:
                 # most — never beneficiary credit. Fail closed (BYPASS H2):
                 # refuse the spendable promotion via a recorded decision and
                 # advance only to non-spendable IN_TRANSIT_TO_PAIRED_WALLET.
-                rail_claimed_settled = status in RAIL_SETTLED_STATUSES or str(
-                    rail_body.get("status") or ""
-                ).upper() in RAIL_SETTLED_STATUSES
+                rail_claimed_settled = (
+                    status in RAIL_SETTLED_STATUSES
+                    or str(rail_body.get("status") or "").upper()
+                    in RAIL_SETTLED_STATUSES
+                )
                 if rail_claimed_settled:
-                    _block_spendable_promotion(
-                        result, corr, evidence_ref=str(ref)
-                    )
+                    _block_spendable_promotion(result, corr, evidence_ref=str(ref))
                 with korenet_mssql.transaction(conn) as cur:
                     cur.execute(
                         "UPDATE fabric.vault_forced_credits "

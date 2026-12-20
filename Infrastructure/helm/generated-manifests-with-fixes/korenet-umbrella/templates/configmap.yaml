@@ -23,12 +23,12 @@ data:
   paylockx-max-threads: "20"
   api-domain: "api.korenet.cloud"
   hooks-domain: "hooks.korenet.cloud"
-  
+
   azure-vault-uri: "https://koreconfigsa.vault.azure.net"
   lick-key-size: "4096"
   lick-hardware-protected: "true"
   lick-fips-compliance: "140-3"
-  
+
   blockchain-anchoring-enabled: "true"
   audit-retention-days: "2555"
   blockchain-network: "EthereumMainnet"

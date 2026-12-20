@@ -1,7 +1,7 @@
 # Global Account Creation Report
 
-**Generated:** 2025-12-26T06:44:41Z  
-**Database:** korenetprog.postgres.database.azure.com/korenet_fabric  
+**Generated:** 2025-12-26T06:44:41Z
+**Database:** korenetprog.postgres.database.azure.com/korenet_fabric
 **Report Type:** Comprehensive Account & Transaction Summary
 
 ---

@@ -59,7 +59,11 @@ REQUIRED_TOOLS = {
 EXPECTED_POLICY_DECISIONS = {
     "nodedesk.crossing_create": {"CROSSING_OPENED", "ALREADY_OPEN"},
     "nodedesk.reservation_create": {"RESERVATION_RECORDED", "ALREADY_RECORDED"},
-    "nodedesk.crossing_match": {"CROSSING_MATCHED", "ALREADY_MATCHED", "ALREADY_SETTLED_LOCAL"},
+    "nodedesk.crossing_match": {
+        "CROSSING_MATCHED",
+        "ALREADY_MATCHED",
+        "ALREADY_SETTLED_LOCAL",
+    },
     "nodedesk.crossing_settle": {"SETTLED_LOCAL_ONLY", "ALREADY_SETTLED_LOCAL"},
     "nodedesk.ledger_post": {"LEDGER_POSTED_LOCAL_ONLY", "ALREADY_POSTED"},
     "nodedesk.settlement_register": {"REGISTERED_LOCAL_ONLY", "ALREADY_REGISTERED"},
@@ -68,8 +72,15 @@ EXPECTED_POLICY_DECISIONS = {
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"))
-MCP_BASE = os.environ.get("MCP_SOVEREIGN_GATEWAY_URL", "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080").rstrip("/")
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"
+    )
+)
+MCP_BASE = os.environ.get(
+    "MCP_SOVEREIGN_GATEWAY_URL",
+    "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080",
+).rstrip("/")
 
 
 def fail(msg: str) -> None:
@@ -80,9 +91,21 @@ def fail(msg: str) -> None:
 def secret_value(namespace: str, secret: str, key: str) -> str:
     try:
         raw = subprocess.run(
-            ["kubectl", "--context", os.environ.get("KORENET_K8S_CONTEXT", "akskoreneet"),
-             "-n", namespace, "get", "secret", secret, "-o", "json"],
-            capture_output=True, text=True, timeout=30,
+            [
+                "kubectl",
+                "--context",
+                os.environ.get("KORENET_K8S_CONTEXT", "akskoreneet"),
+                "-n",
+                namespace,
+                "get",
+                "secret",
+                secret,
+                "-o",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         if raw.returncode != 0:
             return ""
@@ -96,17 +119,36 @@ def secret_value(namespace: str, secret: str, key: str) -> str:
 def gateway_token() -> str:
     token = os.environ.get("SOVEREIGN_MCP_AUTH_TOKEN", "")
     if not token:
-        token = secret_value("korenet-copilot", "mcp-sovereign-gateway-secrets", "sovereign-mcp-auth-token")
+        token = secret_value(
+            "korenet-copilot",
+            "mcp-sovereign-gateway-secrets",
+            "sovereign-mcp-auth-token",
+        )
     if not token:
-        fail("SOVEREIGN_MCP_AUTH_TOKEN unavailable; refusing before any node-desk mutation")
+        fail(
+            "SOVEREIGN_MCP_AUTH_TOKEN unavailable; refusing before any node-desk mutation"
+        )
     return token
 
 
-def request_json(method: str, url: str, token: str, corr: str, body: dict | None = None) -> dict:
+def request_json(
+    method: str, url: str, token: str, corr: str, body: dict | None = None
+) -> dict:
     parsed_url = urlparse(url)
-    if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname or parsed_url.username or parsed_url.password or parsed_url.query or parsed_url.fragment:
+    if (
+        parsed_url.scheme not in {"http", "https"}
+        or not parsed_url.hostname
+        or parsed_url.username
+        or parsed_url.password
+        or parsed_url.query
+        or parsed_url.fragment
+    ):
         fail("gateway URL is outside the bounded authenticated-tool surface")
-    data = None if body is None else json.dumps(body, separators=(",", ":")).encode("utf-8")
+    data = (
+        None
+        if body is None
+        else json.dumps(body, separators=(",", ":")).encode("utf-8")
+    )
     headers = {"Authorization": f"Bearer {token}", "X-KoreNet-CorrelationId": corr}
     if body is not None:
         headers["Content-Type"] = "application/json"
@@ -134,15 +176,23 @@ def call_tool(name: str, args: dict, token: str, corr: str) -> dict:
     decision = parsed.get("provenance", {}).get("policyDecision")
     expected = EXPECTED_POLICY_DECISIONS.get(name)
     if expected is not None and decision not in expected:
-        fail(f"{name} returned unexpected policy decision {decision!r}: {json.dumps(result, sort_keys=True)[:1200]}")
-    if result.get("refused") is True or result.get("found") is False or result.get("status") in {"AWAITING_CONFIRMATION", "GATED"}:
+        fail(
+            f"{name} returned unexpected policy decision {decision!r}: {json.dumps(result, sort_keys=True)[:1200]}"
+        )
+    if (
+        result.get("refused") is True
+        or result.get("found") is False
+        or result.get("status") in {"AWAITING_CONFIRMATION", "GATED"}
+    ):
         fail(f"{name} refused: {json.dumps(result, sort_keys=True)[:1200]}")
     return parsed
 
 
 def require_final_local_evidence(outputs: dict) -> None:
     evidence_result = outputs.get("crossingEvidence", {}).get("result", {})
-    truth = evidence_result.get("truth", {}) if isinstance(evidence_result, dict) else {}
+    truth = (
+        evidence_result.get("truth", {}) if isinstance(evidence_result, dict) else {}
+    )
     expected_truth = {
         "evidenceClass": "MEMBER_LEDGER_LOCAL_ONLY",
         "bankPostingEvidence": "NOT_PRESENT",
@@ -150,13 +200,22 @@ def require_final_local_evidence(outputs: dict) -> None:
         "externalSettlementEvidence": "NOT_PRESENT",
         "documentGenerationPermittedAsBankProof": False,
     }
-    mismatches = {key: (truth.get(key), expected) for key, expected in expected_truth.items() if truth.get(key) != expected}
+    mismatches = {
+        key: (truth.get(key), expected)
+        for key, expected in expected_truth.items()
+        if truth.get(key) != expected
+    }
     if mismatches:
         fail(f"crossing evidence truth labels mismatch: {mismatches}")
-    crossing = evidence_result.get("crossing", {}) if isinstance(evidence_result, dict) else {}
+    crossing = (
+        evidence_result.get("crossing", {}) if isinstance(evidence_result, dict) else {}
+    )
     if crossing.get("status") != "SETTLED_LOCAL":
         fail(f"crossing did not reach SETTLED_LOCAL: {crossing.get('status')}")
-    if crossing.get("bankPostingStatus") != "NOT_SUBMITTED" or crossing.get("beneficiaryCreditEvidence") != "NOT_PRESENT":
+    if (
+        crossing.get("bankPostingStatus") != "NOT_SUBMITTED"
+        or crossing.get("beneficiaryCreditEvidence") != "NOT_PRESENT"
+    ):
         fail("crossing bank-truth labels drifted from local-only non-bank evidence")
     reservations = evidence_result.get("reservations", [])
     ledger_entries = evidence_result.get("ledgerEntries", [])
@@ -164,29 +223,53 @@ def require_final_local_evidence(outputs: dict) -> None:
     if len(reservations) != 1:
         fail("final evidence does not contain exactly one reservation")
     if len(ledger_entries) != 2:
-        fail("final evidence does not contain exactly two balanced local ledger entries")
+        fail(
+            "final evidence does not contain exactly two balanced local ledger entries"
+        )
     if len(registrations) != 1:
-        fail("final evidence does not contain exactly one universal-settlement registration")
+        fail(
+            "final evidence does not contain exactly one universal-settlement registration"
+        )
     reservation = reservations[0]
-    if (reservation.get("reference") != RESERVATION_REF or reservation.get("crossingReference") != CROSSING_REF
-            or reservation.get("amount") != BOUND["amount"] or reservation.get("currency") != BOUND["currency"]):
-        fail("final reservation identity or amount does not match the owner-bound instruction")
+    if (
+        reservation.get("reference") != RESERVATION_REF
+        or reservation.get("crossingReference") != CROSSING_REF
+        or reservation.get("amount") != BOUND["amount"]
+        or reservation.get("currency") != BOUND["currency"]
+    ):
+        fail(
+            "final reservation identity or amount does not match the owner-bound instruction"
+        )
     totals = {"DEBIT": 0, "CREDIT": 0}
     for entry in ledger_entries:
         minor_units = str(entry.get("minorUnits", ""))
-        if (entry.get("crossingReference") != CROSSING_REF or entry.get("amount") != BOUND["amount"]
-                or entry.get("currency") != BOUND["currency"] or not minor_units.isdigit() or int(minor_units) != 777777777):
-            fail("final ledger entry identity, amount or currency does not match the owner-bound instruction")
+        if (
+            entry.get("crossingReference") != CROSSING_REF
+            or entry.get("amount") != BOUND["amount"]
+            or entry.get("currency") != BOUND["currency"]
+            or not minor_units.isdigit()
+            or int(minor_units) != 777777777
+        ):
+            fail(
+                "final ledger entry identity, amount or currency does not match the owner-bound instruction"
+            )
         entry_type = entry.get("entryType")
         if entry_type not in totals:
             fail(f"final ledger entry has unexpected type {entry_type!r}")
         totals[entry_type] += int(minor_units)
     if totals["DEBIT"] != 777777777 or totals["CREDIT"] != 777777777:
-        fail(f"final ledger is not one balanced ZAR 7,777,777.77 debit/credit pair: {totals}")
+        fail(
+            f"final ledger is not one balanced ZAR 7,777,777.77 debit/credit pair: {totals}"
+        )
     registration = registrations[0]
-    if (registration.get("reference") != REGISTRATION_REF or registration.get("crossingReference") != CROSSING_REF
-            or registration.get("pipeline") != "universal-settlement"):
-        fail("final universal-settlement registration identity does not match the owner-bound instruction")
+    if (
+        registration.get("reference") != REGISTRATION_REF
+        or registration.get("crossingReference") != CROSSING_REF
+        or registration.get("pipeline") != "universal-settlement"
+    ):
+        fail(
+            "final universal-settlement registration identity does not match the owner-bound instruction"
+        )
 
 
 def validate_inputs() -> tuple[dict, str]:
@@ -205,7 +288,11 @@ def validate_inputs() -> tuple[dict, str]:
         params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     except json.JSONDecodeError as exc:
         fail(f"parameters not JSON: {exc}")
-    mismatches = {key: (params.get(key), expected) for key, expected in BOUND.items() if str(params.get(key, "")) != expected}
+    mismatches = {
+        key: (params.get(key), expected)
+        for key, expected in BOUND.items()
+        if str(params.get(key, "")) != expected
+    }
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
     return params, corr
@@ -217,7 +304,9 @@ def main() -> int:
     tools = set(request_json("GET", f"{MCP_BASE}/tools", token, corr).get("tools", []))
     missing = sorted(REQUIRED_TOOLS - tools)
     if missing:
-        fail(f"deployed gateway does not expose required amount-bearing tools: {missing}")
+        fail(
+            f"deployed gateway does not expose required amount-bearing tools: {missing}"
+        )
 
     amount = BOUND["amount"]
     currency = BOUND["currency"]
@@ -245,72 +334,112 @@ def main() -> int:
     ]
 
     outputs = {}
-    outputs["crossingCreate"] = call_tool("nodedesk.crossing_create", {
-        "fromBank": "capitec",
-        "toBank": "capitec",
-        "reference": CROSSING_REF,
-        "purpose": "Capitec Business treasury to Kore Collective Pty Ltd intra-bank book transfer",
-        "amount": amount,
-        "currency": currency,
-        "sourceAccount": BOUND["sourceTreasuryAccountId"],
-        "treasuryAccount": BOUND["sourceTreasuryAccountId"],
-        "beneficiaryName": "Kore Collective Pty Ltd",
-        "beneficiaryAccount": BOUND["beneficiaryAccount"],
-        "beneficiaryBank": "Capitec Bank Limited",
-        "beneficiaryBic": BOUND["beneficiaryBic"],
-        "settlementMode": "unified",
-        "reservationReference": RESERVATION_REF,
-        "legs": legs,
-        "confirm": f"CONFIRM NODE DESK CROSSING: {CROSSING_REF}",
-    }, token, corr)
+    outputs["crossingCreate"] = call_tool(
+        "nodedesk.crossing_create",
+        {
+            "fromBank": "capitec",
+            "toBank": "capitec",
+            "reference": CROSSING_REF,
+            "purpose": "Capitec Business treasury to Kore Collective Pty Ltd intra-bank book transfer",
+            "amount": amount,
+            "currency": currency,
+            "sourceAccount": BOUND["sourceTreasuryAccountId"],
+            "treasuryAccount": BOUND["sourceTreasuryAccountId"],
+            "beneficiaryName": "Kore Collective Pty Ltd",
+            "beneficiaryAccount": BOUND["beneficiaryAccount"],
+            "beneficiaryBank": "Capitec Bank Limited",
+            "beneficiaryBic": BOUND["beneficiaryBic"],
+            "settlementMode": "unified",
+            "reservationReference": RESERVATION_REF,
+            "legs": legs,
+            "confirm": f"CONFIRM NODE DESK CROSSING: {CROSSING_REF}",
+        },
+        token,
+        corr,
+    )
 
-    outputs["reservationCreate"] = call_tool("nodedesk.reservation_create", {
-        "reference": RESERVATION_REF,
-        "crossingReference": CROSSING_REF,
-        "bankNodeId": "capitec",
-        "accountId": BOUND["sourceTreasuryAccountId"],
-        "amount": amount,
-        "currency": currency,
-        "purpose": "Full-value reservation before local settlement",
-        "confirm": f"CONFIRM USETTL RESERVATION: {RESERVATION_REF}",
-    }, token, corr)
+    outputs["reservationCreate"] = call_tool(
+        "nodedesk.reservation_create",
+        {
+            "reference": RESERVATION_REF,
+            "crossingReference": CROSSING_REF,
+            "bankNodeId": "capitec",
+            "accountId": BOUND["sourceTreasuryAccountId"],
+            "amount": amount,
+            "currency": currency,
+            "purpose": "Full-value reservation before local settlement",
+            "confirm": f"CONFIRM USETTL RESERVATION: {RESERVATION_REF}",
+        },
+        token,
+        corr,
+    )
 
-    outputs["crossingMatch"] = call_tool("nodedesk.crossing_match", {
-        "reference": CROSSING_REF,
-        "confirm": f"CONFIRM NODE DESK MATCH: {CROSSING_REF}",
-    }, token, corr)
+    outputs["crossingMatch"] = call_tool(
+        "nodedesk.crossing_match",
+        {
+            "reference": CROSSING_REF,
+            "confirm": f"CONFIRM NODE DESK MATCH: {CROSSING_REF}",
+        },
+        token,
+        corr,
+    )
 
-    outputs["settlementRegister"] = call_tool("nodedesk.settlement_register", {
-        "crossingReference": CROSSING_REF,
-        "registrationReference": REGISTRATION_REF,
-        "confirm": f"CONFIRM USETTL REGISTRATION: {REGISTRATION_REF}",
-    }, token, corr)
+    outputs["settlementRegister"] = call_tool(
+        "nodedesk.settlement_register",
+        {
+            "crossingReference": CROSSING_REF,
+            "registrationReference": REGISTRATION_REF,
+            "confirm": f"CONFIRM USETTL REGISTRATION: {REGISTRATION_REF}",
+        },
+        token,
+        corr,
+    )
 
-    outputs["crossingSettle"] = call_tool("nodedesk.crossing_settle", {
-        "reference": CROSSING_REF,
-        "confirm": f"CONFIRM NODE DESK SETTLE: {CROSSING_REF}",
-    }, token, corr)
+    outputs["crossingSettle"] = call_tool(
+        "nodedesk.crossing_settle",
+        {
+            "reference": CROSSING_REF,
+            "confirm": f"CONFIRM NODE DESK SETTLE: {CROSSING_REF}",
+        },
+        token,
+        corr,
+    )
 
-    outputs["ledgerSync"] = call_tool("nodedesk.ledger_sync", {"crossingReference": CROSSING_REF}, token, corr)
-    outputs["crossingEvidence"] = call_tool("nodedesk.crossing_evidence", {"reference": CROSSING_REF}, token, corr)
+    outputs["ledgerSync"] = call_tool(
+        "nodedesk.ledger_sync", {"crossingReference": CROSSING_REF}, token, corr
+    )
+    outputs["crossingEvidence"] = call_tool(
+        "nodedesk.crossing_evidence", {"reference": CROSSING_REF}, token, corr
+    )
     require_final_local_evidence(outputs)
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     evidence_corr = re.sub(r"[^A-Za-z0-9_.-]", "-", corr)[:64]
-    crossing_evidence_path = EVIDENCE_DIR / f"{RUNBOOK}-{evidence_corr}-crossing-evidence.json"
-    crossing_evidence_path.write_text(json.dumps(outputs["crossingEvidence"], indent=2, sort_keys=True, default=str), encoding="utf-8")
+    crossing_evidence_path = (
+        EVIDENCE_DIR / f"{RUNBOOK}-{evidence_corr}-crossing-evidence.json"
+    )
+    crossing_evidence_path.write_text(
+        json.dumps(outputs["crossingEvidence"], indent=2, sort_keys=True, default=str),
+        encoding="utf-8",
+    )
     pdf_output_dir = EVIDENCE_DIR / f"{RUNBOOK}-{evidence_corr}-pdf"
     pdf_proc = subprocess.run(
         [
             sys.executable,
             str(REPO / "Scripts" / "generate_node_desk_evidence_pdf.py"),
-            "--input", str(crossing_evidence_path),
-            "--output-dir", str(pdf_output_dir),
+            "--input",
+            str(crossing_evidence_path),
+            "--output-dir",
+            str(pdf_output_dir),
         ],
-        capture_output=True, text=True, timeout=120,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     if pdf_proc.returncode != 0:
-        fail(f"local evidence PDF generation refused or failed after ledger settlement; investigate before retrying. stderr={pdf_proc.stderr[-1200:]}")
+        fail(
+            f"local evidence PDF generation refused or failed after ledger settlement; investigate before retrying. stderr={pdf_proc.stderr[-1200:]}"
+        )
     try:
         pdf_evidence = json.loads(pdf_proc.stdout)
     except json.JSONDecodeError as exc:
@@ -333,10 +462,21 @@ def main() -> int:
         "outputs": outputs,
         "recordedAtUtc": datetime.now(timezone.utc).isoformat(),
     }
-    evidence["payloadSha256"] = hashlib.sha256(json.dumps(evidence, sort_keys=True, default=str).encode()).hexdigest()
+    evidence["payloadSha256"] = hashlib.sha256(
+        json.dumps(evidence, sort_keys=True, default=str).encode()
+    ).hexdigest()
     out = EVIDENCE_DIR / f"{RUNBOOK}-{evidence_corr}.json"
-    out.write_text(json.dumps(evidence, indent=2, sort_keys=True, default=str), encoding="utf-8")
-    print(json.dumps({**evidence, "evidencePack": str(out)}, indent=2, sort_keys=True, default=str))
+    out.write_text(
+        json.dumps(evidence, indent=2, sort_keys=True, default=str), encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {**evidence, "evidencePack": str(out)},
+            indent=2,
+            sort_keys=True,
+            default=str,
+        )
+    )
     print(f"EVIDENCE: {out}")
     return 0
 

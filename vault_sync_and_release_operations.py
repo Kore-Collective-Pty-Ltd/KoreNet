@@ -20,6 +20,7 @@ from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
 # ---------------------------------------------------------------------------
 # W12-FINAL-AUDIT — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
@@ -109,7 +110,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -137,7 +139,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -155,40 +159,55 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
-
-
 
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
+
 def get_auth_headers():
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        raise RuntimeError(
-            "KORENET_PROD_TOKEN environment variable is not set. "
-        )
+        raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. ")
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
 
 MASTER_VAULT_CONFIG = {
     "vaultId": "KV-MASTER-EUR-500B",
@@ -205,6 +224,7 @@ WISE_CARD_EXCLUSION = {
     "vaultId": "ZS-WISE-2B-10364a72",
     "cardId": "WISE-CARD-44e545d8",
 }
+
 
 def merge_ledger_deposited_with_common_ledger():
     """Merge the ledger deposited with the common ledger"""
@@ -239,9 +259,7 @@ def merge_ledger_deposited_with_common_ledger():
             print(f"   Status: MERGED")
             return merge_id
         elif response.status_code == 401:
-            raise RuntimeError(
-                f"Authentication failed (401) for ledger merge. "
-            )
+            raise RuntimeError(f"Authentication failed (401) for ledger merge. ")
         else:
             print(f"âŒ Failed to merge ledger: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -250,6 +268,7 @@ def merge_ledger_deposited_with_common_ledger():
     except Exception as e:
         print(f"âŒ Error merging ledger: {str(e)}")
         return None
+
 
 def release_vault_funds():
     """Release funds from all vaults for synchronization"""
@@ -310,6 +329,7 @@ def release_vault_funds():
 
     return release_operations
 
+
 def sync_with_master_vault():
     """Synchronize all vaults with master vault"""
     print("\nðŸ”„ SYNCHRONIZING WITH MASTER VAULT")
@@ -352,9 +372,7 @@ def sync_with_master_vault():
             print(f"   Status: SYNCHRONIZED")
             return sync_id
         elif response.status_code == 401:
-            raise RuntimeError(
-                f"Authentication failed (401) for master vault sync. "
-            )
+            raise RuntimeError(f"Authentication failed (401) for master vault sync. ")
         else:
             print(f"❌ Failed to sync with master vault: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -363,6 +381,7 @@ def sync_with_master_vault():
     except Exception as e:
         print(f"❌ Error syncing with master vault: {str(e)}")
         return None
+
 
 def release_vault_pairings():
     """Release all vault pairings except Wise card pairing"""
@@ -440,6 +459,7 @@ def release_vault_pairings():
 
     return released_pairings
 
+
 def force_fund_release():
     """Force release of all remaining funds"""
     print("\n⚡ FORCING FUND RELEASE")
@@ -478,9 +498,7 @@ def force_fund_release():
             print(f"   Status: COMPLETED")
             return force_release_id
         elif response.status_code == 401:
-            raise RuntimeError(
-                f"Authentication failed (401) for force fund release. "
-            )
+            raise RuntimeError(f"Authentication failed (401) for force fund release. ")
         else:
             print(f"❌ Failed to force release funds: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -489,6 +507,7 @@ def force_fund_release():
     except Exception as e:
         print(f"❌ Error forcing fund release: {str(e)}")
         return None
+
 
 def reinstate_vault_pairings(released_pairings):
     """Reinstate all vault pairings except Wise card pairing"""
@@ -552,6 +571,7 @@ def reinstate_vault_pairings(released_pairings):
             print(f"❌ Error reinstating pairing: {str(e)}")
 
     return reinstated_pairings
+
 
 def generate_operations_pdf(operations_data):
     """Generate comprehensive PDF documentation of all operations"""
@@ -629,6 +649,7 @@ def generate_operations_pdf(operations_data):
 
     return filepath
 
+
 def main():
     """Main execution function for vault synchronization operations"""
     print("ðŸš€ KORENET VAULT SYNCHRONIZATION & RELEASE OPERATIONS")
@@ -669,6 +690,7 @@ def main():
     print(f"   ⏭️ Wise Card Pairing: PRESERVED")
 
     print(f"\n✅ ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
+
 
 if __name__ == "__main__":
     main()

@@ -7,7 +7,7 @@ global:
   enableMocks: false
   enableStubs: false
   dryRun: false
-  
+
   tls:
     enabled: true
     mtls: true
@@ -15,7 +15,7 @@ global:
     wildcardCert: wildcardcloudcert
     http2Enabled: true
     grpcEnabled: true
-  
+
   crossIntegration:
     enabled: true
     ull:
@@ -37,12 +37,12 @@ global:
       enabled: true
       pacs008Enabled: true
       pain001Enabled: true
-  
+
   eventGrid:
     enabled: true
     publishEvents: true
     subscribeEvents: true
-  
+
   messaging:
     # Azure Service Bus - replaces RabbitMQ
     azureServiceBus:
@@ -63,7 +63,7 @@ global:
       ssl: true
       db: 0
       # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
-  
+
   grpc:
     enabled: true
     port: 50051
@@ -75,7 +75,7 @@ global:
       enabled: true
       certPath: /etc/certs/tls.crt
       keyPath: /etc/certs/tls.key
-  
+
   database:
     # Azure SQL (KoreNetProd)
     azureSql:
@@ -84,7 +84,7 @@ global:
       port: 1433
       sslMode: require
       # Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
-  
+
   monitoring:
     prometheus:
       enabled: true
@@ -99,7 +99,7 @@ global:
     jaeger:
       enabled: true
       sampling: 0.1
-  
+
 korenet-api:
   crossIntegration:
     ullSync: true
@@ -121,7 +121,7 @@ fabric-data:
   database:
     migrations: true
     poolSize: 20
-  
+
 sentinel:
   monitoring:
     enabled: true

@@ -1,9 +1,9 @@
-# Phase D  Sign-Off Index
+# Phase D  Sign-Off Index
 
-**Phase:** Bridge activation  
-**Minimum quorum:** Commander + Operator  
-**Target state after completion:** bridge ARMED (not SPENDABLE)  
-**Status:** Pending  
+**Phase:** Bridge activation
+**Minimum quorum:** Commander + Operator
+**Target state after completion:** bridge ARMED (not SPENDABLE)
+**Status:** Pending
 
 | Checkpoint | Owner role | Sign-off form | JSON record |
 | --- | --- | --- | --- |

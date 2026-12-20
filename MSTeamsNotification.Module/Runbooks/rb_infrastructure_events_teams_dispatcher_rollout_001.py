@@ -113,7 +113,9 @@ def load_context() -> tuple[dict[str, Any], bool, str]:
         raise RunbookError("execute must be a boolean")
     image = parameters.get("image", "")
     if not isinstance(image, str) or not IMAGE_PATTERN.fullmatch(image):
-        raise RunbookError("image must be the approved immutable msteams-notification digest")
+        raise RunbookError(
+            "image must be the approved immutable msteams-notification digest"
+        )
     if not isinstance(parameters.get("botConfig"), dict):
         raise RunbookError("botConfig must be an object")
     return parameters, execute, image
@@ -131,7 +133,9 @@ def subscription_url() -> str:
     )
 
 
-def arm_request(method: str, body: dict[str, Any] | None = None) -> dict[str, Any] | None:
+def arm_request(
+    method: str, body: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
     from azure.identity import DefaultAzureCredential
 
     token = DefaultAzureCredential().get_token(ARM_SCOPE).token
@@ -154,7 +158,9 @@ def arm_request(method: str, body: dict[str, Any] | None = None) -> dict[str, An
         if method == "GET" and error.code == 404:
             return None
         detail = error.read().decode("utf-8", errors="replace")[-1500:]
-        raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+        raise RunbookError(
+            f"Azure ARM operation failed ({error.code}): {detail}"
+        ) from error
 
 
 def validate_existing_subscription(subscription: dict[str, Any]) -> None:
@@ -175,7 +181,16 @@ def validate_existing_subscription(subscription: dict[str, Any]) -> None:
 
 def get_deployment() -> dict[str, Any]:
     return json.loads(
-        run("kubectl", "-n", K8S_NAMESPACE, "get", "deployment", DEPLOYMENT, "-o", "json")
+        run(
+            "kubectl",
+            "-n",
+            K8S_NAMESPACE,
+            "get",
+            "deployment",
+            DEPLOYMENT,
+            "-o",
+            "json",
+        )
     )
 
 
@@ -200,7 +215,11 @@ def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
     except json.JSONDecodeError as error:
         raise RunbookError("Teams topic-channel map is invalid JSON") from error
     expected_bot_keys = {
-        "appId", "secretKey", "tenantId", "serviceUrl", "secretProviderClass"
+        "appId",
+        "secretKey",
+        "tenantId",
+        "serviceUrl",
+        "secretProviderClass",
     }
     if set(bot_config) != expected_bot_keys:
         raise RunbookError("botConfig keys do not match the required contract")
@@ -221,7 +240,9 @@ def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
         or not bot_service_url.startswith("https://smba.trafficmanager.net/")
         or not SECRET_KEY_PATTERN.fullmatch(bot_secret_provider)
     ):
-        raise RunbookError("Teams channel configuration is incomplete for infrastructure events")
+        raise RunbookError(
+            "Teams channel configuration is incomplete for infrastructure events"
+        )
     return {
         "teamId": team_id,
         "topicMap": json.dumps(topic_map, separators=(",", ":"), sort_keys=True),
@@ -268,19 +289,26 @@ def deployment_is_configured(
     deployment: dict[str, Any], image: str, channel_config: dict[str, str]
 ) -> bool:
     containers = deployment["spec"]["template"]["spec"]["containers"]
-    container = next((item for item in containers if item.get("name") == CONTAINER), None)
+    container = next(
+        (item for item in containers if item.get("name") == CONTAINER), None
+    )
     if not container or container.get("image") != image:
         return False
     env_items = container.get("env", [])
     env = {item.get("name"): item.get("value") for item in env_items}
     password = next(
-        (item for item in env_items if item.get("name") == "TeamsEventBus__BotAppPassword"),
+        (
+            item
+            for item in env_items
+            if item.get("name") == "TeamsEventBus__BotAppPassword"
+        ),
         {},
     )
     password_ref = password.get("valueFrom", {}).get("secretKeyRef", {})
     mounts = {item.get("name"): item for item in container.get("volumeMounts", [])}
     volumes = {
-        item.get("name"): item for item in deployment["spec"]["template"]["spec"].get("volumes", [])
+        item.get("name"): item
+        for item in deployment["spec"]["template"]["spec"].get("volumes", [])
     }
     csi = volumes.get("bot-agents-secrets", {}).get("csi", {})
     return (
@@ -319,14 +347,26 @@ def patch_deployment(image: str, channel_config: dict[str, str]) -> None:
                             "env": [
                                 {"name": "TeamsEventBus__Enabled", "value": "true"},
                                 {"name": "TeamsEventBus__Topic", "value": TOPIC},
-                                {"name": "TeamsEventBus__Subscription", "value": SUBSCRIPTION},
+                                {
+                                    "name": "TeamsEventBus__Subscription",
+                                    "value": SUBSCRIPTION,
+                                },
                                 {
                                     "name": "TeamsEventBus__AllowLegacySubscription",
                                     "value": "false",
                                 },
-                                {"name": "TeamsEventBus__TeamId", "value": channel_config["teamId"]},
-                                {"name": "TeamsEventBus__TopicChannelMap", "value": channel_config["topicMap"]},
-                                {"name": "TeamsEventBus__BotAppId", "value": channel_config["botAppId"]},
+                                {
+                                    "name": "TeamsEventBus__TeamId",
+                                    "value": channel_config["teamId"],
+                                },
+                                {
+                                    "name": "TeamsEventBus__TopicChannelMap",
+                                    "value": channel_config["topicMap"],
+                                },
+                                {
+                                    "name": "TeamsEventBus__BotAppId",
+                                    "value": channel_config["botAppId"],
+                                },
                                 {
                                     "name": "TeamsEventBus__BotAppPassword",
                                     "valueFrom": {
@@ -336,8 +376,14 @@ def patch_deployment(image: str, channel_config: dict[str, str]) -> None:
                                         }
                                     },
                                 },
-                                {"name": "TeamsEventBus__BotTenantId", "value": channel_config["botTenantId"]},
-                                {"name": "TeamsEventBus__BotServiceUrl", "value": channel_config["botServiceUrl"]},
+                                {
+                                    "name": "TeamsEventBus__BotTenantId",
+                                    "value": channel_config["botTenantId"],
+                                },
+                                {
+                                    "name": "TeamsEventBus__BotServiceUrl",
+                                    "value": channel_config["botServiceUrl"],
+                                },
                             ],
                             "volumeMounts": [
                                 {
@@ -355,7 +401,9 @@ def patch_deployment(image: str, channel_config: dict[str, str]) -> None:
                                 "driver": "secrets-store.csi.k8s.io",
                                 "readOnly": True,
                                 "volumeAttributes": {
-                                    "secretProviderClass": channel_config["botSecretProvider"]
+                                    "secretProviderClass": channel_config[
+                                        "botSecretProvider"
+                                    ]
                                 },
                             },
                         }
@@ -452,7 +500,9 @@ def main() -> int:
         if not deployment_is_configured(verified, image, channel_config):
             raise RunbookError("Dispatcher deployment verification failed")
         verified_subscription = arm_request("GET")
-        if (verified_subscription or {}).get("properties", {}).get("status") != "Active":
+        if (verified_subscription or {}).get("properties", {}).get(
+            "status"
+        ) != "Active":
             raise RunbookError("Future-only subscription is not Active")
 
         emit(

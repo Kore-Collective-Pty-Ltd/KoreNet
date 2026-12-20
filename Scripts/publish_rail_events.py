@@ -1,7 +1,10 @@
 # Publishes repaired bank-bound events to rail-events on the namespace
 # reachable via EDGE_INSTRUCTION_BUS_URL (korenet-servicebus-premium) — the live
 # bank-agent delivery channel. Runs inside a *-agent-node pod.
-import json, os, sys
+import json
+import os
+import sys
+
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
 cs = os.environ["EDGE_INSTRUCTION_BUS_URL"]
@@ -13,7 +16,7 @@ with client:
         for e in events:
             msg = ServiceBusMessage(
                 json.dumps(e),
-                message_id=e["replayId"],          # new execution-attempt id
+                message_id=e["replayId"],  # new execution-attempt id
                 subject=e["eventType"],
                 correlation_id=e.get("correlationId"),
             )

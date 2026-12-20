@@ -75,7 +75,7 @@ def connect(timeout_s: int = 15):
         except Exception as exc:  # noqa: BLE001 - re-raised after retries
             last = exc
             if attempt + 1 < attempts:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
     raise last  # type: ignore[misc]
 
 

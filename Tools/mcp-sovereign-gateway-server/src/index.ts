@@ -403,7 +403,7 @@ function canonicalJson(value: unknown): string {
 function mintKoreId(type: string, domain: string, payload: unknown, parent: string, when: Date): string {
   const date = when.toISOString().slice(0, 10).replace(/-/g, '');
   const canonical = canonicalJson(payload);
-  const seed = [type, domain, date, parent, canonical].join('');
+  const seed = [type, domain, date, parent, canonical].join('');
   const digest = createHash('sha256').update(seed).digest('hex').slice(0, 16);
   return `KID-${type}-${domain}-${date}-${digest}`;
 }

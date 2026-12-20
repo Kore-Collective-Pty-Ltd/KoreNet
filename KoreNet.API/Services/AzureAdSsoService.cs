@@ -30,7 +30,7 @@ namespace KoreNet.API.Services
         {
             _configuration = configuration;
             _logger = logger;
-            
+
             _tenantId = EntraSecretResolver.ResolveTenantId(configuration)
                 ?? throw new InvalidOperationException(
                     "M365 login requires Entra credentials. Set AzureAd:*, MicrosoftGraph:*, or GRAPH_* / M365_* environment variables (Key Vault: MicrosoftGraph-TenantId).");
@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
             _clientSecret = EntraSecretResolver.ResolveClientSecret(configuration)
                 ?? throw new InvalidOperationException(
                     "M365 login requires Entra client secret. Set AzureAd:ClientSecret, MicrosoftGraph:ClientSecret, or GRAPH_CLIENT_SECRET (Key Vault: MicrosoftGraph-ClientSecret).");
-            
+
             _jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                          ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
                          ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
@@ -199,7 +199,7 @@ namespace KoreNet.API.Services
         public async Task<string> GenerateKoreNetTokenAsync(AzureAdUser azureUser)
         {
             var roles = await GetUserRolesAsync(azureUser.Email);
-            
+
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, azureUser.ObjectId),
@@ -231,7 +231,7 @@ namespace KoreNet.API.Services
 
             var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            
+
             return await Task.FromResult(tokenHandler.WriteToken(token));
         }
 
@@ -263,9 +263,9 @@ namespace KoreNet.API.Services
         internal static List<string> ResolveRoles(string? email)
         {
             var roles = new List<string>();
-            
+
             var emailLower = (email ?? string.Empty).ToLowerInvariant();
-            
+
             if (emailLower == "bryan@korenet.cloud")
             {
                 roles.AddRange(new[]
@@ -307,7 +307,7 @@ namespace KoreNet.API.Services
             {
                 roles.Add("release.conditional");
             }
-            
+
             return roles;
         }
 
@@ -315,7 +315,7 @@ namespace KoreNet.API.Services
         {
             var handler = new JwtSecurityTokenHandler();
             var token = handler.ReadJwtToken(idToken);
-            
+
             return new AzureAdUser
             {
                 Email = token.Claims.FirstOrDefault(c => c.Type == "email" || c.Type == "preferred_username")?.Value ?? "",

@@ -18,7 +18,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
 from _sql_env import connect  # noqa: E402
 
-PATTERN = re.compile(r"vault|treasury|escrow|insurance|card|wallet|pipeline|dragon", re.I)
+PATTERN = re.compile(
+    r"vault|treasury|escrow|insurance|card|wallet|pipeline|dragon", re.I
+)
 TERMS = ["guy", "bryan", "kcsa", "dragon", "pipeline"]
 # Azure SQL character types (json/jsonb are stored as NVARCHAR(MAX)).
 TEXT_TYPES = {"nvarchar", "varchar", "nchar", "char", "ntext", "text"}
@@ -61,7 +63,8 @@ for schema in schemas:
                     cur.execute(f"SELECT COUNT_BIG(*) FROM {ref}")
                     count = cur.fetchone()[0]
                     text_cols = [
-                        name for name, dtype in columns
+                        name
+                        for name, dtype in columns
                         if str(dtype).lower() in TEXT_TYPES
                     ]
                     matches: dict[str, int] = {}
@@ -78,13 +81,26 @@ for schema in schemas:
                             matched = cur.fetchone()[0]
                             if matched:
                                 matches[term] = matched
-                    print(json.dumps({
-                        "database": database,
-                        "schema": schema,
-                        "table": table,
-                        "rowCount": count,
-                        "columns": [name for name, _ in columns],
-                        "identityMatches": matches,
-                    }, sort_keys=True))
+                    print(
+                        json.dumps(
+                            {
+                                "database": database,
+                                "schema": schema,
+                                "table": table,
+                                "rowCount": count,
+                                "columns": [name for name, _ in columns],
+                                "identityMatches": matches,
+                            },
+                            sort_keys=True,
+                        )
+                    )
     except Exception as exc:
-        print(json.dumps({"database": database, "schema": schema, "error": type(exc).__name__ + ": " + str(exc).splitlines()[0][:140]}))
+        print(
+            json.dumps(
+                {
+                    "database": database,
+                    "schema": schema,
+                    "error": type(exc).__name__ + ": " + str(exc).splitlines()[0][:140],
+                }
+            )
+        )

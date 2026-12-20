@@ -28,15 +28,19 @@ except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     from dispatch_usettl_rma_requests import graph_token
 
-from post_usettl_rma_teams import sec, bot_token, post_card, GENERAL
+from post_usettl_rma_teams import GENERAL, bot_token, post_card, sec
 
 REPO = Path(__file__).resolve().parent.parent
 STATE = REPO / "deployments" / "sovereign_evidence" / "usettl_rma_watcher_state.json"
-INBOX = ("https://graph.microsoft.com/v1.0/users/acbops@korenet.cloud"
-         "/mailFolders/inbox/messages")
+INBOX = (
+    "https://graph.microsoft.com/v1.0/users/acbops@korenet.cloud"
+    "/mailFolders/inbox/messages"
+)
 
 SKIP_SENDERS = (
-    "microsoftexchange", "postmaster@", "acbops@korenet.cloud",
+    "microsoftexchange",
+    "postmaster@",
+    "acbops@korenet.cloud",
 )
 SKIP_SUBJECT_PREFIXES = ("undeliverable:", "automatic reply:", "out of office")
 
@@ -51,9 +55,10 @@ def graph_token_cert():
     """
     try:
         import base64 as _b64
-        import uuid as _uuid
         import hashlib as _hash
         import urllib.parse as _up
+        import uuid as _uuid
+
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import padding
         from cryptography.hazmat.primitives.serialization import pkcs12
@@ -66,10 +71,12 @@ def graph_token_cert():
         return None
     try:
         from dispatch_usettl_rma_requests import _secret as _ksec
+
         tid = _ksec("MicrosoftGraph__TenantId")
         cid = _ksec("MicrosoftGraph__ClientId")
         key, cert, _ = pkcs12.load_key_and_certificates(
-            pfx_path.read_bytes(), pw_path.read_text(encoding="utf-8").strip().encode())
+            pfx_path.read_bytes(), pw_path.read_text(encoding="utf-8").strip().encode()
+        )
         der = cert.public_bytes(serialization.Encoding.DER)
         x5t = _b64.urlsafe_b64encode(_hash.sha1(der).digest()).rstrip(b"=").decode()
 
@@ -77,26 +84,43 @@ def graph_token_cert():
         hdr = {"alg": "RS256", "typ": "JWT", "x5t": x5t}
         claims = {
             "aud": f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token",
-            "iss": cid, "sub": cid, "jti": str(_uuid.uuid4()),
-            "nbf": now - 60, "exp": now + 600,
+            "iss": cid,
+            "sub": cid,
+            "jti": str(_uuid.uuid4()),
+            "nbf": now - 60,
+            "exp": now + 600,
         }
+
         def b64u(obj):
-            return _b64.urlsafe_b64encode(
-                json.dumps(obj, separators=(",", ":")).encode()).rstrip(b"=").decode()
+            return (
+                _b64.urlsafe_b64encode(json.dumps(obj, separators=(",", ":")).encode())
+                .rstrip(b"=")
+                .decode()
+            )
+
         signing_input = f"{b64u(hdr)}.{b64u(claims)}".encode()
         sig = key.sign(signing_input, padding.PKCS1v15(), hashes.SHA256())
-        assertion = signing_input.decode() + "." + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode()
+        assertion = (
+            signing_input.decode()
+            + "."
+            + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode()
+        )
 
-        body = _up.urlencode({
-            "client_id": cid,
-            "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-            "client_assertion": assertion,
-            "scope": "https://graph.microsoft.com/.default",
-            "grant_type": "client_credentials",
-        }).encode()
-        resp = urllib.request.urlopen(urllib.request.Request(
-            f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token",
-            data=body), timeout=30)
+        body = _up.urlencode(
+            {
+                "client_id": cid,
+                "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                "client_assertion": assertion,
+                "scope": "https://graph.microsoft.com/.default",
+                "grant_type": "client_credentials",
+            }
+        ).encode()
+        resp = urllib.request.urlopen(
+            urllib.request.Request(
+                f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token", data=body
+            ),
+            timeout=30,
+        )
         return json.loads(resp.read())["access_token"]
     except Exception:
         return None
@@ -114,14 +138,18 @@ def save_state(state: dict) -> None:
 
 
 def scan(tok: str) -> list[dict]:
-    url = (INBOX + "?$top=50&$select=subject,from,receivedDateTime,hasAttachments,id"
-           "&$orderby=receivedDateTime%20desc")
+    url = (
+        INBOX + "?$top=50&$select=subject,from,receivedDateTime,hasAttachments,id"
+        "&$orderby=receivedDateTime%20desc"
+    )
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
     rows = json.loads(urllib.request.urlopen(req, timeout=40).read()).get("value", [])
     out = []
     for m in rows:
         subj = (m.get("subject") or "").lower()
-        frm = ((m.get("from") or {}).get("emailAddress") or {}).get("address", "").lower()
+        frm = (
+            ((m.get("from") or {}).get("emailAddress") or {}).get("address", "").lower()
+        )
         if any(s in frm for s in SKIP_SENDERS):
             continue
         if any(subj.startswith(p) for p in SKIP_SUBJECT_PREFIXES):
@@ -134,50 +162,84 @@ def scan(tok: str) -> list[dict]:
 
 
 def response_card(m: dict) -> dict:
-    frm = ((m.get("from") or {}).get("emailAddress") or {})
+    frm = (m.get("from") or {}).get("emailAddress") or {}
     att = "yes — likely countersigned docs" if m.get("hasAttachments") else "no"
     return {
         "type": "message",
-        "attachments": [{
-            "contentType": "application/vnd.microsoft.card.adaptive",
-            "content": {
-                "type": "AdaptiveCard", "version": "1.4",
-                "body": [
-                    {"type": "TextBlock", "text": "USETTL RMA — BANK RESPONSE RECEIVED",
-                     "weight": "Bolder", "size": "Medium", "color": "Good"},
-                    {"type": "FactSet", "facts": [
-                        {"title": "From", "value": f"{frm.get('name','')} <{frm.get('address','')}>"},
-                        {"title": "Received", "value": m.get("receivedDateTime", "?")[:16]},
-                        {"title": "Subject", "value": m.get("subject", "")[:120]},
-                        {"title": "Attachments", "value": att},
-                        {"title": "Action", "value": "Review in acbops@korenet.cloud inbox — credentials/countersignature may need processing"},
-                    ]},
-                ],
-            },
-        }],
+        "attachments": [
+            {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                        {
+                            "type": "TextBlock",
+                            "text": "USETTL RMA — BANK RESPONSE RECEIVED",
+                            "weight": "Bolder",
+                            "size": "Medium",
+                            "color": "Good",
+                        },
+                        {
+                            "type": "FactSet",
+                            "facts": [
+                                {
+                                    "title": "From",
+                                    "value": f"{frm.get('name','')} <{frm.get('address','')}>",
+                                },
+                                {
+                                    "title": "Received",
+                                    "value": m.get("receivedDateTime", "?")[:16],
+                                },
+                                {
+                                    "title": "Subject",
+                                    "value": m.get("subject", "")[:120],
+                                },
+                                {"title": "Attachments", "value": att},
+                                {
+                                    "title": "Action",
+                                    "value": "Review in acbops@korenet.cloud inbox — credentials/countersignature may need processing",
+                                },
+                            ],
+                        },
+                    ],
+                },
+            }
+        ],
     }
 
 
 def status_card(n_new: int, total_msgs: int) -> dict:
     return {
         "type": "message",
-        "attachments": [{
-            "contentType": "application/vnd.microsoft.card.adaptive",
-            "content": {
-                "type": "AdaptiveCard", "version": "1.4",
-                "body": [
-                    {"type": "TextBlock",
-                     "text": f"USETTL RMA watcher — {datetime.now(timezone.utc):%Y-%m-%d} scan",
-                     "weight": "Bolder", "size": "Medium",
-                     "color": "Accent" if n_new else "Default"},
-                    {"type": "FactSet", "facts": [
-                        {"title": "New bank responses", "value": str(n_new)},
-                        {"title": "RMA wave status", "value":
-                            "109 SWIFT RMA grants submitted 2026-11-28 — counterparty acceptance pending"},
-                    ]},
-                ],
-            },
-        }],
+        "attachments": [
+            {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                        {
+                            "type": "TextBlock",
+                            "text": f"USETTL RMA watcher — {datetime.now(timezone.utc):%Y-%m-%d} scan",
+                            "weight": "Bolder",
+                            "size": "Medium",
+                            "color": "Accent" if n_new else "Default",
+                        },
+                        {
+                            "type": "FactSet",
+                            "facts": [
+                                {"title": "New bank responses", "value": str(n_new)},
+                                {
+                                    "title": "RMA wave status",
+                                    "value": "109 SWIFT RMA grants submitted 2026-11-28 — counterparty acceptance pending",
+                                },
+                            ],
+                        },
+                    ],
+                },
+            }
+        ],
     }
 
 
@@ -193,7 +255,9 @@ def main() -> int:
             break
         except Exception as e:
             wait = min(30 * (attempt + 1), 120)
-            print(f"token attempt {attempt + 1} failed ({type(e).__name__}), retry in {wait}s")
+            print(
+                f"token attempt {attempt + 1} failed ({type(e).__name__}), retry in {wait}s"
+            )
             time.sleep(wait)
     if not tok:
         print("no graph token after retries")
@@ -203,21 +267,31 @@ def main() -> int:
     reported = set(state.get("reported_ids", []))
     new = [m for m in msgs if m.get("id") not in reported]
 
-    btok = bot_token("2a711324-b907-4c32-a794-05716a312528",
-                     sec("teams-bot-agents", "korehq-secret"),
-                     "c44685be-fd01-4433-a3b6-c46d3e11b82c")
+    btok = bot_token(
+        "2a711324-b907-4c32-a794-05716a312528",
+        sec("teams-bot-agents", "korehq-secret"),
+        "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    )
 
     for m in new:
-        code = post_card(btok, "https://smba.trafficmanager.net/amer/", GENERAL, response_card(m))
+        code = post_card(
+            btok, "https://smba.trafficmanager.net/amer/", GENERAL, response_card(m)
+        )
         frm = ((m.get("from") or {}).get("emailAddress") or {}).get("address", "?")
         print(f"RESPONSE {frm} -> card HTTP {code}")
         if code in (200, 201):
             reported.add(m["id"])
 
     if not new:
-        code = post_card(btok, "https://smba.trafficmanager.net/amer/", GENERAL,
-                         status_card(0, len(msgs)))
-        print(f"no new responses ({len(msgs)} wave-related msgs total) -> status card HTTP {code}")
+        code = post_card(
+            btok,
+            "https://smba.trafficmanager.net/amer/",
+            GENERAL,
+            status_card(0, len(msgs)),
+        )
+        print(
+            f"no new responses ({len(msgs)} wave-related msgs total) -> status card HTTP {code}"
+        )
 
     state["reported_ids"] = sorted(reported)
     state["runs"] = state.get("runs", 0) + 1

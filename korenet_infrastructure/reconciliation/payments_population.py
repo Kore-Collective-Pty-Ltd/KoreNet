@@ -139,7 +139,9 @@ class PopulationExecutor:
     claim/insert make concurrent executions idempotent per UETR.
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (e.g. _AsyncSqlConn)
+    def __init__(
+        self, connection
+    ) -> None:  # connection: async SQL adapter (e.g. _AsyncSqlConn)
         self._conn = connection
 
     async def execute(
@@ -229,9 +231,8 @@ class EvidenceManifest:
     @property
     def ready_for_operational_ingestion(self) -> bool:
         return (
-            any(f.account_matched for f in self.files) or any(
-                f.source != "repository" for f in self.files
-            )
+            any(f.account_matched for f in self.files)
+            or any(f.source != "repository" for f in self.files)
         ) and not self.blockers
 
     @property
@@ -300,9 +301,7 @@ def build_repository_evidence_manifest(
                 manifest.blockers.append(f"zero-byte evidence file: {path}")
                 return
             if hashed_budget + size > _EVIDENCE_MAX_HASH_BYTES:
-                manifest.blockers.append(
-                    f"evidence hashing budget exhausted at {path}"
-                )
+                manifest.blockers.append(f"evidence hashing budget exhausted at {path}")
                 return
             sha = _hash_file(path)
             hashed_budget += size
@@ -316,9 +315,7 @@ def build_repository_evidence_manifest(
                     modified_utc=datetime.fromtimestamp(
                         path.stat().st_mtime, tz=timezone.utc
                     ).isoformat(),
-                    account_matched=_file_references_account(
-                        path, account_ref, size
-                    ),
+                    account_matched=_file_references_account(path, account_ref, size),
                 )
             )
         except OSError as exc:
@@ -339,9 +336,7 @@ def build_repository_evidence_manifest(
     for key, raw_path in (external_evidence_paths or {}).items():
         ext = Path(raw_path)
         if not ext.exists():
-            manifest.blockers.append(
-                f"external evidence path '{key}' missing: {ext}"
-            )
+            manifest.blockers.append(f"external evidence path '{key}' missing: {ext}")
             continue
         if ext.is_dir():
             for dirpath, _dirnames, filenames in os.walk(ext):
@@ -351,9 +346,7 @@ def build_repository_evidence_manifest(
             _ingest(ext, key)
 
     if not manifest.files:
-        manifest.blockers.append(
-            f"no payment evidence found for account {account_ref}"
-        )
+        manifest.blockers.append(f"no payment evidence found for account {account_ref}")
     elif not manifest.matched_files and not (external_evidence_paths or {}):
         manifest.blockers.append(
             f"{len(manifest.files)} evidence file(s) found but none reference "

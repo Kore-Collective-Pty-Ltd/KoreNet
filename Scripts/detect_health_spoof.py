@@ -52,7 +52,15 @@ FABRICATED_STATUS_LINE = "HTTP/1.1 200 OK"
 # "HTTP/1.0 200", or CRLF line endings — match the status code, not the phrase
 _FAKE_200_LINE = re.compile(r"HTTP/1\.[01]\s+200(?!\d)", re.IGNORECASE)
 # a responder is only a responder if it also binds/listens on a socket
-SOCKET_TOKENS = ("socket", "IO::Socket", "nc -l", "nc -lk", "bind(", "listen(", "SO_REUSEADDR")
+SOCKET_TOKENS = (
+    "socket",
+    "IO::Socket",
+    "nc -l",
+    "nc -lk",
+    "bind(",
+    "listen(",
+    "SO_REUSEADDR",
+)
 
 _B64_BLOB = re.compile(r"[A-Za-z0-9+/]{60,}={0,2}")
 _DOTNET_STEP = re.compile(r"\bdotnet\s+(restore|build|publish)\b", re.IGNORECASE)
@@ -66,7 +74,8 @@ _JSON_COMMAND_KEY = re.compile(r'"(command|args)"\s*:\s*\[')
 # {"status":"ok"} is an honest claim about the process itself.
 CONNECTIVITY_SUFFIXES = (".conf", ".yaml", ".yml", ".json", ".tpl")
 _ASSERTED_STATUS = re.compile(
-    r'"status"\s*:\s*"(LIVE|UP|CONNECTED|HEALTHY|ONLINE|ACTIVE|REACHABLE)"', re.IGNORECASE
+    r'"status"\s*:\s*"(LIVE|UP|CONNECTED|HEALTHY|ONLINE|ACTIVE|REACHABLE)"',
+    re.IGNORECASE,
 )
 _NAMED_COUNTERPARTY = re.compile(r'"(bic|bank|bankSlug)"\s*:\s*"[^"]+"', re.IGNORECASE)
 
@@ -216,7 +225,13 @@ def scan_manifest(relative_path: str, text: str) -> list[Finding]:
         for prefix in SPOOF_B64_PREFIXES:
             if prefix in region:
                 findings.append(
-                    Finding("spoof-manifest", relative_path, locator, prefix, _excerpt(region, prefix))
+                    Finding(
+                        "spoof-manifest",
+                        relative_path,
+                        locator,
+                        prefix,
+                        _excerpt(region, prefix),
+                    )
                 )
         candidates = [region, *_decoded_blobs(region)]
         for candidate in candidates:
@@ -287,7 +302,13 @@ def scan_dockerfile(relative_path: str, text: str) -> list[Finding]:
         buffer = []
         if _DOTNET_STEP.search(statement) and _MASKED_FAILURE.search(statement):
             findings.append(
-                Finding("masked-build", relative_path, f"line {start}", "|| true", statement[:200])
+                Finding(
+                    "masked-build",
+                    relative_path,
+                    f"line {start}",
+                    "|| true",
+                    statement[:200],
+                )
             )
     return findings
 
@@ -313,7 +334,9 @@ def run(root: Path | None = None) -> list[Finding]:
         if text is not None:
             findings.extend(scan_connectivity(relative_path, text))
 
-    for relative_path in tracked_files(root, ["*Dockerfile", "Dockerfile", "*Dockerfile.v7"]):
+    for relative_path in tracked_files(
+        root, ["*Dockerfile", "Dockerfile", "*Dockerfile.v7"]
+    ):
         if not is_dockerfile(relative_path):
             continue
         text = _read_text(root / relative_path)
@@ -325,7 +348,9 @@ def run(root: Path | None = None) -> list[Finding]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default=str(REPO_ROOT), help="repository root to scan")
+    parser.add_argument(
+        "--root", default=str(REPO_ROOT), help="repository root to scan"
+    )
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args(argv)
 
@@ -339,7 +364,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"spoof manifests : {len(spoofs)}")
         print(f"masked builds   : {len(masked)}")
         for finding in findings:
-            print(f"  [{finding.check}] {finding.path}:{finding.locator} -- {finding.signature}")
+            print(
+                f"  [{finding.check}] {finding.path}:{finding.locator} -- {finding.signature}"
+            )
             print(f"      {finding.excerpt}")
 
     return 1 if findings else 0

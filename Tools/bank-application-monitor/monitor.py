@@ -68,8 +68,9 @@ def _log(severity: str, event: str, correlation_id: str, **fields) -> None:
     print(json.dumps(rec, default=str), file=stream, flush=True)
 
 
-def _notify_teams(correlation_id: str, pending_total: int,
-                  by_pipeline: dict, institutions: list) -> None:
+def _notify_teams(
+    correlation_id: str, pending_total: int, by_pipeline: dict, institutions: list
+) -> None:
     """Best-effort Teams post via the MSTeamsNotification module.
 
     Never raises: a Teams outage must not fail the monitor. The structured log,
@@ -91,13 +92,15 @@ def _notify_teams(correlation_id: str, pending_total: int,
     payload = {"channelId": channel_id, "teamId": team_id, "text": text}
     try:
         req = urllib.request.Request(
-            url, data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json"}, method="POST")
+            url,
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         resp = urllib.request.urlopen(req, timeout=10)
         _log("INFO", "TEAMS_NOTIFY_OK", correlation_id, status=resp.getcode())
     except Exception as e:  # noqa: BLE001 - best-effort, never fatal
-        _log("MEDIUM", "TEAMS_NOTIFY_FAILED", correlation_id,
-             message=str(e)[:200])
+        _log("MEDIUM", "TEAMS_NOTIFY_FAILED", correlation_id, message=str(e)[:200])
 
 
 # Azure SQL schema holding the onboarding pipelines (PG `public` -> `fabric`).
@@ -117,7 +120,8 @@ def _parse_conn(cs: str) -> dict:
 
 def _pick_driver(pyodbc) -> str:
     installed = [
-        d for d in pyodbc.drivers()
+        d
+        for d in pyodbc.drivers()
         if d.startswith("ODBC Driver ") and d.endswith(" for SQL Server")
     ]
     if not installed:
@@ -134,7 +138,11 @@ def _odbc_connection(cs: str, pyodbc) -> tuple[str, dict | None]:
     """
     p = _parse_conn(cs)
     if "driver" in p:
-        odbc = cs if "applicationintent" in p else cs.rstrip(";") + ";ApplicationIntent=ReadOnly"
+        odbc = (
+            cs
+            if "applicationintent" in p
+            else cs.rstrip(";") + ";ApplicationIntent=ReadOnly"
+        )
         return odbc, None
     server = (p.get("server") or p.get("data source") or p.get("address") or "").strip()
     if server.lower().startswith("tcp:"):
@@ -156,7 +164,10 @@ def _odbc_connection(cs: str, pyodbc) -> tuple[str, dict | None]:
         "ApplicationIntent=ReadOnly",
     ]
     attrs = None
-    if auth and auth.lower() not in ("activedirectorydefault", "activedirectoryworkloadidentity"):
+    if auth and auth.lower() not in (
+        "activedirectorydefault",
+        "activedirectoryworkloadidentity",
+    ):
         parts.append(f"Authentication={auth}")
         if user:
             parts.append(f"UID={user}")
@@ -170,11 +181,15 @@ def _odbc_connection(cs: str, pyodbc) -> tuple[str, dict | None]:
         if not token:
             from azure.identity import DefaultAzureCredential  # ncd-portal image
 
-            token = DefaultAzureCredential(
-                exclude_interactive_browser_credential=True
-            ).get_token(_SQL_TOKEN_SCOPE).token
+            token = (
+                DefaultAzureCredential(exclude_interactive_browser_credential=True)
+                .get_token(_SQL_TOKEN_SCOPE)
+                .token
+            )
         raw = token.encode("utf-16-le")
-        attrs = {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
+        attrs = {
+            _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(f"<I{len(raw)}s", len(raw), raw)
+        }
     return ";".join(parts), attrs
 
 
@@ -197,15 +212,23 @@ def main() -> int:
             cs = v
             break
     if not cs:
-        _log("CRITICAL", "MONITOR_MISCONFIGURED", correlation_id,
-             message="no KORENET_SQL_CONNECTION_STRING in env")
+        _log(
+            "CRITICAL",
+            "MONITOR_MISCONFIGURED",
+            correlation_id,
+            message="no KORENET_SQL_CONNECTION_STRING in env",
+        )
         return 2
 
     try:
         import pyodbc  # provided by the ncd-portal base image (msodbcsql18)
     except Exception as e:  # pragma: no cover
-        _log("CRITICAL", "MONITOR_DRIVER_MISSING", correlation_id,
-             message=f"pyodbc import failed: {e}")
+        _log(
+            "CRITICAL",
+            "MONITOR_DRIVER_MISSING",
+            correlation_id,
+            message=f"pyodbc import failed: {e}",
+        )
         return 3
 
     try:
@@ -215,8 +238,12 @@ def main() -> int:
         else:
             conn = pyodbc.connect(odbc, timeout=20, autocommit=True)
     except Exception as e:
-        _log("CRITICAL", "MONITOR_DB_UNREACHABLE", correlation_id,
-             message=f"connect failed: {str(e)[:200]}")
+        _log(
+            "CRITICAL",
+            "MONITOR_DB_UNREACHABLE",
+            correlation_id,
+            message=f"connect failed: {str(e)[:200]}",
+        )
         return 4
 
     pending_total = 0
@@ -243,10 +270,22 @@ def main() -> int:
             if not status_col:
                 continue
             name_col = next(
-                (c for c in cols if c.lower() in (
-                    "institutionname", "institution_name", "entityname",
-                    "entity_name", "countryname", "country_name",
-                    "partnername", "partner_name", "name")),
+                (
+                    c
+                    for c in cols
+                    if c.lower()
+                    in (
+                        "institutionname",
+                        "institution_name",
+                        "entityname",
+                        "entity_name",
+                        "countryname",
+                        "country_name",
+                        "partnername",
+                        "partner_name",
+                        "name",
+                    )
+                ),
                 None,
             )
             created_col = next(
@@ -254,8 +293,11 @@ def main() -> int:
                 None,
             )
             email_col = next(
-                (c for c in cols if c.lower() in (
-                    "submittedbyemail", "submitted_by_email")),
+                (
+                    c
+                    for c in cols
+                    if c.lower() in ("submittedbyemail", "submitted_by_email")
+                ),
                 None,
             )
 
@@ -279,9 +321,13 @@ def main() -> int:
                 pending_total += n
                 if name_col and table == "bank_applications":
                     order = (
-                        f"ORDER BY CASE WHEN {_q(created_col)} IS NULL THEN 1 ELSE 0 END, "
-                        f"{_q(created_col)} DESC"
-                    ) if created_col else ""
+                        (
+                            f"ORDER BY CASE WHEN {_q(created_col)} IS NULL THEN 1 ELSE 0 END, "
+                            f"{_q(created_col)} DESC"
+                        )
+                        if created_col
+                        else ""
+                    )
                     cur.execute(
                         f"SELECT TOP (25) {_q(name_col)} FROM {source} WHERE {where_sql} "
                         f"{order}",
@@ -290,18 +336,26 @@ def main() -> int:
                     bank_institutions = [r[0] for r in cur.fetchall()]
         conn.close()
     except Exception as e:
-        _log("CRITICAL", "MONITOR_QUERY_FAILED", correlation_id,
-             message=f"query failed: {str(e)[:200]}")
+        _log(
+            "CRITICAL",
+            "MONITOR_QUERY_FAILED",
+            correlation_id,
+            message=f"query failed: {str(e)[:200]}",
+        )
         return 5
 
     if pending_total > 0:
-        _log("HIGH", "NEW_INBOUND_APPLICATIONS", correlation_id,
-             pendingTotal=pending_total, byPipeline=by_pipeline,
-             bankInstitutions=bank_institutions)
+        _log(
+            "HIGH",
+            "NEW_INBOUND_APPLICATIONS",
+            correlation_id,
+            pendingTotal=pending_total,
+            byPipeline=by_pipeline,
+            bankInstitutions=bank_institutions,
+        )
         _notify_teams(correlation_id, pending_total, by_pipeline, bank_institutions)
     else:
-        _log("INFO", "NO_INBOUND_APPLICATIONS", correlation_id,
-             pendingTotal=0)
+        _log("INFO", "NO_INBOUND_APPLICATIONS", correlation_id, pendingTotal=0)
     return 0
 
 

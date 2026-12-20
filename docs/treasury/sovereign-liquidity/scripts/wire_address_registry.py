@@ -1,9 +1,10 @@
 """Wire KoreChain deployment addresses into sovereign liquidity evidence registry."""
+
 from __future__ import annotations
 
-import os
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,8 +17,12 @@ EVIDENCE = (
 )
 REGISTRY_PATH = EVIDENCE / "contracts" / "address-registry-v1.json"
 
-DEFAULT_KORECHAIN = REPO / "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
-DEFAULT_LOCKMINT = REPO / "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+DEFAULT_KORECHAIN = (
+    REPO / "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
+)
+DEFAULT_LOCKMINT = (
+    REPO / "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+)
 DEFAULT_KOREBTC = REPO / "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
 
 PLACEHOLDER_PREFIXES = ("<", "TEMPLATE", "PENDING")
@@ -68,7 +73,9 @@ def load_deployment_addresses(
 
     treasury_safe = _contract_addr(korechain, "MasterWallet")
     stable_vault = _contract_addr(korechain, "KoreStableV2", "KoreStable")
-    bridge_escrow = lm_contracts.get("EscrowVault") or _contract_addr(korechain, "CentralBankEscrowSystem")
+    bridge_escrow = lm_contracts.get("EscrowVault") or _contract_addr(
+        korechain, "CentralBankEscrowSystem"
+    )
     kbtc = kb_contracts.get("WrappedKoreBTC")
     btc_vault = kb_contracts.get("KoreBTCBridge") or kbtc
     eth_vault = stable_vault or treasury_safe
@@ -80,8 +87,10 @@ def load_deployment_addresses(
         "stableVault": stable_vault or "<STABLE_VAULT_SOURCE>",
         "bridgeEscrow": bridge_escrow or "<BRIDGE_ESCROW_ADDRESS>",
         "kbtc": kbtc or "<KBTC_TOKEN_ADDRESS>",
-        "lockMintBridge": lm_contracts.get("LockMintBridge") or _contract_addr(korechain, "LockMintBridge"),
-        "koreBtcBridge": kb_contracts.get("KoreBTCBridge") or _contract_addr(korechain, "KoreBTCBridge"),
+        "lockMintBridge": lm_contracts.get("LockMintBridge")
+        or _contract_addr(korechain, "LockMintBridge"),
+        "koreBtcBridge": kb_contracts.get("KoreBTCBridge")
+        or _contract_addr(korechain, "KoreBTCBridge"),
         "centralBankEscrow": _contract_addr(korechain, "CentralBankEscrowSystem"),
         "monetaryLayer": _contract_addr(korechain, "MonetaryLayerV2"),
         "masterWallet": treasury_safe,
@@ -93,7 +102,10 @@ def load_deployment_addresses(
             "lockmint": str(lockmint_path.relative_to(REPO)).replace("\\", "/"),
             "korebtc": str(korebtc_path.relative_to(REPO)).replace("\\", "/"),
         },
-        "contractRefs": {k: v.get("address") if isinstance(v, dict) else v for k, v in kc_contracts.items()},
+        "contractRefs": {
+            k: v.get("address") if isinstance(v, dict) else v
+            for k, v in kc_contracts.items()
+        },
     }
 
 
@@ -118,7 +130,11 @@ def _has_placeholders(addresses: dict[str, Any]) -> list[str]:
         value = addresses.get(key)
         if not isinstance(value, str):
             continue
-        if not value or value.startswith(PLACEHOLDER_PREFIXES) or not value.startswith("0x"):
+        if (
+            not value
+            or value.startswith(PLACEHOLDER_PREFIXES)
+            or not value.startswith("0x")
+        ):
             missing.append(key)
     return missing
 
@@ -179,7 +195,9 @@ def wire_address_registry(
         hmac_key = _resolve_lick_key()
         from korenet_infrastructure.sovereign._evidence import seal_phase
 
-        sealed = seal_phase(hmac_key, EVIDENCE, "contracts-address-registry-v1", registry)
+        sealed = seal_phase(
+            hmac_key, EVIDENCE, "contracts-address-registry-v1", registry
+        )
         registry["lickSignatureHex"] = sealed.get("lick_signature_hex")
         registry["evidencePackPath"] = sealed.get("evidence_path")
 
@@ -193,12 +211,18 @@ def wire_address_registry(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Wire deployment addresses into evidence registry")
+    parser = argparse.ArgumentParser(
+        description="Wire deployment addresses into evidence registry"
+    )
     parser.add_argument("--korechain", type=Path, default=DEFAULT_KORECHAIN)
     parser.add_argument("--lockmint", type=Path, default=DEFAULT_LOCKMINT)
     parser.add_argument("--korebtc", type=Path, default=DEFAULT_KOREBTC)
-    parser.add_argument("--correlation-id", default=f"sl-wire-registry-{_utcnow()[:10]}")
-    parser.add_argument("--no-seal", action="store_true", help="Skip LICK seal (testing only)")
+    parser.add_argument(
+        "--correlation-id", default=f"sl-wire-registry-{_utcnow()[:10]}"
+    )
+    parser.add_argument(
+        "--no-seal", action="store_true", help="Skip LICK seal (testing only)"
+    )
     args = parser.parse_args()
     result = wire_address_registry(
         korechain_path=args.korechain,

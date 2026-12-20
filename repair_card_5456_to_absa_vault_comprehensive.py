@@ -80,8 +80,7 @@ _W11_PASSTHROUGH_URL = _w11_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 _W11_UUID_VALUE = _w11_re.compile(
-    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
-    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-" r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 )
 _W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
 _W11_VOLATILE_NAME = _w11_re.compile(
@@ -94,11 +93,7 @@ _W11_VOLATILE_NAME = _w11_re.compile(
 def _w11_extra_values():
     out = []
     for _n, _v in list(globals().items()):
-        if (
-            isinstance(_v, str)
-            and len(_v) >= 8
-            and _W11_VOLATILE_NAME.search(_n)
-        ):
+        if isinstance(_v, str) and len(_v) >= 8 and _W11_VOLATILE_NAME.search(_n):
             out.append(_v)
     return out
 
@@ -161,7 +156,9 @@ def _w11_pid(endpoint, site, body):
         default=str,
     )
     digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
-    return f"{_W11_SCRIPT}:{_w11_scrub_str(str(endpoint).split('?')[0])}:{site}:{digest}"
+    return (
+        f"{_W11_SCRIPT}:{_w11_scrub_str(str(endpoint).split('?')[0])}:{site}:{digest}"
+    )
 
 
 def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
@@ -186,10 +183,7 @@ def _w11_finish(g, payment_id, instruction, outcome, detail=""):
 def _w11_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = (
-        _post_fn
-        or (_session.post if _session is not None else requests.post)
-    )
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
     if _W11_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -218,7 +212,11 @@ def _w11_post(url, _session=None, _post_fn=None, **kwargs):
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
         )
     elif 400 <= _code < 500:
         _w11_finish(
@@ -226,9 +224,14 @@ def _w11_post(url, _session=None, _post_fn=None, **kwargs):
         )
     else:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
         )
     return _resp
+
 
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"

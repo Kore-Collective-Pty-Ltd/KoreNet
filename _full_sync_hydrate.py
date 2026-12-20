@@ -58,6 +58,7 @@ LOG_FILE = f"full_sync_hydrate_{NOW}.json"
 # Helpers
 # ─────────────────────────────────────────────────────────────────────
 
+
 def log(msg):
     print(msg, flush=True)
 
@@ -102,10 +103,13 @@ def record(key, status, detail=None):
 # 1. Login
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_login():
     global TOKEN
     log("\n── STEP 1: Login ──────────────────────────────────────────")
-    code, data = post("auth/login", {"username": "admin", "password": "REDACTED_ROTATE"})
+    code, data = post(
+        "auth/login", {"username": "admin", "password": "REDACTED_ROTATE"}
+    )
     if code == 200 and "access_token" in data:
         TOKEN = data["access_token"]
         record("login", "OK", f"token={TOKEN[:20]}...")
@@ -117,6 +121,7 @@ def step_login():
 # ─────────────────────────────────────────────────────────────────────
 # 2. GBCC assert-sovereignty
 # ─────────────────────────────────────────────────────────────────────
+
 
 def step_gbcc():
     log("\n── STEP 2: GBCC Assert Sovereignty ───────────────────────")
@@ -131,6 +136,7 @@ def step_gbcc():
 # 3. LICK sign-all
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_lick():
     log("\n── STEP 3: LICK Sign-All ──────────────────────────────────")
     payload = {
@@ -144,7 +150,9 @@ def step_lick():
     }
     code, data = post("engines/lick/sign-all", payload)
     if code == 200:
-        record("lick_sign_all", "OK", data.get("status") or data.get("signatures_created"))
+        record(
+            "lick_sign_all", "OK", data.get("status") or data.get("signatures_created")
+        )
     else:
         record("lick_sign_all", f"HTTP_{code}", data)
 
@@ -153,12 +161,21 @@ def step_lick():
 # 4. PASA Crossing
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_pasa_crossing():
     log("\n── STEP 4: PASA Crossing ──────────────────────────────────")
     # Execute crossings for all 10 PASA rails
     pasa_rails = [
-        "EFT_CREDIT", "EFT_DEBIT", "RTC", "RTGS_SAMOS", "PAYSHAP",
-        "AEDO", "NAEDO", "AC_CREDIT", "CARD_PRESENT", "CARD_NOT_PRESENT",
+        "EFT_CREDIT",
+        "EFT_DEBIT",
+        "RTC",
+        "RTGS_SAMOS",
+        "PAYSHAP",
+        "AEDO",
+        "NAEDO",
+        "AC_CREDIT",
+        "CARD_PRESENT",
+        "CARD_NOT_PRESENT",
     ]
     ok_crossings = 0
     for rail in pasa_rails:
@@ -183,6 +200,7 @@ def step_pasa_crossing():
 # 5. PayShap proxy registration + SARB report
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_payshap():
     log("\n── STEP 5: PayShap Setup ──────────────────────────────────")
 
@@ -196,7 +214,9 @@ def step_payshap():
         "currency": "ZAR",
     }
     code, data = post("payshap/proxy/register", proxy_payload)
-    record("payshap_proxy_register", f"HTTP_{code}", data.get("status") or str(data)[:80])
+    record(
+        "payshap_proxy_register", f"HTTP_{code}", data.get("status") or str(data)[:80]
+    )
 
     # RTP creation
     rtp_payload = {
@@ -215,12 +235,16 @@ def step_payshap():
 # 6. UETR validate all
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_uetr_validate():
     log("\n── STEP 6: UETR Validate All ──────────────────────────────")
     code, data = get("uetr/validate/all")  # GET endpoint
     if code == 200:
-        record("uetr_validate_all", "OK",
-               f"total={data.get('total_validated', data.get('total', data.get('count', '?')))}")
+        record(
+            "uetr_validate_all",
+            "OK",
+            f"total={data.get('total_validated', data.get('total', data.get('count', '?')))}",
+        )
     else:
         record("uetr_validate_all", f"HTTP_{code}", data)
 
@@ -229,27 +253,44 @@ def step_uetr_validate():
 # 7. UETR sync across topology, UV, rails, ledger
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_uetr_sync():
     log("\n── STEP 7: UETR Sync Perpetual ────────────────────────────")
-    services = ["korenet-core", "korechain-besu", "swift-gpi", "korenet-rails", "korenet-uv"]
+    services = [
+        "korenet-core",
+        "korechain-besu",
+        "swift-gpi",
+        "korenet-rails",
+        "korenet-uv",
+    ]
     for svc in services:
-        code, _ = get(f"uetr/sync/uetr/{svc}")   # all UETR sync are GET
+        code, _ = get(f"uetr/sync/uetr/{svc}")  # all UETR sync are GET
         code2, _ = get(f"uetr/sync/rail/{svc}")
         code3, _ = get(f"uetr/sync/ledger/{svc}")
         code4, _ = get(f"uetr/sync/uv/{svc}")
-        record(f"uetr_sync_{svc}", "OK" if all(c in (200, 201, 404) for c in [code, code2, code3, code4]) else "PARTIAL",
-               f"uetr={code} rail={code2} ledger={code3} uv={code4}")
+        record(
+            f"uetr_sync_{svc}",
+            (
+                "OK"
+                if all(c in (200, 201, 404) for c in [code, code2, code3, code4])
+                else "PARTIAL"
+            ),
+            f"uetr={code} rail={code2} ledger={code3} uv={code4}",
+        )
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 8. Global sync + topology
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_global_sync():
     log("\n── STEP 8: Global Sync + Topology ─────────────────────────")
     # Sovereign global sync
     code, data = post("sovereign/pipeline/global-sync", base=BASE_URL)
-    record("sovereign_global_sync", f"HTTP_{code}", data.get("status") or str(data)[:80])
+    record(
+        "sovereign_global_sync", f"HTTP_{code}", data.get("status") or str(data)[:80]
+    )
 
     # Validate UETR topology (GET endpoints)
     for comp in ["swift", "rails", "ledger"]:
@@ -261,13 +302,17 @@ def step_global_sync():
 # 9. Vault master sync
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_vault_sync():
     log("\n── STEP 9: Vault Master Sync ──────────────────────────────")
-    code, data = post("vault/master-sync", {
-        "vault_id": "SOVEREIGN-MASTER",
-        "kore_id": "KORE-SOVEREIGN-001",
-        "sync_type": "FULL",
-    })
+    code, data = post(
+        "vault/master-sync",
+        {
+            "vault_id": "SOVEREIGN-MASTER",
+            "kore_id": "KORE-SOVEREIGN-001",
+            "sync_type": "FULL",
+        },
+    )
     record("vault_master_sync", f"HTTP_{code}", data.get("status") or str(data)[:80])
 
     # List sovereign vaults
@@ -283,6 +328,7 @@ def step_vault_sync():
 # 10. Reconciliation
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_reconciliation():
     log("\n── STEP 10: Reconciliation ────────────────────────────────")
     recon_payload = {
@@ -291,7 +337,9 @@ def step_reconciliation():
         "include_historical": True,
         "auto_correct": True,
     }
-    code, data = post("api/payment_auto_reconciler_r79/create", payload=recon_payload, base=BASE_URL)
+    code, data = post(
+        "api/payment_auto_reconciler_r79/create", payload=recon_payload, base=BASE_URL
+    )
     record("reconciliation_r79", f"HTTP_{code}", data.get("status") or str(data)[:80])
 
 
@@ -299,20 +347,25 @@ def step_reconciliation():
 # 11. Autonomous orchestrator — re-run 57 historical payments
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_autonomous_orchestrator():
     log("\n── STEP 11: Autonomous Orchestrator (57 payments) ─────────")
-    
+
     try:
         # Import the orchestrator
         sys.path.insert(0, str(Path(__file__).parent))
-        os.environ["KORENET_BEARER_TOKEN"] = TOKEN  # actual signed JWT for post-payment calls
-        os.environ["KORENET_API_URL"] = "http://localhost:8000/api/v1"
-        
-        from korenet_infrastructure.services.autonomous_orchestrator import (
-            AutonomousOrchestrator, PaymentInstruction,
+        os.environ["KORENET_BEARER_TOKEN"] = (
+            TOKEN  # actual signed JWT for post-payment calls
         )
+        os.environ["KORENET_API_URL"] = "http://localhost:8000/api/v1"
+
+        from korenet_infrastructure.services.autonomous_orchestrator import (
+            AutonomousOrchestrator,
+            PaymentInstruction,
+        )
+
         orch = AutonomousOrchestrator(output_base_dir="autonomous_executions")
-        
+
         # Load historical payments from repair pipeline output
         repair_file = Path("payment_pipeline_results.json")
         if not repair_file.exists():
@@ -320,7 +373,7 @@ def step_autonomous_orchestrator():
             batch_files = sorted(Path(".").glob("batch_import_*.json"))
             if batch_files:
                 repair_file = batch_files[-1]
-        
+
         payments = []
         if repair_file.exists():
             try:
@@ -331,11 +384,13 @@ def step_autonomous_orchestrator():
                     payments = data.get("payments", data.get("results", []))
             except Exception as exc:
                 log(f"  [WARN] Could not load {repair_file}: {exc}")
-        
+
         if not payments:
-            log("  [INFO] No historical payment file found — generating 10 test payments")
+            log(
+                "  [INFO] No historical payment file found — generating 10 test payments"
+            )
             payments = _generate_test_payments(10)
-        
+
         log(f"  Processing {len(payments)} payments through autonomous orchestrator...")
         success = 0
         failed = 0
@@ -348,13 +403,19 @@ def step_autonomous_orchestrator():
                 else:
                     failed += 1
                 if i % 10 == 0:
-                    log(f"    Progress: {i}/{min(len(payments), 57)} — success={success} failed={failed}")
+                    log(
+                        f"    Progress: {i}/{min(len(payments), 57)} — success={success} failed={failed}"
+                    )
             except Exception as exc:
                 failed += 1
                 log(f"    [WARN] Payment {i} error: {exc}")
-        
-        record("autonomous_orchestrator", "OK", f"processed={i} success={success} failed={failed}")
-    
+
+        record(
+            "autonomous_orchestrator",
+            "OK",
+            f"processed={i} success={success} failed={failed}",
+        )
+
     except Exception as exc:
         record("autonomous_orchestrator", "ERROR", str(exc)[:200])
         traceback.print_exc()
@@ -362,39 +423,44 @@ def step_autonomous_orchestrator():
 
 def _generate_test_payments(n):
     banks = [
-        ("FNB",           "FIRNZAJJ", "051000017"),
-        ("ABSA",          "ABSAZAJJ", "021000089"),
-        ("NEDBANK",       "NEDSZAJJ", "198765432"),
+        ("FNB", "FIRNZAJJ", "051000017"),
+        ("ABSA", "ABSAZAJJ", "021000089"),
+        ("NEDBANK", "NEDSZAJJ", "198765432"),
         ("STANDARD_BANK", "SBZAZAJJ", "123456789"),
-        ("CAPITEC",       "CABLZAJJ", "470010050"),
+        ("CAPITEC", "CABLZAJJ", "470010050"),
     ]
     results = []
     for i in range(n):
         sb, sbic, srout = banks[i % len(banks)]
         rb, rbic, rrout = banks[(i + 1) % len(banks)]
-        results.append({
-            "reference": f"KN-TEST-{uuid.uuid4().hex[:8].upper()}",
-            "amount": 10000.0 * (i + 1),
-            "currency": "ZAR",
-            "sender_name": f"KoreNet Test Sender {i}",
-            "sender_account": f"KNSA-{i:04d}",
-            "sender_bank": sb,
-            "sender_bic": sbic,
-            "sender_routing": srout,
-            "sender_nostro": f"NOSTRO-{sb}-001",
-            "beneficiary_name": f"KoreNet Beneficiary {i}",
-            "beneficiary_account": f"KNBA-{i:04d}",
-            "beneficiary_bank": rb,
-            "beneficiary_bic": rbic,
-            "beneficiary_routing": rrout,
-            "beneficiary_account_type": "CURRENT",
-            "settlement_type": "T+0 RTGS",
-        })
+        results.append(
+            {
+                "reference": f"KN-TEST-{uuid.uuid4().hex[:8].upper()}",
+                "amount": 10000.0 * (i + 1),
+                "currency": "ZAR",
+                "sender_name": f"KoreNet Test Sender {i}",
+                "sender_account": f"KNSA-{i:04d}",
+                "sender_bank": sb,
+                "sender_bic": sbic,
+                "sender_routing": srout,
+                "sender_nostro": f"NOSTRO-{sb}-001",
+                "beneficiary_name": f"KoreNet Beneficiary {i}",
+                "beneficiary_account": f"KNBA-{i:04d}",
+                "beneficiary_bank": rb,
+                "beneficiary_bic": rbic,
+                "beneficiary_routing": rrout,
+                "beneficiary_account_type": "CURRENT",
+                "settlement_type": "T+0 RTGS",
+            }
+        )
     return results
 
 
 def _payment_to_instruction(p):
-    from korenet_infrastructure.services.autonomous_orchestrator import PaymentInstruction
+    from korenet_infrastructure.services.autonomous_orchestrator import (
+        PaymentInstruction,
+    )
+
     sender = p.get("sender", {})
     benef = p.get("beneficiary", {})
     return PaymentInstruction(
@@ -408,11 +474,17 @@ def _payment_to_instruction(p):
         sender_routing=p.get("sender_routing", sender.get("routing", "051000017")),
         sender_nostro=p.get("sender_nostro", sender.get("nostro", "NOSTRO-FNB-001")),
         beneficiary_name=p.get("beneficiary_name", benef.get("name", "KN Beneficiary")),
-        beneficiary_account=p.get("beneficiary_account", benef.get("account", "KNBA-0001")),
+        beneficiary_account=p.get(
+            "beneficiary_account", benef.get("account", "KNBA-0001")
+        ),
         beneficiary_bank=p.get("beneficiary_bank", benef.get("bank", "ABSA")),
         beneficiary_bic=p.get("beneficiary_bic", benef.get("bic", "ABSAZAJJ")),
-        beneficiary_routing=p.get("beneficiary_routing", benef.get("routing", "021000089")),
-        beneficiary_account_type=p.get("beneficiary_account_type", benef.get("account_type", "CURRENT")),
+        beneficiary_routing=p.get(
+            "beneficiary_routing", benef.get("routing", "021000089")
+        ),
+        beneficiary_account_type=p.get(
+            "beneficiary_account_type", benef.get("account_type", "CURRENT")
+        ),
         settlement_type=p.get("settlement_type", "T+0 RTGS"),
     )
 
@@ -421,13 +493,14 @@ def _payment_to_instruction(p):
 # 12. Attach CentralBankEscrow to all ISIN instruments
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_isin_smart_contracts():
     log("\n── STEP 12: ISIN Smart Contract Attachment ─────────────────")
     isin_file = Path("registries/isin_registry.json")
     if not isin_file.exists():
         record("isin_smart_contracts", "SKIP", "File not found")
         return
-    
+
     try:
         registry = json.loads(isin_file.read_text(encoding="utf-8"))
         # Registry structure: {"metadata": {...}, "isins": {"ISIN_CODE": {...}, ...}}
@@ -459,10 +532,16 @@ def step_isin_smart_contracts():
                     isins_dict[isin_code] = inst
                     updated += 1
             registry["isins"] = isins_dict
-        
-        isin_file.write_text(json.dumps(registry, indent=2, ensure_ascii=False), encoding="utf-8")
-        record("isin_smart_contracts", "OK", f"updated={updated} instruments with CentralBankEscrow")
-    
+
+        isin_file.write_text(
+            json.dumps(registry, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        record(
+            "isin_smart_contracts",
+            "OK",
+            f"updated={updated} instruments with CentralBankEscrow",
+        )
+
     except Exception as exc:
         record("isin_smart_contracts", "ERROR", str(exc)[:200])
         traceback.print_exc()
@@ -471,6 +550,7 @@ def step_isin_smart_contracts():
 # ─────────────────────────────────────────────────────────────────────
 # 13. PASA SARB Report + PASA Compliance
 # ─────────────────────────────────────────────────────────────────────
+
 
 def step_pasa_sarb():
     log("\n── STEP 13: PASA SARB Report + Compliance ──────────────────")
@@ -486,19 +566,25 @@ def step_pasa_sarb():
 
     # Generate all PASA regulatory reports
     code, data = post("regulatory/reports/generate-all-pasa")
-    record("pasa_regulatory_reports", f"HTTP_{code}", data.get("status") or str(data)[:80])
+    record(
+        "pasa_regulatory_reports", f"HTTP_{code}", data.get("status") or str(data)[:80]
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 14. Sentinel full scan
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_sentinel():
     log("\n── STEP 14: Sentinel Full Scan ─────────────────────────────")
     code, data = post("sentinel/full-scan")
     if code == 200:
-        record("sentinel_full_scan", "OK",
-               f"threats={data.get('threats_found', 0)} status={data.get('status', '?')}")
+        record(
+            "sentinel_full_scan",
+            "OK",
+            f"threats={data.get('threats_found', 0)} status={data.get('status', '?')}",
+        )
     else:
         record("sentinel_full_scan", f"HTTP_{code}", str(data)[:80])
 
@@ -507,20 +593,34 @@ def step_sentinel():
 # 15. Summary
 # ─────────────────────────────────────────────────────────────────────
 
+
 def step_summary():
     log("\n══════════════════════════════════════════════════════════════")
     log("  FULL SYNC + HYDRATION PIPELINE — SUMMARY")
     log("══════════════════════════════════════════════════════════════")
     ok = sum(1 for v in RESULTS.values() if v["status"] == "OK")
-    fail = sum(1 for v in RESULTS.values() if "ERROR" in v["status"] or "FAIL" in v["status"])
+    fail = sum(
+        1 for v in RESULTS.values() if "ERROR" in v["status"] or "FAIL" in v["status"]
+    )
     total = len(RESULTS)
     for k, v in RESULTS.items():
         icon = "✓" if v["status"] == "OK" else ("✗" if "ERROR" in v["status"] else "·")
-        log(f"  {icon} {k}: {v['status']}{' — ' + str(v['detail'])[:80] if v['detail'] else ''}")
+        log(
+            f"  {icon} {k}: {v['status']}{' — ' + str(v['detail'])[:80] if v['detail'] else ''}"
+        )
     log(f"\n  TOTAL: {total} steps — OK={ok} FAIL={fail}")
-    
+
     out = Path(LOG_FILE)
-    out.write_text(json.dumps({"timestamp": NOW, "results": RESULTS, "summary": {"total": total, "ok": ok, "fail": fail}}, indent=2))
+    out.write_text(
+        json.dumps(
+            {
+                "timestamp": NOW,
+                "results": RESULTS,
+                "summary": {"total": total, "ok": ok, "fail": fail},
+            },
+            indent=2,
+        )
+    )
     log(f"\n  Results saved to: {LOG_FILE}")
     log("══════════════════════════════════════════════════════════════\n")
 

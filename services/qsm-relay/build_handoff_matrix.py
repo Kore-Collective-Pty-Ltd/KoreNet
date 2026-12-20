@@ -26,17 +26,84 @@ VERSION = "1.1.0"
 
 AFRICA_SOUTH = {"ZA", "SZ", "LS", "NA", "BW", "ZM", "ZW", "MW", "MZ", "AO"}
 AFRICA_EAST = {"UG", "KE", "TZ", "RW", "BI", "ET", "SO", "SS", "DJ", "ER"}
-AFRICA_WEST = {"NG", "GH", "CI", "SN", "ML", "BF", "NE", "TG", "BJ", "GN", "SL", "LR", "GM", "GW", "CV", "MR"}
+AFRICA_WEST = {
+    "NG",
+    "GH",
+    "CI",
+    "SN",
+    "ML",
+    "BF",
+    "NE",
+    "TG",
+    "BJ",
+    "GN",
+    "SL",
+    "LR",
+    "GM",
+    "GW",
+    "CV",
+    "MR",
+}
 AFRICA_NORTH = {"MA", "DZ", "TN", "LY", "EG", "SD"}
 AMERICAS_NORTH = {"US", "CA", "MX"}
-AMERICAS_CENTRAL = {"AG", "BS", "BB", "BZ", "CR", "CU", "DO", "GT", "HN", "JM", "KN", "KY", "NI", "PA", "PR", "SV", "TT"}
+AMERICAS_CENTRAL = {
+    "AG",
+    "BS",
+    "BB",
+    "BZ",
+    "CR",
+    "CU",
+    "DO",
+    "GT",
+    "HN",
+    "JM",
+    "KN",
+    "KY",
+    "NI",
+    "PA",
+    "PR",
+    "SV",
+    "TT",
+}
 ASIA_EAST = {"JP", "CN", "HK", "KR", "TW", "MO", "MN"}
 ASIA_SOUTHEAST = {"PH", "SG", "MY", "TH", "VN", "ID", "KH", "LA", "MM", "BN", "TL"}
 ASIA_SOUTH = {"IN", "PK", "BD", "LK", "NP", "BT", "MV"}
 ASIA_CENTRAL = {"KZ", "KG", "TJ", "TM", "UZ"}
-EUROPE_WEST = {"GB", "IE", "FR", "BE", "NL", "LU", "MC", "AD", "PT", "ES", "CH", "LI", "AT", "DE"}
+EUROPE_WEST = {
+    "GB",
+    "IE",
+    "FR",
+    "BE",
+    "NL",
+    "LU",
+    "MC",
+    "AD",
+    "PT",
+    "ES",
+    "CH",
+    "LI",
+    "AT",
+    "DE",
+}
 EUROPE_NORTH = {"SE", "NO", "DK", "FI", "IS", "EE", "LV", "LT"}
-EUROPE_EAST = {"SK", "CZ", "PL", "HU", "RO", "BG", "SI", "HR", "RS", "BA", "ME", "MK", "AL", "UA", "MD", "BY"}
+EUROPE_EAST = {
+    "SK",
+    "CZ",
+    "PL",
+    "HU",
+    "RO",
+    "BG",
+    "SI",
+    "HR",
+    "RS",
+    "BA",
+    "ME",
+    "MK",
+    "AL",
+    "UA",
+    "MD",
+    "BY",
+}
 EUROPE_SOUTH = {"IT", "MT", "GR", "CY", "SM", "VA"}
 MIDDLE_EAST = {"AE", "BH", "SA", "QA", "KW", "OM", "JO", "IL", "LB", "IQ", "TR", "YE"}
 OCEANIA = {"AU", "NZ", "FJ", "PG", "WS", "TO", "VU", "SB", "NC", "PF"}
@@ -80,7 +147,20 @@ def region_for_bic(bic: str) -> str:
         return "AMERICAS_NORTH"
     if country in AMERICAS_CENTRAL:
         return "AMERICAS_CENTRAL"
-    if country in {"AR", "BO", "BR", "CL", "CO", "EC", "GY", "PE", "PY", "SR", "UY", "VE"}:
+    if country in {
+        "AR",
+        "BO",
+        "BR",
+        "CL",
+        "CO",
+        "EC",
+        "GY",
+        "PE",
+        "PY",
+        "SR",
+        "UY",
+        "VE",
+    }:
         return "AMERICAS_SOUTH"
     if country in ASIA_EAST:
         return "ASIA_EAST"
@@ -128,7 +208,9 @@ def first_host(ingress: Dict[str, Any]) -> str:
     return ""
 
 
-def merge_corridors(first: List[Dict[str, Any]], second: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def merge_corridors(
+    first: List[Dict[str, Any]], second: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
     merged: Dict[str, Dict[str, Any]] = {}
     for corridor in list(first or []) + list(second or []):
         if not isinstance(corridor, dict):
@@ -140,7 +222,9 @@ def merge_corridors(first: List[Dict[str, Any]], second: List[Dict[str, Any]]) -
             continue
         current = merged[key]
         current["rails"] = list(
-            dict.fromkeys(list(current.get("rails") or []) + list(corridor.get("rails") or []))
+            dict.fromkeys(
+                list(current.get("rails") or []) + list(corridor.get("rails") or [])
+            )
         )
         for field, value in corridor.items():
             if field not in current or current.get(field) in (None, "", [], {}):
@@ -178,7 +262,9 @@ def merge_bank(target: Dict[str, Any], source: Dict[str, Any]) -> Dict[str, Any]
     return merged
 
 
-def corridor_from_routing(routing: Dict[str, Any], tx: Dict[str, Any]) -> List[Dict[str, Any]]:
+def corridor_from_routing(
+    routing: Dict[str, Any], tx: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     currency = str(routing.get("defaultSettlementCurrency") or "").upper()
     rails = [str(r).upper() for r in routing.get("rails") or [] if str(r).strip()]
     if not rails and tx.get("swiftEnabled") is True:
@@ -187,7 +273,9 @@ def corridor_from_routing(routing: Dict[str, Any], tx: Dict[str, Any]) -> List[D
         "rails": rails,
         "handoffMode": "edge-envelope",
         "maxIntermediaryHops": routing.get("maxIntermediaryHops", 3),
-        "enforceJurisdictionRouting": bool(routing.get("enforceJurisdictionRouting", True)),
+        "enforceJurisdictionRouting": bool(
+            routing.get("enforceJurisdictionRouting", True)
+        ),
     }
     if currency:
         corridor["currency"] = currency
@@ -197,9 +285,13 @@ def corridor_from_routing(routing: Dict[str, Any], tx: Dict[str, Any]) -> List[D
 def load_edge_configs(root: Path) -> Dict[str, Dict[str, Any]]:
     banks: Dict[str, Dict[str, Any]] = {}
     compliance_nodes: Dict[str, Dict[str, Any]] = {}
-    compliance_path = root / "Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml"
+    compliance_path = (
+        root / "Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml"
+    )
     if compliance_path.exists():
-        compliance_data = yaml.safe_load(compliance_path.read_text(encoding="utf-8")) or {}
+        compliance_data = (
+            yaml.safe_load(compliance_path.read_text(encoding="utf-8")) or {}
+        )
         for node in compliance_data.get("edgeNodes") or []:
             bic = str(node.get("bic") or "").upper()
             if bic:
@@ -219,7 +311,12 @@ def load_edge_configs(root: Path) -> Dict[str, Dict[str, Any]]:
             continue
         ingress = data.get("ingress") or {}
         host = first_host(ingress)
-        slug = str(bank.get("slug") or (host_slug(host) if host else slugify(str(bank.get("code") or path.stem))))
+        slug = str(
+            bank.get("slug")
+            or (
+                host_slug(host) if host else slugify(str(bank.get("code") or path.stem))
+            )
+        )
         routing = data.get("edgeNode", {}).get("routing") or {}
         tx = data.get("edgeNode", {}).get("transactionRelay") or {}
         compliance_node = compliance_nodes.get(bic, {})
@@ -236,7 +333,9 @@ def load_edge_configs(root: Path) -> Dict[str, Dict[str, Any]]:
         else:
             state = "registered"
         entry = {
-            "bankKey": str(bank.get("code") or compliance_node.get("bankKey") or slug).upper(),
+            "bankKey": str(
+                bank.get("code") or compliance_node.get("bankKey") or slug
+            ).upper(),
             "bankName": str(bank.get("name") or bank.get("code") or slug),
             "bic": bic,
             "slug": slug,
@@ -249,7 +348,9 @@ def load_edge_configs(root: Path) -> Dict[str, Dict[str, Any]]:
             "sourceEvidence": [rel],
         }
         if compliance_node:
-            entry["sourceEvidence"].append("Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml")
+            entry["sourceEvidence"].append(
+                "Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml"
+            )
         banks[bic] = merge_bank(banks.get(bic, {}), entry)
     # Some Uganda edge nodes are declared only in the compliance matrix.
     for bic, node in compliance_nodes.items():
@@ -264,11 +365,23 @@ def load_edge_configs(root: Path) -> Dict[str, Dict[str, Any]]:
             "slug": slug,
             "region": region_for_bic(bic),
             "tier": str(node.get("tier") or "standard"),
-            "handoffState": "active" if str(node.get("status") or "").upper() == "LIVE" else "registered",
+            "handoffState": (
+                "active"
+                if str(node.get("status") or "").upper() == "LIVE"
+                else "registered"
+            ),
             "ingressEnabled": bool(host),
             "peerPatterns": [f"https://{host}"] if host else [],
-            "corridors": [{"currency": "UGX", "rails": ["UNISS", "RTGS", "SWIFT"], "handoffMode": "edge-envelope"}],
-            "sourceEvidence": ["Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml"],
+            "corridors": [
+                {
+                    "currency": "UGX",
+                    "rails": ["UNISS", "RTGS", "SWIFT"],
+                    "handoffMode": "edge-envelope",
+                }
+            ],
+            "sourceEvidence": [
+                "Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml"
+            ],
         }
     return banks
 
@@ -284,14 +397,20 @@ def env_map(container: Dict[str, Any]) -> Dict[str, str]:
 def load_agent_node_deployments(root: Path) -> Dict[str, Dict[str, Any]]:
     banks: Dict[str, Dict[str, Any]] = {}
     for path in sorted((root / "deploy/k8s").glob("**/*-agent-node.yaml")):
-        docs = [d for d in yaml.safe_load_all(path.read_text(encoding="utf-8")) if isinstance(d, dict)]
+        docs = [
+            d
+            for d in yaml.safe_load_all(path.read_text(encoding="utf-8"))
+            if isinstance(d, dict)
+        ]
         env: Dict[str, str] = {}
         service_name = ""
         service_namespace = ""
         service_port = 0
         for doc in docs:
             if doc.get("kind") == "Deployment":
-                containers = (((doc.get("spec") or {}).get("template") or {}).get("spec") or {}).get("containers") or []
+                containers = (
+                    ((doc.get("spec") or {}).get("template") or {}).get("spec") or {}
+                ).get("containers") or []
                 if containers:
                     env = env_map(containers[0])
             elif doc.get("kind") == "Service":
@@ -365,7 +484,11 @@ def load_desired_state_desks(root: Path) -> Dict[str, Dict[str, Any]]:
                 "ingressEnabled": False,
                 "peerPatterns": [],
                 "corridors": [],
-                "deskState": "desired-state-live" if component.get("Required") else "desired-state",
+                "deskState": (
+                    "desired-state-live"
+                    if component.get("Required")
+                    else "desired-state"
+                ),
                 "deskCluster": cluster,
                 "deskNamespace": namespace,
                 "edgePresence": str(baseline.get("edgeDeployment") or "unknown"),
@@ -474,7 +597,9 @@ def supplemental_entries() -> List[Dict[str, Any]]:
             "handoffState": "registered",
             "ingressEnabled": False,
             "peerPatterns": [],
-            "corridors": [{"currency": "USD", "rails": ["SWIFT"], "handoffMode": "edge-envelope"}],
+            "corridors": [
+                {"currency": "USD", "rails": ["SWIFT"], "handoffMode": "edge-envelope"}
+            ],
             "sourceEvidence": ["config/desired-state/cluster-westeurope.banks.json"],
         },
     ]
@@ -526,13 +651,22 @@ def build(root: Path) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--output", type=Path, default=Path(__file__).with_name("qsm_relay") / "global_bank_handoff_matrix.json")
+    parser.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parents[2]
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path(__file__).with_name("qsm_relay")
+        / "global_bank_handoff_matrix.json",
+    )
     args = parser.parse_args()
     document = build(args.repo_root.resolve())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {args.output} banks={len(document['banks'])} regions={len(document['regions'])}")
+    print(
+        f"wrote {args.output} banks={len(document['banks'])} regions={len(document['regions'])}"
+    )
     return 0
 
 

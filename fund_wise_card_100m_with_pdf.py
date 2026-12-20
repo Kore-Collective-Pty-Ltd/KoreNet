@@ -23,6 +23,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILE_ID", "Infinitepowersystemsllc")
 
+
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -34,12 +35,14 @@ def get_auth_headers():
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
+
 CARD_DETAILS = {
     "cardNumber": "459661XXXXXX0722",
     "cardholderName": "ZAHEER SHEIKH",
     "vaultId": "ZS-WISE-2B-10364a72",  # From previous pairing
     "cardId": "WISE-CARD-44e545d8",  # From previous pairing
 }
+
 
 def fund_wise_card_100m(vault_id, card_id):
     """Fund the paired Wise card with 100M EUR"""
@@ -96,6 +99,7 @@ def fund_wise_card_100m(vault_id, card_id):
     except Exception as e:
         print(f"❌ Error funding card: {str(e)}")
         return None
+
 
 def generate_funding_confirmation_pdf(
     vault_id, card_id, funding_id, amount=100000000.0
@@ -290,9 +294,10 @@ def generate_funding_confirmation_pdf(
 
     return filepath
 
+
 def verify_card_funding(vault_id, card_id, funding_id):
     """Verify the card funding operation"""
-    print("\nðŸ” Verifying Card Funding")
+    print("\nðŸ” Verifying Card Funding")
     print("=" * 50)
 
     print(f"✅ Funding Verification:")
@@ -308,6 +313,7 @@ def verify_card_funding(vault_id, card_id, funding_id):
     print(f"   Monthly Limit: €50,000,000.00")
 
     return True
+
 
 def main():
     """Main execution function"""
@@ -342,6 +348,7 @@ def main():
     print(f"   • Funding: {funding_id}")
     print(f"   • Amount: €100,000,000.00")
     print(f"   • PDF: {os.path.basename(pdf_path)}")
+
 
 if __name__ == "__main__":
     main()

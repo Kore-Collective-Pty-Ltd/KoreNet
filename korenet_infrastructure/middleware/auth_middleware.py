@@ -285,7 +285,9 @@ def _validate_lick_signature(
                 body_dict, separators=(",", ":"), ensure_ascii=False, default=str
             )
     except (json.JSONDecodeError, TypeError):
-        canonical = body_bytes.decode("utf-8", errors="replace").strip() if body_bytes else ""
+        canonical = (
+            body_bytes.decode("utf-8", errors="replace").strip() if body_bytes else ""
+        )
 
     message = f"{canonical}\n{timestamp}"
 
@@ -316,9 +318,16 @@ def _validate_lick_signature(
 #   KORENET_ENTRA_AUDITOR_CLIENT_IDS- comma-separated app-id/object-id allowlist
 # The mapped role is AUDITOR only (read + compliance:read; NO payment/execute).
 _ENTRA_AUDITOR_PERMISSIONS = [
-    "payment:read", "monitor:read", "onboard:read", "topology:read",
-    "swift:read", "settlement:read", "audit:read", "audit:export",
-    "compliance:read", "dashboard:read",
+    "payment:read",
+    "monitor:read",
+    "onboard:read",
+    "topology:read",
+    "swift:read",
+    "settlement:read",
+    "audit:read",
+    "audit:export",
+    "compliance:read",
+    "dashboard:read",
 ]
 
 _entra_jwks_client = None
@@ -535,22 +544,29 @@ class AuthMiddleware:
                     lick_variant = request.headers.get("x-lick-variant", "unknown")
                     logger.info(
                         "LICK auth accepted: variant=%s path=%s",
-                        lick_variant, request.url.path,
+                        lick_variant,
+                        request.url.path,
                     )
                     return {
                         "user_id": "lick-service-account",
                         "username": "lick-hmac",
                         "role": "admin",
                         "permissions": [
-                            "payment:create", "payment:read",
-                            "settlement:execute", "settlement:read",
-                            "onboard:create", "onboard:read",
+                            "payment:create",
+                            "payment:read",
+                            "settlement:execute",
+                            "settlement:read",
+                            "onboard:create",
+                            "onboard:read",
                             "topology:manage",
                             "swift:read",
-                            "swift:rma:write", "swift:rma:read",
+                            "swift:rma:write",
+                            "swift:rma:read",
                             "monitor:read",
-                            "alert:acknowledge", "alert:resolve",
-                            "audit:read", "audit:export",
+                            "alert:acknowledge",
+                            "alert:resolve",
+                            "audit:read",
+                            "audit:export",
                             "user:manage",
                             "nexus:admin",
                         ],
@@ -585,7 +601,7 @@ class AuthMiddleware:
             if device_sig:
                 sign_path = request.url.path.lstrip("/")
                 if sign_path.startswith("api/v1/"):
-                    sign_path = sign_path[len("api/v1/"):]
+                    sign_path = sign_path[len("api/v1/") :]
                 if not self._auth.verify_device_signature(
                     payload.sub,
                     request.method,
@@ -596,8 +612,11 @@ class AuthMiddleware:
                     device_sig,
                 ):
                     self._auth._log_event(
-                        "DEVICE_LICK_DENIED", payload.sub, payload.username,
-                        False, f"path={sign_path}",
+                        "DEVICE_LICK_DENIED",
+                        payload.sub,
+                        payload.username,
+                        False,
+                        f"path={sign_path}",
                     )
                     raise HTTPException(
                         status_code=401,
@@ -635,7 +654,9 @@ class AuthMiddleware:
 
         async def _check_permission(
             request: Request,
-            credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+            credentials: Optional[HTTPAuthorizationCredentials] = Security(
+                _bearer_scheme
+            ),
         ) -> Dict[str, Any]:
             # First authenticate
             auth_result = await self.require_auth(request, credentials)
@@ -729,9 +750,7 @@ async def bearer_auth_dependency(
     """
     middleware = getattr(request.app.state, "auth_middleware", None)
     if not isinstance(middleware, AuthMiddleware):
-        logger.error(
-            "Auth middleware is unavailable: path=%s", request.url.path
-        )
+        logger.error("Auth middleware is unavailable: path=%s", request.url.path)
         raise HTTPException(
             status_code=503, detail="Authentication service unavailable"
         )

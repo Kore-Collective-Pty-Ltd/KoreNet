@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 import requests
 import urllib3
 
-
 # ---------------------------------------------------------------------------
 # W13-B08 -- durable payment idempotency guard (canonical _w12_* block,
 # identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
@@ -103,7 +102,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -131,7 +131,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -149,31 +151,50 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
+
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILE_ID", "Infinitepowersystemsllc")
+
 
 def get_auth_headers():
     """Get production authentication headers"""
@@ -186,6 +207,7 @@ def get_auth_headers():
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
+
 CARD_DETAILS = {
     "cardNumber": "459661XXXXXX0722",
     "expiryDate": "06/29",
@@ -194,13 +216,15 @@ CARD_DETAILS = {
     "billingAddress": "30 Shenley Avenue, Ruislip, HA4 6BX, United Kingdom",
 }
 
+
 def generate_vault_id():
     """Generate a unique vault ID"""
     return str(uuid.uuid4())
 
+
 def create_2b_vault():
     """Create a 2 billion EUR vault"""
-    print("ðŸ¦ Creating 2B EUR Vault")
+    print("ðŸ¦ Creating 2B EUR Vault")
     print("=" * 50)
 
     vault_request = {
@@ -253,6 +277,7 @@ def create_2b_vault():
         print(f"❌ Error creating vault: {str(e)}")
         return None
 
+
 def pair_wise_card_with_vault(vault_id):
     """Pair the Wise card with the vault"""
     print("\nðŸ’³ Pairing Wise Card with Vault")
@@ -300,6 +325,7 @@ def pair_wise_card_with_vault(vault_id):
     except Exception as e:
         print(f"❌ Error pairing card: {str(e)}")
         return None
+
 
 def fund_gbp_account(vault_id):
     """Fund the linked GBP account with 3M"""
@@ -359,9 +385,10 @@ def fund_gbp_account(vault_id):
         print(f"❌ Error funding account: {str(e)}")
         return None
 
+
 def verify_setup(vault_id, card_id, transfer_id):
     """Verify the complete setup"""
-    print("\nðŸ” Verifying Complete Setup")
+    print("\nðŸ” Verifying Complete Setup")
     print("=" * 50)
 
     print(f"✅ Vault Configuration:")
@@ -386,6 +413,7 @@ def verify_setup(vault_id, card_id, transfer_id):
     print(f"   Card transactions will be funded from the vault balance")
     print(f"   GBP account has been loaded with £3M")
     print(f"   Multi-signature protection is active for high-value transactions")
+
 
 def main():
     """Main execution function"""
@@ -414,6 +442,7 @@ def main():
     verify_setup(vault_id, card_id, transfer_id)
 
     print(f"\n✅ ALL OPERATIONS COMPLETED SUCCESSFULLY")
+
 
 if __name__ == "__main__":
     main()

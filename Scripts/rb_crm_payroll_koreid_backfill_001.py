@@ -58,7 +58,9 @@ def resolve_connection_string() -> str:
     if not raw:
         fail(f"{SQL_ENV_VAR} is not configured")
     if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail(
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
+        )
     return raw
 
 
@@ -148,9 +150,7 @@ def main() -> None:
                 for email, kore_id in mapping.items()
                 if counts.get(email) == 1
             }
-            ambiguous = sorted(
-                email for email in mapping if counts.get(email, 0) > 1
-            )
+            ambiguous = sorted(email for email in mapping if counts.get(email, 0) > 1)
             if ambiguous:
                 fail(
                     f"{len(ambiguous)} mapped email(s) appear on more than one "

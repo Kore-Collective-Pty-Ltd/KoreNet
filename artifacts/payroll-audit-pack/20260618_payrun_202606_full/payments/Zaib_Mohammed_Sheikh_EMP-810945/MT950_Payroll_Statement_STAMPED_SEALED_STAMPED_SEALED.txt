@@ -9,7 +9,7 @@ UETR          : 8bb1017f-bb16-4508-bea1-2dca72ffcd99
 To Account    : GB48TRWI60846475420385
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:16Z
 Entry Dir     : CREDIT

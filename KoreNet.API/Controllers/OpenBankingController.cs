@@ -531,17 +531,17 @@ namespace KoreNet.API.Controllers
         {
             if (string.IsNullOrEmpty(input))
                 return "[empty]";
-            
+
             // Remove newlines, carriage returns, and other control characters that could be used for log injection
             var sanitized = input
                 .Replace("\r", "")
                 .Replace("\n", "")
                 .Replace("\t", " ");
-            
+
             // Limit length to prevent log flooding
             if (sanitized.Length > 50)
                 sanitized = sanitized.Substring(0, 50) + "...";
-            
+
             return sanitized;
         }
 

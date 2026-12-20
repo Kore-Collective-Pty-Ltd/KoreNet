@@ -9,6 +9,7 @@ conn = connect(timeout=30)
 conn.set_session(readonly=True, autocommit=True)
 cur = conn.cursor()
 
+
 def run(title, sql):
     print("=== " + title + " ===")
     try:
@@ -23,16 +24,22 @@ def run(title, sql):
         print("  ERROR: " + str(e).splitlines()[0])
     print()
 
-run("payroll-related tables", """
+
+run(
+    "payroll-related tables",
+    """
 SELECT TABLE_SCHEMA AS table_schema, TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES
 WHERE LOWER(TABLE_NAME) LIKE '%payroll%' OR LOWER(TABLE_NAME) LIKE '%salar%' OR LOWER(TABLE_NAME) LIKE '%employee%'
 ORDER BY 1,2
-""")
+""",
+)
 
 # Balances are rendered as exact text: fabric.linked_bank_accounts.available_balance is
 # DECIMAL(38,18) but fabric.nostro_accounts.current_balance is FLOAT on Azure SQL, and a
 # UNION ALL would otherwise coerce both to FLOAT (style 3 = round-trip float text).
-run("any account flagged as a payroll / disbursement funding account", """
+run(
+    "any account flagged as a payroll / disbursement funding account",
+    """
 SELECT 'linked' AS src, id, account_name, bank_name, account_number, currency,
        role, CAST(available_balance AS NVARCHAR(64)) AS available_balance,
        CASE is_reconciled WHEN 1 THEN 'true' WHEN 0 THEN 'false' END AS is_reconciled
@@ -44,7 +51,8 @@ SELECT 'nostro', nostro_account_id, bank_name, bank_name, account_number, curren
        CASE is_reconciled WHEN 1 THEN 'true' WHEN 0 THEN 'false' END
 FROM fabric.nostro_accounts
 WHERE LOWER(account_role) LIKE '%payroll%' OR LOWER(account_number) LIKE '%payroll%'
-""")
+""",
+)
 
 cur.close()
 conn.close()

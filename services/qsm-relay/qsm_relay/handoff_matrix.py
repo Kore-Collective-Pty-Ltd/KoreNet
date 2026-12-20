@@ -86,7 +86,9 @@ class HandoffMatrix:
             for alias in bank.get("slugAliases") or []:
                 alias = str(alias).lower()
                 if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", alias):
-                    raise HandoffMatrixError(f"invalid edge slug alias in handoff matrix: {alias}")
+                    raise HandoffMatrixError(
+                        f"invalid edge slug alias in handoff matrix: {alias}"
+                    )
                 if alias in self.slugs:
                     raise HandoffMatrixError(f"duplicate bank route alias for {alias}")
                 self.slugs[alias] = bic
@@ -99,13 +101,15 @@ class HandoffMatrix:
         try:
             document = json.loads(matrix_path.read_text(encoding="utf-8"))
         except FileNotFoundError as exc:
-            raise HandoffMatrixError(f"handoff matrix not found: {matrix_path}") from exc
-        except json.JSONDecodeError as exc:
-            raise HandoffMatrixError(f"handoff matrix is not valid JSON: {exc}") from exc
-        if document.get("schema") != SCHEMA:
             raise HandoffMatrixError(
-                f"handoff matrix schema must be {SCHEMA}"
-            )
+                f"handoff matrix not found: {matrix_path}"
+            ) from exc
+        except json.JSONDecodeError as exc:
+            raise HandoffMatrixError(
+                f"handoff matrix is not valid JSON: {exc}"
+            ) from exc
+        if document.get("schema") != SCHEMA:
+            raise HandoffMatrixError(f"handoff matrix schema must be {SCHEMA}")
         return cls(document, matrix_path)
 
     def _patterns(self, value: Any) -> List[str]:
@@ -153,7 +157,9 @@ class HandoffMatrix:
                 )
             bank_key = str(bank.get("bankKey") or target_slug)
             region = str(bank.get("region") or "").upper()
-            corridors = tuple(dict(c) for c in bank.get("corridors", []) if isinstance(c, dict))
+            corridors = tuple(
+                dict(c) for c in bank.get("corridors", []) if isinstance(c, dict)
+            )
             bank_patterns = self._patterns(bank.get("peerPatterns"))
         else:
             target_slug = (slug or target_bic).lower()
@@ -162,7 +168,9 @@ class HandoffMatrix:
             region = ""
             corridors = tuple()
             bank_patterns = []
-            if str(self.defaults.get("unknownBankPolicy", "legacy-peer-patterns")).lower() in (
+            if str(
+                self.defaults.get("unknownBankPolicy", "legacy-peer-patterns")
+            ).lower() in (
                 "deny",
                 "fail-closed",
                 "fail_closed",
@@ -185,7 +193,11 @@ class HandoffMatrix:
             + envelope_path
             for pattern in patterns
         )
-        source = "bank" if bank_patterns else "region" if region_doc.get("peerPatterns") else "legacy/default"
+        source = (
+            "bank"
+            if bank_patterns
+            else "region" if region_doc.get("peerPatterns") else "legacy/default"
+        )
         return RouteResolution(
             target_bic=target_bic,
             target_slug=target_slug,

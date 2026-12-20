@@ -27,8 +27,9 @@ def _collect_topics() -> set[str]:
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "Scripts"))
 
-    from korenet_infrastructure.middleware.event_bus_connector import TOPIC_CHANNEL_MAP
     import provision_mcp_bus_wireup as wireup
+
+    from korenet_infrastructure.middleware.event_bus_connector import TOPIC_CHANNEL_MAP
 
     topics: set[str] = set(TOPIC_CHANNEL_MAP.keys())
     topics.update(wireup.BOND_SB_TOPICS)
@@ -72,7 +73,9 @@ def _resolve_conn_str() -> str:
         if val:
             return val
     try:
-        from korenet_infrastructure.messaging.bus_registry import resolve_connection_string
+        from korenet_infrastructure.messaging.bus_registry import (
+            resolve_connection_string,
+        )
 
         return resolve_connection_string() or ""
     except Exception:
@@ -97,7 +100,9 @@ def _ensure_topic(admin, topic: str, created: list, skipped: list) -> None:
             log.error("FAILED topic %s: %s", topic, exc)
 
 
-def _ensure_subscription(admin, topic: str, sub: str, created: list, skipped: list) -> None:
+def _ensure_subscription(
+    admin, topic: str, sub: str, created: list, skipped: list
+) -> None:
     try:
         admin.get_subscription(topic, sub)
         skipped.append(f"{topic}/{sub}")
@@ -138,7 +143,9 @@ def run() -> int:
 
     for topic in topics:
         _ensure_topic(admin, topic, topics_created, topics_skipped)
-        _ensure_subscription(admin, topic, TEAMS_SUBSCRIPTION, subs_created, subs_skipped)
+        _ensure_subscription(
+            admin, topic, TEAMS_SUBSCRIPTION, subs_created, subs_skipped
+        )
 
     summary = {
         "topicsTotal": len(topics),

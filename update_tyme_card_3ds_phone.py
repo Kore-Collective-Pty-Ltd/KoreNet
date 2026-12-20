@@ -4,10 +4,11 @@ Update 3D Secure phone number for Tyme card ending in 5078
 TOP PRIORITY: Change phone to +27738555959 and resync card
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 HEADERS = {

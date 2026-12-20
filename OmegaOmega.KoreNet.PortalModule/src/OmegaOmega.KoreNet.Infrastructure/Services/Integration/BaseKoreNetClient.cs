@@ -29,9 +29,9 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             Logger = logger;
             Options = options.Value;
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
-            LickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+            LickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
-            
+
             HttpClient.BaseAddress = new Uri(Options.Api?.BaseUrl ?? "https://api.korenet.cloud/api/v1");
             HttpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
@@ -44,27 +44,27 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                 ? path
                 : "/api/v1" + (path.StartsWith("/") ? path : "/" + path);
             var request = new HttpRequestMessage(method, normalizedPath);
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var bodyJson = body != null ? JsonSerializer.Serialize(body, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) : "";
             var signature = GenerateLickSignature(bodyJson, timestamp);
-            
+
             request.Headers.Add("x-lick-ts", timestamp);
             request.Headers.Add("x-lick-sig", signature);
             request.Headers.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
             request.Headers.Add("x-krpt-route", "omega-portal");
-            
+
             var jwtToken = Environment.GetEnvironmentVariable("KORENET_JWT_TOKEN");
             if (!string.IsNullOrEmpty(jwtToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
             }
-            
+
             if (body != null)
             {
                 request.Content = JsonContent.Create(body, options: new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
             }
-            
+
             return request;
         }
 
@@ -104,12 +104,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             {
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, path);
                 var response = await HttpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
                 }
-                
+
                 Logger.LogWarning("GET {Path} returned {StatusCode}", path, response.StatusCode);
                 return null;
             }
@@ -120,19 +120,19 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             }
         }
 
-        protected async Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default) 
+        protected async Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default)
             where TResponse : class
         {
             try
             {
                 var request = CreateAuthenticatedRequest(HttpMethod.Post, path, body);
                 var response = await HttpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: ct);
                 }
-                
+
                 Logger.LogWarning("POST {Path} returned {StatusCode}", path, response.StatusCode);
                 return null;
             }
@@ -143,19 +143,19 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             }
         }
 
-        protected async Task<TResponse?> PutAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default) 
+        protected async Task<TResponse?> PutAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default)
             where TResponse : class
         {
             try
             {
                 var request = CreateAuthenticatedRequest(HttpMethod.Put, path, body);
                 var response = await HttpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: ct);
                 }
-                
+
                 Logger.LogWarning("PUT {Path} returned {StatusCode}", path, response.StatusCode);
                 return null;
             }
@@ -166,19 +166,19 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             }
         }
 
-        protected async Task<TResponse?> DeleteAsync<TResponse>(string path, CancellationToken ct = default) 
+        protected async Task<TResponse?> DeleteAsync<TResponse>(string path, CancellationToken ct = default)
             where TResponse : class
         {
             try
             {
                 var request = CreateAuthenticatedRequest(HttpMethod.Delete, path);
                 var response = await HttpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: ct);
                 }
-                
+
                 Logger.LogWarning("DELETE {Path} returned {StatusCode}", path, response.StatusCode);
                 return null;
             }

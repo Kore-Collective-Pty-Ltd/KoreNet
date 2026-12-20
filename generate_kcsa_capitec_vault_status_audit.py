@@ -7,24 +7,25 @@ Generate KCSA_Capitec Vault Status, Audit, and Certificate Documentation
 Provides comprehensive vault status with local bank ID verification
 """
 
-import os
-import sys
 import json
 import logging
+import os
+import sys
 from datetime import datetime, timedelta
-from reportlab.lib.pagesizes import letter, A4
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -374,18 +375,18 @@ def generate_kcsa_vault_status_audit():
     story.append(Spacer(1, 10))
 
     cert_text = """
-    This document certifies that the KCSA_Capitec vault (ID: 550e8400-e29b-41d4-a716-446655440000) 
-    has been successfully configured, audited, and is operating in full compliance with all applicable 
+    This document certifies that the KCSA_Capitec vault (ID: 550e8400-e29b-41d4-a716-446655440000)
+    has been successfully configured, audited, and is operating in full compliance with all applicable
     regulations and security standards.
-    
-    The vault is properly integrated with Capitec Bank Limited (SWIFT: CABLZAJJ) through account 
-    1560706447 and maintains real-time settlement capabilities. All multi-signature requirements 
+
+    The vault is properly integrated with Capitec Bank Limited (SWIFT: CABLZAJJ) through account
+    1560706447 and maintains real-time settlement capabilities. All multi-signature requirements
     are active and functioning correctly.
-    
-    The local bank ID (KCSA-CAP-470010-1560706447) has been verified and is consistent with the 
+
+    The local bank ID (KCSA-CAP-470010-1560706447) has been verified and is consistent with the
     Capitec branch code 470010 and account number 1560706447 configuration.
-    
-    This certification is valid for the period ending 2025-12-08 and is subject to continuous 
+
+    This certification is valid for the period ending 2025-12-08 and is subject to continuous
     monitoring and periodic re-certification.
     """
 

@@ -115,7 +115,8 @@ def test_same_bank_gl_posted_is_confirmed_by_internal_posting():
         settlement_reference="STTL-1",
     )
     assert (
-        classify(payment, None, escalate_after_minutes=30) == ConfirmationStatus.CONFIRMED
+        classify(payment, None, escalate_after_minutes=30)
+        == ConfirmationStatus.CONFIRMED
     )
 
 
@@ -151,7 +152,10 @@ def test_cross_bank_gl_posted_alone_is_not_confirmed():
 
 def test_same_bank_missing_bic_is_not_confirmed():
     payment = PendingPayment(
-        uetr="SB3", age_minutes=90, sender_bic=None, beneficiary_bic="ABNANL2A",
+        uetr="SB3",
+        age_minutes=90,
+        sender_bic=None,
+        beneficiary_bic="ABNANL2A",
         gl_posted=True,
     )
     assert (
@@ -162,6 +166,7 @@ def test_same_bank_missing_bic_is_not_confirmed():
 
 def test_same_bank_outcome_is_honestly_labelled():
     from pcr.reconciler import build_outcome
+
     payment = PendingPayment(
         uetr="SB4",
         age_minutes=90,

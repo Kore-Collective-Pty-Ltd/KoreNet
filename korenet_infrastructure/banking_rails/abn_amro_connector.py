@@ -198,11 +198,7 @@ def _build_pain001(request: PaymentRequest) -> bytes:
     def _fi(bic: str) -> str:
         if not bic:
             return ""
-        return (
-            "<FinInstnId><BICFI>"
-            + _xml_escape(bic)
-            + "</BICFI></FinInstnId>"
-        )
+        return "<FinInstnId><BICFI>" + _xml_escape(bic) + "</BICFI></FinInstnId>"
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
@@ -362,9 +358,7 @@ class ABNAmroConnector(InternationalConnector):
 
     def _fetch_statement_ebics(self, account, *, since=None, until=None):
         client = self._ebics()
-        btf = self._btf_for(
-            client, "camt.053", self._ebics_cfg.stmt_btf_override
-        )
+        btf = self._btf_for(client, "camt.053", self._ebics_cfg.stmt_btf_override)
 
         date_range = None
         if since or until:
@@ -396,9 +390,10 @@ class ABNAmroConnector(InternationalConnector):
         return stmt
 
     def _parse_camt053_for_account(self, xml_text: str, account: str):
+        from defusedxml import ElementTree as SafeET
+
         from .bank_ledger_ingestion import BankStatement, LedgerEntry
         from .csob_sk_camt053 import parse_camt053
-        from defusedxml import ElementTree as SafeET
 
         try:
             root = SafeET.fromstring(xml_text)
@@ -408,18 +403,12 @@ class ABNAmroConnector(InternationalConnector):
         def _local(tag):
             return tag.rsplit("}", 1)[-1]
 
-        stmts = [
-            n
-            for n in root.iter()
-            if _local(n.tag) == "Stmt"
-        ]
+        stmts = [n for n in root.iter() if _local(n.tag) == "Stmt"]
         wanted = account.replace(" ", "").upper()
         chosen = None
         for node in stmts:
             iban = ""
-            acct = next(
-                (c for c in node.iter() if _local(c.tag) == "IBAN"), None
-            )
+            acct = next((c for c in node.iter() if _local(c.tag) == "IBAN"), None)
             if acct is not None and acct.text:
                 iban = acct.text.strip().upper()
             if iban == wanted or not wanted:
@@ -571,9 +560,7 @@ class ABNAmroConnector(InternationalConnector):
 
         try:
             client = self._ebics()
-            btf = self._btf_for(
-                client, "pain.001", self._ebics_cfg.pmt_btf_override
-            )
+            btf = self._btf_for(client, "pain.001", self._ebics_cfg.pmt_btf_override)
             order_data = _build_pain001(request)
             tx_id = client.upload(btf, order_data)
         except Exception as exc:  # noqa: BLE001 — honest failure, no fallback

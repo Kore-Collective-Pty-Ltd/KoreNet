@@ -1,7 +1,6 @@
 """Unified vault ecosystem orchestrator - Royal Dragon, corporate, crypto + KoreChain."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 import logging
@@ -13,6 +12,12 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
+from korenet_infrastructure.services.ecosystem_bpm_bridge import (
+    attach_monitoring,
+    start_cross_integration_workflow,
+    start_orchestration_workflow,
+    start_treasury_release_workflow,
+)
 from korenet_infrastructure.services.korechain_anchor_client import (
     anchor_payload,
     bridge_contracts,
@@ -23,11 +28,9 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     SOVEREIGN_MODE,
     lick_hash,
 )
-from korenet_infrastructure.services.ecosystem_bpm_bridge import (
-    attach_monitoring,
-    start_cross_integration_workflow,
-    start_orchestration_workflow,
-    start_treasury_release_workflow,
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
 )
 from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
 
@@ -141,7 +144,9 @@ def _declaration_family_vaults() -> Dict[str, List[Dict[str, Any]]]:
     families = registry.get("families") or {}
     inventory: Dict[str, List[Dict[str, Any]]] = {}
     for family_name, family in families.items():
-        if family_name in {"royal_dragon", "corporate", "crypto"} or not isinstance(family, dict):
+        if family_name in {"royal_dragon", "corporate", "crypto"} or not isinstance(
+            family, dict
+        ):
             continue
         config_ref = family.get("configRef")
         if not isinstance(config_ref, str) or not config_ref:
@@ -150,7 +155,11 @@ def _declaration_family_vaults() -> Dict[str, List[Dict[str, Any]]]:
         try:
             path.relative_to((_REPO_ROOT / "config" / "vaults").resolve())
         except ValueError:
-            logger.warning("Vault family %s configRef escapes config/vaults: %s", family_name, config_ref)
+            logger.warning(
+                "Vault family %s configRef escapes config/vaults: %s",
+                family_name,
+                config_ref,
+            )
             continue
         data = _load_yaml(path)
         entries: List[Dict[str, Any]] = []
@@ -161,7 +170,9 @@ def _declaration_family_vaults() -> Dict[str, List[Dict[str, Any]]]:
                 {
                     "vault_id": entry.get("vault_id"),
                     "family": family_name,
-                    "mandate": entry.get("role") or family.get("purpose") or family.get("type"),
+                    "mandate": entry.get("role")
+                    or family.get("purpose")
+                    or family.get("type"),
                     "role": entry.get("role"),
                     "currency": entry.get("currency"),
                     "state": entry.get("state", "DECLARED"),
@@ -199,7 +210,9 @@ def _inventory_vault_entries(inv: Dict[str, Any]) -> List[Dict[str, Any]]:
     for key, value in inv.items():
         if key == "total" or not isinstance(value, list):
             continue
-        entries.extend(item for item in value if isinstance(item, dict) and item.get("vault_id"))
+        entries.extend(
+            item for item in value if isinstance(item, dict) and item.get("vault_id")
+        )
     return entries
 
 
@@ -358,7 +371,9 @@ def cross_integrate(
                 {
                     "synced": True,
                     "healthStatus": "OPERATIONAL",
-                    "vaultFamiliesLinked": [key for key in inv.keys() if key != "total"],
+                    "vaultFamiliesLinked": [
+                        key for key in inv.keys() if key != "total"
+                    ],
                     "dataSource": "vault_registry",
                 }
             )

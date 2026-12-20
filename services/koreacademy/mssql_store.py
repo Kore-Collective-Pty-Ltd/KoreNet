@@ -27,16 +27,28 @@ def _normalize_ado_to_odbc(dsn: str) -> str:
     if not dsn:
         return dsn
     out = dsn
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
-                 ";Authentication=ActiveDirectoryServicePrincipal;", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
-                 ";Authentication=ActiveDirectoryDefault;", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
+        ";Authentication=ActiveDirectoryServicePrincipal;",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
+        ";Authentication=ActiveDirectoryDefault;",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*User Id\s*=", ";UID=", out)
     out = re.sub(r"(?i)(?:^|;)\s*Password\s*=", ";PWD=", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
-                 lambda m: f";Encrypt={'yes' if m.group(1).lower() == 'true' else 'no'};", out)
-    out = re.sub(r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
-                 lambda m: f";TrustServerCertificate={'yes' if m.group(1).lower() == 'true' else 'no'};", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
+        lambda m: f";Encrypt={'yes' if m.group(1).lower() == 'true' else 'no'};",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
+        lambda m: f";TrustServerCertificate={'yes' if m.group(1).lower() == 'true' else 'no'};",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*Server\s*=\s*tcp:", ";Server=", out)
     if not re.search(r"(?i)(?:^|;)\s*Driver\s*=", out):
         out = "Driver={ODBC Driver 18 for SQL Server};" + out.lstrip(";")
@@ -81,7 +93,9 @@ class MssqlLearnerStore(LearnerStore):
         if not connection_string.strip():
             raise ValueError("An ODBC SQL Server connection string is required")
         self._dsn = _normalize_ado_to_odbc(connection_string)
-        self._entra = _needs_entra_token(connection_string) and "uid=" not in self._dsn.lower()
+        self._entra = (
+            _needs_entra_token(connection_string) and "uid=" not in self._dsn.lower()
+        )
 
     @contextmanager
     def _operation(self, operation: str, correlation_id: Optional[str] = None):

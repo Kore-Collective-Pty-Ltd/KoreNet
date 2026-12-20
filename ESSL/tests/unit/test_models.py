@@ -6,35 +6,48 @@ import uuid
 from datetime import datetime, timezone
 
 import pytest
-
 from essl_common.models import (
-    EntityType,
-    DependencyType,
-    SignalType,
-    RunStatus,
-    Severity,
     IMPACT_WEIGHTS,
-    EntityCreate,
     DependencyCreate,
-    SignalCreate,
-    ScenarioCreate,
+    DependencyType,
+    EntityCreate,
+    EntityType,
     HealthResponse,
+    RunStatus,
+    ScenarioCreate,
+    Severity,
+    SignalCreate,
+    SignalType,
 )
 
 
 class TestEntityType:
     def test_all_types_defined(self) -> None:
         expected = {
-            "bank", "exchange", "insurer", "corporation", "supplier",
-            "datacenter", "hospital", "grid", "utility", "reservoir",
-            "pipeline", "port", "farm", "government", "custom",
+            "bank",
+            "exchange",
+            "insurer",
+            "corporation",
+            "supplier",
+            "datacenter",
+            "hospital",
+            "grid",
+            "utility",
+            "reservoir",
+            "pipeline",
+            "port",
+            "farm",
+            "government",
+            "custom",
         }
         actual = {t.value for t in EntityType}
         assert actual == expected
 
     def test_impact_weights_cover_all_types(self) -> None:
         for entity_type in EntityType:
-            assert entity_type.value in IMPACT_WEIGHTS, f"Missing impact weight for {entity_type.value}"
+            assert (
+                entity_type.value in IMPACT_WEIGHTS
+            ), f"Missing impact weight for {entity_type.value}"
 
 
 class TestEntityCreate:

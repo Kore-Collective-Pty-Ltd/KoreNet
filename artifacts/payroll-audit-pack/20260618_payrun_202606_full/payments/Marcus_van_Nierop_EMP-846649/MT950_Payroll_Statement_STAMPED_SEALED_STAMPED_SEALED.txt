@@ -9,7 +9,7 @@ UETR          : cf4312b6-eb09-49c9-b29d-f0979c9d774d
 To Account    : CH1900774010433799101
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:25Z
 Entry Dir     : CREDIT

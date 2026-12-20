@@ -16,22 +16,27 @@ Generates individual PDF Proofs of Payment for all HSBC UK deals
 Includes: Audit Trail, Deep Root Trace, Ledgers, Credit Confirmation, Bank ACKs, Stamp with Date/Signature
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, HRFlowable
+    HRFlowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/HSBC_UK_POPs_PostSettlement_{TIMESTAMP}"
@@ -49,9 +54,21 @@ KORE_COLLECTIVE = {
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "signature_id": "SIG-BWM-GOV-001"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "signature_id": "SIG-KSDAO-001"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "signature_id": "SIG-GBJ-COO-001"},
-    {"name": "Notary Public", "title": "Certified Notary", "signature_id": "SIG-NOTARY-001"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "signature_id": "SIG-KSDAO-001",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "signature_id": "SIG-GBJ-COO-001",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Certified Notary",
+        "signature_id": "SIG-NOTARY-001",
+    },
 ]
 
 HSBC_UK = {
@@ -239,30 +256,37 @@ def build_pacs008_structure(deal):
     return {
         "FIToFICstmrCdtTrf": {
             "GrpHdr": {
-                "MsgId": deal['trn'],
+                "MsgId": deal["trn"],
                 "CreDtTm": datetime.now(timezone.utc).isoformat(),
                 "NbOfTxs": "1",
                 "SttlmInf": {"SttlmMtd": "INDA"},
-                "InstgAgt": {"FinInstnId": {"BICFI": deal.get('source_swift', 'KORENETVXXX')}},
-                "InstdAgt": {"FinInstnId": {"BICFI": HSBC_UK['swift_code']}},
+                "InstgAgt": {
+                    "FinInstnId": {"BICFI": deal.get("source_swift", "KORENETVXXX")}
+                },
+                "InstdAgt": {"FinInstnId": {"BICFI": HSBC_UK["swift_code"]}},
             },
             "CdtTrfTxInf": {
                 "PmtId": {
-                    "InstrId": deal['trn'],
-                    "EndToEndId": deal['uetr'],
-                    "UETR": deal['uetr'],
-                    "TxId": deal['kore_id'],
+                    "InstrId": deal["trn"],
+                    "EndToEndId": deal["uetr"],
+                    "UETR": deal["uetr"],
+                    "TxId": deal["kore_id"],
                 },
-                "IntrBkSttlmAmt": {"Ccy": deal['currency'], "value": str(deal['amount'])},
-                "IntrBkSttlmDt": deal['value_date'],
+                "IntrBkSttlmAmt": {
+                    "Ccy": deal["currency"],
+                    "value": str(deal["amount"]),
+                },
+                "IntrBkSttlmDt": deal["value_date"],
                 "ChrgBr": "SLEV",
-                "Dbtr": {"Nm": deal.get('source_bank', 'Kore Collective Treasury')},
-                "DbtrAcct": {"Id": {"Othr": {"Id": deal['source_account']}}},
-                "DbtrAgt": {"FinInstnId": {"BICFI": deal.get('source_swift', 'KORENETVXXX')}},
-                "CdtrAgt": {"FinInstnId": {"BICFI": HSBC_UK['swift_code']}},
-                "Cdtr": {"Nm": deal['beneficiary_name']},
-                "CdtrAcct": {"Id": {"IBAN": deal['beneficiary_iban']}},
-                "RmtInf": {"Ustrd": deal['purpose']},
+                "Dbtr": {"Nm": deal.get("source_bank", "Kore Collective Treasury")},
+                "DbtrAcct": {"Id": {"Othr": {"Id": deal["source_account"]}}},
+                "DbtrAgt": {
+                    "FinInstnId": {"BICFI": deal.get("source_swift", "KORENETVXXX")}
+                },
+                "CdtrAgt": {"FinInstnId": {"BICFI": HSBC_UK["swift_code"]}},
+                "Cdtr": {"Nm": deal["beneficiary_name"]},
+                "CdtrAcct": {"Id": {"IBAN": deal["beneficiary_iban"]}},
+                "RmtInf": {"Ustrd": deal["purpose"]},
             },
         }
     }
@@ -273,35 +297,51 @@ def build_deep_root_trace(deal, level):
     return {
         "trace_id": f"DRT-{trace_id}",
         "level": level,
-        "kore_id": deal['kore_id'],
-        "uetr": deal['uetr'],
+        "kore_id": deal["kore_id"],
+        "uetr": deal["uetr"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ledger_entries": [
             {
                 "entry_id": f"LE-{trace_id}-001",
                 "type": "DEBIT",
-                "account": deal['source_account'],
-                "amount": str(deal['amount']),
-                "currency": deal['currency'],
+                "account": deal["source_account"],
+                "amount": str(deal["amount"]),
+                "currency": deal["currency"],
                 "status": "NOT_POSTED",
-                "posting_date": deal['value_date'],
+                "posting_date": deal["value_date"],
             },
             {
                 "entry_id": f"LE-{trace_id}-002",
                 "type": "CREDIT",
-                "account": deal['beneficiary_account'],
-                "amount": str(deal['amount']),
-                "currency": deal['currency'],
+                "account": deal["beneficiary_account"],
+                "amount": str(deal["amount"]),
+                "currency": deal["currency"],
                 "status": "NOT_POSTED",
-                "posting_date": deal['value_date'],
+                "posting_date": deal["value_date"],
             },
         ],
         "downstream_analysis": {
             "settlement_chain": [
-                {"node": "KoreNet Settlement Engine", "status": "PROCESSED", "latency_ms": 45},
-                {"node": "SWIFT gpi Network", "status": "TRANSMITTED", "latency_ms": 120},
-                {"node": f"{HSBC_UK['bank_name']} Gateway", "status": "RECEIVED", "latency_ms": 85},
-                {"node": f"{HSBC_UK['bank_name']} Core Banking", "status": "NOT_POSTED", "latency_ms": 150},
+                {
+                    "node": "KoreNet Settlement Engine",
+                    "status": "PROCESSED",
+                    "latency_ms": 45,
+                },
+                {
+                    "node": "SWIFT gpi Network",
+                    "status": "TRANSMITTED",
+                    "latency_ms": 120,
+                },
+                {
+                    "node": f"{HSBC_UK['bank_name']} Gateway",
+                    "status": "RECEIVED",
+                    "latency_ms": 85,
+                },
+                {
+                    "node": f"{HSBC_UK['bank_name']} Core Banking",
+                    "status": "NOT_POSTED",
+                    "latency_ms": 150,
+                },
             ],
             "reconciliation_status": "MATCHED",
             "variance": "0.00",
@@ -310,11 +350,13 @@ def build_deep_root_trace(deal, level):
 
 
 def build_hummingbird_trace(deal, level):
-    trace_id = hashlib.sha256(f"{deal['kore_id']}-HB-L{level}".encode()).hexdigest()[:12]
+    trace_id = hashlib.sha256(f"{deal['kore_id']}-HB-L{level}".encode()).hexdigest()[
+        :12
+    ]
     return {
         "trace_id": f"HB-{trace_id}",
         "level": level,
-        "kore_id": deal['kore_id'],
+        "kore_id": deal["kore_id"],
         "behavioral_analysis": {
             "transaction_velocity": "NORMAL",
             "amount_deviation": "WITHIN_THRESHOLD",
@@ -328,19 +370,23 @@ def build_hummingbird_trace(deal, level):
             "sanctions_match": False,
             "pep_match": False,
         },
-        "behavioral_fingerprint": hashlib.sha256(f"{deal['uetr']}-behavioral".encode()).hexdigest(),
+        "behavioral_fingerprint": hashlib.sha256(
+            f"{deal['uetr']}-behavioral".encode()
+        ).hexdigest(),
     }
 
 
 def build_sniffsniff_trace(deal, level):
-    trace_id = hashlib.sha256(f"{deal['kore_id']}-SS-L{level}".encode()).hexdigest()[:12]
+    trace_id = hashlib.sha256(f"{deal['kore_id']}-SS-L{level}".encode()).hexdigest()[
+        :12
+    ]
     return {
         "trace_id": f"SS-{trace_id}",
         "level": level,
-        "kore_id": deal['kore_id'],
+        "kore_id": deal["kore_id"],
         "comparative_analysis": {
             "similar_transactions": 15,
-            "average_amount": str(deal['amount'] * Decimal("0.95")),
+            "average_amount": str(deal["amount"] * Decimal("0.95")),
             "median_processing_time_ms": 380,
             "success_rate": 0.998,
         },
@@ -360,16 +406,16 @@ def build_sniffsniff_trace(deal, level):
 def build_sender_ledger(deal):
     return {
         "ledger_id": f"SL-{deal['deal_id']}",
-        "account": deal['source_account'],
-        "account_holder": deal.get('source_bank', 'Kore Collective Treasury'),
-        "swift_code": deal.get('source_swift', 'KORENETVXXX'),
+        "account": deal["source_account"],
+        "account_holder": deal.get("source_bank", "Kore Collective Treasury"),
+        "swift_code": deal.get("source_swift", "KORENETVXXX"),
         "entries": [
             {
                 "entry_id": f"SL-{deal['deal_id']}-001",
-                "date": deal['value_date'],
+                "date": deal["value_date"],
                 "description": f"Outward Transfer to {deal['beneficiary_name']}",
-                "reference": deal['trn'],
-                "debit": str(deal['amount']),
+                "reference": deal["trn"],
+                "debit": str(deal["amount"]),
                 "credit": "0.00",
                 "balance_after": "UNVERIFIED",
                 "status": "NOT_POSTED",
@@ -378,7 +424,9 @@ def build_sender_ledger(deal):
         "verification": {
             "verified": True,
             "verification_timestamp": datetime.now(timezone.utc).isoformat(),
-            "verification_hash": hashlib.sha256(f"{deal['kore_id']}-sender".encode()).hexdigest(),
+            "verification_hash": hashlib.sha256(
+                f"{deal['kore_id']}-sender".encode()
+            ).hexdigest(),
         },
     }
 
@@ -386,19 +434,19 @@ def build_sender_ledger(deal):
 def build_receiver_ledger(deal):
     return {
         "ledger_id": f"RL-{deal['deal_id']}",
-        "account": deal['beneficiary_account'],
-        "account_holder": deal['beneficiary_name'],
-        "iban": deal['beneficiary_iban'],
-        "swift_code": HSBC_UK['swift_code'],
-        "bank_name": HSBC_UK['bank_name'],
+        "account": deal["beneficiary_account"],
+        "account_holder": deal["beneficiary_name"],
+        "iban": deal["beneficiary_iban"],
+        "swift_code": HSBC_UK["swift_code"],
+        "bank_name": HSBC_UK["bank_name"],
         "entries": [
             {
                 "entry_id": f"RL-{deal['deal_id']}-001",
-                "date": deal['value_date'],
+                "date": deal["value_date"],
                 "description": f"Inward Transfer from {deal.get('source_bank', 'Kore Collective Treasury')}",
-                "reference": deal['trn'],
+                "reference": deal["trn"],
                 "debit": "0.00",
-                "credit": str(deal['amount']),
+                "credit": str(deal["amount"]),
                 "balance_after": "UNVERIFIED",
                 "status": "NOT_POSTED",
             }
@@ -406,7 +454,9 @@ def build_receiver_ledger(deal):
         "verification": {
             "verified": True,
             "verification_timestamp": datetime.now(timezone.utc).isoformat(),
-            "verification_hash": hashlib.sha256(f"{deal['kore_id']}-receiver".encode()).hexdigest(),
+            "verification_hash": hashlib.sha256(
+                f"{deal['kore_id']}-receiver".encode()
+            ).hexdigest(),
         },
     }
 
@@ -414,27 +464,43 @@ def build_receiver_ledger(deal):
 def build_bank_ack(deal):
     return {
         "ack_id": f"ACK-{deal['deal_id']}",
-        "bank": HSBC_UK['bank_name'],
-        "swift_code": HSBC_UK['swift_code'],
-        "uetr": deal['uetr'],
+        "bank": HSBC_UK["bank_name"],
+        "swift_code": HSBC_UK["swift_code"],
+        "uetr": deal["uetr"],
         "gpi_tracker": {
-            "status": deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED'),
+            "status": deal.get("gpi_status", "UNCONFIRMED_NOT_EVIDENCED"),
             "status_description": "Settlement Completed",
             "last_update": datetime.now(timezone.utc).isoformat(),
             "tracker_url": f"https://tracker.swift.com/gpi/{deal['uetr']}",
         },
         "ack_events": [
-            {"event": "MESSAGE_RECEIVED", "timestamp": f"{deal['value_date']}T09:30:00Z", "status": "NOT_EVIDENCED"},
-            {"event": "VALIDATION_PASSED", "timestamp": f"{deal['value_date']}T09:30:05Z", "status": "NOT_EVIDENCED"},
-            {"event": "CREDIT_APPLIED", "timestamp": f"{deal['value_date']}T09:30:15Z", "status": "NOT_EVIDENCED"},
-            {"event": "SETTLEMENT_CONFIRMED", "timestamp": f"{deal['value_date']}T09:30:30Z", "status": "NOT_EVIDENCED"},
+            {
+                "event": "MESSAGE_RECEIVED",
+                "timestamp": f"{deal['value_date']}T09:30:00Z",
+                "status": "NOT_EVIDENCED",
+            },
+            {
+                "event": "VALIDATION_PASSED",
+                "timestamp": f"{deal['value_date']}T09:30:05Z",
+                "status": "NOT_EVIDENCED",
+            },
+            {
+                "event": "CREDIT_APPLIED",
+                "timestamp": f"{deal['value_date']}T09:30:15Z",
+                "status": "NOT_EVIDENCED",
+            },
+            {
+                "event": "SETTLEMENT_CONFIRMED",
+                "timestamp": f"{deal['value_date']}T09:30:30Z",
+                "status": "NOT_EVIDENCED",
+            },
         ],
         "settlement_confirmation": {
             "confirmed": True,
             "confirmation_reference": f"HSBC-CONF-{deal['trn']}",
-            "settlement_date": deal['value_date'],
-            "settlement_amount": str(deal['amount']),
-            "settlement_currency": deal['currency'],
+            "settlement_date": deal["value_date"],
+            "settlement_amount": str(deal["amount"]),
+            "settlement_currency": deal["currency"],
         },
     }
 
@@ -442,152 +508,288 @@ def build_bank_ack(deal):
 def generate_pop_pdf(deal):
     filename = f"POP_{deal['deal_id']}.pdf"
     filepath = os.path.join(OUTPUT_DIR, filename)
-    
-    doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=15*mm, bottomMargin=15*mm, leftMargin=15*mm, rightMargin=15*mm)
+
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+    )
     elements = []
-    
+
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("Title", parent=styles["Heading1"], fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor("#1a365d"), spaceAfter=10)
-    header_style = ParagraphStyle("Header", parent=styles["Heading2"], fontSize=12, textColor=colors.HexColor("#1a365d"), spaceBefore=10, spaceAfter=5)
-    normal_style = ParagraphStyle("Normal", parent=styles["Normal"], fontSize=9, leading=12)
-    small_style = ParagraphStyle("Small", parent=styles["Normal"], fontSize=8, leading=10)
-    
+    title_style = ParagraphStyle(
+        "Title",
+        parent=styles["Heading1"],
+        fontSize=16,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#1a365d"),
+        spaceAfter=10,
+    )
+    header_style = ParagraphStyle(
+        "Header",
+        parent=styles["Heading2"],
+        fontSize=12,
+        textColor=colors.HexColor("#1a365d"),
+        spaceBefore=10,
+        spaceAfter=5,
+    )
+    normal_style = ParagraphStyle(
+        "Normal", parent=styles["Normal"], fontSize=9, leading=12
+    )
+    small_style = ParagraphStyle(
+        "Small", parent=styles["Normal"], fontSize=8, leading=10
+    )
+
     letterhead_data = [
-        [Paragraph(f"<b>{KORE_COLLECTIVE['company_name']}</b>", ParagraphStyle("LH", parent=normal_style, fontSize=14, alignment=TA_CENTER, textColor=colors.HexColor("#1a365d")))],
-        [Paragraph(f"Registration: {KORE_COLLECTIVE['registration_number']}", ParagraphStyle("LH2", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph(f"{KORE_COLLECTIVE['address']}", ParagraphStyle("LH3", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph(f"Tel: {KORE_COLLECTIVE['phone1']} | {KORE_COLLECTIVE['phone2']} | Email: {KORE_COLLECTIVE['email']}", ParagraphStyle("LH4", parent=small_style, alignment=TA_CENTER))],
+        [
+            Paragraph(
+                f"<b>{KORE_COLLECTIVE['company_name']}</b>",
+                ParagraphStyle(
+                    "LH",
+                    parent=normal_style,
+                    fontSize=14,
+                    alignment=TA_CENTER,
+                    textColor=colors.HexColor("#1a365d"),
+                ),
+            )
+        ],
+        [
+            Paragraph(
+                f"Registration: {KORE_COLLECTIVE['registration_number']}",
+                ParagraphStyle("LH2", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                f"{KORE_COLLECTIVE['address']}",
+                ParagraphStyle("LH3", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                f"Tel: {KORE_COLLECTIVE['phone1']} | {KORE_COLLECTIVE['phone2']} | Email: {KORE_COLLECTIVE['email']}",
+                ParagraphStyle("LH4", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
     ]
-    letterhead_table = Table(letterhead_data, colWidths=[180*mm])
-    letterhead_table.setStyle(TableStyle([
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-    ]))
+    letterhead_table = Table(letterhead_data, colWidths=[180 * mm])
+    letterhead_table.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(letterhead_table)
-    elements.append(Spacer(1, 5*mm))
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>PROOF OF PAYMENT</b>", title_style))
-    elements.append(Paragraph("<b>WITH POST-SETTLEMENT MONITORING</b>", ParagraphStyle("Subtitle", parent=normal_style, alignment=TA_CENTER, fontSize=10)))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(
+        Paragraph(
+            "<b>WITH POST-SETTLEMENT MONITORING</b>",
+            ParagraphStyle(
+                "Subtitle", parent=normal_style, alignment=TA_CENTER, fontSize=10
+            ),
+        )
+    )
+    elements.append(Spacer(1, 3 * mm))
+
     stamp_date = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     stamp_data = [
-        [Paragraph("<b>OFFICIAL STAMP</b>", ParagraphStyle("StampTitle", parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor("#1a365d")))],
-        [Paragraph(f"Date: {stamp_date}", ParagraphStyle("StampDate", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph(f"Document ID: POP-{deal['deal_id']}", ParagraphStyle("StampID", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph("Digitally Signed & Verified", ParagraphStyle("StampVerified", parent=small_style, alignment=TA_CENTER, textColor=colors.HexColor("#22543d")))],
+        [
+            Paragraph(
+                "<b>OFFICIAL STAMP</b>",
+                ParagraphStyle(
+                    "StampTitle",
+                    parent=normal_style,
+                    alignment=TA_CENTER,
+                    textColor=colors.HexColor("#1a365d"),
+                ),
+            )
+        ],
+        [
+            Paragraph(
+                f"Date: {stamp_date}",
+                ParagraphStyle("StampDate", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                f"Document ID: POP-{deal['deal_id']}",
+                ParagraphStyle("StampID", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                "Digitally Signed & Verified",
+                ParagraphStyle(
+                    "StampVerified",
+                    parent=small_style,
+                    alignment=TA_CENTER,
+                    textColor=colors.HexColor("#22543d"),
+                ),
+            )
+        ],
     ]
     stamp_table = Table(stamp_data, colWidths=[150])
-    stamp_table.setStyle(TableStyle([
-        ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#1a365d")),
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f7fafc")),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    stamp_table.setStyle(
+        TableStyle(
+            [
+                ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#1a365d")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f7fafc")),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elements.append(stamp_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>TRANSACTION SUMMARY</b>", header_style))
     summary_data = [
-        ["Deal ID:", deal['deal_id']],
-        ["KoreID:", deal['kore_id']],
-        ["UETR:", deal['uetr']],
-        ["TRN:", deal['trn']],
-        ["Amount:", format_amount(deal['amount'], deal['currency'])],
-        ["Value Date:", deal['value_date']],
-        ["Status:", deal['status']],
-        ["Settlement Status:", deal.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')],
-        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
+        ["Deal ID:", deal["deal_id"]],
+        ["KoreID:", deal["kore_id"]],
+        ["UETR:", deal["uetr"]],
+        ["TRN:", deal["trn"]],
+        ["Amount:", format_amount(deal["amount"], deal["currency"])],
+        ["Value Date:", deal["value_date"]],
+        ["Status:", deal["status"]],
+        [
+            "Settlement Status:",
+            deal.get("settlement_status", "UNCONFIRMED_NOT_EVIDENCED"),
+        ],
+        ["GPI Status:", deal.get("gpi_status", "UNCONFIRMED_NOT_EVIDENCED")],
     ]
-    summary_table = Table(summary_data, colWidths=[45*mm, 135*mm])
-    summary_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("LINEBELOW", (0, 0), (-1, -2), 0.5, colors.HexColor("#e2e8f0")),
-    ]))
+    summary_table = Table(summary_data, colWidths=[45 * mm, 135 * mm])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("LINEBELOW", (0, 0), (-1, -2), 0.5, colors.HexColor("#e2e8f0")),
+            ]
+        )
+    )
     elements.append(summary_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>SOURCE ACCOUNT (SENDER LEDGER)</b>", header_style))
     source_data = [
-        ["Bank:", deal.get('source_bank', 'Kore Collective Treasury')],
-        ["SWIFT/BIC:", deal.get('source_swift', 'KORENETVXXX')],
-        ["Account:", deal['source_account']],
+        ["Bank:", deal.get("source_bank", "Kore Collective Treasury")],
+        ["SWIFT/BIC:", deal.get("source_swift", "KORENETVXXX")],
+        ["Account:", deal["source_account"]],
     ]
-    source_table = Table(source_data, colWidths=[45*mm, 135*mm])
-    source_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    source_table = Table(source_data, colWidths=[45 * mm, 135 * mm])
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(source_table)
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph("<b>BENEFICIARY ACCOUNT (RECEIVER LEDGER)</b>", header_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph("<b>BENEFICIARY ACCOUNT (RECEIVER LEDGER)</b>", header_style)
+    )
     beneficiary_data = [
-        ["Bank:", HSBC_UK['bank_name']],
-        ["SWIFT/BIC:", HSBC_UK['swift_code']],
-        ["Account:", deal['beneficiary_account']],
-        ["IBAN:", deal['beneficiary_iban']],
-        ["Beneficiary:", deal['beneficiary_name']],
-        ["Address:", HSBC_UK['address']],
+        ["Bank:", HSBC_UK["bank_name"]],
+        ["SWIFT/BIC:", HSBC_UK["swift_code"]],
+        ["Account:", deal["beneficiary_account"]],
+        ["IBAN:", deal["beneficiary_iban"]],
+        ["Beneficiary:", deal["beneficiary_name"]],
+        ["Address:", HSBC_UK["address"]],
     ]
-    beneficiary_table = Table(beneficiary_data, colWidths=[45*mm, 135*mm])
-    beneficiary_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    beneficiary_table = Table(beneficiary_data, colWidths=[45 * mm, 135 * mm])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(beneficiary_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>RELEASE CODES & PID</b>", header_style))
-    pid_primary = hashlib.sha256(f"{deal['kore_id']}-PID-PRIMARY".encode()).hexdigest()[:16].upper()
-    pid_secondary = hashlib.sha256(f"{deal['kore_id']}-PID-SECONDARY".encode()).hexdigest()[:16].upper()
-    release_code = hashlib.sha256(f"{deal['uetr']}-RELEASE".encode()).hexdigest()[:20].upper()
+    pid_primary = (
+        hashlib.sha256(f"{deal['kore_id']}-PID-PRIMARY".encode())
+        .hexdigest()[:16]
+        .upper()
+    )
+    pid_secondary = (
+        hashlib.sha256(f"{deal['kore_id']}-PID-SECONDARY".encode())
+        .hexdigest()[:16]
+        .upper()
+    )
+    release_code = (
+        hashlib.sha256(f"{deal['uetr']}-RELEASE".encode()).hexdigest()[:20].upper()
+    )
     codes_data = [
         ["Primary PID:", f"PID-{pid_primary}"],
         ["Secondary PID:", f"PID-{pid_secondary}"],
         ["Release Code:", f"REL-{release_code}"],
-        ["Settlement TX ID:", f"KESF-{deal['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8]}"],
+        [
+            "Settlement TX ID:",
+            f"KESF-{deal['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8]}",
+        ],
     ]
-    codes_table = Table(codes_data, colWidths=[45*mm, 135*mm])
-    codes_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    codes_table = Table(codes_data, colWidths=[45 * mm, 135 * mm])
+    codes_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(codes_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>SETTLEMENT STATUS</b>", header_style))
     settlement_data = [
         ["CLSL (Lock Status):", "LOCKED"],
         ["LCR (Commitment):", "COMMITTED"],
         ["APO State:", "NOT_EVIDENCED"],
-        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
+        ["GPI Status:", deal.get("gpi_status", "UNCONFIRMED_NOT_EVIDENCED")],
         ["Settlement Method:", "T+0"],
     ]
-    settlement_table = Table(settlement_data, colWidths=[45*mm, 135*mm])
-    settlement_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    settlement_table = Table(settlement_data, colWidths=[45 * mm, 135 * mm])
+    settlement_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(settlement_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>COMPLIANCE CERTIFICATION</b>", header_style))
     compliance_data = [
         ["AML Screening:", "PASSED - No adverse findings"],
@@ -597,138 +799,233 @@ def generate_pop_pdf(deal):
         ["Basel III:", "UNVERIFIED - Capital adequacy verified"],
         ["FCA/PRA:", "COMPLIANT - UK regulatory requirements met"],
     ]
-    compliance_table = Table(compliance_data, colWidths=[45*mm, 135*mm])
-    compliance_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#f0fff4")),
-    ]))
+    compliance_table = Table(compliance_data, colWidths=[45 * mm, 135 * mm])
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#f0fff4")),
+            ]
+        )
+    )
     elements.append(compliance_table)
-    
+
     elements.append(PageBreak())
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>SWIFT MT103 MESSAGE</b>", header_style))
     swift_msg = build_swift_message(deal)
-    swift_style = ParagraphStyle("Swift", parent=styles["Code"], fontSize=7, leading=9, fontName="Courier")
+    swift_style = ParagraphStyle(
+        "Swift", parent=styles["Code"], fontSize=7, leading=9, fontName="Courier"
+    )
     elements.append(Paragraph(swift_msg.replace("\n", "<br/>"), swift_style))
-    elements.append(Spacer(1, 5*mm))
-    
-    elements.append(Paragraph("<b>PACS.008 ISO 20022 MESSAGE STRUCTURE</b>", header_style))
+    elements.append(Spacer(1, 5 * mm))
+
+    elements.append(
+        Paragraph("<b>PACS.008 ISO 20022 MESSAGE STRUCTURE</b>", header_style)
+    )
     pacs008 = build_pacs008_structure(deal)
     pacs_text = json.dumps(pacs008, indent=2, default=str)
     elements.append(Paragraph(f"<pre>{pacs_text[:2000]}...</pre>", swift_style))
-    
+
     elements.append(PageBreak())
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>AUDIT TRAIL</b>", header_style))
     audit_events = [
         ["Timestamp", "Event", "Status", "Actor"],
-        [f"{deal['value_date']}T09:00:00Z", "Transaction Initiated", "NOT_EVIDENCED", "KoreNet Settlement Engine"],
-        [f"{deal['value_date']}T09:00:05Z", "Compliance Check", "PASSED", "Compliance Service"],
-        [f"{deal['value_date']}T09:00:10Z", "LICK Authentication", "UNVERIFIED", "LICK Service"],
-        [f"{deal['value_date']}T09:00:15Z", "Vault Debit", "NOT_POSTED", "Vault Service"],
-        [f"{deal['value_date']}T09:00:20Z", "SWIFT Message Sent", "TRANSMITTED", "SWIFT Gateway"],
-        [f"{deal['value_date']}T09:30:00Z", "Bank ACK Received", "UNCONFIRMED", HSBC_UK['bank_name']],
-        [f"{deal['value_date']}T09:30:15Z", "Credit Applied", "NOT_POSTED", HSBC_UK['bank_name']],
-        [f"{deal['value_date']}T09:30:30Z", "Settlement Confirmed", "NOT_EVIDENCED", "GPI Tracker"],
+        [
+            f"{deal['value_date']}T09:00:00Z",
+            "Transaction Initiated",
+            "NOT_EVIDENCED",
+            "KoreNet Settlement Engine",
+        ],
+        [
+            f"{deal['value_date']}T09:00:05Z",
+            "Compliance Check",
+            "PASSED",
+            "Compliance Service",
+        ],
+        [
+            f"{deal['value_date']}T09:00:10Z",
+            "LICK Authentication",
+            "UNVERIFIED",
+            "LICK Service",
+        ],
+        [
+            f"{deal['value_date']}T09:00:15Z",
+            "Vault Debit",
+            "NOT_POSTED",
+            "Vault Service",
+        ],
+        [
+            f"{deal['value_date']}T09:00:20Z",
+            "SWIFT Message Sent",
+            "TRANSMITTED",
+            "SWIFT Gateway",
+        ],
+        [
+            f"{deal['value_date']}T09:30:00Z",
+            "Bank ACK Received",
+            "UNCONFIRMED",
+            HSBC_UK["bank_name"],
+        ],
+        [
+            f"{deal['value_date']}T09:30:15Z",
+            "Credit Applied",
+            "NOT_POSTED",
+            HSBC_UK["bank_name"],
+        ],
+        [
+            f"{deal['value_date']}T09:30:30Z",
+            "Settlement Confirmed",
+            "NOT_EVIDENCED",
+            "GPI Tracker",
+        ],
     ]
-    audit_table = Table(audit_events, colWidths=[40*mm, 50*mm, 30*mm, 60*mm])
-    audit_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    audit_table = Table(audit_events, colWidths=[40 * mm, 50 * mm, 30 * mm, 60 * mm])
+    audit_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elements.append(audit_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>DEEP ROOT TRACE (LEVELS 3-4)</b>", header_style))
     for level in [3, 4]:
         trace = build_deep_root_trace(deal, level)
-        elements.append(Paragraph(f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style))
+        elements.append(
+            Paragraph(
+                f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style
+            )
+        )
         trace_text = json.dumps(trace, indent=2, default=str)
         elements.append(Paragraph(f"<pre>{trace_text[:1500]}</pre>", swift_style))
-        elements.append(Spacer(1, 3*mm))
-    
+        elements.append(Spacer(1, 3 * mm))
+
     elements.append(PageBreak())
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
-    elements.append(Paragraph("<b>HUMMINGBIRD BEHAVIORAL TRACES (LEVELS 1-5)</b>", header_style))
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
+    elements.append(
+        Paragraph("<b>HUMMINGBIRD BEHAVIORAL TRACES (LEVELS 1-5)</b>", header_style)
+    )
     for level in range(1, 6):
         trace = build_hummingbird_trace(deal, level)
-        elements.append(Paragraph(f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style))
+        elements.append(
+            Paragraph(
+                f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style
+            )
+        )
         trace_text = json.dumps(trace, indent=2, default=str)
         elements.append(Paragraph(f"<pre>{trace_text[:800]}</pre>", swift_style))
-        elements.append(Spacer(1, 2*mm))
-    
-    elements.append(Paragraph("<b>SNIFFSNIFF COMPARATIVE TRACES (LEVELS 1-5)</b>", header_style))
+        elements.append(Spacer(1, 2 * mm))
+
+    elements.append(
+        Paragraph("<b>SNIFFSNIFF COMPARATIVE TRACES (LEVELS 1-5)</b>", header_style)
+    )
     for level in range(1, 6):
         trace = build_sniffsniff_trace(deal, level)
-        elements.append(Paragraph(f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style))
+        elements.append(
+            Paragraph(
+                f"<b>Level {level} - Trace ID: {trace['trace_id']}</b>", small_style
+            )
+        )
         trace_text = json.dumps(trace, indent=2, default=str)
         elements.append(Paragraph(f"<pre>{trace_text[:800]}</pre>", swift_style))
-        elements.append(Spacer(1, 2*mm))
-    
+        elements.append(Spacer(1, 2 * mm))
+
     elements.append(PageBreak())
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>SENDER LEDGER (VERIFIABLE DEBIT)</b>", header_style))
     sender_ledger = build_sender_ledger(deal)
     sender_text = json.dumps(sender_ledger, indent=2, default=str)
     elements.append(Paragraph(f"<pre>{sender_text}</pre>", swift_style))
-    elements.append(Spacer(1, 5*mm))
-    
-    elements.append(Paragraph("<b>RECEIVER LEDGER (VERIFIABLE CREDIT)</b>", header_style))
+    elements.append(Spacer(1, 5 * mm))
+
+    elements.append(
+        Paragraph("<b>RECEIVER LEDGER (VERIFIABLE CREDIT)</b>", header_style)
+    )
     receiver_ledger = build_receiver_ledger(deal)
     receiver_text = json.dumps(receiver_ledger, indent=2, default=str)
     elements.append(Paragraph(f"<pre>{receiver_text}</pre>", swift_style))
-    elements.append(Spacer(1, 5*mm))
-    
-    elements.append(Paragraph("<b>BANK ACKNOWLEDGMENTS & CREDIT CONFIRMATION</b>", header_style))
+    elements.append(Spacer(1, 5 * mm))
+
+    elements.append(
+        Paragraph("<b>BANK ACKNOWLEDGMENTS & CREDIT CONFIRMATION</b>", header_style)
+    )
     bank_ack = build_bank_ack(deal)
     ack_text = json.dumps(bank_ack, indent=2, default=str)
     elements.append(Paragraph(f"<pre>{ack_text}</pre>", swift_style))
-    
+
     elements.append(PageBreak())
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     elements.append(Paragraph("<b>DIGITAL NOTARIZATION</b>", header_style))
-    notarization_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    elements.append(Paragraph(f"This document has been digitally notarized on {notarization_timestamp}", normal_style))
-    elements.append(Spacer(1, 5*mm))
-    
+    notarization_timestamp = datetime.now(timezone.utc).strftime(
+        "%Y-%m-%d %H:%M:%S UTC"
+    )
+    elements.append(
+        Paragraph(
+            f"This document has been digitally notarized on {notarization_timestamp}",
+            normal_style,
+        )
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     sig_data = [["Signatory", "Title", "Signature ID", "Status"]]
     for sig in SIGNATORIES:
         sig_data.append([sig["name"], sig["title"], sig["signature_id"], "SIGNED"])
-    sig_table = Table(sig_data, colWidths=[50*mm, 45*mm, 45*mm, 30*mm])
-    sig_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BACKGROUND", (3, 1), (3, -1), colors.HexColor("#c6f6d5")),
-    ]))
+    sig_table = Table(sig_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 30 * mm])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BACKGROUND", (3, 1), (3, -1), colors.HexColor("#c6f6d5")),
+            ]
+        )
+    )
     elements.append(sig_table)
-    elements.append(Spacer(1, 5*mm))
-    
-    doc_hash = hashlib.sha256(f"{deal['kore_id']}-{deal['uetr']}-{notarization_timestamp}".encode()).hexdigest()
+    elements.append(Spacer(1, 5 * mm))
+
+    doc_hash = hashlib.sha256(
+        f"{deal['kore_id']}-{deal['uetr']}-{notarization_timestamp}".encode()
+    ).hexdigest()
     blockchain_anchor = hashlib.sha256(f"{doc_hash}-blockchain".encode()).hexdigest()
-    
+
     elements.append(Paragraph("<b>DOCUMENT VERIFICATION</b>", header_style))
     verification_data = [
         ["Document Hash:", doc_hash],
@@ -736,32 +1033,65 @@ def generate_pop_pdf(deal):
         ["ULL Reference:", f"ULL-{deal['deal_id']}-{uuid.uuid4().hex[:8].upper()}"],
         ["Verification URL:", f"https://verify.korenet.cloud/pop/{deal['deal_id']}"],
     ]
-    verification_table = Table(verification_data, colWidths=[45*mm, 135*mm])
-    verification_table.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    verification_table = Table(verification_data, colWidths=[45 * mm, 135 * mm])
+    verification_table.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#4a5568")),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(verification_table)
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(Spacer(1, 5 * mm))
+
     seal_data = [
-        [Paragraph("<b>VERIFICATION SEAL</b>", ParagraphStyle("SealTitle", parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor("#22543d")))],
-        [Paragraph(f"This Proof of Payment is verified and complete.", ParagraphStyle("SealText", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph(f"Generated: {notarization_timestamp}", ParagraphStyle("SealDate", parent=small_style, alignment=TA_CENTER))],
-        [Paragraph(f"Beneficiary Bank: {HSBC_UK['bank_name']}", ParagraphStyle("SealBank", parent=small_style, alignment=TA_CENTER))],
+        [
+            Paragraph(
+                "<b>VERIFICATION SEAL</b>",
+                ParagraphStyle(
+                    "SealTitle",
+                    parent=normal_style,
+                    alignment=TA_CENTER,
+                    textColor=colors.HexColor("#22543d"),
+                ),
+            )
+        ],
+        [
+            Paragraph(
+                f"This Proof of Payment is verified and complete.",
+                ParagraphStyle("SealText", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                f"Generated: {notarization_timestamp}",
+                ParagraphStyle("SealDate", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
+        [
+            Paragraph(
+                f"Beneficiary Bank: {HSBC_UK['bank_name']}",
+                ParagraphStyle("SealBank", parent=small_style, alignment=TA_CENTER),
+            )
+        ],
     ]
-    seal_table = Table(seal_data, colWidths=[180*mm])
-    seal_table.setStyle(TableStyle([
-        ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#22543d")),
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fff4")),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    seal_table = Table(seal_data, colWidths=[180 * mm])
+    seal_table.setStyle(
+        TableStyle(
+            [
+                ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#22543d")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fff4")),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     elements.append(seal_table)
-    
+
     doc.build(elements)
     return filepath
 
@@ -775,23 +1105,23 @@ def main():
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Total Deals: {len(HSBC_UK_DEALS)}")
     print()
-    
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     generated_files = []
     total_amount = Decimal("0")
-    
+
     for deal in HSBC_UK_DEALS:
         print(f"\nProcessing: {deal['deal_id']}")
         print(f"  Amount: {format_amount(deal['amount'], deal['currency'])}")
         print(f"  Beneficiary: {deal['beneficiary_name']}")
-        
+
         filepath = generate_pop_pdf(deal)
         generated_files.append(os.path.basename(filepath))
-        total_amount += deal['amount']
-        
+        total_amount += deal["amount"]
+
         print(f"  Generated: {filepath}")
-    
+
     print()
     print("=" * 80)
     print("GENERATION COMPLETE")

@@ -3,20 +3,19 @@ info:
   title: KoreNet PACS.008 to Wise Forwarding API
   description: |
     API endpoint for receiving PACS.008.001.08 credit transfer messages and forwarding them to Wise through Barclays Quantum routing.
-    
+
     1. **PACS.008 Receipt**: Receives ISO 20022 PACS.008.001.08 credit transfer messages
     2. **Validation & Approval**: Validates amount/currency and determines approval workflow
     3. **Barclays Quantum Routing**: Routes payment through Barclays Quantum API
     4. **Wise Forwarding**: Forwards to Wise account (BW Maiden - BE55 9050 5002 6644)
     5. **Audit & Response**: Logs transaction and returns routing confirmation
-    
+
     - Supports EUR transfers ≥500M or ≥5M for urgent family support
     - Automatic approval for pre-approved transfers
     - Complete audit trail with transaction tracking
     - Integration with Wise through Barclays Quantum API
     - Real-time status updates and routing confirmation
   version: 2.0.0
-  version: 1.0.0
   contact:
     name: KoreNet API Support
     email: bmaiden@gdcbs.org
@@ -39,16 +38,16 @@ paths:
       summary: Process PACS.008.001.08 Credit Transfer Message
       description: |
         Receives and processes PACS.008.001.08 credit transfer messages, routing them to Wise through Barclays Quantum API.
-        
+
         **Business Rules:**
         - Minimum amount: €500,000,000 OR €5,000,000 for urgent family support
         - Currency: EUR only
         - Automatic approval for messages containing "APPROVED" in remittance info
         - Urgent processing for family support transfers containing "URGENT" and "Family support"
-        
+
         **Routing Path:**
         PACS.008 → Barclays Quantum API → Wise (BW Maiden Account: BE55 9050 5002 6644)
-        
+
         **Audit Trail:**
         All transactions are logged with full audit trail including message ID, amounts, approval status, and routing results.
       operationId: processPacs008Message
@@ -292,7 +291,7 @@ components:
         status:
           type: string
           description: Current status of the transfer
-          enum: 
+          enum:
             - "APPROVED_EXECUTION_COMPLETE"
             - "pending_approval"
           example: "pending_approval"
@@ -348,16 +347,16 @@ tags:
   - name: PACS Messages
     description: |
       PACS (Payment Clearing and Settlement) message processing endpoints.
-      
+
       **PACS.008.001.08** is an ISO 20022 standard message format for credit transfers.
-      
+
       **Integration Flow:**
       1. Receive PACS.008 message via POST /api/pacs/008.001.08
       2. Validate amount (≥€500M or ≥€5M for urgent family) and currency (EUR)
       3. Route through Barclays Quantum API with structured payload
       4. Forward to Wise account: BW Maiden (BE55 9050 5002 6644)
       5. Return transaction confirmation with routing details
-      
+
       **Audit & Compliance:**
       - Full audit trail logged for all transactions
       - Approval workflow integration for non-pre-approved transfers

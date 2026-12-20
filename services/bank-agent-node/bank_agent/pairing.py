@@ -27,8 +27,13 @@ from typing import Any, Dict, Optional, Set
 
 TREASURY_CLASSES = {"PAYMENT", "SETTLEMENT", "TREASURY", "LEDGER", "RECONCILIATION"}
 OPS_CLASSES = {
-    "OPS", "TECHNICAL", "SECURITY", "GOVERNANCE", "MANDATE",
-    "COMPLIANCE", "INVESTIGATION",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "MANDATE",
+    "COMPLIANCE",
+    "INVESTIGATION",
 }
 
 
@@ -88,7 +93,9 @@ def load_manifest(path: str) -> PairingManifest:
 
     revocation = str(raw.get("revocationState") or "Active")
     if revocation.lower() not in ("active", "revoked", "expired"):
-        raise ValueError("pairing manifest revocationState must be Active, Revoked or Expired")
+        raise ValueError(
+            "pairing manifest revocationState must be Active, Revoked or Expired"
+        )
     version = raw.get("manifestVersion") or "1.0.0"
     if not isinstance(version, str):
         raise ValueError("pairing manifest field 'manifestVersion' must be a string")
@@ -119,12 +126,16 @@ def load_manifest(path: str) -> PairingManifest:
 class PairingGuard:
     """Fail-closed enforcement over the loaded manifest."""
 
-    def __init__(self, manifest: Optional[PairingManifest], invalid_reason: str = "") -> None:
+    def __init__(
+        self, manifest: Optional[PairingManifest], invalid_reason: str = ""
+    ) -> None:
         self._manifest = manifest
         self._invalid_reason = invalid_reason
 
     @classmethod
-    def from_environment(cls, env_name: str = "KORENET_PAIRING_MANIFEST") -> "PairingGuard":
+    def from_environment(
+        cls, env_name: str = "KORENET_PAIRING_MANIFEST"
+    ) -> "PairingGuard":
         path = os.environ.get(env_name, "").strip()
         if not path:
             return cls(None)
@@ -173,36 +184,48 @@ class PairingGuard:
         if manifest is None or not self.active:
             if message_class and message_class.upper() in TREASURY_CLASSES:
                 return PairingDecision(
-                    allowed=False, trusted=False,
+                    allowed=False,
+                    trusted=False,
                     reason="DENIED — NO_ACTIVE_PAIRING for treasury-class traffic",
                 )
             return PairingDecision(allowed=True, trusted=False, reason="unpaired")
 
         if node_id not in (manifest.bank_node_id, manifest.edge_node_id):
             return PairingDecision(
-                allowed=False, trusted=False,
+                allowed=False,
+                trusted=False,
                 reason=f"DENIED — node {node_id} is not a party to pairing {manifest.pairing_id}",
             )
         if claimed_pairing_id and claimed_pairing_id != manifest.pairing_id:
             return PairingDecision(
-                allowed=False, trusted=False,
+                allowed=False,
+                trusted=False,
                 reason="DENIED — claimed pairing does not match this node's pairing",
             )
         if operation and operation not in manifest.allowed_operations:
             return PairingDecision(
-                allowed=False, trusted=False,
+                allowed=False,
+                trusted=False,
                 reason=f"DENIED — operation {operation} is not in the pairing's allowed set",
             )
         if message_class:
             cls = message_class.upper()
-            if cls in TREASURY_CLASSES and "treasury" not in manifest.allowed_communication_scopes:
+            if (
+                cls in TREASURY_CLASSES
+                and "treasury" not in manifest.allowed_communication_scopes
+            ):
                 return PairingDecision(
-                    allowed=False, trusted=False,
+                    allowed=False,
+                    trusted=False,
                     reason="DENIED — pairing lacks treasury communication scope",
                 )
-            if cls in OPS_CLASSES and "ops" not in manifest.allowed_communication_scopes:
+            if (
+                cls in OPS_CLASSES
+                and "ops" not in manifest.allowed_communication_scopes
+            ):
                 return PairingDecision(
-                    allowed=False, trusted=False,
+                    allowed=False,
+                    trusted=False,
                     reason="DENIED — pairing lacks ops communication scope",
                 )
         return PairingDecision(allowed=True, trusted=True)

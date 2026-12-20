@@ -10,8 +10,12 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).parents[1]
-MODULE_PATH = ROOT / "deploy" / "korenet-prod" / "scripts" / "workload_identity_helm_values.py"
-SPEC = importlib.util.spec_from_file_location("workload_identity_helm_values", MODULE_PATH)
+MODULE_PATH = (
+    ROOT / "deploy" / "korenet-prod" / "scripts" / "workload_identity_helm_values.py"
+)
+SPEC = importlib.util.spec_from_file_location(
+    "workload_identity_helm_values", MODULE_PATH
+)
 assert SPEC is not None and SPEC.loader is not None
 state_values = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(state_values)
@@ -24,7 +28,9 @@ def _outputs(namespace: str = "korenet-prod") -> dict[str, dict[str, str]]:
         "messageIdentityClientId": {"value": "00000000-0000-4000-8000-000000000001"},
         "messageReplayTableName": {"value": "KoreMessagesReplay"},
         "tradingIdentityClientId": {"value": "00000000-0000-4000-8000-000000000002"},
-        "serviceBusNamespaceFqdn": {"value": "korenet-sbus-alias.servicebus.windows.net"},
+        "serviceBusNamespaceFqdn": {
+            "value": "korenet-sbus-alias.servicebus.windows.net"
+        },
     }
 
 
@@ -67,13 +73,24 @@ def test_generated_values_render_koremessages_chart(tmp_path: Path) -> None:
     assert helm is not None, "helm is required for deployment contract validation"
     values_path = tmp_path / "state-values.json"
     values_path.write_text(
-        json.dumps(state_values.build_values(_outputs(), "koremessages", "korenet-prod")),
+        json.dumps(
+            state_values.build_values(_outputs(), "koremessages", "korenet-prod")
+        ),
         encoding="utf-8",
     )
     chart = ROOT / "KoreEcoSystem" / "repos" / "KoreMessages" / "deploy" / "helm"
 
     result = subprocess.run(
-        [helm, "template", "koremessages", str(chart), "--namespace", "korenet-prod", "-f", str(values_path)],
+        [
+            helm,
+            "template",
+            "koremessages",
+            str(chart),
+            "--namespace",
+            "korenet-prod",
+            "-f",
+            str(values_path),
+        ],
         cwd=ROOT,
         capture_output=True,
         check=False,
@@ -81,9 +98,17 @@ def test_generated_values_render_koremessages_chart(tmp_path: Path) -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    documents = [document for document in yaml.safe_load_all(result.stdout) if isinstance(document, dict)]
-    deployment = next(document for document in documents if document.get("kind") == "Deployment")
-    assert deployment["spec"]["template"]["spec"]["serviceAccountName"] == "koremessages"
+    documents = [
+        document
+        for document in yaml.safe_load_all(result.stdout)
+        if isinstance(document, dict)
+    ]
+    deployment = next(
+        document for document in documents if document.get("kind") == "Deployment"
+    )
+    assert (
+        deployment["spec"]["template"]["spec"]["serviceAccountName"] == "koremessages"
+    )
 
 
 def test_build_values_maps_only_non_secret_koretradex_outputs() -> None:
@@ -104,11 +129,15 @@ def test_build_values_maps_only_non_secret_koretradex_outputs() -> None:
         ("serviceBusNamespaceFqdn", "https://not-a-service-bus.example.com"),
     ],
 )
-def test_build_values_rejects_malformed_koretradex_outputs(field: str, value: str) -> None:
+def test_build_values_rejects_malformed_koretradex_outputs(
+    field: str, value: str
+) -> None:
     outputs = _outputs()
     outputs[field]["value"] = value
 
-    with pytest.raises(ValueError, match="KoreTradeX identity or Service Bus output is invalid"):
+    with pytest.raises(
+        ValueError, match="KoreTradeX identity or Service Bus output is invalid"
+    ):
         state_values.build_values(outputs, "koretradex", "korenet-prod")
 
 
@@ -120,10 +149,21 @@ def test_generated_values_render_koretradex_chart(tmp_path: Path) -> None:
         json.dumps(state_values.build_values(_outputs(), "koretradex", "korenet-prod")),
         encoding="utf-8",
     )
-    chart = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "koretradex"
+    chart = (
+        ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "koretradex"
+    )
 
     result = subprocess.run(
-        [helm, "template", "koretradex", str(chart), "--namespace", "korenet-prod", "-f", str(values_path)],
+        [
+            helm,
+            "template",
+            "koretradex",
+            str(chart),
+            "--namespace",
+            "korenet-prod",
+            "-f",
+            str(values_path),
+        ],
         cwd=ROOT,
         capture_output=True,
         check=False,

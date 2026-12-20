@@ -25,10 +25,12 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 import benjii_outbound as bo
+
 try:
     import agent_self_heartbeat as fleet_self_heartbeat
 except ImportError:  # local repo execution before the Docker shared-module copy
     from services.shared import agent_self_heartbeat as fleet_self_heartbeat
+
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
 import fabric_bind as fb

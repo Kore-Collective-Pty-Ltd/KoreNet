@@ -17,8 +17,8 @@
         "nostro_ledger": {
           "type": "api",
           "base_url": "https://sentinelapi.korenet.cloud/api/v1",
-          "auth": { 
-            "type": "bearer", 
+          "auth": {
+            "type": "bearer",
             "token_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-API-TOKEN)"
           }
         }
@@ -79,27 +79,27 @@
         "verify_correlation_id": true
       },
       "routes": [
-        { 
-          "name": "primary_standard_bank", 
-          "bic": "SBZAZAJJ", 
+        {
+          "name": "primary_standard_bank",
+          "bic": "SBZAZAJJ",
           "method": "SWIFT",
           "credentials": {
             "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-STANDARD-BANK-API-KEY)",
             "certificate": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-STANDARD-BANK-CERT)"
           }
         },
-        { 
-          "name": "backup_absa", 
-          "bic": "ABSAZAJJ", 
+        {
+          "name": "backup_absa",
+          "bic": "ABSAZAJJ",
           "method": "SWIFT",
           "credentials": {
             "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-ABSA-API-KEY)",
             "certificate": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-ABSA-CERT)"
           }
         },
-        { 
-          "name": "fallback_via_singapore", 
-          "bic": "DBSSSGSG", 
+        {
+          "name": "fallback_via_singapore",
+          "bic": "DBSSSGSG",
           "method": "SWIFT",
           "credentials": {
             "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-DBS-SINGAPORE-API-KEY)",
@@ -110,8 +110,8 @@
     },
     "compliance_hook": {
       "enabled": true,
-      "aml_service": { 
-        "api": "https://watchdog.korenet.cloud/v1/scan", 
+      "aml_service": {
+        "api": "https://watchdog.korenet.cloud/v1/scan",
         "token_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/AML-COMPLIANCE-TOKEN)"
       },
       "on_hold_action": "enqueue_to_compliance_queue",
@@ -160,8 +160,8 @@
       "image": "korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0",
       "imagePullSecrets": ["acr-credentials"],
       "env": [
-        { 
-          "name": "RECON_DB_URI", 
+        {
+          "name": "RECON_DB_URI",
           "valueFrom": {
             "secretKeyRef": {
               "name": "nostro-secrets",
@@ -169,8 +169,8 @@
             }
           }
         },
-        { 
-          "name": "NOSTRO_API_TOKEN", 
+        {
+          "name": "NOSTRO_API_TOKEN",
           "valueFrom": {
             "secretKeyRef": {
               "name": "nostro-secrets",
@@ -275,9 +275,9 @@
         },
         { "name": "AUTO_RELEASE_THRESHOLD", "value": "0.01" }
       ],
-      "resources": { 
-        "limits": { "cpu": "300m", "memory": "384Mi" }, 
-        "requests": { "cpu": "150m", "memory": "192Mi" } 
+      "resources": {
+        "limits": { "cpu": "300m", "memory": "384Mi" },
+        "requests": { "cpu": "150m", "memory": "192Mi" }
       }
     },
     "k8s_job_retry_stuck": {
@@ -340,9 +340,9 @@
         { "name": "MAX_RETRIES", "value": "5" }
       ],
       "parallelism": 3,
-      "resources": { 
-        "limits": { "cpu": "400m", "memory": "512Mi" }, 
-        "requests": { "cpu": "200m", "memory": "256Mi" } 
+      "resources": {
+        "limits": { "cpu": "400m", "memory": "512Mi" },
+        "requests": { "cpu": "200m", "memory": "256Mi" }
       }
     }
   },
@@ -352,25 +352,25 @@
     "sample_swift_resend_cmd": "curl -X POST -H 'Authorization: Bearer ${NOSTRO_API_TOKEN}' -H 'Content-Type: application/json' https://sentinelapi.korenet.cloud/api/v1/swift/resend -d '{\"txn_id\":\"<TXN_ID>\", \"message_type\":\"MT103\"}'"
   },
   "alerts": {
-    "pagerduty": { 
-      "integration_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/PAGERDUTY-NOSTRO-KEY)", 
-      "severity_map": { 
-        "recon_failed": "critical", 
+    "pagerduty": {
+      "integration_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/PAGERDUTY-NOSTRO-KEY)",
+      "severity_map": {
+        "recon_failed": "critical",
         "fx_shortage": "high",
         "stuck_tx": "medium",
         "swift_route_failed": "high"
-      } 
+      }
     },
-    "teams": { 
-      "webhook_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/TEAMS-WEBHOOK-NOSTRO)", 
-      "channels": { 
-        "ops": "#ops-nostro-za", 
+    "teams": {
+      "webhook_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/TEAMS-WEBHOOK-NOSTRO)",
+      "channels": {
+        "ops": "#ops-nostro-za",
         "compliance": "#compliance",
         "alerts": "#korenet-alerts"
-      } 
+      }
     },
-    "email": { 
-      "on_success": ["bryan@korechain.cloud"], 
+    "email": {
+      "on_success": ["bryan@korechain.cloud"],
       "on_failure": ["bryan@korechain.cloud","bryan@korechain.cloud","bryan@korenet.cloud"],
       "smtp": {
         "host": "smtp.office365.com",
@@ -394,14 +394,14 @@
       { "name": "swift.message_sent", "type": "counter" },
       { "name": "compliance.holds", "type": "counter" }
     ],
-    "tracing": { 
+    "tracing": {
       "jaeger_endpoint": "http://jaeger.korenet.cloud:14268/api/traces",
       "service_name": "nostro-clearance-za",
       "sampler_type": "probabilistic",
       "sampler_param": 0.1
     },
-    "logs": { 
-      "provider": "elk", 
+    "logs": {
+      "provider": "elk",
       "log_index_prefix": "kore-nostro-za",
       "elasticsearch_url": "https://elk.korenet.cloud:9200",
       "elasticsearch_credentials": {
@@ -455,9 +455,9 @@
         "Mark compliance review as approved",
         "Confirm auto-release to settlement queue"
       ],
-      "expected_results": { 
-        "held_by_compliance": true, 
-        "released_after_review": true 
+      "expected_results": {
+        "held_by_compliance": true,
+        "released_after_review": true
       }
     },
     "swift_routing_test": {
@@ -493,8 +493,8 @@
   },
   "security": {
     "secrets_policy": "all_secrets_stored_in_azure_keyvault_koreconfigsa",
-    "kms_integration": { 
-      "provider": "azure_keyvault", 
+    "kms_integration": {
+      "provider": "azure_keyvault",
       "vault_name": "koreconfigsa",
       "vault_uri": "https://koreconfigsa.vault.azure.net",
       "paths": [
@@ -505,8 +505,8 @@
         "secret/swift/*"
       ]
     },
-    "access_control": { 
-      "ops_team_roles": ["nostro_admin","nostro_viewer"], 
+    "access_control": {
+      "ops_team_roles": ["nostro_admin","nostro_viewer"],
       "mfa_required": true,
       "rbac_enabled": true,
       "service_principal": {
@@ -514,8 +514,8 @@
         "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
       }
     },
-    "audit": { 
-      "immutable_audit_table": "nostro_audit_logs", 
+    "audit": {
+      "immutable_audit_table": "nostro_audit_logs",
       "retention_days": 3650,
       "blockchain_anchoring": true,
       "compliance_standards": ["PCI-DSS 4.0", "GDPR", "Basel-IV+", "POPIA"]

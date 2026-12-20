@@ -1,8 +1,8 @@
-# Phase B  Sign-Off Index
+# Phase B  Sign-Off Index
 
-**Phase:** Contract authorisation  
-**Minimum quorum:** Operator + Treasurer  
-**Status:** Pending  
+**Phase:** Contract authorisation
+**Minimum quorum:** Operator + Treasurer
+**Status:** Pending
 
 | Checkpoint | Owner role | Sign-off form | JSON record |
 | --- | --- | --- | --- |

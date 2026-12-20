@@ -27,7 +27,9 @@ RESULTS_PATH = os.environ.get("MQSGA_RESULTS_PATH", "mqsga-certification-results
 LOG_PATH = os.environ.get("MQSGA_LOG_PATH", "mqsga-certification.log")
 
 _SCRIPT_PATH = Path(__file__).resolve()
-REPO_ROOT = _SCRIPT_PATH.parents[2] if len(_SCRIPT_PATH.parents) > 2 else _SCRIPT_PATH.parent
+REPO_ROOT = (
+    _SCRIPT_PATH.parents[2] if len(_SCRIPT_PATH.parents) > 2 else _SCRIPT_PATH.parent
+)
 PROTO_CANDIDATES = [
     os.environ.get("PROTO_PATH", ""),
     str(REPO_ROOT / "src" / "KoreNet.AzureSql" / "Protos" / "korenet_data.proto"),
@@ -45,6 +47,7 @@ def load_stubs():
     try:
         import korenet_data_pb2 as pb  # noqa: F401
         import korenet_data_pb2_grpc as pbg  # noqa: F401
+
         return pb, pbg
     except ImportError:
         pass
@@ -53,8 +56,9 @@ def load_stubs():
     if not proto:
         raise RuntimeError("korenet_data.proto not found; set PROTO_PATH")
 
-    import grpc_tools.protoc  # noqa: F401  (raises if grpcio-tools missing)
     import tempfile
+
+    import grpc_tools.protoc  # noqa: F401  (raises if grpcio-tools missing)
 
     out_dir = Path(tempfile.mkdtemp(prefix="mqsga-pb2-"))
     rc = grpc_tools.protoc.main(
@@ -71,6 +75,7 @@ def load_stubs():
     sys.path.insert(0, str(out_dir))
     import korenet_data_pb2 as pb
     import korenet_data_pb2_grpc as pbg
+
     return pb, pbg
 
 

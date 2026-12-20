@@ -5,16 +5,16 @@
 param(
     [Parameter(Mandatory=$false)]
     [string]$OutputPath = ".\certificates",
-    
+
     [Parameter(Mandatory=$false)]
     [string]$SuperAdminEmail = "bryan@korenet.cloud",
-    
+
     [Parameter(Mandatory=$false)]
     [int]$ValidityDays = 3650, # 10 years
-    
+
     [Parameter(Mandatory=$false)]
     [string]$KeyVaultName = "korenet-keyvault-prod",
-    
+
     [Parameter(Mandatory=$false)]
     [switch]$UploadToKeyVault
 )
@@ -34,10 +34,10 @@ function New-KoreNetCertificate {
         [string]$EnhancedKeyUsage,
         [int]$KeyLength = 4096
     )
-    
+
     try {
         Write-Host "🔐 Creating certificate: $CertName" -ForegroundColor Yellow
-        
+
         # Create certificate with PowerShell
         $cert = New-SelfSignedCertificate `
             -Subject $Subject `
@@ -52,25 +52,25 @@ function New-KoreNetCertificate {
             -KeyExportPolicy Exportable `
             -KeySpec KeyExchange `
             -Provider "Microsoft Enhanced RSA and AES Cryptographic Provider"
-        
+
         # Export certificate with private key (PFX)
         $pfxPath = Join-Path $OutputPath "$CertName.pfx"
         $pfxPassword = ConvertTo-SecureString -String "KoreNet-SuperAdmin-2025!" -Force -AsPlainText
         Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pfxPassword
-        
+
         # Export public certificate (CER)
         $cerPath = Join-Path $OutputPath "$CertName.cer"
         Export-Certificate -Cert $cert -FilePath $cerPath
-        
+
         # Export private key (KEY)
         $keyPath = Join-Path $OutputPath "$CertName.key"
         # Note: Direct private key export requires additional steps in production
-        
+
         Write-Host "✅ Certificate created successfully: $CertName" -ForegroundColor Green
         Write-Host "   📁 PFX: $pfxPath" -ForegroundColor Cyan
         Write-Host "   📁 CER: $cerPath" -ForegroundColor Cyan
         Write-Host "   🔑 Password: KoreNet-SuperAdmin-2025!" -ForegroundColor Yellow
-        
+
         return @{
             Certificate = $cert
             PfxPath = $pfxPath
@@ -78,7 +78,7 @@ function New-KoreNetCertificate {
             KeyPath = $keyPath
             Password = "REDACTED_ROTATE"
         }
-        
+
     } catch {
         Write-Error "❌ Failed to create certificate $CertName : $($_.Exception.Message)"
         return $null
@@ -212,7 +212,7 @@ Write-Host "✅ Certificate summary saved to: $summaryFile" -ForegroundColor Gre
 # Upload to Azure Key Vault if requested
 if ($UploadToKeyVault) {
     Write-Host "`n☁️  Uploading secrets to Azure Key Vault: $KeyVaultName" -ForegroundColor Blue
-    
+
     try {
         # Upload API keys
         foreach ($keyName in $apiKeys.Keys) {
@@ -220,27 +220,27 @@ if ($UploadToKeyVault) {
             az keyvault secret set --vault-name $KeyVaultName --name $secretName --value $apiKeys[$keyName]
             Write-Host "✅ Uploaded API key: $secretName" -ForegroundColor Green
         }
-        
+
         # Upload JWT secret
         az keyvault secret set --vault-name $KeyVaultName --name "superadmin-jwt-secret" --value $jwtSecret
         Write-Host "✅ Uploaded JWT secret" -ForegroundColor Green
-        
+
         # Upload MFA secret
         $mfaSecretName = "mfa-$($SuperAdminEmail.Replace('@', '-').Replace('.', '-'))"
         az keyvault secret set --vault-name $KeyVaultName --name $mfaSecretName --value $mfaSecret
         Write-Host "✅ Uploaded MFA secret: $mfaSecretName" -ForegroundColor Green
-        
+
         # Upload certificates
         if ($clientCert) {
             az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-client-auth" --file $clientCert.PfxPath --password "KoreNet-SuperAdmin-2025!"
             Write-Host "✅ Uploaded client auth certificate" -ForegroundColor Green
         }
-        
+
         if ($bankingCert) {
             az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-banking-api" --file $bankingCert.PfxPath --password "KoreNet-SuperAdmin-2025!"
             Write-Host "✅ Uploaded banking API certificate" -ForegroundColor Green
         }
-        
+
     } catch {
         Write-Warning "⚠️  Failed to upload some secrets to Key Vault: $($_.Exception.Message)"
     }

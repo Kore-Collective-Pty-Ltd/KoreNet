@@ -611,9 +611,10 @@ def servicebus_sender_factory():  # pragma: no cover - exercised against live Se
 
     def send(messages: list[dict[str, Any]]) -> None:
         credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
-        with ServiceBusClient(SB_FQDN, credential) as client, client.get_topic_sender(
-            MEMBER_TOPIC
-        ) as sender:
+        with (
+            ServiceBusClient(SB_FQDN, credential) as client,
+            client.get_topic_sender(MEMBER_TOPIC) as sender,
+        ):
             for m in messages:
                 msg = ServiceBusMessage(
                     m["body"],

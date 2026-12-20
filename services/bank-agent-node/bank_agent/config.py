@@ -55,12 +55,11 @@ class NodeConfig:
 
 def load_config() -> NodeConfig:
     bank_key = _env("KORENET_BANK_KEY").upper().replace("-", "_")
-    rtn_evidence_path = _env(
-        "RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn"
-    )
+    rtn_evidence_path = _env("RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn")
     rtn_path_valid = rtn_evidence_path.startswith("/")
     if not rtn_path_valid:
         import logging
+
         logging.getLogger("bank-agent.config").error(
             "RTN_EVIDENCE_PATH %r is not an absolute URL path — "
             "RTN callback disabled until corrected",
@@ -80,7 +79,8 @@ def load_config() -> NodeConfig:
         sb_connection_present=bool(_env("EDGE_INSTRUCTION_BUS_URL")),
         sb_topic=_env("BANK_SERVICE_BUS_TOPIC", "rail-events"),
         sb_subscription=_env(
-            "BANK_SERVICE_BUS_SUBSCRIPTION", f"{_env('KORENET_BANK_SLUG','unknown')}-ledger-sync"
+            "BANK_SERVICE_BUS_SUBSCRIPTION",
+            f"{_env('KORENET_BANK_SLUG','unknown')}-ledger-sync",
         ),
         universal_settlement_url=_env(
             "UNIVERSAL_SETTLEMENT_URL",

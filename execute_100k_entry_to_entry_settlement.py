@@ -11,7 +11,9 @@ Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
 """
 # RETIRED (fail-closed): ungated settlement/ledger write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated settlement/ledger write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated settlement/ledger write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import datetime
 import hashlib
@@ -28,7 +30,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import psycopg2
 import requests
-
 
 # ---------------------------------------------------------------------------
 # W12-FINAL-AUDIT — durable payment idempotency guard
@@ -119,7 +120,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -147,7 +149,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -165,25 +169,43 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
+
 
 # ---------------------------------------------------------------------------
 # W12-FINAL-AUDIT — de-fabrication pass
@@ -196,18 +218,43 @@ def _w12_requests_post():
 # assert a funds outcome is left intact.
 # ---------------------------------------------------------------------------
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -240,9 +287,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -254,26 +310,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -295,6 +374,7 @@ def _w12_defabricate(obj, _path=""):
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 
 settlement_results = []
 
@@ -354,10 +434,14 @@ class EntryToEntrySettlement:
                 database="korenet_fabric",
                 user="korenetuser",
                 # W26 credential scrub: password must come from env / Key Vault — fail closed.
-                password=os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
-                or (_ for _ in ()).throw(RuntimeError(
-                    "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
-                    "no hardcoded password fallback permitted (W26).")),
+                password=os.environ.get("KORENET_PG_PASSWORD")
+                or os.environ.get("KORENET_DB_PASSWORD")
+                or (_ for _ in ()).throw(
+                    RuntimeError(
+                        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+                        "no hardcoded password fallback permitted (W26)."
+                    )
+                ),
             )
             self.db_cursor = self.db_conn.cursor()
 
@@ -1128,9 +1212,12 @@ class EntryToEntrySettlement:
                 "No fallback or silent skip allowed in production."
             )
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
         lick_key = _lick_shim()
         if not lick_key:
-            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+            raise RuntimeError(
+                "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+            )
         if not lick_key:
             raise RuntimeError(
                 "Production enforcement: lick_key is required. "
@@ -1138,9 +1225,7 @@ class EntryToEntrySettlement:
             )
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
-        lick_sig = hmac.new(
-            lick_key, canonical.encode(), hashlib.sha256
-        ).hexdigest()
+        lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
             "Content-Type": "application/json",
@@ -1232,7 +1317,9 @@ class EntryToEntrySettlement:
 
             results_filename = f"workflow_results_{self.workflow_id}.json"
             with open(results_filename, "w") as f:
-                json.dump(_w12_defabricate(self.settlement_results), f, indent=2, default=str)
+                json.dump(
+                    _w12_defabricate(self.settlement_results), f, indent=2, default=str
+                )
 
             logger.info(f"📄 Workflow results saved: {results_filename}")
 

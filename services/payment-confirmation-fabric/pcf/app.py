@@ -173,9 +173,7 @@ def _start_watch():
         raise RuntimeError(
             "PCF requires a reachable SQL evidence store with the expected schema before startup"
         ) from None
-    message = (
-        "PCF evidence store SQL connected: read schema, ledger writer and ledger reader verified"
-    )
+    message = "PCF evidence store SQL connected: read schema, ledger writer and ledger reader verified"
     logger.info(message)
     # uvicorn does not attach handlers to application-specific loggers in the
     # distroless production image; stdout is the operational startup record.
@@ -313,9 +311,7 @@ def readiness():
     # ledger bridge permanently unavailable even when every dependency it
     # serves from was configured, reachable and schema-verified.
     ready = all(
-        value
-        for name, value in checks.items()
-        if name != "storageDeclarationsAligned"
+        value for name, value in checks.items() if name != "storageDeclarationsAligned"
     )
     return JSONResponse(
         status_code=200 if ready else 503,

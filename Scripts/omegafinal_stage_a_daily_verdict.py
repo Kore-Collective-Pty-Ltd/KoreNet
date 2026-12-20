@@ -49,20 +49,30 @@ def _read_headers() -> dict:
         headers["Authorization"] = f"Bearer {token}"
     return headers
 
+
 # Error text that marks a permanent refusal — never retried. Anything else
 # from the mirror leg (read_failed, timeouts, upstream 5xx) is treated as
 # transient and retried, matching the source-read posture.
 _PERMANENT_MARKERS = (
-    "401", "403", "unauthorized", "forbidden", "permission",
-    "authentication", "denied", "not authorized", "invalid agent",
-    "invalid query", "not whitelisted", "not permitted", "bad request",
+    "401",
+    "403",
+    "unauthorized",
+    "forbidden",
+    "permission",
+    "authentication",
+    "denied",
+    "not authorized",
+    "invalid agent",
+    "invalid query",
+    "not whitelisted",
+    "not permitted",
+    "bad request",
 )
 
 
 def _permanent_read_error(msg: str) -> bool:
     low = msg.lower()
     return any(marker in low for marker in _PERMANENT_MARKERS)
-
 
 
 def omegafinal_read(query: str, parameters: dict, correlation_id: str):
@@ -109,9 +119,8 @@ def omegafinal_read(query: str, parameters: dict, correlation_id: str):
             last_exc = exc
         if attempt == 4:
             break
-        time.sleep(min(45, 5 * (2 ** attempt)))
+        time.sleep(min(45, 5 * (2**attempt)))
     raise last_exc
-
 
 
 def main() -> int:

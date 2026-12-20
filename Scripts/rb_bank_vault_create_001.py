@@ -161,7 +161,9 @@ def parse_parameters(correlation_id: str) -> dict[str, Any]:
     if not isinstance(parameters, dict):
         fail(correlation_id, "runbook parameters must be an object")
     offending = sorted(
-        key for key in parameters if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
+        key
+        for key in parameters
+        if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
     )
     if offending:
         fail(
@@ -220,7 +222,10 @@ def validate_currency_binding(
 ) -> None:
     if CURRENCY_PATTERN.match(currency):
         if currency == "XXX":
-            fail(correlation_id, "a deliberately created vault must state a real currency")
+            fail(
+                correlation_id,
+                "a deliberately created vault must state a real currency",
+            )
         return
 
     required = CANONICAL_TOKEN_CURRENCIES.get(currency)
@@ -233,7 +238,11 @@ def validate_currency_binding(
 
     asset = entry.get("asset")
     if not isinstance(asset, dict):
-        fail(correlation_id, "token currency requires a declared asset binding", currency=currency)
+        fail(
+            correlation_id,
+            "token currency requires a declared asset binding",
+            currency=currency,
+        )
     actual = {
         "chainId": asset.get("chainId"),
         "contract": str(asset.get("contract") or "").lower(),
@@ -294,15 +303,24 @@ def resolve_declared_vault(
 
     type_name = str(entry.get("vault_type") or "standard").strip().lower()
     if type_name not in VAULT_TYPES:
-        fail(correlation_id, "declared vault_type is not recognised", vaultType=type_name)
+        fail(
+            correlation_id, "declared vault_type is not recognised", vaultType=type_name
+        )
 
     return {
         "vaultId": vault_id,
         "bic": bic,
         "currency": currency,
         "vaultType": VAULT_TYPES[type_name],
-        "vaultName": entry.get("vault_name") or entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
-        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else "",
+        "vaultName": entry.get("vault_name")
+        or entry.get("bank_name")
+        or declaration.get("bank", {}).get("name")
+        or vault_id,
+        "ownerId": (
+            parameters.get("ownerId")
+            if isinstance(parameters.get("ownerId"), str)
+            else ""
+        ),
     }
 
 
@@ -324,13 +342,16 @@ def run() -> None:
 
     # closing() releases the connection; the inner ``with connection`` commits on
     # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(connection_string, correlation_id)) as connection, connection:
+    with (
+        closing(connect_sql(connection_string, correlation_id)) as connection,
+        connection,
+    ):
         with connection.cursor() as cursor:
             # SERIALIZABLE, as before. SQL Server has no session read-only mode;
             # the dry-run path issues only a SELECT and always rolls back.
             cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cursor.execute(
-                'SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?',
+                "SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?",
                 (plan["vaultId"],),
             )
             already_exists = cursor.fetchone() is not None
@@ -402,7 +423,9 @@ def run() -> None:
             if row is None:
                 connection.rollback()
                 fail(correlation_id, "created vault could not be read back")
-            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
+            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = (
+                row
+            )
             if (
                 balance != 0
                 or available != 0

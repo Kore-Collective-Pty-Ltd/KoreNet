@@ -42,13 +42,13 @@ public class BankConnectorService : IBankConnectorService
         await _cacheSemaphore.WaitAsync(cancellationToken);
         try
         {
-            if (_credentialsCache.TryGetValue(bankName, out var cached) && 
+            if (_credentialsCache.TryGetValue(bankName, out var cached) &&
                 cached.TokenExpiresAt > DateTime.UtcNow.AddMinutes(5))
             {
                 return cached;
             }
 
-            var config = _connectorRegistry.Banks.FirstOrDefault(b => 
+            var config = _connectorRegistry.Banks.FirstOrDefault(b =>
                 b.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
 
             if (config == null)
@@ -88,7 +88,7 @@ public class BankConnectorService : IBankConnectorService
             return string.Empty; // Production: empty string return
 
         var secretName = secretRef.Replace("kv:", "");
-        
+
         try
         {
             var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: cancellationToken);
@@ -105,7 +105,7 @@ public class BankConnectorService : IBankConnectorService
     {
         var credentials = await GetCredentialsAsync(bankName, cancellationToken);
 
-        if (!string.IsNullOrEmpty(credentials.AccessToken) && 
+        if (!string.IsNullOrEmpty(credentials.AccessToken) &&
             credentials.TokenExpiresAt > DateTime.UtcNow.AddMinutes(5))
         {
             return credentials.AccessToken;
@@ -143,7 +143,7 @@ public class BankConnectorService : IBankConnectorService
     {
         _logger.LogInformation("Probing capabilities for bank {BankName}", bankName);
 
-        var config = _connectorRegistry.Banks.FirstOrDefault(b => 
+        var config = _connectorRegistry.Banks.FirstOrDefault(b =>
             b.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
 
         if (config == null)
@@ -176,15 +176,15 @@ public class BankConnectorService : IBankConnectorService
             {
                 var whoamiResponse = await _httpClient.GetAsync(
                     credentials.BaseUrl + config.CapabilityProbe.Whoami, cancellationToken);
-                
+
                 if (whoamiResponse.IsSuccessStatusCode)
                 {
                     var whoamiContent = await whoamiResponse.Content.ReadAsStringAsync(cancellationToken);
                     var whoami = JsonDocument.Parse(whoamiContent);
-                    introspection.Identity = whoami.RootElement.TryGetProperty("identity", out var identity) 
-                        ? identity.GetString() 
-                        : whoami.RootElement.TryGetProperty("id", out var id) 
-                            ? id.GetString() 
+                    introspection.Identity = whoami.RootElement.TryGetProperty("identity", out var identity)
+                        ? identity.GetString()
+                        : whoami.RootElement.TryGetProperty("id", out var id)
+                            ? id.GetString()
                             : null;
                 }
             }
@@ -193,7 +193,7 @@ public class BankConnectorService : IBankConnectorService
             {
                 var scopesResponse = await _httpClient.GetAsync(
                     credentials.BaseUrl + config.CapabilityProbe.Scopes, cancellationToken);
-                
+
                 if (scopesResponse.IsSuccessStatusCode)
                 {
                     var scopesContent = await scopesResponse.Content.ReadAsStringAsync(cancellationToken);
@@ -211,7 +211,7 @@ public class BankConnectorService : IBankConnectorService
             {
                 var endpointsResponse = await _httpClient.GetAsync(
                     credentials.BaseUrl + config.CapabilityProbe.Endpoints, cancellationToken);
-                
+
                 if (endpointsResponse.IsSuccessStatusCode)
                 {
                     var endpointsContent = await endpointsResponse.Content.ReadAsStringAsync(cancellationToken);
@@ -225,20 +225,20 @@ public class BankConnectorService : IBankConnectorService
                 }
             }
 
-            introspection.SupportsAccountOpening = introspection.AvailableEndpoints.Any(e => 
-                e.Contains("account", StringComparison.OrdinalIgnoreCase) && 
+            introspection.SupportsAccountOpening = introspection.AvailableEndpoints.Any(e =>
+                e.Contains("account", StringComparison.OrdinalIgnoreCase) &&
                 e.Contains("open", StringComparison.OrdinalIgnoreCase));
-            
-            introspection.SupportsStatements = introspection.AvailableEndpoints.Any(e => 
+
+            introspection.SupportsStatements = introspection.AvailableEndpoints.Any(e =>
                 e.Contains("statement", StringComparison.OrdinalIgnoreCase));
-            
-            introspection.SupportsBeneficiaries = introspection.AvailableEndpoints.Any(e => 
+
+            introspection.SupportsBeneficiaries = introspection.AvailableEndpoints.Any(e =>
                 e.Contains("beneficiar", StringComparison.OrdinalIgnoreCase));
-            
-            introspection.SupportsMandates = introspection.AvailableEndpoints.Any(e => 
+
+            introspection.SupportsMandates = introspection.AvailableEndpoints.Any(e =>
                 e.Contains("mandate", StringComparison.OrdinalIgnoreCase));
-            
-            introspection.SupportsFacilities = introspection.AvailableEndpoints.Any(e => 
+
+            introspection.SupportsFacilities = introspection.AvailableEndpoints.Any(e =>
                 e.Contains("facilit", StringComparison.OrdinalIgnoreCase));
 
             proof.Introspection = introspection;
@@ -281,16 +281,16 @@ public class BankConnectorService : IBankConnectorService
                 var content = await profileResponse.Content.ReadAsStringAsync(cancellationToken);
                 var profiles = JsonDocument.Parse(content);
 
-                if (profiles.RootElement.ValueKind == JsonValueKind.Array && 
+                if (profiles.RootElement.ValueKind == JsonValueKind.Array &&
                     profiles.RootElement.GetArrayLength() > 0)
                 {
                     var profile = profiles.RootElement[0];
                     report.ProfileFound = true;
-                    report.CustomerId = profile.TryGetProperty("customerId", out var customerId) 
-                        ? customerId.GetString() 
+                    report.CustomerId = profile.TryGetProperty("customerId", out var customerId)
+                        ? customerId.GetString()
                         : null;
-                    report.CIF = profile.TryGetProperty("cif", out var cif) 
-                        ? cif.GetString() 
+                    report.CIF = profile.TryGetProperty("cif", out var cif)
+                        ? cif.GetString()
                         : null;
 
                     report.ExistingAccounts = await DiscoverAccountsAsync(bankName, cancellationToken);
@@ -328,7 +328,7 @@ public class BankConnectorService : IBankConnectorService
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-            var config = _connectorRegistry.Banks.FirstOrDefault(b => 
+            var config = _connectorRegistry.Banks.FirstOrDefault(b =>
                 b.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
 
             var accountsEndpoint = config?.CapabilityProbe.Accounts ?? "/accounts";
@@ -345,17 +345,17 @@ public class BankConnectorService : IBankConnectorService
                     {
                         accounts.Add(new ExistingAccount
                         {
-                            AccountNumber = account.TryGetProperty("accountNumber", out var accNum) 
-                                ? accNum.GetString() ?? string.Empty 
+                            AccountNumber = account.TryGetProperty("accountNumber", out var accNum)
+                                ? accNum.GetString() ?? string.Empty
                                 : string.Empty,
-                            IBAN = account.TryGetProperty("iban", out var iban) 
-                                ? iban.GetString() 
+                            IBAN = account.TryGetProperty("iban", out var iban)
+                                ? iban.GetString()
                                 : null,
-                            Currency = account.TryGetProperty("currency", out var currency) 
-                                ? currency.GetString() ?? string.Empty 
+                            Currency = account.TryGetProperty("currency", out var currency)
+                                ? currency.GetString() ?? string.Empty
                                 : string.Empty,
-                            Status = account.TryGetProperty("status", out var status) 
-                                ? status.GetString() ?? string.Empty 
+                            Status = account.TryGetProperty("status", out var status)
+                                ? status.GetString() ?? string.Empty
                                 : string.Empty
                         });
                     }
@@ -379,18 +379,18 @@ public class BankConnectorService : IBankConnectorService
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-            var config = _connectorRegistry.Banks.FirstOrDefault(b => 
+            var config = _connectorRegistry.Banks.FirstOrDefault(b =>
                 b.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
 
             var statementsEndpoint = config?.CapabilityProbe.Statements ?? "/statements";
             var url = $"{credentials.BaseUrl}{statementsEndpoint}?accountNumber={accountNumber}&fromDate={fromDate:yyyy-MM-dd}&toDate={toDate:yyyy-MM-dd}";
-            
+
             var response = await _httpClient.GetAsync(url, cancellationToken);
 
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(cancellationToken);
-                
+
                 var confirmation = new BankConfirmation
                 {
                     SourceType = EvidenceSourceType.OpenAPI_Response,
@@ -407,7 +407,7 @@ public class BankConnectorService : IBankConnectorService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch statements for bank {BankName}, account {AccountNumber}", 
+            _logger.LogError(ex, "Failed to fetch statements for bank {BankName}, account {AccountNumber}",
                 bankName, accountNumber);
         }
 
@@ -437,11 +437,11 @@ public class BankConnectorService : IBankConnectorService
             {
                 var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
                 var result = JsonDocument.Parse(responseContent);
-                
-                return result.RootElement.TryGetProperty("requestId", out var requestId) 
-                    ? requestId.GetString() 
-                    : result.RootElement.TryGetProperty("id", out var id) 
-                        ? id.GetString() 
+
+                return result.RootElement.TryGetProperty("requestId", out var requestId)
+                    ? requestId.GetString()
+                    : result.RootElement.TryGetProperty("id", out var id)
+                        ? id.GetString()
                         : null;
             }
         }
@@ -462,7 +462,7 @@ public class BankConnectorService : IBankConnectorService
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-            var config = _connectorRegistry.Banks.FirstOrDefault(b => 
+            var config = _connectorRegistry.Banks.FirstOrDefault(b =>
                 b.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
 
             var beneficiariesEndpoint = config?.CapabilityProbe.Beneficiaries ?? "/beneficiaries";
@@ -481,9 +481,9 @@ public class BankConnectorService : IBankConnectorService
             {
                 var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
                 var result = JsonDocument.Parse(responseContent);
-                
-                return result.RootElement.TryGetProperty("beneficiaryId", out var beneficiaryId) 
-                    ? beneficiaryId.GetString() 
+
+                return result.RootElement.TryGetProperty("beneficiaryId", out var beneficiaryId)
+                    ? beneficiaryId.GetString()
                     : null;
             }
         }

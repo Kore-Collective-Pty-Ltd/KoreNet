@@ -9,7 +9,7 @@ UETR          : 2d7835eb-b8dc-47ff-b2e8-6ab493e3eb30
 To Account    : NL30REVO4716904118
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:51Z
 Entry Dir     : CREDIT

@@ -12,31 +12,32 @@ Treasury account confirmations with relationship compliance and bank officer det
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
-from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
+from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
 from reportlab.platypus.frames import Frame
-import logging
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -857,12 +858,12 @@ class ConsolidatedSATreasuryConfirmationGenerator:
             Paragraph("RELATIONSHIP COMPLIANCE", self.styles["SectionHeader"])
         )
         compliance_text = f"""
-        This Commercial Treasury account relationship between {KORE_COLLECTIVE_NAME} and {bank_data['bank_name']} 
-        is maintained in full compliance with South African banking regulations under the jurisdiction of the 
-        South African Reserve Bank (SARB). The account holder has completed all required Know Your Customer (KYC) 
-        and Anti-Money Laundering (AML) procedures. Sanctions and Politically Exposed Person (PEP) screening has 
-        been conducted and cleared. The relationship operates under Basel III capital requirements and FATF 
-        recommendations for financial institutions. KoreNet compliance infrastructure provides continuous 
+        This Commercial Treasury account relationship between {KORE_COLLECTIVE_NAME} and {bank_data['bank_name']}
+        is maintained in full compliance with South African banking regulations under the jurisdiction of the
+        South African Reserve Bank (SARB). The account holder has completed all required Know Your Customer (KYC)
+        and Anti-Money Laundering (AML) procedures. Sanctions and Politically Exposed Person (PEP) screening has
+        been conducted and cleared. The relationship operates under Basel III capital requirements and FATF
+        recommendations for financial institutions. KoreNet compliance infrastructure provides continuous
         monitoring and reporting capabilities.
         """
         elements.append(Paragraph(compliance_text, self.styles["KoreSmall"]))
@@ -872,8 +873,8 @@ class ConsolidatedSATreasuryConfirmationGenerator:
             Paragraph("BANK OFFICER ATTESTATION", self.styles["SectionHeader"])
         )
         attestation_text = f"""
-        I, the undersigned Bank Officer of {bank_data['bank_name']}, hereby confirm that the above account 
-        details are accurate and that the Commercial Treasury account relationship with {KORE_COLLECTIVE_NAME} 
+        I, the undersigned Bank Officer of {bank_data['bank_name']}, hereby confirm that the above account
+        details are accurate and that the Commercial Treasury account relationship with {KORE_COLLECTIVE_NAME}
         is active and in good standing.
         """
         elements.append(Paragraph(attestation_text, self.styles["KoreSmall"]))

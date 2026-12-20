@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[2]
 PROPOSALS = ROOT / "docs" / "runbooks" / "proposals"
 RUNBOOK_IDS = (
@@ -13,7 +12,9 @@ RUNBOOK_IDS = (
 
 
 def proposal(runbook_id):
-    return yaml.safe_load((PROPOSALS / f"{runbook_id}.yaml").read_text(encoding="utf-8"))
+    return yaml.safe_load(
+        (PROPOSALS / f"{runbook_id}.yaml").read_text(encoding="utf-8")
+    )
 
 
 @pytest.mark.parametrize("runbook_id", RUNBOOK_IDS)
@@ -68,17 +69,21 @@ def test_gbcc_target_matches_validated_source_configuration():
         (ROOT / "deploy/k8s/mcp-readonly-fleet.yaml").read_text(encoding="utf-8")
     )
     deployment = next(
-        item for item in deployments
-        if item and item.get("kind") == "Deployment"
+        item
+        for item in deployments
+        if item
+        and item.get("kind") == "Deployment"
         and item["metadata"]["name"] == target["deployment"]
     )
     assert deployment["metadata"]["namespace"] == target["namespace"]
     container = next(
-        item for item in deployment["spec"]["template"]["spec"]["containers"]
+        item
+        for item in deployment["spec"]["template"]["spec"]["containers"]
         if item["name"] == target["container"]
     )
     configured = next(
-        item["value"] for item in container["env"]
+        item["value"]
+        for item in container["env"]
         if item["name"] == target["environmentVariable"]
     )
     assert configured == config["baseDefault"] == target["desiredUrl"]
@@ -86,7 +91,10 @@ def test_gbcc_target_matches_validated_source_configuration():
         "http://korenet-akskoreneet-gbcc-transactionflow.korenet.svc.cluster.local:80"
     )
     assert target["dashboardPath"] == "/api/v1/gbcc/dashboard"
-    assert document["mutation"]["allowedChange"] == "named-container-GBCC_API_URL-value-only"
+    assert (
+        document["mutation"]["allowedChange"]
+        == "named-container-GBCC_API_URL-value-only"
+    )
     assert document["rollback"]["concurrentChangePolicy"] == "refuse-and-reconcile"
     assert document["rollback"]["restoredServiceHealthMayRemainFailed"] is True
 
@@ -104,7 +112,10 @@ def test_backlog_scope_does_not_claim_blanket_consumption_authority():
     assert "subscriptionOwnerApprovalReceiptSha256" in document["requiredParameters"]
     assert "approvedReceiptVerifierIdentity" in document["requiredParameters"]
     assert {"maxMessages", "maxRunSeconds"} <= set(document["requiredParameters"])
-    assert "archiverCompletionDoesNotReleaseCopiesHeldByOtherSubscriptions" in document["scopeLimitations"]
+    assert (
+        "archiverCompletionDoesNotReleaseCopiesHeldByOtherSubscriptions"
+        in document["scopeLimitations"]
+    )
 
 
 def test_backlog_settlement_requires_durable_independent_evidence():
@@ -112,9 +123,18 @@ def test_backlog_settlement_requires_durable_independent_evidence():
     archive = document["archiveBeforeAck"]
     assert archive["receiveMode"] == "peek-lock"
     assert archive["createMode"] == "conditional-create-never-overwrite"
-    assert archive["completeOnlyAfter"] == "durable-archive-and-independent-receipt-verification"
+    assert (
+        archive["completeOnlyAfter"]
+        == "durable-archive-and-independent-receipt-verification"
+    )
     assert archive["completionIsIrreversible"] is True
     assert archive["noRollbackClaimForCompletedMessages"] is True
     assert archive["archiveOrVerificationFailure"] == "abandon-valid-lock-and-stop"
-    assert archive["lockLossOrAmbiguousCompletion"] == "retain-archive-and-reconcile-before-retry"
-    assert "noTopicRecoveryClaimUntilHeadroomAndApprovedPublicationProbeVerified" in document["verification"]
+    assert (
+        archive["lockLossOrAmbiguousCompletion"]
+        == "retain-archive-and-reconcile-before-retry"
+    )
+    assert (
+        "noTopicRecoveryClaimUntilHeadroomAndApprovedPublicationProbeVerified"
+        in document["verification"]
+    )

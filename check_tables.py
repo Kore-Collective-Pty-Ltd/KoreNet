@@ -8,7 +8,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
 from _sql_env import connect  # noqa: E402
 
-TABLES = ['bic_directory', 'vault_balances', 'liquidity_pools', 'reserve_pools', 'vault_reserve_backing']
+TABLES = [
+    "bic_directory",
+    "vault_balances",
+    "liquidity_pools",
+    "reserve_pools",
+    "vault_reserve_backing",
+]
 
 
 def main(conn=None):
@@ -30,8 +36,8 @@ def main(conn=None):
     rows = cur.fetchall()
     found = sorted({r[1] for r in rows})
     missing = [t for t in TABLES if t not in found]
-    print('Found:', [f"{r[0]}.{r[1]}" for r in rows])
-    print('Missing:', missing)
+    print("Found:", [f"{r[0]}.{r[1]}" for r in rows])
+    print("Missing:", missing)
     cur.close()
     if own_conn:
         conn.close()

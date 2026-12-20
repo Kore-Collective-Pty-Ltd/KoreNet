@@ -49,8 +49,8 @@ if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
 import escrow_signoff  # noqa: E402
-import signing_mcp  # noqa: E402
 import quorum_sign  # noqa: E402
+import signing_mcp  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
@@ -150,10 +150,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         return None
 
     signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
-    authorized = {
-        s.get("signerId")
-        for s in request_doc.get("authorizedSigners", [])
-    }
+    authorized = {s.get("signerId") for s in request_doc.get("authorizedSigners", [])}
     registry = quorum_sign.registry_read(request_id)
     portal_voted = {s.get("signerId") for s in registry.get("signatures", [])}
     # Merge signatures already committed in the request file itself.
@@ -198,9 +195,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         "mySignature": latest,
         "signerRows": signer_rows,
         "canVote": bool(
-            signer_id
-            and signer_id in authorized
-            and signer_id not in voted
+            signer_id and signer_id in authorized and signer_id not in voted
         ),
     }
 
@@ -901,7 +896,9 @@ def quorum_sign_envelope(envelope_id: str):
         request_doc = payload_obj["request"]
         signature = quorum_sign.sign_quorum_request(request_doc, quorum["mySignerId"])
     except quorum_sign.QuorumSignError as exc:
-        log.warning("quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc)
+        log.warning(
+            "quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc
+        )
         flash(f"Quorum signing failed (fail-closed): {exc}", "err")
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
     except Exception as exc:  # noqa: BLE001
@@ -947,7 +944,11 @@ def quorum_sign_envelope(envelope_id: str):
     flash(
         f"Quorum signature cast as {quorum['mySignerId']} "
         f"(signatureB64 recorded in portal registry). "
-        + ("QUORUM REACHED in portal registry." if obtained else "Waiting on remaining signers."),
+        + (
+            "QUORUM REACHED in portal registry."
+            if obtained
+            else "Waiting on remaining signers."
+        ),
         "ok",
     )
     return redirect(url_for("envelope_detail", envelope_id=envelope_id))
@@ -1100,7 +1101,10 @@ def escrow_sign(escrow_id: str):
     outcome = escrow_signoff.sign_off(user, escrow_id, leg)
     if outcome["ok"]:
         leg_name = "Treasury" if leg == "Treasury_Signer" else "Legal"
-        flash(f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.", "ok")
+        flash(
+            f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.",
+            "ok",
+        )
     else:
         flash(f"Sign-off failed: {outcome['error']}", "err")
     return redirect(url_for("escrow_detail", escrow_id=escrow_id))

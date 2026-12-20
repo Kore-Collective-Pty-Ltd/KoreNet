@@ -9,7 +9,7 @@ UETR          : 483f1fdf-65ff-4234-8ac3-4ebf0682bf1b
 To Account    : JO21ABCJ0092000101506382010840
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:52Z
 Entry Dir     : CREDIT

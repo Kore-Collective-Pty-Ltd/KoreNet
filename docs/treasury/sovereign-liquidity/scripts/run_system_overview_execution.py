@@ -9,9 +9,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 PACK = ROOT / "docs/treasury/sovereign-liquidity"
-_EVIDENCE_BASE = Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"])
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
-REPORT = (EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK) / "SYSTEM_OVERVIEW_EXECUTION.md"
+REPORT = (
+    EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK
+) / "SYSTEM_OVERVIEW_EXECUTION.md"
 
 EXPECTED_POOLS = [
     "POOL-ETH-BTC",

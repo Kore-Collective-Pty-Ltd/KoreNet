@@ -60,7 +60,9 @@ def test_sql_connector_strips_spn_credentials_and_uses_entra_token(monkeypatch):
     assert "PWD=" not in connstr
     assert "Authentication=" not in connstr
     assert "secret" not in connstr
-    assert kwargs["attrs_before"] == {fencing._SQL_COPT_SS_ACCESS_TOKEN: b"token-struct"}
+    assert kwargs["attrs_before"] == {
+        fencing._SQL_COPT_SS_ACCESS_TOKEN: b"token-struct"
+    }
 
 
 def test_sql_connector_keeps_sql_password_auth(monkeypatch):
@@ -88,7 +90,9 @@ def test_sql_lease_schema_creation_is_lazy(monkeypatch):
     def fail_if_startup_connects(self):
         raise AssertionError("SQL lease store connected during construction")
 
-    monkeypatch.setattr(fencing.SqlLeaseStore, "_ensure_table", fail_if_startup_connects)
+    monkeypatch.setattr(
+        fencing.SqlLeaseStore, "_ensure_table", fail_if_startup_connects
+    )
     store = fencing.SqlLeaseStore("Server=fixture;Database=fixture;UID=u;PWD=p")
     assert store is not None
 
@@ -240,10 +244,7 @@ def test_ambiguous_submitted_recovers_original_confirmed_tx(tmp_path):
 def test_ambiguous_submitted_unmined_tx_refuses_resubmit(tmp_path):
     """SUBMITTED + no receipt -> the original execution is undetermined;
     resubmitting now is the double-execution path, so it must refuse."""
-    from escrow_settlement_submitter import (
-        EscrowSubmissionRefused,
-        _recover_in_flight,
-    )
+    from escrow_settlement_submitter import EscrowSubmissionRefused, _recover_in_flight
 
     journal = FileSubmissionJournal(str(tmp_path))
     journal.begin("k1", "hash-a")
@@ -254,10 +255,7 @@ def test_ambiguous_submitted_unmined_tx_refuses_resubmit(tmp_path):
 
 
 def test_ambiguous_submitted_reverted_tx_marks_failed(tmp_path):
-    from escrow_settlement_submitter import (
-        EscrowSubmissionRefused,
-        _recover_in_flight,
-    )
+    from escrow_settlement_submitter import EscrowSubmissionRefused, _recover_in_flight
 
     journal = FileSubmissionJournal(str(tmp_path))
     journal.begin("k1", "hash-a")
@@ -269,10 +267,7 @@ def test_ambiguous_submitted_reverted_tx_marks_failed(tmp_path):
 
 
 def test_ambiguous_submitted_without_ref_needs_manual_recon(tmp_path):
-    from escrow_settlement_submitter import (
-        EscrowSubmissionRefused,
-        _recover_in_flight,
-    )
+    from escrow_settlement_submitter import EscrowSubmissionRefused, _recover_in_flight
 
     journal = FileSubmissionJournal(str(tmp_path))
     begun = journal.begin("k1", "hash-a")

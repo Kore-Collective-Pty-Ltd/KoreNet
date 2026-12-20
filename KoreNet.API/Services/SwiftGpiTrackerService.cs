@@ -178,10 +178,10 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    
-                    _logger.LogError("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}", 
+
+                    _logger.LogError("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}",
                         uetr, response.StatusCode);
-                    
+
                     var errorContent = await response.Content.ReadAsStringAsync();
                     await _auditTrail.LogAsync("SwiftGpiTrackingFailed", new
                     {
@@ -189,7 +189,7 @@ namespace KoreNet.API.Services
                         statusCode = response.StatusCode,
                         error = errorContent
                     });
-                    
+
                     return null;
                 }
 
@@ -197,16 +197,16 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                
+
                 _logger.LogError(ex, "Error tracking payment with UETR: {UETR}", uetr);
-                
+
                 await _auditTrail.LogAsync("SwiftGpiTrackingException", new
                 {
                     uetr,
                     error = ex.Message,
                     stackTrace = ex.StackTrace
                 });
-                
+
                 throw;
             }
         }
@@ -256,7 +256,7 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    _logger.LogWarning("Failed to register callback for UETR: {UETR}, Status: {StatusCode}", 
+                    _logger.LogWarning("Failed to register callback for UETR: {UETR}, Status: {StatusCode}",
                         uetr, response.StatusCode);
                     return false;
                 }
@@ -276,7 +276,7 @@ namespace KoreNet.API.Services
                 return null;
             }
 
-            _logger.LogInformation("Starting polling for UETR: {UETR}, MaxAttempts: {MaxAttempts}, Interval: {Interval}s", 
+            _logger.LogInformation("Starting polling for UETR: {UETR}, MaxAttempts: {MaxAttempts}, Interval: {Interval}s",
                 uetr, maxAttempts, intervalSeconds);
 
             Exception? lastError = null;
@@ -291,7 +291,7 @@ namespace KoreNet.API.Services
                     {
                         if (IsFinalStatus(trackingInfo.Status))
                         {
-                            _logger.LogInformation("Payment reached final status: {Status} for UETR: {UETR} on attempt {Attempt}", 
+                            _logger.LogInformation("Payment reached final status: {Status} for UETR: {UETR} on attempt {Attempt}",
                                 trackingInfo.Status, uetr, attempt);
 
                             await _auditTrail.LogAsync("SwiftGpiPollingCompleted", new
@@ -305,7 +305,7 @@ namespace KoreNet.API.Services
                             return trackingInfo;
                         }
 
-                        _logger.LogInformation("Payment status: {Status} for UETR: {UETR}, attempt {Attempt}/{MaxAttempts}", 
+                        _logger.LogInformation("Payment status: {Status} for UETR: {UETR}, attempt {Attempt}/{MaxAttempts}",
                             trackingInfo.Status, uetr, attempt, maxAttempts);
                     }
 

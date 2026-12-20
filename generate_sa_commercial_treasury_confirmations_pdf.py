@@ -12,30 +12,30 @@ Treasury accounts with relationship compliance and bank officer details.
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-
 import uuid
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
-import logging
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -459,7 +459,9 @@ class SACommercialTreasuryConfirmationGenerator:
             f"Time: {self.timestamp.strftime('%Y-%m-%d %H:%M UTC')}",
         )
         canvas_obj.drawString(0.6 * inch, y_position + 0.2 * inch, "Level: UNIVERSAL")
-        canvas_obj.drawString(0.6 * inch, y_position + 0.05 * inch, "Status: UNVERIFIED")
+        canvas_obj.drawString(
+            0.6 * inch, y_position + 0.05 * inch, "Status: UNVERIFIED"
+        )
 
         canvas_obj.setStrokeColor(colors.HexColor("#0066CC"))
         canvas_obj.setLineWidth(2)

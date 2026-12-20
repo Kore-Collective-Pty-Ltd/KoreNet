@@ -1,6 +1,6 @@
 
 UPDATE "Vaults"
-SET 
+SET
     "IssuedCards" = ARRAY['Visa Card (****5456) - KORE COLLECTIVE (PTY)LTD'],
     "LastModified" = NOW(),
     "AuditTrail" = "AuditTrail" || E'\n' || 'Linked card 5456 (401600XXXXXX5456) to vault - ' || NOW()::TEXT
@@ -10,7 +10,7 @@ SELECT '========================================' as separator;
 SELECT '=== VAULT 1560706447 - CARD LINKAGE ===' as status;
 SELECT '========================================' as separator;
 
-SELECT 
+SELECT
     "Id",
     "Balance",
     "Currency",
@@ -25,7 +25,7 @@ SELECT '========================================' as separator;
 SELECT '=== BANK ACCOUNT PAIRINGS ===' as status;
 SELECT '========================================' as separator;
 
-SELECT 
+SELECT
     "Id",
     "VaultId",
     "AccountNumber",

@@ -22,17 +22,19 @@ import json
 import logging
 import os
 import time
+import xml.etree.ElementTree as ET
 from contextlib import asynccontextmanager
 
 import uvicorn
-import xml.etree.ElementTree as ET
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from korenet_infrastructure.api.rails_router import rails_router, swift_pacs_router
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger("rails-exec")
 
 _LICK_MAX_SKEW_SECONDS = 300
@@ -57,7 +59,10 @@ def _canonical(body_bytes: bytes) -> str:
         return ""
     try:
         return json.dumps(
-            json.loads(body_bytes), separators=(",", ":"), ensure_ascii=False, default=str
+            json.loads(body_bytes),
+            separators=(",", ":"),
+            ensure_ascii=False,
+            default=str,
         )
     except (json.JSONDecodeError, TypeError):
         return body_bytes.decode("utf-8", errors="replace").strip()
@@ -66,7 +71,9 @@ def _canonical(body_bytes: bytes) -> str:
 async def verify_lick(request: Request) -> None:
     key = _lick_key_bytes()
     if not key:
-        raise HTTPException(status_code=503, detail="LICK key not configured — fail closed")
+        raise HTTPException(
+            status_code=503, detail="LICK key not configured — fail closed"
+        )
     body = await request.body()
     sig = request.headers.get("x-lick-sig", "")
     ts = request.headers.get("x-lick-ts", "")
@@ -74,7 +81,9 @@ async def verify_lick(request: Request) -> None:
         raise HTTPException(status_code=401, detail="missing x-lick-sig/x-lick-ts")
     try:
         if abs(int(time.time()) - int(ts)) > _LICK_MAX_SKEW_SECONDS:
-            raise HTTPException(status_code=401, detail="LICK timestamp outside skew window")
+            raise HTTPException(
+                status_code=401, detail="LICK timestamp outside skew window"
+            )
     except ValueError:
         raise HTTPException(status_code=401, detail="invalid x-lick-ts")
     expected = hmac.new(
@@ -94,8 +103,12 @@ async def lifespan(app: FastAPI):
             "RailDispatcher initialized: %s",
             getattr(dispatcher, "_initialized", "unknown"),
         )
-    except Exception as exc:  # connectors degrade per-bank; a total init failure still serves 503s
-        logger.error("RailDispatcher init failed (fail-closed, routes return 503): %s", exc)
+    except (
+        Exception
+    ) as exc:  # connectors degrade per-bank; a total init failure still serves 503s
+        logger.error(
+            "RailDispatcher init failed (fail-closed, routes return 503): %s", exc
+        )
         app.state.rail_dispatcher = None
     yield
 
@@ -156,8 +169,13 @@ def _forward_pacs008_to_rail(
     SWIFT_GPI rail — the same guarded path as POST /api/v1/rails/swift, so the
     durable (payment_id, instruction_hash) idempotency claim still applies.
     Returns a result dict; never raises."""
-    result = {"forwarded": False, "reason": "", "rail_payment_id": "",
-              "rail_status": "", "status": ""}
+    result = {
+        "forwarded": False,
+        "reason": "",
+        "rail_payment_id": "",
+        "rail_status": "",
+        "status": "",
+    }
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError as exc:
@@ -239,19 +257,28 @@ def _forward_pacs008_to_rail(
             urgency="urgent",
             metadata={"source": "swift-iso20022-inbound", "kore_id": kore_id},
         )
-        resp = dispatcher.dispatch_payment(
-            req, rail_override=BankingRailType.SWIFT_GPI
+        resp = dispatcher.dispatch_payment(req, rail_override=BankingRailType.SWIFT_GPI)
+        result.update(
+            {
+                "forwarded": resp.status.value
+                in (
+                    "DISPATCHED",
+                    "SETTLED",
+                    "ACKNOWLEDGED",
+                    "PROCESSING",
+                    "SUBMITTED",
+                    "CREATED",
+                ),
+                "rail_payment_id": resp.rail_payment_id or "",
+                "rail_status": resp.rail_status or "",
+                "status": (
+                    resp.status.value
+                    if hasattr(resp.status, "value")
+                    else str(resp.status)
+                ),
+                "reason": resp.status_message or resp.error_message or "",
+            }
         )
-        result.update({
-            "forwarded": resp.status.value in (
-                "DISPATCHED", "SETTLED", "ACKNOWLEDGED", "PROCESSING",
-                "SUBMITTED", "CREATED",
-            ),
-            "rail_payment_id": resp.rail_payment_id or "",
-            "rail_status": resp.rail_status or "",
-            "status": resp.status.value if hasattr(resp.status, "value") else str(resp.status),
-            "reason": resp.status_message or resp.error_message or "",
-        })
     except Exception as exc:  # noqa: BLE001 - recorded, never raised to caller
         result["reason"] = f"{type(exc).__name__}: {exc}"
     return result
@@ -275,10 +302,7 @@ async def swift_iso20022_inbound(request: Request, background: BackgroundTasks):
 
     body = await request.body()
     text = body.decode("utf-8", "replace")
-    uetr = (
-        request.headers.get("x-uetr", "")
-        or _extract_uetr(text)
-    ).strip().upper()
+    uetr = (request.headers.get("x-uetr", "") or _extract_uetr(text)).strip().upper()
     message_type = (
         request.headers.get("x-message-type", "") or ""
     ).strip() or "UNKNOWN"
@@ -313,10 +337,13 @@ async def swift_iso20022_inbound(request: Request, background: BackgroundTasks):
             _publish as eventbus_publish,
         )
 
-        bus_published = eventbus_publish(
-            "swift.iso20022.inbound",
-            {**record, "source": "rails-exec-inbound"},
-        ) is True
+        bus_published = (
+            eventbus_publish(
+                "swift.iso20022.inbound",
+                {**record, "source": "rails-exec-inbound"},
+            )
+            is True
+        )
         bus_detail = "azure-service-bus" if bus_published else "unconfirmed"
     except Exception as exc:  # noqa: BLE001 - reported, never silenced
         bus_detail = f"{type(exc).__name__}: {exc}"
@@ -326,8 +353,11 @@ async def swift_iso20022_inbound(request: Request, background: BackgroundTasks):
         # records the outbound leg as failed rather than accepted.
         return JSONResponse(
             status_code=503,
-            content={"success": False, "error": "no durable ingest path available",
-                     **record},
+            content={
+                "success": False,
+                "error": "no durable ingest path available",
+                **record,
+            },
         )
 
     # Forward to the beneficiary bank's agent node — once per UETR. The
@@ -343,11 +373,7 @@ async def swift_iso20022_inbound(request: Request, background: BackgroundTasks):
                     prior = json.loads(line)
                 except Exception:
                     continue
-                if (
-                    prior.get("uetr") == uetr
-                    and prior.get("forward")
-                    and uetr
-                ):
+                if prior.get("uetr") == uetr and prior.get("forward") and uetr:
                     already_forwarded = True
                     break
     except FileNotFoundError:

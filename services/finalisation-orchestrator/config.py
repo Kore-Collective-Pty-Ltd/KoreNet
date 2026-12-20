@@ -1,5 +1,6 @@
 """Finalisation orchestrator configuration — all posture is env-driven and
 fail-closed. No secrets are read here beyond reference names."""
+
 import os
 from dataclasses import dataclass, field
 
@@ -39,10 +40,13 @@ OMEGAFINAL_SOURCE_DOCUMENT = {
 @dataclass(frozen=True)
 class Config:
     # executor MCP endpoint (in-cluster)
-    executor_endpoint: str = _env(
-        "RUNBOOK_MCP_ENDPOINT",
-        "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp",
-    ) or ""
+    executor_endpoint: str = (
+        _env(
+            "RUNBOOK_MCP_ENDPOINT",
+            "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp",
+        )
+        or ""
+    )
 
     # cycle posture
     cycle_interval_s: int = _env_int("FIN_CYCLE_INTERVAL_S", 900)
@@ -62,27 +66,47 @@ class Config:
     action_cooldown_s: int = _env_int("FIN_ACTION_COOLDOWN_S", 3600)
 
     # authority identity — must match the executor trust registry entry
-    authority_id: str = _env("FIN_AUTHORITY_ID", "finalisation-orchestrator") or "finalisation-orchestrator"
-    authority_role: str = _env("FIN_AUTHORITY_ROLE", "convergence-executor") or "convergence-executor"
-    source_channel: str = _env("FIN_SOURCE_CHANNEL", "finalisation-orchestrator") or "finalisation-orchestrator"
+    authority_id: str = (
+        _env("FIN_AUTHORITY_ID", "finalisation-orchestrator")
+        or "finalisation-orchestrator"
+    )
+    authority_role: str = (
+        _env("FIN_AUTHORITY_ROLE", "convergence-executor") or "convergence-executor"
+    )
+    source_channel: str = (
+        _env("FIN_SOURCE_CHANNEL", "finalisation-orchestrator")
+        or "finalisation-orchestrator"
+    )
 
     # envelope signing key (Key Vault, never inline)
-    kv_vault_url: str = _env("FIN_KV_VAULT_URL", "https://koreconfigsa.vault.azure.net") or ""
-    kv_signing_key: str = _env("FIN_KV_SIGNING_KEY", "rb-approval-finalisation-orchestrator") or ""
+    kv_vault_url: str = (
+        _env("FIN_KV_VAULT_URL", "https://koreconfigsa.vault.azure.net") or ""
+    )
+    kv_signing_key: str = (
+        _env("FIN_KV_SIGNING_KEY", "rb-approval-finalisation-orchestrator") or ""
+    )
 
     # events
-    service_bus_namespace: str = _env("SERVICE_BUS_NAMESPACE_FQDN", "korenet-sbus-alias.servicebus.windows.net") or ""
+    service_bus_namespace: str = (
+        _env("SERVICE_BUS_NAMESPACE_FQDN", "korenet-sbus-alias.servicebus.windows.net")
+        or ""
+    )
     event_topic: str = _env("FIN_EVENT_TOPIC", "korenet-infrastructure-events") or ""
     events_enabled: bool = _env_bool("FIN_EVENTS_ENABLED", True)
 
     # convergence map file (ConfigMap mount; falls back to packaged copy)
-    convergence_map_file: str = _env("FIN_CONVERGENCE_MAP_FILE", "convergence-map.yaml") or "convergence-map.yaml"
+    convergence_map_file: str = (
+        _env("FIN_CONVERGENCE_MAP_FILE", "convergence-map.yaml")
+        or "convergence-map.yaml"
+    )
 
     # allowlist of runbook IDs the orchestrator may submit. The OmegaFinal
     # register is always allowed (verification-only). Anything else must be
     # explicitly enabled here AND present in the convergence map.
     runbook_allowlist: frozenset = frozenset(
-        s.strip() for s in (_env("FIN_RUNBOOK_ALLOWLIST", "") or "").split(",") if s.strip()
+        s.strip()
+        for s in (_env("FIN_RUNBOOK_ALLOWLIST", "") or "").split(",")
+        if s.strip()
     )
 
     # pinned terminal-evidence digests supplied by the owner out-of-band:

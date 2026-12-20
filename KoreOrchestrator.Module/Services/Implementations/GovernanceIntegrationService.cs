@@ -41,7 +41,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
         try
         {
             var httpClient = _httpClientFactory.CreateClient("KoreNetService");
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -62,7 +62,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             AddLickSignature(httpRequest, json);
 
             using var response = await httpClient.SendAsync(httpRequest, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -76,7 +76,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
                     VotesAgainst = 0
                 };
             }
-            
+
             _logger.LogWarning("Governance validation returned {StatusCode} for ProposalId {ProposalId}", response.StatusCode, request.ProposalId);
             return new GovernanceResponse { ProposalId = request.ProposalId, Status = "FAILED" };
         }
@@ -92,7 +92,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
         try
         {
             var httpClient = _httpClientFactory.CreateClient("KoreNetService");
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -113,7 +113,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             AddLickSignature(httpRequest, json);
 
             using var response = await httpClient.SendAsync(httpRequest, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -127,7 +127,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
                     VotesAgainst = 0
                 };
             }
-            
+
             _logger.LogWarning("Governance approval request returned {StatusCode} for ProposalId {ProposalId}", response.StatusCode, request.ProposalId);
             return new GovernanceResponse { ProposalId = request.ProposalId, Status = "FAILED" };
         }

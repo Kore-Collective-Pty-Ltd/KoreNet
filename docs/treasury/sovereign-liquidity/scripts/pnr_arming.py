@@ -1,4 +1,5 @@
 """PNR GO-LIVE arming for sovereign liquidity production deploy."""
+
 from __future__ import annotations
 
 import hashlib
@@ -84,8 +85,7 @@ def _verify_quorum_sealed() -> tuple[bool, str, dict[str, str]]:
     roster = _read_json(SIGNATURES / "multisig-roster-v1.json")
     quorum = _read_json(SIGNATURES / "quorum-seal-v1.json")
     roster_ok = (
-        roster.get("quorumState") == "SEALED"
-        or roster.get("status") == "SEALED"
+        roster.get("quorumState") == "SEALED" or roster.get("status") == "SEALED"
     ) and bool(roster.get("lickSignatureHex") or quorum.get("lickSignatureHex"))
     quorum_ok = bool(quorum.get("lickSignatureHex")) and (
         quorum.get("approvedCount", 0) >= quorum.get("approvalCount", 0)
@@ -125,7 +125,13 @@ def _http_json(
     headers = {"Accept": "application/json", "Content-Type": "application/json"}
     headers.update(_pnr_auth_headers(token))
     if require_auth and "Authorization" not in headers and "X-API-Key" not in headers:
-        return 401, {"error": "PNR ops authentication required (SENTINEL_BEARER or sentinel.admin JWT)"}, ""
+        return (
+            401,
+            {
+                "error": "PNR ops authentication required (SENTINEL_BEARER or sentinel.admin JWT)"
+            },
+            "",
+        )
     if body is not None:
         data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
@@ -134,7 +140,11 @@ def _http_json(
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             raw = resp.read().decode("utf-8")
             parsed = json.loads(raw) if raw.strip() else {}
-            return resp.status, parsed if isinstance(parsed, dict) else {"body": parsed}, raw
+            return (
+                resp.status,
+                parsed if isinstance(parsed, dict) else {"body": parsed},
+                raw,
+            )
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:2000]
         try:
@@ -161,7 +171,9 @@ def _check_pnr_status(
     require_auth: bool = False,
 ) -> dict[str, Any]:
     url = f"{pnr_base.rstrip('/')}/api/v1/pnr/go-live/status"
-    status, body, detail = _http_json("GET", url, token=token, require_auth=require_auth)
+    status, body, detail = _http_json(
+        "GET", url, token=token, require_auth=require_auth
+    )
     if status < 200 or status >= 300 or body is None:
         return {
             "allowed": False,
@@ -223,7 +235,9 @@ def arm_pnr_for_sovereign_liquidity(
         token=token,
         require_auth=execute_live and not dry_run,
     )
-    pnr_state = pre_status.get("state") or ("Armed" if pre_status.get("allowed") else "NotArmed")
+    pnr_state = pre_status.get("state") or (
+        "Armed" if pre_status.get("allowed") else "NotArmed"
+    )
     kill_switch = pre_status.get("killSwitchArmed", False)
 
     if execute_live and not dry_run:
@@ -268,7 +282,8 @@ def arm_pnr_for_sovereign_liquidity(
             kill_switch = post_status.get("killSwitchArmed", False)
 
     pnr_armed = pnr_state in {1, "Armed", "ARMED", "armed"} or bool(
-        pre_status.get("allowed") or (live_arm_result or {}).get("mode") == "already_armed"
+        pre_status.get("allowed")
+        or (live_arm_result or {}).get("mode") == "already_armed"
     )
     if dry_run and not execute_live:
         pnr_armed = True
@@ -324,7 +339,11 @@ def arm_pnr_for_sovereign_liquidity(
     go_live_path = SIGNATURES / "go-live-arming-v1.json"
     go_live_path.write_text(json.dumps(go_live_body, indent=2) + "\n", encoding="utf-8")
 
-    preflight_source = "live" if execute_live and not dry_run and live_arm_result else "evidence-attestation"
+    preflight_source = (
+        "live"
+        if execute_live and not dry_run and live_arm_result
+        else "evidence-attestation"
+    )
     preflight_body = _seal(
         hmac_key,
         "signatures-pnr-preflight-v1",
@@ -344,7 +363,9 @@ def arm_pnr_for_sovereign_liquidity(
         },
     )
     preflight_path = SIGNATURES / "pnr-preflight-v1.json"
-    preflight_path.write_text(json.dumps(preflight_body, indent=2) + "\n", encoding="utf-8")
+    preflight_path.write_text(
+        json.dumps(preflight_body, indent=2) + "\n", encoding="utf-8"
+    )
 
     return {
         "operation": "arm_pnr_sovereign_liquidity",

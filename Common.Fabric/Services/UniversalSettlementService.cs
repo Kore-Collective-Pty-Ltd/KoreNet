@@ -55,12 +55,12 @@ namespace Common.Fabric.Services
         }
 
         public async Task<SettlementResult> InitiateSettlementAsync(
-            SettlementRequest request, 
+            SettlementRequest request,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Initiating settlement {SettlementId} for amount {Amount} {Currency}", 
+                _logger.LogInformation("Initiating settlement {SettlementId} for amount {Amount} {Currency}",
                     request.SettlementId, request.Amount, request.Currency);
 
                 var complianceResult = await ValidateSettlementComplianceAsync(request, ct);
@@ -75,10 +75,10 @@ namespace Common.Fabric.Services
                 }
 
                 var multiSigResult = await _lickService.ValidateMultiSignatureAsync(
-                    request.Signatures, 
-                    request.RequiredSignatures, 
+                    request.Signatures,
+                    request.RequiredSignatures,
                     ct);
-                
+
                 if (!multiSigResult.IsValid)
                 {
                     return new SettlementResult
@@ -156,12 +156,12 @@ namespace Common.Fabric.Services
         }
 
         public async Task<SettlementEscrowReleaseResult> ReleaseEscrowFundsAsync(
-            SettlementEscrowReleaseRequest request, 
+            SettlementEscrowReleaseRequest request,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Releasing escrow funds for {EscrowId}, amount {Amount}", 
+                _logger.LogInformation("Releasing escrow funds for {EscrowId}, amount {Amount}",
                     request.EscrowId, request.Amount);
 
                 // Verify the signatures recorded at sign-off — the previous
@@ -188,9 +188,9 @@ namespace Common.Fabric.Services
                 foreach (var signerId in request.SignerIds)
                 {
                     var sig = await _lickService.GenerateEscrowSignatureAsync(
-                        request.EscrowId, 
-                        "RELEASE", 
-                        signerId, 
+                        request.EscrowId,
+                        "RELEASE",
+                        signerId,
                         ct);
                     escrowSignatures.Add(sig);
                 }
@@ -433,7 +433,7 @@ namespace Common.Fabric.Services
         }
 
         public async Task<SettlementStatus> GetSettlementStatusAsync(
-            string settlementId, 
+            string settlementId,
             CancellationToken ct = default)
         {
             try
@@ -441,7 +441,7 @@ namespace Common.Fabric.Services
                 var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement";
                 using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
                 var response = await httpClient.GetAsync($"{endpoint}/status/{settlementId}", ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<SettlementStatus>(cancellationToken: ct);
@@ -451,7 +451,7 @@ namespace Common.Fabric.Services
                         return result;
                     }
                 }
-                
+
                 _logger.LogWarning("Settlement status API returned {StatusCode} for {SettlementId}", response.StatusCode, settlementId);
                 return new SettlementStatus { SettlementId = settlementId, Status = "Unknown", Phase = $"API returned {response.StatusCode}" };
             }
@@ -463,7 +463,7 @@ namespace Common.Fabric.Services
         }
 
         public async Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(
-            MultiPartySettlementRequest request, 
+            MultiPartySettlementRequest request,
             CancellationToken ct = default)
         {
             try
@@ -471,7 +471,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Executing multi-party settlement with {Count} parties", request.Parties.Count);
 
                 var settlementResults = new List<SettlementResult>();
-                
+
                 foreach (var party in request.Parties)
                 {
                     var partySettlement = new SettlementRequest
@@ -490,7 +490,7 @@ namespace Common.Fabric.Services
                 }
 
                 var allSuccess = settlementResults.All(r => r.Success);
-                
+
                 if (!allSuccess)
                 {
                     _logger.LogWarning("Multi-party settlement failed, initiating rollback");
@@ -516,7 +516,7 @@ namespace Common.Fabric.Services
         }
 
         public async Task<UniversalSettlementReconciliationResult> ReconcileSettlementAsync(
-            string settlementId, 
+            string settlementId,
             CancellationToken ct = default)
         {
             try
@@ -524,13 +524,13 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Reconciling settlement {SettlementId}", settlementId);
 
                 var ullStatus = await GetULLSettlementStatusAsync(settlementId, ct);
-                
+
                 var blockchainStatus = await VerifyBlockchainTransactionAsync(ullStatus.TransactionHash, ct);
-                
+
                 var complianceRecords = await FetchComplianceRecordsAsync(settlementId, ct);
 
-                var isReconciled = ullStatus.IsConfirmed && 
-                                  blockchainStatus.IsConfirmed && 
+                var isReconciled = ullStatus.IsConfirmed &&
+                                  blockchainStatus.IsConfirmed &&
                                   complianceRecords.IsValid;
 
                 return new UniversalSettlementReconciliationResult
@@ -552,19 +552,19 @@ namespace Common.Fabric.Services
         }
 
         public async Task<ULLBroadcastResult> BroadcastToULLAsync(
-            string settlementId, 
+            string settlementId,
             CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
 
-                var targets = new[] 
-                { 
-                    "KoreNetwork", 
-                    "KorePulse", 
-                    "KoreGuard", 
-                    "KoreRouter", 
+                var targets = new[]
+                {
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
                     "KoreSettlement",
                     "MasterVault"
                 };
@@ -608,7 +608,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<ComplianceValidationResult> ValidateSettlementComplianceAsync(
-            SettlementRequest request, 
+            SettlementRequest request,
             CancellationToken ct)
         {
             try
@@ -672,7 +672,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
-            SettlementRequest request, 
+            SettlementRequest request,
             CancellationToken ct)
         {
             try
@@ -731,7 +731,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task RollbackMultiPartySettlementAsync(
-            List<SettlementResult> successfulSettlements, 
+            List<SettlementResult> successfulSettlements,
             CancellationToken ct)
         {
             foreach (var settlement in successfulSettlements)
@@ -771,7 +771,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<BlockchainVerificationResult> VerifyBlockchainTransactionAsync(
-            string transactionHash, 
+            string transactionHash,
             CancellationToken ct)
         {
             try
@@ -845,7 +845,7 @@ namespace Common.Fabric.Services
 
         public async Task ReserveVaultFundsAsync(string vaultId, double amount, string currency, string holdId)
         {
-            _logger.LogInformation("PRODUCTION: Reserving {Amount} {Currency} from vault {VaultId} with hold ID {HoldId}", 
+            _logger.LogInformation("PRODUCTION: Reserving {Amount} {Currency} from vault {VaultId} with hold ID {HoldId}",
                 amount, currency, vaultId, holdId);
 
             try
@@ -863,7 +863,7 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("VaultFundsReserved_PRODUCTION", reservationRequest);
 
-                _logger.LogInformation("PRODUCTION: Successfully reserved {Amount} {Currency} from vault {VaultId}", 
+                _logger.LogInformation("PRODUCTION: Successfully reserved {Amount} {Currency} from vault {VaultId}",
                     amount, currency, vaultId);
             }
             catch (Exception ex)
@@ -874,14 +874,14 @@ namespace Common.Fabric.Services
         }
 
         public async Task<SwiftTransferResult> ExecuteSwiftTransferAsync(
-            string accountNumber, 
-            string accountName, 
-            string bankName, 
-            string swiftBic, 
-            decimal amount, 
-            string currency, 
-            string uetr, 
-            string koreId, 
+            string accountNumber,
+            string accountName,
+            string bankName,
+            string swiftBic,
+            decimal amount,
+            string currency,
+            string uetr,
+            string koreId,
             string mt103Message)
         {
             _logger.LogInformation("PRODUCTION: Executing SWIFT transfer for {Amount} {Currency} to {AccountName} ({AccountNumber}) at {BankName}",

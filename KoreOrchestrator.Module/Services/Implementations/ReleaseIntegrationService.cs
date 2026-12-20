@@ -19,7 +19,7 @@ public class ReleaseIntegrationService : FabricIntegrationBase, IReleaseIntegrat
 
     public async Task<ReleaseResponse> ExecuteReleaseAsync(ReleaseRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Release: Executing release for KoreId={KoreId}, Amount={Amount} {Currency}", 
+        _logger.LogInformation("Release: Executing release for KoreId={KoreId}, Amount={Amount} {Currency}",
             request.KoreId, request.Amount, request.Currency);
 
         await PublishEventAsync("RELEASE_EXECUTION_REQUESTED", request, ct);

@@ -72,7 +72,7 @@ High-Value Processing: Enhanced Federal Reserve monitoring
 
 CORRESPONDENT BANKING CHAIN:
 ---------------------------
-KoreNet Vault → FirstRand (FIRNZAJJ) → JPMorgan Chase (CHASUS33) → 
+KoreNet Vault → FirstRand (FIRNZAJJ) → JPMorgan Chase (CHASUS33) →
 Federal Reserve (FRNYUS33) → Citibank NA (CITIUS33XXX)
 
 FEES AND CHARGES:

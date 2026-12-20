@@ -67,7 +67,7 @@ Processing Type: Standard domestic wire transfer
 
 CORRESPONDENT BANKING CHAIN:
 ---------------------------
-KoreNet Vault → FirstRand (FIRNZAJJ) → Wells Fargo (WFBIUS6S) → 
+KoreNet Vault → FirstRand (FIRNZAJJ) → Wells Fargo (WFBIUS6S) →
 Bank of America (BOFAUS3N)
 
 FEES AND CHARGES:

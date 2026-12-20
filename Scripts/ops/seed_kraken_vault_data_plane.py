@@ -9,8 +9,11 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-HEAL-VAULT-DATA-20260521
 Requires KORENET_PG_PASS or azure-postgresql-secret via kubectl (ensure-vault-data-plane.ps1).
 """
 from __future__ import annotations
+
 # RETIRED (fail-closed): ungated vault/balance write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated vault/balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated vault/balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import json
 import logging
@@ -44,7 +47,11 @@ KRAKEN_VAULTS = [
         "type": 1,
         "owner": "kraken-treasury",
         "paired_wallets": [],
-        "tags": ["KRAKEN-20B-USD-POOL", "liquidity_pool", "SOV-HEAL-VAULT-DATA-20260521"],
+        "tags": [
+            "KRAKEN-20B-USD-POOL",
+            "liquidity_pool",
+            "SOV-HEAL-VAULT-DATA-20260521",
+        ],
     },
     {
         "id": "KRAKEN-CRYPTO-SOVEREIGN-VAULT",
@@ -167,10 +174,18 @@ def seed(dry_run: bool = False) -> dict:
             (v["id"], v["currency"], v["balance"], now),
         )
 
-        cur.execute('SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s', (v["id"],))
+        cur.execute(
+            'SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s',
+            (v["id"],),
+        )
         row = cur.fetchone()
         results["vaults"].append(
-            {"id": row[0], "balance": float(row[1]), "currency": row[2], "status": "upserted"}
+            {
+                "id": row[0],
+                "balance": float(row[1]),
+                "currency": row[2],
+                "status": "upserted",
+            }
         )
         logger.info("Upserted vault %s (%s %s)", v["id"], row[1], row[2])
 

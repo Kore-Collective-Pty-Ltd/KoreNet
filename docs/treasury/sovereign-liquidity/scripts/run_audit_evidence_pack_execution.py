@@ -1,4 +1,5 @@
 """Read-only AUDIT_EVIDENCE_PACK execution report generator (non-executable)."""
+
 from __future__ import annotations
 
 import json
@@ -9,9 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 PACK = ROOT / "docs/treasury/sovereign-liquidity"
-_EVIDENCE_BASE = Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"])
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
-REPORT = (EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK) / "AUDIT_EVIDENCE_PACK_EXECUTION.md"
+REPORT = (
+    EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK
+) / "AUDIT_EVIDENCE_PACK_EXECUTION.md"
 
 SECTION_MARKERS = [
     "## 1. Purpose",
@@ -93,18 +100,16 @@ def main() -> None:
     pool_doc_checks = {p: p in pack for p in EXPECTED_POOLS}
 
     principles_ok = (
-        "SHA-256" in pack or "sha256" in pack.lower()
-    ) and "correlationId" in pack and "LICK" in pack
+        ("SHA-256" in pack or "sha256" in pack.lower())
+        and "correlationId" in pack
+        and "LICK" in pack
+    )
     read_only_ok = "read-only" in pack.lower() or "non-executable" in pack.lower()
     no_secrets_ok = not _has_literal_secret(pack)
     checklist_ok = "Evidence completeness checklist" in pack
 
-    scaffold_checks = {
-        rel: (EVIDENCE / rel).exists() for rel in CORE_SCaffold
-    }
-    deferred_checks = {
-        rel: (EVIDENCE / rel).exists() for rel in DEFERRED_SCaffold
-    }
+    scaffold_checks = {rel: (EVIDENCE / rel).exists() for rel in CORE_SCaffold}
+    deferred_checks = {rel: (EVIDENCE / rel).exists() for rel in DEFERRED_SCaffold}
 
     phase_dirs = {
         f"phase-{c}": (EVIDENCE / "signatures" / f"phase-{c}").is_dir() for c in "abcde"

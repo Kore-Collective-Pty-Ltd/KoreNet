@@ -1397,4 +1397,4 @@ Re-attestation is required at 12-month abbreviated intervals and full renewal at
 
 ---
 
-*Kore Academy DAP Engineer Handbook  revision approved by the Board of Examiners.*
+*Kore Academy DAP Engineer Handbook  revision approved by the Board of Examiners.*

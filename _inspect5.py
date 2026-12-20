@@ -11,7 +11,7 @@ from _sql_env import connect  # noqa: E402
 def _pg_db_schema(db):
     """Former PostgreSQL database -> Azure SQL schema holding its `public`
     tables (db/azure-sql/010-012: korenet_<x> -> <x>; korenet, postgres verbatim)."""
-    return db[len("korenet_"):] if db.startswith("korenet_") else db
+    return db[len("korenet_") :] if db.startswith("korenet_") else db
 
 
 def list_tables(conn, db):
@@ -28,14 +28,23 @@ def list_tables(conn, db):
     except Exception as e:
         print(f"{db} ERR: {str(e)[:80]}")
 
+
 def main():
-    dbs = ["korenet_payments", "korenet_treasury", "korenet_onboarding",
-           "korenet_accounts", "korenet", "korenet_ledger", "korenet_cards"]
+    dbs = [
+        "korenet_payments",
+        "korenet_treasury",
+        "korenet_onboarding",
+        "korenet_accounts",
+        "korenet",
+        "korenet_ledger",
+        "korenet_cards",
+    ]
     conn = connect(timeout=10)
     try:
         for db in dbs:
             list_tables(conn, db)
     finally:
         conn.close()
+
 
 main()

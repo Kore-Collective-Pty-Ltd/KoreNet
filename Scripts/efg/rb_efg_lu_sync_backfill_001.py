@@ -47,8 +47,12 @@ BENEFICIARY_LINK_CODE = "BEN-EFG-902441002004"
 BENEFICIARY_LINK_NAME = "BHIVARE DIPAK JAYSING — EFG LU linkage (UNVERIFIED)"
 
 SYNC_TARGETS = [
-    "ULL", "UBL", "CoreLedger", "KoreLedger",
-    "BeneficiaryLedger", "ComplianceLedger",
+    "ULL",
+    "UBL",
+    "CoreLedger",
+    "KoreLedger",
+    "BeneficiaryLedger",
+    "ComplianceLedger",
 ]
 
 INSERT_ACCOUNT_SQL = r"""
@@ -176,8 +180,10 @@ def main() -> int:
         if env_params.get("uetr"):
             env_args += ["--uetr", str(env_params["uetr"])]
         if env_params.get("instructionFingerprint"):
-            env_args += ["--instruction-fingerprint",
-                         str(env_params["instructionFingerprint"])]
+            env_args += [
+                "--instruction-fingerprint",
+                str(env_params["instructionFingerprint"]),
+            ]
         if env_params.get("execute") is True:
             env_args.append("--execute")
         if env_params.get("kipResync") is True:
@@ -227,8 +233,9 @@ def main() -> int:
             expectedFormat=EXPECTED_PHRASE,
         )
 
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), ""))
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "")
+    )
     try:
         import korenet_mssql
     except ImportError:

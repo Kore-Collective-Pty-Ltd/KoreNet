@@ -6,18 +6,21 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).parents[1]
 BICEP = ROOT / "infra" / "bicep" / "message-trading-workload-identities.bicep"
 MESSAGE_CHART = ROOT / "KoreEcoSystem" / "repos" / "KoreMessages" / "deploy" / "helm"
-TRADING_CHART = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "koretradex"
+TRADING_CHART = (
+    ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "koretradex"
+)
 
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _helm(*arguments: str, expect_success: bool = True) -> subprocess.CompletedProcess[str]:
+def _helm(
+    *arguments: str, expect_success: bool = True
+) -> subprocess.CompletedProcess[str]:
     executable = shutil.which("helm")
     if executable is None:
         raise AssertionError("helm is required for deployment contract validation")
@@ -31,18 +34,26 @@ def _helm(*arguments: str, expect_success: bool = True) -> subprocess.CompletedP
     if expect_success:
         assert result.returncode == 0, result.stderr
     else:
-        assert result.returncode != 0, "chart unexpectedly rendered without required deployment values"
+        assert (
+            result.returncode != 0
+        ), "chart unexpectedly rendered without required deployment values"
     return result
 
 
 def _documents(rendered: str) -> list[dict[str, object]]:
-    return [document for document in yaml.safe_load_all(rendered) if isinstance(document, dict)]
+    return [
+        document
+        for document in yaml.safe_load_all(rendered)
+        if isinstance(document, dict)
+    ]
 
 
 def test_bicep_scopes_koremessages_identity_to_its_dedicated_table() -> None:
     source = _read(BICEP)
 
-    assert "subject: 'system:serviceaccount:${kubernetesNamespace}:koremessages'" in source
+    assert (
+        "subject: 'system:serviceaccount:${kubernetesNamespace}:koremessages'" in source
+    )
     assert "param kubernetesNamespace string\n" in source
     assert "param kubernetesNamespace string =" not in source
     assert "output kubernetesNamespace string = kubernetesNamespace" in source
@@ -56,17 +67,23 @@ def test_bicep_scopes_koremessages_identity_to_its_dedicated_table() -> None:
 def test_bicep_scopes_koretradex_to_infrastructure_error_topic_send_only() -> None:
     source = _read(BICEP)
 
-    assert "subject: 'system:serviceaccount:${kubernetesNamespace}:koretradex'" in source
+    assert (
+        "subject: 'system:serviceaccount:${kubernetesNamespace}:koretradex'" in source
+    )
     assert "name: 'korenet-koretradex-mi'" in source
     assert "scope: infrastructureErrorsTopic" in source
-    assert "serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'" in source
+    assert (
+        "serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'" in source
+    )
     assert "Azure Service Bus Data Owner" not in source
     assert "Azure Service Bus Data Receiver" not in source
     assert "output tradingIdentityClientId" in source
     assert "output serviceBusNamespaceFqdn" in source
 
 
-def test_koremessages_requires_workload_identity_and_replay_table_configuration() -> None:
+def test_koremessages_requires_workload_identity_and_replay_table_configuration() -> (
+    None
+):
     deployment = _read(MESSAGE_CHART / "templates" / "deployment.yaml")
     service_account = _read(MESSAGE_CHART / "templates" / "serviceaccount.yaml")
 
@@ -82,7 +99,10 @@ def test_koretradex_requires_publish_only_workload_identity_configuration() -> N
     deployment = _read(TRADING_CHART / "templates" / "deployment.yaml")
     service_account = _read(TRADING_CHART / "templates" / "serviceaccount.yaml")
 
-    assert 'serviceAccountName: {{ include "koretradex.serviceAccountName" . }}' in deployment
+    assert (
+        'serviceAccountName: {{ include "koretradex.serviceAccountName" . }}'
+        in deployment
+    )
     assert "SimulationApproval" not in deployment
     assert "simulationApproval" not in _read(TRADING_CHART / "values.yaml")
     assert "simulation" not in deployment.lower()
@@ -110,16 +130,37 @@ def test_koremessages_chart_lints_and_renders_workload_identity_contract() -> No
     endpoint = "https://example.table.core.windows.net"
     chart = str(MESSAGE_CHART)
 
-    _helm("lint", chart, "--set-string", f"serviceAccount.clientId={client_id}",
-          "--set-string", f"replayTable.endpoint={endpoint}")
-    rendered = _helm("template", "koremessages", chart, "--namespace", "korenet",
-                     "--set-string", f"serviceAccount.clientId={client_id}",
-                     "--set-string", f"replayTable.endpoint={endpoint}").stdout
+    _helm(
+        "lint",
+        chart,
+        "--set-string",
+        f"serviceAccount.clientId={client_id}",
+        "--set-string",
+        f"replayTable.endpoint={endpoint}",
+    )
+    rendered = _helm(
+        "template",
+        "koremessages",
+        chart,
+        "--namespace",
+        "korenet",
+        "--set-string",
+        f"serviceAccount.clientId={client_id}",
+        "--set-string",
+        f"replayTable.endpoint={endpoint}",
+    ).stdout
     documents = _documents(rendered)
-    service_account = next(document for document in documents if document.get("kind") == "ServiceAccount")
-    deployment = next(document for document in documents if document.get("kind") == "Deployment")
+    service_account = next(
+        document for document in documents if document.get("kind") == "ServiceAccount"
+    )
+    deployment = next(
+        document for document in documents if document.get("kind") == "Deployment"
+    )
 
-    assert service_account["metadata"]["annotations"]["azure.workload.identity/client-id"] == client_id
+    assert (
+        service_account["metadata"]["annotations"]["azure.workload.identity/client-id"]
+        == client_id
+    )
     pod = deployment["spec"]["template"]
     assert pod["metadata"]["labels"]["azure.workload.identity/use"] == "true"
     assert pod["spec"]["serviceAccountName"] == "koremessages"
@@ -135,7 +176,10 @@ def test_koremessages_chart_lints_and_renders_workload_identity_contract() -> No
         "readOnlyRootFilesystem": True,
         "capabilities": {"drop": ["ALL"]},
     }
-    assert {mount["mountPath"] for mount in container["volumeMounts"]} == {"/mnt/secrets-store", "/tmp"}
+    assert {mount["mountPath"] for mount in container["volumeMounts"]} == {
+        "/mnt/secrets-store",
+        "/tmp",
+    }
     environment = {item["name"]: item.get("value") for item in container["env"]}
     assert environment["KoreMessages__ReplayTableEndpoint"] == endpoint
     assert environment["KoreMessages__ReplayTableName"] == "KoreMessagesReplay"
@@ -146,16 +190,37 @@ def test_koretradex_chart_lints_and_renders_without_client_secret() -> None:
     client_id = "00000000-0000-4000-8000-000000000002"
     namespace_fqdn = "korenet-sbus-alias.servicebus.windows.net"
 
-    _helm("lint", chart, "--set-string", f"serviceAccount.clientId={client_id}",
-          "--set-string", f"serviceBus.namespaceFqdn={namespace_fqdn}")
-    rendered = _helm("template", "koretradex", chart, "--namespace", "korenet",
-                     "--set-string", f"serviceAccount.clientId={client_id}",
-                     "--set-string", f"serviceBus.namespaceFqdn={namespace_fqdn}").stdout
+    _helm(
+        "lint",
+        chart,
+        "--set-string",
+        f"serviceAccount.clientId={client_id}",
+        "--set-string",
+        f"serviceBus.namespaceFqdn={namespace_fqdn}",
+    )
+    rendered = _helm(
+        "template",
+        "koretradex",
+        chart,
+        "--namespace",
+        "korenet",
+        "--set-string",
+        f"serviceAccount.clientId={client_id}",
+        "--set-string",
+        f"serviceBus.namespaceFqdn={namespace_fqdn}",
+    ).stdout
     documents = _documents(rendered)
-    service_account = next(document for document in documents if document.get("kind") == "ServiceAccount")
-    deployment = next(document for document in documents if document.get("kind") == "Deployment")
+    service_account = next(
+        document for document in documents if document.get("kind") == "ServiceAccount"
+    )
+    deployment = next(
+        document for document in documents if document.get("kind") == "Deployment"
+    )
 
-    assert service_account["metadata"]["annotations"]["azure.workload.identity/client-id"] == client_id
+    assert (
+        service_account["metadata"]["annotations"]["azure.workload.identity/client-id"]
+        == client_id
+    )
     pod = deployment["spec"]["template"]
     assert pod["metadata"]["labels"]["azure.workload.identity/use"] == "true"
     assert pod["spec"]["serviceAccountName"] == "koretradex"
@@ -182,7 +247,9 @@ def test_koretradex_chart_lints_and_renders_without_client_secret() -> None:
 
 
 def test_charts_fail_closed_without_identity_and_table_outputs() -> None:
-    message = _helm("template", "koremessages", str(MESSAGE_CHART), expect_success=False)
+    message = _helm(
+        "template", "koremessages", str(MESSAGE_CHART), expect_success=False
+    )
     trading = _helm("template", "koretradex", str(TRADING_CHART), expect_success=False)
 
     assert "serviceAccount.clientId is required" in message.stderr

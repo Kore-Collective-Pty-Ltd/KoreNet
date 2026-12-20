@@ -11,7 +11,7 @@ from _sql_env import connect  # noqa: E402
 def _pg_db_schema(db):
     """Former PostgreSQL database -> Azure SQL schema holding its `public`
     tables (db/azure-sql/010-012: korenet_<x> -> <x>; korenet, postgres verbatim)."""
-    return db[len("korenet_"):] if db.startswith("korenet_") else db
+    return db[len("korenet_") :] if db.startswith("korenet_") else db
 
 
 def _q(name):
@@ -30,21 +30,29 @@ def list_and_count(conn, db):
         print(f"\n=== {db} ({len(tables)} tables) ===")
         for t in tables:
             try:
-                cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(t)}')
+                cnt = conn.fetchval(f"SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(t)}")
                 if cnt and cnt > 0:
-                    row = conn.fetchrow(f'SELECT TOP (1) * FROM {_q(schema)}.{_q(t)}')
+                    row = conn.fetchrow(f"SELECT TOP (1) * FROM {_q(schema)}.{_q(t)}")
                     print(f"  [DATA] {t}: {cnt} rows. Cols: {list(row.keys())[:6]}")
             except Exception:
                 pass
     except Exception as e:
         print(f"{db} ERR: {str(e)[:80]}")
 
+
 def main():
     conn = connect(timeout=15)
     try:
-        for db in ["korenet_sovereign", "korenet_fabric", "korenet_compliance", "korenet_visibility", "koreops"]:
+        for db in [
+            "korenet_sovereign",
+            "korenet_fabric",
+            "korenet_compliance",
+            "korenet_visibility",
+            "koreops",
+        ]:
             list_and_count(conn, db)
     finally:
         conn.close()
+
 
 main()

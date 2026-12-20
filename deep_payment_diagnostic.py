@@ -13,21 +13,24 @@ EXCLUSIONS:
 - bank_name contains "HSBC Hong Kong"
 """
 # RETIRED (fail-closed): ungated settlement-replay write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated settlement-replay write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated settlement-replay write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
+import datetime
+import json
 import os
 import sys
-import json
-import datetime
-from datetime import timezone
-import uuid
-import requests
-import psycopg2
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, asdict
-from enum import Enum
 import time
 import traceback
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import psycopg2
+import requests
 
 # ---------------------------------------------------------------------------
 # W16-CLASSA-RAILS -- durable payment idempotency guard (canonical _w12_*
@@ -99,18 +102,43 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
 # assert a funds outcome is left intact.
 # ---------------------------------------------------------------------------
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -143,9 +171,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -157,26 +194,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -198,6 +258,7 @@ def _w12_defabricate(obj, _path=""):
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -239,7 +300,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -278,14 +340,30 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 # ABORTED/RESOURCE_EXHAUSTED/DATA_LOSS or any non-RPC exception ->
 # indeterminate (reconcile, never auto-resubmit).
 # ---------------------------------------------------------------------------
-_W12_GRPC_DEFINITIVE = frozenset({
-    "INVALID_ARGUMENT", "NOT_FOUND", "UNIMPLEMENTED", "FAILED_PRECONDITION",
-    "PERMISSION_DENIED", "UNAUTHENTICATED", "ALREADY_EXISTS", "OUT_OF_RANGE",
-})
-_W12_GRPC_AMBIGUOUS = frozenset({
-    "UNAVAILABLE", "DEADLINE_EXCEEDED", "INTERNAL", "UNKNOWN", "CANCELLED",
-    "ABORTED", "RESOURCE_EXHAUSTED", "DATA_LOSS",
-})
+_W12_GRPC_DEFINITIVE = frozenset(
+    {
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNIMPLEMENTED",
+        "FAILED_PRECONDITION",
+        "PERMISSION_DENIED",
+        "UNAUTHENTICATED",
+        "ALREADY_EXISTS",
+        "OUT_OF_RANGE",
+    }
+)
+_W12_GRPC_AMBIGUOUS = frozenset(
+    {
+        "UNAVAILABLE",
+        "DEADLINE_EXCEEDED",
+        "INTERNAL",
+        "UNKNOWN",
+        "CANCELLED",
+        "ABORTED",
+        "RESOURCE_EXHAUSTED",
+        "DATA_LOSS",
+    }
+)
 
 
 def _w12_request_dict(request):
@@ -293,9 +371,7 @@ def _w12_request_dict(request):
     try:
         from google.protobuf import json_format as _w12_jf
 
-        return _w12_jf.MessageToDict(
-            request, preserving_proto_field_name=True
-        )
+        return _w12_jf.MessageToDict(request, preserving_proto_field_name=True)
     except Exception:
         try:
             return {"_repr": str(request)[:4000]}
@@ -350,18 +426,26 @@ def _w12_grpc_call(call, rpc_name, endpoint, instruction):
             _detail = f"{type(_exc).__name__}: {_exc}"
         except Exception:
             _detail = type(_exc).__name__
-        _w12_finish(_g, _pid, _instruction, _w12_grpc_outcome(_exc),
-                    detail=_detail[:300])
+        _w12_finish(
+            _g, _pid, _instruction, _w12_grpc_outcome(_exc), detail=_detail[:300]
+        )
         raise
-    _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                detail=f"{rpc_name} returned")
+    _w12_finish(
+        _g,
+        _pid,
+        _instruction,
+        _w12_idem.STATUS_ACKNOWLEDGED,
+        detail=f"{rpc_name} returned",
+    )
     return _resp
 
 
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -379,27 +463,47 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
 
-def _w12_guarded_run(cmd, site_tag, instr_body=None, channel="w12-subprocess", **kwargs):
+
+def _w12_guarded_run(
+    cmd, site_tag, instr_body=None, channel="w12-subprocess", **kwargs
+):
     """Idempotency-guarded subprocess dispatch (curl/grpcurl/kubectl-exec rails).
 
     Claims on (script, 'subprocess:<site>', digest of stable instruction)
@@ -407,30 +511,36 @@ def _w12_guarded_run(cmd, site_tag, instr_body=None, channel="w12-subprocess", *
     Duplicate -> fail closed; indeterminate -> reconcile, never auto-resubmit.
     """
     import subprocess
+
     _instr = {
         "endpoint": f"subprocess:{site_tag}",
         "site": site_tag,
-        "body": _w12_stable(_w12_parse_body(instr_body if instr_body is not None else str(cmd))),
+        "body": _w12_stable(
+            _w12_parse_body(instr_body if instr_body is not None else str(cmd))
+        ),
     }
     _pid = _w12_pid(f"subprocess:{site_tag}", 0, _instr["body"])
     _g = _w12_claim(_pid, _instr, channel=channel)
     try:
         _res = subprocess.run(cmd, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instr, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instr,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _rc = getattr(_res, "returncode", 0) or 0
     _w12_finish(
-        _g, _pid, _instr,
+        _g,
+        _pid,
+        _instr,
         _w12_idem.STATUS_ACKNOWLEDGED if _rc == 0 else _w12_idem.STATUS_REJECTED,
         detail=f"rc={_rc}",
     )
     return _res
-
-
-
-
 
 
 TIME_WINDOW_HOURS = 168  # 7 days
@@ -445,7 +555,7 @@ HSBC_HK_EXCLUSIONS = {
     "bank_codes": [],
     "countries": [],
     "bank_names": [],
-    "transaction_ids": []
+    "transaction_ids": [],
 }
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -457,10 +567,12 @@ DB_CONFIG = {
     "port": int(os.getenv("FABRIC_DB_PORT", "5432")),
     "database": os.getenv("FABRIC_DB_NAME", "FabricDb"),
     "user": os.getenv("FABRIC_DB_USER", "postgres"),
-    "password": os.getenv("FABRIC_DB_PASSWORD")
+    "password": os.getenv("FABRIC_DB_PASSWORD"),
 }
 
-AZURE_SERVICE_BUS_NAMESPACE = os.getenv("AZURE_SERVICE_BUS_NAMESPACE", "korenet-servicebus")
+AZURE_SERVICE_BUS_NAMESPACE = os.getenv(
+    "AZURE_SERVICE_BUS_NAMESPACE", "korenet-servicebus"
+)
 AZURE_SERVICE_BUS_CONNECTION = os.getenv("AZURE_SERVICE_BUS_CONNECTION")
 
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "rabbitmq.korenet.cloud")
@@ -471,6 +583,7 @@ RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD")
 
 class DiagnosticStatus(Enum):
     """Diagnostic status enumeration"""
+
     CANDIDATE = "candidate"
     DEADLETTER_FOUND = "deadletter_found"
     TRANSFORM_ERROR = "transform_error"
@@ -486,6 +599,7 @@ class DiagnosticStatus(Enum):
 @dataclass
 class CandidateTransaction:
     """Candidate transaction for diagnostic"""
+
     transaction_id: str
     payment_id: str
     uetr: Optional[str]
@@ -509,6 +623,7 @@ class CandidateTransaction:
 @dataclass
 class DeadLetterMessage:
     """Dead letter queue message"""
+
     message_id: str
     queue_name: str
     transaction_ref: Optional[str]
@@ -521,6 +636,7 @@ class DeadLetterMessage:
 @dataclass
 class TransformError:
     """Transform service error"""
+
     error_id: str
     transaction_ref: Optional[str]
     uetr: Optional[str]
@@ -533,6 +649,7 @@ class TransformError:
 @dataclass
 class ConnectorHealthStatus:
     """Connector health status"""
+
     connector_name: str
     connector_type: str
     last_heartbeat: Optional[datetime.datetime]
@@ -546,6 +663,7 @@ class ConnectorHealthStatus:
 @dataclass
 class DiagnosticReport:
     """Comprehensive diagnostic report"""
+
     execution_time: datetime.datetime
     time_window_hours: int
     total_candidates: int
@@ -560,7 +678,7 @@ class DiagnosticReport:
 
 class DeepPaymentDiagnostic:
     """Deep payment diagnostic system"""
-    
+
     def __init__(self):
         self.candidates: List[CandidateTransaction] = []
         self.deadletter_messages: List[DeadLetterMessage] = []
@@ -569,13 +687,13 @@ class DeepPaymentDiagnostic:
         self.replayed_transactions: List[str] = []
         self.still_invisible: List[str] = []
         self.recommended_fixes: List[str] = []
-        
+
         self.db_conn = None
         self.headers = {
             "Authorization": f"Bearer {KORENET_TOKEN}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-    
+
     def connect_database(self):
         """Connect to FabricDb database"""
         try:
@@ -585,40 +703,47 @@ class DeepPaymentDiagnostic:
         except Exception as e:
             print(f"❌ Database connection failed: {str(e)}")
             return False
-    
-    def is_hsbc_hk_excluded(self, bank_swift: Optional[str], bank_name: Optional[str], 
-                           country: Optional[str], txn_id: str) -> bool:
+
+    def is_hsbc_hk_excluded(
+        self,
+        bank_swift: Optional[str],
+        bank_name: Optional[str],
+        country: Optional[str],
+        txn_id: str,
+    ) -> bool:
         """Check if transaction should be excluded (HSBC Hong Kong)"""
         if txn_id in HSBC_HK_EXCLUSIONS["transaction_ids"]:
             return True
-        
+
         if bank_swift and bank_swift in HSBC_HK_EXCLUSIONS["bank_codes"]:
             return True
-        
+
         if country and country in HSBC_HK_EXCLUSIONS["countries"]:
             return True
-        
+
         if bank_name:
             for excluded_name in HSBC_HK_EXCLUSIONS["bank_names"]:
                 if excluded_name.lower() in bank_name.lower():
                     return True
-        
+
         return False
-    
+
     def step1_expanded_discovery(self):
         """Step 1: Expanded Discovery - Find candidate transactions"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 1: EXPANDED DISCOVERY")
-        print("="*80)
-        
+        print("=" * 80)
+
         if not self.db_conn:
             print("❌ No database connection")
             return
-        
-        cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(hours=TIME_WINDOW_HOURS)
-        
+
+        cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(
+            hours=TIME_WINDOW_HOURS
+        )
+
         query = """
-        SELECT 
+        SELECT
             "Id"::text as transaction_id,
             "TransactionId" as payment_id,
             NULL as uetr,
@@ -646,25 +771,29 @@ class DeepPaymentDiagnostic:
         )
         ORDER BY "CreatedAt" DESC
         """
-        
+
         try:
             cursor = self.db_conn.cursor()
             cursor.execute(query, (cutoff_time,))
             rows = cursor.fetchall()
-            
-            print(f"📊 Found {len(rows)} potential candidates in last {TIME_WINDOW_HOURS} hours")
-            
+
+            print(
+                f"📊 Found {len(rows)} potential candidates in last {TIME_WINDOW_HOURS} hours"
+            )
+
             for row in rows:
                 txn_id = row[0]
                 bank_swift = row[10]
                 bank_name = row[9]
                 metadata = json.loads(row[15]) if row[15] else {}
-                country = metadata.get("country") or metadata.get("receiving_bank_country")
-                
+                country = metadata.get("country") or metadata.get(
+                    "receiving_bank_country"
+                )
+
                 if self.is_hsbc_hk_excluded(bank_swift, bank_name, country, txn_id):
                     print(f"⏭️  Excluding HSBC HK transaction: {txn_id}")
                     continue
-                
+
                 discovery_reason = []
                 if row[6] and not row[8]:  # settled_at exists but gl_posted is False
                     discovery_reason.append("Settled but not GL posted")
@@ -674,9 +803,9 @@ class DeepPaymentDiagnostic:
                     discovery_reason.append(f"Error: {row[13][:100]}")
                 if row[14] > 3:  # retry_count > 3
                     discovery_reason.append(f"High retry count: {row[14]}")
-                if row[2] and row[5] not in ['DELIVERED', 'CONFIRMED', 'PICKED_UP']:
+                if row[2] and row[5] not in ["DELIVERED", "CONFIRMED", "PICKED_UP"]:
                     discovery_reason.append(f"UETR exists but status: {row[5]}")
-                
+
                 candidate = CandidateTransaction(
                     transaction_id=txn_id,
                     payment_id=row[1],
@@ -695,72 +824,80 @@ class DeepPaymentDiagnostic:
                     retry_count=row[14],
                     metadata=metadata,
                     diagnostic_status=[DiagnosticStatus.CANDIDATE.value],
-                    discovery_reason=" | ".join(discovery_reason)
+                    discovery_reason=" | ".join(discovery_reason),
                 )
-                
+
                 self.candidates.append(candidate)
-                print(f"  ✓ {candidate.payment_id}: {candidate.currency} {candidate.amount:,.2f} - {candidate.discovery_reason}")
-            
+                print(
+                    f"  ✓ {candidate.payment_id}: {candidate.currency} {candidate.amount:,.2f} - {candidate.discovery_reason}"
+                )
+
             cursor.close()
-            print(f"\n✅ Discovery complete: {len(self.candidates)} candidates (excluding HSBC HK)")
-            
+            print(
+                f"\n✅ Discovery complete: {len(self.candidates)} candidates (excluding HSBC HK)"
+            )
+
         except Exception as e:
             print(f"❌ Discovery failed: {str(e)}")
             traceback.print_exc()
-    
+
     def step2_deadletter_scan(self):
         """Step 2: Dead-Letter & Transform Error Sweep"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 2: DEAD-LETTER & TRANSFORM ERROR SWEEP")
-        print("="*80)
-        
+        print("=" * 80)
+
         if not RUN_DEADLETTER_SCAN:
             print("⏭️  Dead-letter scan disabled")
             return
-        
+
         print("\n📬 Scanning Azure Service Bus Dead-Letter Queues...")
         self._scan_azure_dlq()
-        
+
         print("\n📬 Scanning RabbitMQ Dead-Letter Exchange...")
         self._scan_rabbitmq_dlx()
-        
+
         if RUN_TRANSFORM_ERROR_SCAN:
             print("\n🔄 Scanning TransformService Error Store...")
             self._scan_transform_errors()
-        
-        print(f"\n✅ Dead-letter scan complete: {len(self.deadletter_messages)} DLQ messages, {len(self.transform_errors)} transform errors")
-    
+
+        print(
+            f"\n✅ Dead-letter scan complete: {len(self.deadletter_messages)} DLQ messages, {len(self.transform_errors)} transform errors"
+        )
+
     def _scan_azure_dlq(self):
         """Scan Azure Service Bus dead-letter queues"""
         try:
             print("  ℹ️  Azure Service Bus DLQ scan requires azure-servicebus package")
-            print("  ℹ️  Implement with ServiceBusClient.from_connection_string() in production")
-            
-            
+            print(
+                "  ℹ️  Implement with ServiceBusClient.from_connection_string() in production"
+            )
+
         except Exception as e:
             print(f"  ⚠️  Azure DLQ scan error: {str(e)}")
-    
+
     def _scan_rabbitmq_dlx(self):
         """Scan RabbitMQ dead-letter exchange"""
         try:
             print("  ℹ️  RabbitMQ DLX scan requires pika package")
             print("  ℹ️  Implement with pika.BlockingConnection() in production")
-            
-            
+
         except Exception as e:
             print(f"  ⚠️  RabbitMQ DLX scan error: {str(e)}")
-    
+
     def _scan_transform_errors(self):
         """Scan TransformService error store"""
         try:
             if not self.db_conn:
                 print("  ❌ No database connection")
                 return
-            
-            cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(hours=TIME_WINDOW_HOURS)
-            
+
+            cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(
+                hours=TIME_WINDOW_HOURS
+            )
+
             query = """
-            SELECT 
+            SELECT
                 id::text,
                 transaction_ref,
                 uetr,
@@ -772,12 +909,12 @@ class DeepPaymentDiagnostic:
             WHERE error_time >= %s
             ORDER BY error_time DESC
             """
-            
+
             try:
                 cursor = self.db_conn.cursor()
                 cursor.execute(query, (cutoff_time,))
                 rows = cursor.fetchall()
-                
+
                 for row in rows:
                     error = TransformError(
                         error_id=row[0],
@@ -786,67 +923,72 @@ class DeepPaymentDiagnostic:
                         payload=json.loads(row[3]) if row[3] else {},
                         exception_stack=row[4],
                         error_time=row[5],
-                        error_type=row[6]
+                        error_type=row[6],
                     )
                     self.transform_errors.append(error)
                     print(f"  ✓ Transform error: {error.error_id} - {error.error_type}")
-                
+
                 cursor.close()
-                
+
             except psycopg2.Error as e:
-                if "relation \"transform_errors\" does not exist" in str(e):
+                if 'relation "transform_errors" does not exist' in str(e):
                     print("  ℹ️  transform_errors table not found - skipping")
                 else:
                     raise
-            
+
         except Exception as e:
             print(f"  ⚠️  Transform error scan failed: {str(e)}")
-    
+
     def step3_connector_health(self):
         """Step 3: Outbound Queue & Connector Health"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 3: OUTBOUND QUEUE & CONNECTOR HEALTH")
-        print("="*80)
-        
+        print("=" * 80)
+
         if not RUN_CONNECTOR_HEALTH_CHECK:
             print("⏭️  Connector health check disabled")
             return
-        
+
         print("\n🔌 Checking BankBridge Outbound Queue...")
         self._check_bankbridge_queue()
-        
+
         print("\n🔌 Checking SWIFT/GPI Adapter...")
         self._check_swift_adapter()
-        
+
         print("\n🔌 Checking Bank-Specific Connectors...")
         self._check_bank_connectors()
-        
-        print(f"\n✅ Connector health check complete: {len(self.connector_statuses)} connectors checked")
-    
+
+        print(
+            f"\n✅ Connector health check complete: {len(self.connector_statuses)} connectors checked"
+        )
+
     def _check_bankbridge_queue(self):
         """Check BankBridge outbound queue status"""
         try:
             if not self.db_conn:
                 print("  ❌ No database connection")
                 return
-            
-            query = """
-            SELECT 
+
+            query = (
+                """
+            SELECT
                 COUNT(*) as total,
                 SUM(CASE WHEN "Status" = 'queued' THEN 1 ELSE 0 END) as queued,
                 SUM(CASE WHEN "Status" = 'error' THEN 1 ELSE 0 END) as error,
-                SUM(CASE WHEN "Status" = 'in-flight' AND 
+                SUM(CASE WHEN "Status" = 'in-flight' AND
                     "CreatedAt" < NOW() - INTERVAL '5 minutes' THEN 1 ELSE 0 END) as stuck_inflight,
                 SUM(CASE WHEN retry_count > 3 THEN 1 ELSE 0 END) as high_retry
             FROM outbound_messages
             WHERE created_at >= NOW() - INTERVAL '%s hours'
-            """ % TIME_WINDOW_HOURS
-            
+            """
+                % TIME_WINDOW_HOURS
+            )
+
             try:
                 cursor = self.db_conn.cursor()
                 cursor.execute(query)
                 row = cursor.fetchone()
-                
+
                 if row:
                     status = ConnectorHealthStatus(
                         connector_name="BankBridge Outbound Queue",
@@ -856,29 +998,31 @@ class DeepPaymentDiagnostic:
                         error_count=row[2] or 0,
                         last_error=None,
                         queued_messages=row[1] or 0,
-                        in_flight_messages=row[3] or 0
+                        in_flight_messages=row[3] or 0,
                     )
                     self.connector_statuses.append(status)
-                    print(f"  ✓ BankBridge: {status.queued_messages} queued, {status.error_count} errors, {status.in_flight_messages} stuck")
-                
+                    print(
+                        f"  ✓ BankBridge: {status.queued_messages} queued, {status.error_count} errors, {status.in_flight_messages} stuck"
+                    )
+
                 cursor.close()
-                
+
             except psycopg2.Error as e:
-                if "relation \"outbound_messages\" does not exist" in str(e):
+                if 'relation "outbound_messages" does not exist' in str(e):
                     print("  ℹ️  outbound_messages table not found - skipping")
                 else:
                     raise
-            
+
         except Exception as e:
             print(f"  ⚠️  BankBridge queue check failed: {str(e)}")
-    
+
     def _check_swift_adapter(self):
         """Check SWIFT/GPI adapter status"""
         try:
             swift_health_url = f"{KORENET_API_BASE}/health/swift-adapter"
-            
+
             response = requests.get(swift_health_url, headers=self.headers, timeout=10)
-            
+
             if response.status_code == 200:
                 data = response.json()
                 status = ConnectorHealthStatus(
@@ -889,13 +1033,15 @@ class DeepPaymentDiagnostic:
                     error_count=data.get("error_count", 0),
                     last_error=data.get("last_error"),
                     queued_messages=data.get("queued_messages", 0),
-                    in_flight_messages=data.get("in_flight_messages", 0)
+                    in_flight_messages=data.get("in_flight_messages", 0),
                 )
                 self.connector_statuses.append(status)
                 print(f"  ✓ SWIFT/GPI Adapter: {status.status}")
             else:
-                print(f"  ⚠️  SWIFT adapter health check returned {response.status_code}")
-                
+                print(
+                    f"  ⚠️  SWIFT adapter health check returned {response.status_code}"
+                )
+
         except requests.exceptions.RequestException as e:
             print(f"  ⚠️  SWIFT adapter unreachable: {str(e)}")
             status = ConnectorHealthStatus(
@@ -906,10 +1052,10 @@ class DeepPaymentDiagnostic:
                 error_count=0,
                 last_error=str(e),
                 queued_messages=0,
-                in_flight_messages=0
+                in_flight_messages=0,
             )
             self.connector_statuses.append(status)
-    
+
     def _check_bank_connectors(self):
         """Check bank-specific HTTP/SFTP connectors"""
         try:
@@ -917,51 +1063,60 @@ class DeepPaymentDiagnostic:
             for candidate in self.candidates:
                 if candidate.bank_swift:
                     banks.add(candidate.bank_swift)
-            
+
             print(f"  📊 Checking connectors for {len(banks)} unique banks")
-            
+
             for bank_swift in banks:
                 connector_url = f"{KORENET_API_BASE}/connectors/status/{bank_swift}"
-                
+
                 try:
-                    response = requests.get(connector_url, headers=self.headers, timeout=5)
-                    
+                    response = requests.get(
+                        connector_url, headers=self.headers, timeout=5
+                    )
+
                     if response.status_code == 200:
                         data = response.json()
                         status = ConnectorHealthStatus(
                             connector_name=f"Bank Connector: {bank_swift}",
                             connector_type="bank_connector",
-                            last_heartbeat=datetime.datetime.fromisoformat(data.get("last_heartbeat")) if data.get("last_heartbeat") else None,
+                            last_heartbeat=(
+                                datetime.datetime.fromisoformat(
+                                    data.get("last_heartbeat")
+                                )
+                                if data.get("last_heartbeat")
+                                else None
+                            ),
                             status=data.get("status", "unknown"),
                             error_count=data.get("error_count", 0),
                             last_error=data.get("last_error"),
                             queued_messages=data.get("queued_messages", 0),
-                            in_flight_messages=data.get("in_flight_messages", 0)
+                            in_flight_messages=data.get("in_flight_messages", 0),
                         )
                         self.connector_statuses.append(status)
                         print(f"    ✓ {bank_swift}: {status.status}")
-                    
+
                 except requests.exceptions.RequestException:
                     pass
-            
+
         except Exception as e:
             print(f"  ⚠️  Bank connector check failed: {str(e)}")
-    
+
     def step4_posting_flag_race(self):
         """Step 4: Posting Flag Race & Background Jobs"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 4: POSTING FLAG RACE & BACKGROUND JOBS")
-        print("="*80)
-        
+        print("=" * 80)
+
         print("\n🔍 Inspecting background job logs for posting flag updates...")
-        
+
         try:
             if not self.db_conn:
                 print("  ❌ No database connection")
                 return
-            
-            query = """
-            SELECT 
+
+            query = (
+                """
+            SELECT
                 job_id,
                 job_type,
                 transaction_id,
@@ -974,52 +1129,57 @@ class DeepPaymentDiagnostic:
             AND started_at >= NOW() - INTERVAL '%s hours'
             AND status IN ('failed', 'timeout', 'cancelled')
             ORDER BY started_at DESC
-            """ % TIME_WINDOW_HOURS
-            
+            """
+                % TIME_WINDOW_HOURS
+            )
+
             try:
                 cursor = self.db_conn.cursor()
                 cursor.execute(query)
                 rows = cursor.fetchall()
-                
+
                 if rows:
                     print(f"  ⚠️  Found {len(rows)} failed background jobs")
                     for row in rows:
                         print(f"    • Job {row[0]}: {row[1]} - {row[3]} - {row[4]}")
-                        
+
                         for candidate in self.candidates:
                             if candidate.transaction_id == row[2]:
-                                candidate.diagnostic_status.append(DiagnosticStatus.POSTING_FLAG_RACE.value)
+                                candidate.diagnostic_status.append(
+                                    DiagnosticStatus.POSTING_FLAG_RACE.value
+                                )
                 else:
                     print("  ✓ No failed background jobs found")
-                
+
                 cursor.close()
-                
+
             except psycopg2.Error as e:
-                if "relation \"background_jobs\" does not exist" in str(e):
+                if 'relation "background_jobs" does not exist' in str(e):
                     print("  ℹ️  background_jobs table not found - skipping")
                 else:
                     raise
-            
+
         except Exception as e:
             print(f"  ⚠️  Background job check failed: {str(e)}")
-        
+
         print("\n✅ Posting flag race check complete")
-    
+
     def step5_compliance_checks(self):
         """Step 5: Compliance & Quarantine Checks"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 5: COMPLIANCE & QUARANTINE CHECKS")
-        print("="*80)
-        
+        print("=" * 80)
+
         print("\n🔍 Searching AML/Fraud/Sanctions queues...")
-        
+
         try:
             if not self.db_conn:
                 print("  ❌ No database connection")
                 return
-            
-            query = """
-            SELECT 
+
+            query = (
+                """
+            SELECT
                 transaction_id,
                 rule_id,
                 rule_type,
@@ -1031,82 +1191,92 @@ class DeepPaymentDiagnostic:
             WHERE flagged_at >= NOW() - INTERVAL '%s hours'
             AND status IN ('pending', 'under_review')
             ORDER BY flagged_at DESC
-            """ % TIME_WINDOW_HOURS
-            
+            """
+                % TIME_WINDOW_HOURS
+            )
+
             try:
                 cursor = self.db_conn.cursor()
                 cursor.execute(query)
                 rows = cursor.fetchall()
-                
+
                 if rows:
                     print(f"  ⚠️  Found {len(rows)} compliance holds")
                     for row in rows:
-                        print(f"    • Transaction {row[0]}: {row[2]} - Rule {row[1]} - {row[5]}")
-                        
+                        print(
+                            f"    • Transaction {row[0]}: {row[2]} - Rule {row[1]} - {row[5]}"
+                        )
+
                         for candidate in self.candidates:
                             if candidate.transaction_id == row[0]:
-                                candidate.diagnostic_status.append(DiagnosticStatus.COMPLIANCE_HOLD.value)
-                                
+                                candidate.diagnostic_status.append(
+                                    DiagnosticStatus.COMPLIANCE_HOLD.value
+                                )
+
                                 if row[6]:
-                                    print(f"      ℹ️  Marked as false positive - eligible for release")
+                                    print(
+                                        f"      ℹ️  Marked as false positive - eligible for release"
+                                    )
                 else:
                     print("  ✓ No compliance holds found")
-                
+
                 cursor.close()
-                
+
             except psycopg2.Error as e:
-                if "relation \"compliance_holds\" does not exist" in str(e):
+                if 'relation "compliance_holds" does not exist' in str(e):
                     print("  ℹ️  compliance_holds table not found - skipping")
                 else:
                     raise
-            
+
         except Exception as e:
             print(f"  ⚠️  Compliance check failed: {str(e)}")
-        
+
         print("\n✅ Compliance check complete")
-    
+
     def step6_message_reconstruction(self):
         """Step 6: Message Reconstruction & Replay"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 6: MESSAGE RECONSTRUCTION & REPLAY")
-        print("="*80)
-        
+        print("=" * 80)
+
         if not FORCE_REPLAY:
             print("⏭️  Force replay disabled (dry-run mode)")
             return
-        
+
         if DRY_RUN:
             print("⏭️  Dry-run mode - skipping actual replay")
             return
-        
+
         print(f"\n🔄 Processing {len(self.candidates)} candidates for replay...")
-        
+
         for candidate in self.candidates:
             if DiagnosticStatus.COMPLIANCE_HOLD.value in candidate.diagnostic_status:
                 print(f"  ⏭️  Skipping {candidate.payment_id} - compliance hold")
                 continue
-            
+
             print(f"\n  🔄 Replaying {candidate.payment_id}...")
-            
+
             try:
                 message = self._reconstruct_message(candidate)
-                
+
                 if not self._validate_message(message):
                     print(f"    ❌ Message validation failed")
                     continue
-                
+
                 if self._push_to_outbound_queue(candidate, message):
                     self.replayed_transactions.append(candidate.payment_id)
                     candidate.diagnostic_status.append(DiagnosticStatus.REPLAYED.value)
                     print(f"    ✅ Replayed successfully")
                 else:
                     print(f"    ❌ Replay failed")
-                
+
             except Exception as e:
                 print(f"    ❌ Replay error: {str(e)}")
-        
-        print(f"\n✅ Replay complete: {len(self.replayed_transactions)} transactions replayed")
-    
+
+        print(
+            f"\n✅ Replay complete: {len(self.replayed_transactions)} transactions replayed"
+        )
+
     def _reconstruct_message(self, candidate: CandidateTransaction) -> Dict[str, Any]:
         """Reconstruct authoritative message from settlement record"""
         message = {
@@ -1115,93 +1285,115 @@ class DeepPaymentDiagnostic:
             "uetr": candidate.uetr or str(uuid.uuid4()),
             "amount": candidate.amount,
             "currency": candidate.currency,
-            "value_date": (candidate.settled_at or datetime.datetime.now(timezone.utc)).strftime("%y%m%d"),
+            "value_date": (
+                candidate.settled_at or datetime.datetime.now(timezone.utc)
+            ).strftime("%y%m%d"),
             "ordering_customer": "KoreNet Settlement Network",
             "ordering_institution": "KORENETVXXX",
             "beneficiary_name": candidate.customer_name,
             "beneficiary_account": candidate.account_number,
             "beneficiary_bank": candidate.bank_swift,
             "remittance_info": f"Settlement replay - {candidate.payment_id}",
-            "charges": "OUR"
+            "charges": "OUR",
         }
-        
+
         return message
-    
+
     def _validate_message(self, message: Dict[str, Any]) -> bool:
         """Validate reconstructed message"""
-        required_fields = ["message_type", "transaction_reference", "amount", "currency", 
-                          "beneficiary_account", "beneficiary_bank"]
-        
+        required_fields = [
+            "message_type",
+            "transaction_reference",
+            "amount",
+            "currency",
+            "beneficiary_account",
+            "beneficiary_bank",
+        ]
+
         for field in required_fields:
             if not message.get(field):
                 print(f"      ⚠️  Missing required field: {field}")
                 return False
-        
+
         return True
-    
-    def _push_to_outbound_queue(self, candidate: CandidateTransaction, message: Dict[str, Any]) -> bool:
+
+    def _push_to_outbound_queue(
+        self, candidate: CandidateTransaction, message: Dict[str, Any]
+    ) -> bool:
         """Push message to BankBridge outbound queue"""
         try:
             replay_url = f"{KORENET_API_BASE}/v1/settlement/replay"
-            
+
             payload = {
                 "transaction_id": candidate.transaction_id,
                 "payment_id": candidate.payment_id,
                 "message": message,
                 "priority": "high",
-                "trace_header": "X-Retry-Source=DevinDeepReplay"
+                "trace_header": "X-Retry-Source=DevinDeepReplay",
             }
-            
-            response = _w12_post(replay_url, json=payload, headers=self.headers, timeout=30)
-            
+
+            response = _w12_post(
+                replay_url, json=payload, headers=self.headers, timeout=30
+            )
+
             if response.status_code in [200, 201, 202]:
                 print(f"      ✓ Pushed to outbound queue: {response.status_code}")
                 return True
             else:
                 print(f"      ⚠️  Push failed: {response.status_code} - {response.text}")
                 return False
-                
+
         except Exception as e:
             print(f"      ❌ Push error: {str(e)}")
             return False
-    
+
     def step7_direct_bank_probe(self):
         """Step 7: Direct Bank Probe"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 7: DIRECT BANK PROBE")
-        print("="*80)
-        
-        print(f"\n📤 Generating evidence packets for {len(self.replayed_transactions)} replayed transactions...")
-        
+        print("=" * 80)
+
+        print(
+            f"\n📤 Generating evidence packets for {len(self.replayed_transactions)} replayed transactions..."
+        )
+
         for payment_id in self.replayed_transactions:
-            candidate = next((c for c in self.candidates if c.payment_id == payment_id), None)
+            candidate = next(
+                (c for c in self.candidates if c.payment_id == payment_id), None
+            )
             if not candidate:
                 continue
-            
+
             print(f"\n  📤 Generating evidence packet for {payment_id}...")
-            
+
             try:
                 evidence = self._generate_evidence_packet(candidate)
-                
+
                 if self._send_to_bank_ops(candidate, evidence):
-                    candidate.diagnostic_status.append(DiagnosticStatus.BANK_PROBE_SENT.value)
+                    candidate.diagnostic_status.append(
+                        DiagnosticStatus.BANK_PROBE_SENT.value
+                    )
                     print(f"    ✅ Evidence packet sent to {candidate.bank_name}")
                 else:
                     print(f"    ⚠️  Failed to send evidence packet")
-                
+
             except Exception as e:
                 print(f"    ❌ Evidence generation error: {str(e)}")
-        
+
         print("\n✅ Direct bank probe complete")
-    
-    def _generate_evidence_packet(self, candidate: CandidateTransaction) -> Dict[str, Any]:
+
+    def _generate_evidence_packet(
+        self, candidate: CandidateTransaction
+    ) -> Dict[str, Any]:
         """Generate evidence packet for bank ops"""
         evidence = {
             "uetr": candidate.uetr,
             "transaction_reference": candidate.payment_id,
             "amount": candidate.amount,
             "currency": candidate.currency,
-            "settlement_timestamp": candidate.settled_at.isoformat() if candidate.settled_at else None,
+            "settlement_timestamp": (
+                candidate.settled_at.isoformat() if candidate.settled_at else None
+            ),
             "beneficiary_account": candidate.account_number,
             "beneficiary_name": candidate.customer_name,
             "bank_swift": candidate.bank_swift,
@@ -1210,169 +1402,206 @@ class DeepPaymentDiagnostic:
                 "transaction_id": candidate.transaction_id,
                 "status": candidate.status,
                 "gl_posted": candidate.gl_posted,
-                "retry_count": candidate.retry_count
+                "retry_count": candidate.retry_count,
             },
             "mt103_message": self._reconstruct_message(candidate),
-            "trace_id": f"KORENET-EVIDENCE-{candidate.payment_id}"
+            "trace_id": f"KORENET-EVIDENCE-{candidate.payment_id}",
         }
-        
+
         return evidence
-    
-    def _send_to_bank_ops(self, candidate: CandidateTransaction, evidence: Dict[str, Any]) -> bool:
+
+    def _send_to_bank_ops(
+        self, candidate: CandidateTransaction, evidence: Dict[str, Any]
+    ) -> bool:
         """Send evidence packet to bank ops"""
         try:
             print(f"      ℹ️  Evidence packet prepared for {candidate.bank_name}")
-            print(f"      ℹ️  Subject: Evidence: Incoming Payment — UETR {candidate.uetr}")
-            
-            
+            print(
+                f"      ℹ️  Subject: Evidence: Incoming Payment — UETR {candidate.uetr}"
+            )
+
             return True
-            
+
         except Exception as e:
             print(f"      ❌ Send error: {str(e)}")
             return False
-    
+
     def step8_post_replay_reconciliation(self):
         """Step 8: Post-Replay Reconciliation"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 8: POST-REPLAY RECONCILIATION")
-        print("="*80)
-        
-        print(f"\n🔍 Re-querying status for {len(self.replayed_transactions)} replayed transactions...")
-        
+        print("=" * 80)
+
+        print(
+            f"\n🔍 Re-querying status for {len(self.replayed_transactions)} replayed transactions..."
+        )
+
         for payment_id in self.replayed_transactions:
-            candidate = next((c for c in self.candidates if c.payment_id == payment_id), None)
+            candidate = next(
+                (c for c in self.candidates if c.payment_id == payment_id), None
+            )
             if not candidate:
                 continue
-            
+
             print(f"\n  🔍 Checking {payment_id}...")
-            
+
             try:
                 if self.db_conn:
                     cursor = self.db_conn.cursor()
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         SELECT gl_posted, posted_at, status
                         FROM settlement_transactions
                         WHERE payment_id = %s
-                    """, (payment_id,))
+                    """,
+                        (payment_id,),
+                    )
                     row = cursor.fetchone()
-                    
+
                     if row:
                         gl_posted, posted_at, status = row
                         print(f"    • GL Posted: {gl_posted}")
                         print(f"    • Posted At: {posted_at}")
                         print(f"    • Status: {status}")
-                        
+
                         if gl_posted and posted_at:
-                            candidate.diagnostic_status.append(DiagnosticStatus.RESOLVED.value)
+                            candidate.diagnostic_status.append(
+                                DiagnosticStatus.RESOLVED.value
+                            )
                             print(f"    ✅ Transaction now visible")
                         else:
                             self.still_invisible.append(payment_id)
-                            candidate.diagnostic_status.append(DiagnosticStatus.STILL_INVISIBLE.value)
+                            candidate.diagnostic_status.append(
+                                DiagnosticStatus.STILL_INVISIBLE.value
+                            )
                             print(f"    ⚠️  Still not visible")
-                    
+
                     cursor.close()
-                
+
                 if candidate.uetr:
                     gpi_status = self._check_gpi_status(candidate.uetr)
                     print(f"    • GPI Status: {gpi_status}")
-                
+
             except Exception as e:
                 print(f"    ❌ Reconciliation error: {str(e)}")
-        
-        print(f"\n✅ Reconciliation complete: {len(self.still_invisible)} still invisible")
-    
+
+        print(
+            f"\n✅ Reconciliation complete: {len(self.still_invisible)} still invisible"
+        )
+
     def _check_gpi_status(self, uetr: str) -> str:
         """Check SWIFT GPI status"""
         try:
             gpi_url = f"{KORENET_API_BASE}/v1/swift/gpi/status/{uetr}"
             response = requests.get(gpi_url, headers=self.headers, timeout=10)
-            
+
             if response.status_code == 200:
                 data = response.json()
                 return data.get("status", "unknown")
             else:
                 return "unavailable"
-                
+
         except Exception:
             return "error"
-    
+
     def step9_generate_report(self) -> DiagnosticReport:
         """Step 9: Generate Structured Report"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("STEP 9: GENERATE STRUCTURED REPORT")
-        print("="*80)
-        
+        print("=" * 80)
+
         self._generate_recommendations()
-        
+
         summary = {
             "total_candidates": len(self.candidates),
             "excluded_hsbc_hk": "All HSBC Hong Kong transactions excluded",
             "deadletter_count": len(self.deadletter_messages),
             "transform_error_count": len(self.transform_errors),
-            "connector_failure_count": len([c for c in self.connector_statuses if c.status != "healthy"]),
+            "connector_failure_count": len(
+                [c for c in self.connector_statuses if c.status != "healthy"]
+            ),
             "replayed_count": len(self.replayed_transactions),
-            "resolved_count": len([c for c in self.candidates if DiagnosticStatus.RESOLVED.value in c.diagnostic_status]),
+            "resolved_count": len(
+                [
+                    c
+                    for c in self.candidates
+                    if DiagnosticStatus.RESOLVED.value in c.diagnostic_status
+                ]
+            ),
             "still_invisible_count": len(self.still_invisible),
-            "compliance_holds": len([c for c in self.candidates if DiagnosticStatus.COMPLIANCE_HOLD.value in c.diagnostic_status])
+            "compliance_holds": len(
+                [
+                    c
+                    for c in self.candidates
+                    if DiagnosticStatus.COMPLIANCE_HOLD.value in c.diagnostic_status
+                ]
+            ),
         }
-        
+
         report = DiagnosticReport(
             execution_time=datetime.datetime.now(timezone.utc),
             time_window_hours=TIME_WINDOW_HOURS,
             total_candidates=len(self.candidates),
             deadletter_items=self.deadletter_messages,
             transform_errors=self.transform_errors,
-            connector_failures=[c for c in self.connector_statuses if c.status != "healthy"],
+            connector_failures=[
+                c for c in self.connector_statuses if c.status != "healthy"
+            ],
             transactions_replayed=self.replayed_transactions,
             transactions_still_invisible=self.still_invisible,
             recommended_fixes=self.recommended_fixes,
-            summary=summary
+            summary=summary,
         )
-        
+
         print("\n✅ Report generated")
         return report
-    
+
     def _generate_recommendations(self):
         """Generate recommended permanent fixes"""
         self.recommended_fixes = []
-        
-        if any(DiagnosticStatus.POSTING_FLAG_RACE.value in c.diagnostic_status for c in self.candidates):
+
+        if any(
+            DiagnosticStatus.POSTING_FLAG_RACE.value in c.diagnostic_status
+            for c in self.candidates
+        ):
             self.recommended_fixes.append(
                 "CODE: Implement distributed locking for posting flag updates to prevent race conditions"
             )
-        
+
         if len(self.transform_errors) > 0:
             self.recommended_fixes.append(
                 "CODE: Add schema validation and error handling in TransformService message processing"
             )
-        
+
         if len(self.deadletter_messages) > 0:
             self.recommended_fixes.append(
                 "INFRA: Implement automated dead-letter queue monitoring and alerting"
             )
-        
-        connector_failures = [c for c in self.connector_statuses if c.status != "healthy"]
+
+        connector_failures = [
+            c for c in self.connector_statuses if c.status != "healthy"
+        ]
         if len(connector_failures) > 0:
             self.recommended_fixes.append(
                 f"INFRA: Investigate and repair {len(connector_failures)} failed connectors"
             )
-        
+
         if len(self.still_invisible) > 0:
             self.recommended_fixes.append(
                 "PROCESS: Establish direct communication channel with receiving banks for settlement confirmation"
             )
-        
+
         if any(c.retry_count > 5 for c in self.candidates):
             self.recommended_fixes.append(
                 "PROCESS: Implement exponential backoff with circuit breaker for outbound message retries"
             )
-    
+
     def save_report(self, report: DiagnosticReport, filename: str = None):
         """Save report to JSON file"""
         if not filename:
             timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
             filename = f"deep_payment_diagnostic_report_{timestamp}.json"
-        
+
         report_dict = {
             "execution_time": report.execution_time.isoformat(),
             "time_window_hours": report.time_window_hours,
@@ -1384,9 +1613,9 @@ class DeepPaymentDiagnostic:
             "connector_failures": [asdict(c) for c in report.connector_failures],
             "transactions_replayed": report.transactions_replayed,
             "transactions_still_invisible": report.transactions_still_invisible,
-            "recommended_fixes": report.recommended_fixes
+            "recommended_fixes": report.recommended_fixes,
         }
-        
+
         def convert_datetime(obj):
             if isinstance(obj, datetime.datetime):
                 return obj.isoformat()
@@ -1395,21 +1624,23 @@ class DeepPaymentDiagnostic:
             elif isinstance(obj, list):
                 return [convert_datetime(item) for item in obj]
             return obj
-        
+
         report_dict = convert_datetime(report_dict)
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             json.dump(report_dict, f, indent=2)
-        
+
         print(f"\n💾 Report saved to: {filename}")
         return filename
-    
+
     def print_summary(self, report: DiagnosticReport):
         """Print report summary"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("DEEP PAYMENT DIAGNOSTIC REPORT SUMMARY")
-        print("="*80)
-        print(f"\nExecution Time: {report.execution_time.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        print("=" * 80)
+        print(
+            f"\nExecution Time: {report.execution_time.strftime('%Y-%m-%d %H:%M:%S UTC')}"
+        )
         print(f"Time Window: {report.time_window_hours} hours")
         print(f"\n📊 FINDINGS:")
         print(f"  • Total Candidates Found: {report.total_candidates}")
@@ -1419,25 +1650,29 @@ class DeepPaymentDiagnostic:
         print(f"  • Transactions Replayed: {len(report.transactions_replayed)}")
         print(f"  • Transactions Resolved: {report.summary['resolved_count']}")
         print(f"  • Still Invisible: {len(report.transactions_still_invisible)}")
-        
+
         if report.transactions_still_invisible:
             print(f"\n⚠️  STILL INVISIBLE TRANSACTIONS:")
             for payment_id in report.transactions_still_invisible:
-                candidate = next((c for c in self.candidates if c.payment_id == payment_id), None)
+                candidate = next(
+                    (c for c in self.candidates if c.payment_id == payment_id), None
+                )
                 if candidate:
-                    print(f"    • {payment_id}: {candidate.currency} {candidate.amount:,.2f} → {candidate.bank_name}")
-        
+                    print(
+                        f"    • {payment_id}: {candidate.currency} {candidate.amount:,.2f} → {candidate.bank_name}"
+                    )
+
         print(f"\n🔧 RECOMMENDED FIXES ({len(report.recommended_fixes)}):")
         for i, fix in enumerate(report.recommended_fixes, 1):
             print(f"  {i}. {fix}")
-        
-        print("\n" + "="*80)
-    
+
+        print("\n" + "=" * 80)
+
     def run(self):
         """Execute full diagnostic workflow"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("KORENET DEEP PAYMENT DIAGNOSTIC SYSTEM")
-        print("="*80)
+        print("=" * 80)
         print(f"\nConfiguration:")
         print(f"  • Time Window: {TIME_WINDOW_HOURS} hours")
         print(f"  • Dry Run: {DRY_RUN}")
@@ -1449,11 +1684,11 @@ class DeepPaymentDiagnostic:
         print(f"  • HSBC Hong Kong: ALL transactions excluded")
         print(f"  • Bank Codes: {', '.join(HSBC_HK_EXCLUSIONS['bank_codes'])}")
         print(f"  • Countries: {', '.join(HSBC_HK_EXCLUSIONS['countries'])}")
-        
+
         if not self.connect_database():
             print("\n❌ Cannot proceed without database connection")
             return None
-        
+
         try:
             self.step1_expanded_discovery()
             self.step2_deadletter_scan()
@@ -1464,12 +1699,12 @@ class DeepPaymentDiagnostic:
             self.step7_direct_bank_probe()
             self.step8_post_replay_reconciliation()
             report = self.step9_generate_report()
-            
+
             self.save_report(report)
             self.print_summary(report)
-            
+
             return report
-            
+
         finally:
             if self.db_conn:
                 self.db_conn.close()
@@ -1480,7 +1715,7 @@ def main():
     """Main entry point"""
     diagnostic = DeepPaymentDiagnostic()
     report = diagnostic.run()
-    
+
     if report:
         print("\n✅ Deep payment diagnostic complete")
         return 0

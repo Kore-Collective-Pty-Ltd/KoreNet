@@ -64,9 +64,7 @@ import db
 # advances workflow — each is preceded by a durable InternalOutcomeDecision.
 # This service NEVER executes payments/settlements (propose-only by doctrine);
 # proposal responses carry canonicalEvidenceClass=None.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
+_shared_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
 if _shared_dir not in sys.path:
     sys.path.insert(0, _shared_dir)
 try:
@@ -110,8 +108,7 @@ _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
 _DECISIONS = (
     _tw.DecisionRecorder(
         SERVICE,
-        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip()
-        or None,
+        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip() or None,
         decider="korenet:korenet-prime",
     )
     if _tw is not None
@@ -637,9 +634,7 @@ def orchestrate(
         "plan": plan,
         "executed": False,  # shadow-mode: the brain never executes directly
         "canonicalEvidenceClass": None,
-        "truthNote": (
-            "shadow plan only — no settlement evidence class is asserted"
-        ),
+        "truthNote": ("shadow plan only — no settlement evidence class is asserted"),
         "correlationId": cid,
     }
     _emit(

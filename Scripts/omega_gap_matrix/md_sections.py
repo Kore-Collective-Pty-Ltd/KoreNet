@@ -30,31 +30,57 @@ class _Ctx:
         self.__dict__.update(kw)
 
     # -- helpers ----------------------------------------------------------
-    def gaps_for(self, families: set[str], extra_ids: set[str] | None = None) -> list[dict]:
+    def gaps_for(
+        self, families: set[str], extra_ids: set[str] | None = None
+    ) -> list[dict]:
         out = [x for x in self.GAPS if families & set(x["families"])]
         if extra_ids:
             have = {x["id"] for x in out}
-            out += [x for x in self.GAPS if x["id"] in extra_ids and x["id"] not in have]
+            out += [
+                x for x in self.GAPS if x["id"] in extra_ids and x["id"] not in have
+            ]
         order = {"P0": 0, "P1": 1, "P2": 2, "P3": 3, "P4": 4}
         return sorted(out, key=lambda x: (order[x["severity"]], x["wave"], x["id"]))
 
     def sev_table(self, gaps: list[dict]) -> str:
-        rows = ["| Gap | Severity | State | Wave | Mode | Closable by |",
-                "|---|---|---|---|---|---|"]
+        rows = [
+            "| Gap | Severity | State | Wave | Mode | Closable by |",
+            "|---|---|---|---|---|---|",
+        ]
         for x in gaps:
-            rows.append(f"| {x['id']} — {x['title']} | **{x['severity']}** | {x['state']} | "
-                        f"{x['wave']} | {x['mode']} | {x['owner']} |")
+            rows.append(
+                f"| {x['id']} — {x['title']} | **{x['severity']}** | {x['state']} | "
+                f"{x['wave']} | {x['mode']} | {x['owner']} |"
+            )
         return "\n".join(rows)
 
-    def domain_doc(self, filename: str, title: str, subtitle: str, families: set[str],
-                   narrative: str, extra_ids: set[str] | None = None) -> None:
+    def domain_doc(
+        self,
+        filename: str,
+        title: str,
+        subtitle: str,
+        families: set[str],
+        narrative: str,
+        extra_ids: set[str] | None = None,
+    ) -> None:
         gaps = self.gaps_for(families, extra_ids)
-        parts = [self.header(title, subtitle), narrative.strip(), "",
-                 "## Gap summary", "", self.sev_table(gaps), "", "## Detail", ""]
+        parts = [
+            self.header(title, subtitle),
+            narrative.strip(),
+            "",
+            "## Gap summary",
+            "",
+            self.sev_table(gaps),
+            "",
+            "## Detail",
+            "",
+        ]
         parts += [self.gap_block(x) for x in gaps]
         if not gaps:
-            parts.append("_No catalogued gap maps to this domain. That is a scope statement, "
-                         "not an assurance: absence of a catalogued gap is not evidence of correctness._")
+            parts.append(
+                "_No catalogued gap maps to this domain. That is a scope statement, "
+                "not an assurance: absence of a catalogued gap is not evidence of correctness._"
+            )
         self.w(filename, "\n".join(parts))
 
     # -- 01 ---------------------------------------------------------------
@@ -62,21 +88,46 @@ class _Ctx:
         t, fs = self.TIER_NAMES, self.fam_scores
         tot = self.totals
         owned = sum(1 for v in fs.values() if v["owned"])
-        rows = ["| Family | Current tier | Target | Gap to OmegaFinal | P0 | P1 | P2 | P3 | "
-                "Parallelizable | Blocked by | Critical dependency | Implementation status |",
-                "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        rows = [
+            "| Family | Current tier | Target | Gap to OmegaFinal | P0 | P1 | P2 | P3 | "
+            "Parallelizable | Blocked by | Critical dependency | Implementation status |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
         for fid, name, _ in self.FAMILIES:
             v = fs[fid]
-            blocked = sorted({b for gid in v["openGapIds"]
-                              for b in next(x for x in self.GAPS if x["id"] == gid)["blockedBy"]})
-            waves = sorted({next(x for x in self.GAPS if x["id"] == gid)["wave"] for gid in v["openGapIds"]})
-            par = "YES" if len(waves) <= 1 else f"PARTIAL (waves {min(waves)}-{max(waves)})" if waves else "YES"
+            blocked = sorted(
+                {
+                    b
+                    for gid in v["openGapIds"]
+                    for b in next(x for x in self.GAPS if x["id"] == gid)["blockedBy"]
+                }
+            )
+            waves = sorted(
+                {
+                    next(x for x in self.GAPS if x["id"] == gid)["wave"]
+                    for gid in v["openGapIds"]
+                }
+            )
+            par = (
+                "YES"
+                if len(waves) <= 1
+                else f"PARTIAL (waves {min(waves)}-{max(waves)})" if waves else "YES"
+            )
             crit = v["openGapIds"][0] if v["openGapIds"] else "-"
-            impl = ("UNOWNED — capability embedded elsewhere" if not v["owned"]
-                    else "BLOCKED" if v["p0"] else "IN PROGRESS" if v["p1"] else "STRUCTURAL WORK ONLY")
-            rows.append(f"| {fid} {name} | {v['currentTier']} {t[v['currentTier']].split(' ',2)[-1]} | "
-                        f"14 OMEGA FINAL | {v['gapToOmegaFinal']} | {v['p0']} | {v['p1']} | {v['p2']} | "
-                        f"{v['p3']} | {par} | {', '.join(blocked) or '-'} | {crit} | {impl} |")
+            impl = (
+                "UNOWNED — capability embedded elsewhere"
+                if not v["owned"]
+                else (
+                    "BLOCKED"
+                    if v["p0"]
+                    else "IN PROGRESS" if v["p1"] else "STRUCTURAL WORK ONLY"
+                )
+            )
+            rows.append(
+                f"| {fid} {name} | {v['currentTier']} {t[v['currentTier']].split(' ',2)[-1]} | "
+                f"14 OMEGA FINAL | {v['gapToOmegaFinal']} | {v['p0']} | {v['p1']} | {v['p2']} | "
+                f"{v['p3']} | {par} | {', '.join(blocked) or '-'} | {crit} | {impl} |"
+            )
 
         top_block = [x for x in self.open_gaps if x["severity"] == "P0"][:10]
         quick = [x for x in self.open_gaps if x["complexity"] == "LOW"][:10]
@@ -250,20 +301,26 @@ Low-complexity items that measurably move the assessment.
     # -- 07 ---------------------------------------------------------------
     def family_matrix(self):
         t, fs = self.TIER_NAMES, self.fam_scores
-        rows = ["| Family | Owned | Comp | " + " | ".join(d[:4] for d in self.DIMENSIONS) +
-                " | Raw | Cap | **Current** | Gap |",
-                "|---|---|---|" + "---|" * len(self.DIMENSIONS) + "---|---|---|---|"]
+        rows = [
+            "| Family | Owned | Comp | "
+            + " | ".join(d[:4] for d in self.DIMENSIONS)
+            + " | Raw | Cap | **Current** | Gap |",
+            "|---|---|---|" + "---|" * len(self.DIMENSIONS) + "---|---|---|---|",
+        ]
         for fid, name, _ in self.FAMILIES:
             v = fs[fid]
-            rows.append(f"| {fid} {name} | {'Y' if v['owned'] else 'N'} | {v['componentCount']} | "
-                        + " | ".join(str(v["scores"][d]) for d in self.DIMENSIONS)
-                        + f" | {v['rawTier']} | {v['tierCap']} | **{v['currentTier']}** | {v['gapToOmegaFinal']} |")
+            rows.append(
+                f"| {fid} {name} | {'Y' if v['owned'] else 'N'} | {v['componentCount']} | "
+                + " | ".join(str(v["scores"][d]) for d in self.DIMENSIONS)
+                + f" | {v['rawTier']} | {v['tierCap']} | **{v['currentTier']}** | {v['gapToOmegaFinal']} |"
+            )
 
         by_tier = {}
         for v in fs.values():
             by_tier.setdefault(v["currentTier"], []).append(v["familyName"])
 
-        body = f"""{self.header("07 — FAMILY MATURITY MATRIX",
+        body = (
+            f"""{self.header("07 — FAMILY MATURITY MATRIX",
                    "Independent maturity calculation for each of the 100 families")}
 ## Scoring model (published so it can be checked)
 
@@ -314,19 +371,29 @@ testable, deployable and answerable to an SLA.
 
 | Family | Source-file mentions | Interpretation |
 |---|---|---|
-""" + "\n".join(
-            f"| {fid} {fs[fid]['familyName']} | {fs[fid]['sourceFileMentions']} | "
-            + ("substantial capability spread across other components"
-               if fs[fid]["sourceFileMentions"] > 500 else
-               "moderate embedded capability" if fs[fid]["sourceFileMentions"] > 100 else
-               "thin — verify whether the family is genuinely in scope")
-            + " |"
-            for fid, _n, _k in self.FAMILIES if not fs[fid]["owned"]) + """
+"""
+            + "\n".join(
+                f"| {fid} {fs[fid]['familyName']} | {fs[fid]['sourceFileMentions']} | "
+                + (
+                    "substantial capability spread across other components"
+                    if fs[fid]["sourceFileMentions"] > 500
+                    else (
+                        "moderate embedded capability"
+                        if fs[fid]["sourceFileMentions"] > 100
+                        else "thin — verify whether the family is genuinely in scope"
+                    )
+                )
+                + " |"
+                for fid, _n, _k in self.FAMILIES
+                if not fs[fid]["owned"]
+            )
+            + """
 
 Probe method: 21,729 tracked source files were read once and matched against each family's
 keyword set (`Scripts/omega_gap_matrix/capability_probe.py`). A keyword hit is evidence of a
 mention, never of a working capability.
 """
+        )
         self.w("07_FAMILY_MATURITY_MATRIX.md", body)
 
     # -- 08 ---------------------------------------------------------------
@@ -341,15 +408,23 @@ mention, never of a working capability.
             group = by_family.get(fid)
             if not group:
                 continue
-            rows = ["| Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |",
-                    "|---|---|---|---|---|---|---|---|---|---|---|"]
+            rows = [
+                "| Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |",
+                "|---|---|---|---|---|---|---|---|---|---|---|",
+            ]
             for a in sorted(group, key=lambda x: x["componentName"].lower()):
                 y = lambda b: "Y" if b else "-"  # noqa: E731
-                rows.append(f"| {a['componentName']} | `{a['path']}` | {a['language']} | "
-                            f"{a['sourceFiles']} | {y(a['hasTests'])} | {y(a['hasDockerfile'])} | "
-                            f"{y(a['hasHelmChart'])} | {y(a['hasK8sManifest'])} | {y(a['referencedInCi'])} | "
-                            f"{y(a['hasReadme'])} | {a['status']} |")
-            sections.append(f"### {fid} — {name} ({len(group)} applications)\n\n" + "\n".join(rows) + "\n")
+                rows.append(
+                    f"| {a['componentName']} | `{a['path']}` | {a['language']} | "
+                    f"{a['sourceFiles']} | {y(a['hasTests'])} | {y(a['hasDockerfile'])} | "
+                    f"{y(a['hasHelmChart'])} | {y(a['hasK8sManifest'])} | {y(a['referencedInCi'])} | "
+                    f"{y(a['hasReadme'])} | {a['status']} |"
+                )
+            sections.append(
+                f"### {fid} — {name} ({len(group)} applications)\n\n"
+                + "\n".join(rows)
+                + "\n"
+            )
 
         body = f"""{self.header("08 — APPLICATION MATURITY MATRIX",
                    f"{len(apps)} deployable applications, grouped by primary family")}
@@ -394,63 +469,135 @@ stub-image incidents recorded in this repository.
     def critical_path(self):
         t = self.TIER_NAMES
         transitions = [
-            (0, 1, "FOUNDATION", "Already met by every owned family. The 17 un-owned families reach it only "
-                                 "when a component owns them (G-P2-001)."),
-            (1, 2, "CORE", "Blocked by every open P0 with tierCap 2: G-P0-001, G-P0-002, G-P0-004, G-P0-006, "
-                           "G-P0-008, G-P0-009, G-P0-014, G-P0-016, G-P0-018. Also needs TEST >= 15 on families "
-                           "where it is currently 0 (G-P1-011)."),
-            (2, 3, "INTEGRATED", "Requires real service-to-service integration and a security baseline: "
-                                 "G-P0-003 (honest health), G-P0-005 (ack persistence), G-P0-007 (statement store), "
-                                 "G-P0-010 (rail credentials), G-P0-011 (PKI), G-P0-013 (token rotation), "
-                                 "G-P0-020 (KRPT activation), G-P0-021 (agent assertion provenance)."),
-            (3, 4, "PRODUCTION", "Requires CI/CD, monitoring, alerting, backup, rollback and an operational runbook: "
-                                 "G-P0-012 (vault audit logging), G-P1-002 (CronJob duplication), G-P1-003 (deploy "
-                                 "split-brain), G-P1-006 (ingress ownership), G-P1-011 (tests/CI coverage), "
-                                 "G-P1-014 (disaster recovery), G-P0-022 (governance records in git)."),
-            (4, 5, "SOVEREIGN", "Requires policy enforcement, immutable audit, multi-party authorization, evidence "
-                                "management and high-integrity state: G-P1-001 (reservation on dispatch), "
-                                "G-P1-004 (runbook handler integrity), G-P1-005 (measured shadow rehearsal), "
-                                "G-P1-007 (readiness registry truth), G-P1-008 (genesis run), G-P1-010 (HSM), "
-                                "G-P1-012 (duplicate identities), G-P1-013 (empty services), G-P1-016 (forced acks), "
-                                "G-P1-017 (identity segregation)."),
-            (5, 6, "OMEGA", "Requires full ecosystem integration and a complete event/policy/risk/audit model: "
-                            "G-P1-009 (Fabric pipelines), G-P1-015 (event replay), G-P2-001 (family ownership), "
-                            "G-P2-002 (UNKNOWN components), G-P2-003 (documentation), G-P2-004 (bypass counting), "
-                            "G-P2-005 (source encoding)."),
-            (6, 7, "OMEGA PRIME", "Requires continuous validation, bounded self-healing, automated anomaly and "
-                                  "dependency analysis, and cross-system state verification: G-P2-007 (agent grant "
-                                  "vs served catalogue), G-P2-010 (CRM convergence)."),
-            (7, 8, "OMEGA ULTRA", "Requires continuous architecture, security and data-quality validation plus "
-                                  "automated resilience testing: G-P2-006 (rail-limit enforcement), "
-                                  "G-P2-009 (oracle consensus and bridge finality)."),
-            (8, 9, "OMEGA ULTRA PRIME", "Requires real-time system-wide state correlation, cross-domain policy "
-                                        "evaluation, automated exception management and predictive failure detection. "
-                                        "No component owns this today; it is new build on top of a converged ledger."),
-            (9, 10, "OMEGA ULTRA PRIME INFINITY", "Requires bounded autonomous operation, system-wide observability, "
-                                                  "event replay, deterministic recovery, cross-region resilience, "
-                                                  "cryptographic evidence and continuous compliance verification: "
-                                                  "G-P1-015, G-P1-014, G-P1-010."),
-            (10, 11, "OMEGA ULTRA PRIME INFINITY+", "Requires advanced autonomous remediation, dynamic workload "
-                                                    "management, predictive scaling and anomaly correlation. "
-                                                    "Prerequisite: honest health signals (G-P0-003) — autonomous "
-                                                    "remediation driven by fabricated health is actively dangerous."),
-            (11, 12, "OMEGA ULTRA PRIME INFINITY++", "Requires cross-family autonomous orchestration, policy-driven "
-                                                     "resource optimisation, system-wide dependency intelligence and "
-                                                     "production-isolated simulation."),
-            (12, 13, "OMEGA ULTRA PRIME INFINITY+++", "Requires continuous optimisation and automated architecture, "
-                                                      "security, data and operational drift detection: G-P2-008, "
-                                                      "G-P3-001, G-P3-002."),
-            (13, 14, "OMEGA FINAL", "Requires all of the above plus zero unresolved P0, zero unresolved high-risk "
-                                    "production defects, zero undocumented privileged pathways, zero uncontrolled "
-                                    "financial execution paths, zero unverified external-status assumptions, zero "
-                                    "silent reconciliation failures, tested disaster recovery, no production secrets "
-                                    "in source, and verified rollback, restore, reconciliation, policy enforcement, "
-                                    "authorization boundaries, integration health and operational ownership."),
+            (
+                0,
+                1,
+                "FOUNDATION",
+                "Already met by every owned family. The 17 un-owned families reach it only "
+                "when a component owns them (G-P2-001).",
+            ),
+            (
+                1,
+                2,
+                "CORE",
+                "Blocked by every open P0 with tierCap 2: G-P0-001, G-P0-002, G-P0-004, G-P0-006, "
+                "G-P0-008, G-P0-009, G-P0-014, G-P0-016, G-P0-018. Also needs TEST >= 15 on families "
+                "where it is currently 0 (G-P1-011).",
+            ),
+            (
+                2,
+                3,
+                "INTEGRATED",
+                "Requires real service-to-service integration and a security baseline: "
+                "G-P0-003 (honest health), G-P0-005 (ack persistence), G-P0-007 (statement store), "
+                "G-P0-010 (rail credentials), G-P0-011 (PKI), G-P0-013 (token rotation), "
+                "G-P0-020 (KRPT activation), G-P0-021 (agent assertion provenance).",
+            ),
+            (
+                3,
+                4,
+                "PRODUCTION",
+                "Requires CI/CD, monitoring, alerting, backup, rollback and an operational runbook: "
+                "G-P0-012 (vault audit logging), G-P1-002 (CronJob duplication), G-P1-003 (deploy "
+                "split-brain), G-P1-006 (ingress ownership), G-P1-011 (tests/CI coverage), "
+                "G-P1-014 (disaster recovery), G-P0-022 (governance records in git).",
+            ),
+            (
+                4,
+                5,
+                "SOVEREIGN",
+                "Requires policy enforcement, immutable audit, multi-party authorization, evidence "
+                "management and high-integrity state: G-P1-001 (reservation on dispatch), "
+                "G-P1-004 (runbook handler integrity), G-P1-005 (measured shadow rehearsal), "
+                "G-P1-007 (readiness registry truth), G-P1-008 (genesis run), G-P1-010 (HSM), "
+                "G-P1-012 (duplicate identities), G-P1-013 (empty services), G-P1-016 (forced acks), "
+                "G-P1-017 (identity segregation).",
+            ),
+            (
+                5,
+                6,
+                "OMEGA",
+                "Requires full ecosystem integration and a complete event/policy/risk/audit model: "
+                "G-P1-009 (Fabric pipelines), G-P1-015 (event replay), G-P2-001 (family ownership), "
+                "G-P2-002 (UNKNOWN components), G-P2-003 (documentation), G-P2-004 (bypass counting), "
+                "G-P2-005 (source encoding).",
+            ),
+            (
+                6,
+                7,
+                "OMEGA PRIME",
+                "Requires continuous validation, bounded self-healing, automated anomaly and "
+                "dependency analysis, and cross-system state verification: G-P2-007 (agent grant "
+                "vs served catalogue), G-P2-010 (CRM convergence).",
+            ),
+            (
+                7,
+                8,
+                "OMEGA ULTRA",
+                "Requires continuous architecture, security and data-quality validation plus "
+                "automated resilience testing: G-P2-006 (rail-limit enforcement), "
+                "G-P2-009 (oracle consensus and bridge finality).",
+            ),
+            (
+                8,
+                9,
+                "OMEGA ULTRA PRIME",
+                "Requires real-time system-wide state correlation, cross-domain policy "
+                "evaluation, automated exception management and predictive failure detection. "
+                "No component owns this today; it is new build on top of a converged ledger.",
+            ),
+            (
+                9,
+                10,
+                "OMEGA ULTRA PRIME INFINITY",
+                "Requires bounded autonomous operation, system-wide observability, "
+                "event replay, deterministic recovery, cross-region resilience, "
+                "cryptographic evidence and continuous compliance verification: "
+                "G-P1-015, G-P1-014, G-P1-010.",
+            ),
+            (
+                10,
+                11,
+                "OMEGA ULTRA PRIME INFINITY+",
+                "Requires advanced autonomous remediation, dynamic workload "
+                "management, predictive scaling and anomaly correlation. "
+                "Prerequisite: honest health signals (G-P0-003) — autonomous "
+                "remediation driven by fabricated health is actively dangerous.",
+            ),
+            (
+                11,
+                12,
+                "OMEGA ULTRA PRIME INFINITY++",
+                "Requires cross-family autonomous orchestration, policy-driven "
+                "resource optimisation, system-wide dependency intelligence and "
+                "production-isolated simulation.",
+            ),
+            (
+                12,
+                13,
+                "OMEGA ULTRA PRIME INFINITY+++",
+                "Requires continuous optimisation and automated architecture, "
+                "security, data and operational drift detection: G-P2-008, "
+                "G-P3-001, G-P3-002.",
+            ),
+            (
+                13,
+                14,
+                "OMEGA FINAL",
+                "Requires all of the above plus zero unresolved P0, zero unresolved high-risk "
+                "production defects, zero undocumented privileged pathways, zero uncontrolled "
+                "financial execution paths, zero unverified external-status assumptions, zero "
+                "silent reconciliation failures, tested disaster recovery, no production secrets "
+                "in source, and verified rollback, restore, reconciliation, policy enforcement, "
+                "authorization boundaries, integration health and operational ownership.",
+            ),
         ]
         rows = "\n\n".join(
-            f"### {t[a]} -> {t[b]}\n\n{desc}" for a, b, _n, desc in transitions)
+            f"### {t[a]} -> {t[b]}\n\n{desc}" for a, b, _n, desc in transitions
+        )
 
-        body = f"""{self.header("10 — OMEGAFINAL CRITICAL PATH",
+        body = (
+            f"""{self.header("10 — OMEGAFINAL CRITICAL PATH",
                    "Shortest defensible path from the current state to OMEGA FINAL")}
 ## Current position
 
@@ -481,12 +628,19 @@ The shortest ordering that respects the blocking dependencies in
 
 | # | Gap | Severity | Wave | Why it is on the critical path |
 |---|---|---|---|---|
-""" + "\n".join(
-            f"| {i} | {x['id']} — {x['title']} | {x['severity']} | {x['wave']} | "
-            f"caps affected families at {t[x['tierCap']]} |"
-            for i, x in enumerate(sorted(
-                [g for g in self.open_gaps if g["severity"] in ("P0", "P1")],
-                key=lambda g: (g["wave"], g["severity"], g["id"])), 1)) + """
+"""
+            + "\n".join(
+                f"| {i} | {x['id']} — {x['title']} | {x['severity']} | {x['wave']} | "
+                f"caps affected families at {t[x['tierCap']]} |"
+                for i, x in enumerate(
+                    sorted(
+                        [g for g in self.open_gaps if g["severity"] in ("P0", "P1")],
+                        key=lambda g: (g["wave"], g["severity"], g["id"]),
+                    ),
+                    1,
+                )
+            )
+            + """
 
 ## Honest note on duration
 
@@ -497,6 +651,7 @@ artifact distribution (G-P0-018) are gated on external parties or on the owner. 
 schedule for those would be exactly the kind of unfounded assertion this assessment exists to
 eliminate.
 """
+        )
         self.w("10_CRITICAL_PATH.md", body)
 
     # -- 11 ---------------------------------------------------------------
@@ -516,15 +671,15 @@ eliminate.
         }
         intent = {
             0: "Stop the system asserting things that are not true. Nothing here waits on anything else, "
-               "and everything later depends on these being done first.",
+            "and everything later depends on these being done first.",
             1: "Close the credential and authorization surface. Runs fully in parallel with Wave 0 — "
-               "different files, different systems.",
+            "different files, different systems.",
             2: "Establish what is true about money. This is the largest single body of work and the one "
-               "that unblocks the most downstream tiers.",
+            "that unblocks the most downstream tiers.",
             3: "Everything requiring an external party or a structural ownership decision. Start the "
-               "external requests in Wave 0 — lead time, not effort, is the constraint.",
+            "external requests in Wave 0 — lead time, not effort, is the constraint.",
             4: "Make the platform operable and recoverable. Depends on Wave 0 because you cannot build "
-               "monitoring on fabricated health.",
+            "monitoring on fabricated health.",
             5: "Make governance claims checkable rather than asserted. Depends on Wave 1 for identity.",
             6: "Continuous validation and drift detection. Requires a stable baseline from Waves 0-4.",
             7: "Run the acceptance suite. Nothing to build; everything to prove.",
@@ -532,15 +687,22 @@ eliminate.
         blocks = []
         for wnum in sorted(waves):
             gs = sorted(waves[wnum], key=lambda x: (x["severity"], x["id"]))
-            rows = ["| Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |",
-                    "|---|---|---|---|---|---|---|"]
+            rows = [
+                "| Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |",
+                "|---|---|---|---|---|---|---|",
+            ]
             for x in gs:
                 blocks_ids = [y["id"] for y in self.GAPS if x["id"] in y["blockedBy"]]
-                rows.append(f"| {x['id']} — {x['title']} | {x['severity']} | {x['mode']} | "
-                            f"{x['complexity']} | {', '.join(x['blockedBy']) or '-'} | "
-                            f"{', '.join(blocks_ids) or '-'} | {x['owner']} |")
-            blocks.append(f"## {titles.get(wnum, f'WAVE {wnum}')}\n\n{intent.get(wnum,'')}\n\n"
-                          + "\n".join(rows) + "\n")
+                rows.append(
+                    f"| {x['id']} — {x['title']} | {x['severity']} | {x['mode']} | "
+                    f"{x['complexity']} | {', '.join(x['blockedBy']) or '-'} | "
+                    f"{', '.join(blocks_ids) or '-'} | {x['owner']} |"
+                )
+            blocks.append(
+                f"## {titles.get(wnum, f'WAVE {wnum}')}\n\n{intent.get(wnum,'')}\n\n"
+                + "\n".join(rows)
+                + "\n"
+            )
 
         body = f"""{self.header("11 — PARALLEL WORKSTREAMS",
                    "Which gaps can be worked simultaneously, and which must not be")}
@@ -581,19 +743,25 @@ repository.
 
     # -- 12 ---------------------------------------------------------------
     def p0_p1(self):
-        parts = [self.header("12 — P0 AND P1 GAPS",
-                             "Every gap that blocks PRODUCTION or below, in full"),
-                 "## Why these are separated\n",
-                 "A P0 is an uncontrolled financial execution path, a broken authorization boundary, a "
-                 "data-corruption or double-spend risk, a missing reconciliation, a security bypass, an "
-                 "unrecoverable-data exposure, or production secrets in source. A single unresolved P0 "
-                 "prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, "
-                 "a major incomplete subsystem, or a missing audit trail.\n",
-                 f"**Open: {len(self.p0)} P0, {len(self.p1)} P1.** "
-                 f"{len(self.closed_gaps)} previously identified gap(s) are retained as CLOSED with their "
-                 "verification, so the record shows the correction rather than quietly dropping it.\n",
-                 "## Summary\n", self.sev_table(self.p0 + self.p1), "",
-                 "## P0 — CRITICAL\n"]
+        parts = [
+            self.header(
+                "12 — P0 AND P1 GAPS",
+                "Every gap that blocks PRODUCTION or below, in full",
+            ),
+            "## Why these are separated\n",
+            "A P0 is an uncontrolled financial execution path, a broken authorization boundary, a "
+            "data-corruption or double-spend risk, a missing reconciliation, a security bypass, an "
+            "unrecoverable-data exposure, or production secrets in source. A single unresolved P0 "
+            "prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, "
+            "a major incomplete subsystem, or a missing audit trail.\n",
+            f"**Open: {len(self.p0)} P0, {len(self.p1)} P1.** "
+            f"{len(self.closed_gaps)} previously identified gap(s) are retained as CLOSED with their "
+            "verification, so the record shows the correction rather than quietly dropping it.\n",
+            "## Summary\n",
+            self.sev_table(self.p0 + self.p1),
+            "",
+            "## P0 — CRITICAL\n",
+        ]
         parts += [self.gap_block(x) for x in self.p0]
         parts += ["## P1 — HIGH\n"]
         parts += [self.gap_block(x) for x in self.p1]
@@ -605,8 +773,10 @@ repository.
     # -- 13..28 -----------------------------------------------------------
     def domain_docs(self):
         self.domain_doc(
-            "13_SENTINEL_GAPS.md", "13 — SENTINEL GAPS",
-            "Security control plane, escalation and monitoring", {"F20"},
+            "13_SENTINEL_GAPS.md",
+            "13 — SENTINEL GAPS",
+            "Security control plane, escalation and monitoring",
+            {"F20"},
             """
 Sentinel is one of the larger implemented subsystems in the estate: escalation, force-clear,
 ledger finality, inbound worker, persona, live monitor and a desktop/mobile surface all exist as
@@ -634,11 +804,15 @@ A third, quieter finding: `/sentinel/arm` in `api/fastapi/gbcc_sentinel_endpoint
 `ARMED` with no gate. It is a shadow stub, and the real arming path is correctly gated, but a
 route that returns `ARMED` without arming anything is precisely the shape that produces a false
 attestation.
-""", extra_ids={"G-P1-005"})
+""",
+            extra_ids={"G-P1-005"},
+        )
 
         self.domain_doc(
-            "14_KRPT_GAPS.md", "14 — KRPT GAPS",
-            "Trigger registry, policy engine and escalation state machine", {"F21"},
+            "14_KRPT_GAPS.md",
+            "14 — KRPT GAPS",
+            "Trigger registry, policy engine and escalation state machine",
+            {"F21"},
             """
 ## What exists
 
@@ -676,10 +850,12 @@ derivable without owner input, and inventing them would be fabrication.
 and then fail in the state machine. Registering Omega triggers requires either a
 workflow-dispatch branch in the adapter or a separate registry with its own consumer. That is an
 owner decision, not an engineering one.
-""")
+""",
+        )
 
         self.domain_doc(
-            "15_LIFE_GAPS.md", "15 — L.I.F.E. GAPS",
+            "15_LIFE_GAPS.md",
+            "15 — L.I.F.E. GAPS",
             "L.I.F.E. core, B.R.Y.A.N., L.A.U.R.A. and the civilization service layers",
             {"F80", "F81", "F82", "F31", "F32", "F33", "F34", "F35", "F36", "F83"},
             """
@@ -724,10 +900,12 @@ than 80 source-file mentions. That is consistent with either an early-stage capa
 placeholder. This assessment cannot distinguish between the two from repository evidence alone,
 and does not guess. Each needs an owner statement of intended scope before it can be scored
 meaningfully.
-""")
+""",
+        )
 
         self.domain_doc(
-            "16_KORENET_GAPS.md", "16 — KORENET GAPS",
+            "16_KORENET_GAPS.md",
+            "16 — KORENET GAPS",
             "Layer 3 connectivity, the API surface and the platform core",
             {"F02", "F06", "F56", "F83", "F89", "F90"},
             """
@@ -758,10 +936,12 @@ recurrence but did not remove the existing releases.
 A fourth item is worth calling out because it is cheap and currently invisible: 163 deployable
 components are not referenced by any CI workflow, so the running artifact can diverge from the
 source with nothing detecting it.
-""")
+""",
+        )
 
         self.domain_doc(
-            "17_FINANCIAL_SYSTEM_GAPS.md", "17 — FINANCIAL SYSTEM GAPS",
+            "17_FINANCIAL_SYSTEM_GAPS.md",
+            "17 — FINANCIAL SYSTEM GAPS",
             "Ledger integrity, settlement state, reserves, treasury and liquidity",
             {"F64", "F65", "F63", "F38", "F44", "F66", "F67", "F10", "F60"},
             """
@@ -811,12 +991,26 @@ balance, and confers no payment or debit authority.
 
 Acting on the interchangeability reading converts internal ledger rows — currently totalling
 about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment instructions.
-""")
+""",
+        )
 
         self.domain_doc(
-            "18_MONETARY_LAYER_GAPS.md", "18 — MONETARY LAYER GAPS",
+            "18_MONETARY_LAYER_GAPS.md",
+            "18 — MONETARY LAYER GAPS",
             "Legacy layer, new monetary layer, conversion, retirement and supply",
-            {"F39", "F40", "F41", "F42", "F43", "F44", "F46", "F47", "F48", "F49", "F27"},
+            {
+                "F39",
+                "F40",
+                "F41",
+                "F42",
+                "F43",
+                "F44",
+                "F46",
+                "F47",
+                "F48",
+                "F49",
+                "F27",
+            },
             """
 ## Conversion-mechanism assessment
 
@@ -865,10 +1059,12 @@ estate produces a short document, because most answers are the same.
 A burn or retirement must never delete historical provenance. Nothing in the current
 implementation was found to violate this, and the anchor-acknowledgement fix moved the estate
 further away from it. It is recorded here so it stays explicit as this layer is built out.
-""")
+""",
+        )
 
         self.domain_doc(
-            "19_BANK_INTEGRATION_GAPS.md", "19 — BANK INTEGRATION GAPS",
+            "19_BANK_INTEGRATION_GAPS.md",
+            "19 — BANK INTEGRATION GAPS",
             "Per-institution connectivity assessed independently",
             {"F59", "F86", "F87", "F88", "F62", "F61"},
             """
@@ -933,10 +1129,12 @@ FNB are reportedly delivering camt messages to it. That is the one genuine bank-
 evidence channel in the estate, and it is what the fail-closed acknowledgement guard reads —
 with a hard filter restricting genuine sources to MT910, CAMT.054 and GPI, which is precisely
 what stops a self-issued acknowledgement being re-ingested as a bank acknowledgement.
-""")
+""",
+        )
 
         self.domain_doc(
-            "20_LEDGER_GAPS.md", "20 — LEDGER GAPS",
+            "20_LEDGER_GAPS.md",
+            "20 — LEDGER GAPS",
             "Hydration, merge, synchronisation and conflict handling",
             {"F53", "F54", "F55", "F65", "F91"},
             """
@@ -984,11 +1182,14 @@ orphan chain links**. `EntryType` is `BRIDGE_SEED` and the vaults are keyed by b
 `_USD_CORRIDOR` suffix. These are corridor bridge-seed mirrors, not transactions. The chain
 integrity is genuinely sound; the population is simply not what a reader would assume from the
 name.
-""")
+""",
+        )
 
         self.domain_doc(
-            "21_BLOCK07_GAPS.md", "21 — BLOCK07 GAPS",
-            "Genesis anchoring, immutability and evidence chain", {"F52", "F01"},
+            "21_BLOCK07_GAPS.md",
+            "21 — BLOCK07 GAPS",
+            "Genesis anchoring, immutability and evidence chain",
+            {"F52", "F01"},
             """
 ## Capability assessment
 
@@ -1035,10 +1236,12 @@ rows. By contrast `readiness_core.readiness_runs` holds 230,996 — pre-genesis 
 constantly. The blocking cause was that the service was a stub image with no genesis routes; the
 workload has since been rebuilt and serves 48 real routes, so a run is now possible. Until one
 executes, the repaired chain is untested in production.
-""")
+""",
+        )
 
         self.domain_doc(
-            "22_ORACLE_BRIDGE_GAPS.md", "22 — ORACLE AND BRIDGE GAPS",
+            "22_ORACLE_BRIDGE_GAPS.md",
+            "22 — ORACLE AND BRIDGE GAPS",
             "Price integrity, consensus, cross-chain movement and finality",
             {"F07", "F50", "F51", "F03", "F48"},
             """
@@ -1079,10 +1282,12 @@ A stored transaction hash is not evidence that a transaction exists. This is not
 here: `services/verification-portal/app.py` mints `0x{uuid4().hex}` as a transaction hash
 alongside a fabricated escrow contract address and a fabricated risk analysis (G-P0-016). Any
 chain assertion must be re-derived from the chain, never read back from KoreNet's own record.
-""")
+""",
+        )
 
         self.domain_doc(
-            "23_SECURITY_GAPS.md", "23 — SECURITY GAPS",
+            "23_SECURITY_GAPS.md",
+            "23 — SECURITY GAPS",
             "Authorization, secrets, key management, PKI, zero trust and post-quantum",
             {"F70", "F71", "F72", "F73", "F74", "F75", "F11"},
             """
@@ -1143,10 +1348,12 @@ so that re-parenting the intermediate needs no bundle swap.
 Note that `mhsm-staging` has been stuck in `PartiallyDeleted` since 2025-10-21 and its hostname
 does not resolve, and that Azure Trusted Signing signs artifacts, not certificates — it cannot
 host a CA key.
-""")
+""",
+        )
 
         self.domain_doc(
-            "24_INFRASTRUCTURE_GAPS.md", "24 — INFRASTRUCTURE GAPS",
+            "24_INFRASTRUCTURE_GAPS.md",
+            "24 — INFRASTRUCTURE GAPS",
             "Compute, deployment topology, networking, scaling and dependency health",
             {"F76", "F77", "F100", "F92", "F93"},
             """
@@ -1210,10 +1417,12 @@ and is stuck at its scaled-up replica count.
 
 Fabric capacity `korenetfabric01` (F2) bills hourly and is pausable (G-P4-001). A Managed HSM, if
 provisioned for the PKI root, is a real recurring cost decision that belongs to the owner.
-""")
+""",
+        )
 
         self.domain_doc(
-            "25_DATA_GAPS.md", "25 — DATA GAPS",
+            "25_DATA_GAPS.md",
+            "25 — DATA GAPS",
             "Stores, quality, lineage, residency and the data platform",
             {"F91", "F55", "F66", "F68", "F95"},
             """
@@ -1269,10 +1478,12 @@ Note for anyone re-checking this: a Premium-Per-User capacity does **not** carry
 workloads, which is why an earlier enumeration correctly returned zeros everywhere. That was
 affirmative evidence of absence, not a permission failure — the identity was Admin and every call
 returned 200.
-""")
+""",
+        )
 
         self.domain_doc(
-            "26_AI_GAPS.md", "26 — AI GAPS",
+            "26_AI_GAPS.md",
+            "26 — AI GAPS",
             "Model governance, agent authority, memory, tooling and execution boundaries",
             {"F19", "F79"},
             """
@@ -1340,10 +1551,12 @@ fleet agent prompt claims sovereign arming authority that "personally signs ever
 cannot both be true. The correct posture until an authorized human record resolves it is to fail
 closed to the human-only boundary — which is what is being done, but the conflict itself should
 be closed rather than worked around.
-""")
+""",
+        )
 
         self.domain_doc(
-            "27_GOVERNANCE_GAPS.md", "27 — GOVERNANCE GAPS",
+            "27_GOVERNANCE_GAPS.md",
+            "27 — GOVERNANCE GAPS",
             "Policy enforcement, authorization boundaries, audit and evidence",
             {"F12", "F100", "F97", "F13", "F96", "F99"},
             """
@@ -1397,11 +1610,14 @@ immutable audit. AI and automation execution controls are separate and remain fa
 
 A protected, authentication-required feature must never be reported as disabled merely because an
 unauthenticated status call returns 401.
-""")
+""",
+        )
 
         self.domain_doc(
-            "28_DISASTER_RECOVERY_GAPS.md", "28 — DISASTER RECOVERY GAPS",
-            "Backup, restore, failover, replay and continuity", {"F78", "F92"},
+            "28_DISASTER_RECOVERY_GAPS.md",
+            "28 — DISASTER RECOVERY GAPS",
+            "Backup, restore, failover, replay and continuity",
+            {"F78", "F92"},
             """
 ## Standing
 
@@ -1442,69 +1658,196 @@ It has not been exercised, and an unexercised continuity path is a plan, not a c
 6. Only then assert the DR line in the acceptance suite.
 
 Each step produces evidence. Until it does, the honest answer to "is DR tested" is **no**.
-""")
+""",
+        )
 
     # -- 30 ---------------------------------------------------------------
     def acceptance_tests(self):
         checks = [
-            ("BUILD", "`dotnet build` on `KoreNet.Solution.sln` and every service image builds from a clean "
-                      "clone of `origin/main`", "CANNOT ASSERT",
-             "Historical evidence of main being left in a half-migrated non-compiling state. Requires a clean-clone build gate."),
-            ("UNIT TESTS", "Full unit suite green", "PARTIAL",
-             "205 of 730 components have any test evidence (G-P1-011). A green run over 28% coverage is not the assertion required here."),
-            ("INTEGRATION TESTS", "Service-to-service integration suite green", "CANNOT ASSERT",
-             "No estate-wide integration suite located."),
-            ("E2E TESTS", "End-to-end payment lifecycle green", "CANNOT ASSERT",
-             "Requires a working rail (G-P0-010) and a canonical payment store (G-P0-009)."),
-            ("SECURITY TESTS", "No class-level anonymous financial surface; no plaintext secret in any spec",
-             "FAIL", "G-P0-001, G-P0-002."),
-            ("DEPENDENCY SCANS", "No critical advisories", "CANNOT ASSERT", "No estate-wide scan result located."),
-            ("CONTAINER SCANS", "No critical findings", "CANNOT ASSERT", "No estate-wide scan result located."),
-            ("DATABASE MIGRATIONS", "Migrations apply cleanly from empty", "PARTIAL",
-             "Schemas are fully migrated in the live database. An already-applied migration will not re-run, so a repository fix does not correct live rows — that has already bitten once."),
-            ("DISASTER RECOVERY", "Documented, exercised", "FAIL", "G-P1-014 — no exercised restore or failover."),
+            (
+                "BUILD",
+                "`dotnet build` on `KoreNet.Solution.sln` and every service image builds from a clean "
+                "clone of `origin/main`",
+                "CANNOT ASSERT",
+                "Historical evidence of main being left in a half-migrated non-compiling state. Requires a clean-clone build gate.",
+            ),
+            (
+                "UNIT TESTS",
+                "Full unit suite green",
+                "PARTIAL",
+                "205 of 730 components have any test evidence (G-P1-011). A green run over 28% coverage is not the assertion required here.",
+            ),
+            (
+                "INTEGRATION TESTS",
+                "Service-to-service integration suite green",
+                "CANNOT ASSERT",
+                "No estate-wide integration suite located.",
+            ),
+            (
+                "E2E TESTS",
+                "End-to-end payment lifecycle green",
+                "CANNOT ASSERT",
+                "Requires a working rail (G-P0-010) and a canonical payment store (G-P0-009).",
+            ),
+            (
+                "SECURITY TESTS",
+                "No class-level anonymous financial surface; no plaintext secret in any spec",
+                "FAIL",
+                "G-P0-001, G-P0-002.",
+            ),
+            (
+                "DEPENDENCY SCANS",
+                "No critical advisories",
+                "CANNOT ASSERT",
+                "No estate-wide scan result located.",
+            ),
+            (
+                "CONTAINER SCANS",
+                "No critical findings",
+                "CANNOT ASSERT",
+                "No estate-wide scan result located.",
+            ),
+            (
+                "DATABASE MIGRATIONS",
+                "Migrations apply cleanly from empty",
+                "PARTIAL",
+                "Schemas are fully migrated in the live database. An already-applied migration will not re-run, so a repository fix does not correct live rows — that has already bitten once.",
+            ),
+            (
+                "DISASTER RECOVERY",
+                "Documented, exercised",
+                "FAIL",
+                "G-P1-014 — no exercised restore or failover.",
+            ),
             ("BACKUP RESTORE", "Restore drill evidenced", "FAIL", "G-P1-014."),
-            ("EVENT REPLAY", "Replay reproduces identical terminal state", "FAIL", "G-P1-015."),
-            ("IDEMPOTENCY", "Duplicate delivery produces no second effect", "PARTIAL",
-             "Genuine in the reservation service; unproven across the event path."),
-            ("RECONCILIATION", "Internal state reconciles to bank statements", "FAIL",
-             "G-P0-007 — no statement table exists. Structurally impossible today."),
-            ("LEDGER INTEGRITY", "Chain integrity verified", "PASS (scoped)",
-             "Zero orphan chain links measured over 196 shadow ledger entries. Scoped to that population only."),
-            ("AUTHORIZATION", "Every state-changing route authenticated and authorized", "FAIL", "G-P0-001."),
-            ("POLICY", "Policy engine evaluates and enforces", "FAIL",
-             "G-P0-020 — `triggersConfigured: 0` in production."),
-            ("AUDIT", "Complete, immutable, queryable", "FAIL",
-             "G-P0-012 — secret access is entirely unaudited."),
-            ("OBSERVABILITY", "Signals reflect reality", "FAIL",
-             "G-P0-003 — 50 workloads fabricate health."),
+            (
+                "EVENT REPLAY",
+                "Replay reproduces identical terminal state",
+                "FAIL",
+                "G-P1-015.",
+            ),
+            (
+                "IDEMPOTENCY",
+                "Duplicate delivery produces no second effect",
+                "PARTIAL",
+                "Genuine in the reservation service; unproven across the event path.",
+            ),
+            (
+                "RECONCILIATION",
+                "Internal state reconciles to bank statements",
+                "FAIL",
+                "G-P0-007 — no statement table exists. Structurally impossible today.",
+            ),
+            (
+                "LEDGER INTEGRITY",
+                "Chain integrity verified",
+                "PASS (scoped)",
+                "Zero orphan chain links measured over 196 shadow ledger entries. Scoped to that population only.",
+            ),
+            (
+                "AUTHORIZATION",
+                "Every state-changing route authenticated and authorized",
+                "FAIL",
+                "G-P0-001.",
+            ),
+            (
+                "POLICY",
+                "Policy engine evaluates and enforces",
+                "FAIL",
+                "G-P0-020 — `triggersConfigured: 0` in production.",
+            ),
+            (
+                "AUDIT",
+                "Complete, immutable, queryable",
+                "FAIL",
+                "G-P0-012 — secret access is entirely unaudited.",
+            ),
+            (
+                "OBSERVABILITY",
+                "Signals reflect reality",
+                "FAIL",
+                "G-P0-003 — 50 workloads fabricate health.",
+            ),
             ("FAILOVER", "Exercised", "FAIL", "G-P1-014."),
-            ("ROLLBACK", "Verified", "PARTIAL", "Practice exists; no rehearsed financial rollback."),
-            ("MONITORING", "Covers every production workload", "FAIL",
-             "Most spoofed workloads have no probes at all."),
-            ("ALERTING", "Routed and acknowledged", "PARTIAL",
-             "EventBus error topics and Teams routing exist and are used."),
+            (
+                "ROLLBACK",
+                "Verified",
+                "PARTIAL",
+                "Practice exists; no rehearsed financial rollback.",
+            ),
+            (
+                "MONITORING",
+                "Covers every production workload",
+                "FAIL",
+                "Most spoofed workloads have no probes at all.",
+            ),
+            (
+                "ALERTING",
+                "Routed and acknowledged",
+                "PARTIAL",
+                "EventBus error topics and Teams routing exist and are used.",
+            ),
             ("NO P0 GAPS", "Zero open P0", "FAIL", f"{len(self.p0)} open."),
-            ("NO UNCONTROLLED PRIVILEGED PATHS", "None", "FAIL",
-             "79 anonymous controllers; a shared identity holds vault-scope write."),
-            ("NO SILENT DATA LOSS", "None", "FAIL",
-             "G-P0-004 — bank callbacks acknowledged and discarded."),
-            ("NO UNVERIFIED EXTERNAL CLAIMS", "None", "FAIL",
-             "G-P0-018 — self-generated licences, AP/ASN and BIC attributed to third parties."),
-            ("NO PRODUCTION SIMULATION CONTAMINATION", "None", "PARTIAL",
-             "Guards now block the main fabrication paths; 6 unremediated scripts remain (G-P1-016)."),
-            ("NO UNCONTROLLED MINTING", "None", "PARTIAL",
-             "Governed path is gated; `_run_sovereign_stack.py` bypasses it for M1 deploy and monetary orchestrate."),
-            ("NO UNCONTROLLED BURNING", "None", "CANNOT ASSERT", "Burn/retirement is an un-owned family."),
-            ("NO UNCONTROLLED FINANCIAL TRANSFERS", "None", "FAIL",
-             "G-P0-001 plus G-P1-001 — anonymous surfaces and unreserved dispatch."),
-            ("NO UNDOCUMENTED ADMINISTRATIVE OVERRIDES", "None", "FAIL",
-             "`x-superadmin-override` header pattern; `ConfirmShadowAttestation` arming override; GodMode bypass counting."),
+            (
+                "NO UNCONTROLLED PRIVILEGED PATHS",
+                "None",
+                "FAIL",
+                "79 anonymous controllers; a shared identity holds vault-scope write.",
+            ),
+            (
+                "NO SILENT DATA LOSS",
+                "None",
+                "FAIL",
+                "G-P0-004 — bank callbacks acknowledged and discarded.",
+            ),
+            (
+                "NO UNVERIFIED EXTERNAL CLAIMS",
+                "None",
+                "FAIL",
+                "G-P0-018 — self-generated licences, AP/ASN and BIC attributed to third parties.",
+            ),
+            (
+                "NO PRODUCTION SIMULATION CONTAMINATION",
+                "None",
+                "PARTIAL",
+                "Guards now block the main fabrication paths; 6 unremediated scripts remain (G-P1-016).",
+            ),
+            (
+                "NO UNCONTROLLED MINTING",
+                "None",
+                "PARTIAL",
+                "Governed path is gated; `_run_sovereign_stack.py` bypasses it for M1 deploy and monetary orchestrate.",
+            ),
+            (
+                "NO UNCONTROLLED BURNING",
+                "None",
+                "CANNOT ASSERT",
+                "Burn/retirement is an un-owned family.",
+            ),
+            (
+                "NO UNCONTROLLED FINANCIAL TRANSFERS",
+                "None",
+                "FAIL",
+                "G-P0-001 plus G-P1-001 — anonymous surfaces and unreserved dispatch.",
+            ),
+            (
+                "NO UNDOCUMENTED ADMINISTRATIVE OVERRIDES",
+                "None",
+                "FAIL",
+                "`x-superadmin-override` header pattern; `ConfirmShadowAttestation` arming override; GodMode bypass counting.",
+            ),
         ]
-        rows = ["| # | Check | Requirement | Current | Basis |", "|---|---|---|---|---|"]
+        rows = [
+            "| # | Check | Requirement | Current | Basis |",
+            "|---|---|---|---|---|",
+        ]
         for i, (name, req, state, basis) in enumerate(checks, 1):
-            mark = {"PASS (scoped)": "PASS*", "FAIL": "**FAIL**", "PARTIAL": "PARTIAL",
-                    "CANNOT ASSERT": "**CANNOT ASSERT**"}[state]
+            mark = {
+                "PASS (scoped)": "PASS*",
+                "FAIL": "**FAIL**",
+                "PARTIAL": "PARTIAL",
+                "CANNOT ASSERT": "**CANNOT ASSERT**",
+            }[state]
             rows.append(f"| {i} | {name} | {req} | {mark} | {basis} |")
 
         passing = sum(1 for _n, _r, s, _b in checks if s.startswith("PASS"))
@@ -1571,23 +1914,39 @@ Before anyone declares OMEGA FINAL:
     def implementation_prompts(self):
         outdir: Path = self.OUTDIR / "implementation-prompts"
         outdir.mkdir(parents=True, exist_ok=True)
-        targets = [g for g in self.GAPS if g["state"] != "CLOSED"
-                   and g["severity"] in ("P0", "P1", "P2")]
-        index = ["# Implementation prompts", "",
-                 f"_Generated {self.GENERATED}._", "",
-                 "One repository-specific implementation prompt per open P0, P1 and P2 gap "
-                 f"({len(targets)} prompts). Each is scoped to this codebase — no generic instructions.", "",
-                 "| Gap | Severity | Wave | Closable by | Prompt |", "|---|---|---|---|---|"]
+        targets = [
+            g
+            for g in self.GAPS
+            if g["state"] != "CLOSED" and g["severity"] in ("P0", "P1", "P2")
+        ]
+        index = [
+            "# Implementation prompts",
+            "",
+            f"_Generated {self.GENERATED}._",
+            "",
+            "One repository-specific implementation prompt per open P0, P1 and P2 gap "
+            f"({len(targets)} prompts). Each is scoped to this codebase — no generic instructions.",
+            "",
+            "| Gap | Severity | Wave | Closable by | Prompt |",
+            "|---|---|---|---|---|",
+        ]
 
         for g in targets:
             blocked = ", ".join(g["blockedBy"]) or "nothing"
-            blocks = ", ".join(y["id"] for y in self.GAPS if g["id"] in y["blockedBy"]) or "nothing"
+            blocks = (
+                ", ".join(y["id"] for y in self.GAPS if g["id"] in y["blockedBy"])
+                or "nothing"
+            )
             fname = f"{g['id']}.md"
-            index.append(f"| {g['id']} — {g['title']} | {g['severity']} | {g['wave']} | {g['owner']} | "
-                         f"[{fname}](implementation-prompts/{fname}) |")
+            index.append(
+                f"| {g['id']} — {g['title']} | {g['severity']} | {g['wave']} | {g['owner']} | "
+                f"[{fname}](implementation-prompts/{fname}) |"
+            )
 
-            ev = "\n".join(f"- `{e}`" if ("/" in e and " " not in e) else f"- {e}"
-                           for e in g["evidence"])
+            ev = "\n".join(
+                f"- `{e}`" if ("/" in e and " " not in e) else f"- {e}"
+                for e in g["evidence"]
+            )
             val = "\n".join(f"- [ ] {v}" for v in g["validation"])
             body = f"""# Implementation prompt — {g['id']}
 
@@ -1725,15 +2084,30 @@ Do not add a health endpoint that returns 200 unconditionally — that is the de
     # -- index ------------------------------------------------------------
     def readme_index(self):
         files = [
-            ("01_OMEGA_EXECUTIVE_SUMMARY.md", "Verdict, family register, top-10 risk lists"),
-            ("02_COMPLETE_FAMILY_REGISTER.json", "All 100 families with tier, scores and ownership"),
+            (
+                "01_OMEGA_EXECUTIVE_SUMMARY.md",
+                "Verdict, family register, top-10 risk lists",
+            ),
+            (
+                "02_COMPLETE_FAMILY_REGISTER.json",
+                "All 100 families with tier, scores and ownership",
+            ),
             ("03_COMPLETE_APPLICATION_REGISTER.json", "Deployable applications"),
-            ("04_COMPLETE_COMPONENT_REGISTER.json", "All discovered components with per-component evidence"),
-            ("05_OMEGA_GAP_MATRIX.xlsx", "Gap matrix, family scores, external dependencies, totals"),
+            (
+                "04_COMPLETE_COMPONENT_REGISTER.json",
+                "All discovered components with per-component evidence",
+            ),
+            (
+                "05_OMEGA_GAP_MATRIX.xlsx",
+                "Gap matrix, family scores, external dependencies, totals",
+            ),
             ("06_OMEGA_GAP_MATRIX.json", "Machine-readable gap matrix"),
             ("07_FAMILY_MATURITY_MATRIX.md", "Scoring model and per-family maturity"),
             ("08_APPLICATION_MATURITY_MATRIX.md", "Per-application maturity by family"),
-            ("09_DEPENDENCY_GRAPH.json", "Remediation and family graphs, SPOFs, cycles"),
+            (
+                "09_DEPENDENCY_GRAPH.json",
+                "Remediation and family graphs, SPOFs, cycles",
+            ),
             ("10_CRITICAL_PATH.md", "Tier-by-tier path to OMEGA FINAL"),
             ("11_PARALLEL_WORKSTREAMS.md", "Waves 0-7 and anti-parallel constraints"),
             ("12_P0_P1_GAPS.md", "Every P0 and P1 in full"),
@@ -1753,9 +2127,15 @@ Do not add a health endpoint that returns 200 unconditionally — that is the de
             ("26_AI_GAPS.md", "Agent authority and assertion provenance"),
             ("27_GOVERNANCE_GAPS.md", "Gate chain, policy, audit, compliance"),
             ("28_DISASTER_RECOVERY_GAPS.md", "Backup, restore, failover, replay"),
-            ("29_EXTERNAL_DEPENDENCY_REGISTER.json", "External parties and their status"),
+            (
+                "29_EXTERNAL_DEPENDENCY_REGISTER.json",
+                "External parties and their status",
+            ),
             ("30_OMEGAFINAL_ACCEPTANCE_TESTS.md", "The acceptance gate"),
-            ("implementation-prompts/", "One repository-specific prompt per open P0/P1/P2 gap"),
+            (
+                "implementation-prompts/",
+                "One repository-specific prompt per open P0/P1/P2 gap",
+            ),
         ]
         rows = "\n".join(f"| [{n}]({n}) | {d} |" for n, d in files)
         body = f"""{self.header("OMEGA GAP MATRIX",
@@ -1822,12 +2202,12 @@ def _mode_note(mode: str) -> str:
 def _owner_note(owner: str) -> str:
     return {
         "ENGINEERING": "Engineering may complete this within normal review. It changes no authority boundary "
-                       "and moves no value.",
+        "and moves no value.",
         "OPERATOR": "Requires an operator acting under their own identity — secret writes, cluster mutation or "
-                    "Azure control-plane changes. An agent must not self-execute these.",
+        "Azure control-plane changes. An agent must not self-execute these.",
         "HUMAN": "Requires an owner decision. This is not an engineering call: it involves authority, spend, "
-                 "legal exposure, or selecting a money record-of-truth. Present options and evidence; do not "
-                 "choose unilaterally.",
+        "legal exposure, or selecting a money record-of-truth. Present options and evidence; do not "
+        "choose unilaterally.",
         "EXTERNAL": "Blocked on a third party. Nothing internal closes this. Raise the request and track it in "
-                    "`29_EXTERNAL_DEPENDENCY_REGISTER.json`.",
+        "`29_EXTERNAL_DEPENDENCY_REGISTER.json`.",
     }.get(owner, "")

@@ -50,7 +50,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BHB-BANK] Creating institutional vault for Beautifuler Heavens Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
-                
+
 
                 // Create institutional vault with Beautifuler Heavens Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(

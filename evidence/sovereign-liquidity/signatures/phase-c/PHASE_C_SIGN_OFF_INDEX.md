@@ -1,9 +1,9 @@
-# Phase C  Sign-Off Index
+# Phase C  Sign-Off Index
 
-**Phase:** Liquidity authorisation  
-**Minimum quorum:** Treasurer + Commander  
-**Target state after completion:** AVAILABLE (not SPENDABLE)  
-**Status:** Pending  
+**Phase:** Liquidity authorisation
+**Minimum quorum:** Treasurer + Commander
+**Target state after completion:** AVAILABLE (not SPENDABLE)
+**Status:** Pending
 
 | Checkpoint | Owner role | Sign-off form | JSON record |
 | --- | --- | --- | --- |

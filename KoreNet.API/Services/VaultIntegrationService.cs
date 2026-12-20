@@ -30,8 +30,8 @@ namespace KoreNet.API.Services
         }
 
         public async Task<VaultCreationResult> CreateProductionVaultForUserAsync(
-            string userId, 
-            string vaultName, 
+            string userId,
+            string vaultName,
             string currency)
         {
             _logger.LogInformation("Creating production vault for user {UserId}, name {VaultName}, currency {Currency}", userId, vaultName, currency);

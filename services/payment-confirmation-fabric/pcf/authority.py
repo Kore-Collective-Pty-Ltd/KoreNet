@@ -278,9 +278,7 @@ def bank_readiness_vector(profile: Any) -> Dict[str, Any]:
     classification. A running pod does not make a bank ready (§137)."""
     vec = {c: False for c in READINESS_COMPONENTS}
     caps = getattr(profile, "capabilities", {}) or {}
-    authorised = {
-        c for c, s in caps.items() if s == "AVAILABLE_AUTHORISED"
-    }
+    authorised = {c for c, s in caps.items() if s == "AVAILABLE_AUTHORISED"}
     for cap, comp in _CAP_COMPONENT.items():
         if cap in authorised:
             vec[comp] = True
@@ -311,9 +309,8 @@ def bank_readiness_vector(profile: Any) -> Dict[str, Any]:
         level = "PARTIALLY_READY"
     if observable_core and vec["customerLedgerObservable"]:
         level = "OBSERVATION_READY"
-    evidence_limited = (
-        observable_core
-        and not (vec["visibilityObservable"] and vec["availabilityObservable"])
+    evidence_limited = observable_core and not (
+        vec["visibilityObservable"] and vec["availabilityObservable"]
     )
     delivery_ready = (
         observable_core
@@ -326,7 +323,9 @@ def bank_readiness_vector(profile: Any) -> Dict[str, Any]:
     if delivery_ready:
         level = "DELIVERY_ASSURANCE_READY"
     classification = (
-        "EVIDENCE_LIMITED" if evidence_limited else ("DELIVERY_FINALITY_CAPABLE" if delivery_ready else "PARTIAL")
+        "EVIDENCE_LIMITED"
+        if evidence_limited
+        else ("DELIVERY_FINALITY_CAPABLE" if delivery_ready else "PARTIAL")
     )
     return {
         "bank": getattr(profile, "bank", "?"),
@@ -402,10 +401,17 @@ class FinancialEffectLock:
     def __init__(self) -> None:
         self._locks: Dict[str, Dict[str, Any]] = {}
 
-    def acquire(self, effect_id: str, *, reason: str, correlation_id: str) -> Dict[str, Any]:
+    def acquire(
+        self, effect_id: str, *, reason: str, correlation_id: str
+    ) -> Dict[str, Any]:
         lock = self._locks.setdefault(
             effect_id,
-            {"locked": True, "reason": reason, "correlationId": correlation_id, "at": _now()},
+            {
+                "locked": True,
+                "reason": reason,
+                "correlationId": correlation_id,
+                "at": _now(),
+            },
         )
         return {"effectId": effect_id, **lock}
 
@@ -413,7 +419,12 @@ class FinancialEffectLock:
         if effect_id not in self._locks:
             return False
         self._locks[effect_id].update(
-            {"locked": False, "releasedBy": actor, "releaseReason": reason, "releasedAt": _now()}
+            {
+                "locked": False,
+                "releasedBy": actor,
+                "releaseReason": reason,
+                "releasedAt": _now(),
+            }
         )
         return True
 
@@ -428,7 +439,9 @@ class FinancialEffectLock:
 CLOCK_DRIFT_THRESHOLD_SECONDS = 5
 
 
-def check_clock_drift(source: str, source_ts: str, *, now: Optional[datetime] = None) -> Optional[Dict[str, Any]]:
+def check_clock_drift(
+    source: str, source_ts: str, *, now: Optional[datetime] = None
+) -> Optional[Dict[str, Any]]:
     """§118 — CLOCK_INTEGRITY_WARNING when a source clock could invalidate
     ordering or SLA measurement."""
     now = now or datetime.now(timezone.utc)
@@ -437,10 +450,18 @@ def check_clock_drift(source: str, source_ts: str, *, now: Optional[datetime] = 
         if t.tzinfo is None:
             t = t.replace(tzinfo=timezone.utc)
     except (ValueError, AttributeError):
-        return {"alert": "CLOCK_INTEGRITY_WARNING", "source": source, "reason": "unparseable timestamp"}
+        return {
+            "alert": "CLOCK_INTEGRITY_WARNING",
+            "source": source,
+            "reason": "unparseable timestamp",
+        }
     drift = abs((now - t).total_seconds())
     if drift > CLOCK_DRIFT_THRESHOLD_SECONDS:
-        return {"alert": "CLOCK_INTEGRITY_WARNING", "source": source, "driftSeconds": drift}
+        return {
+            "alert": "CLOCK_INTEGRITY_WARNING",
+            "source": source,
+            "driftSeconds": drift,
+        }
     return None
 
 
@@ -454,7 +475,11 @@ def monotonic_check(previous: str, new: str) -> Optional[str]:
         "RESTRICTED": 2,
         "REFUTED": 3,
     }
-    if rank.get(new, 0) < rank.get(previous, 0) and previous in ("PROVEN", "RESTRICTED", "REFUTED"):
+    if rank.get(new, 0) < rank.get(previous, 0) and previous in (
+        "PROVEN",
+        "RESTRICTED",
+        "REFUTED",
+    ):
         return "STATE_CHANGE_AFTER_FINALITY"
     return None
 
@@ -471,6 +496,7 @@ POST_FINALITY_EVENTS = ("RETURN", "REVERSAL", "RECALL", "LEGAL_RESTRICTION")
 class BankIntegrationContract:
     """§122 — machine-readable contract; unknown values stay UNKNOWN, never
     guessed."""
+
     bank: str
     version: str
     interfaces: Tuple[str, ...] = ()
@@ -536,8 +562,12 @@ class SafetyControls:
             "reason": reason,
             "at": _now(),
             "preserves": [
-                "MONITORING", "EVIDENCE_RETRIEVAL", "RECONCILIATION",
-                "BANK_COMMUNICATIONS", "FLIGHT_RECORDER", "ESCALATION",
+                "MONITORING",
+                "EVIDENCE_RETRIEVAL",
+                "RECONCILIATION",
+                "BANK_COMMUNICATIONS",
+                "FLIGHT_RECORDER",
+                "ESCALATION",
             ],
         }
         self._journal.append(rec)
@@ -554,11 +584,15 @@ class SafetyControls:
 
             sink = blobsink.shared_sink()
             if sink is not None:
-                sink.append("audit-trail/safety-journal.jsonl", _json.dumps(rec, default=str))
+                sink.append(
+                    "audit-trail/safety-journal.jsonl", _json.dumps(rec, default=str)
+                )
         except Exception:  # noqa: BLE001
             pass
 
-    def pause_bank_execution(self, bank: str, *, initiator: str, reason: str) -> Dict[str, Any]:
+    def pause_bank_execution(
+        self, bank: str, *, initiator: str, reason: str
+    ) -> Dict[str, Any]:
         """§129 — BANK_EXECUTION_PAUSED ≠ bank blind. Observation continues."""
         rec = {
             "type": "BANK_EXECUTION_PAUSED",
@@ -581,8 +615,14 @@ class SafetyControls:
         return True
 
     def engage_kill_switch(
-        self, *, initiator: str, authorisation: str, reason: str, scope: str,
-        affected_banks: Sequence[str], affected_rails: Sequence[str],
+        self,
+        *,
+        initiator: str,
+        authorisation: str,
+        reason: str,
+        scope: str,
+        affected_banks: Sequence[str],
+        affected_rails: Sequence[str],
         recovery_requirements: str,
     ) -> Dict[str, Any]:
         """§130 — requires authorisation; never a silent disable."""
@@ -627,8 +667,9 @@ def attest_access(profile: Any, *, observed: Mapping[str, Any]) -> Dict[str, Any
     }
 
 
-def expiry_forecast(profiles: Sequence[Any], *, now: Optional[datetime] = None,
-                    horizon_days: int = 30) -> List[Dict[str, Any]]:
+def expiry_forecast(
+    profiles: Sequence[Any], *, now: Optional[datetime] = None, horizon_days: int = 30
+) -> List[Dict[str, Any]]:
     """§135 — warn before evidence access is lost to expiry."""
     now = now or datetime.now(timezone.utc)
     out = []
@@ -644,12 +685,14 @@ def expiry_forecast(profiles: Sequence[Any], *, now: Optional[datetime] = None,
             continue
         days = (t - now).days
         if days <= horizon_days:
-            out.append({
-                "bank": p.bank,
-                "expiresAt": str(exp),
-                "daysRemaining": days,
-                "alert": "KRPT.BEV.CREDENTIAL_EXPIRING",
-            })
+            out.append(
+                {
+                    "bank": p.bank,
+                    "expiresAt": str(exp),
+                    "daysRemaining": days,
+                    "alert": "KRPT.BEV.CREDENTIAL_EXPIRING",
+                }
+            )
     return out
 
 
@@ -658,10 +701,15 @@ def expiry_forecast(profiles: Sequence[Any], *, now: Optional[datetime] = None,
 # ---------------------------------------------------------------------------
 
 
-def incident_snapshot(*, payment_key: str, recorder_ref: Mapping[str, Any],
-                      twin: Mapping[str, Any], config_hashes: Mapping[str, str],
-                      agent_health: Mapping[str, Any],
-                      evidence_health: Mapping[str, Any]) -> Dict[str, Any]:
+def incident_snapshot(
+    *,
+    payment_key: str,
+    recorder_ref: Mapping[str, Any],
+    twin: Mapping[str, Any],
+    config_hashes: Mapping[str, str],
+    agent_health: Mapping[str, Any],
+    evidence_health: Mapping[str, Any],
+) -> Dict[str, Any]:
     """§146 — freeze forensic context before environmental change."""
     body = {
         "type": "INCIDENT_SNAPSHOT",
@@ -677,9 +725,14 @@ def incident_snapshot(*, payment_key: str, recorder_ref: Mapping[str, Any],
     return body
 
 
-def export_evidence_package(*, payment_key: str, exported_by: str,
-                            purpose: str, evidence: Mapping[str, Any],
-                            journal: SafetyControls) -> Dict[str, Any]:
+def export_evidence_package(
+    *,
+    payment_key: str,
+    exported_by: str,
+    purpose: str,
+    evidence: Mapping[str, Any],
+    journal: SafetyControls,
+) -> Dict[str, Any]:
     """§147 — authorised export; the export itself is audited."""
     rec = {
         "type": "EVIDENCE_EXPORT",
@@ -696,6 +749,7 @@ def export_evidence_package(*, payment_key: str, exported_by: str,
 class ExceptionOwnership:
     """§150 — no orphaned exceptions: owner + state + next action + review,
     or an explicit automated watcher."""
+
     exception_id: str
     kind: str
     owner: str = "OWNER_REQUIRED"

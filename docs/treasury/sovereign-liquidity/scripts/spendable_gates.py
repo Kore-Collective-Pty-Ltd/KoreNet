@@ -1,4 +1,5 @@
 """Evaluate APPROVAL_PLAYBOOK section 9.2 SPENDABLE gates from evidence (read-only)."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,7 +16,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[4]
 REPO = ROOT
 EVIDENCE_REL = "evidence/sovereign-liquidity"
-DEFAULT_EVIDENCE = (Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) / "sovereign-liquidity") if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / EVIDENCE_REL)
+DEFAULT_EVIDENCE = (
+    (Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) / "sovereign-liquidity")
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / EVIDENCE_REL)
+)
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -49,7 +54,13 @@ def _verify_lick_payload(hmac_key: bytes, payload: dict[str, Any]) -> bool:
         return False
     from korenet_infrastructure.sovereign._evidence import canonical_sha256, lick_sign
 
-    skip = {"lickSignatureHex", "evidencePackPath", "evidencePath", "signature", "sealed_at"}
+    skip = {
+        "lickSignatureHex",
+        "evidencePackPath",
+        "evidencePath",
+        "signature",
+        "sealed_at",
+    }
     signed_payload = {k: v for k, v in payload.items() if k not in skip}
     canonical_sha = canonical_sha256(signed_payload)
     expected = lick_sign(hmac_key, canonical_sha, signed_payload)
@@ -82,7 +93,9 @@ def _pnr_live_check() -> tuple[bool, str]:
     if not base:
         return False, "PNR_PREFLIGHT_URL unset"
     endpoint = f"{base.rstrip('/')}/api/v1/pnr/go-live/status"
-    req = urllib.request.Request(endpoint, method="GET", headers={"Accept": "application/json"})
+    req = urllib.request.Request(
+        endpoint, method="GET", headers={"Accept": "application/json"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             body = json.loads(resp.read().decode("utf-8"))
@@ -157,7 +170,11 @@ def publish_audit_manifest_lick(
     }
     lick_path = audit_dir / "lick-signature-v1.json"
     lick_path.write_text(json.dumps(lick_doc, indent=2) + "\n", encoding="utf-8")
-    return {"manifestPath": str(manifest_path), "lickPath": str(lick_path), "published": True}
+    return {
+        "manifestPath": str(manifest_path),
+        "lickPath": str(lick_path),
+        "published": True,
+    }
 
 
 def _verify_quorum_lick(evidence: Path, hmac_key: bytes | None) -> tuple[bool, str]:
@@ -177,13 +194,19 @@ def _verify_quorum_lick(evidence: Path, hmac_key: bytes | None) -> tuple[bool, s
             canonical = pack.get("canonical_sha256") or pack.get("canonicalSha256")
             pack_sig = pack.get("lick_signature_hex") or pack.get("lickSignatureHex")
             inner = pack.get("evidence") or {}
-            if canonical and pack_sig == sig and lick_sign(hmac_key, canonical, inner) == sig:
+            if (
+                canonical
+                and pack_sig == sig
+                and lick_sign(hmac_key, canonical, inner) == sig
+            ):
                 return True, f"quorum LICK verified via evidence pack ({sig[:16]}...)"
         return False, "quorum LICK signature mismatch"
     return True, f"quorum LICK present ({sig[:16]}...) — key unavailable for verify"
 
 
-def _verify_audit_manifest_lick(evidence: Path, hmac_key: bytes | None) -> tuple[bool, str]:
+def _verify_audit_manifest_lick(
+    evidence: Path, hmac_key: bytes | None
+) -> tuple[bool, str]:
     manifest = _read_json(evidence / "audit_hashes/manifest-v1.json")
     lick = _read_json(evidence / "audit_hashes/lick-signature-v1.json")
     if not manifest or manifest.get("status") == "TEMPLATE":
@@ -208,20 +231,28 @@ def evaluate_spendable_gates(
     approved, pending = _count_approvals(evidence)
     phases_complete = approved > 0 and pending == 0
 
-    e7_commander = _approval_status(evidence, "signatures/phase-e/E7-commander-approval.json")
-    e7_treasurer = _approval_status(evidence, "signatures/phase-e/E7-treasurer-approval.json")
+    e7_commander = _approval_status(
+        evidence, "signatures/phase-e/E7-commander-approval.json"
+    )
+    e7_treasurer = _approval_status(
+        evidence, "signatures/phase-e/E7-treasurer-approval.json"
+    )
     quorum_lick_ok, quorum_lick_note = _verify_quorum_lick(evidence, key)
     gate2_ok = (
-        e7_commander == "APPROVED"
-        and e7_treasurer == "APPROVED"
-        and quorum_lick_ok
+        e7_commander == "APPROVED" and e7_treasurer == "APPROVED" and quorum_lick_ok
     )
     gate2_detail = (
         f"commander={e7_commander}, treasurer={e7_treasurer}; {quorum_lick_note}"
     )
 
-    e2_ok = _approval_status(evidence, "signatures/phase-e/E2-operator-approval.json") == "APPROVED"
-    e3_ok = _approval_status(evidence, "signatures/phase-e/E3-operator-approval.json") == "APPROVED"
+    e2_ok = (
+        _approval_status(evidence, "signatures/phase-e/E2-operator-approval.json")
+        == "APPROVED"
+    )
+    e3_ok = (
+        _approval_status(evidence, "signatures/phase-e/E3-operator-approval.json")
+        == "APPROVED"
+    )
     dash = _read_json(evidence / "signatures/phase-e/dashboard-attestation-v1.json")
     exch = _read_json(evidence / "signatures/phase-e/exchange-health-v1.json")
     gate3_ok = (
@@ -236,7 +267,10 @@ def evaluate_spendable_gates(
         else "E2/E3 approvals or attestation artifacts incomplete"
     )
 
-    e6_ok = _approval_status(evidence, "signatures/phase-e/E6-treasurer-approval.json") == "APPROVED"
+    e6_ok = (
+        _approval_status(evidence, "signatures/phase-e/E6-treasurer-approval.json")
+        == "APPROVED"
+    )
     recon = _read_json(evidence / "signatures/phase-e/go-live-reconciliation-v1.json")
     recon_balanced = recon.get("balanced") is True or recon.get("status") == "ATTESTED"
     gate4_ok = e6_ok and recon_balanced
@@ -257,7 +291,9 @@ def evaluate_spendable_gates(
     bridge_arm = _read_json(evidence / "bridges/go-live-bridge-arm-v1.json")
     corridor = _read_json(evidence / "bridges/corridor-register-v1.json")
     paths = corridor.get("paths") or []
-    budgets_ok = all((p.get("remainingBudget") or 0) > 0 for p in paths) if paths else False
+    budgets_ok = (
+        all((p.get("remainingBudget") or 0) > 0 for p in paths) if paths else False
+    )
     gate6_ok = bridge_arm.get("bridgeActive") is True and budgets_ok
     gate6_note = (
         "bridgeActive=true; corridor budgets remaining"
@@ -368,14 +404,24 @@ def evaluate_spendable_gates(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate SPENDABLE gates with LICK verification")
-    parser.add_argument("--evidence", type=Path, default=DEFAULT_EVIDENCE, help="Path to evidence/sovereign-liquidity")
+    parser = argparse.ArgumentParser(
+        description="Evaluate SPENDABLE gates with LICK verification"
+    )
+    parser.add_argument(
+        "--evidence",
+        type=Path,
+        default=DEFAULT_EVIDENCE,
+        help="Path to evidence/sovereign-liquidity",
+    )
     parser.add_argument(
         "--publish-manifest",
         action="store_true",
         help="Build audit_hashes/manifest-v1.json and LICK-sign before evaluation",
     )
-    parser.add_argument("--correlation-id", default=f"sl-spendable-gates-{datetime.now(timezone.utc).strftime('%Y%m%d')}")
+    parser.add_argument(
+        "--correlation-id",
+        default=f"sl-spendable-gates-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+    )
     args = parser.parse_args()
 
     evidence = args.evidence.resolve()
@@ -383,7 +429,9 @@ def main() -> None:
     published = False
     if args.publish_manifest:
         if not hmac_key:
-            raise SystemExit("REJECTED: --publish-manifest requires LICK key (env or Key Vault)")
+            raise SystemExit(
+                "REJECTED: --publish-manifest requires LICK key (env or Key Vault)"
+            )
         publish_audit_manifest_lick(evidence, hmac_key, args.correlation_id)
         published = True
 

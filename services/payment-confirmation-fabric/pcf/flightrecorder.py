@@ -153,7 +153,9 @@ class FlightRecorder:
         clock=_utcnow,
     ) -> None:
         self.payment_key = payment_key
-        self.identity = {k: identity.get(k) for k in IDENTITY_FIELDS} if identity else {}
+        self.identity = (
+            {k: identity.get(k) for k in IDENTITY_FIELDS} if identity else {}
+        )
         self.config_snapshot = dict(config_snapshot or {})
         self._events: List[RecorderEvent] = []
         self._lock = threading.RLock()
@@ -298,14 +300,21 @@ class FlightRecorder:
 
             sink = blobsink.shared_sink()
             if sink is not None:
-                safe_key = "".join(c if c.isalnum() or c in "-_" else "_" for c in self.payment_key)
-                sink.append(f"flight-recorder/{safe_key}.jsonl", json.dumps(ev.as_dict(), default=str))
+                safe_key = "".join(
+                    c if c.isalnum() or c in "-_" else "_" for c in self.payment_key
+                )
+                sink.append(
+                    f"flight-recorder/{safe_key}.jsonl",
+                    json.dumps(ev.as_dict(), default=str),
+                )
         except Exception:  # noqa: BLE001 — recorder never crashes the payment path
             pass
         if not self._sink_active or not self._sink_dir:
             return
         try:
-            safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in self.payment_key)
+            safe = "".join(
+                c if c.isalnum() or c in "-_" else "_" for c in self.payment_key
+            )
             with open(
                 os.path.join(self._sink_dir, f"{safe}.jsonl"), "a", encoding="utf-8"
             ) as fh:
@@ -348,7 +357,9 @@ class RecorderRegistry:
         with self._lock:
             return {
                 "recorders": len(self._recorders),
-                "sinkActive": all(r.sink_active for r in self._recorders.values())
-                if self._recorders
-                else bool(self._sink_dir),
+                "sinkActive": (
+                    all(r.sink_active for r in self._recorders.values())
+                    if self._recorders
+                    else bool(self._sink_dir)
+                ),
             }

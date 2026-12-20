@@ -19,7 +19,7 @@ public class ApiKoreMeshIntegrationService : FabricIntegrationBase, IApiKoreMesh
 
     public async Task<ApiKoreMeshResponse> RouteApiRequestAsync(ApiKoreMeshRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("ApiKoreMesh: Routing API request for Endpoint={ApiEndpoint}, Method={HttpMethod}", 
+        _logger.LogInformation("ApiKoreMesh: Routing API request for Endpoint={ApiEndpoint}, Method={HttpMethod}",
             request.ApiEndpoint, request.HttpMethod);
 
         await PublishEventAsync("APIKOREMESH_ROUTING_REQUESTED", request, ct);

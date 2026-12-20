@@ -1490,9 +1490,7 @@ def submit_to_production_rail(payload):
         )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",

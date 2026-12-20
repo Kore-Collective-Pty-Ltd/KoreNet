@@ -347,40 +347,40 @@ public enum TransactionState
 {
     /// <summary>Transaction created but not yet submitted</summary>
     CREATED = 0,
-    
+
     /// <summary>Transaction submitted to provider/bank</summary>
     SUBMITTED = 1,
-    
+
     /// <summary>Bank/provider acknowledged receipt</summary>
     BANK_ACCEPTED = 2,
-    
+
     /// <summary>Transaction is in clearing process</summary>
     IN_CLEARING = 3,
-    
+
     /// <summary>Beneficiary account credited</summary>
     CREDITED = 4,
-    
+
     /// <summary>Transaction fully settled and confirmed on statement</summary>
     FINAL = 5,
-    
+
     /// <summary>Transaction rejected by bank/provider</summary>
     REJECTED = 6,
-    
+
     /// <summary>Transaction returned after initial acceptance</summary>
     RETURNED = 7,
-    
+
     /// <summary>Transaction failed due to error</summary>
     FAILED = 8,
-    
+
     /// <summary>Transaction cancelled before completion</summary>
     CANCELLED = 9,
-    
+
     /// <summary>Transaction pending manual review</summary>
     PENDING_REVIEW = 10,
-    
+
     /// <summary>Transaction escalated for investigation</summary>
     ESCALATED = 11,
-    
+
     /// <summary>Transaction frozen by compliance</summary>
     FROZEN = 12
 }
@@ -393,67 +393,67 @@ public enum EvidenceType
 {
     /// <summary>Bank acknowledgment of receipt</summary>
     BANK_ACK = 0,
-    
+
     /// <summary>Provider acknowledgment (Wise, Stripe, etc.)</summary>
     PROVIDER_ACK = 1,
-    
+
     /// <summary>SWIFT GPI acknowledgment</summary>
     SWIFT_GPI_ACK = 2,
-    
+
     /// <summary>MT910 credit advice</summary>
     MT910 = 3,
-    
+
     /// <summary>MT950 statement</summary>
     MT950 = 4,
-    
+
     /// <summary>CAMT.053 bank-to-customer statement</summary>
     CAMT053 = 5,
-    
+
     /// <summary>CAMT.054 bank-to-customer debit/credit notification</summary>
     CAMT054 = 6,
-    
+
     /// <summary>Provider credit acknowledgment</summary>
     PROVIDER_CREDIT_ACK = 7,
-    
+
     /// <summary>Provider settlement acknowledgment</summary>
     PROVIDER_SETTLED_ACK = 8,
-    
+
     /// <summary>Fedwire confirmation</summary>
     FEDWIRE_CONFIRM = 9,
-    
+
     /// <summary>SEPA credit transfer confirmation</summary>
     SEPA_SCT_CONFIRM = 10,
-    
+
     /// <summary>RTGS confirmation</summary>
     RTGS_CONFIRM = 11,
-    
+
     /// <summary>Manual credit confirmation by ops</summary>
     MANUAL_CREDIT_CONFIRM = 12,
-    
+
     /// <summary>Timeout breach evidence (system-generated)</summary>
     TIMEOUT_BREACH = 13,
-    
+
     /// <summary>Rejection notice</summary>
     REJECTION_NOTICE = 14,
-    
+
     /// <summary>Return notice</summary>
     RETURN_NOTICE = 15,
-    
+
     /// <summary>Compliance hold notice</summary>
     COMPLIANCE_HOLD = 16,
-    
+
     /// <summary>Bank statement line item</summary>
     STATEMENT_LINE = 17,
-    
+
     /// <summary>Trace response from bank</summary>
     TRACE_RESPONSE = 18,
-    
+
     /// <summary>UMA payment confirmation</summary>
     UMA_CONFIRM = 19,
-    
+
     /// <summary>Paystack confirmation</summary>
     PAYSTACK_CONFIRM = 20,
-    
+
     /// <summary>Stripe confirmation</summary>
     STRIPE_CONFIRM = 21
 }
@@ -466,49 +466,49 @@ public enum EvidenceSource
 {
     /// <summary>SWIFT network</summary>
     SWIFT = 0,
-    
+
     /// <summary>Bank direct feed</summary>
     BANK_FEED = 1,
-    
+
     /// <summary>Wise API</summary>
     WISE = 2,
-    
+
     /// <summary>Stripe API</summary>
     STRIPE = 3,
-    
+
     /// <summary>Paystack API</summary>
     PAYSTACK = 4,
-    
+
     /// <summary>UMA protocol</summary>
     UMA = 5,
-    
+
     /// <summary>Fedwire network</summary>
     FEDWIRE = 6,
-    
+
     /// <summary>SEPA network</summary>
     SEPA = 7,
-    
+
     /// <summary>RTGS network</summary>
     RTGS = 8,
-    
+
     /// <summary>Manual entry by operator</summary>
     MANUAL = 9,
-    
+
     /// <summary>System-generated (e.g., timeout)</summary>
     SYSTEM = 10,
-    
+
     /// <summary>Webhook callback</summary>
     WEBHOOK = 11,
-    
+
     /// <summary>Email parser</summary>
     EMAIL = 12,
-    
+
     /// <summary>File upload</summary>
     FILE_UPLOAD = 13,
-    
+
     /// <summary>API polling</summary>
     API_POLL = 14,
-    
+
     /// <summary>gRPC stream</summary>
     GRPC_STREAM = 15
 }
@@ -521,58 +521,58 @@ public enum SentinelEventType
 {
     /// <summary>Transaction created</summary>
     TRANSACTION_CREATED = 0,
-    
+
     /// <summary>Transaction state changed</summary>
     STATE_CHANGED = 1,
-    
+
     /// <summary>Evidence received</summary>
     EVIDENCE_RECEIVED = 2,
-    
+
     /// <summary>Expected evidence missing</summary>
     EVIDENCE_MISSING = 3,
-    
+
     /// <summary>SLA breach detected</summary>
     SLA_BREACH = 4,
-    
+
     /// <summary>Escalation triggered</summary>
     ESCALATION_TRIGGERED = 5,
-    
+
     /// <summary>Escalation tier changed</summary>
     ESCALATION_TIER_CHANGED = 6,
-    
+
     /// <summary>Incident pack generated</summary>
     INCIDENT_PACK_GENERATED = 7,
-    
+
     /// <summary>Trace request sent</summary>
     TRACE_REQUEST_SENT = 8,
-    
+
     /// <summary>Bank escalation initiated</summary>
     BANK_ESCALATION = 9,
-    
+
     /// <summary>Provider escalation initiated</summary>
     PROVIDER_ESCALATION = 10,
-    
+
     /// <summary>Ops review requested</summary>
     OPS_REVIEW_REQUESTED = 11,
-    
+
     /// <summary>Transaction frozen</summary>
     TRANSACTION_FROZEN = 12,
-    
+
     /// <summary>Transaction unfrozen</summary>
     TRANSACTION_UNFROZEN = 13,
-    
+
     /// <summary>Manual intervention recorded</summary>
     MANUAL_INTERVENTION = 14,
-    
+
     /// <summary>Divergence detected (Transcendental)</summary>
     DIVERGENCE_DETECTED = 15,
-    
+
     /// <summary>Pattern identified (Transcendental)</summary>
     PATTERN_IDENTIFIED = 16,
-    
+
     /// <summary>Transaction finalized</summary>
     TRANSACTION_FINALIZED = 17,
-    
+
     /// <summary>Timeout evidence created</summary>
     TIMEOUT_EVIDENCE_CREATED = 18
 }
@@ -585,16 +585,16 @@ public enum Severity
 {
     /// <summary>Informational only</summary>
     INFO = 0,
-    
+
     /// <summary>Low severity - monitor</summary>
     LOW = 1,
-    
+
     /// <summary>Medium severity - attention needed</summary>
     MEDIUM = 2,
-    
+
     /// <summary>High severity - action required</summary>
     HIGH = 3,
-    
+
     /// <summary>Critical severity - immediate action required</summary>
     CRITICAL = 4
 }
@@ -607,37 +607,37 @@ public enum RailType
 {
     /// <summary>SWIFT network</summary>
     SWIFT = 0,
-    
+
     /// <summary>Fedwire (US)</summary>
     FEDWIRE = 1,
-    
+
     /// <summary>SEPA (EU)</summary>
     SEPA = 2,
-    
+
     /// <summary>Wise transfer</summary>
     WISE = 3,
-    
+
     /// <summary>UMA protocol</summary>
     UMA = 4,
-    
+
     /// <summary>Stripe payment</summary>
     STRIPE = 5,
-    
+
     /// <summary>Paystack payment</summary>
     PAYSTACK = 6,
-    
+
     /// <summary>RTGS (Real-Time Gross Settlement)</summary>
     RTGS = 7,
-    
+
     /// <summary>ACH (US)</summary>
     ACH = 8,
-    
+
     /// <summary>BACS (UK)</summary>
     BACS = 9,
-    
+
     /// <summary>CHAPS (UK)</summary>
     CHAPS = 10,
-    
+
     /// <summary>Internal transfer</summary>
     INTERNAL = 11
 }
@@ -650,7 +650,7 @@ public enum TransactionDirection
 {
     /// <summary>Incoming payment</summary>
     IN = 0,
-    
+
     /// <summary>Outgoing payment</summary>
     OUT = 1
 }
@@ -663,13 +663,13 @@ public enum ExpectedEvidenceStatus
 {
     /// <summary>Evidence expected but not yet due</summary>
     PENDING = 0,
-    
+
     /// <summary>Evidence received</summary>
     OBSERVED = 1,
-    
+
     /// <summary>Evidence not received by deadline</summary>
     MISSED = 2,
-    
+
     /// <summary>Evidence no longer expected (e.g., transaction cancelled)</summary>
     CANCELLED = 3
 }
@@ -682,28 +682,28 @@ public enum EscalationTaskType
 {
     /// <summary>Request trace from bank/provider</summary>
     TRACE_REQUEST = 0,
-    
+
     /// <summary>Escalate to bank</summary>
     BANK_ESCALATION = 1,
-    
+
     /// <summary>Escalate to provider</summary>
     PROVIDER_ESCALATION = 2,
-    
+
     /// <summary>Request ops review</summary>
     OPS_REVIEW = 3,
-    
+
     /// <summary>Generate incident pack</summary>
     GENERATE_INCIDENT_PACK = 4,
-    
+
     /// <summary>Send notification</summary>
     SEND_NOTIFICATION = 5,
-    
+
     /// <summary>Compliance review</summary>
     COMPLIANCE_REVIEW = 6,
-    
+
     /// <summary>Executive escalation</summary>
     EXECUTIVE_ESCALATION = 7,
-    
+
     /// <summary>Regulatory notification preparation</summary>
     REGULATORY_PREP = 8
 }
@@ -716,19 +716,19 @@ public enum EscalationTaskStatus
 {
     /// <summary>Task created but not started</summary>
     PENDING = 0,
-    
+
     /// <summary>Task in progress</summary>
     IN_PROGRESS = 1,
-    
+
     /// <summary>Task completed successfully</summary>
     COMPLETED = 2,
-    
+
     /// <summary>Task failed</summary>
     FAILED = 3,
-    
+
     /// <summary>Task cancelled</summary>
     CANCELLED = 4,
-    
+
     /// <summary>Task awaiting human approval</summary>
     AWAITING_APPROVAL = 5
 }
@@ -1952,34 +1952,34 @@ public enum LedgerState
 {
     /// <summary>Transaction initiated but not yet acknowledged by any party</summary>
     INITIATED = 0,
-    
+
     /// <summary>Transaction acknowledged by receiving institution</summary>
     ACKNOWLEDGED = 1,
-    
+
     /// <summary>Transaction settled through clearing system</summary>
     SETTLED = 2,
-    
+
     /// <summary>Funds posted to beneficiary account ledger</summary>
     POSTED = 3,
-    
+
     /// <summary>Funds available in beneficiary account</summary>
     AVAILABLE = 4,
-    
+
     /// <summary>Funds spendable by beneficiary (final state)</summary>
     SPENDABLE = 5,
-    
+
     /// <summary>Transaction failed - terminal state</summary>
     FAILED = 6,
-    
+
     /// <summary>Transaction rejected - terminal state</summary>
     REJECTED = 7,
-    
+
     /// <summary>Transaction returned after settlement - terminal state</summary>
     RETURNED = 8,
-    
+
     /// <summary>Transaction frozen by compliance/regulatory action</summary>
     FROZEN = 9,
-    
+
     /// <summary>Transaction in violation state - requires escalation</summary>
     VIOLATION = 10
 }
@@ -1992,16 +1992,16 @@ public enum PostingAttestationStatus
 {
     /// <summary>Attestation pending - no response received</summary>
     PENDING = 0,
-    
+
     /// <summary>Bank confirmed funds posted and available</summary>
     CONFIRMED = 1,
-    
+
     /// <summary>Bank explicitly refused to post</summary>
     REFUSED = 2,
-    
+
     /// <summary>Bank silent beyond SLA - treated as refusal</summary>
     SILENT = 3,
-    
+
     /// <summary>Attestation expired without response</summary>
     EXPIRED = 4
 }
@@ -2014,28 +2014,28 @@ public enum LedgerViolationType
 {
     /// <summary>SETTLED → POSTED transition exceeded SLA</summary>
     SETTLED_TO_POSTED_SLA_BREACH = 0,
-    
+
     /// <summary>POSTED → AVAILABLE transition failed</summary>
     POSTED_TO_AVAILABLE_FAILURE = 1,
-    
+
     /// <summary>AVAILABLE → SPENDABLE transition failed</summary>
     AVAILABLE_TO_SPENDABLE_FAILURE = 2,
-    
+
     /// <summary>Posting attestation missing after SLA</summary>
     ATTESTATION_MISSING = 3,
-    
+
     /// <summary>Posting attestation explicitly refused</summary>
     ATTESTATION_REFUSED = 4,
-    
+
     /// <summary>Spendability test failed</summary>
     SPENDABILITY_WITHHELD = 5,
-    
+
     /// <summary>Bank narrative drift detected</summary>
     NARRATIVE_DRIFT = 6,
-    
+
     /// <summary>Pattern exposure detected across multiple transactions</summary>
     PATTERN_EXPOSURE = 7,
-    
+
     /// <summary>Invariant rule violation</summary>
     INVARIANT_VIOLATION = 8,
 
@@ -2054,16 +2054,16 @@ public enum SpendabilityTestType
 {
     /// <summary>Micro-debit test (small amount withdrawal)</summary>
     MICRO_DEBIT = 0,
-    
+
     /// <summary>Internal transfer test</summary>
     INTERNAL_TRANSFER = 1,
-    
-    
+
+
     CARD_AUTH_SIMULATION = 2,
-    
-    
+
+
     WITHDRAWAL_SIMULATION = 3,
-    
+
     /// <summary>Balance inquiry verification</summary>
     BALANCE_INQUIRY = 4
 }
@@ -2076,16 +2076,16 @@ public enum SpendabilityTestResult
 {
     /// <summary>Test pending execution</summary>
     PENDING = 0,
-    
+
     /// <summary>Test passed - funds are spendable</summary>
     PASSED = 1,
-    
+
     /// <summary>Test failed - funds not spendable</summary>
     FAILED = 2,
-    
+
     /// <summary>Test timed out</summary>
     TIMEOUT = 3,
-    
+
     /// <summary>Test skipped (not applicable)</summary>
     SKIPPED = 4
 }
@@ -2098,19 +2098,19 @@ public enum RegulatorBundleStatus
 {
     /// <summary>Bundle being compiled</summary>
     COMPILING = 0,
-    
+
     /// <summary>Bundle ready for submission</summary>
     READY = 1,
-    
+
     /// <summary>Bundle submitted to regulator</summary>
     SUBMITTED = 2,
-    
+
     /// <summary>Bundle acknowledged by regulator</summary>
     ACKNOWLEDGED = 3,
-    
+
     /// <summary>Bundle under review</summary>
     UNDER_REVIEW = 4,
-    
+
     /// <summary>Bundle action taken</summary>
     ACTION_TAKEN = 5
 }
@@ -2123,25 +2123,25 @@ public enum SentinelAutoAction
 {
     /// <summary>Generate regulator evidence bundle</summary>
     GENERATE_REGULATOR_BUNDLE = 0,
-    
+
     /// <summary>Dispatch bank notice</summary>
     DISPATCH_BANK_NOTICE = 1,
-    
+
     /// <summary>Trigger treasury offset/recall</summary>
     TRIGGER_TREASURY_OFFSET = 2,
-    
+
     /// <summary>Elevate counterparty risk score</summary>
     ELEVATE_COUNTERPARTY_RISK = 3,
-    
+
     /// <summary>Notify designated Sentinel operator</summary>
     NOTIFY_SENTINEL_OPERATOR = 4,
-    
+
     /// <summary>Log immutable audit trail</summary>
     LOG_AUDIT_TRAIL = 5,
-    
+
     /// <summary>Freeze replay actions</summary>
     FREEZE_REPLAY_ACTIONS = 6,
-    
+
     /// <summary>Assemble regulatory pack</summary>
     ASSEMBLE_REGULATORY_PACK = 7,
 
@@ -2160,22 +2160,22 @@ public enum PatternType
 {
     /// <summary>Systematic delay pattern</summary>
     SYSTEMATIC_DELAY = 0,
-    
+
     /// <summary>Selective posting pattern</summary>
     SELECTIVE_POSTING = 1,
-    
+
     /// <summary>Corridor-specific delays</summary>
     CORRIDOR_DELAY = 2,
-    
+
     /// <summary>Account type discrimination</summary>
     ACCOUNT_TYPE_DISCRIMINATION = 3,
-    
+
     /// <summary>Amount threshold delays</summary>
     AMOUNT_THRESHOLD_DELAY = 4,
-    
+
     /// <summary>Time-of-day delays</summary>
     TIME_OF_DAY_DELAY = 5,
-    
+
     /// <summary>Narrative manipulation</summary>
     NARRATIVE_MANIPULATION = 6
 }
@@ -2188,13 +2188,13 @@ public enum ReplayMode
 {
     /// <summary>Full replay with fund movement</summary>
     FULL = 0,
-    
+
     /// <summary>Reconciliation only - no fund movement</summary>
     RECONCILIATION_ONLY = 1,
-    
+
     /// <summary>Ledger sync only</summary>
     LEDGER_SYNC = 2,
-    
+
     /// <summary>Evidence collection only</summary>
     EVIDENCE_COLLECTION = 3
 }
@@ -2207,16 +2207,16 @@ public enum HardSlaAction
 {
     /// <summary>Pre-notice to bank and internal</summary>
     PRE_NOTICE = 0,
-    
+
     /// <summary>Regulator event bundle auto-generated</summary>
     REGULATOR_BUNDLE = 1,
-    
+
     /// <summary>Treasury recall/offset instruction prepared</summary>
     TREASURY_RECALL = 2,
-    
+
     /// <summary>Escalation to next tier</summary>
     ESCALATE = 3,
-    
+
     /// <summary>Freeze transaction</summary>
     FREEZE = 4
 }
@@ -2229,13 +2229,13 @@ public enum NarrativeLockStatus
 {
     /// <summary>No narrative received yet</summary>
     AWAITING = 0,
-    
+
     /// <summary>First narrative captured and locked</summary>
     LOCKED = 1,
-    
+
     /// <summary>Narrative drift detected</summary>
     DRIFT_DETECTED = 2,
-    
+
     /// <summary>Credibility breach event triggered</summary>
     CREDIBILITY_BREACH = 3
 }
@@ -2253,100 +2253,100 @@ public class LedgerFinalityTransaction
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     /// <summary>KoreID for the transaction</summary>
     public required string KoreId { get; set; }
-    
+
     /// <summary>SWIFT UETR (Unique End-to-End Transaction Reference)</summary>
     public string? Uetr { get; set; }
-    
+
     /// <summary>Fedwire IMAD (Input Message Accountability Data)</summary>
     public string? Imad { get; set; }
-    
+
     /// <summary>Fedwire OMAD (Output Message Accountability Data)</summary>
     public string? Omad { get; set; }
-    
+
     /// <summary>Current ledger state</summary>
     public LedgerState CurrentState { get; set; } = LedgerState.INITIATED;
-    
+
     /// <summary>Previous ledger state (for audit)</summary>
     public LedgerState? PreviousState { get; set; }
-    
+
     /// <summary>State version for optimistic concurrency</summary>
     public int StateVersion { get; set; } = 1;
-    
+
     /// <summary>Transaction amount in minor units</summary>
     public long AmountMinorUnits { get; set; }
-    
+
     /// <summary>Currency code (ISO 4217)</summary>
     public required string Currency { get; set; }
-    
+
     /// <summary>Sending bank BIC/SWIFT code</summary>
     public required string SenderBankCode { get; set; }
-    
+
     /// <summary>Receiving bank BIC/SWIFT code</summary>
     public required string ReceiverBankCode { get; set; }
-    
+
     /// <summary>Payment corridor (e.g., US-ZA, EU-UK)</summary>
     public required string Corridor { get; set; }
-    
+
     /// <summary>Account type (TRUST, TREASURY, IOLTA, SOVEREIGN, STANDARD)</summary>
     public required string AccountType { get; set; }
-    
+
     /// <summary>Payment rail type (SWIFT, FEDWIRE, SEPA, RTGS, etc.)</summary>
     public required string RailType { get; set; }
-    
+
     /// <summary>Transaction initiated timestamp (UTC)</summary>
     public DateTime InitiatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Transaction acknowledged timestamp (UTC)</summary>
     public DateTime? AcknowledgedAt { get; set; }
-    
+
     /// <summary>Transaction settled timestamp (UTC)</summary>
     public DateTime? SettledAt { get; set; }
-    
+
     /// <summary>Transaction posted timestamp (UTC)</summary>
     public DateTime? PostedAt { get; set; }
-    
+
     /// <summary>Transaction available timestamp (UTC)</summary>
     public DateTime? AvailableAt { get; set; }
-    
+
     /// <summary>Transaction spendable timestamp (UTC)</summary>
     public DateTime? SpendableAt { get; set; }
-    
+
     /// <summary>Is transaction in violation state</summary>
     public bool IsInViolation { get; set; }
-    
+
     /// <summary>Current violation type if any</summary>
     public LedgerViolationType? ViolationType { get; set; }
-    
+
     /// <summary>Violation detected timestamp</summary>
     public DateTime? ViolationDetectedAt { get; set; }
-    
+
     /// <summary>Is transaction frozen</summary>
     public bool IsFrozen { get; set; }
-    
+
     /// <summary>Freeze reason if frozen</summary>
     public string? FreezeReason { get; set; }
-    
+
     /// <summary>Current escalation tier (0-5)</summary>
     public int EscalationTier { get; set; }
-    
+
     /// <summary>LICK signature for current state</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>LICK signature timestamp</summary>
     public DateTime? LickSignedAt { get; set; }
-    
+
     /// <summary>Hash of all state transitions for integrity</summary>
     public string? StateChainHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Last updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation properties
     public ICollection<LedgerStateTransition> StateTransitions { get; set; } = new List<LedgerStateTransition>();
     public ICollection<PostingAttestation> PostingAttestations { get; set; } = new List<PostingAttestation>();
@@ -2364,48 +2364,48 @@ public class LedgerStateTransition
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>State before transition</summary>
     public LedgerState FromState { get; set; }
-    
+
     /// <summary>State after transition</summary>
     public LedgerState ToState { get; set; }
-    
+
     /// <summary>Transition timestamp (UTC)</summary>
     public DateTime TransitionedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Evidence that triggered this transition</summary>
     public string? TriggerEvidence { get; set; }
-    
+
     /// <summary>Evidence type (BANK_ACK, SWIFT_GPI, MT910, etc.)</summary>
     public string? EvidenceType { get; set; }
-    
+
     /// <summary>LICK signature for this transition</summary>
     public required string LickSignature { get; set; }
-    
+
     /// <summary>KoreID for audit</summary>
     public required string KoreId { get; set; }
-    
+
     /// <summary>UETR/IMAD/OMAD reference</summary>
     public string? TransactionReference { get; set; }
-    
+
     /// <summary>SHA256 hash of transition record</summary>
     public required string TransitionHash { get; set; }
-    
+
     /// <summary>Previous transition hash (chain)</summary>
     public string? PreviousTransitionHash { get; set; }
-    
+
     /// <summary>SLA deadline for next transition</summary>
     public DateTime? NextTransitionSlaDeadline { get; set; }
-    
+
     /// <summary>Was this transition within SLA</summary>
     public bool WithinSla { get; set; } = true;
-    
+
     /// <summary>Transition metadata JSON</summary>
     public string? MetadataJson { get; set; }
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -2420,87 +2420,87 @@ public class LedgerViolationEvent
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Type of violation</summary>
     public LedgerViolationType ViolationType { get; set; }
-    
+
     /// <summary>Violation code for categorization</summary>
     public required string ViolationCode { get; set; }
-    
+
     /// <summary>Human-readable violation description</summary>
     public required string Description { get; set; }
-    
+
     /// <summary>Violation severity (1-5, 5 being most severe)</summary>
     public int Severity { get; set; }
-    
+
     /// <summary>Expected state at time of violation</summary>
     public LedgerState? ExpectedState { get; set; }
-    
+
     /// <summary>Actual state at time of violation</summary>
     public LedgerState? ActualState { get; set; }
-    
+
     /// <summary>SLA that was breached (if applicable)</summary>
     public string? BreachedSla { get; set; }
-    
+
     /// <summary>SLA deadline that was missed</summary>
     public DateTime? SlaDeadline { get; set; }
-    
+
     /// <summary>How much time past SLA deadline</summary>
     public TimeSpan? SlaOverage { get; set; }
-    
+
     /// <summary>Bank responsible for violation (if applicable)</summary>
     public string? ResponsibleBankCode { get; set; }
-    
+
     /// <summary>Violation detected timestamp</summary>
     public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Has this violation been acknowledged</summary>
     public bool IsAcknowledged { get; set; }
-    
+
     /// <summary>Acknowledged by (if acknowledged)</summary>
     public string? AcknowledgedBy { get; set; }
-    
+
     /// <summary>Acknowledged timestamp</summary>
     public DateTime? AcknowledgedAt { get; set; }
-    
+
     /// <summary>Has this violation triggered auto-escalation</summary>
     public bool HasTriggeredAutoEscalation { get; set; }
-    
+
     /// <summary>Auto-escalation triggered timestamp</summary>
     public DateTime? AutoEscalationTriggeredAt { get; set; }
-    
+
     /// <summary>Escalation tier at time of violation</summary>
     public int EscalationTierAtViolation { get; set; }
-    
+
     /// <summary>Has regulator bundle been generated</summary>
     public bool HasRegulatorBundle { get; set; }
-    
+
     /// <summary>Regulator bundle ID if generated</summary>
     public Guid? RegulatorBundleId { get; set; }
-    
+
     /// <summary>Evidence JSON supporting the violation</summary>
     public string? EvidenceJson { get; set; }
-    
+
     /// <summary>LICK signature for violation record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of violation record</summary>
     public required string RecordHash { get; set; }
-    
+
     /// <summary>Is this violation resolved</summary>
     public bool IsResolved { get; set; }
-    
+
     /// <summary>Resolution description</summary>
     public string? ResolutionDescription { get; set; }
-    
+
     /// <summary>Resolved timestamp</summary>
     public DateTime? ResolvedAt { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
     public RegulatorBundle? RegulatorBundle { get; set; }
@@ -2514,102 +2514,102 @@ public class RegulatorBundle
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Bundle status</summary>
     public RegulatorBundleStatus Status { get; set; } = RegulatorBundleStatus.COMPILING;
-    
+
     /// <summary>Target regulator code (e.g., FCA, SEC, SARB)</summary>
     public required string RegulatorCode { get; set; }
-    
+
     /// <summary>Target regulator name</summary>
     public required string RegulatorName { get; set; }
-    
+
     /// <summary>Target bank code (bank being reported)</summary>
     public required string TargetBankCode { get; set; }
-    
+
     /// <summary>Target bank name</summary>
     public required string TargetBankName { get; set; }
-    
+
     /// <summary>Bundle reference number</summary>
     public required string BundleReference { get; set; }
-    
+
     /// <summary>Legal framing statement</summary>
     public required string LegalFraming { get; set; }
-    
+
     /// <summary>Section 1: Full transaction timeline JSON</summary>
     public string? TransactionTimelineJson { get; set; }
-    
+
     /// <summary>Section 2: Settlement proof (UETR/IMAD/OMAD)</summary>
     public string? SettlementProofJson { get; set; }
-    
+
     /// <summary>Section 3: Bank acknowledgements</summary>
     public string? BankAcknowledgementsJson { get; set; }
-    
+
     /// <summary>Section 4: Missing ledger step highlighted</summary>
     public string? MissingLedgerStepJson { get; set; }
-    
+
     /// <summary>Section 5: Posting attestation history</summary>
     public string? PostingAttestationHistoryJson { get; set; }
-    
+
     /// <summary>Section 6: Spendability test results</summary>
     public string? SpendabilityTestResultsJson { get; set; }
-    
+
     /// <summary>Section 7: Narrative lock history</summary>
     public string? NarrativeLockHistoryJson { get; set; }
-    
+
     /// <summary>Section 8: Pattern correlation data</summary>
     public string? PatternCorrelationJson { get; set; }
-    
+
     /// <summary>Complete bundle as canonical JSON</summary>
     public string? CanonicalJson { get; set; }
-    
+
     /// <summary>Signed PDF content (base64)</summary>
     public string? SignedPdfBase64 { get; set; }
-    
+
     /// <summary>PDF hash for verification</summary>
     public string? PdfHash { get; set; }
-    
+
     /// <summary>Bundle compilation started timestamp</summary>
     public DateTime CompilationStartedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Bundle compilation completed timestamp</summary>
     public DateTime? CompilationCompletedAt { get; set; }
-    
+
     /// <summary>Bundle submitted timestamp</summary>
     public DateTime? SubmittedAt { get; set; }
-    
+
     /// <summary>Submission reference from regulator</summary>
     public string? SubmissionReference { get; set; }
-    
+
     /// <summary>Regulator acknowledgement timestamp</summary>
     public DateTime? AcknowledgedAt { get; set; }
-    
+
     /// <summary>Regulator acknowledgement reference</summary>
     public string? AcknowledgementReference { get; set; }
-    
+
     /// <summary>Auto-submission hook URL</summary>
     public string? AutoSubmissionHookUrl { get; set; }
-    
+
     /// <summary>Has auto-submission been attempted</summary>
     public bool AutoSubmissionAttempted { get; set; }
-    
+
     /// <summary>Auto-submission result</summary>
     public string? AutoSubmissionResult { get; set; }
-    
+
     /// <summary>LICK signature for bundle</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of bundle</summary>
     public required string BundleHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
     public ICollection<LedgerViolationEvent> ViolationEvents { get; set; } = new List<LedgerViolationEvent>();
@@ -2623,69 +2623,69 @@ public class SentinelAutoActionLog
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Type of auto-action executed</summary>
     public SentinelAutoAction ActionType { get; set; }
-    
+
     /// <summary>Action code for categorization</summary>
     public required string ActionCode { get; set; }
-    
+
     /// <summary>Human-readable action description</summary>
     public required string Description { get; set; }
-    
+
     /// <summary>Trigger that caused this action</summary>
     public required string TriggerType { get; set; }
-    
+
     /// <summary>Trigger event ID</summary>
     public Guid? TriggerEventId { get; set; }
-    
+
     /// <summary>Action initiated timestamp</summary>
     public DateTime InitiatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Action completed timestamp</summary>
     public DateTime? CompletedAt { get; set; }
-    
+
     /// <summary>Was action successful</summary>
     public bool IsSuccessful { get; set; }
-    
+
     /// <summary>Failure reason if not successful</summary>
     public string? FailureReason { get; set; }
-    
+
     /// <summary>Target entity (bank, regulator, etc.)</summary>
     public string? TargetEntity { get; set; }
-    
+
     /// <summary>Target contact email</summary>
     public string? TargetContactEmail { get; set; }
-    
+
     /// <summary>Action payload JSON</summary>
     public string? ActionPayloadJson { get; set; }
-    
+
     /// <summary>Action result JSON</summary>
     public string? ActionResultJson { get; set; }
-    
+
     /// <summary>Was human notified of this action</summary>
     public bool HumanNotified { get; set; }
-    
+
     /// <summary>Human notification timestamp</summary>
     public DateTime? HumanNotifiedAt { get; set; }
-    
+
     /// <summary>Sentinel operator who was notified</summary>
     public string? NotifiedOperator { get; set; }
-    
+
     /// <summary>Is this action irreversible</summary>
     public bool IsIrreversible { get; set; } = true;
-    
+
     /// <summary>LICK signature for action record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of action record</summary>
     public required string RecordHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -2700,97 +2700,97 @@ public class PatternTracker
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     /// <summary>Pattern type being tracked</summary>
     public PatternType PatternType { get; set; }
-    
+
     /// <summary>Pattern code for categorization</summary>
     public required string PatternCode { get; set; }
-    
+
     /// <summary>Human-readable pattern description</summary>
     public required string Description { get; set; }
-    
+
     /// <summary>Bank code (if bank-specific pattern)</summary>
     public string? BankCode { get; set; }
-    
+
     /// <summary>Bank name</summary>
     public string? BankName { get; set; }
-    
+
     /// <summary>Corridor (if corridor-specific pattern)</summary>
     public string? Corridor { get; set; }
-    
+
     /// <summary>Account type (TRUST, TREASURY, IOLTA, SOVEREIGN, STANDARD)</summary>
     public string? AccountType { get; set; }
-    
+
     /// <summary>Currency (if currency-specific pattern)</summary>
     public string? Currency { get; set; }
-    
+
     /// <summary>Amount threshold (if amount-specific pattern)</summary>
     public long? AmountThresholdMinorUnits { get; set; }
-    
+
     /// <summary>Time of day range start (if time-specific pattern)</summary>
     public TimeSpan? TimeOfDayStart { get; set; }
-    
+
     /// <summary>Time of day range end</summary>
     public TimeSpan? TimeOfDayEnd { get; set; }
-    
+
     /// <summary>Number of occurrences detected</summary>
     public int OccurrenceCount { get; set; }
-    
+
     /// <summary>First occurrence timestamp</summary>
     public DateTime FirstOccurrenceAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Last occurrence timestamp</summary>
     public DateTime LastOccurrenceAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Average delay in minutes (for delay patterns)</summary>
     public double? AverageDelayMinutes { get; set; }
-    
+
     /// <summary>Maximum delay in minutes</summary>
     public double? MaxDelayMinutes { get; set; }
-    
+
     /// <summary>Minimum delay in minutes</summary>
     public double? MinDelayMinutes { get; set; }
-    
+
     /// <summary>Pattern confidence score (0-100)</summary>
     public int ConfidenceScore { get; set; }
-    
+
     /// <summary>Has this pattern been exposed to regulators</summary>
     public bool IsExposed { get; set; }
-    
+
     /// <summary>Exposure timestamp</summary>
     public DateTime? ExposedAt { get; set; }
-    
+
     /// <summary>Regulator bundle ID if exposed</summary>
     public Guid? RegulatorBundleId { get; set; }
-    
+
     /// <summary>Risk weight assigned to this pattern (1-10)</summary>
     public int RiskWeight { get; set; }
-    
+
     /// <summary>Has this pattern triggered counterparty risk elevation</summary>
     public bool HasElevatedRisk { get; set; }
-    
+
     /// <summary>Risk elevation timestamp</summary>
     public DateTime? RiskElevatedAt { get; set; }
-    
+
     /// <summary>Transaction IDs contributing to this pattern (JSON array)</summary>
     public string? ContributingTransactionIdsJson { get; set; }
-    
+
     /// <summary>Pattern analysis data (JSON)</summary>
     public string? AnalysisDataJson { get; set; }
-    
+
     /// <summary>LICK signature for pattern record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of pattern record</summary>
     public required string RecordHash { get; set; }
-    
+
     /// <summary>Is this pattern active</summary>
     public bool IsActive { get; set; } = true;
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -2803,76 +2803,76 @@ public class PatternExposureReport
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     /// <summary>Report reference number</summary>
     public required string ReportReference { get; set; }
-    
+
     /// <summary>Report title</summary>
     public required string Title { get; set; }
-    
+
     /// <summary>Report period start</summary>
     public DateTime PeriodStart { get; set; }
-    
+
     /// <summary>Report period end</summary>
     public DateTime PeriodEnd { get; set; }
-    
+
     /// <summary>Target bank code (if bank-specific report)</summary>
     public string? TargetBankCode { get; set; }
-    
+
     /// <summary>Target bank name</summary>
     public string? TargetBankName { get; set; }
-    
+
     /// <summary>Target corridor (if corridor-specific report)</summary>
     public string? TargetCorridor { get; set; }
-    
+
     /// <summary>Number of patterns included</summary>
     public int PatternCount { get; set; }
-    
+
     /// <summary>Total transactions analyzed</summary>
     public int TotalTransactionsAnalyzed { get; set; }
-    
+
     /// <summary>Total violations detected</summary>
     public int TotalViolationsDetected { get; set; }
-    
+
     /// <summary>Overall risk score (0-100)</summary>
     public int OverallRiskScore { get; set; }
-    
+
     /// <summary>Executive summary</summary>
     public required string ExecutiveSummary { get; set; }
-    
+
     /// <summary>Pattern details JSON</summary>
     public string? PatternDetailsJson { get; set; }
-    
+
     /// <summary>Statistical analysis JSON</summary>
     public string? StatisticalAnalysisJson { get; set; }
-    
+
     /// <summary>Recommendations JSON</summary>
     public string? RecommendationsJson { get; set; }
-    
+
     /// <summary>Report generated timestamp</summary>
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Report PDF content (base64)</summary>
     public string? PdfBase64 { get; set; }
-    
+
     /// <summary>PDF hash for verification</summary>
     public string? PdfHash { get; set; }
-    
+
     /// <summary>Has report been submitted to regulator</summary>
     public bool IsSubmittedToRegulator { get; set; }
-    
+
     /// <summary>Submission timestamp</summary>
     public DateTime? SubmittedAt { get; set; }
-    
+
     /// <summary>Regulator acknowledgement reference</summary>
     public string? RegulatorAckReference { get; set; }
-    
+
     /// <summary>LICK signature for report</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of report</summary>
     public required string ReportHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -2885,75 +2885,75 @@ public class HardSlaClockEntry
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>SLA tier (T+X, T+Y, T+Z)</summary>
     public required string SlaTier { get; set; }
-    
+
     /// <summary>SLA action type</summary>
     public HardSlaAction ActionType { get; set; }
-    
+
     /// <summary>SLA deadline timestamp (UTC)</summary>
     public DateTime Deadline { get; set; }
-    
+
     /// <summary>Hours from settlement to deadline</summary>
     public int HoursFromSettlement { get; set; }
-    
+
     /// <summary>Has deadline been reached</summary>
     public bool DeadlineReached { get; set; }
-    
+
     /// <summary>Deadline reached timestamp</summary>
     public DateTime? DeadlineReachedAt { get; set; }
-    
+
     /// <summary>Has action been executed</summary>
     public bool ActionExecuted { get; set; }
-    
+
     /// <summary>Action executed timestamp</summary>
     public DateTime? ActionExecutedAt { get; set; }
-    
+
     /// <summary>Action result</summary>
     public string? ActionResult { get; set; }
-    
+
     /// <summary>Is this SLA entry active</summary>
     public bool IsActive { get; set; } = true;
-    
+
     /// <summary>Was this SLA met (transaction progressed before deadline)</summary>
     public bool SlaMet { get; set; }
-    
+
     /// <summary>SLA met timestamp</summary>
     public DateTime? SlaMetAt { get; set; }
-    
+
     /// <summary>Target entity for action (bank, regulator, treasury)</summary>
     public string? TargetEntity { get; set; }
-    
+
     /// <summary>Target contact email</summary>
     public string? TargetContactEmail { get; set; }
-    
+
     /// <summary>Notice content (for PRE_NOTICE actions)</summary>
     public string? NoticeContent { get; set; }
-    
+
     /// <summary>Notice sent timestamp</summary>
     public DateTime? NoticeSentAt { get; set; }
-    
+
     /// <summary>Regulator bundle ID (for REGULATOR_BUNDLE actions)</summary>
     public Guid? RegulatorBundleId { get; set; }
-    
+
     /// <summary>Treasury instruction ID (for TREASURY_RECALL actions)</summary>
     public string? TreasuryInstructionId { get; set; }
-    
+
     /// <summary>LICK signature for SLA entry</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of SLA entry</summary>
     public required string RecordHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -2966,78 +2966,78 @@ public class ReplaySettlementRecord
 {
     public Guid Id { get; set; } = CreateSecureGuid();
     private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Replay mode</summary>
     public ReplayMode Mode { get; set; }
-    
+
     /// <summary>Replay reference number</summary>
     public required string ReplayReference { get; set; }
-    
+
     /// <summary>Settlement proof (UETR/IMAD/OMAD)</summary>
     public required string SettlementProof { get; set; }
-    
+
     /// <summary>Settlement proof type</summary>
     public required string SettlementProofType { get; set; }
-    
+
     /// <summary>Replay initiated timestamp</summary>
     public DateTime InitiatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Replay completed timestamp</summary>
     public DateTime? CompletedAt { get; set; }
-    
+
     /// <summary>Was replay successful</summary>
     public bool IsSuccessful { get; set; }
-    
+
     /// <summary>Failure reason if not successful</summary>
     public string? FailureReason { get; set; }
-    
+
     /// <summary>Suspense ledger reconciled</summary>
     public bool SuspenseLedgerReconciled { get; set; }
-    
+
     /// <summary>Suspense ledger reconciliation details JSON</summary>
     public string? SuspenseLedgerDetailsJson { get; set; }
-    
+
     /// <summary>Nostro reconciled</summary>
     public bool NostroReconciled { get; set; }
-    
+
     /// <summary>Nostro reconciliation details JSON</summary>
     public string? NostroDetailsJson { get; set; }
-    
+
     /// <summary>Clearing accounts reconciled</summary>
     public bool ClearingAccountsReconciled { get; set; }
-    
+
     /// <summary>Clearing accounts reconciliation details JSON</summary>
     public string? ClearingAccountsDetailsJson { get; set; }
-    
+
     /// <summary>Evidence collected during replay (JSON)</summary>
     public string? EvidenceCollectedJson { get; set; }
-    
+
     /// <summary>Discrepancies found during reconciliation (JSON)</summary>
     public string? DiscrepanciesJson { get; set; }
-    
+
     /// <summary>Reconciliation report generated</summary>
     public bool ReportGenerated { get; set; }
-    
+
     /// <summary>Report PDF content (base64)</summary>
     public string? ReportPdfBase64 { get; set; }
-    
+
     /// <summary>Report hash</summary>
     public string? ReportHash { get; set; }
-    
+
     /// <summary>Initiated by (system or operator)</summary>
     public required string InitiatedBy { get; set; }
-    
+
     /// <summary>LICK signature for replay record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of replay record</summary>
     public required string RecordHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -3062,72 +3062,72 @@ internal static class SecureGuidGenerator
 public class PostingAttestation
 {
     public Guid Id { get; set; } = SecureGuidGenerator.Create();
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Bank BIC/SWIFT code providing attestation</summary>
     public required string BankCode { get; set; }
-    
+
     /// <summary>Bank name</summary>
     public required string BankName { get; set; }
-    
+
     /// <summary>Attestation statement from bank</summary>
     public string? Statement { get; set; }
-    
+
     /// <summary>Attestation status: PENDING, CONFIRMED, REFUSED, SILENT, EXPIRED</summary>
     public PostingAttestationStatus Status { get; set; } = PostingAttestationStatus.PENDING;
-    
+
     /// <summary>Issuer type: SYSTEM or OFFICER</summary>
     public required string IssuerType { get; set; }
-    
+
     /// <summary>Issuer identifier (system ID or officer ID)</summary>
     public string? IssuerId { get; set; }
-    
+
     /// <summary>Issuer name if officer</summary>
     public string? IssuerName { get; set; }
-    
+
     /// <summary>Optional digital signature from bank</summary>
     public string? BankSignature { get; set; }
-    
+
     /// <summary>Attestation request sent timestamp</summary>
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Attestation response received timestamp</summary>
     public DateTime? RespondedAt { get; set; }
-    
+
     /// <summary>SLA deadline for attestation response</summary>
     public DateTime SlaDeadline { get; set; }
-    
+
     /// <summary>Was attestation received within SLA</summary>
     public bool WithinSla { get; set; } = true;
-    
+
     /// <summary>Number of reminder requests sent</summary>
     public int ReminderCount { get; set; }
-    
+
     /// <summary>Last reminder sent timestamp</summary>
     public DateTime? LastReminderAt { get; set; }
-    
+
     /// <summary>Has this attestation triggered escalation</summary>
     public bool HasTriggeredEscalation { get; set; }
-    
+
     /// <summary>Escalation triggered timestamp</summary>
     public DateTime? EscalationTriggeredAt { get; set; }
-    
+
     /// <summary>LICK signature for attestation record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of attestation record</summary>
     public string? RecordHash { get; set; }
-    
+
     /// <summary>Raw response from bank (JSON)</summary>
     public string? RawResponseJson { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -3139,60 +3139,60 @@ public class PostingAttestation
 public class SpendabilityTest
 {
     public Guid Id { get; set; } = SecureGuidGenerator.Create();
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Type of spendability test</summary>
     public SpendabilityTestType TestType { get; set; }
-    
+
     /// <summary>Test result status</summary>
     public SpendabilityTestResult Result { get; set; } = SpendabilityTestResult.PENDING;
-    
+
     /// <summary>Test amount in minor units (for micro-debit tests)</summary>
     public long? TestAmountMinorUnits { get; set; }
-    
+
     /// <summary>Test currency</summary>
     public string? TestCurrency { get; set; }
-    
+
     /// <summary>Test initiated timestamp</summary>
     public DateTime InitiatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Test completed timestamp</summary>
     public DateTime? CompletedAt { get; set; }
-    
+
     /// <summary>Test timeout deadline</summary>
     public DateTime TimeoutDeadline { get; set; }
-    
+
     /// <summary>Test reference ID (for tracking)</summary>
     public string? TestReferenceId { get; set; }
-    
+
     /// <summary>Failure reason if test failed</summary>
     public string? FailureReason { get; set; }
-    
+
     /// <summary>Failure code from bank/system</summary>
     public string? FailureCode { get; set; }
-    
+
     /// <summary>Has this test triggered SPENDABILITY_WITHHELD_EXCEPTION</summary>
     public bool HasTriggeredViolation { get; set; }
-    
+
     /// <summary>Violation triggered timestamp</summary>
     public DateTime? ViolationTriggeredAt { get; set; }
-    
+
     /// <summary>Raw test response (JSON)</summary>
     public string? RawResponseJson { get; set; }
-    
+
     /// <summary>LICK signature for test record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>SHA256 hash of test record</summary>
     public string? RecordHash { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>Updated timestamp</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }
@@ -3204,60 +3204,60 @@ public class SpendabilityTest
 public class NarrativeLock
 {
     public Guid Id { get; set; } = SecureGuidGenerator.Create();
-    
+
     public Guid TransactionId { get; set; }
-    
+
     /// <summary>Bank providing the narrative</summary>
     public required string BankCode { get; set; }
-    
+
     /// <summary>Narrative sequence number (1 = first/locked narrative)</summary>
     public int SequenceNumber { get; set; }
-    
+
     /// <summary>The narrative text from bank</summary>
     public required string NarrativeText { get; set; }
-    
+
     /// <summary>SHA256 hash of narrative text (immutable)</summary>
     public required string NarrativeHash { get; set; }
-    
+
     /// <summary>Narrative lock status</summary>
     public NarrativeLockStatus Status { get; set; } = NarrativeLockStatus.AWAITING;
-    
+
     /// <summary>Is this the first/locked narrative</summary>
     public bool IsFirstNarrative { get; set; }
-    
+
     /// <summary>Reference to prior narrative hash (for subsequent narratives)</summary>
     public string? PriorNarrativeHash { get; set; }
-    
+
     /// <summary>Delta explanation (for subsequent narratives)</summary>
     public string? DeltaExplanation { get; set; }
-    
+
     /// <summary>Has drift been detected from first narrative</summary>
     public bool DriftDetected { get; set; }
-    
+
     /// <summary>Drift score (0-100, higher = more drift)</summary>
     public int? DriftScore { get; set; }
-    
+
     /// <summary>Has CREDIBILITY_BREACH_EVENT been triggered</summary>
     public bool CredibilityBreachTriggered { get; set; }
-    
+
     /// <summary>Credibility breach timestamp</summary>
     public DateTime? CredibilityBreachAt { get; set; }
-    
+
     /// <summary>Source of narrative (EMAIL, API, PHONE, LETTER)</summary>
     public required string NarrativeSource { get; set; }
-    
+
     /// <summary>Person/system providing narrative</summary>
     public string? NarrativeProvider { get; set; }
-    
+
     /// <summary>Narrative received timestamp</summary>
     public DateTime ReceivedAt { get; set; } = DateTime.UtcNow;
-    
+
     /// <summary>LICK signature for narrative record</summary>
     public string? LickSignature { get; set; }
-    
+
     /// <summary>Created timestamp</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
     // Navigation
     public LedgerFinalityTransaction? Transaction { get; set; }
 }

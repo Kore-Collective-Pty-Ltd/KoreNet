@@ -417,8 +417,10 @@ class MissionRegistry:
             if not ts:
                 return None
             try:
-                t = ts if isinstance(ts, datetime) else datetime.fromisoformat(
-                    str(ts).replace("Z", "+00:00")
+                t = (
+                    ts
+                    if isinstance(ts, datetime)
+                    else datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
                 )
                 if t.tzinfo is None:
                     t = t.replace(tzinfo=timezone.utc)
@@ -433,13 +435,9 @@ class MissionRegistry:
                 {
                     "workerId": w.get("workerId"),
                     "lastHeartbeatAt": w.get("lastHeartbeatAt"),
-                    "heartbeatAgeSeconds": (
-                        round(age, 1) if age is not None else None
-                    ),
+                    "heartbeatAgeSeconds": (round(age, 1) if age is not None else None),
                     "state": (
-                        "STALE"
-                        if age is None or age > stale_seconds
-                        else "ACTIVE"
+                        "STALE" if age is None or age > stale_seconds else "ACTIVE"
                     ),
                 }
             )
@@ -480,7 +478,8 @@ class MissionRegistry:
         agent = self.get_agent(agent_id)
         missions = self._s.list_missions(assigned_agent=agent_id)
         fleet_missions = [
-            m for m in self._s.list_missions()
+            m
+            for m in self._s.list_missions()
             if (m.get("assignedFleet") or "").lower() == agent_id.lower()
         ]
         seen = {m["missionId"] for m in missions}

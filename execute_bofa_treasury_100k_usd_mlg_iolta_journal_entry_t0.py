@@ -79,28 +79,37 @@ def build_proposal(*, correlation_id: str, timestamp_utc: str) -> dict[str, Any]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, help="Write a new redacted draft file; never overwrite")
+    parser.add_argument(
+        "--output", type=Path, help="Write a new redacted draft file; never overwrite"
+    )
     args = parser.parse_args(argv)
     correlation_id = str(uuid.uuid4())
     timestamp_utc = datetime.now(timezone.utc).isoformat()
-    proposal = build_proposal(correlation_id=correlation_id, timestamp_utc=timestamp_utc)
+    proposal = build_proposal(
+        correlation_id=correlation_id, timestamp_utc=timestamp_utc
+    )
     serialized = json.dumps(proposal, indent=2) + "\n"
     if args.output is not None:
         try:
             with args.output.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(serialized)
         except OSError as error:
-            print(json.dumps({
-                "eventType": "journal.proposal.write_failed",
-                "source": Path(__file__).name,
-                "correlationId": correlation_id,
-                "causationId": correlation_id,
-                "timestampUtc": timestamp_utc,
-                "severity": "HIGH",
-                "errorType": type(error).__name__,
-                "executionPerformed": False,
-                "auditDelivery": "LOCAL_STDERR_ONLY",
-            }), file=sys.stderr)
+            print(
+                json.dumps(
+                    {
+                        "eventType": "journal.proposal.write_failed",
+                        "source": Path(__file__).name,
+                        "correlationId": correlation_id,
+                        "causationId": correlation_id,
+                        "timestampUtc": timestamp_utc,
+                        "severity": "HIGH",
+                        "errorType": type(error).__name__,
+                        "executionPerformed": False,
+                        "auditDelivery": "LOCAL_STDERR_ONLY",
+                    }
+                ),
+                file=sys.stderr,
+            )
             return 1
     print(serialized, end="")
     return 0

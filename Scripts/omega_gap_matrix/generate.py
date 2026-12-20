@@ -31,16 +31,35 @@ from gap_catalog import EXTERNAL_DEPENDENCIES, GAPS  # noqa: E402
 GENERATED = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 TIER_NAMES = [
-    "TIER 0 DISCOVERY", "TIER 1 FOUNDATION", "TIER 2 CORE", "TIER 3 INTEGRATED",
-    "TIER 4 PRODUCTION", "TIER 5 SOVEREIGN", "TIER 6 OMEGA", "TIER 7 OMEGA PRIME",
-    "TIER 8 OMEGA ULTRA", "TIER 9 OMEGA ULTRA PRIME", "TIER 10 OMEGA ULTRA PRIME INFINITY",
-    "TIER 11 OMEGA ULTRA PRIME INFINITY+", "TIER 12 OMEGA ULTRA PRIME INFINITY++",
-    "TIER 13 OMEGA ULTRA PRIME INFINITY+++", "TIER 14 OMEGA FINAL",
+    "TIER 0 DISCOVERY",
+    "TIER 1 FOUNDATION",
+    "TIER 2 CORE",
+    "TIER 3 INTEGRATED",
+    "TIER 4 PRODUCTION",
+    "TIER 5 SOVEREIGN",
+    "TIER 6 OMEGA",
+    "TIER 7 OMEGA PRIME",
+    "TIER 8 OMEGA ULTRA",
+    "TIER 9 OMEGA ULTRA PRIME",
+    "TIER 10 OMEGA ULTRA PRIME INFINITY",
+    "TIER 11 OMEGA ULTRA PRIME INFINITY+",
+    "TIER 12 OMEGA ULTRA PRIME INFINITY++",
+    "TIER 13 OMEGA ULTRA PRIME INFINITY+++",
+    "TIER 14 OMEGA FINAL",
 ]
 
 DIMENSIONS = [
-    "FUNCTIONAL", "INTEGRATION", "SECURITY", "DATA", "OPERATIONS", "OBSERVABILITY",
-    "TEST", "GOVERNANCE", "COMPLIANCE", "RESILIENCE", "DOCUMENTATION",
+    "FUNCTIONAL",
+    "INTEGRATION",
+    "SECURITY",
+    "DATA",
+    "OPERATIONS",
+    "OBSERVABILITY",
+    "TEST",
+    "GOVERNANCE",
+    "COMPLIANCE",
+    "RESILIENCE",
+    "DOCUMENTATION",
 ]
 
 SEVERITY_PENALTY = {"P0": 45, "P1": 22, "P2": 9, "P3": 4, "P4": 1}
@@ -115,15 +134,23 @@ def score_families(disc: dict, probe: dict) -> dict[str, dict]:
             # capability exists in code but no component owns it
             functional = 22.0 if mentions > 0 else 0.0
 
-        integration = (pct(fam["componentsDeployable"], n) * 0.6
-                       + pct(fam["componentsInCi"], n) * 0.4) if owned else (12.0 if mentions else 0.0)
+        integration = (
+            (
+                pct(fam["componentsDeployable"], n) * 0.6
+                + pct(fam["componentsInCi"], n) * 0.4
+            )
+            if owned
+            else (12.0 if mentions else 0.0)
+        )
         test = pct(fam["componentsWithTests"], n) if owned else 0.0
         operations = pct(fam["componentsInCi"], n) if owned else 0.0
 
         # Documentation in this repository is overwhelmingly central (docs/, Documentation/)
         # rather than per-component, so a README count alone badly under-measures it.
         doc_hits = probe.get("docFileMentions", {}).get(fid, 0)
-        documentation = min(100.0, pct(fam["componentsWithReadme"], n) * 0.5 + min(55.0, doc_hits * 1.5))
+        documentation = min(
+            100.0, pct(fam["componentsWithReadme"], n) * 0.5 + min(55.0, doc_hits * 1.5)
+        )
 
         base = {
             "FUNCTIONAL": functional,
@@ -148,7 +175,8 @@ def score_families(disc: dict, probe: dict) -> dict[str, dict]:
         by_dim: defaultdict[str, list[float]] = defaultdict(list)
         for g in open_gaps:
             by_dim[gap_dimension(g)].append(
-                SEVERITY_PENALTY[g["severity"]] * STATE_WEIGHT[g["state"]])
+                SEVERITY_PENALTY[g["severity"]] * STATE_WEIGHT[g["state"]]
+            )
         for dim, pens in by_dim.items():
             pens.sort(reverse=True)
             total = min(MAX_DIMENSION_PENALTY, pens[0] + 0.25 * sum(pens[1:]))
@@ -175,9 +203,14 @@ def score_families(disc: dict, probe: dict) -> dict[str, dict]:
             "gapToNextTier": 0 if current >= 14 else 1,
             "gapToOmegaFinal": 14 - current,
             "openGapIds": [g["id"] for g in open_gaps],
-            "closedGapIds": [g["id"] for g in gaps_by_family[fid] if g["state"] == "CLOSED"],
-            "p0": sev.get("P0", 0), "p1": sev.get("P1", 0),
-            "p2": sev.get("P2", 0), "p3": sev.get("P3", 0), "p4": sev.get("P4", 0),
+            "closedGapIds": [
+                g["id"] for g in gaps_by_family[fid] if g["state"] == "CLOSED"
+            ],
+            "p0": sev.get("P0", 0),
+            "p1": sev.get("P1", 0),
+            "p2": sev.get("P2", 0),
+            "p3": sev.get("P3", 0),
+            "p4": sev.get("P4", 0),
             "statusCounts": status,
         }
     return out
@@ -203,7 +236,17 @@ def raw_tier(s: dict[str, float]) -> int:
         tier = 5
     else:
         return tier
-    for t, threshold in ((6, 65), (7, 70), (8, 75), (9, 78), (10, 80), (11, 82), (12, 85), (13, 88), (14, 95)):
+    for t, threshold in (
+        (6, 65),
+        (7, 70),
+        (8, 75),
+        (9, 78),
+        (10, 80),
+        (11, 82),
+        (12, 85),
+        (13, 88),
+        (14, 95),
+    ):
         if all(v >= threshold for v in s.values()):
             tier = t
         else:
@@ -266,7 +309,15 @@ def gap_block(g: dict) -> str:
         "",
     ]
     lines += [_evidence_line(e) for e in g["evidence"]]
-    lines += ["", f"**Impact.** {g['impact']}", "", f"**Remediation risk.** {g['risk']}", "", "**Done when.**", ""]
+    lines += [
+        "",
+        f"**Impact.** {g['impact']}",
+        "",
+        f"**Remediation risk.** {g['risk']}",
+        "",
+        "**Done when.**",
+        "",
+    ]
     lines += [f"- {v}" for v in g["validation"]]
     lines += [""]
     return "\n".join(lines)
@@ -287,7 +338,9 @@ def main() -> int:
     p2 = [g for g in open_gaps if g["severity"] == "P2"]
 
     system_tier = min(v["currentTier"] for v in fam_scores.values())
-    weakest = sorted(fam_scores.values(), key=lambda v: (v["currentTier"], -v["p0"], -v["p1"]))
+    weakest = sorted(
+        fam_scores.values(), key=lambda v: (v["currentTier"], -v["p0"], -v["p1"])
+    )
 
     totals = {
         "components": len(comps),
@@ -302,98 +355,160 @@ def main() -> int:
     }
 
     # ---------------------------------------------------------------- 02/03/04
-    wj("02_COMPLETE_FAMILY_REGISTER.json", {
-        "generated": GENERATED,
-        "familyCount": len(FAMILIES),
-        "note": "ownershipStatus OWNED means at least one component directory maps to the family. "
-                "UNOWNED_EMBEDDED means no component owns it but source code references it — the capability "
-                "exists without a home. No family in this estate is fully absent.",
-        "families": [
-            {
-                "familyId": fid, "familyName": name,
-                "ownershipStatus": "OWNED" if fam_scores[fid]["owned"] else "UNOWNED_EMBEDDED",
-                "componentCount": fam_scores[fid]["componentCount"],
-                "sourceFileMentions": fam_scores[fid]["sourceFileMentions"],
-                "currentTier": fam_scores[fid]["currentTier"],
-                "currentTierName": TIER_NAMES[fam_scores[fid]["currentTier"]],
-                "targetTier": 14, "targetTierName": TIER_NAMES[14],
-                "gapToOmegaFinal": fam_scores[fid]["gapToOmegaFinal"],
-                "scores": fam_scores[fid]["scores"],
-                "openGaps": fam_scores[fid]["openGapIds"],
-                "closedGaps": fam_scores[fid]["closedGapIds"],
-                "severityCounts": {k: fam_scores[fid][k] for k in ("p0", "p1", "p2", "p3", "p4")},
-                "discoveryKeywords": probe["keywordsByFamily"][fid],
-                # Curated G-P2-001 decision for families the path-keyword rule
-                # cannot see; absent for families with no recorded decision.
-                "ownershipDecision": disc["families"][fid].get("ownershipDecision"),
-            }
-            for fid, name, _ in FAMILIES
-        ],
-    })
+    wj(
+        "02_COMPLETE_FAMILY_REGISTER.json",
+        {
+            "generated": GENERATED,
+            "familyCount": len(FAMILIES),
+            "note": "ownershipStatus OWNED means at least one component directory maps to the family. "
+            "UNOWNED_EMBEDDED means no component owns it but source code references it — the capability "
+            "exists without a home. No family in this estate is fully absent.",
+            "families": [
+                {
+                    "familyId": fid,
+                    "familyName": name,
+                    "ownershipStatus": (
+                        "OWNED" if fam_scores[fid]["owned"] else "UNOWNED_EMBEDDED"
+                    ),
+                    "componentCount": fam_scores[fid]["componentCount"],
+                    "sourceFileMentions": fam_scores[fid]["sourceFileMentions"],
+                    "currentTier": fam_scores[fid]["currentTier"],
+                    "currentTierName": TIER_NAMES[fam_scores[fid]["currentTier"]],
+                    "targetTier": 14,
+                    "targetTierName": TIER_NAMES[14],
+                    "gapToOmegaFinal": fam_scores[fid]["gapToOmegaFinal"],
+                    "scores": fam_scores[fid]["scores"],
+                    "openGaps": fam_scores[fid]["openGapIds"],
+                    "closedGaps": fam_scores[fid]["closedGapIds"],
+                    "severityCounts": {
+                        k: fam_scores[fid][k] for k in ("p0", "p1", "p2", "p3", "p4")
+                    },
+                    "discoveryKeywords": probe["keywordsByFamily"][fid],
+                    # Curated G-P2-001 decision for families the path-keyword rule
+                    # cannot see; absent for families with no recorded decision.
+                    "ownershipDecision": disc["families"][fid].get("ownershipDecision"),
+                }
+                for fid, name, _ in FAMILIES
+            ],
+        },
+    )
 
     apps = [c for c in comps if c["deployable"] and c["status"] != "TEST_ONLY"]
-    wj("03_COMPLETE_APPLICATION_REGISTER.json", {
-        "generated": GENERATED,
-        "definition": "An application is a discovered component that carries a deployment artifact "
-                      "(Dockerfile, Helm chart or Kubernetes manifest) and is not a test project.",
-        "applicationCount": len(apps),
-        "applications": [
-            {k: c[k] for k in (
-                "componentId", "componentName", "path", "primaryFamily", "primaryFamilyName",
-                "language", "status", "statusBasis", "runtimeVerified", "hasTests",
-                "hasDockerfile", "hasHelmChart", "hasK8sManifest", "referencedInCi",
-                "hasReadme", "sourceFiles", "confidence")}
-            for c in apps
-        ],
-    })
-
-    wj("04_COMPLETE_COMPONENT_REGISTER.json", {
-        "generated": GENERATED,
-        "scanScope": disc["scanScope"],
-        "componentCount": len(comps),
-        "statusVocabulary": {
-            "COMPLETE": "source + tests + deployment artifact + CI reference all present in the repository. "
-                        "Repository-evidence only; runtime behaviour NOT verified.",
-            "PARTIAL": "source present, at least one of tests / deployment artifact / CI reference missing.",
-            "TEST_ONLY": "test project.",
-            "DUPLICATE": "canonical component name resolves to more than one directory.",
-            "PACKAGING": "chart or manifest directory; carries no source because it is packaging.",
-            "UNKNOWN": "build manifest present but no recognisable source.",
+    wj(
+        "03_COMPLETE_APPLICATION_REGISTER.json",
+        {
+            "generated": GENERATED,
+            "definition": "An application is a discovered component that carries a deployment artifact "
+            "(Dockerfile, Helm chart or Kubernetes manifest) and is not a test project.",
+            "applicationCount": len(apps),
+            "applications": [
+                {
+                    k: c[k]
+                    for k in (
+                        "componentId",
+                        "componentName",
+                        "path",
+                        "primaryFamily",
+                        "primaryFamilyName",
+                        "language",
+                        "status",
+                        "statusBasis",
+                        "runtimeVerified",
+                        "hasTests",
+                        "hasDockerfile",
+                        "hasHelmChart",
+                        "hasK8sManifest",
+                        "referencedInCi",
+                        "hasReadme",
+                        "sourceFiles",
+                        "confidence",
+                    )
+                }
+                for c in apps
+            ],
         },
-        "totals": totals,
-        "components": comps,
-    })
+    )
+
+    wj(
+        "04_COMPLETE_COMPONENT_REGISTER.json",
+        {
+            "generated": GENERATED,
+            "scanScope": disc["scanScope"],
+            "componentCount": len(comps),
+            "statusVocabulary": {
+                "COMPLETE": "source + tests + deployment artifact + CI reference all present in the repository. "
+                "Repository-evidence only; runtime behaviour NOT verified.",
+                "PARTIAL": "source present, at least one of tests / deployment artifact / CI reference missing.",
+                "TEST_ONLY": "test project.",
+                "DUPLICATE": "canonical component name resolves to more than one directory.",
+                "PACKAGING": "chart or manifest directory; carries no source because it is packaging.",
+                "UNKNOWN": "build manifest present but no recognisable source.",
+            },
+            "totals": totals,
+            "components": comps,
+        },
+    )
 
     # ---------------------------------------------------------------- 06 gaps
-    wj("06_OMEGA_GAP_MATRIX.json", {
-        "generated": GENERATED,
-        "systemTier": system_tier,
-        "systemTierName": TIER_NAMES[system_tier],
-        "omegaFinalAchievable": len(p0) == 0 and len(p1) == 0,
-        "severityCounts": dict(sev_counts),
-        "openGapCount": len(open_gaps),
-        "closedGapCount": len(closed_gaps),
-        "gaps": GAPS,
-        "families": fam_scores,
-        "totals": totals,
-    })
+    wj(
+        "06_OMEGA_GAP_MATRIX.json",
+        {
+            "generated": GENERATED,
+            "systemTier": system_tier,
+            "systemTierName": TIER_NAMES[system_tier],
+            "omegaFinalAchievable": len(p0) == 0 and len(p1) == 0,
+            "severityCounts": dict(sev_counts),
+            "openGapCount": len(open_gaps),
+            "closedGapCount": len(closed_gaps),
+            "gaps": GAPS,
+            "families": fam_scores,
+            "totals": totals,
+        },
+    )
 
     wj("09_DEPENDENCY_GRAPH.json", build_dependency_graph(fam_scores, comps))
-    wj("29_EXTERNAL_DEPENDENCY_REGISTER.json", {
-        "generated": GENERATED,
-        "statusVocabulary": ["NOT_IMPLEMENTED", "ADAPTER_ONLY", "SANDBOX", "CONNECTED_TEST",
-                             "CONNECTED_PRODUCTION", "VERIFIED", "FAILED", "UNKNOWN",
-                             "EXTERNAL_APPROVAL_REQUIRED"],
-        "dependencyCount": len(EXTERNAL_DEPENDENCIES),
-        "dependencies": EXTERNAL_DEPENDENCIES,
-    })
+    wj(
+        "29_EXTERNAL_DEPENDENCY_REGISTER.json",
+        {
+            "generated": GENERATED,
+            "statusVocabulary": [
+                "NOT_IMPLEMENTED",
+                "ADAPTER_ONLY",
+                "SANDBOX",
+                "CONNECTED_TEST",
+                "CONNECTED_PRODUCTION",
+                "VERIFIED",
+                "FAILED",
+                "UNKNOWN",
+                "EXTERNAL_APPROVAL_REQUIRED",
+            ],
+            "dependencyCount": len(EXTERNAL_DEPENDENCIES),
+            "dependencies": EXTERNAL_DEPENDENCIES,
+        },
+    )
 
     write_xlsx(fam_scores, totals)
-    write_markdown(disc, probe, fam_scores, comps, totals, open_gaps, closed_gaps,
-                   p0, p1, p2, system_tier, weakest, sev_counts, apps)
+    write_markdown(
+        disc,
+        probe,
+        fam_scores,
+        comps,
+        totals,
+        open_gaps,
+        closed_gaps,
+        p0,
+        p1,
+        p2,
+        system_tier,
+        weakest,
+        sev_counts,
+        apps,
+    )
 
     print(f"wrote {len(list(OUTDIR.iterdir()))} artifacts to {OUTDIR}")
-    print(f"system tier = {TIER_NAMES[system_tier]}; open P0={len(p0)} P1={len(p1)} P2={len(p2)}")
+    print(
+        f"system tier = {TIER_NAMES[system_tier]}; open P0={len(p0)} P1={len(p1)} P2={len(p2)}"
+    )
     return 0
 
 
@@ -401,7 +516,9 @@ def build_dependency_graph(fam_scores: dict, comps: list[dict]) -> dict:
     edges: list[dict] = []
     for g in GAPS:
         for b in g["blockedBy"]:
-            edges.append({"from": b, "to": g["id"], "type": "BLOCKS", "layer": "remediation"})
+            edges.append(
+                {"from": b, "to": g["id"], "type": "BLOCKS", "layer": "remediation"}
+            )
     # family co-occurrence: two families sharing a component are coupled
     pair_counts: Counter = Counter()
     for c in comps:
@@ -413,36 +530,63 @@ def build_dependency_graph(fam_scores: dict, comps: list[dict]) -> dict:
         {"from": a, "to": b, "type": "SHARED_COMPONENT", "weight": n, "layer": "family"}
         for (a, b), n in pair_counts.most_common(120)
     ]
-    critical_path = [g["id"] for g in sorted(
-        [x for x in GAPS if x["state"] != "CLOSED" and x["severity"] in ("P0", "P1")],
-        key=lambda x: (x["wave"], x["severity"]))]
+    critical_path = [
+        g["id"]
+        for g in sorted(
+            [
+                x
+                for x in GAPS
+                if x["state"] != "CLOSED" and x["severity"] in ("P0", "P1")
+            ],
+            key=lambda x: (x["wave"], x["severity"]),
+        )
+    ]
     return {
         "generated": GENERATED,
         "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share "
-                "at least one component and therefore cannot be changed independently.",
+        "at least one component and therefore cannot be changed independently.",
         "remediationEdges": edges,
         "familyEdges": family_edges,
         "criticalPath": critical_path,
         "singlePointsOfFailure": [
-            {"node": "korenet-api", "why": "hosts the PNR module, the fleet governance endpoints and the "
-                                           "majority of financial controllers"},
-            {"node": "koreconfigsa (Key Vault)", "why": "746 secrets including all bank credentials; no audit "
-                                                        "logging (G-P0-012)"},
-            {"node": "ArgoCD app korenet-akskoreneet", "why": "pinned targetRevision gates every umbrella "
-                                                              "chart change (G-P1-003)"},
-            {"node": "korenet_fabric (Postgres)", "why": "settlement, vault, nostro and genesis schemas in one "
-                                                          "database with no exercised restore (G-P1-014)"},
-            {"node": "runbook-executor", "why": "single gate for every state-changing operation; hardcoded "
-                                                "registry requires an image rebuild per runbook (G-P1-004)"},
+            {
+                "node": "korenet-api",
+                "why": "hosts the PNR module, the fleet governance endpoints and the "
+                "majority of financial controllers",
+            },
+            {
+                "node": "koreconfigsa (Key Vault)",
+                "why": "746 secrets including all bank credentials; no audit "
+                "logging (G-P0-012)",
+            },
+            {
+                "node": "ArgoCD app korenet-akskoreneet",
+                "why": "pinned targetRevision gates every umbrella "
+                "chart change (G-P1-003)",
+            },
+            {
+                "node": "korenet_fabric (Postgres)",
+                "why": "settlement, vault, nostro and genesis schemas in one "
+                "database with no exercised restore (G-P1-014)",
+            },
+            {
+                "node": "runbook-executor",
+                "why": "single gate for every state-changing operation; hardcoded "
+                "registry requires an image rebuild per runbook (G-P1-004)",
+            },
         ],
         "circularDependencies": [
-            {"cycle": ["G-P0-011", "G-P0-015"],
-             "why": "key rotation needs an issuing CA; standing up a trusted CA is itself a key-custody "
-                    "operation. Broken by standing up the two-tier PKI first, then rotating."},
-            {"cycle": ["G-P0-007", "G-P0-006"],
-             "why": "reconciliation flags cannot be corrected without a statement store, and a statement store "
-                    "cannot be validated without knowing which accounts are real. Broken by ingesting statements "
-                    "for the 34 numeric-account rows first."},
+            {
+                "cycle": ["G-P0-011", "G-P0-015"],
+                "why": "key rotation needs an issuing CA; standing up a trusted CA is itself a key-custody "
+                "operation. Broken by standing up the two-tier PKI first, then rotating.",
+            },
+            {
+                "cycle": ["G-P0-007", "G-P0-006"],
+                "why": "reconciliation flags cannot be corrected without a statement store, and a statement store "
+                "cannot be validated without knowing which accounts are real. Broken by ingesting statements "
+                "for the 34 numeric-account rows first.",
+            },
         ],
         "orphanServices": [c["path"] for c in comps if c["status"] == "UNKNOWN"][:60],
     }
@@ -455,11 +599,13 @@ def write_xlsx(fam_scores: dict, totals: dict) -> None:
     wb = Workbook()
     hdr_font = Font(bold=True, color="FFFFFF")
     hdr_fill = PatternFill("solid", fgColor="1F3864")
-    sev_fill = {"P0": PatternFill("solid", fgColor="C00000"),
-                "P1": PatternFill("solid", fgColor="ED7D31"),
-                "P2": PatternFill("solid", fgColor="FFC000"),
-                "P3": PatternFill("solid", fgColor="A9D08E"),
-                "P4": PatternFill("solid", fgColor="D9E1F2")}
+    sev_fill = {
+        "P0": PatternFill("solid", fgColor="C00000"),
+        "P1": PatternFill("solid", fgColor="ED7D31"),
+        "P2": PatternFill("solid", fgColor="FFC000"),
+        "P3": PatternFill("solid", fgColor="A9D08E"),
+        "P4": PatternFill("solid", fgColor="D9E1F2"),
+    }
 
     def style_header(ws, ncols: int) -> None:
         for c in range(1, ncols + 1):
@@ -471,43 +617,117 @@ def write_xlsx(fam_scores: dict, totals: dict) -> None:
 
     ws = wb.active
     ws.title = "GAP MATRIX"
-    cols = ["Gap ID", "Severity", "State", "Title", "Families", "Claim", "Impact",
-            "Brownfield Mode", "Wave", "Blocked By", "Tier Cap", "Complexity",
-            "Closable By", "Evidence", "Done When"]
+    cols = [
+        "Gap ID",
+        "Severity",
+        "State",
+        "Title",
+        "Families",
+        "Claim",
+        "Impact",
+        "Brownfield Mode",
+        "Wave",
+        "Blocked By",
+        "Tier Cap",
+        "Complexity",
+        "Closable By",
+        "Evidence",
+        "Done When",
+    ]
     ws.append(cols)
     for g in GAPS:
-        ws.append([
-            g["id"], g["severity"], g["state"], g["title"],
-            ", ".join(g["families"]), g["claim"], g["impact"], g["mode"], g["wave"],
-            ", ".join(g["blockedBy"]) or "-", TIER_NAMES[g["tierCap"]], g["complexity"],
-            g["owner"], "\n".join(g["evidence"]), "\n".join(g["validation"]),
-        ])
+        ws.append(
+            [
+                g["id"],
+                g["severity"],
+                g["state"],
+                g["title"],
+                ", ".join(g["families"]),
+                g["claim"],
+                g["impact"],
+                g["mode"],
+                g["wave"],
+                ", ".join(g["blockedBy"]) or "-",
+                TIER_NAMES[g["tierCap"]],
+                g["complexity"],
+                g["owner"],
+                "\n".join(g["evidence"]),
+                "\n".join(g["validation"]),
+            ]
+        )
         ws.cell(row=ws.max_row, column=2).fill = sev_fill[g["severity"]]
-    for col, width in zip("ABCDEFGHIJKLMNO", (11, 10, 10, 58, 22, 80, 70, 16, 7, 16, 34, 12, 14, 80, 70)):
+    for col, width in zip(
+        "ABCDEFGHIJKLMNO", (11, 10, 10, 58, 22, 80, 70, 16, 7, 16, 34, 12, 14, 80, 70)
+    ):
         ws.column_dimensions[col].width = width
     style_header(ws, len(cols))
 
     ws2 = wb.create_sheet("FAMILY SCORES")
-    ws2.append(["Family ID", "Family", "Owned", "Components", "Source Mentions",
-                *DIMENSIONS, "Raw Tier", "Tier Cap", "Current Tier", "Current Tier Name",
-                "Gap To OmegaFinal", "P0", "P1", "P2", "P3", "P4", "Open Gaps"])
+    ws2.append(
+        [
+            "Family ID",
+            "Family",
+            "Owned",
+            "Components",
+            "Source Mentions",
+            *DIMENSIONS,
+            "Raw Tier",
+            "Tier Cap",
+            "Current Tier",
+            "Current Tier Name",
+            "Gap To OmegaFinal",
+            "P0",
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "Open Gaps",
+        ]
+    )
     for fid, _n, _k in FAMILIES:
         v = fam_scores[fid]
-        ws2.append([fid, v["familyName"], "YES" if v["owned"] else "NO",
-                    v["componentCount"], v["sourceFileMentions"],
-                    *[v["scores"][d] for d in DIMENSIONS],
-                    v["rawTier"], v["tierCap"], v["currentTier"], TIER_NAMES[v["currentTier"]],
-                    v["gapToOmegaFinal"], v["p0"], v["p1"], v["p2"], v["p3"], v["p4"],
-                    ", ".join(v["openGapIds"])])
+        ws2.append(
+            [
+                fid,
+                v["familyName"],
+                "YES" if v["owned"] else "NO",
+                v["componentCount"],
+                v["sourceFileMentions"],
+                *[v["scores"][d] for d in DIMENSIONS],
+                v["rawTier"],
+                v["tierCap"],
+                v["currentTier"],
+                TIER_NAMES[v["currentTier"]],
+                v["gapToOmegaFinal"],
+                v["p0"],
+                v["p1"],
+                v["p2"],
+                v["p3"],
+                v["p4"],
+                ", ".join(v["openGapIds"]),
+            ]
+        )
     ws2.column_dimensions["B"].width = 34
     ws2.column_dimensions["AB"].width = 30
     style_header(ws2, 24)
 
     ws3 = wb.create_sheet("EXTERNAL DEPENDENCIES")
-    ws3.append(["ID", "Name", "Type", "Capability", "Status", "Evidence", "Blocks", "Note"])
+    ws3.append(
+        ["ID", "Name", "Type", "Capability", "Status", "Evidence", "Blocks", "Note"]
+    )
     for d in EXTERNAL_DEPENDENCIES:
-        ws3.append([d["id"], d["name"], d["type"], d["capability"], d["status"],
-                    d["evidence"], ", ".join(d["blocks"]) or "-", d["note"]])
+        ws3.append(
+            [
+                d["id"],
+                d["name"],
+                d["type"],
+                d["capability"],
+                d["status"],
+                d["evidence"],
+                ", ".join(d["blocks"]) or "-",
+                d["note"],
+            ]
+        )
     for col, width in zip("ABCDEFGH", (10, 34, 16, 40, 28, 80, 16, 80)):
         ws3.column_dimensions[col].width = width
     style_header(ws3, 8)
@@ -523,17 +743,50 @@ def write_xlsx(fam_scores: dict, totals: dict) -> None:
     wb.save(OUTDIR / "05_OMEGA_GAP_MATRIX.xlsx")
 
 
-def write_markdown(disc, probe, fam_scores, comps, totals, open_gaps, closed_gaps,
-                   p0, p1, p2, system_tier, weakest, sev_counts, apps) -> None:
+def write_markdown(
+    disc,
+    probe,
+    fam_scores,
+    comps,
+    totals,
+    open_gaps,
+    closed_gaps,
+    p0,
+    p1,
+    p2,
+    system_tier,
+    weakest,
+    sev_counts,
+    apps,
+) -> None:
     from md_sections import render_all
+
     render_all(
-        OUTDIR=OUTDIR, GENERATED=GENERATED, TIER_NAMES=TIER_NAMES, DIMENSIONS=DIMENSIONS,
-        FAMILIES=FAMILIES, FAMILY_NAME=FAMILY_NAME, GAPS=GAPS,
+        OUTDIR=OUTDIR,
+        GENERATED=GENERATED,
+        TIER_NAMES=TIER_NAMES,
+        DIMENSIONS=DIMENSIONS,
+        FAMILIES=FAMILIES,
+        FAMILY_NAME=FAMILY_NAME,
+        GAPS=GAPS,
         EXTERNAL_DEPENDENCIES=EXTERNAL_DEPENDENCIES,
-        disc=disc, probe=probe, fam_scores=fam_scores, comps=comps, totals=totals,
-        open_gaps=open_gaps, closed_gaps=closed_gaps, p0=p0, p1=p1, p2=p2,
-        system_tier=system_tier, weakest=weakest, sev_counts=sev_counts, apps=apps,
-        header=header, gap_block=gap_block, w=w,
+        disc=disc,
+        probe=probe,
+        fam_scores=fam_scores,
+        comps=comps,
+        totals=totals,
+        open_gaps=open_gaps,
+        closed_gaps=closed_gaps,
+        p0=p0,
+        p1=p1,
+        p2=p2,
+        system_tier=system_tier,
+        weakest=weakest,
+        sev_counts=sev_counts,
+        apps=apps,
+        header=header,
+        gap_block=gap_block,
+        w=w,
     )
 
 

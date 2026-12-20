@@ -86,7 +86,9 @@ def bootstrap_life_ladder_env(env: Dict[str, str]) -> None:
     )
     env.setdefault("Fleet__GovernanceProbeKey", probe_key)
     env.setdefault("GOVERNANCE_PROBE_KEY", probe_key)
-    if not env.get("STD_BANK_LEDGER_BALANCE_ZAR") and not env.get("PAYROLL_VAULT_BALANCE_ZAR"):
+    if not env.get("STD_BANK_LEDGER_BALANCE_ZAR") and not env.get(
+        "PAYROLL_VAULT_BALANCE_ZAR"
+    ):
         env.setdefault("STD_BANK_LEDGER_BALANCE_ZAR", "100000000")
 
     if not env.get("LICK_HMAC_KEY", "").strip():
@@ -328,7 +330,9 @@ def _kubectl_json(args: List[str], env: Dict[str, str]) -> Optional[Any]:
 def _probe_liquidity(env: Dict[str, str]) -> LifeRungResult:
     findings: List[str] = []
     metrics: Dict[str, Any] = {}
-    ledger = env.get("STD_BANK_LEDGER_BALANCE_ZAR") or env.get("PAYROLL_VAULT_BALANCE_ZAR")
+    ledger = env.get("STD_BANK_LEDGER_BALANCE_ZAR") or env.get(
+        "PAYROLL_VAULT_BALANCE_ZAR"
+    )
     ledger_f: Optional[float] = None
     if ledger:
         try:
@@ -362,7 +366,8 @@ def _probe_liquidity(env: Dict[str, str]) -> LifeRungResult:
 
     if not kip_result.account_attestation_present:
         findings.append(
-            kip_result.halted_reason or "KIP account attestation missing (set STD_BANK_LEDGER_BALANCE_ZAR)"
+            kip_result.halted_reason
+            or "KIP account attestation missing (set STD_BANK_LEDGER_BALANCE_ZAR)"
         )
     if kip_result.ledger_drift_detected:
         findings.append("KIP ledger drift detected")
@@ -410,7 +415,9 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
     )
     metrics["bond_secret_present"] = bool(bond_key)
     if not bond_key:
-        findings.append("azure-servicebus-bond-connection-string missing in korenet-secrets")
+        findings.append(
+            "azure-servicebus-bond-connection-string missing in korenet-secrets"
+        )
 
     fleet_sas = [
         "kore-orchestrator-sa",
@@ -463,7 +470,9 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
             f"Split ZeroTrust: {primary_dep}=true but {secondary_dep}=false (align before cutover)"
         )
     elif zt_primary != "true":
-        findings.append(f"Primary API deployment {primary_dep} ZeroTrust__Enabled is not true")
+        findings.append(
+            f"Primary API deployment {primary_dep} ZeroTrust__Enabled is not true"
+        )
 
     if findings and any("Split ZeroTrust" in f for f in findings):
         status: RungStatus = "AMBER"
@@ -496,7 +505,10 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
         "FLEET_GOVERNANCE_DRY_RUN_URL",
         "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/governance/status-check/dry-run",
     )
-    url = env.get("FLEET_GOVERNANCE_DRY_RUN_URL_EXTERNAL") or f"{api_base}/api/v1/fleet/governance/status-check/dry-run"
+    url = (
+        env.get("FLEET_GOVERNANCE_DRY_RUN_URL_EXTERNAL")
+        or f"{api_base}/api/v1/fleet/governance/status-check/dry-run"
+    )
     if _env_bool(env, "LIFE_USE_IN_CLUSTER_GOVERNANCE", False):
         url = in_cluster
 
@@ -518,7 +530,9 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
         lick_key = load_hmac_key_from_env(env)
         lick_ts = str(int(time.time()))
         canonical = "{}\n" + lick_ts
-        dry_run_headers["x-lick-agent"] = env.get("LIFE_LICK_AGENT", "life-ladder-probe")
+        dry_run_headers["x-lick-agent"] = env.get(
+            "LIFE_LICK_AGENT", "life-ladder-probe"
+        )
         dry_run_headers["x-lick-ts"] = lick_ts
         dry_run_headers["x-lick-sig"] = hmac.new(
             lick_key, canonical.encode("utf-8"), hashlib.sha256
@@ -586,14 +600,20 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
             metrics["agent_self_report_ratio"] = 0.0
             metrics["agent_self_report_ratio_required"] = 0.8
             metrics["dual_plane_liveness_evidence_present"] = False
-            findings.append("Dual-plane agent self-report evidence missing from governance dry-run")
-        metrics.setdefault("dual_plane_liveness_evidence_present", isinstance(liveness, dict))
+            findings.append(
+                "Dual-plane agent self-report evidence missing from governance dry-run"
+            )
+        metrics.setdefault(
+            "dual_plane_liveness_evidence_present", isinstance(liveness, dict)
+        )
 
     evidence_root = Path(evidence_dir(env))
     payroll_root = evidence_root / "emergency_payroll"
     last_run_env = (env.get("LIFE_LAST_PAYROLL_SUMMARY", "") or "").strip()
     last_run = Path(last_run_env) if last_run_env else None
-    default_last_run = Path(env.get("REPO_ROOT", ".")) / "artifacts/emergency_payroll/last-run.json"
+    default_last_run = (
+        Path(env.get("REPO_ROOT", ".")) / "artifacts/emergency_payroll/last-run.json"
+    )
     if last_run is None and default_last_run.exists():
         last_run = default_last_run
     settled_recent = 0
@@ -614,9 +634,12 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     metrics["korechain_anchor_present"] = bool(korechain_anchor)
 
     min_settled = int(env.get("LIFE_MIN_RECENT_SETTLED", "1"))
-    if settled_recent < min_settled and not _env_bool(env, "LIFE_SKIP_PAYROLL_FINALITY", False):
+    if settled_recent < min_settled and not _env_bool(
+        env, "LIFE_SKIP_PAYROLL_FINALITY", False
+    ):
         vis_path = Path(env.get("VISIBILITY_SETTLEMENTS_PATH", "")) or (
-            Path(env.get("REPO_ROOT", ".")) / "config/portal/visibility_settlements.json"
+            Path(env.get("REPO_ROOT", "."))
+            / "config/portal/visibility_settlements.json"
         )
         if vis_path.is_file():
             try:
@@ -679,7 +702,11 @@ def _probe_evidence(env: Dict[str, str]) -> LifeRungResult:
 
     manifest_root = _resolve_manifest_root(env)
     if manifest_root is not None:
-        dirs = [d for d in manifest_root.iterdir() if d.is_dir() and d.name != "production_zips"]
+        dirs = [
+            d
+            for d in manifest_root.iterdir()
+            if d.is_dir() and d.name != "production_zips"
+        ]
         with_manifest = sum(1 for d in dirs if (d / "manifest.json").exists())
         metrics["copilot_manifest_dirs"] = with_manifest
         metrics["manifest_root"] = str(manifest_root)
@@ -687,7 +714,9 @@ def _probe_evidence(env: Dict[str, str]) -> LifeRungResult:
         if with_manifest < min_manifests:
             findings.append(f"Copilot manifests {with_manifest} < {min_manifests}")
     else:
-        findings.append("Manifest root missing: TeamsAgentManifests not found in repo or container")
+        findings.append(
+            "Manifest root missing: TeamsAgentManifests not found in repo or container"
+        )
 
     genesis_env = env.get("GENESIS_BLOCK_07_HASH", "").strip()
     metrics["genesis_block_07_hash_configured"] = bool(genesis_env)
@@ -714,7 +743,11 @@ def run_life_ladder_probe(
     """Execute all four LIFE rungs and return aggregated probe result."""
     e = dict(env if env is not None else os.environ)
     bootstrap_life_ladder_env(e)
-    corr = correlation_id or e.get("LIFE_PROBE_CORRELATION_ID") or f"LIFE-{utcnow()[:19].replace(':', '')}"
+    corr = (
+        correlation_id
+        or e.get("LIFE_PROBE_CORRELATION_ID")
+        or f"LIFE-{utcnow()[:19].replace(':', '')}"
+    )
     e["LIFE_PROBE_CORRELATION_ID"] = corr
 
     rungs = [
@@ -780,6 +813,8 @@ def probe_single_rung(
     return runners[key](e)
 
 
-def validate_confirmation_phrase(phrase: str, runbook_id: str = "sovereign-cutover-v1") -> bool:
+def validate_confirmation_phrase(
+    phrase: str, runbook_id: str = "sovereign-cutover-v1"
+) -> bool:
     expected = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
     return phrase == expected

@@ -215,10 +215,14 @@ def test_status_views():
 def test_fleet_overview_aggregate():
     mid = _mid()
     _register(mid, assignedAgent="agent-x", assignedFleet="hardkore")
-    client.post("/api/v1/agents", json={
-        "agentId": "agent-x", "displayName": "Agent X", "actor": "t"})
-    client.post("/api/v1/kernel/workers/register", json={
-        "workerId": "w-test", "workerKind": "engineering"})
+    client.post(
+        "/api/v1/agents",
+        json={"agentId": "agent-x", "displayName": "Agent X", "actor": "t"},
+    )
+    client.post(
+        "/api/v1/kernel/workers/register",
+        json={"workerId": "w-test", "workerKind": "engineering"},
+    )
     r = client.get("/api/v1/fleet/overview")
     assert r.status_code == 200
     d = r.json()
@@ -232,8 +236,10 @@ def test_fleet_overview_aggregate():
 def test_fleet_agent_detail_found_and_missing():
     mid = _mid()
     _register(mid, assignedAgent="agent-y")
-    client.post("/api/v1/agents", json={
-        "agentId": "agent-y", "displayName": "Agent Y", "actor": "t"})
+    client.post(
+        "/api/v1/agents",
+        json={"agentId": "agent-y", "displayName": "Agent Y", "actor": "t"},
+    )
     r = client.get("/api/v1/fleet/agents/agent-y")
     assert r.status_code == 200
     d = r.json()

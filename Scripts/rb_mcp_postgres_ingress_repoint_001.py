@@ -51,7 +51,9 @@ VOLATILE_METADATA = ("resourceVersion", "generation", "managedFields")
 
 
 class RunbookError(RuntimeError):
-    def __init__(self, message: str, error_code: str = "RUNBOOK_PRECONDITION_FAILED") -> None:
+    def __init__(
+        self, message: str, error_code: str = "RUNBOOK_PRECONDITION_FAILED"
+    ) -> None:
         super().__init__(message)
         self.error_code = error_code
 
@@ -99,7 +101,9 @@ def parse_json(text: str, what: str) -> dict[str, Any]:
     try:
         value = json.loads(text)
     except json.JSONDecodeError as error:
-        raise RunbookError(f"Malformed Kubernetes JSON for {what}", "MALFORMED_JSON") from error
+        raise RunbookError(
+            f"Malformed Kubernetes JSON for {what}", "MALFORMED_JSON"
+        ) from error
     if not isinstance(value, dict):
         raise RunbookError(f"Unexpected Kubernetes JSON for {what}", "MALFORMED_JSON")
     return value
@@ -129,7 +133,9 @@ def list_endpoint_slices(namespace: str, service: str) -> list[dict[str, Any]]:
         ]
     )
     require(result, f"list endpointslices for {namespace}/{service}")
-    items = parse_json(result.stdout, f"endpointslices {namespace}/{service}").get("items")
+    items = parse_json(result.stdout, f"endpointslices {namespace}/{service}").get(
+        "items"
+    )
     if not isinstance(items, list):
         raise RunbookError("EndpointSlice list is malformed", "MALFORMED_JSON")
     return items
@@ -139,7 +145,9 @@ def backend_of(ingress: dict[str, Any]) -> dict[str, Any]:
     try:
         backend = ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]
     except (KeyError, IndexError, TypeError) as error:
-        raise RunbookError("Ingress has no rules[0].http.paths[0].backend", "INGRESS_SHAPE") from error
+        raise RunbookError(
+            "Ingress has no rules[0].http.paths[0].backend", "INGRESS_SHAPE"
+        ) from error
     if not isinstance(backend, dict):
         raise RunbookError("Ingress backend is malformed", "INGRESS_SHAPE")
     return backend
@@ -155,15 +163,22 @@ def validate_ingress(ingress: dict[str, Any], expected_uid: str | None) -> str:
     if not isinstance(uid, str) or not uid:
         raise RunbookError("Ingress uid is missing", "INGRESS_IDENTITY")
     if expected_uid is not None and uid != expected_uid:
-        raise RunbookError("Ingress uid does not match expectedIngressUid", "INGRESS_IDENTITY")
-    if not isinstance(metadata.get("resourceVersion"), str) or not metadata["resourceVersion"]:
+        raise RunbookError(
+            "Ingress uid does not match expectedIngressUid", "INGRESS_IDENTITY"
+        )
+    if (
+        not isinstance(metadata.get("resourceVersion"), str)
+        or not metadata["resourceVersion"]
+    ):
         raise RunbookError("Ingress resourceVersion is missing", "INGRESS_IDENTITY")
     if metadata.get("deletionTimestamp"):
         raise RunbookError("Ingress is being deleted", "INGRESS_IDENTITY")
     if spec.get("ingressClassName") != INGRESS_CLASS:
         raise RunbookError("Ingress class mismatch", "INGRESS_SHAPE")
     if spec.get("defaultBackend") is not None:
-        raise RunbookError("Ingress unexpectedly declares a defaultBackend", "INGRESS_SHAPE")
+        raise RunbookError(
+            "Ingress unexpectedly declares a defaultBackend", "INGRESS_SHAPE"
+        )
     rules = spec.get("rules")
     if not isinstance(rules, list) or len(rules) != 1:
         raise RunbookError("Ingress must have exactly one rule", "INGRESS_SHAPE")
@@ -177,31 +192,49 @@ def validate_ingress(ingress: dict[str, Any], expected_uid: str | None) -> str:
         raise RunbookError("Ingress path mismatch", "INGRESS_SHAPE")
     backend = backend_of(ingress)
     if set(backend) != {"service"}:
-        raise RunbookError("Ingress backend must be a service backend only", "INGRESS_SHAPE")
+        raise RunbookError(
+            "Ingress backend must be a service backend only", "INGRESS_SHAPE"
+        )
     service = backend["service"] or {}
-    if set(service) != {"name", "port"} or service.get("port") != {"number": SERVICE_PORT}:
-        raise RunbookError(f"Ingress backend port must be exactly {SERVICE_PORT}", "INGRESS_SHAPE")
+    if set(service) != {"name", "port"} or service.get("port") != {
+        "number": SERVICE_PORT
+    }:
+        raise RunbookError(
+            f"Ingress backend port must be exactly {SERVICE_PORT}", "INGRESS_SHAPE"
+        )
     name = service.get("name")
     if name not in {SOURCE_SERVICE, TARGET_SERVICE}:
-        raise RunbookError(f"Unexpected ingress backend service {name!r}", "INGRESS_BACKEND_UNEXPECTED")
+        raise RunbookError(
+            f"Unexpected ingress backend service {name!r}", "INGRESS_BACKEND_UNEXPECTED"
+        )
     tls = spec.get("tls")
     if tls != [{"hosts": [HOST], "secretName": TLS_SECRET}]:
         raise RunbookError("Ingress TLS block mismatch", "INGRESS_SHAPE")
     annotations = metadata.get("annotations") or {}
     for key, value in REQUIRED_ANNOTATIONS.items():
         if annotations.get(key) != value:
-            raise RunbookError(f"Required mTLS annotation {key} missing or changed", "INGRESS_MTLS")
+            raise RunbookError(
+                f"Required mTLS annotation {key} missing or changed", "INGRESS_MTLS"
+            )
     return str(name)
 
 
 def verify_target_service() -> dict[str, Any]:
     service = get_resource("service", NAMESPACE, TARGET_SERVICE)
     if service is None:
-        raise RunbookError(f"Target service {NAMESPACE}/{TARGET_SERVICE} is absent", "TARGET_SERVICE_ABSENT")
+        raise RunbookError(
+            f"Target service {NAMESPACE}/{TARGET_SERVICE} is absent",
+            "TARGET_SERVICE_ABSENT",
+        )
     ports = (service.get("spec") or {}).get("ports") or []
-    matching = [p for p in ports if isinstance(p, dict) and p.get("port") == SERVICE_PORT]
+    matching = [
+        p for p in ports if isinstance(p, dict) and p.get("port") == SERVICE_PORT
+    ]
     if len(matching) != 1:
-        raise RunbookError(f"Target service must expose exactly one port {SERVICE_PORT}", "TARGET_SERVICE_PORT")
+        raise RunbookError(
+            f"Target service must expose exactly one port {SERVICE_PORT}",
+            "TARGET_SERVICE_PORT",
+        )
     port_name = matching[0].get("name") or ""
     ready_addresses: set[str] = set()
     for item in list_endpoint_slices(NAMESPACE, TARGET_SERVICE):
@@ -232,7 +265,9 @@ def verify_target_service() -> dict[str, Any]:
 def preflight(expected_uid: str | None) -> tuple[dict[str, Any], str, dict[str, Any]]:
     ingress = get_resource("ingress", NAMESPACE, INGRESS_NAME)
     if ingress is None:
-        raise RunbookError(f"Ingress {NAMESPACE}/{INGRESS_NAME} is absent", "INGRESS_ABSENT")
+        raise RunbookError(
+            f"Ingress {NAMESPACE}/{INGRESS_NAME} is absent", "INGRESS_ABSENT"
+        )
     current = validate_ingress(ingress, expected_uid)
     target = verify_target_service()
     metadata = ingress["metadata"]
@@ -257,7 +292,9 @@ def build_patch(uid: str, resource_version: str) -> list[dict[str, Any]]:
     ]
 
 
-def build_rollback_patch(uid: str, original_backend: dict[str, Any]) -> list[dict[str, Any]]:
+def build_rollback_patch(
+    uid: str, original_backend: dict[str, Any]
+) -> list[dict[str, Any]]:
     return [
         {"op": "test", "path": "/metadata/uid", "value": uid},
         {"op": "test", "path": BACKEND_NAME_POINTER, "value": TARGET_SERVICE},
@@ -273,7 +310,9 @@ def normalized(ingress: dict[str, Any]) -> dict[str, Any]:
     for key in VOLATILE_METADATA:
         metadata.pop(key, None)
     try:
-        clone["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]["name"] = "<repointed>"
+        clone["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"][
+            "name"
+        ] = "<repointed>"
     except (KeyError, IndexError, TypeError) as error:
         raise RunbookError("Ingress backend vanished", "INGRESS_SHAPE") from error
     return clone
@@ -281,14 +320,21 @@ def normalized(ingress: dict[str, Any]) -> dict[str, Any]:
 
 def assert_only_backend_changed(before: dict[str, Any], after: dict[str, Any]) -> None:
     if normalized(before) != normalized(after):
-        raise RunbookError("Ingress fields other than the backend service name changed", "UNEXPECTED_DRIFT")
+        raise RunbookError(
+            "Ingress fields other than the backend service name changed",
+            "UNEXPECTED_DRIFT",
+        )
     if (after.get("metadata") or {}).get("uid") != before["metadata"]["uid"]:
         raise RunbookError("Ingress uid changed", "INGRESS_IDENTITY")
     if backend_of(after).get("service", {}).get("name") != TARGET_SERVICE:
-        raise RunbookError("Ingress backend is not mcp-sql after patch", "VERIFY_FAILED")
+        raise RunbookError(
+            "Ingress backend is not mcp-sql after patch", "VERIFY_FAILED"
+        )
 
 
-def patch_ingress(patch: list[dict[str, Any]], dry_run: bool) -> subprocess.CompletedProcess[str]:
+def patch_ingress(
+    patch: list[dict[str, Any]], dry_run: bool
+) -> subprocess.CompletedProcess[str]:
     args = [
         "patch",
         "ingress",
@@ -313,7 +359,8 @@ def execute(original: dict[str, Any], state: dict[str, bool]) -> dict[str, Any]:
 
     dry = patch_ingress(patch, dry_run=True)
     assert_only_backend_changed(
-        original, parse_json(require(dry, "ingress JSON patch server dry-run"), "dry-run result")
+        original,
+        parse_json(require(dry, "ingress JSON patch server dry-run"), "dry-run result"),
     )
 
     state["patchIssued"] = True
@@ -354,14 +401,18 @@ def main() -> int:
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "")
     try:
         if not correlation_id:
-            raise RunbookError("KORENET_CORRELATION_ID is required", "CORRELATION_ID_MISSING")
+            raise RunbookError(
+                "KORENET_CORRELATION_ID is required", "CORRELATION_ID_MISSING"
+            )
         if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
             raise RunbookError("Runbook ID mismatch", "RUNBOOK_ID_MISMATCH")
         if os.getenv("KORENET_CONFIRMATION_PHRASE") != EXPECTED_PHRASE:
             raise RunbookError("Confirmation phrase mismatch", "CONFIRMATION_MISMATCH")
         parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
         if not isinstance(parameters, dict):
-            raise RunbookError("Runbook parameters must be an object", "PARAMETERS_INVALID")
+            raise RunbookError(
+                "Runbook parameters must be an object", "PARAMETERS_INVALID"
+            )
         intent = parameters.get("executionIntentObject")
         if (
             not isinstance(intent, dict)
@@ -374,8 +425,12 @@ def main() -> int:
                 "EXECUTION_INTENT_INVALID",
             )
         expected_uid = parameters.get("expectedIngressUid")
-        if expected_uid is not None and (not isinstance(expected_uid, str) or not expected_uid):
-            raise RunbookError("expectedIngressUid must be a non-empty string", "PARAMETERS_INVALID")
+        if expected_uid is not None and (
+            not isinstance(expected_uid, str) or not expected_uid
+        ):
+            raise RunbookError(
+                "expectedIngressUid must be a non-empty string", "PARAMETERS_INVALID"
+            )
         execute_requested = parameters.get("execute")
         if execute_requested not in (None, True, False):
             raise RunbookError("execute must be a boolean", "PARAMETERS_INVALID")
@@ -418,9 +473,11 @@ def main() -> int:
             emit(
                 "FAILED",
                 correlation_id,
-                "MCP postgres ingress repoint failed; rollback attempted"
-                if state["patchIssued"]
-                else "MCP postgres ingress repoint failed before any live write",
+                (
+                    "MCP postgres ingress repoint failed; rollback attempted"
+                    if state["patchIssued"]
+                    else "MCP postgres ingress repoint failed before any live write"
+                ),
                 errorCode=getattr(error, "error_code", "RUNBOOK_EXECUTION_FAILED"),
                 error=str(error),
                 patchIssued=state["patchIssued"],
@@ -438,13 +495,23 @@ def main() -> int:
         )
         return 0
     except json.JSONDecodeError as error:
-        emit("FAILED", correlation_id, f"Invalid runbook parameters JSON: {error}", errorCode="PARAMETERS_INVALID")
+        emit(
+            "FAILED",
+            correlation_id,
+            f"Invalid runbook parameters JSON: {error}",
+            errorCode="PARAMETERS_INVALID",
+        )
         return 10
     except RunbookError as error:
         emit("FAILED", correlation_id, str(error), errorCode=error.error_code)
         return 10
     except (subprocess.TimeoutExpired, OSError) as error:
-        emit("FAILED", correlation_id, f"kubectl invocation failed: {error}", errorCode="KUBECTL_FAILED")
+        emit(
+            "FAILED",
+            correlation_id,
+            f"kubectl invocation failed: {error}",
+            errorCode="KUBECTL_FAILED",
+        )
         return 10
 
 

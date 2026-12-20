@@ -125,7 +125,7 @@ data:
     REDIS=korenet-redis.redis.cache.windows.net:6380
     # Azure Service Bus - replaces RabbitMQ
     AZURE_SERVICEBUS=korenet-sbus-alias.servicebus.windows.net
-    
+
     # Security Configuration
     SECURITY_LEVEL=MAXIMUM
     ORCHESTRATION_MODE=EXTENDED

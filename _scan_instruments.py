@@ -5,13 +5,48 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
 from _sql_env import connect  # noqa: E402
 
 KEYWORDS = [
-    'bond', 'cert', 'token', 'credit', 'card', 'instrument',
-    'warrant', 'note', 'facility', 'fund', 'asset', 'security',
-    'collateral', 'escrow', 'sovereign', 'treasury', 'ledger',
-    'isin', 'cusip', 'policy', 'contract', 'guarantee', 'letter',
-    'debenture', 'equity', 'share', 'gold', 'commodity', 'ncd',
-    'deposit', 'bill', 'tranche', 'loan', 'line', 'limit', 'lien',
-    'swap', 'option', 'future', 'derivative', 'spv', 'trust',
+    "bond",
+    "cert",
+    "token",
+    "credit",
+    "card",
+    "instrument",
+    "warrant",
+    "note",
+    "facility",
+    "fund",
+    "asset",
+    "security",
+    "collateral",
+    "escrow",
+    "sovereign",
+    "treasury",
+    "ledger",
+    "isin",
+    "cusip",
+    "policy",
+    "contract",
+    "guarantee",
+    "letter",
+    "debenture",
+    "equity",
+    "share",
+    "gold",
+    "commodity",
+    "ncd",
+    "deposit",
+    "bill",
+    "tranche",
+    "loan",
+    "line",
+    "limit",
+    "lien",
+    "swap",
+    "option",
+    "future",
+    "derivative",
+    "spv",
+    "trust",
 ]
 
 # Azure SQL: the former databases (korenet_fabric, korenet, korenet_payments,
@@ -33,21 +68,25 @@ def scan(conn, db):
     )
     results = []
     for s in schemas:
-        sc = s['schema_name']
+        sc = s["schema_name"]
         tables = conn.fetch(
             "SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES "
-            "WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'", sc
+            "WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE'",
+            sc,
         )
         for t in tables:
-            tname = t['table_name'].lower()
+            tname = t["table_name"].lower()
             if any(k in tname for k in KEYWORDS):
                 try:
-                    cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(t["table_name"])}')
+                    cnt = conn.fetchval(
+                        f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(t["table_name"])}'
+                    )
                     if cnt and cnt > 0:
-                        results.append((db, sc, t['table_name'], cnt))
+                        results.append((db, sc, t["table_name"], cnt))
                 except Exception:
                     pass
     return results
+
 
 def main():
     all_results = []
@@ -67,5 +106,5 @@ def main():
     for db, sc, tbl, cnt in all_results:
         print(f"{db:<22} {sc:<22} {tbl:<50} {cnt:>8,}")
 
-main()
 
+main()

@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone
 
 import requests
+
 # W12-FINAL-AUDIT — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
 # backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
@@ -100,7 +101,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -128,7 +130,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -146,24 +150,41 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
 
 
@@ -176,16 +197,19 @@ def _w12_requests_post():
 # ---------------------------------------------------------------------------
 def _w12_requests_put():
     import requests as _w12_requests
+
     return _w12_requests.put
 
 
 def _w12_requests_patch():
     import requests as _w12_requests
+
     return _w12_requests.patch
 
 
 def _w12_requests_request():
     import requests as _w12_requests
+
     return _w12_requests.request
 
 
@@ -211,21 +235,22 @@ def _w12_request(method, url, **kwargs):
 def _w12_session_post(session):
     def _send(url, **kwargs):
         return _w12_post(url, _session=session, **kwargs)
+
     return _send
 
 
 def _w12_session_put(session):
     def _send(url, **kwargs):
         return _w12_post(url, _post_fn=session.put, **kwargs)
+
     return _send
 
 
 def _w12_session_patch(session):
     def _send(url, **kwargs):
         return _w12_post(url, _post_fn=session.patch, **kwargs)
+
     return _send
-
-
 
 
 class KoreNetProductionCardFunding:

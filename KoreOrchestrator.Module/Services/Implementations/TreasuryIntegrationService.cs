@@ -47,9 +47,9 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
     public async Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
         var operationId = GenerateOperationId("RESERVE");
-        
+
         _logger.LogInformation(
-            "Treasury: Reserving funds for KoreId={KoreId}, Amount={Amount} {Currency}, VaultId={VaultId}, OperationId={OperationId}", 
+            "Treasury: Reserving funds for KoreId={KoreId}, Amount={Amount} {Currency}, VaultId={VaultId}, OperationId={OperationId}",
             request.KoreId, request.Amount, request.Currency, request.VaultId, operationId);
 
         try
@@ -111,9 +111,9 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
     public async Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
         var operationId = GenerateOperationId("RELEASE");
-        
+
         _logger.LogInformation(
-            "Treasury: Releasing funds for KoreId={KoreId}, Amount={Amount} {Currency}, OperationId={OperationId}", 
+            "Treasury: Releasing funds for KoreId={KoreId}, Amount={Amount} {Currency}, OperationId={OperationId}",
             request.KoreId, request.Amount, request.Currency, operationId);
 
         try
@@ -173,8 +173,8 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
     public async Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default)
     {
         var operationId = GenerateOperationId("BALANCE");
-        
-        _logger.LogInformation("Treasury: Getting balance for VaultId={VaultId}, OperationId={OperationId}", 
+
+        _logger.LogInformation("Treasury: Getting balance for VaultId={VaultId}, OperationId={OperationId}",
             request.VaultId, operationId);
 
         try

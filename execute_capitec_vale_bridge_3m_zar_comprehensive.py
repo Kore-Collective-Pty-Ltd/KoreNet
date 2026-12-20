@@ -19,7 +19,6 @@ from typing import Any, Dict, List
 import requests
 import urllib3
 
-
 # ---------------------------------------------------------------------------
 # W10-FINAL-SWEEP — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
@@ -109,7 +108,8 @@ def _w10_guard():
 def _w10_pid(endpoint, site, body):
     canon = _w10_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -155,20 +155,38 @@ def _w10_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g, _pid, _instruction, _w10_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
+
+
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 from requests.exceptions import RequestException

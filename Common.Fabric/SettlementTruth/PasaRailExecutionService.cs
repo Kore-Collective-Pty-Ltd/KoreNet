@@ -21,69 +21,69 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// PASA Rail Execution Service
-    /// 
+    ///
     /// This service ACTUALLY EXECUTES the PASA rail crossing by:
     /// 1. Connecting to PASA clearing infrastructure
     /// 2. Submitting transactions to the appropriate rail
     /// 3. Communicating with the node desk
     /// 4. Receiving and processing clearing confirmations
     /// 5. Broadcasting to ULL hub nodes when crossing is confirmed
-    /// 
+    ///
     /// PASA CLEARING INFRASTRUCTURE:
     /// =============================
-    /// 
+    ///
     /// SAMOS (South African Multiple Option Settlement):
     /// - Operated by: SARB (South African Reserve Bank)
     /// - Endpoint: SARB SAMOS Gateway
     /// - Protocol: ISO 20022 / SWIFT
     /// - Settlement: Real-time gross settlement
-    /// 
+    ///
     /// EFT (Electronic Funds Transfer):
     /// - Operated by: BankservAfrica
     /// - Endpoint: BankservAfrica EFT Gateway
     /// - Protocol: NACHA / ISO 20022
     /// - Settlement: Batch clearing (T+1/T+2)
-    /// 
+    ///
     /// RTC (Real-Time Clearing):
     /// - Operated by: BankservAfrica
     /// - Endpoint: BankservAfrica RTC Gateway
     /// - Protocol: ISO 20022
     /// - Settlement: Real-time
-    /// 
+    ///
     /// PayShap:
     /// - Operated by: BankservAfrica
     /// - Endpoint: BankservAfrica PayShap Gateway
     /// - Protocol: ISO 20022
     /// - Settlement: Real-time
-    /// 
+    ///
     /// NODE DESK CROSSING FLOW:
     /// ========================
-    /// 
+    ///
     /// 1. SUBMIT_TO_RAIL
     ///    - Format message according to rail protocol
     ///    - Sign with LICK authentication
     ///    - Submit to PASA rail gateway
-    /// 
+    ///
     /// 2. RAIL_ACKNOWLEDGMENT
     ///    - Receive ACK from rail gateway
     ///    - Store rail reference number
-    /// 
+    ///
     /// 3. NODE_DESK_RECEIPT
     ///    - Node desk receives transaction
     ///    - Validates transaction details
-    /// 
+    ///
     /// 4. CLEARING_PROCESS
     ///    - Transaction enters clearing queue
     ///    - Netting/settlement calculation
-    /// 
+    ///
     /// 5. SETTLEMENT_CONFIRMATION
     ///    - Settlement confirmed by SARB/BankservAfrica
     ///    - Final funds movement
-    /// 
+    ///
     /// 6. NODE_DESK_CROSSING_CONFIRMED
     ///    - Node desk confirms crossing
     ///    - NOW credit/posted status can be set
-    /// 
+    ///
     /// 7. HUB_NODE_BROADCAST
     ///    - Broadcast to all 6 ULL hub nodes
     ///    - UETR visibility confirmed
@@ -352,7 +352,7 @@ namespace Common.Fabric.SettlementTruth
             }
 
             crossingState.Status = PasaRailCrossingStatusEnum.SUBMITTED_TO_RAIL;
-            
+
             var railSubmissionResult = await SubmitToRailGatewayAsync(
                 gateway, railMessage, signature, timestamp, ct);
 
@@ -382,7 +382,7 @@ namespace Common.Fabric.SettlementTruth
             // Step 5: Wait for rail acknowledgment
             _logger.LogInformation("Step 5: Waiting for rail acknowledgment");
             crossingState.Status = PasaRailCrossingStatusEnum.AWAITING_ACKNOWLEDGMENT;
-            
+
             // For real-time rails, we get immediate acknowledgment
             // For batch rails (EFT), we wait for callback
             // Real-time rails acknowledge synchronously. Clearing, settlement and the

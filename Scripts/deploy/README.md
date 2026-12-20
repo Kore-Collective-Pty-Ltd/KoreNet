@@ -1,7 +1,7 @@
 # Go-live deployment
 
 Production deploys use **Azure DevOps Pipelines** reading YAML from this **GitHub repo**.
-Do not mirror code into Azure Repos  register pipelines against GitHub directly.
+Do not mirror code into Azure Repos  register pipelines against GitHub directly.
 
 See [.azure/pipelines/README.md](../../.azure/pipelines/README.md) for ADO setup.
 
@@ -36,7 +36,7 @@ chmod +x Scripts/deploy/*.sh
 
 ## GitHub Actions
 
-Deploy workflows are **disabled**  use ADO Pipelines or local scripts:
+Deploy workflows are **disabled**  use ADO Pipelines or local scripts:
 
 - `.github/workflows/go-live-korenet-api-deploy.yml`
 - `.github/workflows/korenet-infrastructure-fastapi-deploy.yml`

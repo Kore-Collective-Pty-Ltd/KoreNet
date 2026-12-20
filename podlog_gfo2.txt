@@ -137,7 +137,7 @@ warn: KoreOrchestrator.Module.Services.Implementations.GlobalMeshIntegrationServ
 info: KoreNet.Sentinel.Services.SentinelModeService[0]
       SENTINEL_MODE: Initialized with mode Autonomous, policy boundary FullAutonomous
 info: CoreBanking.Connectors.Module.Services.ConnectorRegistryService[0]
-      ConnectorRegistry initialized with 0 connectors: 
+      ConnectorRegistry initialized with 0 connectors:
 info: KoreNet.API.Services.ProductionEndpointResolver[0]
       Resolving production endpoint gfo/execute for LedgerSyncOrchestrator
 info: System.Net.Http.HttpClient.FleetHealth.LogicalHandler[100]

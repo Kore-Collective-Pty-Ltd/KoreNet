@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
                     hasBeneficiaryMetadata = request.Metadata?.ContainsKey("beneficiary_vault_id") == true
                 });
 
-                if (request.Metadata != null && 
+                if (request.Metadata != null &&
                     request.Metadata.ContainsKey("beneficiary_vault_id") &&
                     request.Status == "completed" &&
                     request.Data != null)
@@ -657,7 +657,7 @@ namespace KoreNet.API.Services
 
                 // LICK signature format: HMAC-SHA256(payload + "\n" + timestamp)
                 var message = $"{payload}\n{timestamp}";
-                var absaWebhookSecret = Environment.GetEnvironmentVariable("ABSA_WEBHOOK_SECRET") ?? 
+                var absaWebhookSecret = Environment.GetEnvironmentVariable("ABSA_WEBHOOK_SECRET") ??
                     Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "";
 
                 if (string.IsNullOrEmpty(absaWebhookSecret))

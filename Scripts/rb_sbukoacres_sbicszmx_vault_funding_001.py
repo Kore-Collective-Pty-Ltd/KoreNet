@@ -440,7 +440,10 @@ def phase_credit(params: dict, corr: str) -> int:
                 if str(REPO) not in sys.path:
                     sys.path.insert(0, str(REPO))
                 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
-                require_autonomy(cur, "SBUKOACRES_SBICSZMX_VAULT_CREDIT", dialect="mssql")
+
+                require_autonomy(
+                    cur, "SBUKOACRES_SBICSZMX_VAULT_CREDIT", dialect="mssql"
+                )
 
             for i, leg in enumerate(legs):
                 entry_id = leg.get("statementEntryId")

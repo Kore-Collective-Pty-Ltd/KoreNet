@@ -33,9 +33,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from ..banking_rails.base import (
-    BankingRailType,
-)
+from ..banking_rails.base import BankingRailType
 from ..banking_rails.base import PaymentRequest as RailPaymentRequest
 from ..banking_rails.base import PaymentStatus as RailPaymentStatus
 from ..banking_rails.rail_dispatcher import RailDispatcher
@@ -778,7 +776,7 @@ class KorePaymentInterceptor:
             broadcast = self.monitoring_fabric.broadcast_visibility(
                 kore_id=kore_id,
                 uetr=txn.uetr,
-                status = "NOT_EVIDENCED",
+                status="NOT_EVIDENCED",
                 beneficiary_name=beneficiary_name,
                 amount=amount,
                 currency=currency,
@@ -839,7 +837,7 @@ class KorePaymentInterceptor:
             self.kore_now.update_dashboard(
                 kore_id=kore_id,
                 uetr=txn.uetr,
-                status = "UNCONFIRMED",
+                status="UNCONFIRMED",
                 data={
                     "paypack": paypack["paypack_id"],
                     "settlement": settlement["settlement_id"],

@@ -51,6 +51,7 @@ import event_lineage as elg  # noqa: E402
 import exchange_network as ex  # noqa: E402
 import governance_constitution as gc  # noqa: E402
 import koreid  # noqa: E402
+import life_fleet  # noqa: E402
 import monetary_ledger as ml  # noqa: E402
 import netting as nt  # noqa: E402
 import policy_engine as pe  # noqa: E402
@@ -65,7 +66,6 @@ import trust_registry as tr  # noqa: E402
 import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
-import life_fleet  # noqa: E402
 
 # Canonical payment-truth controls (same shared dir already on sys.path).
 # Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
@@ -343,9 +343,7 @@ def _get_transfer_dedupe() -> "Optional[Any]":
         return None
     try:
         path = (os.environ.get("LIFE_DEDUPE_PATH") or "").strip()
-        store = (
-            _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
-        )
+        store = _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
         _transfer_dedupe = _pt.PaymentDedupe(store)
     except Exception:  # noqa: BLE001 - degrade to no canonical dedupe
         _transfer_dedupe = None
@@ -439,9 +437,7 @@ def _record_transfer_leg(entry: Any, corr: str, kind: str) -> "Optional[str]":
             kind,
             details={"correlationId": corr, "unit": UNIT},
         )
-        ledger.transition(
-            leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id
-        )
+        ledger.transition(leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id)
         return leg.leg_id
     except Exception:  # noqa: BLE001 - leg bookkeeping never masks the transfer
         return None
@@ -1275,15 +1271,17 @@ def beneficiary_advance(workflow_id: str) -> Dict[str, Any]:
     try:
         wf = WORKFLOWS.advance(workflow_id, actor="api")
     except life_fleet.WorkflowError as exc:
-        status = 404 if exc.code == "not_found" else (
-            409 if exc.code in ("terminal", "step_failed") else 422)
+        status = (
+            404
+            if exc.code == "not_found"
+            else (409 if exc.code in ("terminal", "step_failed") else 422)
+        )
         raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
     return {"workflow": wf, "correlationId": corr}
 
 
 @app.post("/api/v1/beneficiaries/{workflow_id}/reject")
-def beneficiary_reject(workflow_id: str,
-                       reason: str = "") -> Dict[str, Any]:
+def beneficiary_reject(workflow_id: str, reason: str = "") -> Dict[str, Any]:
     corr = _corr(None)
     try:
         wf = WORKFLOWS.reject(workflow_id, actor="api", reason=reason)

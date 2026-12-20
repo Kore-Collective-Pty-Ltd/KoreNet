@@ -9,7 +9,7 @@ UETR          : c4e3def4-023c-4406-8814-14837d7bd9ea
 To Account    : 021097763
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:17Z
 Entry Dir     : CREDIT

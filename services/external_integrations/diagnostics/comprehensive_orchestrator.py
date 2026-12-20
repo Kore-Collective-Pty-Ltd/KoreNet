@@ -4,22 +4,22 @@ Comprehensive Multi-Level Orchestration System for KoreNet
 Enhanced orchestration capabilities for every expertise level with advanced features
 """
 
-import os
+import asyncio
 import json
 import logging
-import asyncio
-from typing import Dict, Any, List, Optional, Callable
+import os
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional
 
 try:
-    from .military_orchestrator import MilitaryOrchestrator
     from .enterprise_orchestrator import ExpertiseLevel
+    from .military_orchestrator import MilitaryOrchestrator
     from .military_security import MilitarySecurityModule
 except ImportError:
-    from military_orchestrator import MilitaryOrchestrator
     from enterprise_orchestrator import ExpertiseLevel
+    from military_orchestrator import MilitaryOrchestrator
     from military_security import MilitarySecurityModule
 
 
@@ -331,9 +331,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 "progress streaming is not instrumented in this orchestrator"
             ),
             "auto_troubleshooting": {
-                "issues_detected": sum(
-                    1 for ok in stage_results.values() if not ok
-                ),
+                "issues_detected": sum(1 for ok in stage_results.values() if not ok),
                 "recommendations": await self._generate_recommendations(base_result),
             },
         }
@@ -349,9 +347,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
             "parallel_integration": {
                 "status": "MEASURED",
                 "integrations": integrations,
-                "systems_integrated": sum(
-                    1 for v in integrations.values() if v
-                ),
+                "systems_integrated": sum(1 for v in integrations.values() if v),
             },
             "batch_processing": self._not_implemented(
                 "no batch processor queue exists in this service"
@@ -425,9 +421,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 "report_path": compliance.get("compliance_report_path"),
                 "report_generated": compliance.get("compliance_report_generated"),
             },
-            "sla_management": self._not_implemented(
-                "no SLA telemetry source is wired"
-            ),
+            "sla_management": self._not_implemented("no SLA telemetry source is wired"),
         }
 
     async def _enhance_world_expert_level(

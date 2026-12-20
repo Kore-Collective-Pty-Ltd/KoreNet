@@ -99,4 +99,4 @@ python Scripts/generate_full_payroll_audit_pack.py --period 2026-06 --register-o
 ```
 
 Emergency payroll orchestrator resume (payments dispatch) remains gated on PNR
-preflight and operator confirmation  see `RB-EMERGENCY-PAYROLL-SOV-001`.
+preflight and operator confirmation  see `RB-EMERGENCY-PAYROLL-SOV-001`.

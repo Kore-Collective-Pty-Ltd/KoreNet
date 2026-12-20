@@ -12,7 +12,6 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from korenet_infrastructure.api._sovereign_gate import emit_error_event, utc_now
 from korenet_infrastructure.middleware.auth_middleware import bearer_auth_dependency
 
-
 router = APIRouter(
     prefix="/api/korenet/orchestrator/sovereign-bank",
     tags=["Sovereign Bank Connectivity"],
@@ -103,7 +102,11 @@ ACTION_SPECS: Dict[str, Dict[str, Any]] = {
         "kind": "propose",
         "label": "APIM pairing",
         "runbookId": "RB-SOVEREIGN-APIM-PAIR-777",
-        "required": ("azureApimResourceId", "azureApimGatewayUrl", "azureManagedIdentityId"),
+        "required": (
+            "azureApimResourceId",
+            "azureApimGatewayUrl",
+            "azureManagedIdentityId",
+        ),
     },
     "CERT_PROFILES_VALIDATE": {
         "kind": "validate",
@@ -248,7 +251,11 @@ def _evidence(payload: Mapping[str, Any]) -> tuple[Dict[str, bool], list[str]]:
         raw_gates = {}
     for gate in PRODUCTION_GATES:
         value = raw_gates.get(gate)
-        gates[gate] = value is True or str(value).strip().lower() in {"true", "pass", "verified"}
+        gates[gate] = value is True or str(value).strip().lower() in {
+            "true",
+            "pass",
+            "verified",
+        }
         if not gates[gate]:
             missing.append(gate)
     return gates, missing
@@ -262,7 +269,9 @@ def _verified_external_evidence(value: Any) -> tuple[list[Dict[str, Any]], list[
     reasons: list[str] = []
     for index, reference in enumerate(value):
         if not isinstance(reference, Mapping):
-            reasons.append(f"Evidence reference {index} must be an authenticated evidence object")
+            reasons.append(
+                f"Evidence reference {index} must be an authenticated evidence object"
+            )
             continue
         evidence_id = str(reference.get("evidenceId") or "").strip()
         sha256 = str(reference.get("sha256") or "").strip().lower()
@@ -281,13 +290,15 @@ def _verified_external_evidence(value: Any) -> tuple[list[Dict[str, Any]], list[
                 f"Evidence reference {index} is missing issuer, SHA-256, gate, evidenceId or verified status"
             )
             continue
-        verified.append({
-            "evidenceId": evidence_id,
-            "sha256": sha256,
-            "issuer": issuer,
-            "status": status,
-            "gate": gate,
-        })
+        verified.append(
+            {
+                "evidenceId": evidence_id,
+                "sha256": sha256,
+                "issuer": issuer,
+                "status": status,
+                "gate": gate,
+            }
+        )
     return verified, reasons
 
 
@@ -327,7 +338,9 @@ def _evaluate_card_action(
             merged.get("evidenceReferences")
         )
         if verify_refs_only and not evidence_refs and not evidence_errors:
-            evidence_errors = ["Authenticated external evidence references are required"]
+            evidence_errors = [
+                "Authenticated external evidence references are required"
+            ]
         blocking.extend(evidence_errors)
         covered = {str(ref.get("gate")) for ref in evidence_refs}
         for gate in evidence_gates:
@@ -387,9 +400,7 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
         or f"SBC-{uuid.uuid4().hex[:16].upper()}"
     )
     verb = str(
-        merged.get("verb")
-        or merged.get("action")
-        or "korenet.sovereign.bank.install"
+        merged.get("verb") or merged.get("action") or "korenet.sovereign.bank.install"
     )
     if verb not in EVALUATED_VERBS:
         raise HTTPException(status_code=400, detail="Unsupported sovereign-bank verb")
@@ -410,8 +421,7 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
             decision = "HOLD"
             runbook_id = None
             blocking = [
-                f"Missing or unverified production gate: {gate}"
-                for gate in missing
+                f"Missing or unverified production gate: {gate}" for gate in missing
             ]
         elif bank_profile == "UNKNOWN" or bank_environment == "UNKNOWN":
             decision = "HOLD"
@@ -420,7 +430,9 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
         elif evidence_errors or not external_refs:
             decision = "HOLD"
             runbook_id = None
-            blocking = evidence_errors or ["Authenticated external evidence references are required"]
+            blocking = evidence_errors or [
+                "Authenticated external evidence references are required"
+            ]
         else:
             decision = "READY_FOR_HUMAN_CONFIRMATION"
             runbook_id = "RB-SOVEREIGN-BANK-GO-LIVE-777"
@@ -434,8 +446,7 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
             decision = "PROPOSED"
             runbook_id = "RB-SOVEREIGN-BANK-INSTALL-777"
             blocking = [
-                f"Missing or unverified production gate: {gate}"
-                for gate in missing
+                f"Missing or unverified production gate: {gate}" for gate in missing
             ]
 
     return {
@@ -552,7 +563,9 @@ async def sovereign_bank_invoke(
     ]
     if result.get("action"):
         facts.insert(1, {"title": "Action", "value": str(result["action"])})
-        facts.insert(2, {"title": "Action kind", "value": str(result.get("actionKind") or "")})
+        facts.insert(
+            2, {"title": "Action kind", "value": str(result.get("actionKind") or "")}
+        )
     for reason in result["blockingReasons"][:8]:
         facts.append({"title": "Hold", "value": reason})
 

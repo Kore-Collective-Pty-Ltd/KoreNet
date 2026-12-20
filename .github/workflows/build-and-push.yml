@@ -95,22 +95,22 @@ jobs:
             echo 'matrix_json=["korenet-api"]' >> $GITHUB_OUTPUT
             exit 0
           fi
-          
+
           # Try to parse modules.json, with multiple fallback approaches
           SERVICES=$(jq -r '.[].name' modules.json 2>/dev/null | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]' 2>/dev/null)
-          
+
           # Validate the result
           if [[ -z "$SERVICES" || "$SERVICES" == "[]" || "$SERVICES" == "null" || "$SERVICES" == '[""]' ]]; then
             echo "Matrix generation failed or empty, using fallback"
             SERVICES='["korenet-api"]'
           fi
-          
+
           # Ensure we always have valid JSON array
           if ! echo "$SERVICES" | jq empty 2>/dev/null; then
             echo "Invalid JSON, using fallback"
             SERVICES='["korenet-api"]'
           fi
-          
+
           echo "matrix_json=$SERVICES" >> $GITHUB_OUTPUT
           echo "Generated matrix: $SERVICES"
           echo "Service count: $(echo $SERVICES | jq '. | length' 2>/dev/null || echo 1)"
@@ -157,12 +157,12 @@ jobs:
           else
             CHANGED=""
           fi
-          
+
           if [[ -z "${CHANGED}" ]]; then
             echo "skip_build=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          
+
           # Check if all changes are documentation files
           DOCS_ONLY=true
           while IFS= read -r f; do
@@ -173,7 +173,7 @@ jobs:
               break
             fi
           done <<< "${CHANGED}"
-          
+
           if [[ "$DOCS_ONLY" == "true" ]]; then
             echo "skip_build=true" >> $GITHUB_OUTPUT
             echo "Only documentation files changed, skipping build/deploy steps"
@@ -421,12 +421,12 @@ jobs:
         run: |
           RELEASE=${{ matrix.service }}
           CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
-          
+
           if [[ -f "$CHART_DIR/Chart.yaml" ]]; then
             CHART_TYPE=$(grep "^type:" "$CHART_DIR/Chart.yaml" | awk '{print $2}' || echo "application")
             echo "chart_type=$CHART_TYPE" >> $GITHUB_OUTPUT
             echo "Chart type for $RELEASE: $CHART_TYPE"
-            
+
             if [[ "$CHART_TYPE" == "library" ]]; then
               echo "skip_deployment=true" >> $GITHUB_OUTPUT
               echo "Skipping $RELEASE - library charts are not deployable"
@@ -481,7 +481,7 @@ jobs:
 
           if [[ -d "$CHART_DIR" ]]; then
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
-            
+
             # Check if container image exists for services that need it
             VERSION="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
 
@@ -499,7 +499,7 @@ jobs:
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
               fi
             fi
-            
+
             # Deploy with extended timeout and better error handling
             helm upgrade --install $RELEASE $CHART_DIR \
               --namespace $NAMESPACE \
@@ -516,7 +516,7 @@ jobs:
                 kubectl describe pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
                 exit 1
               }
-              
+
             echo "Successfully deployed $RELEASE"
           else
             echo "Skipping Helm deployment for $RELEASE (no chart found at $CHART_DIR)"

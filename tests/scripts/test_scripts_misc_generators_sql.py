@@ -135,10 +135,24 @@ def test_ported_file_has_no_pg_guard_hits(rel):
 # --------------------------------------------------------------------------- #
 PLACEHOLDER = "SIMULATED-PLACEHOLDER-" + "ab" * 32
 COLS = [
-    "uetr", "customer_kore_id", "asset", "recipient", "destination_vault",
-    "minted_amount", "outstanding", "fiat_redeemed", "proceeds_captured",
-    "minted_at", "settled_at", "status", "rail_ref", "tx_hash_mint",
-    "tx_hash_settle", "tx_hash_redeem", "tx_hash_proceeds", "receipt_nft_token_id",
+    "uetr",
+    "customer_kore_id",
+    "asset",
+    "recipient",
+    "destination_vault",
+    "minted_amount",
+    "outstanding",
+    "fiat_redeemed",
+    "proceeds_captured",
+    "minted_at",
+    "settled_at",
+    "status",
+    "rail_ref",
+    "tx_hash_mint",
+    "tx_hash_settle",
+    "tx_hash_redeem",
+    "tx_hash_proceeds",
+    "receipt_nft_token_id",
 ]
 
 
@@ -146,8 +160,12 @@ def _tranche_row(uetr, mint):
     from decimal import Decimal
 
     values = dict.fromkeys(COLS)
-    values.update(uetr=uetr, minted_amount=Decimal("1000000.12345678"),
-                  status="SETTLED", tx_hash_mint=mint)
+    values.update(
+        uetr=uetr,
+        minted_amount=Decimal("1000000.12345678"),
+        status="SETTLED",
+        tx_hash_mint=mint,
+    )
     return values
 
 
@@ -179,9 +197,14 @@ def test_scan_sql_reports_error_without_raising(monkeypatch):
 def _finding(uetr="u'1; DROP TABLE x--"):
     cls = recon.classify_hash(PLACEHOLDER)
     return recon.RecordFinding(
-        store=recon.SQL_STORE, locator=uetr, record={},
-        hashes=[recon.HashFinding("tx_hash_mint", PLACEHOLDER, cls,
-                                  recon.hash_is_evidence_invalid(cls))],
+        store=recon.SQL_STORE,
+        locator=uetr,
+        record={},
+        hashes=[
+            recon.HashFinding(
+                "tx_hash_mint", PLACEHOLDER, cls, recon.hash_is_evidence_invalid(cls)
+            )
+        ],
         recommended_action=recon.RECOMMEND_QUARANTINE,
     )
 
@@ -206,9 +229,13 @@ def test_apply_sql_is_parameterised_single_transaction(monkeypatch):
     assert calls["autocommit"] is False and conn.committed and not conn.rolled_back
     sqls = [s for s, _ in conn.executed]
     assert "OBJECT_ID" in sqls[0]
-    assert sqls[1].startswith("UPDATE dbo.payment_mirror_tranches SET [tx_hash_mint] = NULL")
+    assert sqls[1].startswith(
+        "UPDATE dbo.payment_mirror_tranches SET [tx_hash_mint] = NULL"
+    )
     assert "MERGE dbo.payment_mirror_tranche_quarantine" in sqls[2]
-    assert sqls[3].startswith("INSERT INTO dbo.payment_mirror_tranche_reconciliation_audit")
+    assert sqls[3].startswith(
+        "INSERT INTO dbo.payment_mirror_tranche_reconciliation_audit"
+    )
     # untrusted values only ever travel as bound parameters
     for sql, params in conn.executed[1:]:
         assert uetr not in sql and "o'wner" not in sql
@@ -235,9 +262,19 @@ def test_apply_sql_refuses_non_hash_column(monkeypatch):
 
 def test_apply_gate_still_requires_confirm(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(recon, "scan_files", lambda roots, exclude=None: ([], []))
-    monkeypatch.setattr(recon, "apply_sql", lambda *a, **k: pytest.fail("must not apply"))
-    rc = recon.main(["--no-db", "--sql-connection", "Server=x", "--apply",
-                     "--out", str(tmp_path / "r.json")])
+    monkeypatch.setattr(
+        recon, "apply_sql", lambda *a, **k: pytest.fail("must not apply")
+    )
+    rc = recon.main(
+        [
+            "--no-db",
+            "--sql-connection",
+            "Server=x",
+            "--apply",
+            "--out",
+            str(tmp_path / "r.json"),
+        ]
+    )
     assert rc == 2
     assert "REFUSED" in capsys.readouterr().err
 
@@ -247,8 +284,12 @@ def test_apply_gate_still_requires_confirm(monkeypatch, tmp_path, capsys):
 # --------------------------------------------------------------------------- #
 def test_scanner_cursor_is_select_only():
     cur = scan._ReadOnlyCursor(FakeCursor(FakeConn()))
-    for stmt in ("UPDATE dbo.t SET a = 1", "DELETE FROM dbo.t",
-                 "SELECT 1; DROP TABLE dbo.t", "EXEC sp_who"):
+    for stmt in (
+        "UPDATE dbo.t SET a = 1",
+        "DELETE FROM dbo.t",
+        "SELECT 1; DROP TABLE dbo.t",
+        "EXEC sp_who",
+    ):
         with pytest.raises(scan.ReadOnlyViolation):
             cur.execute(stmt)
     cur.execute("SELECT 1")
@@ -263,8 +304,12 @@ def test_scanner_connect_uses_sql_env(monkeypatch):
 
 
 def test_discover_tables_uses_information_schema_in_list():
-    conn = FakeConn(lambda sql, p: ([("dbo", "payment_mirror_tranches"),
-                                     ("fabric", "unrelated")], None))
+    conn = FakeConn(
+        lambda sql, p: (
+            [("dbo", "payment_mirror_tranches"), ("fabric", "unrelated")],
+            None,
+        )
+    )
     cur = scan._ReadOnlyCursor(FakeCursor(conn))
     out = scan.discover_tables(cur, ["dbo", "fabric"], None)
     sql, params = conn.executed[0]
@@ -272,14 +317,19 @@ def test_discover_tables_uses_information_schema_in_list():
     assert params == ("dbo", "fabric")
     assert out == [("dbo", "payment_mirror_tranches")]
     assert scan.discover_tables(cur, [], ["payment_mirror_tranches"]) == [
-        ("dbo", "payment_mirror_tranches")]
+        ("dbo", "payment_mirror_tranches")
+    ]
 
 
 def test_scan_table_emits_tsql(monkeypatch):
     def responder(sql, params):
         if "INFORMATION_SCHEMA.COLUMNS" in sql and "DATA_TYPE FROM" not in sql:
-            return [("uetr", "nvarchar"), ("tx_hash_mint", "nvarchar"),
-                    ("status", "nvarchar"), ("amount", "decimal")], None
+            return [
+                ("uetr", "nvarchar"),
+                ("tx_hash_mint", "nvarchar"),
+                ("status", "nvarchar"),
+                ("amount", "decimal"),
+            ], None
         if "TABLE_CONSTRAINTS" in sql:
             return [("uetr",)], None
         if sql.startswith("SELECT TOP (?) [uetr]"):
@@ -290,8 +340,10 @@ def test_scan_table_emits_tsql(monkeypatch):
     cur = scan._ReadOnlyCursor(FakeCursor(conn))
     hits, note = scan.scan_table(cur, "dbo", "payment_mirror_tranches", 5)
     sql, params = conn.executed[-1]
-    assert sql.startswith("SELECT TOP (?) [uetr], [tx_hash_mint], [status] "
-                          "FROM [dbo].[payment_mirror_tranches] WHERE ")
+    assert sql.startswith(
+        "SELECT TOP (?) [uetr], [tx_hash_mint], [status] "
+        "FROM [dbo].[payment_mirror_tranches] WHERE "
+    )
     assert "LIKE ?" in sql and "ILIKE" not in sql and "::text" not in sql
     assert params[0] == 5
     assert "SELECT TOP (1)" in conn.executed[1][0]
@@ -318,8 +370,9 @@ def test_identifier_claims_connect_uses_sql_env(monkeypatch):
     import reconcile_identifier_claims as claims
 
     seen = {}
-    monkeypatch.setattr(_sql_env, "connect",
-                        lambda *a, **k: seen.setdefault("conn", FakeConn()))
+    monkeypatch.setattr(
+        _sql_env, "connect", lambda *a, **k: seen.setdefault("conn", FakeConn())
+    )
     assert claims._connect() is seen["conn"]
     source = Path(claims.__file__).read_text(encoding="utf-8")
     assert "FROM fabric.{table}" in source and "UPDATE fabric.{table}" in source
@@ -356,27 +409,37 @@ def test_comprehensive_deliverables_reads_fabric_pairings(monkeypatch):
 
 
 def test_korenow_summary_queries_are_tsql():
-    src = (ROOT / "generate_korenow_koreiso_summary_and_citibank_topology.py").read_text(
-        encoding="utf-8")
+    src = (
+        ROOT / "generate_korenow_koreiso_summary_and_citibank_topology.py"
+    ).read_text(encoding="utf-8")
     assert "json_value(detail_json, '$.bank')" in src
     assert "from fabric.onboarding_cases" in src
     assert "fabric.[BankAccountPairings]" in src
     assert re.search(r"group by \d", src) is None
-    assert "->>" not in src and "::" not in src.split("def gather", 1)[1].split("def ", 1)[0]
+    assert (
+        "->>" not in src
+        and "::" not in src.split("def gather", 1)[1].split("def ", 1)[0]
+    )
 
 
 def test_uganda_edge_config_database_matches_committed_outputs():
     pytest.importorskip("yaml")
-    if not (ROOT / "korenet_infrastructure" / "sovereign" / "uganda_bank_topology.py").exists():
+    if not (
+        ROOT / "korenet_infrastructure" / "sovereign" / "uganda_bank_topology.py"
+    ).exists():
         pytest.skip("topology module not checked out")
+    import activate_uganda_banks as ug
     import yaml
 
-    import activate_uganda_banks as ug
-
-    expected = {"host": "korenet-sql-san-prod.database.windows.net", "name": "KoreNetProd"}
+    expected = {
+        "host": "korenet-sql-san-prod.database.windows.net",
+        "name": "KoreNetProd",
+    }
     for spec in ug.UG_BANKS_28:
         assert ug.build_edge_node_config(spec)["database"] == expected
-    committed = sorted((ROOT / "Infrastructure" / "edge-nodes" / "configs").glob("uganda_*.yaml"))
+    committed = sorted(
+        (ROOT / "Infrastructure" / "edge-nodes" / "configs").glob("uganda_*.yaml")
+    )
     for path in committed:
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
         if isinstance(doc, dict) and "database" in doc:

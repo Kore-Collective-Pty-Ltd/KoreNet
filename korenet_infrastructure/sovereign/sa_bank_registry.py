@@ -1,4 +1,5 @@
 """South African bank definitions for full sovereign stack (MS/Citi parity)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

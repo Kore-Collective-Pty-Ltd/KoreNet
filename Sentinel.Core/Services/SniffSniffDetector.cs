@@ -141,7 +141,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         if (response.IsSuccessStatusCode)
         {
             _logger.LogInformation("Trigger {TriggerId} successfully quarantined", triggerId);
-            
+
             _activeAlerts.Add(new SecurityAlert
             {
                 Id = Guid.NewGuid(),
@@ -203,7 +203,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         try
         {
             _logger.LogInformation("Analyzing telemetry for trigger {TriggerId}", trigger.Id);
-            
+
             var isNormalBehavior = await AnalyzeTriggerBehavior(trigger);
             if (!isNormalBehavior)
             {
@@ -234,7 +234,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         alertsRequest.Method = HttpMethod.Get;
         alertsRequest.Content = null;
         var response = await _httpClient.SendAsync(alertsRequest);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var alerts = await response.Content.ReadFromJsonAsync<List<SecurityAlert>>();
@@ -274,14 +274,14 @@ public class SniffSniffDetector : ISniffSniffDetector
     private string AnalyzePayloadPattern(JsonElement payload)
     {
         var payloadText = payload.GetRawText() ?? "";
-        
+
         if (payloadText.Contains("payment"))
             return "financial";
         if (payloadText.Contains("deploy"))
             return "infrastructure";
         if (payloadText.Contains("chat"))
             return "communication";
-            
+
         return "unknown";
     }
 }

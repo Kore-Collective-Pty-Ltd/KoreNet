@@ -9,7 +9,7 @@ UETR          : 32541c6d-ecec-48e1-b588-eb30658af9e1
 To Account    : OM880180010650653204017
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:50Z
 Entry Dir     : CREDIT

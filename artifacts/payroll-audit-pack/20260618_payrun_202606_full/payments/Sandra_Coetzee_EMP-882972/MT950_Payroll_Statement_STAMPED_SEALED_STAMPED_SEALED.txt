@@ -9,7 +9,7 @@ UETR          : 2cb0c02a-ad42-4852-81ab-e29b69011822
 To Account    : GB10NAIA07097601200997
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:36Z
 Entry Dir     : CREDIT

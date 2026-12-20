@@ -573,8 +573,8 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
                 var preservationValid = await ValidateEscrowPreservationAsync(request, ct);
                 if (!preservationValid)
                 {
-                    return CreateFailureResponse(request.RequestId, operationId, 
-                        "Escrow preservation validation failed - protected accounts cannot be modified", 
+                    return CreateFailureResponse(request.RequestId, operationId,
+                        "Escrow preservation validation failed - protected accounts cannot be modified",
                         stopwatch.Elapsed, new TreasuryComplianceResult());
                 }
             }

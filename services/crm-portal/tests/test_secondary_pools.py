@@ -1,10 +1,10 @@
 import ast
 import asyncio
+import logging
+import sys
 from contextlib import asynccontextmanager
 from decimal import Decimal
-import logging
 from pathlib import Path
-import sys
 
 import pyodbc
 import pytest
@@ -18,13 +18,13 @@ from import_preflight import (
     exact_payroll_amount,
     require_secondary_schema,
 )
+from main_pool_queries import main_query
 from pool_path_queries import (
     CRYPTO_OUTCOME_SQL,
     PAYROLL_CARD_RECORD_SQL,
     PAYROLL_LINKED_ACCOUNT_SQL,
 )
 from sqlserver_store import Connection, bind_values, connection_string
-from main_pool_queries import main_query
 
 
 class FakeConnection:

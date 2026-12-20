@@ -101,12 +101,17 @@ def _kore_repo_root() -> Path:
 
 def payroll_employee_cap() -> int:
     """Hard cap at 500 employees; env may only lower the limit."""
-    requested = int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(CRM_PAYROLL_EMPLOYEE_HARD_CAP)))
+    requested = int(
+        os.environ.get("PAYROLL_MAX_EMPLOYEES", str(CRM_PAYROLL_EMPLOYEE_HARD_CAP))
+    )
     return min(CRM_PAYROLL_EMPLOYEE_HARD_CAP, max(1, requested))
 
-SOVEREIGN_SALARY_PURPOSE_CODE = os.environ.get(
-    "KORENET_SOVEREIGN_SALARY_PURPOSE_CODE", "SOV-SALARY"
-).strip().upper()
+
+SOVEREIGN_SALARY_PURPOSE_CODE = (
+    os.environ.get("KORENET_SOVEREIGN_SALARY_PURPOSE_CODE", "SOV-SALARY")
+    .strip()
+    .upper()
+)
 
 PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
 PAYSLIP_TEMPLATE_LOCKED = True
@@ -317,9 +322,7 @@ def assert_payroll_config_locked(body: dict[str, Any]) -> None:
             PAYSLIP_TEMPLATE_FILENAME,
             KORE_SOVEREIGN_REGISTRATION_NUMBER,
         ):
-            raise ValueError(
-                f"Payroll policy is locked; cannot change {key} via API"
-            )
+            raise ValueError(f"Payroll policy is locked; cannot change {key} via API")
 
 
 def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, Decimal]:
@@ -334,7 +337,9 @@ def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, Decimal]:
 
             parsed = json.loads(notes)
             if isinstance(parsed, dict):
-                nested = parsed.get("tax_overrides") or parsed.get("statutory_overrides")
+                nested = parsed.get("tax_overrides") or parsed.get(
+                    "statutory_overrides"
+                )
                 if isinstance(nested, dict):
                     return {str(k).upper(): payroll_money(v) for k, v in nested.items()}
         except (json.JSONDecodeError, TypeError, ValueError):
@@ -348,7 +353,9 @@ def payslip_withhold_at_source() -> bool:
     (CRM salary in payroll currency). Statutory lines are not deducted on the slip
     because execution pays that amount without at-source withholding.
     """
-    return os.environ.get("KORENET_PAYROLL_PAYSLIP_WITHHOLD_AT_SOURCE", "").strip().lower() in (
+    return os.environ.get(
+        "KORENET_PAYROLL_PAYSLIP_WITHHOLD_AT_SOURCE", ""
+    ).strip().lower() in (
         "1",
         "true",
         "yes",
@@ -375,10 +382,10 @@ def load_emergency_payment_disbursed_amount(
     currency: str | None = None,
 ) -> Decimal | None:
     """
-    Read the latest emergency-payroll ``payment_record.json`` amount for an employee.
+      Read the latest emergency-payroll ``payment_record.json`` amount for an employee.
 
-    Used when CRM ``salary_usd`` differs from the amount actually paid (e.g. Sturgeon 600k paid
-  vs an inflated CRM salary+benefits figure on an old slip).
+      Used when CRM ``salary_usd`` differs from the amount actually paid (e.g. Sturgeon 600k paid
+    vs an inflated CRM salary+benefits figure on an old slip).
     """
     eid = str(employee_id or "").strip()
     if not eid:
@@ -388,7 +395,9 @@ def load_emergency_payment_disbursed_amount(
     if not evidence.is_dir():
         return None
     want_ccy = (currency or "").strip().upper()
-    runbook = (runbook_id or os.environ.get("KORENET_PAYROLL_EVIDENCE_RUNBOOK") or "").strip()
+    runbook = (
+        runbook_id or os.environ.get("KORENET_PAYROLL_EVIDENCE_RUNBOOK") or ""
+    ).strip()
     run_dirs: list[Path] = []
     if runbook:
         candidate = evidence / runbook
@@ -423,7 +432,11 @@ def load_emergency_payment_disbursed_amount(
                 amt = snap.get("amount")
             if amt is None:
                 continue
-            rec_ccy = str(rec.get("currency") or (rec.get("crmSnapshot") or {}).get("currency") or "").upper()
+            rec_ccy = str(
+                rec.get("currency")
+                or (rec.get("crmSnapshot") or {}).get("currency")
+                or ""
+            ).upper()
             if want_ccy and rec_ccy and rec_ccy != want_ccy:
                 continue
             value = payroll_money(amt)
@@ -449,7 +462,12 @@ def resolve_payslip_disbursement_local(
     """
     if pay_run and pay_run.get("disbursed_amount") is not None:
         return payroll_money(pay_run["disbursed_amount"])
-    for key in ("disbursed_amount", "paid_amount", "net_disbursement", "disbursement_amount"):
+    for key in (
+        "disbursed_amount",
+        "paid_amount",
+        "net_disbursement",
+        "disbursement_amount",
+    ):
         if emp.get(key) is not None:
             return payroll_money(emp[key])
     eid = str(emp.get("employee_id") or "")
@@ -498,12 +516,17 @@ def compute_payslip_gross_from_net(
         return (
             Decimal("0.00"),
             [],
-            {"applied_withholding_rates": {}, "total_tax_added_local": money_str(Decimal("0.00"))},
+            {
+                "applied_withholding_rates": {},
+                "total_tax_added_local": money_str(Decimal("0.00")),
+            },
         )
 
     jur = (tax_jurisdiction or "").strip().upper()
     registry = JURISDICTION_TAX_REGISTRY.get(jur) or {}
-    overrides = {str(k).upper(): payroll_money(v) for k, v in (employee_overrides or {}).items()}
+    overrides = {
+        str(k).upper(): payroll_money(v) for k, v in (employee_overrides or {}).items()
+    }
     rows: list[dict[str, str]] = []
     applied_rates: dict[str, float] = {}
     total_tax = Decimal("0")
@@ -596,7 +619,9 @@ def _payslip_non_card_benefits_local(
         if value_type == "PCT_SALARY":
             total_usd += pct_salary_benefit_amount(salary, b.get("pct_salary") or 0)
         else:
-            total_usd += payroll_money(b.get("effective_value_usd") or b.get("value_usd") or 0)
+            total_usd += payroll_money(
+                b.get("effective_value_usd") or b.get("value_usd") or 0
+            )
     return to_payroll_currency(amount_to_payroll_currency, total_usd, ccy)
 
 
@@ -624,7 +649,9 @@ def compute_payslip_statutory_deductions(
         resolve_paying_account,
         resolve_payslip_tax_jurisdiction,
     )
-    from korenet_infrastructure.sovereign.payroll_letter_fx import amount_to_payroll_currency
+    from korenet_infrastructure.sovereign.payroll_letter_fx import (
+        amount_to_payroll_currency,
+    )
 
     emp = profile.get("employee") or {}
     benefits = profile.get("benefits") or []
@@ -634,7 +661,9 @@ def compute_payslip_statutory_deductions(
     )
     if payslip_withhold_at_source():
         gross_payroll = _payslip_taxable_gross_payroll(emp, benefits)
-        gross_local = to_payroll_currency(amount_to_payroll_currency, gross_payroll, ccy)
+        gross_local = to_payroll_currency(
+            amount_to_payroll_currency, gross_payroll, ccy
+        )
     else:
         gross_local = disbursement_local
 

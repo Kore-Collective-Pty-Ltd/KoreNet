@@ -107,10 +107,17 @@ class ServiceBusPlanError(RuntimeError):
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
 
 
-def log(severity: str, message: str, correlation_id: str | None = None, **context: Any) -> None:
+def log(
+    severity: str, message: str, correlation_id: str | None = None, **context: Any
+) -> None:
     print(
         json.dumps(
             {
@@ -169,12 +176,18 @@ def az_runner(args: list[str]) -> str:
     if not exe:
         raise ServiceBusPlanError("Azure CLI 'az' not found on PATH")
     try:
-        proc = subprocess.run([exe, *args, "-o", "json"], capture_output=True, text=True, timeout=300)
+        proc = subprocess.run(
+            [exe, *args, "-o", "json"], capture_output=True, text=True, timeout=300
+        )
     except subprocess.TimeoutExpired as exc:
         # Outcome unknown: halt so the run is re-entered idempotently, never blindly retried.
-        raise ServiceBusPlanError(f"az {' '.join(args[:6])} timed out after {exc.timeout}s; outcome unknown") from exc
+        raise ServiceBusPlanError(
+            f"az {' '.join(args[:6])} timed out after {exc.timeout}s; outcome unknown"
+        ) from exc
     if proc.returncode != 0:
-        raise ServiceBusPlanError(f"az {' '.join(args[:4])} failed: {proc.stderr.strip()[:400]}")
+        raise ServiceBusPlanError(
+            f"az {' '.join(args[:4])} failed: {proc.stderr.strip()[:400]}"
+        )
     return proc.stdout
 
 
@@ -185,9 +198,13 @@ def kubectl_runner(args: list[str]) -> str:
     try:
         proc = subprocess.run([exe, *args], capture_output=True, text=True, timeout=240)
     except subprocess.TimeoutExpired as exc:
-        raise ServiceBusPlanError(f"kubectl {' '.join(args[:3])} timed out after {exc.timeout}s") from exc
+        raise ServiceBusPlanError(
+            f"kubectl {' '.join(args[:3])} timed out after {exc.timeout}s"
+        ) from exc
     if proc.returncode != 0:
-        raise ServiceBusPlanError(f"kubectl {' '.join(args[:3])} failed: {proc.stderr.strip()[:400]}")
+        raise ServiceBusPlanError(
+            f"kubectl {' '.join(args[:3])} failed: {proc.stderr.strip()[:400]}"
+        )
     return proc.stdout
 
 
@@ -196,22 +213,47 @@ def sb_base(topic: str) -> list[str]:
 
 
 def list_subscriptions(az: Runner, topic: str) -> list[dict[str, Any]]:
-    return json.loads(az(["servicebus", "topic", "subscription", "list", *sb_base(topic)]) or "[]")
+    return json.loads(
+        az(["servicebus", "topic", "subscription", "list", *sb_base(topic)]) or "[]"
+    )
 
 
 def list_rules(az: Runner, topic: str, subscription: str) -> list[dict[str, Any]]:
     raw = az(
-        ["servicebus", "topic", "subscription", "rule", "list", *sb_base(topic), "--subscription-name", subscription]
+        [
+            "servicebus",
+            "topic",
+            "subscription",
+            "rule",
+            "list",
+            *sb_base(topic),
+            "--subscription-name",
+            subscription,
+        ]
     )
     return [
-        {"name": r["name"], "sql": ((r.get("sqlFilter") or {}).get("sqlExpression"))} for r in json.loads(raw or "[]")
+        {"name": r["name"], "sql": ((r.get("sqlFilter") or {}).get("sqlExpression"))}
+        for r in json.loads(raw or "[]")
     ]
 
 
 def discover_consumers(kubectl: Runner, contexts: list[str]) -> list[dict[str, Any]]:
     consumers: list[dict[str, Any]] = []
     for ctx in contexts:
-        items = json.loads(kubectl(["--context", ctx, "get", "deploy", "-A", "-o", "json", "--request-timeout=60s"]))
+        items = json.loads(
+            kubectl(
+                [
+                    "--context",
+                    ctx,
+                    "get",
+                    "deploy",
+                    "-A",
+                    "-o",
+                    "json",
+                    "--request-timeout=60s",
+                ]
+            )
+        )
         for dep in items.get("items", []):
             for container in dep["spec"]["template"]["spec"].get("containers", []):
                 env: dict[str, Any] = {}
@@ -221,7 +263,10 @@ def discover_consumers(kubectl: Runner, contexts: list[str]) -> list[dict[str, A
                         env[e["name"]] = e["value"]
                     elif "valueFrom" in e:
                         unresolved.append(e["name"])
-                if "BANK_SERVICE_BUS_SUBSCRIPTION" not in env and "KORENET_BANK_KEY" not in env:
+                if (
+                    "BANK_SERVICE_BUS_SUBSCRIPTION" not in env
+                    and "KORENET_BANK_KEY" not in env
+                ):
                     continue
                 # The node only opens a receiver when EDGE_INSTRUCTION_BUS_URL is set
                 # (often via secretKeyRef). envFrom may also supply it, so treat that as
@@ -253,15 +298,29 @@ def discover_consumers(kubectl: Runner, contexts: list[str]) -> list[dict[str, A
                         "bankKeyRaw": env.get("KORENET_BANK_KEY"),
                         "bankKeyUnresolved": "KORENET_BANK_KEY" in unresolved,
                         "topic": topic,
-                        "subscription": env.get("BANK_SERVICE_BUS_SUBSCRIPTION", f"{slug}{LEDGER_SUFFIX}"),
+                        "subscription": env.get(
+                            "BANK_SERVICE_BUS_SUBSCRIPTION", f"{slug}{LEDGER_SUFFIX}"
+                        ),
                     }
                 )
-    return sorted(consumers, key=lambda c: (c["subscription"], c["context"], c["namespace"], c["deployment"]))
+    return sorted(
+        consumers,
+        key=lambda c: (
+            c["subscription"],
+            c["context"],
+            c["namespace"],
+            c["deployment"],
+        ),
+    )
 
 
 def default_contexts(kubectl: Runner) -> list[str]:
     names = kubectl(["config", "get-contexts", "-o", "name"]).split()
-    banks = sorted(n for n in names if n.startswith("aks-korenet-banks-") and not n.endswith("-admin"))
+    banks = sorted(
+        n
+        for n in names
+        if n.startswith("aks-korenet-banks-") and not n.endswith("-admin")
+    )
     return banks + (["akskoreneet"] if "akskoreneet" in names else [])
 
 
@@ -273,7 +332,16 @@ def arm_rules_fetcher(az: Runner) -> Callable[[str], list[dict[str, Any]]]:
     """
     import urllib.request
 
-    token = json.loads(az(["account", "get-access-token", "--resource", "https://management.azure.com/"]))
+    token = json.loads(
+        az(
+            [
+                "account",
+                "get-access-token",
+                "--resource",
+                "https://management.azure.com/",
+            ]
+        )
+    )
     sub_id = json.loads(az(["account", "show"]))["id"]
     base = (
         f"https://management.azure.com/subscriptions/{sub_id}/resourceGroups/{RESOURCE_GROUP}"
@@ -282,14 +350,23 @@ def arm_rules_fetcher(az: Runner) -> Callable[[str], list[dict[str, Any]]]:
 
     def fetch(subscription: str) -> list[dict[str, Any]]:
         url = f"{base}/{subscription}/rules?api-version=2022-10-01-preview"
-        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token['accessToken']}"})
+        req = urllib.request.Request(
+            url, headers={"Authorization": f"Bearer {token['accessToken']}"}
+        )
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
         except OSError as exc:
-            raise ServiceBusPlanError(f"ARM rules read failed for {subscription}: {exc}") from exc
+            raise ServiceBusPlanError(
+                f"ARM rules read failed for {subscription}: {exc}"
+            ) from exc
         return [
-            {"name": r["name"], "sql": ((r.get("properties") or {}).get("sqlFilter") or {}).get("sqlExpression")}
+            {
+                "name": r["name"],
+                "sql": ((r.get("properties") or {}).get("sqlFilter") or {}).get(
+                    "sqlExpression"
+                ),
+            }
             for r in body.get("value", [])
         ]
 
@@ -353,13 +430,20 @@ def build_plan(inventory: dict[str, Any], registry: dict[str, Any]) -> dict[str,
     entries = []
     for name in sorted(set(live) | set(by_sub)):
         subs_consumers = by_sub.get(name, [])
-        keys = sorted({k for k in (normalise_key(c["bankKeyRaw"]) for c in subs_consumers) if k})
+        keys = sorted(
+            {k for k in (normalise_key(c["bankKeyRaw"]) for c in subs_consumers) if k}
+        )
         anomalies: list[str] = []
-        if any(c["bankKeyUnresolved"] or not normalise_key(c["bankKeyRaw"]) for c in subs_consumers):
+        if any(
+            c["bankKeyUnresolved"] or not normalise_key(c["bankKeyRaw"])
+            for c in subs_consumers
+        ):
             anomalies.append("CONSUMER_BANK_KEY_UNRESOLVED")
         if len(keys) > 1:
             agent_keys = {
-                normalise_key(c["bankKeyRaw"]) for c in subs_consumers if c.get("consumerKind") == "bank-agent-node"
+                normalise_key(c["bankKeyRaw"])
+                for c in subs_consumers
+                if c.get("consumerKind") == "bank-agent-node"
             } - {None}
             anomalies.append(
                 "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
@@ -407,7 +491,9 @@ def build_plan(inventory: dict[str, Any], registry: dict[str, Any]) -> dict[str,
             "liveRules": [{"name": r["name"], "sql": r["sql"]} for r in rules],
         }
         if action in ("FILTER", "CREATE_AND_FILTER"):
-            entry["filters"] = {phase: filter_expression(keys, phase) for phase in PHASES}
+            entry["filters"] = {
+                phase: filter_expression(keys, phase) for phase in PHASES
+            }
         entries.append(entry)
 
     sub_index = {e["subscription"]: e for e in entries}
@@ -419,7 +505,8 @@ def build_plan(inventory: dict[str, Any], registry: dict[str, Any]) -> dict[str,
             {
                 c["subscription"]
                 for c in consumers
-                if c["bankSlug"] == node_id or c["deployment"] == f"{node_id}-agent-node"
+                if c["bankSlug"] == node_id
+                or c["deployment"] == f"{node_id}-agent-node"
             }
         )
         aliases = [s for s in consumed if s != own]
@@ -448,13 +535,22 @@ def build_plan(inventory: dict[str, Any], registry: dict[str, Any]) -> dict[str,
             out[r[key]] = out.get(r[key], 0) + 1
         return dict(sorted(out.items()))
 
-    inventory_hash = hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+    inventory_hash = hashlib.sha256(
+        json.dumps(inventory, sort_keys=True).encode()
+    ).hexdigest()
     return {
         "planVersion": 1,
-        "inventoryRef": {"ref": INVENTORY_REL, "sha256": inventory_hash, "capturedAtUtc": inventory["capturedAtUtc"]},
+        "inventoryRef": {
+            "ref": INVENTORY_REL,
+            "sha256": inventory_hash,
+            "capturedAtUtc": inventory["capturedAtUtc"],
+        },
         "namespace": NAMESPACE,
         "topic": RAIL_TOPIC,
-        "memberTopic": {"name": MEMBER_TOPIC, "subscriptions": list(MEMBER_TOPIC_SUBSCRIPTIONS)},
+        "memberTopic": {
+            "name": MEMBER_TOPIC,
+            "subscriptions": list(MEMBER_TOPIC_SUBSCRIPTIONS),
+        },
         "summary": {
             "subscriptions": len(entries),
             "byAction": tally(entries, "action"),
@@ -556,7 +652,11 @@ def render_bicep(plan: dict[str, Any], inventory: dict[str, Any]) -> str:
                 prop_lines.append(f"    {key}: {bicep_value(props[key])}")
         lines += [
             f"// keys: {', '.join(entry['bankKeys'])}"
-            + (f" | anomalies: {', '.join(entry['anomalies'])}" if entry["anomalies"] else ""),
+            + (
+                f" | anomalies: {', '.join(entry['anomalies'])}"
+                if entry["anomalies"]
+                else ""
+            ),
             f"resource {ident} 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {{",
             "  parent: railEvents",
             f"  name: '{name}'",
@@ -577,7 +677,11 @@ def render_bicep(plan: dict[str, Any], inventory: dict[str, Any]) -> str:
             "}",
             "",
         ]
-    filtered = [e["subscription"] for e in plan["subscriptions"] if e["action"] in ("FILTER", "CREATE_AND_FILTER")]
+    filtered = [
+        e["subscription"]
+        for e in plan["subscriptions"]
+        if e["action"] in ("FILTER", "CREATE_AND_FILTER")
+    ]
     lines += [
         "output memberEventsTopic string = memberEvents.name",
         f"output filteredSubscriptionCount int = {len(filtered)}",
@@ -639,7 +743,19 @@ def check_outputs(root: Path, outputs: dict[str, str]) -> list[str]:
 def ensure_member_topic(az: Runner, execute: bool) -> list[dict[str, Any]]:
     steps = []
     topics = json.loads(
-        az(["servicebus", "topic", "list", "-g", RESOURCE_GROUP, "--namespace-name", NAMESPACE, "--query", "[].name"])
+        az(
+            [
+                "servicebus",
+                "topic",
+                "list",
+                "-g",
+                RESOURCE_GROUP,
+                "--namespace-name",
+                NAMESPACE,
+                "--query",
+                "[].name",
+            ]
+        )
     )
     if MEMBER_TOPIC not in topics:
         args = [
@@ -666,7 +782,11 @@ def ensure_member_topic(az: Runner, execute: bool) -> list[dict[str, Any]]:
         if execute:
             az(args)
         steps.append({"step": f"create topic {MEMBER_TOPIC}", "executed": execute})
-    existing = {s["name"] for s in list_subscriptions(az, MEMBER_TOPIC)} if MEMBER_TOPIC in topics else set()
+    existing = (
+        {s["name"] for s in list_subscriptions(az, MEMBER_TOPIC)}
+        if MEMBER_TOPIC in topics
+        else set()
+    )
     for sub in MEMBER_TOPIC_SUBSCRIPTIONS:
         if sub in existing:
             continue
@@ -687,23 +807,35 @@ def ensure_member_topic(az: Runner, execute: bool) -> list[dict[str, Any]]:
         ]
         if execute:
             az(args)
-        steps.append({"step": f"create subscription {MEMBER_TOPIC}/{sub}", "executed": execute})
+        steps.append(
+            {"step": f"create subscription {MEMBER_TOPIC}/{sub}", "executed": execute}
+        )
     return steps
 
 
-def apply_subscription(az: Runner, entry: dict[str, Any], phase: str, execute: bool) -> dict[str, Any]:
+def apply_subscription(
+    az: Runner, entry: dict[str, Any], phase: str, execute: bool
+) -> dict[str, Any]:
     """Create-verify-then-delete. A subscription always keeps >=1 matching rule."""
     name = entry["subscription"]
     expected = entry["filters"][phase]
     target = scope_rule_name(phase)
-    result: dict[str, Any] = {"subscription": name, "phase": phase, "rule": target, "expected": expected, "steps": []}
+    result: dict[str, Any] = {
+        "subscription": name,
+        "phase": phase,
+        "rule": target,
+        "expected": expected,
+        "steps": [],
+    }
     rule_args = [*sb_base(RAIL_TOPIC), "--subscription-name", name]
 
     def rules_now() -> list[dict[str, Any]]:
         return list_rules(az, RAIL_TOPIC, name)
 
     live_names = (
-        {s["name"] for s in list_subscriptions(az, RAIL_TOPIC)} if entry["action"] == "CREATE_AND_FILTER" else {name}
+        {s["name"] for s in list_subscriptions(az, RAIL_TOPIC)}
+        if entry["action"] == "CREATE_AND_FILTER"
+        else {name}
     )
     created_subscription = False
     if name not in live_names:
@@ -740,7 +872,9 @@ def apply_subscription(az: Runner, entry: dict[str, Any], phase: str, execute: b
     result["before"] = before
     unmanaged = sorted(r["name"] for r in before if not is_managed_rule(r["name"]))
     if unmanaged:
-        raise ServiceBusPlanError(f"{name}: unmanaged rules present {unmanaged}; left untouched for review")
+        raise ServiceBusPlanError(
+            f"{name}: unmanaged rules present {unmanaged}; left untouched for review"
+        )
     existing_target = next((r for r in before if r["name"] == target), None)
     stale = sorted(r["name"] for r in before if r["name"] != target)
     key_change = bool(existing_target and existing_target["sql"] != expected)
@@ -749,10 +883,19 @@ def apply_subscription(az: Runner, entry: dict[str, Any], phase: str, execute: b
         return result
     if not execute:
         if key_change:
-            result["steps"].append({"step": f"replace {target} via {STAGING_RULE} (key change)", "executed": False})
+            result["steps"].append(
+                {
+                    "step": f"replace {target} via {STAGING_RULE} (key change)",
+                    "executed": False,
+                }
+            )
         elif not existing_target:
             result["steps"].append({"step": f"create rule {target}", "executed": False})
-        result["steps"] += [{"step": f"delete rule {r}", "executed": False} for r in stale if r != STAGING_RULE]
+        result["steps"] += [
+            {"step": f"delete rule {r}", "executed": False}
+            for r in stale
+            if r != STAGING_RULE
+        ]
         result["status"] = "WOULD_APPLY"
         return result
 
@@ -779,17 +922,45 @@ def apply_subscription(az: Runner, entry: dict[str, Any], phase: str, execute: b
             )
 
     def delete_rule(rule: str, must_remain: str) -> None:
-        az(["servicebus", "topic", "subscription", "rule", "delete", *rule_args, "-n", rule])
+        az(
+            [
+                "servicebus",
+                "topic",
+                "subscription",
+                "rule",
+                "delete",
+                *rule_args,
+                "-n",
+                rule,
+            ]
+        )
         result["steps"].append({"step": f"delete rule {rule}", "executed": True})
         remaining = rules_now()
-        if not any(r["name"] == must_remain and r["sql"] == expected for r in remaining):
-            raise ServiceBusPlanError(f"{name}: {must_remain} missing after deleting {rule}; remaining {remaining!r}")
+        if not any(
+            r["name"] == must_remain and r["sql"] == expected for r in remaining
+        ):
+            raise ServiceBusPlanError(
+                f"{name}: {must_remain} missing after deleting {rule}; remaining {remaining!r}"
+            )
 
     if key_change:
         # Never update in place: stage the new filter, swap the target, then drop the stage.
         if any(r["name"] == STAGING_RULE for r in before):
-            az(["servicebus", "topic", "subscription", "rule", "delete", *rule_args, "-n", STAGING_RULE])
-            result["steps"].append({"step": f"delete leftover {STAGING_RULE}", "executed": True})
+            az(
+                [
+                    "servicebus",
+                    "topic",
+                    "subscription",
+                    "rule",
+                    "delete",
+                    *rule_args,
+                    "-n",
+                    STAGING_RULE,
+                ]
+            )
+            result["steps"].append(
+                {"step": f"delete leftover {STAGING_RULE}", "executed": True}
+            )
         create_rule(STAGING_RULE)
         delete_rule(target, STAGING_RULE)
         create_rule(target)
@@ -804,7 +975,9 @@ def apply_subscription(az: Runner, entry: dict[str, Any], phase: str, execute: b
     after = rules_now()
     result["after"] = after
     if after != [{"name": target, "sql": expected}]:
-        raise ServiceBusPlanError(f"{name}: final verification failed, live rules {after!r}")
+        raise ServiceBusPlanError(
+            f"{name}: final verification failed, live rules {after!r}"
+        )
     result["createdSubscription"] = created_subscription
     result["status"] = "APPLIED"
     return result
@@ -824,7 +997,11 @@ def apply(
             "strict phase drops bankId-less messages; refused without --confirm-publishers-deployed"
         )
     plan = load_json(root / PLAN_REL)
-    targets = [e for e in plan["subscriptions"] if e["action"] in ("FILTER", "CREATE_AND_FILTER")]
+    targets = [
+        e
+        for e in plan["subscriptions"]
+        if e["action"] in ("FILTER", "CREATE_AND_FILTER")
+    ]
     if only:
         unknown = sorted(set(only) - {e["subscription"] for e in targets})
         if unknown:
@@ -840,10 +1017,16 @@ def apply(
     }
     for entry in targets:
         try:
-            report["subscriptions"].append(apply_subscription(az, entry, phase, execute))
+            report["subscriptions"].append(
+                apply_subscription(az, entry, phase, execute)
+            )
         except ServiceBusPlanError as exc:
             report["subscriptions"].append(
-                {"subscription": entry["subscription"], "status": "FAILED", "error": str(exc)}
+                {
+                    "subscription": entry["subscription"],
+                    "status": "FAILED",
+                    "error": str(exc),
+                }
             )
             report["haltedAt"] = entry["subscription"]
             break
@@ -870,10 +1053,14 @@ def isolation_targets(plan: dict[str, Any]) -> list[dict[str, Any]]:
         name = entry["subscription"]
         slug = name[: -len(LEDGER_SUFFIX)]
         canonical = {
-            normalise_key(c["bankKeyRaw"]) for c in entry["consumers"] if c["deployment"] == f"{slug}-agent-node"
+            normalise_key(c["bankKeyRaw"])
+            for c in entry["consumers"]
+            if c["deployment"] == f"{slug}-agent-node"
         } - {None}
         if len(canonical) != 1:
-            raise ServiceBusPlanError(f"{name}: cannot determine canonical key from {slug}-agent-node ({canonical})")
+            raise ServiceBusPlanError(
+                f"{name}: cannot determine canonical key from {slug}-agent-node ({canonical})"
+            )
         keep = canonical.pop()
         groups: dict[str, list[dict[str, Any]]] = {}
         for c in entry["consumers"]:
@@ -893,7 +1080,14 @@ def isolation_targets(plan: dict[str, Any]) -> list[dict[str, Any]]:
     return moves
 
 
-def isolate(root: Path, az: Runner, kubectl: Runner, phase: str, execute: bool, correlation_id: str) -> dict[str, Any]:
+def isolate(
+    root: Path,
+    az: Runner,
+    kubectl: Runner,
+    phase: str,
+    execute: bool,
+    correlation_id: str,
+) -> dict[str, Any]:
     """Create each isolated subscription (with its filter) first, then repoint the
     deployments. The old shared subscription keeps its rule throughout, so no
     message is ever unroutable."""
@@ -906,7 +1100,9 @@ def isolate(root: Path, az: Runner, kubectl: Runner, phase: str, execute: bool, 
         "moves": [],
     }
     for move in isolation_targets(plan):
-        rec: dict[str, Any] = {k: move[k] for k in ("from", "keep", "subscription", "key")}
+        rec: dict[str, Any] = {
+            k: move[k] for k in ("from", "keep", "subscription", "key")
+        }
         entry = {
             "subscription": move["subscription"],
             "action": "CREATE_AND_FILTER",
@@ -938,7 +1134,15 @@ def isolate(root: Path, az: Runner, kubectl: Runner, phase: str, execute: bool, 
                             f"BANK_SERVICE_BUS_SUBSCRIPTION={move['subscription']}",
                         ]
                     )
-                    kubectl([*base, "rollout", "status", f"deploy/{c['deployment']}", "--timeout=300s"])
+                    kubectl(
+                        [
+                            *base,
+                            "rollout",
+                            "status",
+                            f"deploy/{c['deployment']}",
+                            "--timeout=300s",
+                        ]
+                    )
                 rec["deployments"].append({"deployment": ref, "repointed": execute})
             rec["status"] = "APPLIED" if execute else "WOULD_APPLY"
         except ServiceBusPlanError as exc:
@@ -976,7 +1180,9 @@ def live_check(root: Path, az: Runner, phase: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("discover")
@@ -998,12 +1204,21 @@ def main(argv: list[str] | None = None) -> int:
     correlation_id = str(uuid.uuid4())
     try:
         if args.command == "isolate":
-            report = isolate(root, az_runner, kubectl_runner, args.phase, args.execute, correlation_id)
+            report = isolate(
+                root,
+                az_runner,
+                kubectl_runner,
+                args.phase,
+                args.execute,
+                correlation_id,
+            )
             log(
                 "HIGH" if report.get("haltedAt") else "INFO",
                 "isolate finished",
                 correlation_id,
-                moves=[(m["from"], m["subscription"], m["status"]) for m in report["moves"]],
+                moves=[
+                    (m["from"], m["subscription"], m["status"]) for m in report["moves"]
+                ],
                 haltedAt=report.get("haltedAt"),
                 reportRef=report.get("reportRef"),
             )
@@ -1021,10 +1236,22 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "plan":
             changed = write_outputs(root, plan_outputs(root))
             plan = load_json(root / PLAN_REL)
-            log("INFO", "plan written", correlation_id, changed=changed, summary=plan["summary"])
+            log(
+                "INFO",
+                "plan written",
+                correlation_id,
+                changed=changed,
+                summary=plan["summary"],
+            )
         elif args.command == "apply":
             report = apply(
-                root, az_runner, args.phase, args.execute, args.only, args.confirm_publishers_deployed, correlation_id
+                root,
+                az_runner,
+                args.phase,
+                args.execute,
+                args.only,
+                args.confirm_publishers_deployed,
+                correlation_id,
             )
             severity = "HIGH" if report.get("haltedAt") else "INFO"
             log(

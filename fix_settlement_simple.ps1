@@ -16,17 +16,17 @@ $LogFile = "settlement_fix_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
 
 function Write-Log {
     param([string]$Message, [string]$Level = "INFO")
-    
+
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     $logEntry = "[$timestamp] [$Level] $Message"
-    
+
     switch ($Level) {
         "SUCCESS" { Write-Host $logEntry -ForegroundColor Green }
         "ERROR" { Write-Host $logEntry -ForegroundColor Red }
         "WARNING" { Write-Host $logEntry -ForegroundColor Yellow }
         default { Write-Host $logEntry -ForegroundColor White }
     }
-    
+
     Add-Content -Path $LogFile -Value $logEntry
 }
 
@@ -41,27 +41,27 @@ function Fix-DNSResolution {
         Write-Log "Skipping DNS fix as requested" "WARNING"
         return $true
     }
-    
+
     Write-Log "Fixing DNS resolution..." "INFO"
-    
+
     if (-not (Test-AdminRights)) {
         Write-Log "Administrator rights required for DNS fix" "ERROR"
         Write-Log "Re-run PowerShell as Administrator or use -SkipDNS" "WARNING"
         return $false
     }
-    
+
     $hostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
     $hostsEntries = @(
         "127.0.0.1 settlement.korenet.cloud",
         "127.0.0.1 api.korenet.cloud",
-        "127.0.0.1 vault.korenet.cloud", 
+        "127.0.0.1 vault.korenet.cloud",
         "127.0.0.1 openbanking.korenet.cloud"
     )
-    
+
     try {
         $currentContent = Get-Content $hostsFile -Raw -ErrorAction SilentlyContinue
         if (-not $currentContent) { $currentContent = "" }
-        
+
         $updated = $false
         foreach ($entry in $hostsEntries) {
             if ($currentContent -notmatch [regex]::Escape($entry)) {
@@ -70,13 +70,13 @@ function Fix-DNSResolution {
                 $updated = $true
             }
         }
-        
+
         if ($updated) {
             Write-Log "DNS hosts file updated" "SUCCESS"
         } else {
             Write-Log "DNS hosts file already configured" "SUCCESS"
         }
-        
+
         return $true
     }
     catch {
@@ -104,36 +104,36 @@ function Start-DockerDesktop {
         Write-Log "Skipping Docker startup as requested" "WARNING"
         return $true
     }
-    
+
     Write-Log "Starting Docker Desktop..." "INFO"
-    
+
     $dockerPath = "C:\Program Files\Docker\Docker\Docker Desktop.exe"
     if (-not (Test-Path $dockerPath)) {
         $dockerPath = "${env:ProgramFiles}\Docker\Docker\Docker Desktop.exe"
     }
-    
+
     if (-not (Test-Path $dockerPath)) {
         Write-Log "Docker Desktop not found. Please install Docker Desktop." "ERROR"
         return $false
     }
-    
+
     try {
         Start-Process -FilePath $dockerPath -WindowStyle Hidden
-        
+
         $maxWait = 120
         $waitTime = 0
-        
+
         while ($waitTime -lt $maxWait) {
             if (Test-DockerStatus) {
                 Write-Log "Docker Desktop is ready" "SUCCESS"
                 return $true
             }
-            
+
             Start-Sleep -Seconds 5
             $waitTime += 5
             Write-Log "Waiting for Docker... ($waitTime s)" "INFO"
         }
-        
+
         Write-Log "Docker Desktop failed to start within timeout" "ERROR"
         return $false
     }
@@ -146,12 +146,12 @@ function Start-DockerDesktop {
 function Create-EnvironmentFile {
     $infraDir = Join-Path $PSScriptRoot "Infrastructure"
     $envFile = Join-Path $infraDir ".env"
-    
+
     if (-not (Test-Path $infraDir)) {
         New-Item -Path $infraDir -ItemType Directory -Force | Out-Null
         Write-Log "Created Infrastructure directory" "SUCCESS"
     }
-    
+
     $envContent = @"
 # KoreNet Settlement Infrastructure Environment
 BITCOIN_RPC_USER=korenet
@@ -162,7 +162,7 @@ BLOCKCHAIN_MODE=PRODUCTION
 KORENET_API_URL=http://localhost:8081/api
 SETTLEMENT_API_URL=http://localhost:5008
 "@
-    
+
     try {
         Set-Content -Path $envFile -Value $envContent -Encoding UTF8
         Write-Log "Created environment file: $envFile" "SUCCESS"
@@ -176,28 +176,28 @@ SETTLEMENT_API_URL=http://localhost:5008
 
 function Start-SettlementServices {
     Write-Log "Starting settlement infrastructure services..." "INFO"
-    
+
     $infraDir = Join-Path $PSScriptRoot "Infrastructure"
     $composeFile = Join-Path $infraDir "docker-compose.yml"
-    
+
     if (-not (Test-Path $composeFile)) {
         Write-Log "docker-compose.yml not found in $infraDir" "ERROR"
         return $false
     }
-    
+
     try {
         Push-Location $infraDir
-        
+
         Write-Log "Pulling Docker images..." "INFO"
         docker-compose pull
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Log "Image pull had issues, continuing..." "WARNING"
         }
-        
+
         Write-Log "Starting services..." "INFO"
         docker-compose up -d
-        
+
         if ($LASTEXITCODE -eq 0) {
             Write-Log "Settlement services started" "SUCCESS"
             return $true
@@ -217,20 +217,20 @@ function Start-SettlementServices {
 
 function Wait-ForServices {
     Write-Log "Waiting for services to be ready..." "INFO"
-    
+
     $services = @{
         "KoreNet API" = "http://localhost:8081/health"
         "Settlement Service" = "http://localhost:5008/health"
         "SQL Server" = "localhost:1433"
         "RabbitMQ" = "http://localhost:15672"
     }
-    
+
     $maxWait = 300
     $startTime = Get-Date
-    
+
     while ((Get-Date) -lt $startTime.AddSeconds($maxWait)) {
         $allReady = $true
-        
+
         foreach ($service in $services.GetEnumerator()) {
             try {
                 if ($service.Value.StartsWith("http")) {
@@ -254,30 +254,30 @@ function Wait-ForServices {
                 $allReady = $false
             }
         }
-        
+
         if ($allReady) {
             Write-Log "All services are ready" "SUCCESS"
             return $true
         }
-        
+
         Start-Sleep -Seconds 10
         $elapsed = [int]((Get-Date) - $startTime).TotalSeconds
         Write-Log "Still waiting... ($elapsed s elapsed)" "INFO"
     }
-    
+
     Write-Log "Services did not become ready within timeout" "ERROR"
     return $false
 }
 
 function Test-SettlementConnectivity {
     Write-Log "Testing settlement connectivity..." "INFO"
-    
+
     $endpoints = @(
         "http://localhost:8081/health",
         "http://localhost:5008/health",
         "http://localhost:8081/api/settlement/status"
     )
-    
+
     foreach ($endpoint in $endpoints) {
         try {
             $response = Invoke-WebRequest -Uri $endpoint -TimeoutSec 10 -ErrorAction SilentlyContinue
@@ -293,34 +293,34 @@ function Test-SettlementConnectivity {
 try {
     $successCount = 0
     $totalSteps = 7
-    
+
     Write-Log "Starting Settlement Infrastructure Recovery" "INFO"
-    
+
     # Step 1: Fix DNS resolution
     if (Fix-DNSResolution) { $successCount++ }
-    
+
     # Step 2: Check/start Docker
     if (-not (Test-DockerStatus)) {
         if (Start-DockerDesktop) { $successCount++ }
     } else {
         $successCount++
     }
-    
+
     # Step 3: Create environment file
     if (Create-EnvironmentFile) { $successCount++ }
-    
+
     # Step 4: Start settlement services
     if (Start-SettlementServices) { $successCount++ }
-    
+
     # Step 5: Wait for services
     if (Wait-ForServices) { $successCount++ }
-    
+
     # Step 6: Test connectivity
     Test-SettlementConnectivity
     $successCount++
-    
+
     Write-Log "Infrastructure fix completed: $successCount/$totalSteps steps successful" "INFO"
-    
+
     if ($successCount -ge 5) {
         Write-Host "`nSETTLEMENT INFRASTRUCTURE IS NOW OPERATIONAL" -ForegroundColor Green
         Write-Host "Settlement services are available at:" -ForegroundColor Cyan

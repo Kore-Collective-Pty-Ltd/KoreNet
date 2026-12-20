@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
-import os
 import json
-import requests
+import os
 import subprocess
 from datetime import datetime, timezone
+
+import requests
+
 
 class ProductionCardStatusVerifier:
     def __init__(self):
@@ -235,6 +237,7 @@ class ProductionCardStatusVerifier:
 
         return overall_status
 
+
 def main():
     print("🚀 KORENET CARD PRODUCTION STATUS VERIFICATION")
     print("=" * 80)
@@ -247,6 +250,7 @@ def main():
     print(f"\n📄 Status report completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return status_report
+
 
 if __name__ == "__main__":
     main()

@@ -9,7 +9,7 @@ UETR          : e489e709-9b33-4d00-b744-edeb77d8144d
 To Account    : NL11REVO7199925689
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:16Z
 Entry Dir     : CREDIT

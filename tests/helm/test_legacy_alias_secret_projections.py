@@ -55,12 +55,8 @@ SERVICE_BUS_ENV_NAMES = (
     "AzureServiceBus__ConnectionString",
     "ConnectionStrings__ServiceBus",
 )
-GRAPH_SECRET_ENV_NAMES = (
-    "MicrosoftGraph__ClientSecret",
-)
-LEGACY_ALIAS_ENV_NAMES = (
-    "AZURE_CLIENT_SECRET",
-)
+GRAPH_SECRET_ENV_NAMES = ("MicrosoftGraph__ClientSecret",)
+LEGACY_ALIAS_ENV_NAMES = ("AZURE_CLIENT_SECRET",)
 
 
 @pytest.mark.parametrize("chart_name", LEGACY_ALIAS_CHARTS)
@@ -241,7 +237,10 @@ def test_dependency_wave_three_projects_canonical_secrets(chart_name: str) -> No
         assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
         assert secret_keys["ConnectionStrings__Redis"] == "REDIS_CONNECTION_STRING"
     if chart_name == "frontend-server":
-        assert secret_keys["Azure__Storage__ConnectionString"] == "storage-connection-string"
+        assert (
+            secret_keys["Azure__Storage__ConnectionString"]
+            == "storage-connection-string"
+        )
     if chart_name == "omegaomega-korenet-portal":
         assert (
             secret_keys["Azure__Storage__ConnectionString"]

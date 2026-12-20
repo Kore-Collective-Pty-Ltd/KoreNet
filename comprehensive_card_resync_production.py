@@ -30,7 +30,6 @@ from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
 
-
 # ---------------------------------------------------------------------------
 # W10-FINAL-SWEEP — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
@@ -120,7 +119,8 @@ def _w10_guard():
 def _w10_pid(endpoint, site, body):
     canon = _w10_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -166,22 +166,40 @@ def _w10_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g, _pid, _instruction, _w10_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w10_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w10_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 
 class ComprehensiveCardResyncProduction:
     def __init__(self):
@@ -323,7 +341,7 @@ class ComprehensiveCardResyncProduction:
 
     def resync_capitec_card_pairing(self):
         """Resync Capitec business card and account pairing"""
-        print("\nðŸ¦ RESYNCING CAPITEC CARD PAIRING")
+        print("\nðŸ¦ RESYNCING CAPITEC CARD PAIRING")
         print("=" * 60)
 
         capitec_account_details = {
@@ -587,7 +605,7 @@ class ComprehensiveCardResyncProduction:
 
     def resync_tyme_morrison_card_pairing(self):
         """Resync Tyme/Morrison card pairing"""
-        print("\nðŸ¦ RESYNCING TYME/MORRISON CARD PAIRING")
+        print("\nðŸ¦ RESYNCING TYME/MORRISON CARD PAIRING")
         print("=" * 60)
 
         tyme_card_details = {
@@ -1035,7 +1053,7 @@ class ComprehensiveCardResyncProduction:
 
     def transfer_1m_zar_to_account(self, account_info):
         """Transfer 1M ZAR to linked account with T+0 settlement"""
-        print(f"\nðŸ¦ TRANSFERRING 1M ZAR TO ACCOUNT {account_info['account_number']}")
+        print(f"\nðŸ¦ TRANSFERRING 1M ZAR TO ACCOUNT {account_info['account_number']}")
         print("=" * 60)
 
         transfer_request = {
@@ -1609,8 +1627,8 @@ class ComprehensiveCardResyncProduction:
         print("ðŸš€ STARTING COMPREHENSIVE CARD RESYNC PRODUCTION WORKFLOW")
         print("=" * 80)
         print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
-        print(f"ðŸŒ Environment: PRODUCTION")
-        print(f"ðŸ¦ Master Vault: {self.master_vault_id}")
+        print(f"ðŸŒ Environment: PRODUCTION")
+        print(f"ðŸ¦ Master Vault: {self.master_vault_id}")
         print(
             f"ðŸ’° Operations: Resync cards, load 1M ZAR, transfer 1M ZAR with T+0, sync master vault"
         )
@@ -1648,15 +1666,13 @@ class ComprehensiveCardResyncProduction:
                 if card_info.get("success"):
                     load_result = self.load_1m_zar_on_card(card_info)
                     if not load_result.get("success"):
-                        print(
-                            f"⚠️ Failed to load 1M ZAR on {card_info['card_type']}"
-                        )
+                        print(f"⚠️ Failed to load 1M ZAR on {card_info['card_type']}")
 
             print(
                 f"\n✅ Card loading completed: {len(self.card_operations)} cards loaded with 1M ZAR"
             )
 
-            print("\nðŸ¦ PHASE 3: ACCOUNT TRANSFERS (1M ZAR T+0)")
+            print("\nðŸ¦ PHASE 3: ACCOUNT TRANSFERS (1M ZAR T+0)")
             print("=" * 50)
 
             linked_accounts = [
@@ -1721,9 +1737,7 @@ class ComprehensiveCardResyncProduction:
             print(f"ðŸ“Š FINAL SUMMARY:")
             print(f"SUCCESS: Cards resynced: {len(successful_cards)}/6")
             print(f"✅ Cards loaded with 1M ZAR: {len(self.card_operations)}")
-            print(
-                f"✅ Accounts funded with 1M ZAR T+0: {len(self.account_operations)}"
-            )
+            print(f"✅ Accounts funded with 1M ZAR T+0: {len(self.account_operations)}")
             print(f"✅ Vault funds released: {len(release_results)}")
             print(
                 f"✅ Master vault synchronized: {'Yes' if sync_result.get('success') else 'No'}"
@@ -1737,7 +1751,7 @@ class ComprehensiveCardResyncProduction:
                 f"ðŸ’° Total ZAR loaded on cards: R{len(self.card_operations) * 1000000:,.2f}"
             )
             print(
-                f"ðŸ¦ Total ZAR transferred to accounts: R{len(self.account_operations) * 1000000:,.2f}"
+                f"ðŸ¦ Total ZAR transferred to accounts: R{len(self.account_operations) * 1000000:,.2f}"
             )
             print(
                 f"ðŸ”„ Master vault sync: {'COMPLETED' if sync_result.get('success') else 'FAILED'}"
@@ -1749,6 +1763,7 @@ class ComprehensiveCardResyncProduction:
             print(f"\n❌ COMPREHENSIVE RESYNC FAILED: {str(e)}")
             self.log_operation("COMPREHENSIVE_RESYNC", "ERROR", {"error": str(e)})
             return False
+
 
 def main():
     """Main execution function"""
@@ -1769,6 +1784,7 @@ def main():
     else:
         print("\n❌ COMPREHENSIVE CARD RESYNC PRODUCTION FAILED!")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

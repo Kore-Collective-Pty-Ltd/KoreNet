@@ -1,4 +1,4 @@
-# FNB portal DNS  `fnb.korenet.cloud`
+# FNB portal DNS  `fnb.korenet.cloud`
 
 ## Symptom
 
@@ -53,7 +53,7 @@ At the authoritative DNS zone for `korenet.cloud` (same provider as `elite.koren
 | **A** | `fnb` | `172.191.98.135` | 300 |
 | **AAAA** | `fnb` | *(optional, match `elite` if IPv6 published)* | 300 |
 
-If you use a CDN/Front Door in front of ingress, point `fnb` to that front door instead of the raw IP  but it must **not** be the M365 reroute endpoint.
+If you use a CDN/Front Door in front of ingress, point `fnb` to that front door instead of the raw IP  but it must **not** be the M365 reroute endpoint.
 
 TLS: cert-manager / Let's Encrypt on ingress must include `fnb.korenet.cloud` (already listed in Helm `tls.hosts`).
 

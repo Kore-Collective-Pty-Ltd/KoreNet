@@ -28,16 +28,16 @@ data:
   RETRY_MAX_DELAY_MS: "60000"
   HIGH_VALUE_THRESHOLD_USD: "10000"
   PORT: "9100"
-  
+
   # Service Endpoints
   LIVINCI_PENDING_URL: "https://api.korenet.cloud/v1/settlement/pending_for_post"
   KORENET_API_ENDPOINT: "https://korenet.internal.api"
   KOREVAULT_SECURITY_ENDPOINT: "https://korevault.security.api"
   AZURE_KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net/"
-  
+
   # Monitoring and Alerting
   ALERT_WEBHOOK: "https://alertmgr.internal/alerts"
-  
+
   # Logging
   LOG_LEVEL: "info"
   LOG_FORMAT: "json"
@@ -83,35 +83,35 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       terminationGracePeriodSeconds: 60
-      
+
       volumes:
         - name: audit-logs
           emptyDir: {}
         - name: tmp
           emptyDir: {}
-      
+
       containers:
         - name: ledger-watcher
           image: korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7
           imagePullPolicy: Always
-          
+
           ports:
             - name: http-metrics
               containerPort: 9100
               protocol: TCP
-          
+
           envFrom:
             - configMapRef:
                 name: korenet-ledger-config
             - secretRef:
                 name: korenet-ledger-secrets
-          
+
           volumeMounts:
             - name: audit-logs
               mountPath: "/var/log/korenet"
             - name: tmp
               mountPath: "/tmp"
-          
+
           resources:
             requests:
               memory: "256Mi"
@@ -119,7 +119,7 @@ spec:
             limits:
               memory: "1Gi"
               cpu: "1000m"
-          
+
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -128,7 +128,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          
+
           # Health checks
           livenessProbe:
             httpGet:
@@ -138,7 +138,7 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 3
-          
+
           readinessProbe:
             httpGet:
               path: /ready
@@ -147,7 +147,7 @@ spec:
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
-          
+
           # Startup probe for slow initialization
           startupProbe:
             httpGet:
@@ -157,13 +157,13 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 30
-          
+
           # Graceful shutdown
           lifecycle:
             preStop:
               exec:
                 command: ["/bin/sh", "-c", "sleep 15"]
-        
+
         # Sidecar for log aggregation
         - name: log-forwarder
           image: fluent/fluent-bit:5.2.1
@@ -186,14 +186,14 @@ spec:
                     Log_Level     info
                     Daemon        off
                     Parsers_File  parsers.conf
-                
+
                 [INPUT]
                     Name              tail
                     Path              /var/log/korenet/*.log
                     Parser            json
                     Tag               korenet.ledger-watcher
                     Refresh_Interval  5
-                
+
                 [OUTPUT]
                     Name  forward
                     Match *
@@ -341,7 +341,7 @@ spec:
   policyTypes:
     - Ingress
     - Egress
-  
+
   ingress:
     # Allow Prometheus scraping
     - from:
@@ -351,7 +351,7 @@ spec:
       ports:
         - protocol: TCP
           port: 9100
-    
+
     # Allow health checks from kube-system
     - from:
         - namespaceSelector:
@@ -360,7 +360,7 @@ spec:
       ports:
         - protocol: TCP
           port: 9100
-    
+
     - from:
         - namespaceSelector:
             matchLabels:
@@ -368,7 +368,7 @@ spec:
       ports:
         - protocol: TCP
           port: 9100
-  
+
   egress:
     # Allow DNS resolution
     - to: []
@@ -377,19 +377,19 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    
+
     # Allow HTTPS to external APIs
     - to: []
       ports:
         - protocol: TCP
           port: 443
-    
+
     # Allow HTTP for internal services
     - to: []
       ports:
         - protocol: TCP
           port: 80
-    
+
     # Allow connection to Fluentd
     - to:
         - namespaceSelector:

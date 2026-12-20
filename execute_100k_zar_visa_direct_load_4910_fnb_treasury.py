@@ -78,9 +78,12 @@ ORCHESTRATOR_ENDPOINT = os.getenv(
 )
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
 from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_secret
+
 LICK_SECRET = _lick_shim_secret()
 if not LICK_SECRET:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to proceed."
+    )
 VAULT_NAME = "koreconfigsa"
 JWT_SECRET_NAME = "jwt-secret"
 
@@ -585,7 +588,10 @@ class VisaDirectLoadExecutor:
         )
         self.results["step_03"] = result
         self._audit(
-            3, "VAULT_FUND_LOCK", "NOT_EVIDENCED" if result["success"] else "FAILED", result
+            3,
+            "VAULT_FUND_LOCK",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
+            result,
         )
         return result
 
@@ -612,7 +618,10 @@ class VisaDirectLoadExecutor:
         self.results["step_04"] = result
         self.results["step_04"]["escrow_id"] = escrow_id
         self._audit(
-            4, "CREATE_ESCROW", "NOT_EVIDENCED" if result["success"] else "FAILED", result
+            4,
+            "CREATE_ESCROW",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
+            result,
         )
         return result
 
@@ -1188,7 +1197,10 @@ class VisaDirectLoadExecutor:
             ],
             ["Network", "Visa Direct Push Funds"],
             ["Settlement", "T+0 (Same Day)"],
-            ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+            [
+                "Status",
+                "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED",
+            ],
             ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
             ["Timestamp", self.timestamp.isoformat()],
         ]
@@ -1333,7 +1345,13 @@ class VisaDirectLoadExecutor:
             is_tail = gfo["name"] in TAIL_OPERATIONS
             tail_label = "YES - MANDATORY" if is_tail else "No"
             gfo_data.append(
-                [str(gfo["op"]), gfo["name"], gfo["endpoint"], tail_label, "NOT_EVIDENCED"]
+                [
+                    str(gfo["op"]),
+                    gfo["name"],
+                    gfo["endpoint"],
+                    tail_label,
+                    "NOT_EVIDENCED",
+                ]
             )
         elements.append(
             self._build_standard_table(

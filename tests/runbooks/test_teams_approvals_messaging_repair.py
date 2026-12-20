@@ -5,10 +5,11 @@ import json
 import os
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "Scripts" / "rb_teams_approvals_messaging_repair_001.py"
-SPEC = importlib.util.spec_from_file_location("teams_approvals_messaging_repair", SCRIPT)
+SPEC = importlib.util.spec_from_file_location(
+    "teams_approvals_messaging_repair", SCRIPT
+)
 assert SPEC and SPEC.loader
 runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
@@ -65,12 +66,17 @@ def fake_arm(data, calls):
                 "Azure Service Bus Data Receiver": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0",
                 "Azure Service Bus Data Sender": "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
             }
-            return {"value": [
-                {"properties": {
-                    "principalId": runbook.APPROVALS_PRINCIPAL_OBJECT_ID,
-                    "roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role_ids[item['roleDefinitionName']]}",
-                }} for item in data["roles"]
-            ]}
+            return {
+                "value": [
+                    {
+                        "properties": {
+                            "principalId": runbook.APPROVALS_PRINCIPAL_OBJECT_ID,
+                            "roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role_ids[item['roleDefinitionName']]}",
+                        }
+                    }
+                    for item in data["roles"]
+                ]
+            }
         if url == runbook.SUBSCRIPTION_URL and method == "GET":
             if data["subscription"] is None and allow_not_found:
                 return None
@@ -157,7 +163,9 @@ def test_unexpected_target_parameter_is_rejected(monkeypatch, capsys):
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
 
     assert runbook.main() == 1
-    assert "Unexpected runbook parameters" in json.loads(capsys.readouterr().out)["reason"]
+    assert (
+        "Unexpected runbook parameters" in json.loads(capsys.readouterr().out)["reason"]
+    )
 
 
 def test_post_create_failure_deletes_only_created_subscription(monkeypatch):
@@ -165,11 +173,15 @@ def test_post_create_failure_deletes_only_created_subscription(monkeypatch):
     calls = []
     deleted = []
     monkeypatch.setattr(runbook, "arm_json", fake_arm(data, calls))
-    monkeypatch.setattr(runbook, "delete_created_subscription", lambda: deleted.append(True))
+    monkeypatch.setattr(
+        runbook, "delete_created_subscription", lambda: deleted.append(True)
+    )
     monkeypatch.setattr(
         runbook,
         "verify_subscription",
-        lambda _subscription: (_ for _ in ()).throw(runbook.RunbookError("postcheck failed")),
+        lambda _subscription: (_ for _ in ()).throw(
+            runbook.RunbookError("postcheck failed")
+        ),
     )
 
     try:

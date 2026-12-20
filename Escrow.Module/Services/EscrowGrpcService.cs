@@ -48,7 +48,7 @@ namespace Escrow.Module.Services;
 
             var result = await _service.CreateEscrowAsync(new Services.CreateEscrowRequest(
                 request.EscrowType, request.DepositorId, request.BeneficiaryId, (decimal)request.Amount, request.Currency,
-                request.RequiredSignatures, request.AuthorizedSigners.ToList(), request.Purpose, 
+                request.RequiredSignatures, request.AuthorizedSigners.ToList(), request.Purpose,
                 !string.IsNullOrEmpty(request.ExpiryDate) ? DateTime.Parse(request.ExpiryDate) : null));
             return new Protos.CreateEscrowResponse
             {

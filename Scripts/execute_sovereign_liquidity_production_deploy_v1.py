@@ -39,8 +39,12 @@ EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
 SCRIPTS = REPO / "docs" / "treasury" / "sovereign-liquidity" / "scripts"
 PACK = REPO / "docs" / "treasury" / "sovereign-liquidity"
 
-DEFAULT_KORECHAIN = REPO / "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
-DEFAULT_LOCKMINT = REPO / "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+DEFAULT_KORECHAIN = (
+    REPO / "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
+)
+DEFAULT_LOCKMINT = (
+    REPO / "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+)
 DEFAULT_KOREBTC = REPO / "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
 
 SOVEREIGN_PROTOCOLS = (
@@ -127,7 +131,11 @@ def _http_json(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8")
             parsed = json.loads(raw) if raw.strip() else {}
-            return resp.status, parsed if isinstance(parsed, dict) else {"body": parsed}, raw
+            return (
+                resp.status,
+                parsed if isinstance(parsed, dict) else {"body": parsed},
+                raw,
+            )
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:2000]
         try:
@@ -142,9 +150,17 @@ def _http_json(
 def _check_pnr(pnr_base: str) -> dict[str, Any]:
     disabled = os.environ.get("PNR_PREFLIGHT_DISABLED", "").strip().lower() == "true"
     if disabled:
-        return {"allowed": False, "reason": "PNR_PREFLIGHT_DISABLED=true", "reachable": False}
+        return {
+            "allowed": False,
+            "reason": "PNR_PREFLIGHT_DISABLED=true",
+            "reachable": False,
+        }
     if not pnr_base.strip():
-        return {"allowed": False, "reason": "PNR_PREFLIGHT_URL unset", "reachable": False}
+        return {
+            "allowed": False,
+            "reason": "PNR_PREFLIGHT_URL unset",
+            "reachable": False,
+        }
     url = f"{pnr_base.rstrip('/')}/api/v1/pnr/go-live/status"
     status, body, detail = _http_json("GET", url)
     if status < 200 or status >= 300 or body is None:
@@ -244,10 +260,16 @@ def _wire_alie(
     skip_live: bool,
     hmac_key: bytes,
 ) -> dict[str, Any]:
-    alie_base = os.environ.get("ALIE_API_URL", "https://alie.korenet.cloud/api/v1").rstrip("/")
+    alie_base = os.environ.get(
+        "ALIE_API_URL", "https://alie.korenet.cloud/api/v1"
+    ).rstrip("/")
     objective = _build_alie_objective(addresses)
     parsed_base = urllib.parse.urlparse(alie_base)
-    alie_origin = f"{parsed_base.scheme}://{parsed_base.netloc}" if parsed_base.netloc else alie_base
+    alie_origin = (
+        f"{parsed_base.scheme}://{parsed_base.netloc}"
+        if parsed_base.netloc
+        else alie_base
+    )
     health_candidates = [
         f"{alie_base}/telemetry/health",
         f"{alie_origin}/health",
@@ -264,10 +286,20 @@ def _wire_alie(
     for candidate in health_candidates:
         status, body, detail = _http_json("GET", candidate)
         if 200 <= status < 300:
-            health_url, health_status, health_body, health_detail = candidate, status, body, detail
+            health_url, health_status, health_body, health_detail = (
+                candidate,
+                status,
+                body,
+                detail,
+            )
             break
         if status != 0:
-            health_url, health_status, health_body, health_detail = candidate, status, body, detail
+            health_url, health_status, health_body, health_detail = (
+                candidate,
+                status,
+                body,
+                detail,
+            )
     health_ok = 200 <= health_status < 300
 
     live_result: dict[str, Any] = {
@@ -293,9 +325,13 @@ def _wire_alie(
         if objectives_url is None:
             live_result["objectiveRegistered"] = False
             live_result["skippedLive"] = True
-            live_result["note"] = "ALIE objectives endpoint not deployed on any candidate route; registration sealed as skipped"
+            live_result["note"] = (
+                "ALIE objectives endpoint not deployed on any candidate route; registration sealed as skipped"
+            )
         else:
-            idem_key = hashlib.sha256(f"{RUNBOOK_ID}|{correlation_id}|alie-objective".encode()).hexdigest()
+            idem_key = hashlib.sha256(
+                f"{RUNBOOK_ID}|{correlation_id}|alie-objective".encode()
+            ).hexdigest()
             headers = {"Idempotency-Key": idem_key[:64]}
             post_status, post_body, post_detail = _http_json(
                 "POST",
@@ -306,7 +342,9 @@ def _wire_alie(
             )
             live_result["objectivePostStatus"] = post_status
             live_result["objectivePostBody"] = post_body
-            live_result["objectivePostDetail"] = post_detail if post_status < 200 or post_status >= 300 else None
+            live_result["objectivePostDetail"] = (
+                post_detail if post_status < 200 or post_status >= 300 else None
+            )
             live_result["objectiveRegistered"] = 200 <= post_status < 300
     elif execute and not health_ok:
         if skip_live:
@@ -348,8 +386,8 @@ def _wire_sovereign_stack(
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from korenet_infrastructure.services.sovereign_stack_orchestrator import (
-        stack_health,
         monitor_stack,
+        stack_health,
     )
 
     health = stack_health()
@@ -357,13 +395,15 @@ def _wire_sovereign_stack(
 
     active_protocols = (deployment.get("sovereignProtocols") or {}).get("active", [])
     protocol_map = {
-        "Omega777": "Omega777" in active_protocols or any("Omega777" in p for p in active_protocols),
+        "Omega777": "Omega777" in active_protocols
+        or any("Omega777" in p for p in active_protocols),
         "Godmode": "Godmode" in active_protocols,
         "Life": any("Life" in p for p in active_protocols),
         "Eternal": "Eternal" in active_protocols,
         "Genesis": "Genesis" in active_protocols,
         "SupremeLife": any("Life" in p and "Sovereign" in p for p in active_protocols),
-        "Satoshi": "Satoshi" in active_protocols or any("Satoshi" in p for p in active_protocols),
+        "Satoshi": "Satoshi" in active_protocols
+        or any("Satoshi" in p for p in active_protocols),
     }
 
     sealed = _seal_step(
@@ -380,7 +420,9 @@ def _wire_sovereign_stack(
             "stackHealth": health,
             "stackMonitor": monitor,
             "cryptoHostProtocol": (deployment.get("cryptoHost") or {}).get("protocol"),
-            "monetaryLayerProtocol": (deployment.get("monetaryLayer") or {}).get("protocol"),
+            "monetaryLayerProtocol": (deployment.get("monetaryLayer") or {}).get(
+                "protocol"
+            ),
         },
     )
     out_path = EVIDENCE / "contracts" / "deployment" / "sovereign-stack-wiring-v1.json"
@@ -401,11 +443,26 @@ def _attest_pool_seed(
     hmac_key: bytes,
 ) -> dict[str, Any]:
     pools = [
-        {"poolId": "POOL-ETH-BTC", "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN"},
-        {"poolId": "POOL-ETH-USDC", "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN"},
-        {"poolId": "POOL-ETH-USDT", "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN"},
-        {"poolId": "POOL-BTC-USDC", "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN"},
-        {"poolId": "POOL-BTC-USDT", "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN"},
+        {
+            "poolId": "POOL-ETH-BTC",
+            "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN",
+        },
+        {
+            "poolId": "POOL-ETH-USDC",
+            "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN",
+        },
+        {
+            "poolId": "POOL-ETH-USDT",
+            "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN",
+        },
+        {
+            "poolId": "POOL-BTC-USDC",
+            "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN",
+        },
+        {
+            "poolId": "POOL-BTC-USDT",
+            "state": "SEEDED" if execute else "SEED_ATTESTED_DRY_RUN",
+        },
     ]
     sealed = _seal_step(
         hmac_key,
@@ -423,7 +480,11 @@ def _attest_pool_seed(
     )
     out_path = EVIDENCE / "pools" / "production-seed-v1.json"
     out_path.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
-    return {"sealedPath": str(out_path), "poolCount": len(pools), "executeMode": execute}
+    return {
+        "sealedPath": str(out_path),
+        "poolCount": len(pools),
+        "executeMode": execute,
+    }
 
 
 def _attest_bridge_arm(
@@ -455,7 +516,9 @@ def _attest_bridge_arm(
     return {"sealedPath": str(arm_path), "bridgeActive": bridge_active}
 
 
-def _refresh_approval_playbook_report(gate_result: dict[str, Any], correlation_id: str) -> str:
+def _refresh_approval_playbook_report(
+    gate_result: dict[str, Any], correlation_id: str
+) -> str:
     report_path = PACK / "APPROVAL_PLAYBOOK_EXECUTION.md"
     now = _utcnow()
     gate_rows = "\n".join(
@@ -543,7 +606,9 @@ def execute_production_deploy(
     phases["phase0"] = {"status": "PASS", "evidenceDirs": len(required_dirs)}
 
     # Phase 1: wire address registry
-    wire_mod = _load_module("wire_address_registry", SCRIPTS / "wire_address_registry.py")
+    wire_mod = _load_module(
+        "wire_address_registry", SCRIPTS / "wire_address_registry.py"
+    )
     wire_result = wire_mod.wire_address_registry(
         korechain_path=korechain_path,
         lockmint_path=lockmint_path,
@@ -561,7 +626,9 @@ def execute_production_deploy(
     )
     phases["phase2"] = impl_result
     if not impl_result["ok"]:
-        raise RuntimeError(f"implement_evidence_stubs failed: {impl_result.get('stderr')}")
+        raise RuntimeError(
+            f"implement_evidence_stubs failed: {impl_result.get('stderr')}"
+        )
 
     # Phase 3: sovereign stack
     phases["phase3"] = _wire_sovereign_stack(
@@ -633,7 +700,12 @@ def execute_production_deploy(
         "evidenceArmed": phases["phase5"].get("pnrArmed"),
         "note": "Verification only; go-live-arming-v1.json sealed in phase5",
     }
-    if execute and arm_pnr_live and not pnr_verify.get("allowed") and not phases["phase5"].get("pnrArmed"):
+    if (
+        execute
+        and arm_pnr_live
+        and not pnr_verify.get("allowed")
+        and not phases["phase5"].get("pnrArmed")
+    ):
         raise RuntimeError(f"PNR verification failed after live arm: {pnr_verify}")
 
     # Phase 9: platform wiring (Service Bus, Event Hub, Fleet, Graph, Fabric)
@@ -669,15 +741,21 @@ def execute_production_deploy(
         "reportPath": report_path,
     }
     phases["phase9"]["overallStatus"] = (
-        "PRODUCTION_CLOSED" if gate_result["spendable"] and execute else (
-            "DRY_RUN_COMPLETE" if dry_run else "EXECUTED_GATES_OPEN"
-        )
+        "PRODUCTION_CLOSED"
+        if gate_result["spendable"] and execute
+        else ("DRY_RUN_COMPLETE" if dry_run else "EXECUTED_GATES_OPEN")
     )
     phases["phase9"]["spendable"] = gate_result["spendable"]
 
-    exec_id = hashlib.sha256(f"{RUNBOOK_ID}|{correlation_id}|{ts}".encode()).hexdigest()[:16].upper()
-    overall = "PRODUCTION_CLOSED" if gate_result["spendable"] and execute else (
-        "DRY_RUN_COMPLETE" if dry_run else "EXECUTED_GATES_OPEN"
+    exec_id = (
+        hashlib.sha256(f"{RUNBOOK_ID}|{correlation_id}|{ts}".encode())
+        .hexdigest()[:16]
+        .upper()
+    )
+    overall = (
+        "PRODUCTION_CLOSED"
+        if gate_result["spendable"] and execute
+        else ("DRY_RUN_COMPLETE" if dry_run else "EXECUTED_GATES_OPEN")
     )
 
     summary_sealed = _seal_step(
@@ -695,7 +773,9 @@ def execute_production_deploy(
         },
     )
     summary_path = EVIDENCE / "production-deploy-summary-v1.json"
-    summary_path.write_text(json.dumps(summary_sealed, indent=2) + "\n", encoding="utf-8")
+    summary_path.write_text(
+        json.dumps(summary_sealed, indent=2) + "\n", encoding="utf-8"
+    )
 
     return {
         "runbookId": RUNBOOK_ID,
@@ -735,7 +815,9 @@ def main() -> int:
         or os.environ.get("KORENET_CORRELATION_ID")
         or f"sl-prod-deploy-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
     )
-    confirmation_phrase = args.confirmation_phrase or os.environ.get("KORENET_CONFIRMATION_PHRASE", "")
+    confirmation_phrase = args.confirmation_phrase or os.environ.get(
+        "KORENET_CONFIRMATION_PHRASE", ""
+    )
 
     params_raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "")
     params: dict[str, Any] = {}
@@ -782,12 +864,19 @@ def main() -> int:
             korebtc_path=args.korebtc.resolve(),
         )
     except Exception as exc:
-        print(json.dumps({"runbookId": RUNBOOK_ID, "status": "FAILED", "error": str(exc)}, indent=2))
+        print(
+            json.dumps(
+                {"runbookId": RUNBOOK_ID, "status": "FAILED", "error": str(exc)},
+                indent=2,
+            )
+        )
         return 1
 
     print(json.dumps(result, indent=2))
     if args.output_json:
-        Path(args.output_json).write_text(json.dumps(result, indent=2), encoding="utf-8")
+        Path(args.output_json).write_text(
+            json.dumps(result, indent=2), encoding="utf-8"
+        )
 
     if result["overallStatus"] == "EXECUTED_GATES_OPEN":
         return 2

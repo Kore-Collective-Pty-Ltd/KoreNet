@@ -27,10 +27,20 @@ def _proj_dirs():
     global _PROJ_DIRS
     if _PROJ_DIRS is None:
         _PROJ_DIRS = {}
-        skip = {"node_modules", ".git", "bin", "obj", "__pycache__",
-                "estate", ".buildctx-edge", "korenet-fresh",
-                "KoreNet_FINAL_BUILD", "build-stage-edge", "build-stage-agent",
-                "build-stage-fnb"}
+        skip = {
+            "node_modules",
+            ".git",
+            "bin",
+            "obj",
+            "__pycache__",
+            "estate",
+            ".buildctx-edge",
+            "korenet-fresh",
+            "KoreNet_FINAL_BUILD",
+            "build-stage-edge",
+            "build-stage-agent",
+            "build-stage-fnb",
+        }
         # .tmp-buildctx stays: ProjectReferences resolve there at build time
         for r, dns, fns in os.walk(ROOT):
             dns[:] = [d for d in dns if d not in skip]
@@ -39,6 +49,7 @@ def _proj_dirs():
                     _PROJ_DIRS[os.path.basename(r).lower()] = True
                     _PROJ_DIRS[fn[:-7].lower()] = True
     return _PROJ_DIRS
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REG = os.path.join(ROOT, "estate", "korenet_module_registry.json")
@@ -60,6 +71,7 @@ def _yaml_ok(path):
         sub = re.sub(r"\{\{[^}]*\}\}", "x", text)
         try:
             import yaml
+
             list(yaml.safe_load_all(sub))
             return True
         except ImportError:
@@ -74,6 +86,7 @@ def _yaml_ok(path):
         sub = re.sub(r"__[A-Z0-9_]+__", "x", text)
         try:
             import yaml
+
             list(yaml.safe_load_all(sub))
             return True
         except ImportError:
@@ -86,6 +99,7 @@ def _yaml_ok(path):
             return f"{type(e).__name__}: {str(e)[:300]}"
     try:
         import yaml
+
         list(yaml.safe_load_all(text))
         return True
     except ImportError:
@@ -99,6 +113,7 @@ def _yaml_ok(path):
 _HELM = r"C:\Users\BryanMaiden\.local\bin\helm.exe"
 if not os.path.exists(_HELM):
     import shutil as _sh
+
     _HELM = _sh.which("helm")
 
 
@@ -106,9 +121,11 @@ def _helm_lint(chart_dir):
     if not _HELM:
         return None
     import subprocess
+
     try:
-        r = subprocess.run([_HELM, "lint", chart_dir],
-                           capture_output=True, timeout=90, text=True)
+        r = subprocess.run(
+            [_HELM, "lint", chart_dir], capture_output=True, timeout=90, text=True
+        )
         if r.returncode != 0:
             return (r.stderr or r.stdout).strip()[:300]
         return None
@@ -126,14 +143,23 @@ def verify_unit(u):
         if os.path.isfile(base):
             files = [path]
         elif os.path.isdir(base):
-            skip = {"__pycache__", "node_modules", ".git", "bin", "obj",
-                    ".venv", "venv", "dist", "artifacts", "cache"}
+            skip = {
+                "__pycache__",
+                "node_modules",
+                ".git",
+                "bin",
+                "obj",
+                ".venv",
+                "venv",
+                "dist",
+                "artifacts",
+                "cache",
+            }
             for r, dns, fns in os.walk(base):
                 dns[:] = [d for d in dns if d not in skip]
                 for fn in fns:
                     rel = os.path.join(r, fn)
-                    files.append(
-                        os.path.relpath(rel, ROOT).replace("\\", "/"))
+                    files.append(os.path.relpath(rel, ROOT).replace("\\", "/"))
     for rel in files:
         full = os.path.join(ROOT, rel)
         if not os.path.isfile(full):
@@ -175,9 +201,15 @@ def verify_unit(u):
         lint = _helm_lint(base)
         if lint:
             errs.append(f"helm lint: {lint}")
-    return {"moduleId": u["moduleId"], "name": u["name"], "kind": u["kind"],
-            "path": path, "checked": checked,
-            "status": "PASS" if not errs else "FAIL", "errors": errs[:10]}
+    return {
+        "moduleId": u["moduleId"],
+        "name": u["name"],
+        "kind": u["kind"],
+        "path": path,
+        "checked": checked,
+        "status": "PASS" if not errs else "FAIL",
+        "errors": errs[:10],
+    }
 
 
 def main():
@@ -192,13 +224,19 @@ def main():
         "units": len(results),
         "passed": len(results) - len(fails),
         "failed": len(fails),
-        "checkedTotals": {k: sum(r["checked"][k] for r in results)
-                          for k in ("py", "csproj", "pkgJson", "yaml")},
+        "checkedTotals": {
+            k: sum(r["checked"][k] for r in results)
+            for k in ("py", "csproj", "pkgJson", "yaml")
+        },
         "failures": fails,
     }
     json.dump(rep, open(OUT, "w", encoding="utf-8"), indent=1)
-    print(json.dumps({k: rep[k] for k in ("units", "passed", "failed",
-                                          "checkedTotals")}, indent=1))
+    print(
+        json.dumps(
+            {k: rep[k] for k in ("units", "passed", "failed", "checkedTotals")},
+            indent=1,
+        )
+    )
     if fails:
         print(f"report: {OUT}")
         for f in fails[:25]:

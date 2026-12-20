@@ -62,7 +62,7 @@ Network Path: KoreNet → SWIFT → FedWire
 
 CORRESPONDENT BANKING CHAIN:
 ---------------------------
-KoreNet Vault → FirstRand (FIRNZAJJ) → Barclays Quantum (BARCGB22) → 
+KoreNet Vault → FirstRand (FIRNZAJJ) → Barclays Quantum (BARCGB22) →
 Wise Payments (TRWIGB2L) → Wells Fargo (WFBIUS6S)
 
 FEES AND CHARGES:

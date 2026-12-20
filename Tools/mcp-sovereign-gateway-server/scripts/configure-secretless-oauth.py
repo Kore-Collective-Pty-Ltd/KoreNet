@@ -139,7 +139,7 @@ def main():
                 "--id",
                 app["id"],
                 "--web-redirect-uris",
-                *redirects
+                *redirects,
             )
             readback = az(
                 "ad", "app", "federated-credential", "list", "--id", app["id"]

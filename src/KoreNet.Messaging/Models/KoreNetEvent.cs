@@ -455,34 +455,34 @@ public static class KoreNetTopics
     public const string SentinelAlerts = "sentinel-alerts";
     public const string ArtifactGenerated = "artifact-generated";
     public const string ForensicEvents = "forensic-events";
-    
+
     // Bank Messaging Topics
     public const string BankMessages = "bank-messages";
     public const string BankTransactions = "bank-transactions";
     public const string BankSettlements = "bank-settlements";
     public const string BankCompliance = "bank-compliance";
     public const string BankReconciliation = "bank-reconciliation";
-    
+
     // Teams Integration Topics
     public const string TeamsNotifications = "teams-notifications";
     public const string TeamsAlerts = "teams-alerts";
     public const string TeamsWorkflowEvents = "teams-workflow-events";
     public const string TeamsEscalations = "teams-escalations";
-    
+
     // Agent Synchronization Topics
     public const string AgentSync = "agent-sync";
     public const string AgentRegistration = "agent-registration";
     public const string AgentHeartbeat = "agent-heartbeat";
     public const string AgentCoordination = "agent-coordination";
     public const string AgentResults = "agent-results";
-    
+
     // Universal Ledger Synchronization Topics
     public const string UBLSync = "ubl-sync"; // Universal Banking Ledger
     public const string ULLSync = "ull-sync"; // Universal Liquidity Ledger
     public const string UALSync = "ual-sync"; // Universal Abstraction Layer
     public const string UTLSync = "utl-sync"; // Universal Transaction Ledger
     public const string LedgerSync = "ledger-sync"; // General ledger sync
-    
+
     // Operations Topics
     public const string VaultEvents = "vault-events";
     public const string TreasuryEvents = "treasury-events";
@@ -498,34 +498,34 @@ public static class KoreNetTopics
         SentinelAlerts,
         ArtifactGenerated,
         ForensicEvents,
-        
+
         // Bank Messaging
         BankMessages,
         BankTransactions,
         BankSettlements,
         BankCompliance,
         BankReconciliation,
-        
+
         // Teams Integration
         TeamsNotifications,
         TeamsAlerts,
         TeamsWorkflowEvents,
         TeamsEscalations,
-        
+
         // Agent Synchronization
         AgentSync,
         AgentRegistration,
         AgentHeartbeat,
         AgentCoordination,
         AgentResults,
-        
+
         // Universal Ledger Sync
         UBLSync,
         ULLSync,
         UALSync,
         UTLSync,
         LedgerSync,
-        
+
         // Operations
         VaultEvents,
         TreasuryEvents,

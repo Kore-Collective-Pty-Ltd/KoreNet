@@ -1,17 +1,17 @@
 
 korenet-api:
   replicaCount: 1
-  
+
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "7.7.7"
     pullPolicy: Always
-  
+
   service:
     type: ClusterIP
     port: 80
     targetPort: 8080
-  
+
   ingress:
     enabled: true
     className: "nginx"
@@ -24,7 +24,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls: []
-  
+
   resources:
     limits:
       cpu: 500m
@@ -32,10 +32,10 @@ korenet-api:
     requests:
       cpu: 100m
       memory: 256Mi
-  
+
   autoscaling:
     enabled: false
-  
+
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Staging"
@@ -71,9 +71,9 @@ korenet-api:
       value: "true"
     - name: AuditTrail__Enabled
       value: "true"
-  
+
   secretRefs: []
-  
+
   livenessProbe:
     httpGet:
       path: /health/live
@@ -82,7 +82,7 @@ korenet-api:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 5
-  
+
   readinessProbe:
     httpGet:
       path: /health/ready
@@ -91,18 +91,18 @@ korenet-api:
     periodSeconds: 5
     timeoutSeconds: 3
     failureThreshold: 5
-  
+
   networkPolicy:
     enabled: false
 
 fabric-data:
   replicaCount: 1
-  
+
   image:
     repository: korenetsacr.azurecr.io/fabric-data
     tag: "7.7.7"
     pullPolicy: Always
-  
+
   service:
     type: ClusterIP
     ports:
@@ -114,10 +114,10 @@ fabric-data:
         targetPort: 50051
         protocol: TCP
         name: grpc
-  
+
   ingress:
     enabled: false
-  
+
   resources:
     limits:
       cpu: 500m
@@ -125,7 +125,7 @@ fabric-data:
     requests:
       cpu: 100m
       memory: 256Mi
-  
+
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Staging"
@@ -154,7 +154,7 @@ fabric-data:
       value: "true"
     - name: AuditTrail__Enabled
       value: "true"
-  
+
   livenessProbe:
     httpGet:
       path: /health
@@ -163,7 +163,7 @@ fabric-data:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 5
-  
+
   readinessProbe:
     httpGet:
       path: /health

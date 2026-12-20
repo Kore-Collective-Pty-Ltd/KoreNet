@@ -23,6 +23,7 @@ from .bank_profiles import (
     profile_for,
 )
 from .bank_zero_connector import BankZeroConnector
+from .barclays_connector import BarclaysConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -33,7 +34,6 @@ from .base import (
 )
 from .bny_mellon_connector import BNYMellonConnector
 from .bofa_connector import BofaConnector
-from .barclays_connector import BarclaysConnector
 from .capital_one_connector import CapitalOneConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector

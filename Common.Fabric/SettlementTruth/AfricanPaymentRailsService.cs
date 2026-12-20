@@ -23,13 +23,13 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// African Payment Rails Service
-    /// 
+    ///
     /// Extends PASA rails crossing to support African payment infrastructure across the continent.
     /// This service connects to regional and national payment systems throughout Africa.
-    /// 
+    ///
     /// AFRICAN PAYMENT RAILS SUPPORTED:
     /// ================================
-    /// 
+    ///
     /// PAN-AFRICAN SYSTEMS:
     /// --------------------
     /// 1. PAPSS (Pan-African Payment and Settlement System)
@@ -38,28 +38,28 @@ namespace Common.Fabric.SettlementTruth
     ///    - Settlement: Real-time, T+0
     ///    - Currency: Local currencies with instant FX
     ///    - Protocol: ISO 20022
-    /// 
+    ///
     /// 2. SADC-RTGS (Southern African Development Community)
     ///    - Operated by: SADC Banking Association
     ///    - Coverage: 16 SADC member states
     ///    - Settlement: Real-time gross settlement
     ///    - Currency: Multi-currency (ZAR, BWP, NAD, etc.)
     ///    - Protocol: ISO 20022 / SWIFT
-    /// 
+    ///
     /// REGIONAL SYSTEMS:
     /// -----------------
     /// 3. EAPS (East African Payment System)
     ///    - Coverage: Kenya, Uganda, Tanzania, Rwanda, Burundi
     ///    - Settlement: Real-time
-    /// 
+    ///
     /// 4. WAMZ-RTGS (West African Monetary Zone)
     ///    - Coverage: Nigeria, Ghana, Sierra Leone, Gambia, Guinea, Liberia
     ///    - Settlement: Real-time
-    /// 
+    ///
     /// 5. CEMAC-RTGS (Central African Economic and Monetary Community)
     ///    - Coverage: Cameroon, CAR, Chad, Congo, Equatorial Guinea, Gabon
     ///    - Settlement: Real-time
-    /// 
+    ///
     /// NATIONAL RTGS SYSTEMS:
     /// ----------------------
     /// SOUTH AFRICA: SAMOS (via PASA - already supported)
@@ -77,36 +77,36 @@ namespace Common.Fabric.SettlementTruth
     /// ZAMBIA: ZIPSS (Zambia Interbank Payment and Settlement System)
     /// ZIMBABWE: RTGS-ZW (Zimbabwe RTGS)
     /// MAURITIUS: MACSS (Mauritius Automated Clearing and Settlement System)
-    /// 
+    ///
     /// NODE DESK CROSSING FLOW (AFRICAN RAILS):
     /// ========================================
-    /// 
+    ///
     /// 1. SUBMIT_TO_AFRICAN_RAIL
     ///    - Format message according to rail protocol (ISO 20022)
     ///    - Sign with LICK authentication
     ///    - Submit to African rail gateway
-    /// 
+    ///
     /// 2. RAIL_ACKNOWLEDGMENT
     ///    - Receive ACK from rail gateway
     ///    - Store rail reference number
-    /// 
+    ///
     /// 3. NODE_DESK_RECEIPT
     ///    - Node desk receives transaction
     ///    - Validates transaction details
-    /// 
+    ///
     /// 4. CLEARING_PROCESS
     ///    - Transaction enters clearing queue
     ///    - FX conversion if cross-border
     ///    - Netting/settlement calculation
-    /// 
+    ///
     /// 5. SETTLEMENT_CONFIRMATION
     ///    - Settlement confirmed by central bank/clearing house
     ///    - Final funds movement
-    /// 
+    ///
     /// 6. NODE_DESK_CROSSING_CONFIRMED
     ///    - Node desk confirms crossing
     ///    - NOW credit/posted status can be set
-    /// 
+    ///
     /// 7. HUB_NODE_BROADCAST
     ///    - Broadcast to all 6 ULL hub nodes
     ///    - UETR visibility confirmed

@@ -6,7 +6,7 @@
    ```bash
    # Install Azure CLI (if not already installed)
    curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-   
+
    # Login to Azure
    az login
    ```

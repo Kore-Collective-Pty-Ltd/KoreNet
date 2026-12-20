@@ -122,7 +122,7 @@ namespace KoreNet.API.Services
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Webhook delivery attempt {Attempt} failed", attempt);
-                    
+
                     attempts.Add(new WebhookAttempt
                     {
                         AttemptNumber = attempt,

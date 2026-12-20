@@ -45,7 +45,7 @@ import os
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +75,9 @@ def to_decimal(value: Any, field_name: str) -> Decimal:
     try:
         d = Decimal(str(value))
     except (InvalidOperation, ValueError, TypeError) as exc:
-        raise RuntimeError(f"Field '{field_name}' is not a valid decimal: {value!r}") from exc
+        raise RuntimeError(
+            f"Field '{field_name}' is not a valid decimal: {value!r}"
+        ) from exc
     if d.is_nan() or d.is_infinite():
         raise RuntimeError(f"Field '{field_name}' must be finite: {value!r}")
     return d
@@ -91,12 +93,15 @@ class RunbookContext:
 
     @property
     def dry_run(self) -> bool:
-        return parse_bool(self.parameters.get("dryRun") or self.parameters.get("dry_run"), False)
+        return parse_bool(
+            self.parameters.get("dryRun") or self.parameters.get("dry_run"), False
+        )
 
     @property
     def approved_execution(self) -> bool:
         return parse_bool(
-            self.parameters.get("approvedExecution") or self.parameters.get("approved_execution"),
+            self.parameters.get("approvedExecution")
+            or self.parameters.get("approved_execution"),
             False,
         )
 
@@ -117,7 +122,9 @@ def load_context() -> RunbookContext:
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "").strip()
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "").strip()
     confirmation_phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "").strip()
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
 
     raw_parameters = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}")
     try:
@@ -125,7 +132,9 @@ def load_context() -> RunbookContext:
         if not isinstance(parameters, dict):
             raise ValueError("KORENET_RUNBOOK_PARAMETERS must decode to a JSON object")
     except Exception as exc:
-        raise RuntimeError(f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}") from exc
+        raise RuntimeError(
+            f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}"
+        ) from exc
 
     if not runbook_id:
         raise RuntimeError("Missing KORENET_RUNBOOK_ID")
@@ -183,7 +192,9 @@ def score_corridor(available: Decimal, required: Decimal) -> tuple[Decimal, int,
 def compute_scores(context: RunbookContext) -> list[dict[str, Any]]:
     corridors = context.parameters.get("corridors")
     if not isinstance(corridors, list) or not corridors:
-        raise RuntimeError("Runbook parameters must include a non-empty 'corridors' list")
+        raise RuntimeError(
+            "Runbook parameters must include a non-empty 'corridors' list"
+        )
 
     scored: list[dict[str, Any]] = []
     for idx, item in enumerate(corridors):
@@ -202,7 +213,9 @@ def compute_scores(context: RunbookContext) -> list[dict[str, Any]]:
             f"corridors[{idx}].liquidityRequired",
         )
         if available < 0 or required < 0:
-            raise RuntimeError(f"corridors[{idx}] liquidity values must be non-negative")
+            raise RuntimeError(
+                f"corridors[{idx}] liquidity values must be non-negative"
+            )
 
         coverage_ratio, score_int, status = score_corridor(available, required)
         scored.append(
@@ -224,7 +237,9 @@ def compute_scores(context: RunbookContext) -> list[dict[str, Any]]:
     return scored
 
 
-def publish_events(context: RunbookContext, events: list[dict[str, Any]]) -> dict[str, Any]:
+def publish_events(
+    context: RunbookContext, events: list[dict[str, Any]]
+) -> dict[str, Any]:
     """Publish corridor.scored events to Service Bus. Fail-closed on any error."""
     # Imported lazily so dry-run works without the Azure SDK installed.
     from azure.servicebus import ServiceBusClient, ServiceBusMessage
@@ -236,7 +251,9 @@ def publish_events(context: RunbookContext, events: list[dict[str, Any]]) -> dic
         from azure.identity import DefaultAzureCredential
 
         fqns = f"{context.namespace}.servicebus.windows.net"
-        client = ServiceBusClient(fully_qualified_namespace=fqns, credential=DefaultAzureCredential())
+        client = ServiceBusClient(
+            fully_qualified_namespace=fqns, credential=DefaultAzureCredential()
+        )
 
     published = 0
     with client:
@@ -257,7 +274,11 @@ def publish_events(context: RunbookContext, events: list[dict[str, Any]]) -> dic
                 sender.send_messages(msg)
                 published += 1
 
-    return {"namespace": context.namespace, "topic": context.topic, "published": published}
+    return {
+        "namespace": context.namespace,
+        "topic": context.topic,
+        "published": published,
+    }
 
 
 def main() -> int:

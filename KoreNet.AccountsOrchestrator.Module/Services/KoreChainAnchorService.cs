@@ -253,14 +253,14 @@ public class KoreChainAnchorService : IKoreChainAnchorService
                     : null;
                 receipt.Success = true;
 
-                _logger.LogInformation("Anchored {ArtifactType} {ArtifactId} to KoreChain, tx: {TxHash}", 
+                _logger.LogInformation("Anchored {ArtifactType} {ArtifactId} to KoreChain, tx: {TxHash}",
                     payload.ArtifactType, payload.ArtifactId, receipt.TransactionHash);
             }
             else
             {
                 receipt.Success = false;
                 receipt.ErrorMessage = $"HTTP {response.StatusCode}: {await response.Content.ReadAsStringAsync(cancellationToken)}";
-                _logger.LogError("Failed to anchor {ArtifactType} {ArtifactId}: {Error}", 
+                _logger.LogError("Failed to anchor {ArtifactType} {ArtifactId}: {Error}",
                     payload.ArtifactType, payload.ArtifactId, receipt.ErrorMessage);
             }
         }
@@ -268,7 +268,7 @@ public class KoreChainAnchorService : IKoreChainAnchorService
         {
             receipt.Success = false;
             receipt.ErrorMessage = ex.Message;
-            _logger.LogError(ex, "Exception anchoring {ArtifactType} {ArtifactId}", 
+            _logger.LogError(ex, "Exception anchoring {ArtifactType} {ArtifactId}",
                 payload.ArtifactType, payload.ArtifactId);
         }
 

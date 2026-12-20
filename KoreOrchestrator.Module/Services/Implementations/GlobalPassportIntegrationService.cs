@@ -19,7 +19,7 @@ public class GlobalPassportIntegrationService : FabricIntegrationBase, IGlobalPa
 
     public async Task<GlobalPassportResponse> ValidateIdentityAsync(GlobalPassportRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("GlobalPassport: Validating identity for KoreId={KoreId}, Type={IdentityType}", 
+        _logger.LogInformation("GlobalPassport: Validating identity for KoreId={KoreId}, Type={IdentityType}",
             request.KoreId, request.IdentityType);
 
         await PublishEventAsync("IDENTITY_VALIDATION_REQUESTED", request, ct);

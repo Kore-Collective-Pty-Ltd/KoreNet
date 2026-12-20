@@ -1,2805 +1,2805 @@
-{ 
+{
 
-  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", 
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
 
-  "type": "AdaptiveCard", 
+  "type": "AdaptiveCard",
 
-  "version": "1.5", 
+  "version": "1.5",
 
-  "msteams": { 
+  "msteams": {
 
-    "width": "Full" 
+    "width": "Full"
 
-  }, 
+  },
 
-  "body": [ 
+  "body": [
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "KoreNet Sovereign Bank Connectivity Factory", 
+      "text": "KoreNet Sovereign Bank Connectivity Factory",
 
-      "size": "Large", 
+      "size": "Large",
 
-      "weight": "Bolder" 
+      "weight": "Bolder"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "One control surface for sovereign cloud pairing, Kore Collective OV issuance, bank-specific mTLS certificates, CA signing, endpoints, gateways, Azure API Management, USETTLE, ISO 20022 and settlement evidence.", 
+      "text": "One control surface for sovereign cloud pairing, Kore Collective OV issuance, bank-specific mTLS certificates, CA signing, endpoints, gateways, Azure API Management, USETTLE, ISO 20022 and settlement evidence.",
 
-      "wrap": true, 
+      "wrap": true,
 
-      "isSubtle": true 
+      "isSubtle": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Private keys and secret values must never be returned to this card. Only references, public certificates, fingerprints, statuses and evidence IDs are permitted.", 
+      "text": "Private keys and secret values must never be returned to this card. Only references, public certificates, fingerprints, statuses and evidence IDs are permitted.",
 
-      "wrap": true, 
+      "wrap": true,
 
-      "color": "Attention" 
+      "color": "Attention"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Sovereign Control Plane & Cloud", 
+      "text": "Sovereign Control Plane & Cloud",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignControlPlane", 
+      "id": "sovereignControlPlane",
 
-      "label": "Sovereign control-plane endpoint", 
+      "label": "Sovereign control-plane endpoint",
 
-      "placeholder": "Internal KoreNet control-plane endpoint", 
+      "placeholder": "Internal KoreNet control-plane endpoint",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Sovereign control-plane endpoint is required." 
+      "errorMessage": "Sovereign control-plane endpoint is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignCloudRegion", 
+      "id": "sovereignCloudRegion",
 
-      "label": "Approved Azure region", 
+      "label": "Approved Azure region",
 
-      "placeholder": "Example: Canada Central", 
+      "placeholder": "Example: Canada Central",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Approved Azure region is required." 
+      "errorMessage": "Approved Azure region is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignTenantId", 
+      "id": "sovereignTenantId",
 
-      "label": "Microsoft Entra tenant ID", 
+      "label": "Microsoft Entra tenant ID",
 
-      "placeholder": "Tenant GUID", 
+      "placeholder": "Tenant GUID",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Microsoft Entra tenant ID is required." 
+      "errorMessage": "Microsoft Entra tenant ID is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignSubscriptionId", 
+      "id": "sovereignSubscriptionId",
 
-      "label": "Azure subscription ID", 
+      "label": "Azure subscription ID",
 
-      "placeholder": "Subscription GUID", 
+      "placeholder": "Subscription GUID",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Azure subscription ID is required." 
+      "errorMessage": "Azure subscription ID is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignResourceGroup", 
+      "id": "sovereignResourceGroup",
 
-      "label": "Banking resource group", 
+      "label": "Banking resource group",
 
-      "placeholder": "KoreNet banking resource group", 
+      "placeholder": "KoreNet banking resource group",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Banking resource group is required." 
+      "errorMessage": "Banking resource group is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignVnetResourceId", 
+      "id": "sovereignVnetResourceId",
 
-      "label": "Banking VNet resource ID", 
+      "label": "Banking VNet resource ID",
 
-      "placeholder": "/subscriptions/.../virtualNetworks/...", 
+      "placeholder": "/subscriptions/.../virtualNetworks/...",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Banking VNet resource ID is required." 
+      "errorMessage": "Banking VNet resource ID is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignPrivateEndpointResourceId", 
+      "id": "sovereignPrivateEndpointResourceId",
 
-      "label": "APIM private endpoint resource ID", 
+      "label": "APIM private endpoint resource ID",
 
-      "placeholder": "/subscriptions/.../privateEndpoints/..." 
+      "placeholder": "/subscriptions/.../privateEndpoints/..."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "sovereignPrivateDnsZone", 
+      "id": "sovereignPrivateDnsZone",
 
-      "label": "Private DNS zone", 
+      "label": "Private DNS zone",
 
-      "placeholder": "Private DNS zone used by KoreNet" 
+      "placeholder": "Private DNS zone used by KoreNet"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "sovereignPrivatePathOnly", 
+      "id": "sovereignPrivatePathOnly",
 
-      "title": "Require a private Azure path for internal control-plane traffic", 
+      "title": "Require a private Azure path for internal control-plane traffic",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "sovereignRequireExternalEvidence", 
+      "id": "sovereignRequireExternalEvidence",
 
-      "title": "Require authenticated external bank evidence before FINAL", 
+      "title": "Require authenticated external bank evidence before FINAL",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Control plane:", 
+          "title": "Control plane:",
 
-          "value": "${sovereign.controlPlaneStatus}" 
+          "value": "${sovereign.controlPlaneStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Cloud:", 
+          "title": "Cloud:",
 
-          "value": "${sovereign.cloudStatus}" 
+          "value": "${sovereign.cloudStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Identity:", 
+          "title": "Identity:",
 
-          "value": "${sovereign.identityStatus}" 
+          "value": "${sovereign.identityStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Private network:", 
+          "title": "Private network:",
 
-          "value": "${sovereign.networkStatus}" 
+          "value": "${sovereign.networkStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Evidence gate:", 
+          "title": "Evidence gate:",
 
-          "value": "${sovereign.evidenceStatus}" 
+          "value": "${sovereign.evidenceStatus}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate Sovereign Plane", 
+          "title": "Validate Sovereign Plane",
 
-          "data": { 
+          "data": {
 
-            "action": "SOVEREIGN_PLANE_VALIDATE", 
+            "action": "SOVEREIGN_PLANE_VALIDATE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "SOVEREIGN_PLANE_VALIDATE" 
+          "verb": "SOVEREIGN_PLANE_VALIDATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Pair Microsoft Cloud", 
+          "title": "Pair Microsoft Cloud",
 
-          "data": { 
+          "data": {
 
-            "action": "SOVEREIGN_MICROSOFT_PAIR", 
+            "action": "SOVEREIGN_MICROSOFT_PAIR",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "SOVEREIGN_MICROSOFT_PAIR" 
+          "verb": "SOVEREIGN_MICROSOFT_PAIR"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Microsoft Pairing Points", 
+      "text": "Microsoft Pairing Points",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "azureApimResourceId", 
+      "id": "azureApimResourceId",
 
-      "label": "Azure API Management resource ID", 
+      "label": "Azure API Management resource ID",
 
-      "placeholder": "/subscriptions/.../Microsoft.ApiManagement/service/...", 
+      "placeholder": "/subscriptions/.../Microsoft.ApiManagement/service/...",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Azure API Management resource ID is required." 
+      "errorMessage": "Azure API Management resource ID is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "azureApimGatewayUrl", 
+      "id": "azureApimGatewayUrl",
 
-      "label": "APIM gateway URL", 
+      "label": "APIM gateway URL",
 
-      "placeholder": "Verified APIM custom hostname", 
+      "placeholder": "Verified APIM custom hostname",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "APIM gateway URL is required." 
+      "errorMessage": "APIM gateway URL is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "azureKeyVaultResourceId", 
+      "id": "azureKeyVaultResourceId",
 
-      "label": "Azure Key Vault / Managed HSM resource ID", 
+      "label": "Azure Key Vault / Managed HSM resource ID",
 
-      "placeholder": "/subscriptions/.../Microsoft.KeyVault/vaults/...", 
+      "placeholder": "/subscriptions/.../Microsoft.KeyVault/vaults/...",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Azure Key Vault / Managed HSM resource ID is required." 
+      "errorMessage": "Azure Key Vault / Managed HSM resource ID is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "azureManagedIdentityId", 
+      "id": "azureManagedIdentityId",
 
-      "label": "APIM managed identity", 
+      "label": "APIM managed identity",
 
-      "placeholder": "System-assigned or user-assigned managed identity", 
+      "placeholder": "System-assigned or user-assigned managed identity",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "APIM managed identity is required." 
+      "errorMessage": "APIM managed identity is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "eventBusEndpoint", 
+      "id": "eventBusEndpoint",
 
-      "label": "Bank-event ingress / EventBus", 
+      "label": "Bank-event ingress / EventBus",
 
-      "placeholder": "Internal authenticated event-ingress reference" 
+      "placeholder": "Internal authenticated event-ingress reference"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "koreLedgerEndpoint", 
+      "id": "koreLedgerEndpoint",
 
-      "label": "KoreLedger endpoint", 
+      "label": "KoreLedger endpoint",
 
-      "placeholder": "Internal ledger and reconciliation endpoint" 
+      "placeholder": "Internal ledger and reconciliation endpoint"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "azureNonExportableKey", 
+      "id": "azureNonExportableKey",
 
-      "title": "Require non-exportable private keys", 
+      "title": "Require non-exportable private keys",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "validateClientCertificate", 
+      "id": "validateClientCertificate",
 
-      "title": "Validate inbound client certificates", 
+      "title": "Validate inbound client certificates",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "validateCertificateChain", 
+      "id": "validateCertificateChain",
 
-      "title": "Validate certificate chains", 
+      "title": "Validate certificate chains",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "validateCertificateExpiry", 
+      "id": "validateCertificateExpiry",
 
-      "title": "Reject expired certificates", 
+      "title": "Reject expired certificates",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "enableCorrelationId", 
+      "id": "enableCorrelationId",
 
-      "title": "Preserve KoreNet correlationId", 
+      "title": "Preserve KoreNet correlationId",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "enableUetr", 
+      "id": "enableUetr",
 
-      "title": "Preserve UETR", 
+      "title": "Preserve UETR",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "enableAuditEvidence", 
+      "id": "enableAuditEvidence",
 
-      "title": "Capture gateway and policy evidence", 
+      "title": "Capture gateway and policy evidence",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Managed identity:", 
+          "title": "Managed identity:",
 
-          "value": "${microsoftPairing.identityStatus}" 
+          "value": "${microsoftPairing.identityStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Key Vault/HSM:", 
+          "title": "Key Vault/HSM:",
 
-          "value": "${microsoftPairing.keyVaultStatus}" 
+          "value": "${microsoftPairing.keyVaultStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "APIM:", 
+          "title": "APIM:",
 
-          "value": "${microsoftPairing.apimStatus}" 
+          "value": "${microsoftPairing.apimStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Private endpoint:", 
+          "title": "Private endpoint:",
 
-          "value": "${microsoftPairing.privateEndpointStatus}" 
+          "value": "${microsoftPairing.privateEndpointStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Private DNS:", 
+          "title": "Private DNS:",
 
-          "value": "${microsoftPairing.privateDnsStatus}" 
+          "value": "${microsoftPairing.privateDnsStatus}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate Microsoft Pairing", 
+          "title": "Validate Microsoft Pairing",
 
-          "data": { 
+          "data": {
 
-            "action": "MS_PAIRING_VALIDATE", 
+            "action": "MS_PAIRING_VALIDATE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "MS_PAIRING_VALIDATE" 
+          "verb": "MS_PAIRING_VALIDATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Pair Key Vault", 
+          "title": "Pair Key Vault",
 
-          "data": { 
+          "data": {
 
-            "action": "MS_KEYVAULT_PAIR", 
+            "action": "MS_KEYVAULT_PAIR",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "MS_KEYVAULT_PAIR" 
+          "verb": "MS_KEYVAULT_PAIR"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Pair APIM", 
+          "title": "Pair APIM",
 
-          "data": { 
+          "data": {
 
-            "action": "MS_APIM_PAIR", 
+            "action": "MS_APIM_PAIR",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "MS_APIM_PAIR" 
+          "verb": "MS_APIM_PAIR"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Certificate Factory & CA Signing", 
+      "text": "Certificate Factory & CA Signing",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "profiles", 
+      "id": "profiles",
 
-      "label": "Certificates to produce", 
+      "label": "Certificates to produce",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "Kore Collective OV", 
+          "title": "Kore Collective OV",
 
-          "value": "kore-collective-ov-v1" 
+          "value": "kore-collective-ov-v1"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "FNB mTLS Client", 
+          "title": "FNB mTLS Client",
 
-          "value": "korenet-fnb-mtls-v1" 
+          "value": "korenet-fnb-mtls-v1"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Standard Bank mTLS Client", 
+          "title": "Standard Bank mTLS Client",
 
-          "value": "korenet-standardbank-mtls-v1" 
+          "value": "korenet-standardbank-mtls-v1"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ABN AMRO OV mTLS Client", 
+          "title": "ABN AMRO OV mTLS Client",
 
-          "value": "korenet-abnamro-mtls-v1" 
+          "value": "korenet-abnamro-mtls-v1"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "kore-collective-ov-v1,korenet-fnb-mtls-v1,korenet-standardbank-mtls-v1,korenet-abnamro-mtls-v1", 
+      "value": "kore-collective-ov-v1,korenet-fnb-mtls-v1,korenet-standardbank-mtls-v1,korenet-abnamro-mtls-v1",
 
-      "isMultiSelect": true, 
+      "isMultiSelect": true,
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Certificates to produce is required." 
+      "errorMessage": "Certificates to produce is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "certificateEnvironment", 
+      "id": "certificateEnvironment",
 
-      "label": "Environment", 
+      "label": "Environment",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "UAT", 
+          "title": "UAT",
 
-          "value": "uat" 
+          "value": "uat"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Production", 
+          "title": "Production",
 
-          "value": "production" 
+          "value": "production"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "uat", 
+      "value": "uat",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Environment is required.", 
+      "errorMessage": "Environment is required.",
 
-      "style": "expanded" 
+      "style": "expanded"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "legalOrganizationName", 
+      "id": "legalOrganizationName",
 
-      "label": "Exact registered legal organization name", 
+      "label": "Exact registered legal organization name",
 
-      "placeholder": "Name the CA and bank contract will validate", 
+      "placeholder": "Name the CA and bank contract will validate",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Exact registered legal organization name is required." 
+      "errorMessage": "Exact registered legal organization name is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "organizationIdentifier", 
+      "id": "organizationIdentifier",
 
-      "label": "Organization / registration identifier", 
+      "label": "Organization / registration identifier",
 
-      "placeholder": "Registered corporate identifier" 
+      "placeholder": "Registered corporate identifier"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "country", 
+      "id": "country",
 
-      "label": "Country code (C)", 
+      "label": "Country code (C)",
 
-      "placeholder": "Two-letter ISO code", 
+      "placeholder": "Two-letter ISO code",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Country code (C) is required." 
+      "errorMessage": "Country code (C) is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "stateProvince", 
+      "id": "stateProvince",
 
-      "label": "State / Province (ST)", 
+      "label": "State / Province (ST)",
 
-      "placeholder": "Registered jurisdiction" 
+      "placeholder": "Registered jurisdiction"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "locality", 
+      "id": "locality",
 
-      "label": "Locality (L)", 
+      "label": "Locality (L)",
 
-      "placeholder": "Registered locality" 
+      "placeholder": "Registered locality"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "caProvider", 
+      "id": "caProvider",
 
-      "label": "Certificate authority", 
+      "label": "Certificate authority",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "Resolve from bank-approved profile", 
+          "title": "Resolve from bank-approved profile",
 
-          "value": "bank-approved" 
+          "value": "bank-approved"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "DigiCert", 
+          "title": "DigiCert",
 
-          "value": "digicert" 
+          "value": "digicert"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Sectigo", 
+          "title": "Sectigo",
 
-          "value": "sectigo" 
+          "value": "sectigo"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Entrust", 
+          "title": "Entrust",
 
-          "value": "entrust" 
+          "value": "entrust"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Other approved CA", 
+          "title": "Other approved CA",
 
-          "value": "other" 
+          "value": "other"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "bank-approved", 
+      "value": "bank-approved",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Certificate authority is required." 
+      "errorMessage": "Certificate authority is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "keyAlgorithm", 
+      "id": "keyAlgorithm",
 
-      "label": "Key algorithm", 
+      "label": "Key algorithm",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "Use bank/CA policy", 
+          "title": "Use bank/CA policy",
 
-          "value": "bank-policy" 
+          "value": "bank-policy"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "RSA 2048", 
+          "title": "RSA 2048",
 
-          "value": "rsa-2048" 
+          "value": "rsa-2048"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "RSA 3072", 
+          "title": "RSA 3072",
 
-          "value": "rsa-3072" 
+          "value": "rsa-3072"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ECDSA P-256", 
+          "title": "ECDSA P-256",
 
-          "value": "ecdsa-p256" 
+          "value": "ecdsa-p256"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "bank-policy" 
+      "value": "bank-policy"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "clientAuthEKU", 
+      "id": "clientAuthEKU",
 
-      "title": "Request Client Authentication EKU 1.3.6.1.5.5.7.3.2", 
+      "title": "Request Client Authentication EKU 1.3.6.1.5.5.7.3.2",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "serverAuthEKU", 
+      "id": "serverAuthEKU",
 
-      "title": "Request Server Authentication EKU 1.3.6.1.5.5.7.3.1", 
+      "title": "Request Server Authentication EKU 1.3.6.1.5.5.7.3.1",
 
-      "value": "false", 
+      "value": "false",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "csrSubjectDN", 
+      "id": "csrSubjectDN",
 
-      "label": "CSR Subject DN", 
+      "label": "CSR Subject DN",
 
-      "placeholder": "CA/bank-approved Subject DN", 
+      "placeholder": "CA/bank-approved Subject DN",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "CSR Subject DN is required." 
+      "errorMessage": "CSR Subject DN is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "csrSANs", 
+      "id": "csrSANs",
 
-      "label": "Subject Alternative Names", 
+      "label": "Subject Alternative Names",
 
-      "placeholder": "Approved DNS names, comma-separated" 
+      "placeholder": "Approved DNS names, comma-separated"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "csrRef", 
+      "id": "csrRef",
 
-      "label": "CSR output reference", 
+      "label": "CSR output reference",
 
-      "placeholder": "kv://koreconfigsa/csr/<profile>/<environment>" 
+      "placeholder": "kv://koreconfigsa/csr/<profile>/<environment>"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "caOrderId", 
+      "id": "caOrderId",
 
-      "label": "CA order/request ID", 
+      "label": "CA order/request ID",
 
-      "placeholder": "Returned by the CA" 
+      "placeholder": "Returned by the CA"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Kore Collective OV:", 
+          "title": "Kore Collective OV:",
 
-          "value": "${certificateFactory.profiles.koreCollective.status}" 
+          "value": "${certificateFactory.profiles.koreCollective.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "FNB:", 
+          "title": "FNB:",
 
-          "value": "${certificateFactory.profiles.fnb.status}" 
+          "value": "${certificateFactory.profiles.fnb.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Standard Bank:", 
+          "title": "Standard Bank:",
 
-          "value": "${certificateFactory.profiles.standardBank.status}" 
+          "value": "${certificateFactory.profiles.standardBank.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ABN AMRO:", 
+          "title": "ABN AMRO:",
 
-          "value": "${certificateFactory.profiles.abnAmro.status}" 
+          "value": "${certificateFactory.profiles.abnAmro.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "CA package:", 
+          "title": "CA package:",
 
-          "value": "${certificateFactory.caPackage.status}" 
+          "value": "${certificateFactory.caPackage.status}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate Profiles", 
+          "title": "Validate Profiles",
 
-          "data": { 
+          "data": {
 
-            "action": "CERT_PROFILES_VALIDATE", 
+            "action": "CERT_PROFILES_VALIDATE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "CERT_PROFILES_VALIDATE" 
+          "verb": "CERT_PROFILES_VALIDATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Generate Keys + CSRs", 
+          "title": "Generate Keys + CSRs",
 
-          "data": { 
+          "data": {
 
-            "action": "CERTIFICATE_FACTORY_GENERATE", 
+            "action": "CERTIFICATE_FACTORY_GENERATE",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requireNonExportablePrivateKeys": true 
+            "requireNonExportablePrivateKeys": true
 
-          }, 
+          },
 
-          "style": "positive", 
+          "style": "positive",
 
-          "verb": "CERTIFICATE_FACTORY_GENERATE" 
+          "verb": "CERTIFICATE_FACTORY_GENERATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Build CA Signing Package", 
+          "title": "Build CA Signing Package",
 
-          "data": { 
+          "data": {
 
-            "action": "CERT_CA_PACKAGE_BUILD", 
+            "action": "CERT_CA_PACKAGE_BUILD",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "publicMaterialOnly": true 
+            "publicMaterialOnly": true
 
-          }, 
+          },
 
-          "verb": "CERT_CA_PACKAGE_BUILD" 
+          "verb": "CERT_CA_PACKAGE_BUILD"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Submit to CA", 
+          "title": "Submit to CA",
 
-          "data": { 
+          "data": {
 
-            "action": "CERT_CA_SUBMIT", 
+            "action": "CERT_CA_SUBMIT",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresValidatedCSR": true 
+            "requiresValidatedCSR": true
 
-          }, 
+          },
 
-          "verb": "CERT_CA_SUBMIT" 
+          "verb": "CERT_CA_SUBMIT"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Import Signed Certificates", 
+          "title": "Import Signed Certificates",
 
-          "data": { 
+          "data": {
 
-            "action": "CERT_SIGNED_IMPORT", 
+            "action": "CERT_SIGNED_IMPORT",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "CERT_SIGNED_IMPORT" 
+          "verb": "CERT_SIGNED_IMPORT"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate All Certificates", 
+          "title": "Validate All Certificates",
 
-          "data": { 
+          "data": {
 
-            "action": "CERT_SIGNED_VALIDATE_ALL", 
+            "action": "CERT_SIGNED_VALIDATE_ALL",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "CERT_SIGNED_VALIDATE_ALL" 
+          "verb": "CERT_SIGNED_VALIDATE_ALL"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "CSR generation is not certificate issuance. ISSUED requires a signed result from the approved CA. BANK-READY additionally requires the bank to accept or register the certificate.", 
+      "text": "CSR generation is not certificate issuance. ISSUED requires a signed result from the approved CA. BANK-READY additionally requires the bank to accept or register the certificate.",
 
-      "wrap": true, 
+      "wrap": true,
 
-      "color": "Attention" 
+      "color": "Attention"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Bank Profiles, URLs & Gateways", 
+      "text": "Bank Profiles, URLs & Gateways",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "bankProfile", 
+      "id": "bankProfile",
 
-      "label": "Bank profile", 
+      "label": "Bank profile",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "FNB \u2014 FIRNZAJJ", 
+          "title": "FNB \u2014 FIRNZAJJ",
 
-          "value": "korenet-fnb-mtls-v1" 
+          "value": "korenet-fnb-mtls-v1"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Standard Bank \u2014 SBZAZAJJ", 
+          "title": "Standard Bank \u2014 SBZAZAJJ",
 
-          "value": "korenet-standardbank-mtls-v1" 
+          "value": "korenet-standardbank-mtls-v1"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ABN AMRO", 
+          "title": "ABN AMRO",
 
-          "value": "korenet-abnamro-mtls-v1" 
+          "value": "korenet-abnamro-mtls-v1"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Bank profile is required." 
+      "errorMessage": "Bank profile is required."
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "bankEnvironment", 
+      "id": "bankEnvironment",
 
-      "label": "Bank environment", 
+      "label": "Bank environment",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "UAT", 
+          "title": "UAT",
 
-          "value": "uat" 
+          "value": "uat"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Production", 
+          "title": "Production",
 
-          "value": "production" 
+          "value": "production"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "uat", 
+      "value": "uat",
 
-      "isRequired": true, 
+      "isRequired": true,
 
-      "errorMessage": "Bank environment is required.", 
+      "errorMessage": "Bank environment is required.",
 
-      "style": "expanded" 
+      "style": "expanded"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "rail", 
+      "id": "rail",
 
-      "label": "Settlement rail", 
+      "label": "Settlement rail",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "USETTLE", 
+          "title": "USETTLE",
 
-          "value": "usettle" 
+          "value": "usettle"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ISO 20022 API", 
+          "title": "ISO 20022 API",
 
-          "value": "iso20022-api" 
+          "value": "iso20022-api"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "SWIFT / CBPR+", 
+          "title": "SWIFT / CBPR+",
 
-          "value": "swift-cbpr" 
+          "value": "swift-cbpr"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "RTGS", 
+          "title": "RTGS",
 
-          "value": "rtgs" 
+          "value": "rtgs"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank REST API", 
+          "title": "Bank REST API",
 
-          "value": "bank-api" 
+          "value": "bank-api"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "H2H / SFTP", 
+          "title": "H2H / SFTP",
 
-          "value": "h2h-sftp" 
+          "value": "h2h-sftp"
 
-        } 
+        }
 
-      ], 
+      ],
 
-      "value": "usettle" 
+      "value": "usettle"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "FNB URLs", 
+      "text": "FNB URLs",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true 
+      "separator": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "fnbOnboardingUrl", 
+      "id": "fnbOnboardingUrl",
 
-      "label": "FNB integration/onboarding URL", 
+      "label": "FNB integration/onboarding URL",
 
-      "value": "https://www.fnb.co.za/integration-channel/index.html" 
+      "value": "https://www.fnb.co.za/integration-channel/index.html"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "fnbUatApiBaseUrl", 
+      "id": "fnbUatApiBaseUrl",
 
-      "label": "FNB UAT API base URL", 
+      "label": "FNB UAT API base URL",
 
-      "placeholder": "Provided by FNB during onboarding" 
+      "placeholder": "Provided by FNB during onboarding"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "fnbProductionApiBaseUrl", 
+      "id": "fnbProductionApiBaseUrl",
 
-      "label": "FNB production API base URL", 
+      "label": "FNB production API base URL",
 
-      "placeholder": "Provided by FNB after production approval" 
+      "placeholder": "Provided by FNB after production approval"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "koreNetFnbGateway", 
+      "id": "koreNetFnbGateway",
 
-      "label": "KoreNet FNB gateway", 
+      "label": "KoreNet FNB gateway",
 
-      "value": "https://fnb.korenet.cloud" 
+      "value": "https://fnb.korenet.cloud"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Standard Bank URLs", 
+      "text": "Standard Bank URLs",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true 
+      "separator": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "standardBankDeveloperUrl", 
+      "id": "standardBankDeveloperUrl",
 
-      "label": "Standard Bank developer URL", 
+      "label": "Standard Bank developer URL",
 
-      "value": "https://developer.standardbank.co.za/" 
+      "value": "https://developer.standardbank.co.za/"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "standardBankNonProductionUrl", 
+      "id": "standardBankNonProductionUrl",
 
-      "label": "Standard Bank non-production URL", 
+      "label": "Standard Bank non-production URL",
 
-      "value": "https://developernp.standardbank.co.za/" 
+      "value": "https://developernp.standardbank.co.za/"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "standardBankUatApiBaseUrl", 
+      "id": "standardBankUatApiBaseUrl",
 
-      "label": "Standard Bank UAT API base URL", 
+      "label": "Standard Bank UAT API base URL",
 
-      "placeholder": "Provided after subscription/onboarding" 
+      "placeholder": "Provided after subscription/onboarding"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "standardBankProductionApiBaseUrl", 
+      "id": "standardBankProductionApiBaseUrl",
 
-      "label": "Standard Bank production API base URL", 
+      "label": "Standard Bank production API base URL",
 
-      "placeholder": "Provided after production promotion" 
+      "placeholder": "Provided after production promotion"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "koreNetStandardBankGateway", 
+      "id": "koreNetStandardBankGateway",
 
-      "label": "KoreNet Standard Bank gateway", 
+      "label": "KoreNet Standard Bank gateway",
 
-      "value": "https://standardbank.korenet.cloud" 
+      "value": "https://standardbank.korenet.cloud"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "ABN AMRO URLs", 
+      "text": "ABN AMRO URLs",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true 
+      "separator": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "abnAmroDeveloperUrl", 
+      "id": "abnAmroDeveloperUrl",
 
-      "label": "ABN AMRO developer URL", 
+      "label": "ABN AMRO developer URL",
 
-      "value": "https://developer.abnamro.com/" 
+      "value": "https://developer.abnamro.com/"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "abnAmroMtlsAuthUrl", 
+      "id": "abnAmroMtlsAuthUrl",
 
-      "label": "ABN AMRO mTLS authentication endpoint", 
+      "label": "ABN AMRO mTLS authentication endpoint",
 
-      "value": "https://auth-mtls.abnamro.com" 
+      "value": "https://auth-mtls.abnamro.com"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "abnAmroUatApiBaseUrl", 
+      "id": "abnAmroUatApiBaseUrl",
 
-      "label": "ABN AMRO UAT API base URL", 
+      "label": "ABN AMRO UAT API base URL",
 
-      "placeholder": "Resolve from subscribed API product" 
+      "placeholder": "Resolve from subscribed API product"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "abnAmroProductionApiBaseUrl", 
+      "id": "abnAmroProductionApiBaseUrl",
 
-      "label": "ABN AMRO production API base URL", 
+      "label": "ABN AMRO production API base URL",
 
-      "placeholder": "Resolve from subscribed API product" 
+      "placeholder": "Resolve from subscribed API product"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "koreNetAbnAmroGateway", 
+      "id": "koreNetAbnAmroGateway",
 
-      "label": "KoreNet ABN AMRO gateway", 
+      "label": "KoreNet ABN AMRO gateway",
 
-      "placeholder": "Provision and verify before activation" 
+      "placeholder": "Provision and verify before activation"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate Bank URLs", 
+          "title": "Validate Bank URLs",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_URL_VALIDATE", 
+            "action": "BANK_URL_VALIDATE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "BANK_URL_VALIDATE" 
+          "verb": "BANK_URL_VALIDATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Provision Gateway", 
+          "title": "Provision Gateway",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_GATEWAY_PROVISION", 
+            "action": "BANK_GATEWAY_PROVISION",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "BANK_GATEWAY_PROVISION" 
+          "verb": "BANK_GATEWAY_PROVISION"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Configure APIM Routes", 
+          "title": "Configure APIM Routes",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_APIM_ROUTES_CONFIGURE", 
+            "action": "BANK_APIM_ROUTES_CONFIGURE",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresValidatedEndpoints": true 
+            "requiresValidatedEndpoints": true
 
-          }, 
+          },
 
-          "verb": "BANK_APIM_ROUTES_CONFIGURE" 
+          "verb": "BANK_APIM_ROUTES_CONFIGURE"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Bank-Specific mTLS & Trust", 
+      "text": "Bank-Specific mTLS & Trust",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "outboundClientCertRef", 
+      "id": "outboundClientCertRef",
 
-      "label": "Outbound client certificate reference", 
+      "label": "Outbound client certificate reference",
 
-      "placeholder": "kv://koreconfigsa/<bank>-mtls-client-cert" 
+      "placeholder": "kv://koreconfigsa/<bank>-mtls-client-cert"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "outboundPrivateKeyRef", 
+      "id": "outboundPrivateKeyRef",
 
-      "label": "Outbound private-key/HSM reference", 
+      "label": "Outbound private-key/HSM reference",
 
-      "placeholder": "hsm://bank-edge/<bank>/client-key" 
+      "placeholder": "hsm://bank-edge/<bank>/client-key"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "bankTrustBundleRef", 
+      "id": "bankTrustBundleRef",
 
-      "label": "Bank server CA trust bundle", 
+      "label": "Bank server CA trust bundle",
 
-      "placeholder": "kv://koreconfigsa/<bank>-server-ca-bundle" 
+      "placeholder": "kv://koreconfigsa/<bank>-server-ca-bundle"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "expectedBankHostname", 
+      "id": "expectedBankHostname",
 
-      "label": "Expected bank hostname/SAN", 
+      "label": "Expected bank hostname/SAN",
 
-      "placeholder": "Bank-issued API hostname" 
+      "placeholder": "Bank-issued API hostname"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "callbackEndpoint", 
+      "id": "callbackEndpoint",
 
-      "label": "KoreNet callback endpoint", 
+      "label": "KoreNet callback endpoint",
 
-      "placeholder": "https://<bank>.korenet.cloud/callback" 
+      "placeholder": "https://<bank>.korenet.cloud/callback"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "callbackServerCertRef", 
+      "id": "callbackServerCertRef",
 
-      "label": "KoreNet callback server certificate", 
+      "label": "KoreNet callback server certificate",
 
-      "placeholder": "kv://koreconfigsa/<bank>-callback-server-cert" 
+      "placeholder": "kv://koreconfigsa/<bank>-callback-server-cert"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "bankClientTrustRef", 
+      "id": "bankClientTrustRef",
 
-      "label": "Bank client CA trust bundle", 
+      "label": "Bank client CA trust bundle",
 
-      "placeholder": "kv://koreconfigsa/<bank>-client-ca-bundle" 
+      "placeholder": "kv://koreconfigsa/<bank>-client-ca-bundle"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireOutboundMtls", 
+      "id": "requireOutboundMtls",
 
-      "title": "Require outbound mTLS", 
+      "title": "Require outbound mTLS",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireInboundMtls", 
+      "id": "requireInboundMtls",
 
-      "title": "Require inbound callback mTLS", 
+      "title": "Require inbound callback mTLS",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireBankAllowlist", 
+      "id": "requireBankAllowlist",
 
-      "title": "Require bilateral IP allowlisting", 
+      "title": "Require bilateral IP allowlisting",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Certificate profile:", 
+          "title": "Certificate profile:",
 
-          "value": "${connectivity.certificateProfile}" 
+          "value": "${connectivity.certificateProfile}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Certificate binding:", 
+          "title": "Certificate binding:",
 
-          "value": "${connectivity.clientCertificateStatus}" 
+          "value": "${connectivity.clientCertificateStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank trust:", 
+          "title": "Bank trust:",
 
-          "value": "${connectivity.bankTrustStatus}" 
+          "value": "${connectivity.bankTrustStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Outbound mTLS:", 
+          "title": "Outbound mTLS:",
 
-          "value": "${connectivity.outboundMtlsStatus}" 
+          "value": "${connectivity.outboundMtlsStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Inbound mTLS:", 
+          "title": "Inbound mTLS:",
 
-          "value": "${connectivity.inboundMtlsStatus}" 
+          "value": "${connectivity.inboundMtlsStatus}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Bind Bank Certificate", 
+          "title": "Bind Bank Certificate",
 
-          "data": { 
+          "data": {
 
-            "action": "MS_APIM_CERT_BIND", 
+            "action": "MS_APIM_CERT_BIND",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresSignedCertificate": true 
+            "requiresSignedCertificate": true
 
-          }, 
+          },
 
-          "verb": "MS_APIM_CERT_BIND" 
+          "verb": "MS_APIM_CERT_BIND"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Configure Trust", 
+          "title": "Configure Trust",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_TRUST_CONFIGURE", 
+            "action": "BANK_TRUST_CONFIGURE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "BANK_TRUST_CONFIGURE" 
+          "verb": "BANK_TRUST_CONFIGURE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Test mTLS Endpoints", 
+          "title": "Test mTLS Endpoints",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_ENDPOINT_MTLS_TEST", 
+            "action": "BANK_ENDPOINT_MTLS_TEST",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresSignedCertificates": true 
+            "requiresSignedCertificates": true
 
-          }, 
+          },
 
-          "verb": "BANK_ENDPOINT_MTLS_TEST" 
+          "verb": "BANK_ENDPOINT_MTLS_TEST"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "USETTLE & ISO 20022", 
+      "text": "USETTLE & ISO 20022",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Text", 
+      "type": "Input.Text",
 
-      "id": "usettleServiceEndpoint", 
+      "id": "usettleServiceEndpoint",
 
-      "label": "USETTLE service endpoint", 
+      "label": "USETTLE service endpoint",
 
-      "placeholder": "Internal KoreNet settlement endpoint" 
+      "placeholder": "Internal KoreNet settlement endpoint"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "enableUsettleRouting", 
+      "id": "enableUsettleRouting",
 
-      "title": "Enable USETTLE routing through the certified bank profile", 
+      "title": "Enable USETTLE routing through the certified bank profile",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "USETTLE:", 
+          "title": "USETTLE:",
 
-          "value": "${usettle.status}" 
+          "value": "${usettle.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "DLT finality:", 
+          "title": "DLT finality:",
 
-          "value": "${usettle.dltFinalityStatus}" 
+          "value": "${usettle.dltFinalityStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "KoreLedger:", 
+          "title": "KoreLedger:",
 
-          "value": "${usettle.ledgerStatus}" 
+          "value": "${usettle.ledgerStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank profile:", 
+          "title": "Bank profile:",
 
-          "value": "${usettle.selectedBankProfile}" 
+          "value": "${usettle.selectedBankProfile}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank mTLS:", 
+          "title": "Bank mTLS:",
 
-          "value": "${usettle.bankMtlsStatus}" 
+          "value": "${usettle.bankMtlsStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "External bank leg:", 
+          "title": "External bank leg:",
 
-          "value": "${usettle.externalBankStatus}" 
+          "value": "${usettle.externalBankStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "pacs.008:", 
+          "title": "pacs.008:",
 
-          "value": "${iso20022.pacs008.status}" 
+          "value": "${iso20022.pacs008.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "pacs.002:", 
+          "title": "pacs.002:",
 
-          "value": "${iso20022.pacs002.status}" 
+          "value": "${iso20022.pacs002.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "camt.054:", 
+          "title": "camt.054:",
 
-          "value": "${iso20022.camt054.status}" 
+          "value": "${iso20022.camt054.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "camt.053:", 
+          "title": "camt.053:",
 
-          "value": "${iso20022.camt053.status}" 
+          "value": "${iso20022.camt053.status}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "UETR:", 
+          "title": "UETR:",
 
-          "value": "${iso20022.uetr}" 
+          "value": "${iso20022.uetr}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "CorrelationId:", 
+          "title": "CorrelationId:",
 
-          "value": "${iso20022.correlationId}" 
+          "value": "${iso20022.correlationId}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Validate USETTLE", 
+          "title": "Validate USETTLE",
 
-          "data": { 
+          "data": {
 
-            "action": "USETTLE_VALIDATE", 
+            "action": "USETTLE_VALIDATE",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "USETTLE_VALIDATE" 
+          "verb": "USETTLE_VALIDATE"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Run UAT", 
+          "title": "Run UAT",
 
-          "data": { 
+          "data": {
 
-            "action": "BANK_UAT_RUN", 
+            "action": "BANK_UAT_RUN",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "BANK_UAT_RUN" 
+          "verb": "BANK_UAT_RUN"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Test End-to-End", 
+          "title": "Test End-to-End",
 
-          "data": { 
+          "data": {
 
-            "action": "SOVEREIGN_E2E_TEST", 
+            "action": "SOVEREIGN_E2E_TEST",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresMtls": true 
+            "requiresMtls": true
 
-          }, 
+          },
 
-          "verb": "SOVEREIGN_E2E_TEST" 
+          "verb": "SOVEREIGN_E2E_TEST"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Evidence & Production Certification", 
+      "text": "Evidence & Production Certification",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "separator": true, 
+      "separator": true,
 
-      "size": "Medium" 
+      "size": "Medium"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Sovereign plane:", 
+          "title": "Sovereign plane:",
 
-          "value": "${gates.sovereignPlane}" 
+          "value": "${gates.sovereignPlane}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Kore Collective OV:", 
+          "title": "Kore Collective OV:",
 
-          "value": "${gates.organizationOV}" 
+          "value": "${gates.organizationOV}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank PKI:", 
+          "title": "Bank PKI:",
 
-          "value": "${gates.bankPKI}" 
+          "value": "${gates.bankPKI}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "APIM:", 
+          "title": "APIM:",
 
-          "value": "${gates.apim}" 
+          "value": "${gates.apim}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Outbound mTLS:", 
+          "title": "Outbound mTLS:",
 
-          "value": "${gates.outboundMtls}" 
+          "value": "${gates.outboundMtls}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Inbound mTLS:", 
+          "title": "Inbound mTLS:",
 
-          "value": "${gates.inboundMtls}" 
+          "value": "${gates.inboundMtls}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "USETTLE:", 
+          "title": "USETTLE:",
 
-          "value": "${gates.usettle}" 
+          "value": "${gates.usettle}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "ISO 20022:", 
+          "title": "ISO 20022:",
 
-          "value": "${gates.iso20022}" 
+          "value": "${gates.iso20022}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "UAT:", 
+          "title": "UAT:",
 
-          "value": "${gates.uatCertification}" 
+          "value": "${gates.uatCertification}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank approval:", 
+          "title": "Bank approval:",
 
-          "value": "${gates.bankApproval}" 
+          "value": "${gates.bankApproval}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "External credit:", 
+          "title": "External credit:",
 
-          "value": "${gates.externalCreditEvidence}" 
+          "value": "${gates.externalCreditEvidence}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Reconciliation:", 
+          "title": "Reconciliation:",
 
-          "value": "${gates.reconciliation}" 
+          "value": "${gates.reconciliation}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Production:", 
+          "title": "Production:",
 
-          "value": "${gates.production}" 
+          "value": "${gates.production}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Verify Settlement Evidence", 
+          "title": "Verify Settlement Evidence",
 
-          "data": { 
+          "data": {
 
-            "action": "SETTLEMENT_VERIFY", 
+            "action": "SETTLEMENT_VERIFY",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "SETTLEMENT_VERIFY" 
+          "verb": "SETTLEMENT_VERIFY"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Verify Sovereign Evidence", 
+          "title": "Verify Sovereign Evidence",
 
-          "data": { 
+          "data": {
 
-            "action": "SOVEREIGN_EVIDENCE_VERIFY", 
+            "action": "SOVEREIGN_EVIDENCE_VERIFY",
 
-            "schemaVersion": "6.1" 
+            "schemaVersion": "6.1"
 
-          }, 
+          },
 
-          "verb": "SOVEREIGN_EVIDENCE_VERIFY" 
+          "verb": "SOVEREIGN_EVIDENCE_VERIFY"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "Production Certification", 
+          "title": "Production Certification",
 
-          "data": { 
+          "data": {
 
-            "action": "PRODUCTION_CERTIFY", 
+            "action": "PRODUCTION_CERTIFY",
 
-            "schemaVersion": "6.1", 
+            "schemaVersion": "6.1",
 
-            "requiresEvidence": true 
+            "requiresEvidence": true
 
-          }, 
+          },
 
-          "style": "positive", 
+          "style": "positive",
 
-          "verb": "PRODUCTION_CERTIFY" 
+          "verb": "PRODUCTION_CERTIFY"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "CONFIGURED is not LIVE. Production certification requires CA-signed certificates, verified endpoints, APIM and gateway evidence, bank acceptance, successful mTLS, UAT approval, authenticated external settlement evidence, and zero-variance reconciliation.", 
+      "text": "CONFIGURED is not LIVE. Production certification requires CA-signed certificates, verified endpoints, APIM and gateway evidence, bank acceptance, successful mTLS, UAT approval, authenticated external settlement evidence, and zero-variance reconciliation.",
 
-      "wrap": true, 
+      "wrap": true,
 
-      "color": "Attention" 
+      "color": "Attention"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Install, Upgrade & GO LIVE", 
+      "text": "Install, Upgrade & GO LIVE",
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "size": "Medium", 
+      "size": "Medium",
 
-      "separator": true 
+      "separator": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "Discover the installed state, apply only missing or changed components through the authorized production orchestrator, verify runtime readback, then transition to GO LIVE only when all evidence gates pass.", 
+      "text": "Discover the installed state, apply only missing or changed components through the authorized production orchestrator, verify runtime readback, then transition to GO LIVE only when all evidence gates pass.",
 
-      "wrap": true 
+      "wrap": true
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.ChoiceSet", 
+      "type": "Input.ChoiceSet",
 
-      "id": "installMode", 
+      "id": "installMode",
 
-      "label": "Deployment mode", 
+      "label": "Deployment mode",
 
-      "value": "reconcile-and-go-live", 
+      "value": "reconcile-and-go-live",
 
-      "choices": [ 
+      "choices": [
 
-        { 
+        {
 
-          "title": "Validate only", 
+          "title": "Validate only",
 
-          "value": "validate" 
+          "value": "validate"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Install / upgrade missing components", 
+          "title": "Install / upgrade missing components",
 
-          "value": "reconcile" 
+          "value": "reconcile"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Reconcile + GO LIVE", 
+          "title": "Reconcile + GO LIVE",
 
-          "value": "reconcile-and-go-live" 
+          "value": "reconcile-and-go-live"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "discoverExistingState", 
+      "id": "discoverExistingState",
 
-      "title": "Discover existing deployment before changing anything", 
+      "title": "Discover existing deployment before changing anything",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "reuseHealthyComponents", 
+      "id": "reuseHealthyComponents",
 
-      "title": "Reuse healthy installed components and valid evidence", 
+      "title": "Reuse healthy installed components and valid evidence",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "installSovereignPlane", 
+      "id": "installSovereignPlane",
 
-      "title": "Install / update Sovereign Control Plane", 
+      "title": "Install / update Sovereign Control Plane",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "installMicrosoftPairing", 
+      "id": "installMicrosoftPairing",
 
-      "title": "Install / update Entra, Key Vault/HSM, Private Link and APIM pairing", 
+      "title": "Install / update Entra, Key Vault/HSM, Private Link and APIM pairing",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "installCertificateFactory", 
+      "id": "installCertificateFactory",
 
-      "title": "Install / update CSR, CA signing and certificate lifecycle services", 
+      "title": "Install / update CSR, CA signing and certificate lifecycle services",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "installBankGateways", 
+      "id": "installBankGateways",
 
-      "title": "Install / update FNB, Standard Bank and ABN AMRO gateways", 
+      "title": "Install / update FNB, Standard Bank and ABN AMRO gateways",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "installUsettleRouting", 
+      "id": "installUsettleRouting",
 
-      "title": "Install / update USETTLE and ISO 20022 routing", 
+      "title": "Install / update USETTLE and ISO 20022 routing",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireRollback", 
+      "id": "requireRollback",
 
-      "title": "Require registered rollback before mutation", 
+      "title": "Require registered rollback before mutation",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireRuntimeReadback", 
+      "id": "requireRuntimeReadback",
 
-      "title": "Require deployed SHA/digest, zero-drift, health and readiness readback", 
+      "title": "Require deployed SHA/digest, zero-drift, health and readiness readback",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "Input.Toggle", 
+      "type": "Input.Toggle",
 
-      "id": "requireBankExternalEvidence", 
+      "id": "requireBankExternalEvidence",
 
-      "title": "Keep bank rails fail-closed until bank-issued credentials/certificates and acceptance evidence are present", 
+      "title": "Keep bank rails fail-closed until bank-issued credentials/certificates and acceptance evidence are present",
 
-      "value": "true", 
+      "value": "true",
 
-      "valueOn": "true", 
+      "valueOn": "true",
 
-      "valueOff": "false" 
+      "valueOff": "false"
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "FactSet", 
+      "type": "FactSet",
 
-      "facts": [ 
+      "facts": [
 
-        { 
+        {
 
-          "title": "Discovery:", 
+          "title": "Discovery:",
 
-          "value": "${install.discoveryStatus}" 
+          "value": "${install.discoveryStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Change plan:", 
+          "title": "Change plan:",
 
-          "value": "${install.changePlanStatus}" 
+          "value": "${install.changePlanStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Build:", 
+          "title": "Build:",
 
-          "value": "${install.buildStatus}" 
+          "value": "${install.buildStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Deployment:", 
+          "title": "Deployment:",
 
-          "value": "${install.deploymentStatus}" 
+          "value": "${install.deploymentStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Runtime digest:", 
+          "title": "Runtime digest:",
 
-          "value": "${install.runtimeDigestStatus}" 
+          "value": "${install.runtimeDigestStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Zero drift:", 
+          "title": "Zero drift:",
 
-          "value": "${install.zeroDriftStatus}" 
+          "value": "${install.zeroDriftStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Health / readiness:", 
+          "title": "Health / readiness:",
 
-          "value": "${install.healthReadinessStatus}" 
+          "value": "${install.healthReadinessStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Bank external gates:", 
+          "title": "Bank external gates:",
 
-          "value": "${install.bankExternalGateStatus}" 
+          "value": "${install.bankExternalGateStatus}"
 
-        }, 
+        },
 
-        { 
+        {
 
-          "title": "Release receipt:", 
+          "title": "Release receipt:",
 
-          "value": "${install.releaseReceiptStatus}" 
+          "value": "${install.releaseReceiptStatus}"
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "ActionSet", 
+      "type": "ActionSet",
 
-      "actions": [ 
+      "actions": [
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY", 
+          "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY",
 
-          "verb": "korenet.sovereign.bank.install", 
+          "verb": "korenet.sovereign.bank.install",
 
-          "data": { 
+          "data": {
 
-            "releaseClass": "777", 
+            "releaseClass": "777",
 
-            "scope": "sovereign-bank-connectivity", 
+            "scope": "sovereign-bank-connectivity",
 
-            "discoverFirst": true, 
+            "discoverFirst": true,
 
-            "installMissing": true, 
+            "installMissing": true,
 
-            "upgradeChanged": true, 
+            "upgradeChanged": true,
 
-            "preserveHealthy": true, 
+            "preserveHealthy": true,
 
-            "requireRollback": true, 
+            "requireRollback": true,
 
-            "requireRuntimeReceipts": true, 
+            "requireRuntimeReceipts": true,
 
-            "noSyntheticPass": true 
+            "noSyntheticPass": true
 
-          }, 
+          },
 
-          "fallback": { 
+          "fallback": {
 
-            "type": "Action.Submit", 
+            "type": "Action.Submit",
 
-            "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY", 
+            "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY",
 
-            "data": { 
+            "data": {
 
-              "action": "korenet.sovereign.bank.install", 
+              "action": "korenet.sovereign.bank.install",
 
-              "releaseClass": "777", 
+              "releaseClass": "777",
 
-              "scope": "sovereign-bank-connectivity", 
+              "scope": "sovereign-bank-connectivity",
 
-              "discoverFirst": true, 
+              "discoverFirst": true,
 
-              "installMissing": true, 
+              "installMissing": true,
 
-              "upgradeChanged": true, 
+              "upgradeChanged": true,
 
-              "preserveHealthy": true, 
+              "preserveHealthy": true,
 
-              "requireRollback": true, 
+              "requireRollback": true,
 
-              "requireRuntimeReceipts": true, 
+              "requireRuntimeReceipts": true,
 
-              "noSyntheticPass": true 
+              "noSyntheticPass": true
 
-            } 
+            }
 
-          } 
+          }
 
-        }, 
+        },
 
-        { 
+        {
 
-          "type": "Action.Execute", 
+          "type": "Action.Execute",
 
-          "title": "GO LIVE", 
+          "title": "GO LIVE",
 
-          "style": "positive", 
+          "style": "positive",
 
-          "verb": "korenet.sovereign.bank.go_live", 
+          "verb": "korenet.sovereign.bank.go_live",
 
-          "data": { 
+          "data": {
 
-            "releaseClass": "777", 
+            "releaseClass": "777",
 
-            "scope": "sovereign-bank-connectivity", 
+            "scope": "sovereign-bank-connectivity",
 
-            "desiredState": "GO_LIVE", 
+            "desiredState": "GO_LIVE",
 
-            "requireSignedCertificates": true, 
+            "requireSignedCertificates": true,
 
-            "requireBankAcceptance": true, 
+            "requireBankAcceptance": true,
 
-            "requireMtls": true, 
+            "requireMtls": true,
 
-            "requireUatPass": true, 
+            "requireUatPass": true,
 
-            "requireRuntimeDigestMatch": true, 
+            "requireRuntimeDigestMatch": true,
 
-            "requireZeroDrift": true, 
+            "requireZeroDrift": true,
 
-            "requireExternalSettlementEvidence": true, 
+            "requireExternalSettlementEvidence": true,
 
-            "requireZeroVariance": true, 
+            "requireZeroVariance": true,
 
-            "receiptRequired": true, 
+            "receiptRequired": true,
 
-            "failClosed": true 
+            "failClosed": true
 
-          }, 
+          },
 
-          "fallback": { 
+          "fallback": {
 
-            "type": "Action.Submit", 
+            "type": "Action.Submit",
 
-            "title": "GO LIVE", 
+            "title": "GO LIVE",
 
-            "data": { 
+            "data": {
 
-              "action": "korenet.sovereign.bank.go_live", 
+              "action": "korenet.sovereign.bank.go_live",
 
-              "releaseClass": "777", 
+              "releaseClass": "777",
 
-              "scope": "sovereign-bank-connectivity", 
+              "scope": "sovereign-bank-connectivity",
 
-              "desiredState": "GO_LIVE", 
+              "desiredState": "GO_LIVE",
 
-              "receiptRequired": true, 
+              "receiptRequired": true,
 
-              "failClosed": true 
+              "failClosed": true
 
-            } 
+            }
 
-          } 
+          }
 
-        } 
+        }
 
-      ] 
+      ]
 
-    }, 
+    },
 
-    { 
+    {
 
-      "type": "TextBlock", 
+      "type": "TextBlock",
 
-      "text": "GO LIVE means invoke the registered authorized production route. Missing bank credentials, CA-signed certificates, bank acceptance, mTLS/UAT evidence, runtime receipts, or reconciliation evidence must return HOLD rather than a synthetic PASS.", 
+      "text": "GO LIVE means invoke the registered authorized production route. Missing bank credentials, CA-signed certificates, bank acceptance, mTLS/UAT evidence, runtime receipts, or reconciliation evidence must return HOLD rather than a synthetic PASS.",
 
-      "wrap": true, 
+      "wrap": true,
 
-      "weight": "Bolder", 
+      "weight": "Bolder",
 
-      "color": "Attention" 
+      "color": "Attention"
 
-    } 
+    }
 
-  ], 
+  ],
 
-  "metadata": { 
+  "metadata": {
 
-    "koreReleaseClass": "777", 
+    "koreReleaseClass": "777",
 
-    "purpose": "sovereign bank connectivity install and governed go-live", 
+    "purpose": "sovereign bank connectivity install and governed go-live",
 
-    "installVerb": "korenet.sovereign.bank.install", 
+    "installVerb": "korenet.sovereign.bank.install",
 
-    "goLiveVerb": "korenet.sovereign.bank.go_live", 
+    "goLiveVerb": "korenet.sovereign.bank.go_live",
 
-    "receiptRequired": true, 
+    "receiptRequired": true,
 
-    "noSyntheticPass": true, 
+    "noSyntheticPass": true,
 
-    "discoverBeforeMutation": true, 
+    "discoverBeforeMutation": true,
 
-    "reuseValidEvidence": true, 
+    "reuseValidEvidence": true,
 
-    "failClosedOnMissingExternalBankEvidence": true 
+    "failClosedOnMissingExternalBankEvidence": true
 
-  } 
+  }
 
-} 
+}

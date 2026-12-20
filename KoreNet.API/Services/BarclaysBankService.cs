@@ -50,7 +50,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BARCLAYS-BANK] Creating institutional vault for Barclays Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
-                
+
 
                 // Create institutional vault with Barclays Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(

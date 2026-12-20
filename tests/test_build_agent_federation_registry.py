@@ -196,9 +196,7 @@ class AgentFederationRegistryTests(unittest.TestCase):
             "postgres_read"
         ]
         reg, _ = self.build(sources=s)
-        finding = next(
-            f for f in reg["policyFindings"] if "No PostgreSQL" in f["rule"]
-        )
+        finding = next(f for f in reg["policyFindings"] if "No PostgreSQL" in f["rule"])
         self.assertIn(fed.SQL_MCP_SERVER, finding["recommendation"])
         self.assertIn("mcp-sql.korenet.cloud", finding["recommendation"])
         self.assertNotIn("postgres-mcp", finding["recommendation"])

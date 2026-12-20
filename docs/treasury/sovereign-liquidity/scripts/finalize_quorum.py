@@ -1,4 +1,5 @@
 """Finalize and seal sovereign liquidity quorum evidence (governance state change)."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-_EVIDENCE_BASE = Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", ""))
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
 SIGNATURES = EVIDENCE / "signatures"
 RUNBOOK_ID = "sovereign-liquidity-quorum-finalize-v1"
@@ -193,8 +198,12 @@ def SealQuorum(*, correlation_id: str, confirmation_phrase: str) -> dict:
         "sealedAt": _utcnow(),
         "approvalCount": len(approvals),
         "approvedCount": sum(1 for _, d in approvals if d.get("status") == "APPROVED"),
-        "rosterSha256": hashlib.sha256(json.dumps(roster, sort_keys=True).encode("utf-8")).hexdigest(),
-        "phaseQuorumSha256": hashlib.sha256(json.dumps(quorum, sort_keys=True).encode("utf-8")).hexdigest(),
+        "rosterSha256": hashlib.sha256(
+            json.dumps(roster, sort_keys=True).encode("utf-8")
+        ).hexdigest(),
+        "phaseQuorumSha256": hashlib.sha256(
+            json.dumps(quorum, sort_keys=True).encode("utf-8")
+        ).hexdigest(),
         "spendable": False,
     }
     if prior_seal.get("lickSignatureHex"):
@@ -204,7 +213,9 @@ def SealQuorum(*, correlation_id: str, confirmation_phrase: str) -> dict:
     if hmac_key:
         from korenet_infrastructure.sovereign._evidence import seal_phase
 
-        sealed = seal_phase(hmac_key, EVIDENCE, "sovereign-liquidity-quorum-sealed", summary)
+        sealed = seal_phase(
+            hmac_key, EVIDENCE, "sovereign-liquidity-quorum-sealed", summary
+        )
         summary["lickSignatureHex"] = sealed.get("lick_signature_hex")
         summary["evidencePath"] = sealed.get("evidence_path")
 
@@ -230,9 +241,13 @@ def SealQuorum(*, correlation_id: str, confirmation_phrase: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sovereign liquidity quorum finalization")
+    parser = argparse.ArgumentParser(
+        description="Sovereign liquidity quorum finalization"
+    )
     parser.add_argument("action", choices=["finalize", "seal"])
-    parser.add_argument("--correlation-id", default=f"sl-quorum-finalize-{_utcnow()[:10]}")
+    parser.add_argument(
+        "--correlation-id", default=f"sl-quorum-finalize-{_utcnow()[:10]}"
+    )
     parser.add_argument("--confirmation-phrase", required=True)
     args = parser.parse_args()
 

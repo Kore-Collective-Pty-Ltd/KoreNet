@@ -37,11 +37,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     setError('');
 
     const result = await onLogin(credentials);
-    
+
     if (!result.success) {
       setError(result.error || 'Login failed');
     }
-    
+
     setIsLoading(false);
   };
 

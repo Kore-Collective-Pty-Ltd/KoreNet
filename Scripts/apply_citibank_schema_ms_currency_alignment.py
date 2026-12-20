@@ -14,21 +14,33 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORRELATION_ID = "SOV-CITI-SCHEMA-20260521"
-EVIDENCE_DIR = REPO_ROOT / "deployments" / "sovereign_evidence" / f"citibank_schema_apply_{CORRELATION_ID}"
+EVIDENCE_DIR = (
+    REPO_ROOT
+    / "deployments"
+    / "sovereign_evidence"
+    / f"citibank_schema_apply_{CORRELATION_ID}"
+)
 
 REMOVE_VAULT_IDS = {
     "CITIUS33_ZAR_CORRIDOR",
     "CITIUS33_EUR_CORRIDOR",
     "CITIUS33_GBP_CORRIDOR",
 }
-REMOVE_PAIRING_PREFIXES = ("PAIR-CITIUS33-ZAR", "PAIR-CITIUS33-EUR", "PAIR-CITIUS33-GBP")
+REMOVE_PAIRING_PREFIXES = (
+    "PAIR-CITIUS33-ZAR",
+    "PAIR-CITIUS33-EUR",
+    "PAIR-CITIUS33-GBP",
+)
 REMOVE_POOL_PREFIXES = ("POOL-CITIUS33-ZAR", "POOL-CITIUS33-EUR", "POOL-CITIUS33-GBP")
 
 PATCH_YAMLS = [
     REPO_ROOT / "config" / "vaults" / "sovereign-activated-corridor-vault-pairing.yaml",
     REPO_ROOT / "config" / "vaults" / "sovereign-four-bank-vault-pairing.yaml",
     REPO_ROOT / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml",
-    REPO_ROOT / "config" / "vaults" / "4one7-multi-currency-sovereign-vault-cluster.yaml",
+    REPO_ROOT
+    / "config"
+    / "vaults"
+    / "4one7-multi-currency-sovereign-vault-cluster.yaml",
 ]
 
 HELM_MIRROR = [
@@ -84,9 +96,15 @@ def _strip_citi_multi_currency_yaml(text: str) -> str:
         if any(p in line for p in REMOVE_PAIRING_PREFIXES + REMOVE_POOL_PREFIXES):
             i += 1
             continue
-        if "to_vault_id: CITIUS33_ZAR_CORRIDOR" in line or "to_vault_id: CITIUS33_EUR_CORRIDOR" in line or "to_vault_id: CITIUS33_GBP_CORRIDOR" in line:
+        if (
+            "to_vault_id: CITIUS33_ZAR_CORRIDOR" in line
+            or "to_vault_id: CITIUS33_EUR_CORRIDOR" in line
+            or "to_vault_id: CITIUS33_GBP_CORRIDOR" in line
+        ):
             j = i
-            while j < len(lines) and not (lines[j].strip().startswith("- pairing_id:") and j > i):
+            while j < len(lines) and not (
+                lines[j].strip().startswith("- pairing_id:") and j > i
+            ):
                 j += 1
             i = j
             continue
@@ -131,7 +149,9 @@ def _patch_appsettings() -> dict:
     return {
         "accountsSection": accounts_key,
         "removedAccountIds": removed,
-        "remainingCitiAccounts": [a.get("AccountId") for a in kept if a.get("SwiftCode") == "CITIUS33"],
+        "remainingCitiAccounts": [
+            a.get("AccountId") for a in kept if a.get("SwiftCode") == "CITIUS33"
+        ],
     }
 
 
@@ -206,7 +226,9 @@ def main() -> int:
     for ypath in PATCH_YAMLS:
         if ypath.exists():
             original = ypath.read_text(encoding="utf-8", errors="replace")
-            ypath.write_text(_strip_citi_multi_currency_yaml(original), encoding="utf-8")
+            ypath.write_text(
+                _strip_citi_multi_currency_yaml(original), encoding="utf-8"
+            )
             report["steps"].append({"patchedYaml": str(ypath.relative_to(REPO_ROOT))})
 
     for src, dst in HELM_MIRROR:
@@ -215,9 +237,32 @@ def main() -> int:
             shutil.copy2(src, dst)
             report["steps"].append({"helmMirror": str(dst.relative_to(REPO_ROOT))})
 
-    sa_hub = REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "korenet-api" / "files" / "sovereign-activated-corridor-vault-pairing.yaml"
-    korenet_hub = REPO_ROOT / "Infrastructure" / "helm" / "KoreNet-umbrella" / "charts" / "korenet-api" / "files" / "sovereign-activated-corridor-vault-pairing.yaml"
-    hub_src = REPO_ROOT / "config" / "vaults" / "sovereign-activated-corridor-vault-pairing.yaml"
+    sa_hub = (
+        REPO_ROOT
+        / "Infrastructure"
+        / "helm"
+        / "korenet-umbrella"
+        / "charts"
+        / "korenet-api"
+        / "files"
+        / "sovereign-activated-corridor-vault-pairing.yaml"
+    )
+    korenet_hub = (
+        REPO_ROOT
+        / "Infrastructure"
+        / "helm"
+        / "KoreNet-umbrella"
+        / "charts"
+        / "korenet-api"
+        / "files"
+        / "sovereign-activated-corridor-vault-pairing.yaml"
+    )
+    hub_src = (
+        REPO_ROOT
+        / "config"
+        / "vaults"
+        / "sovereign-activated-corridor-vault-pairing.yaml"
+    )
     for hub_dst in (sa_hub, korenet_hub):
         if hub_dst.parent.exists():
             shutil.copy2(hub_src, hub_dst)
@@ -226,12 +271,20 @@ def main() -> int:
     _patch_edge_nginx()
 
     gen = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "Scripts" / "generate_sa_edge_routing_artifacts.py")],
+        [
+            sys.executable,
+            str(REPO_ROOT / "Scripts" / "generate_sa_edge_routing_artifacts.py"),
+        ],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
     )
-    report["steps"].append({"generateEdgeArtifacts": gen.returncode == 0, "stderr": (gen.stderr or "")[-500:]})
+    report["steps"].append(
+        {
+            "generateEdgeArtifacts": gen.returncode == 0,
+            "stderr": (gen.stderr or "")[-500:],
+        }
+    )
 
     worker2 = subprocess.run(
         [
@@ -256,7 +309,10 @@ def main() -> int:
     )
 
     activate = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "Scripts" / "activate_citibank_ny_corridor.py")],
+        [
+            sys.executable,
+            str(REPO_ROOT / "Scripts" / "activate_citibank_ny_corridor.py"),
+        ],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
@@ -312,13 +368,24 @@ def main() -> int:
     )
     for step in report["steps"]:
         name = next(iter(step))
-        status = "APPLIED" if step.get(name) or step.get(list(step.keys())[0]) else "CHECK"
+        status = (
+            "APPLIED" if step.get(name) or step.get(list(step.keys())[0]) else "CHECK"
+        )
         lines.append(f"- {step}: {status}")
     seal_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     out_json = EVIDENCE_DIR / "citibank_schema_apply_report.json"
     out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({"correlationId": CORRELATION_ID, "evidence": str(out_json), "seal": str(seal_md)}, indent=2))
+    print(
+        json.dumps(
+            {
+                "correlationId": CORRELATION_ID,
+                "evidence": str(out_json),
+                "seal": str(seal_md),
+            },
+            indent=2,
+        )
+    )
     ok_steps = [s for s in report["steps"] if "returncode" not in str(s)]
     return 0
 

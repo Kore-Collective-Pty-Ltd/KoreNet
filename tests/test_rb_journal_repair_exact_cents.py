@@ -18,12 +18,16 @@ from pathlib import Path
 import pytest
 
 SCRIPT = (
-    Path(__file__).resolve().parents[1] / "Scripts" / "rb_journal_repair_master_vault_001.py"
+    Path(__file__).resolve().parents[1]
+    / "Scripts"
+    / "rb_journal_repair_master_vault_001.py"
 )
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("rb_journal_repair_mv001_under_test", SCRIPT)
+    spec = importlib.util.spec_from_file_location(
+        "rb_journal_repair_mv001_under_test", SCRIPT
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -67,8 +71,26 @@ def test_sampled_large_two_dp_values_match_legacy(exponent):
 
 @pytest.mark.parametrize(
     "value",
-    ["0.00", "0.01", "-0.01", "1.10", "19.99", "100", "1234.56", "500000000000.00",
-     "75000000000.00", "0.1", "0.29", "1.15", "4.35", "1.005e2", 1, 0, 1234.56, 0.29],
+    [
+        "0.00",
+        "0.01",
+        "-0.01",
+        "1.10",
+        "19.99",
+        "100",
+        "1234.56",
+        "500000000000.00",
+        "75000000000.00",
+        "0.1",
+        "0.29",
+        "1.15",
+        "4.35",
+        "1.005e2",
+        1,
+        0,
+        1234.56,
+        0.29,
+    ],
 )
 def test_representative_values_match_legacy(value):
     assert rb.to_cents(value) == _legacy(value)
@@ -80,13 +102,17 @@ def test_db_scale_trailing_zeros_are_not_extra_precision():
     assert rb.to_cents(Decimal("-0.5000")) == -50
 
 
-@pytest.mark.parametrize("value", ["1.005", "0.001", "-2.675", "12.3456", Decimal("1.2345"), 1.005])
+@pytest.mark.parametrize(
+    "value", ["1.005", "0.001", "-2.675", "12.3456", Decimal("1.2345"), 1.005]
+)
 def test_three_dp_values_fail_closed(value):
     with pytest.raises(ValueError, match="more than 2 decimal places"):
         rb.to_cents(value)
 
 
-@pytest.mark.parametrize("value", ["NaN", "Infinity", "-inf", float("nan"), float("inf"), "abc", True, ""])
+@pytest.mark.parametrize(
+    "value", ["NaN", "Infinity", "-inf", float("nan"), float("inf"), "abc", True, ""]
+)
 def test_non_finite_or_non_numeric_fail_closed(value):
     with pytest.raises(ValueError):
         rb.to_cents(value)
@@ -108,9 +134,15 @@ def test_cents_column_to_amount_is_exact():
 
 
 def test_row_amount_returns_exact_decimal_for_both_spec_kinds():
-    amount, ccy = rb._row_amount({"Amount": Decimal("10.25"), "Currency": "ZAR"}, rb._SHADOW_SPEC)
+    amount, ccy = rb._row_amount(
+        {"Amount": Decimal("10.25"), "Currency": "ZAR"}, rb._SHADOW_SPEC
+    )
     assert amount == Decimal("10.25") and isinstance(amount, Decimal) and ccy == "ZAR"
-    cents_spec = {"amount_cols": ["amount_cents"], "amount_is_cents": True, "ccy_col": "currency"}
+    cents_spec = {
+        "amount_cols": ["amount_cents"],
+        "amount_is_cents": True,
+        "ccy_col": "currency",
+    }
     amount, ccy = rb._row_amount({"amount_cents": 1025, "currency": "USD"}, cents_spec)
     assert amount == Decimal("10.25") and ccy == "USD"
     assert rb.to_cents(amount) == 1025

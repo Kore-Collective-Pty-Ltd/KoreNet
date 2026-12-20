@@ -17,6 +17,7 @@ registry, nonce replay, PNR, kill-switch, confirmation phrase) remain
 authoritative — auto-execute means the orchestrator signs its own approvals
 as the dedicated automated authority `finalisation-orchestrator` /
 role `convergence-executor`, not that any gate is skipped."""
+
 import json
 import logging
 import os
@@ -35,9 +36,7 @@ from fastapi.responses import JSONResponse
 # InternalOutcomeDecision (KoreID-chained, JSONL-appended when
 # FIN_DECISION_LOG_PATH is set). An action whose decision cannot be recorded
 # is refused, not executed.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
+_shared_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
 if _shared_dir not in sys.path:
     sys.path.insert(0, _shared_dir)
 try:
@@ -47,13 +46,19 @@ except ImportError:  # pragma: no cover
 
 import fencing
 from canonical import sha256_hex
-from config import CONFIG, OMEGAFINAL_REGISTER_RUNBOOK_ID, OMEGAFINAL_SOURCE_DOCUMENT
 from convergence import Action, ConvergencePlanner, load_convergence_map
 from envelope import build_unsigned_envelope, sign_envelope
-from evidence import EvidenceCache, OMEGAFINAL_TERMINAL_FLAGS, parse_pinned_evidence, parse_register_verdict
 from events import EventPublisher
 from executor_client import ExecutorError, call_runbooks_execute
 from k8s_actions import trigger_cronjob
+
+from config import CONFIG, OMEGAFINAL_REGISTER_RUNBOOK_ID, OMEGAFINAL_SOURCE_DOCUMENT
+from evidence import (
+    OMEGAFINAL_TERMINAL_FLAGS,
+    EvidenceCache,
+    parse_pinned_evidence,
+    parse_register_verdict,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -309,10 +314,18 @@ def run_cycle() -> dict:
                 payload={"verifiedFlagCount": verdict["verifiedFlagCount"]},
             )
             _state["terminalCompleteEmitted"] = True
-        return {"status": "complete", "correlationId": correlation_id, "verdict": verdict}
+        return {
+            "status": "complete",
+            "correlationId": correlation_id,
+            "verdict": verdict,
+        }
 
     # ---- converge ----------------------------------------------------------
-    unmet = [f for f in OMEGAFINAL_TERMINAL_FLAGS if verdict["flags"][f]["status"] != "VERIFIED"]
+    unmet = [
+        f
+        for f in OMEGAFINAL_TERMINAL_FLAGS
+        if verdict["flags"][f]["status"] != "VERIFIED"
+    ]
     planner = _get_planner()
     executable, skipped = planner.plan(unmet)
     publisher.publish(
@@ -333,7 +346,11 @@ def run_cycle() -> dict:
                 "FinConvergenceProposal",
                 correlation_id=correlation_id,
                 severity="MEDIUM",
-                payload={"flag": action.flag, "name": action.name, "detail": action.detail},
+                payload={
+                    "flag": action.flag,
+                    "name": action.name,
+                    "detail": action.detail,
+                },
             )
             planner.mark_fired(action)
             continue
@@ -355,9 +372,7 @@ def run_cycle() -> dict:
                 scope=f"finalisation:{correlation_id}:action:{action.identity}",
                 decision="accept_for_purpose",
                 rule_id="KORENET.CONVERGENCE_ACTION",
-                evidence_ref=(
-                    f"fin-verdict:{correlation_id}:flag:{action.flag}"
-                ),
+                evidence_ref=(f"fin-verdict:{correlation_id}:flag:{action.flag}"),
                 next_authorised_action=action.type,
             )
         except RuntimeError as exc:
@@ -396,7 +411,9 @@ def run_cycle() -> dict:
                     },
                 )
             elif action.type == "cronjob":
-                job = trigger_cronjob(action.cronjob_namespace, action.cronjob_name, correlation_id)
+                job = trigger_cronjob(
+                    action.cronjob_namespace, action.cronjob_name, correlation_id
+                )
                 publisher.publish(
                     "FinExecutionResult",
                     correlation_id=correlation_id,
@@ -421,7 +438,10 @@ def run_cycle() -> dict:
                 "FinExecutionFailed",
                 correlation_id=correlation_id,
                 severity="HIGH",
-                payload={"action": action.identity, "error": f"{type(exc).__name__}: {exc}"},
+                payload={
+                    "action": action.identity,
+                    "error": f"{type(exc).__name__}: {exc}",
+                },
             )
 
     publisher.publish(
@@ -438,7 +458,11 @@ def run_cycle() -> dict:
 
 def _summarize(result: Any) -> Any:
     text = json.dumps(result, default=str)
-    return result if len(text) <= 8000 else {"truncated": True, "sha256": sha256_hex(text.encode())}
+    return (
+        result
+        if len(text) <= 8000
+        else {"truncated": True, "sha256": sha256_hex(text.encode())}
+    )
 
 
 def _loop():
@@ -459,7 +483,8 @@ def _loop():
             try:
                 publisher.publish(
                     "FinCycleFailed",
-                    correlation_id=_state.get("lastCycleCorrelationId") or str(uuid.uuid4()),
+                    correlation_id=_state.get("lastCycleCorrelationId")
+                    or str(uuid.uuid4()),
                     severity="HIGH",
                     payload={},
                 )
@@ -491,7 +516,10 @@ def healthz():
     if _loop_thread is not None and not _loop_thread.is_alive():
         return JSONResponse(
             status_code=503,
-            content={"status": "unhealthy", "reason": "convergence loop thread not running"},
+            content={
+                "status": "unhealthy",
+                "reason": "convergence loop thread not running",
+            },
         )
     return {"status": "ok"}
 
@@ -506,14 +534,20 @@ def readyz():
     if _outcome_decisions is None:
         return JSONResponse(
             status_code=503,
-            content={"status": "not-ready", "reason": "payment-truth controls unavailable"},
+            content={
+                "status": "not-ready",
+                "reason": "payment-truth controls unavailable",
+            },
         )
     try:
         load_convergence_map(CONFIG.convergence_map_file)
     except Exception as exc:  # noqa: BLE001 — any parse failure means no safe cycle
         return JSONResponse(
             status_code=503,
-            content={"status": "not-ready", "reason": f"convergence map unloadable: {exc}"},
+            content={
+                "status": "not-ready",
+                "reason": f"convergence map unloadable: {exc}",
+            },
         )
     if _DECISION_LOG_PATH:
         # The durable decision log is a hard fail-closed dependency of every
@@ -527,7 +561,10 @@ def readyz():
         if not writable:
             return JSONResponse(
                 status_code=503,
-                content={"status": "not-ready", "reason": "decision log path is not writable"},
+                content={
+                    "status": "not-ready",
+                    "reason": "decision log path is not writable",
+                },
             )
     return {
         "status": "ready",
@@ -555,6 +592,9 @@ def trigger_cycle():
     try:
         return run_cycle()
     except fencing.NotLeaderError:
-        return {"status": "not-leader", "correlationId": _state["lastCycleCorrelationId"]}
+        return {
+            "status": "not-leader",
+            "correlationId": _state["lastCycleCorrelationId"],
+        }
     finally:
         _lock.release()

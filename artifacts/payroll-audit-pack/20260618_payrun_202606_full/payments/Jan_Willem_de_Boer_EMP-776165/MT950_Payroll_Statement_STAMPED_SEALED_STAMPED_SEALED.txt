@@ -9,7 +9,7 @@ UETR          : 827dab7a-1eb3-4c0b-9a95-d0b889472fba
 To Account    : NL27RABO0353021660
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:06Z
 Entry Dir     : CREDIT

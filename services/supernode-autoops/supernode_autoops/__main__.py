@@ -61,7 +61,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--intel",
         action="store_true",
         help="KoreNode Intelligence Engine: compute the read-only estate "
-             "assessment and exit (no probes, no work orders, no writes)",
+        "assessment and exit (no probes, no work orders, no writes)",
     )
     p.add_argument(
         "--state",

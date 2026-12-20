@@ -131,10 +131,13 @@ def verify_catalog() -> dict[str, Any]:
                             {"query": domain, "correlationId": correlation_id}
                         )
                     )
-                    if result.get("resultCount") != 1 or result.get(
-                        "searchResultValidatorStatus"
-                    ) != "PASS":
-                        raise RuntimeError(f"search result validation failed for {domain}")
+                    if (
+                        result.get("resultCount") != 1
+                        or result.get("searchResultValidatorStatus") != "PASS"
+                    ):
+                        raise RuntimeError(
+                            f"search result validation failed for {domain}"
+                        )
                 status = _get_json("http://127.0.0.1:18082/status")
                 readiness = _get_json("http://127.0.0.1:18082/readyz")
                 if not (
@@ -146,7 +149,9 @@ def verify_catalog() -> dict[str, Any]:
                     and readiness.get("busRequired") is True
                     and readiness.get("busConfigured") is True
                 ):
-                    raise RuntimeError("search event and audit publisher readiness failed")
+                    raise RuntimeError(
+                        "search event and audit publisher readiness failed"
+                    )
                 return {
                     "catalogId": export.get("catalogId"),
                     "recordCount": len(records),
@@ -185,7 +190,11 @@ def main() -> int:
     catalog_hash = params.get("catalogSha256")
     execute = params.get("execute") is True
     if not isinstance(image, str) or not IMAGE_RE.fullmatch(image):
-        emit("REJECTED", correlation_id, "image must be the approved immutable ACR digest")
+        emit(
+            "REJECTED",
+            correlation_id,
+            "image must be the approved immutable ACR digest",
+        )
         return 5
     repo_root = Path(os.environ.get("REPO_ROOT", Path.cwd()))
     catalog_path = repo_root / CATALOG
@@ -205,7 +214,9 @@ def main() -> int:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     domains = tuple(record.get("domain") for record in catalog.get("records", []))
     if domains != EXPECTED_DOMAINS:
-        emit("REJECTED", correlation_id, "Reviewed catalog domain set or order mismatch")
+        emit(
+            "REJECTED", correlation_id, "Reviewed catalog domain set or order mismatch"
+        )
         return 8
 
     plan = {
@@ -217,14 +228,34 @@ def main() -> int:
         "expectedDomainCount": len(EXPECTED_DOMAINS),
     }
     if not execute:
-        emit("COMPLETED", correlation_id, "Catalog rollout dry-run completed", mode="DRY_RUN", plan=plan)
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "Catalog rollout dry-run completed",
+            mode="DRY_RUN",
+            plan=plan,
+        )
         return 0
 
     service_account_result = run(
-        ["kubectl", "get", "serviceaccount", SERVICE_ACCOUNT, "-n", NAMESPACE, "-o", "json"]
+        [
+            "kubectl",
+            "get",
+            "serviceaccount",
+            SERVICE_ACCOUNT,
+            "-n",
+            NAMESPACE,
+            "-o",
+            "json",
+        ]
     )
     if service_account_result.returncode != 0:
-        emit("REJECTED", correlation_id, "Search service account not readable", error=_detail(service_account_result))
+        emit(
+            "REJECTED",
+            correlation_id,
+            "Search service account not readable",
+            error=_detail(service_account_result),
+        )
         return 9
     service_account = json.loads(service_account_result.stdout)
     workload_identity_client_id = (
@@ -239,13 +270,22 @@ def main() -> int:
     plan["serviceBusNamespaceFqdn"] = SERVICE_BUS_NAMESPACE_FQDN
     plan["workloadIdentityClientId"] = workload_identity_client_id
 
-    current = run(["kubectl", "get", "deployment", DEPLOYMENT, "-n", NAMESPACE, "-o", "json"])
+    current = run(
+        ["kubectl", "get", "deployment", DEPLOYMENT, "-n", NAMESPACE, "-o", "json"]
+    )
     if current.returncode != 0:
-        emit("REJECTED", correlation_id, "Target deployment not readable", error=_detail(current))
+        emit(
+            "REJECTED",
+            correlation_id,
+            "Target deployment not readable",
+            error=_detail(current),
+        )
         return 11
     deployment = json.loads(current.stdout)
-    previous_revision = deployment.get("metadata", {}).get("annotations", {}).get(
-        "deployment.kubernetes.io/revision"
+    previous_revision = (
+        deployment.get("metadata", {})
+        .get("annotations", {})
+        .get("deployment.kubernetes.io/revision")
     )
     if not previous_revision:
         emit("REJECTED", correlation_id, "Target deployment revision is missing")
@@ -294,7 +334,12 @@ def main() -> int:
         ]
     )
     if server_dry_run.returncode != 0:
-        emit("REJECTED", correlation_id, "Server-side dry-run failed", error=_detail(server_dry_run))
+        emit(
+            "REJECTED",
+            correlation_id,
+            "Server-side dry-run failed",
+            error=_detail(server_dry_run),
+        )
         return 13
 
     changed = run(
@@ -355,12 +400,29 @@ def main() -> int:
             )
             rollback = [
                 {"action": "undo", "exitCode": undo.returncode, "error": _detail(undo)},
-                {"action": "verify", "exitCode": restored.returncode, "error": _detail(restored)},
+                {
+                    "action": "verify",
+                    "exitCode": restored.returncode,
+                    "error": _detail(restored),
+                },
             ]
-        emit("FAILED", correlation_id, "Catalog rollout failed; rollback attempted", error=str(exc), rollback=rollback)
+        emit(
+            "FAILED",
+            correlation_id,
+            "Catalog rollout failed; rollback attempted",
+            error=str(exc),
+            rollback=rollback,
+        )
         return 14
 
-    emit("COMPLETED", correlation_id, "Search discovery catalog rollout completed", mode="EXECUTE", plan=plan, validation=validation)
+    emit(
+        "COMPLETED",
+        correlation_id,
+        "Search discovery catalog rollout completed",
+        mode="EXECUTE",
+        plan=plan,
+        validation=validation,
+    )
     return 0
 
 

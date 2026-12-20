@@ -1,4 +1,7 @@
 curl: (3) URL using bad/illegal format or missing URL
-  
-/tmp/resync.sh: 12: }: not found
+
+
+
+/tmp/resync.sh: 12: }
+: not found
 /tmp/resync.sh: 25: Syntax error: newline unexpected (expecting ")")

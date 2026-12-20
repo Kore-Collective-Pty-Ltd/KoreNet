@@ -1154,7 +1154,10 @@ def generate_korenow_whitepaper():
         ["Ingress", "Nginx with TLS termination (korenetcloud cert)"],
         ["DNS", "korenow.korenet.cloud"],
         ["Database", "PostgreSQL (korenetprog.postgres.database.azure.com)"],
-        ["Message Bus", "Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)"],
+        [
+            "Message Bus",
+            "Azure Service Bus (korenet-sbus-alias.servicebus.windows.net)",
+        ],
         ["Cache", "Redis (redis-master.korenet:6379)"],
         ["Key Vault", "wildcardcloudcert.vault.azure.net"],
         ["Monitoring", "Prometheus + Grafana + KorePulse"],

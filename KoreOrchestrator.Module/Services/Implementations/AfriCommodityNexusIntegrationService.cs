@@ -19,7 +19,7 @@ public class AfriCommodityNexusIntegrationService : FabricIntegrationBase, IAfri
 
     public async Task<AfriCommodityNexusResponse> ProcessCommodityTransactionAsync(AfriCommodityNexusRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("AfriCommodityNexus: Processing commodity transaction for KoreId={KoreId}, Commodity={CommodityType}, Quantity={Quantity}", 
+        _logger.LogInformation("AfriCommodityNexus: Processing commodity transaction for KoreId={KoreId}, Commodity={CommodityType}, Quantity={Quantity}",
             request.KoreId, request.CommodityType, request.Quantity);
 
         await PublishEventAsync("COMMODITY_TRANSACTION_REQUESTED", request, ct);

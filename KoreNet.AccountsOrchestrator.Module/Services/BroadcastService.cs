@@ -80,7 +80,7 @@ public class BroadcastService : IBroadcastService
         using var sha256 = SHA256.Create();
         report.ReportHash = Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(reportJson))).ToLowerInvariant();
 
-        _logger.LogInformation("Broadcast complete for bank case {BankCaseId}. Success: {Success}, Targets: {Count}", 
+        _logger.LogInformation("Broadcast complete for bank case {BankCaseId}. Success: {Success}, Targets: {Count}",
             bankCase.Id, report.AllTargetsSuccessful, report.Targets.Count);
 
         return report;
@@ -121,7 +121,7 @@ public class BroadcastService : IBroadcastService
 
                 // PRODUCTION: Generate message ID via KoreID service with cryptographic fallback
                 var messageId = await GenerateMessageIdAsync(targetName, cancellationToken);
-                
+
                 var messageBody = JsonSerializer.Serialize(payload);
                 var message = new ServiceBusMessage(messageBody)
                 {
@@ -136,7 +136,7 @@ public class BroadcastService : IBroadcastService
 
                 EventEnvelopeStamping.Apply(message, payload, "service:accounts-orchestrator-module"); // PUB-05
                 await sender.SendMessageAsync(message, cancellationToken);
-                
+
                 result.Success = true;
                 result.MessageId = message.MessageId;
             }
@@ -144,10 +144,10 @@ public class BroadcastService : IBroadcastService
             {
                 // Fallback: Use HTTP broadcast to fabric endpoint when ServiceBus is not configured
                 _logger.LogWarning("ServiceBus not configured, using HTTP fallback for broadcast to {Target}", targetName);
-                
+
                 using var httpClient = new HttpClient();
                 var fabricEndpoint = _config.FabricEndpoint ?? "https://fabric.korenet.cloud";
-                
+
                 var messageId = await GenerateMessageIdAsync(targetName, cancellationToken);
                 var broadcastRequest = new
                 {
@@ -156,12 +156,12 @@ public class BroadcastService : IBroadcastService
                     payload = payload,
                     timestamp = DateTime.UtcNow.ToString("O")
                 };
-                
+
                 var json = JsonSerializer.Serialize(broadcastRequest);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                
+
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/api/v1/broadcast/{targetName.ToLowerInvariant()}", content, cancellationToken);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     result.Success = true;
@@ -174,7 +174,7 @@ public class BroadcastService : IBroadcastService
                 }
             }
 
-            _logger.LogInformation("Broadcast to {Target} successful, message ID: {MessageId}", 
+            _logger.LogInformation("Broadcast to {Target} successful, message ID: {MessageId}",
                 targetName, result.MessageId);
         }
         catch (Exception ex)

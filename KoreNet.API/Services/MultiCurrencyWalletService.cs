@@ -44,11 +44,11 @@ namespace KoreNet.API.Services
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<WalletCreationResult> CreateMultiCurrencyWalletAsync(
-            string userId, 
-            List<string> currencies, 
+            string userId,
+            List<string> currencies,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("Creating multi-currency wallet for user {UserId} with currencies: {Currencies}", 
+            _logger.LogInformation("Creating multi-currency wallet for user {UserId} with currencies: {Currencies}",
                 userId, string.Join(", ", currencies));
 
             var walletId = _koreIdService.GenerateVaultKoreId();

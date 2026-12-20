@@ -19,24 +19,24 @@ data:
   INCREMENTAL_BACKUP: "enabled"
   COMPRESSION_ENABLED: "true"
   ENCRYPTION_ENABLED: "true"
-  
+
   # Cross-Region Replication
   PRIMARY_REGION: "australiaeast"
   DR_REGION: "australiasoutheast"
   GEO_REDUNDANCY: "enabled"
   CROSS_REGION_RESTORE: "enabled"
-  
+
   # Recovery Objectives
   RTO_TARGET_HOURS: "4"
   RPO_TARGET_MINUTES: "60"
   BACKUP_VERIFICATION: "automated"
   RESTORE_TESTING: "monthly"
-  
+
   # Azure Backup Services
   BACKUP_VAULT_NAME: "korenet-backup-vault-prod"
   RECOVERY_SERVICES_VAULT: "korenet-recovery-vault-prod"
   SITE_RECOVERY_ENABLED: "true"
-  
+
   # Database Backup
   DATABASE_BACKUP_TYPE: "full-differential-log"
   DATABASE_BACKUP_SCHEDULE: "full=weekly,diff=daily,log=15min"
@@ -71,11 +71,11 @@ spec:
         - |
           set -e
           echo "Setting up Azure Backup and Disaster Recovery for KoreNet v7.7.7..."
-          
+
           # Login using managed identity
           az login --identity --username $AZURE_CLIENT_ID
           az account set --subscription $AZURE_SUBSCRIPTION_ID
-          
+
           # Create Recovery Services Vault
           echo "Creating Recovery Services Vault..."
           az backup vault create \
@@ -87,7 +87,7 @@ spec:
             --soft-delete-feature-state Enabled \
             --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" "Compliance=PCI-DSS" \
             || echo "Recovery Services Vault already exists"
-          
+
           # Enable enhanced security features
           echo "Enabling enhanced security features..."
           az backup vault backup-properties set \
@@ -96,7 +96,7 @@ spec:
             --soft-delete-feature-state Enabled \
             --encryption-key-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.KeyVault/vaults/korenet-keyvault-prod/keys/backup-encryption-key" \
             || echo "Security features already configured"
-          
+
           # Create Backup Policy for AKS
           echo "Creating Backup Policy for AKS..."
           az backup policy create \
@@ -159,7 +159,7 @@ spec:
               }
             }' \
             || echo "AKS backup policy already exists"
-          
+
           # Configure Azure Site Recovery for DR
           echo "Setting up Azure Site Recovery..."
           az site-recovery vault create \
@@ -168,7 +168,7 @@ spec:
             --location australiaeast \
             --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Site Recovery vault already exists"
-          
+
           # Create disaster recovery resource group in secondary region
           echo "Creating DR resource group..."
           az group create \
@@ -176,7 +176,7 @@ spec:
             --location australiasoutheast \
             --tags "Environment=DR" "Version=7.7.7" "Application=KoreNet" \
             || echo "DR resource group already exists"
-          
+
           # Set up Storage Account for backup data
           echo "Creating backup storage account..."
           az storage account create \
@@ -193,7 +193,7 @@ spec:
             --bypass AzureServices \
             --tags "Environment=Production" "Purpose=Backup" "Version=7.7.7" \
             || echo "Backup storage account already exists"
-          
+
           # Create containers for different backup types
           echo "Creating backup containers..."
           az storage container create \
@@ -201,19 +201,19 @@ spec:
             --name database-backups \
             --auth-mode login \
             || echo "Database backup container already exists"
-          
+
           az storage container create \
             --account-name korenetbackupprod777 \
             --name kubernetes-backups \
             --auth-mode login \
             || echo "Kubernetes backup container already exists"
-          
+
           az storage container create \
             --account-name korenetbackupprod777 \
             --name configuration-backups \
             --auth-mode login \
             || echo "Configuration backup container already exists"
-          
+
           # Configure immutable blob storage for compliance
           echo "Configuring immutable storage policy..."
           az storage container immutability-policy create \
@@ -222,7 +222,7 @@ spec:
             --period 2555 \
             --auth-mode login \
             || echo "Immutability policy already configured"
-          
+
           echo "Backup and Disaster Recovery setup completed!"
         env:
         - name: AZURE_CLIENT_ID
@@ -502,19 +502,19 @@ spec:
             - |
               set -e
               echo "Monitoring backup status for KoreNet v7.7.7..."
-              
+
               # Check Velero backup status
               kubectl get backups -n velero --sort-by=.metadata.creationTimestamp | tail -5
-              
+
               # Verify latest backup completion
               LATEST_BACKUP=$(kubectl get backups -n velero --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}')
               BACKUP_STATUS=$(kubectl get backup $LATEST_BACKUP -n velero -o jsonpath='{.status.phase}')
               BACKUP_TIME=$(kubectl get backup $LATEST_BACKUP -n velero -o jsonpath='{.status.completionTimestamp}')
-              
+
               echo "Latest backup: $LATEST_BACKUP"
               echo "Status: $BACKUP_STATUS"
               echo "Completion time: $BACKUP_TIME"
-              
+
               # Check if backup completed successfully
               if [ "$BACKUP_STATUS" != "Completed" ]; then
                 echo "ERROR: Latest backup failed with status: $BACKUP_STATUS"
@@ -523,7 +523,7 @@ spec:
                   -d "{\"type\":\"backup_failed\",\"backup\":\"$LATEST_BACKUP\",\"status\":\"$BACKUP_STATUS\"}"
                 exit 1
               fi
-              
+
               # Check backup age (should be within last 26 hours for daily backups)
               BACKUP_AGE_HOURS=$(( ($(date +%s) - $(date -d "$BACKUP_TIME" +%s)) / 3600 ))
               if [ $BACKUP_AGE_HOURS -gt 26 ]; then
@@ -532,7 +532,7 @@ spec:
                   -H "Content-Type: application/json" \
                   -d "{\"type\":\"backup_old\",\"backup\":\"$LATEST_BACKUP\",\"age_hours\":$BACKUP_AGE_HOURS}"
               fi
-              
+
               # Verify storage account accessibility
               az login --identity --username $AZURE_CLIENT_ID
               az storage blob list \
@@ -541,7 +541,7 @@ spec:
                 --num-results 5 \
                 --auth-mode login \
                 > /dev/null
-              
+
               echo "Backup monitoring completed successfully!"
             env:
             - name: AZURE_CLIENT_ID

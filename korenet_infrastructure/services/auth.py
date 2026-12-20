@@ -71,6 +71,7 @@ def jwt_secret_key_bytes(secret: str) -> bytes:
 
 class Role(Enum):
     """User roles for RBAC."""
+
     ADMIN = "ADMIN"
     OPERATOR = "OPERATOR"
     VIEWER = "VIEWER"
@@ -80,6 +81,7 @@ class Role(Enum):
 
 class Permission(Enum):
     """Granular permissions."""
+
     # Payment operations
     PAYMENT_CREATE = "payment:create"
     PAYMENT_READ = "payment:read"
@@ -199,12 +201,14 @@ def _hash_password(password: str, salt: str) -> str:
 def _b64url_encode(data: bytes) -> str:
     """Base64url encode without padding."""
     import base64
+
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
 def _b64url_decode(s: str) -> bytes:
     """Base64url decode with padding restoration."""
     import base64
+
     padding = 4 - len(s) % 4
     if padding != 4:
         s += "=" * padding
@@ -225,6 +229,7 @@ PRINCIPAL_SYSTEM = "system"
 @dataclass
 class User:
     """Authenticated user."""
+
     user_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     username: str = ""
     email: str = ""
@@ -234,7 +239,9 @@ class User:
     password_salt: str = ""
     api_key: str = ""
     is_active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     last_login: str = ""
     # Linked-identity fields. A mobile principal must always resolve to an
     # authoritative system user record; the link is explicit, never inferred
@@ -374,31 +381,35 @@ class User:
 @dataclass
 class TokenPayload:
     """JWT token payload."""
-    sub: str = ""          # user_id
+
+    sub: str = ""  # user_id
     username: str = ""
     role: str = ""
     permissions: List[str] = field(default_factory=list)
-    iat: int = 0           # issued at (epoch)
-    exp: int = 0           # expiration (epoch)
-    jti: str = ""          # token ID
+    iat: int = 0  # issued at (epoch)
+    exp: int = 0  # expiration (epoch)
+    jti: str = ""  # token ID
     token_type: str = "access"  # access or refresh
-    principal_type: str = ""        # human | mobile | system
-    linked_sub: str = ""            # linked system user_id (mobile principals)
-    tenant_id: str = ""             # tenant scope
+    principal_type: str = ""  # human | mobile | system
+    linked_sub: str = ""  # linked system user_id (mobile principals)
+    tenant_id: str = ""  # tenant scope
     device_enrollment_required: bool = False
 
 
 @dataclass
 class AuthEvent:
     """Audit event for authentication actions."""
+
     event_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    event_type: str = ""   # LOGIN, LOGOUT, TOKEN_REFRESH, AUTH_FAIL, etc.
+    event_type: str = ""  # LOGIN, LOGOUT, TOKEN_REFRESH, AUTH_FAIL, etc.
     user_id: str = ""
     username: str = ""
     ip_address: str = ""
     success: bool = True
     details: str = ""
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -415,11 +426,13 @@ class AuthEvent:
 
 class AuthenticationError(Exception):
     """Raised when authentication fails."""
+
     pass
 
 
 class AuthorizationError(Exception):
     """Raised when authorization (permission check) fails."""
+
     pass
 
 
@@ -638,20 +651,22 @@ class KoreNetAuth:
         linked_user = self.get_user(linked_ref) or self.get_user_by_username(linked_ref)
         if linked_user is None:
             self._log_event(
-                "MOBILE_USER_DENIED", "", username, False,
+                "MOBILE_USER_DENIED",
+                "",
+                username,
+                False,
                 f"linked system user '{linked_ref}' not found",
             )
-            raise AuthenticationError(
-                f"Linked system user '{linked_ref}' not found"
-            )
+            raise AuthenticationError(f"Linked system user '{linked_ref}' not found")
         if not linked_user.is_active:
             self._log_event(
-                "MOBILE_USER_DENIED", "", username, False,
+                "MOBILE_USER_DENIED",
+                "",
+                username,
+                False,
                 f"linked system user '{linked_ref}' inactive",
             )
-            raise AuthenticationError(
-                f"Linked system user '{linked_ref}' is inactive"
-            )
+            raise AuthenticationError(f"Linked system user '{linked_ref}' is inactive")
         user = self.create_user(
             username=username,
             password=password,
@@ -666,7 +681,10 @@ class KoreNetAuth:
             expires_at=expires_at,
         )
         self._log_event(
-            "MOBILE_USER_CREATED", user.user_id, username, True,
+            "MOBILE_USER_CREATED",
+            user.user_id,
+            username,
+            True,
             f"linked_system_user_id={linked_user.user_id}; created_by={created_by}",
         )
         return user
@@ -715,16 +733,22 @@ class KoreNetAuth:
             raise AuthenticationError("Invalid credentials")
 
         if not user.is_active:
-            self._log_event("AUTH_FAIL", user.user_id, username, False, "Account disabled")
+            self._log_event(
+                "AUTH_FAIL", user.user_id, username, False, "Account disabled"
+            )
             raise AuthenticationError("Account is disabled")
 
         if user.is_expired():
-            self._log_event("AUTH_FAIL", user.user_id, username, False, "Account expired")
+            self._log_event(
+                "AUTH_FAIL", user.user_id, username, False, "Account expired"
+            )
             raise AuthenticationError("Account has expired")
 
         pw_hash = _hash_password(password, user.password_salt)
         if not hmac.compare_digest(pw_hash, user.password_hash):
-            self._log_event("AUTH_FAIL", user.user_id, username, False, "Wrong password")
+            self._log_event(
+                "AUTH_FAIL", user.user_id, username, False, "Wrong password"
+            )
             raise AuthenticationError("Invalid credentials")
 
         user.last_login = datetime.now(timezone.utc).isoformat()
@@ -751,7 +775,11 @@ class KoreNetAuth:
     def generate_token(self, user: User, token_type: str = "access") -> str:
         """Generate a JWT token for a user."""
         now = int(time.time())
-        ttl = self._access_token_ttl if token_type == "access" else self._refresh_token_ttl
+        ttl = (
+            self._access_token_ttl
+            if token_type == "access"
+            else self._refresh_token_ttl
+        )
         jti = str(uuid.uuid4())
 
         # Get permissions from role
@@ -878,11 +906,13 @@ class KoreNetAuth:
                     {
                         "user_id": payload.sub,
                         "token_type": payload.token_type,
-                        "expires_at": datetime.fromtimestamp(
-                            payload.exp, timezone.utc
-                        ).isoformat()
-                        if payload.exp
-                        else "",
+                        "expires_at": (
+                            datetime.fromtimestamp(
+                                payload.exp, timezone.utc
+                            ).isoformat()
+                            if payload.exp
+                            else ""
+                        ),
                         "revoked": True,
                     },
                 )
@@ -963,14 +993,16 @@ class KoreNetAuth:
             "lick_key_id": f"lick-{user.user_id[:8]}-{device_id}",
             "lick_key": lick_key,
         }
-        devices = [d for d in user.enrolled_devices
-                   if d.get("device_id") != device_id]
+        devices = [d for d in user.enrolled_devices if d.get("device_id") != device_id]
         devices.append(record)
-        user.enrolled_devices = devices[-self._MAX_DEVICES_PER_USER:]
+        user.enrolled_devices = devices[-self._MAX_DEVICES_PER_USER :]
         user.last_device_id = device_id
         self._persist_user(user)
         self._log_event(
-            "DEVICE_ENROLLED", user.user_id, user.username, True,
+            "DEVICE_ENROLLED",
+            user.user_id,
+            user.username,
+            True,
             f"device={device_id} platform={record['platform']} "
             f"lick_key_id={record['lick_key_id']}",
         )
@@ -1051,9 +1083,7 @@ class KoreNetAuth:
             key = device.get("lick_key", "")
             if not key:
                 continue
-            expected = hmac.new(
-                key.encode(), payload.encode(), hashlib.sha256
-            ).digest()
+            expected = hmac.new(key.encode(), payload.encode(), hashlib.sha256).digest()
             if hmac.compare_digest(expected, supplied):
                 matched = True
                 break
@@ -1061,7 +1091,7 @@ class KoreNetAuth:
             return False
 
         user.used_lick_nonces.append(nonce)
-        del user.used_lick_nonces[:-self._MAX_LICK_NONCES_PER_USER]
+        del user.used_lick_nonces[: -self._MAX_LICK_NONCES_PER_USER]
         self._persist_user(user)
         return True
 
@@ -1085,16 +1115,21 @@ class KoreNetAuth:
 
         user = self._resolve_active_user(user_id)
         regs = [r for r in user.push_registrations if r.get("token") != token]
-        regs.append({
-            "device_id": device_id,
-            "platform": (platform or "").strip()[:32],
-            "token": token,
-            "registered_at": datetime.now(timezone.utc).isoformat(),
-        })
-        user.push_registrations = regs[-self._MAX_PUSH_REGISTRATIONS_PER_USER:]
+        regs.append(
+            {
+                "device_id": device_id,
+                "platform": (platform or "").strip()[:32],
+                "token": token,
+                "registered_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        user.push_registrations = regs[-self._MAX_PUSH_REGISTRATIONS_PER_USER :]
         self._persist_user(user)
         self._log_event(
-            "PUSH_TOKEN_REGISTERED", user.user_id, user.username, True,
+            "PUSH_TOKEN_REGISTERED",
+            user.user_id,
+            user.username,
+            True,
             f"device={device_id} platform={platform}",
         )
         return {"registered": True, "device_id": device_id}
@@ -1117,9 +1152,7 @@ class KoreNetAuth:
                 False,
                 f"Missing permission: {required_permission.value}",
             )
-            raise AuthorizationError(
-                f"Permission denied: {required_permission.value}"
-            )
+            raise AuthorizationError(f"Permission denied: {required_permission.value}")
 
         return payload
 
@@ -1303,10 +1336,7 @@ class KoreNetAuth:
     def get_dashboard(self) -> Dict[str, Any]:
         """Get auth dashboard data."""
         active_users = sum(1 for u in self._users.values() if u.is_active)
-        recent_failures = sum(
-            1 for e in self._events[-100:]
-            if not e.success
-        )
+        recent_failures = sum(1 for e in self._events[-100:] if not e.success)
 
         return {
             "total_users": len(self._users),
@@ -1316,7 +1346,10 @@ class KoreNetAuth:
             "active_refresh_tokens": len(self._refresh_tokens),
             "total_events": len(self._events),
             "recent_failures": recent_failures,
-            "roles": {r.value: sum(1 for u in self._users.values() if u.role == r) for r in Role},
+            "roles": {
+                r.value: sum(1 for u in self._users.values() if u.role == r)
+                for r in Role
+            },
         }
 
     def to_dict(self) -> Dict[str, Any]:

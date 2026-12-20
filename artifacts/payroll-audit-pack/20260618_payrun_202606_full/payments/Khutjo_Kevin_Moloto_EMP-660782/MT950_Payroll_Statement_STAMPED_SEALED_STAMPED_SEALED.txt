@@ -9,7 +9,7 @@ UETR          : 587ea88b-90c4-4395-b8ad-f6a5ef284fc8
 To Account    : 63209227304
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:39Z
 Entry Dir     : CREDIT

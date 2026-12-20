@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
-    "build_usettl_member_envelopes", ROOT / "Scripts" / "build_usettl_member_envelopes.py"
+    "build_usettl_member_envelopes",
+    ROOT / "Scripts" / "build_usettl_member_envelopes.py",
 )
 builder = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = builder
@@ -51,7 +52,9 @@ class SchemaHardeningTests(unittest.TestCase):
                 "live": False,
             },
             "payload": {},
-            "evidenceRefs": [{"ref": "config/usettl/member-bank-roots.json", "sha256": SHA}],
+            "evidenceRefs": [
+                {"ref": "config/usettl/member-bank-roots.json", "sha256": SHA}
+            ],
             "receiptRefs": [],
             "security": {},
             "routing": {},
@@ -77,7 +80,9 @@ class SchemaHardeningTests(unittest.TestCase):
 
         def live_fully(e):
             e["evidenceState"] = "VALIDATED"
-            e["memberNode"].update(state="LIVE", live=True, runtimeConnectivityVerified=True)
+            e["memberNode"].update(
+                state="LIVE", live=True, runtimeConnectivityVerified=True
+            )
 
         self.assertEqual(self.mutate(live_fully), [])
 
@@ -92,7 +97,9 @@ class SchemaHardeningTests(unittest.TestCase):
         for key in ("institutionId", "nodeId", "pairingId"):
             with self.subTest(key=key):
                 self.assertTrue(self.mutate(lambda e, k=key: e["memberNode"].pop(k)))
-                self.assertTrue(self.mutate(lambda e, k=key: e["memberNode"].__setitem__(k, "")))
+                self.assertTrue(
+                    self.mutate(lambda e, k=key: e["memberNode"].__setitem__(k, ""))
+                )
 
     def test_bank_verified_requires_signoff_evidence(self):
         def verified_no_refs(e):
@@ -106,12 +113,22 @@ class SchemaHardeningTests(unittest.TestCase):
 
     def test_evidence_and_receipt_refs_need_ref_and_sha256(self):
         self.assertTrue(self.mutate(lambda e: e.__setitem__("evidenceRefs", [{}])))
-        self.assertTrue(self.mutate(lambda e: e.__setitem__("evidenceRefs", [{"ref": "x", "sha256": "nothex"}])))
-        self.assertTrue(self.mutate(lambda e: e.__setitem__("receiptRefs", [{"ref": "r"}])))
+        self.assertTrue(
+            self.mutate(
+                lambda e: e.__setitem__(
+                    "evidenceRefs", [{"ref": "x", "sha256": "nothex"}]
+                )
+            )
+        )
+        self.assertTrue(
+            self.mutate(lambda e: e.__setitem__("receiptRefs", [{"ref": "r"}]))
+        )
 
     def test_format_assertion_is_enforced(self):
         self.assertTrue(self.mutate(lambda e: e.__setitem__("eventId", "not-a-uuid")))
-        self.assertTrue(self.mutate(lambda e: e.__setitem__("eventTimeUtc", "yesterday")))
+        self.assertTrue(
+            self.mutate(lambda e: e.__setitem__("eventTimeUtc", "yesterday"))
+        )
 
 
 class CommittedEnvelopeTests(unittest.TestCase):
@@ -120,11 +137,15 @@ class CommittedEnvelopeTests(unittest.TestCase):
         self.assertEqual(builder.check(ROOT, result), [])
 
     def test_no_envelope_claims_unevidenced_bank_state(self):
-        index = json.loads((ROOT / builder.OUT_DIR_REL / "index.json").read_text(encoding="utf-8"))
+        index = json.loads(
+            (ROOT / builder.OUT_DIR_REL / "index.json").read_text(encoding="utf-8")
+        )
         registry = json.loads((ROOT / builder.REGISTRY_REL).read_text(encoding="utf-8"))
         self.assertEqual(index["memberCount"], len(registry["members"]))
         for row in index["members"]:
-            env = json.loads((ROOT / builder.OUT_DIR_REL / row["file"]).read_text(encoding="utf-8"))
+            env = json.loads(
+                (ROOT / builder.OUT_DIR_REL / row["file"]).read_text(encoding="utf-8")
+            )
             with self.subTest(member=row["bankNodeId"]):
                 self.assertNotIn(env["memberNode"]["state"], {"BANK_VERIFIED", "LIVE"})
                 self.assertFalse(env["memberNode"]["runtimeConnectivityVerified"])
@@ -197,7 +218,9 @@ class BuilderTests(unittest.TestCase):
                     {
                         "Name": "beta-agent-node",
                         "Namespace": "bank-betazz00",
-                        "Baseline": {"baselineSource": "declared 2026-11-25 (desk not yet deployed)"},
+                        "Baseline": {
+                            "baselineSource": "declared 2026-11-25 (desk not yet deployed)"
+                        },
                     },
                 ],
             },
@@ -213,14 +236,22 @@ class BuilderTests(unittest.TestCase):
         return builder.write(self.tmp, builder.plan(self.tmp, as_of, "production"))
 
     def envelope(self, node):
-        return json.loads((self.tmp / builder.OUT_DIR_REL / f"{node}.json").read_text(encoding="utf-8"))
+        return json.loads(
+            (self.tmp / builder.OUT_DIR_REL / f"{node}.json").read_text(
+                encoding="utf-8"
+            )
+        )
 
     def test_signed_unexpired_observed_member_is_signed_off(self):
         self.build()
         node = self.envelope("alpha")["memberNode"]
-        self.assertEqual(self.envelope("alpha")["evidenceState"], "MEMBER_NODE_SIGNED_OFF")
+        self.assertEqual(
+            self.envelope("alpha")["evidenceState"], "MEMBER_NODE_SIGNED_OFF"
+        )
         self.assertEqual(node["state"], "MEMBER_NODE_SIGNED_OFF")
-        self.assertEqual(node["signoffEvidenceRefs"], ["config/usettl/pairing-manifests/alpha.json"])
+        self.assertEqual(
+            node["signoffEvidenceRefs"], ["config/usettl/pairing-manifests/alpha.json"]
+        )
         self.assertFalse(node["live"])
 
     def test_expired_and_unobserved_member_is_blocked_with_reasons(self):
@@ -233,7 +264,9 @@ class BuilderTests(unittest.TestCase):
     def test_rebuild_is_idempotent_and_preserves_event_identity(self):
         self.build()
         first = self.envelope("alpha")
-        self.assertEqual(self.build(as_of=datetime(2026, 12, 1, tzinfo=timezone.utc)), [])
+        self.assertEqual(
+            self.build(as_of=datetime(2026, 12, 1, tzinfo=timezone.utc)), []
+        )
         self.assertEqual(self.envelope("alpha"), first)
 
     def test_changed_source_reissues_only_affected_member(self):
@@ -257,14 +290,18 @@ class BuilderTests(unittest.TestCase):
 
     def test_stale_envelope_is_flagged_then_removed(self):
         self.build()
-        (self.tmp / builder.OUT_DIR_REL / "gone.json").write_text("{}", encoding="utf-8")
+        (self.tmp / builder.OUT_DIR_REL / "gone.json").write_text(
+            "{}", encoding="utf-8"
+        )
         result = builder.plan(self.tmp, AS_OF, "production")
         self.assertIn("stale envelope file: gone.json", builder.check(self.tmp, result))
         self.assertIn("-gone.json", builder.write(self.tmp, result))
         self.assertFalse((self.tmp / builder.OUT_DIR_REL / "gone.json").exists())
 
     def test_duplicate_member_fails_closed(self):
-        roots = json.loads((self.tmp / builder.REGISTRY_REL).read_text(encoding="utf-8"))
+        roots = json.loads(
+            (self.tmp / builder.REGISTRY_REL).read_text(encoding="utf-8")
+        )
         roots["members"].append(dict(roots["members"][0]))
         self.write(builder.REGISTRY_REL, roots)
         with self.assertRaises(builder.EnvelopeBuildError):
@@ -273,26 +310,39 @@ class BuilderTests(unittest.TestCase):
     def test_envelopes_route_to_member_topic(self):
         self.build()
         routing = self.envelope("alpha")["routing"]
-        self.assertEqual((routing["namespace"], routing["topic"]), ("korenet-servicebus-premium", "usettl-member-events"))
+        self.assertEqual(
+            (routing["namespace"], routing["topic"]),
+            ("korenet-servicebus-premium", "usettl-member-events"),
+        )
 
     def test_publish_sends_every_envelope_with_event_id_and_records_receipt(self):
         self.build()
         sent = []
-        receipt = builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend)
+        receipt = builder.publish(
+            self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend
+        )
         self.assertEqual(len(sent), 2)
         alpha = self.envelope("alpha")
-        msg = next(m for m in sent if m["application_properties"]["bankNodeId"] == "alpha")
+        msg = next(
+            m for m in sent if m["application_properties"]["bankNodeId"] == "alpha"
+        )
         self.assertEqual(msg["message_id"], alpha["eventId"])
-        self.assertEqual(msg["application_properties"]["memberNodeState"], "MEMBER_NODE_SIGNED_OFF")
+        self.assertEqual(
+            msg["application_properties"]["memberNodeState"], "MEMBER_NODE_SIGNED_OFF"
+        )
         self.assertEqual(json.loads(msg["body"]), alpha)
         self.assertTrue((self.tmp / receipt["receiptRef"]).is_file())
 
     def test_publish_refuses_out_of_sync_envelopes_and_surfaces_send_failures(self):
         self.build()
-        (self.tmp / builder.OUT_DIR_REL / "gone.json").write_text("{}", encoding="utf-8")
+        (self.tmp / builder.OUT_DIR_REL / "gone.json").write_text(
+            "{}", encoding="utf-8"
+        )
         sent = []
         with self.assertRaises(builder.EnvelopeBuildError):
-            builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend)
+            builder.publish(
+                self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend
+            )
         self.assertEqual(sent, [])
         (self.tmp / builder.OUT_DIR_REL / "gone.json").unlink()
 
@@ -300,7 +350,9 @@ class BuilderTests(unittest.TestCase):
             raise ConnectionError("unauthorized")
 
         with self.assertRaises(builder.EnvelopeBuildError):
-            builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), broken)
+            builder.publish(
+                self.tmp, builder.plan(self.tmp, AS_OF, "production"), broken
+            )
         self.assertFalse((self.tmp / builder.PUBLISH_RECEIPTS_DIR_REL).exists())
 
 

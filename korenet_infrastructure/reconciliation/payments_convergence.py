@@ -356,7 +356,9 @@ def publish_report(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events
 
@@ -667,9 +669,7 @@ def _compare_row(row: ShadowCrmRow, crm: CrmPaymentRecord) -> list[CrmDriftItem]
             CrmDriftItem(
                 uetr=row.uetr,
                 kind=CRM_AMOUNT_MISMATCH,
-                detail=(
-                    f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"
-                ),
+                detail=(f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"),
             )
         )
     elif (row.amount is None) != (crm.amount is None):
@@ -826,7 +826,9 @@ def publish_shadow_projection(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events
 
@@ -873,7 +875,9 @@ class AsyncpgPaymentStoreReader:
         report = reconcile(reader)
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
+    def __init__(
+        self, connection
+    ) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
         self._conn = connection
         self._cache: dict[Store, list[PaymentRecord]] = {}
         self._quarantined: list[QuarantinedPaymentRecord] = []
@@ -946,7 +950,9 @@ class AsyncpgCrmPaymentReader:
     as read-only before execution, so this reader cannot mutate the CRM island.
     """
 
-    def __init__(self, connection) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
+    def __init__(
+        self, connection
+    ) -> None:  # connection: async SQL adapter (_AsyncSqlConn)
         self._conn = connection
         self._cache: list[CrmPaymentRecord] = []
         self._quarantined: list[QuarantinedPaymentRecord] = []

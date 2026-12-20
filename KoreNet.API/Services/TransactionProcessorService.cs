@@ -80,7 +80,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                _logger.LogInformation("Starting transaction batch processing: {ProcessingId}, Count: {Count}", 
+                _logger.LogInformation("Starting transaction batch processing: {ProcessingId}, Count: {Count}",
                     processingId, request.Transactions.Count);
 
                 var result = new ProcessingResult
@@ -98,7 +98,7 @@ namespace KoreNet.API.Services
                     {
                         await ProcessSingleTransactionAsync(transaction, request, processingId);
                         result.ProcessedCount++;
-                        
+
                         // Update settlement totals
                         if (transaction.Status == "completed")
                         {
@@ -115,11 +115,11 @@ namespace KoreNet.API.Services
                     {
                         result.FailedCount++;
                         processingStatus.FailedTransactions = result.FailedCount;
-                        
+
                         var error = $"Transaction {transaction.Id} failed: {ex.Message}";
                         errors.Add(error);
                         processingStatus.Errors.Add(error);
-                        
+
                         _logger.LogError(ex, "Failed to process transaction {TransactionId}", transaction.Id);
                     }
                 }
@@ -165,7 +165,7 @@ namespace KoreNet.API.Services
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
             var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             try
             {
                 _logger.LogInformation("Starting document-based processing: {ProcessingId}", processingId);
@@ -214,7 +214,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("Handling transaction event: {EventType} for {TransactionId}", 
+                _logger.LogInformation("Handling transaction event: {EventType} for {TransactionId}",
                     request.EventType, request.TransactionId);
 
                 await _auditTrail.LogAsync("TransactionProcessor.WebhookEvent", new
@@ -275,7 +275,7 @@ namespace KoreNet.API.Services
                     $"DryRun mode is not allowed in production. TransactionId: {transaction.Id}. " +
                     "All bank submissions must be real operations with actual bank connectivity.");
             }
-            
+
             await SubmitToBankAsync(transaction, request.DelaySeconds);
 
             // Confirm with bank
@@ -317,9 +317,9 @@ namespace KoreNet.API.Services
         private async Task<List<TransactionItem>> ExtractFromSingleDocumentAsync(string documentPath)
         {
             _logger.LogInformation("Extracting transactions from document: {DocumentPath}", documentPath);
-            
+
             var transactions = new List<TransactionItem>();
-            
+
             // Call document parsing service for real extraction
             var documentServiceEndpoint = _configuration.GetValue<string>("DOCUMENT_PARSING_SERVICE_ENDPOINT");
             if (!string.IsNullOrEmpty(documentServiceEndpoint))
@@ -344,7 +344,7 @@ namespace KoreNet.API.Services
                     _logger.LogWarning(ex, "Failed to extract via document service, using fallback");
                 }
             }
-            
+
             // Fallback: Try to read JSON document directly if it exists
             if (documentPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(documentPath))
             {
@@ -362,12 +362,12 @@ namespace KoreNet.API.Services
                     _logger.LogWarning(ex, "Failed to parse JSON document: {DocumentPath}", documentPath);
                 }
             }
-            
+
             // Return empty list if no extraction possible
             _logger.LogWarning("No transactions extracted from document: {DocumentPath}", documentPath);
             return transactions;
         }
-        
+
         private class DocumentExtractionResponse
         {
             public List<TransactionItem>? Transactions { get; set; }
@@ -377,7 +377,7 @@ namespace KoreNet.API.Services
         private async Task<bool> IsDuplicateTransactionAsync(string transactionId)
         {
             _logger.LogInformation("Checking for duplicate transaction: {TransactionId}", transactionId);
-            
+
             // Check via deduplication service
             var deduplicationEndpoint = _configuration.GetValue<string>("DEDUPLICATION_SERVICE_ENDPOINT");
             if (string.IsNullOrEmpty(deduplicationEndpoint))
@@ -424,7 +424,7 @@ namespace KoreNet.API.Services
                     $"Deduplication check failed: {ex.Message}. Refusing to process to avoid double-posting.", ex);
             }
         }
-        
+
         private class DuplicateCheckResponse
         {
             public bool IsDuplicate { get; set; }
@@ -434,14 +434,14 @@ namespace KoreNet.API.Services
         private async Task<bool> ValidateAndAuthorizeAsync(TransactionItem transaction)
         {
             _logger.LogInformation("Validating and authorizing transaction: {TransactionId}", transaction.Id);
-            
+
             // Basic validation
             if (transaction.Amount <= 0 || string.IsNullOrEmpty(transaction.Currency))
             {
                 _logger.LogWarning("Transaction {TransactionId} failed basic validation", transaction.Id);
                 return false;
             }
-            
+
             // Call validation service for comprehensive checks
             var validationEndpoint = _configuration.GetValue<string>("VALIDATION_SERVICE_ENDPOINT");
             if (string.IsNullOrEmpty(validationEndpoint))
@@ -483,7 +483,7 @@ namespace KoreNet.API.Services
                 return false;
             }
         }
-        
+
         private class ValidationResponse
         {
             public bool IsValid { get; set; }
@@ -492,7 +492,7 @@ namespace KoreNet.API.Services
 
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
         {
-            
+
             if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account)
                 && !string.IsNullOrWhiteSpace(account))
             {
@@ -511,21 +511,21 @@ namespace KoreNet.API.Services
         {
             // PRODUCTION ENFORCEMENT: Real bank submission is always required
             // Simulation mode (DEMO_ACK) has been permanently disabled
-            
+
             try
             {
                 // Real bank submission - call actual bank APIs
                 var bankResult = await CallRealBankAPIAsync(transaction);
-                
+
                 if (bankResult.Success)
                 {
                     transaction.Status = "submitted_to_bank";
                     transaction.BankReference = bankResult.Reference;
                     transaction.BankAck = true;
-                    
-                    _logger.LogInformation("Real bank submission successful for {TransactionId} with reference {BankReference}", 
+
+                    _logger.LogInformation("Real bank submission successful for {TransactionId} with reference {BankReference}",
                         transaction.Id, transaction.BankReference);
-                        
+
                     // Publish bank submission event
                     await _messageBus.PublishAsync("transaction.bank.submitted", new
                     {
@@ -541,10 +541,10 @@ namespace KoreNet.API.Services
                 {
                     transaction.Status = "bank_submission_failed";
                     transaction.BankAck = false;
-                    
-                    _logger.LogError("Real bank submission failed for {TransactionId}: {Error}", 
+
+                    _logger.LogError("Real bank submission failed for {TransactionId}: {Error}",
                         transaction.Id, bankResult.ErrorMessage);
-                    
+
                     throw new InvalidOperationException($"Bank submission failed: {bankResult.ErrorMessage}");
                 }
             }
@@ -552,7 +552,7 @@ namespace KoreNet.API.Services
             {
                 transaction.Status = "bank_submission_error";
                 transaction.BankAck = false;
-                
+
                 _logger.LogError(ex, "Bank submission error for {TransactionId}", transaction.Id);
                 throw new InvalidOperationException($"Real bank submission required. Simulation mode is permanently disabled. Error: {ex.Message}", ex);
             }
@@ -565,10 +565,10 @@ namespace KoreNet.API.Services
                 // Get bank API configuration
                 var bankApiKeys = _configuration.GetValue<string>("BANK_API_KEYS");
                 var bankConfig = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(bankApiKeys ?? "{}");
-                
+
                 // Determine bank based on SWIFT code or account
                 var bankProvider = DetermineBankProvider(transaction);
-                
+
                 switch (bankProvider.ToUpper())
                 {
                     case "CITIBANK":
@@ -618,12 +618,12 @@ namespace KoreNet.API.Services
                 if (transaction.BankAccount.Contains("BARC")) return "BARCLAYS";
                 if (transaction.BankAccount.Contains("INVE")) return "INVESTEC";
             }
-            
+
             // Default to major bank based on currency
             return transaction.Currency switch
             {
                 "USD" => "CITIBANK",
-                "EUR" => "DEUTSCHEBANK", 
+                "EUR" => "DEUTSCHEBANK",
                 "GBP" => "BARCLAYS",
                 "ZAR" => "STANDARDBANK",
                 _ => "CITIBANK"
@@ -679,7 +679,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("citibank", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-            
+
             var payload = new
             {
                 transaction_id = transaction.Id,
@@ -690,16 +690,16 @@ namespace KoreNet.API.Services
                 swift_code = "CITIUS33",
                 beneficiary_name = "KORENET_TRANSFER"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://api.citibank.com/v1/transfers", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("Citibank", responseData, "reference_id", "bank_transaction_id");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Citibank API error: {result}" };
         }
 
@@ -708,7 +708,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("deutschebank", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
-            
+
             var payload = new
             {
                 transactionId = transaction.Id,
@@ -719,16 +719,16 @@ namespace KoreNet.API.Services
                 swiftBic = "DEUTDEFF",
                 purpose = "KORENET_INSTITUTIONAL_TRANSFER"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://api.deutsche-bank.com/v2/payments", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("Deutsche Bank", responseData, "paymentId", "bankTransactionId");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Deutsche Bank API error: {result}" };
         }
 
@@ -737,7 +737,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("standardbank", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-            
+
             var payload = new
             {
                 transaction_reference = transaction.Id,
@@ -748,16 +748,16 @@ namespace KoreNet.API.Services
                 swift_code = "SBZAZAJJ",
                 payment_type = "INSTITUTIONAL_TRANSFER"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://openbanking.standardbank.co.za/open-banking/v3.1/payments", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("Standard Bank", responseData, "payment_id", "transaction_id");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Standard Bank API error: {result}" };
         }
 
@@ -766,7 +766,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("absa", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
-            
+
             var payload = new
             {
                 transactionId = transaction.Id,
@@ -777,16 +777,16 @@ namespace KoreNet.API.Services
                 swiftCode = "ABSAZAJJ",
                 paymentPurpose = "INSTITUTIONAL_PAYMENT"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://api.absa.co.za/v1/payments", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("ABSA", responseData, "paymentReference", "absaTransactionId");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"ABSA API error: {result}" };
         }
 
@@ -795,7 +795,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("fnb", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-            
+
             var payload = new
             {
                 transaction_id = transaction.Id,
@@ -806,16 +806,16 @@ namespace KoreNet.API.Services
                 swift_bic = "FIRNZAJJ",
                 payment_type = "EFT"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://api.fnb.co.za/v1/transfers", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("FNB", responseData, "fnb_reference", "transaction_number");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"FNB API error: {result}" };
         }
 
@@ -824,7 +824,7 @@ namespace KoreNet.API.Services
             var apiKey = bankConfig.GetValueOrDefault("capitec", "");
             var client = new HttpClient();
             client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
-            
+
             var payload = new
             {
                 transactionReference = transaction.Id,
@@ -835,16 +835,16 @@ namespace KoreNet.API.Services
                 swiftCode = "CABLZAJJ",
                 transferType = "IMMEDIATE"
             };
-            
+
             var response = await client.PostAsJsonAsync("https://api.capitecbank.co.za/v1/payments", payload);
             var result = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
                 return InterpretBankResponse("Capitec", responseData, "capitec_ref", "transaction_id");
             }
-            
+
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Capitec API error: {result}" };
         }
 
@@ -893,7 +893,7 @@ namespace KoreNet.API.Services
                        $":50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n" +
                        $":59:/{transaction.BankAccount}\nKORENET BENEFICIARY\n" +
                        $":70:KORENET-{transaction.Id}";
-            
+
             return mt103;
         }
 
@@ -902,39 +902,39 @@ namespace KoreNet.API.Services
             // Poll bank for confirmation status
             var maxAttempts = 10;
             var delaySeconds = 30;
-            
+
             for (int attempt = 1; attempt <= maxAttempts; attempt++)
             {
                 try
                 {
                     var bankProvider = DetermineBankProvider(transaction);
                     var status = await CheckTransactionStatusAsync(transaction, bankProvider);
-                    
+
                     if (status == "CONFIRMED" || status == "SETTLED")
                     {
-                        _logger.LogInformation("Bank confirmation received for {TransactionId} on attempt {Attempt}", 
+                        _logger.LogInformation("Bank confirmation received for {TransactionId} on attempt {Attempt}",
                             transaction.Id, attempt);
                         return true;
                     }
-                    
+
                     if (status == "FAILED" || status == "REJECTED")
                     {
-                        _logger.LogWarning("Bank rejected transaction {TransactionId} with status {Status}", 
+                        _logger.LogWarning("Bank rejected transaction {TransactionId} with status {Status}",
                             transaction.Id, status);
                         return false;
                     }
-                    
+
                     // Still pending, wait and retry
                     await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error checking bank status for {TransactionId} on attempt {Attempt}", 
+                    _logger.LogError(ex, "Error checking bank status for {TransactionId} on attempt {Attempt}",
                         transaction.Id, attempt);
                 }
             }
-            
-            _logger.LogWarning("Bank confirmation timeout for {TransactionId} after {MaxAttempts} attempts", 
+
+            _logger.LogWarning("Bank confirmation timeout for {TransactionId} after {MaxAttempts} attempts",
                 transaction.Id, maxAttempts);
             return false;
         }

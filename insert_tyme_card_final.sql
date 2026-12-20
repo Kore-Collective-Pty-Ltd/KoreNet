@@ -73,14 +73,14 @@ INSERT INTO "CardVaultPairings" (
 ) ON CONFLICT (pairing_id) DO NOTHING;
 
 -- Verify insertion
-SELECT 
-    card_id, card_number, card_holder_name, issuer, card_type, 
+SELECT
+    card_id, card_number, card_holder_name, issuer, card_type,
     available_balance, currency, card_status
-FROM "CardRecords" 
+FROM "CardRecords"
 WHERE card_number = '484795XXXXXX5078';
 
-SELECT 
-    pairing_id, card_id, vault_id, vault_account_number, 
+SELECT
+    pairing_id, card_id, vault_id, vault_account_number,
     pairing_status, is_primary_funding_source
-FROM "CardVaultPairings" 
+FROM "CardVaultPairings"
 WHERE card_id = 'cc521f3a-77a3-434c-80c7-13174fa91b2d'::uuid;

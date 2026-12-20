@@ -57,12 +57,12 @@ INSERT INTO card_vault_pairings (
 ) ON CONFLICT (id) DO NOTHING;
 
 -- Verify insertion
-SELECT 
+SELECT
     id, card_last_4, card_network, vault_id, balance, currency, is_active
-FROM cards 
+FROM cards
 WHERE id = 'cc521f3a-77a3-434c-80c7-13174fa91b2d';
 
-SELECT 
+SELECT
     id, card_id, vault_id, pairing_status, is_primary_funding
-FROM card_vault_pairings 
+FROM card_vault_pairings
 WHERE card_id = 'cc521f3a-77a3-434c-80c7-13174fa91b2d';

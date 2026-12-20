@@ -458,9 +458,7 @@ def _stable_wire_key(beneficiary: Dict[str, Any]) -> str:
     if wire_idempotency_key is not None:
         return wire_idempotency_key(pid, inst)
     canonical = json.dumps(inst, sort_keys=True, default=str)
-    return hashlib.sha256(
-        f"{pid}|{canonical}".encode("utf-8")
-    ).hexdigest()[:32]
+    return hashlib.sha256(f"{pid}|{canonical}".encode("utf-8")).hexdigest()[:32]
 
 
 def _bofa_begin(beneficiary: Dict[str, Any]):
@@ -486,16 +484,20 @@ def _bofa_begin(beneficiary: Dict[str, Any]):
     return guard, pid, inst
 
 
-def _bofa_end(guard, pid: str, inst: Dict[str, Any], beneficiary: Dict[str, Any],
-              ids: Dict[str, Any], http_status: Any) -> None:
+def _bofa_end(
+    guard,
+    pid: str,
+    inst: Dict[str, Any],
+    beneficiary: Dict[str, Any],
+    ids: Dict[str, Any],
+    http_status: Any,
+) -> None:
     """Record acknowledged outcome + decision after HTTP <400.
 
     Transport/HTTP acknowledgement only — never settlement or
     beneficiary-credit evidence.
     """
-    evidence_ref = (
-        f"payments-settle:{http_status}:uetr:{ids.get('uetr')}"
-    )
+    evidence_ref = f"payments-settle:{http_status}:uetr:{ids.get('uetr')}"
     if guard is not None:
         try:
             guard.finish(pid, inst, "acknowledged", detail=evidence_ref)
@@ -516,8 +518,9 @@ def _bofa_end(guard, pid: str, inst: Dict[str, Any], beneficiary: Dict[str, Any]
         )
 
 
-def _bofa_reject(guard, pid: str, inst: Dict[str, Any],
-                 beneficiary: Dict[str, Any], detail: str) -> None:
+def _bofa_reject(
+    guard, pid: str, inst: Dict[str, Any], beneficiary: Dict[str, Any], detail: str
+) -> None:
     """Record a definitive HTTP 4xx refusal — safe to retry."""
     if guard is not None:
         try:
@@ -539,8 +542,13 @@ def _bofa_reject(guard, pid: str, inst: Dict[str, Any],
         )
 
 
-def _bofa_indeterminate(guard, pid: str, inst: Dict[str, Any],
-                        beneficiary: Dict[str, Any], exc: BaseException) -> None:
+def _bofa_indeterminate(
+    guard,
+    pid: str,
+    inst: Dict[str, Any],
+    beneficiary: Dict[str, Any],
+    exc: BaseException,
+) -> None:
     """Record indeterminate outcome on transport error / HTTP >=500.
 
     The server-side outcome is ambiguous — NEVER auto-resubmit; reconcile
@@ -549,7 +557,9 @@ def _bofa_indeterminate(guard, pid: str, inst: Dict[str, Any],
     if guard is not None:
         try:
             guard.finish(
-                pid, inst, "indeterminate",
+                pid,
+                inst,
+                "indeterminate",
                 detail=f"{type(exc).__name__}: {exc}",
             )
         except Exception:
@@ -1328,9 +1338,7 @@ def generate_receiver_deposit_slip_pdf(payment: Dict[str, Any]) -> Optional[str]
     )
     story.append(Spacer(1, 6 * mm))
 
-    story.append(
-        Paragraph("DEPOSIT SLIP RECORD — CREDIT NOT CONFIRMED", heading)
-    )
+    story.append(Paragraph("DEPOSIT SLIP RECORD — CREDIT NOT CONFIRMED", heading))
     story.append(
         _kv_table(
             [
@@ -1625,13 +1633,15 @@ def main() -> int:
             }
             deduped.append(entry)
             logger.warning("SKIP %s: %s", ben["name"], exc)
-        except (_IDEM_BLOCK_EXC + (FailClosedBOFA,)) as exc:
+        except _IDEM_BLOCK_EXC + (FailClosedBOFA,) as exc:
             # W10-ROOT-EXEC: prior outcome unknown / instruction mutated /
             # ambiguous rail outcome — fail closed, never auto-resubmit.
             entry = {
                 "beneficiary": ben["name"],
                 "payment_id": _bofa_payment_id(ben),
-                "status": "INDETERMINATE" if not isinstance(exc, FailClosedBOFA) else "FAILED",
+                "status": (
+                    "INDETERMINATE" if not isinstance(exc, FailClosedBOFA) else "FAILED"
+                ),
                 "error": str(exc),
                 "canonicalEvidenceClass": None,
             }

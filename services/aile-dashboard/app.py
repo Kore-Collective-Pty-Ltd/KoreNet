@@ -25,6 +25,7 @@ app = Flask(__name__)
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Aile Dashboard")
 except Exception:
     pass
@@ -50,6 +51,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "aile")
 except Exception:  # pragma: no cover
     pass
@@ -60,25 +62,45 @@ from aile_ui import render_shell  # noqa: E402
 register_engine(app)
 
 AILE_ROUTES = [
-    "/", "/allocations", "/pools", "/flows", "/intraday",
-    "/recommendations", "/models", "/inference",
-    "/optimization", "/rebalancing", "/portfolio",
-    "/risk-score", "/alerts", "/reporting", "/audit",
+    "/",
+    "/allocations",
+    "/pools",
+    "/flows",
+    "/intraday",
+    "/recommendations",
+    "/models",
+    "/inference",
+    "/optimization",
+    "/rebalancing",
+    "/portfolio",
+    "/risk-score",
+    "/alerts",
+    "/reporting",
+    "/audit",
 ]
 
 for _r in AILE_ROUTES:
-    app.add_url_rule(_r, "aile_" + (_r.strip("/") or "hub").replace("-", "_"),
-                     lambda: render_shell())
+    app.add_url_rule(
+        _r, "aile_" + (_r.strip("/") or "hub").replace("-", "_"), lambda: render_shell()
+    )
 
 
 @app.route("/health")
 def health():
-    return jsonify(truth_panel.process_health('aile-dashboard'))
+    return jsonify(truth_panel.process_health("aile-dashboard"))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'aile-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "aile-dashboard",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request

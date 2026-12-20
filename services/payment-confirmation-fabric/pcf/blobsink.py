@@ -44,14 +44,18 @@ class BlobAppendSink:
 
     # ------------------------------------------------------------------ ctor
     @classmethod
-    def from_env(cls, env: Optional[Dict[str, str]] = None) -> Optional["BlobAppendSink"]:
+    def from_env(
+        cls, env: Optional[Dict[str, str]] = None
+    ) -> Optional["BlobAppendSink"]:
         """Build a sink when configured; None otherwise (honest unconfigured)."""
         e = dict(os.environ if env is None else env)
         conn_str = (e.get("PCF_BLOB_CONNECTION_STRING") or "").strip()
         account_url = (e.get("PCF_BLOB_ACCOUNT_URL") or "").strip()
         if not conn_str and not account_url:
             return None
-        container = (e.get("PCF_BLOB_CONTAINER") or DEFAULT_CONTAINER).strip() or DEFAULT_CONTAINER
+        container = (
+            e.get("PCF_BLOB_CONTAINER") or DEFAULT_CONTAINER
+        ).strip() or DEFAULT_CONTAINER
         try:
             from azure.storage.blob import BlobServiceClient
         except ImportError:
@@ -76,9 +80,14 @@ class BlobAppendSink:
         container_client = service.get_container_client(container)
         try:
             container_client.create_container()
-        except Exception as exc:  # already exists or forbidden — append will surface real state
+        except (
+            Exception
+        ) as exc:  # already exists or forbidden — append will surface real state
             if "ContainerAlreadyExists" not in str(exc):
-                logger.warning("blob container ensure failed (will retry on append): %s", type(exc).__name__)
+                logger.warning(
+                    "blob container ensure failed (will retry on append): %s",
+                    type(exc).__name__,
+                )
         return cls(container_client, container)
 
     # ------------------------------------------------------------------ write
@@ -104,14 +113,16 @@ class BlobAppendSink:
                 return True
             except Exception as exc:  # noqa: BLE001 — honest degradation below
                 if attempt + 1 < attempts:
-                    time.sleep(2 ** attempt)
+                    time.sleep(2**attempt)
                 else:
                     with self._lock:
                         self._degraded = True
                         self._appends_failed += 1
                         # error type only — messages can carry account names/URLs
                         self._last_error = type(exc).__name__
-                    logger.error("blob append failed for %s: %s", blob_name, type(exc).__name__)
+                    logger.error(
+                        "blob append failed for %s: %s", blob_name, type(exc).__name__
+                    )
         return False
 
     # ------------------------------------------------------------------ state

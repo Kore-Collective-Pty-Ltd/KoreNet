@@ -4,10 +4,12 @@ Direct payment approval using PostgreSQL database access
 Bypasses API layer to approve payments directly in the database
 """
 # RETIRED (fail-closed): ungated payment-approval write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated payment-approval write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated payment-approval write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
-import os
 import json
+import os
 import subprocess
 from datetime import datetime
 
@@ -63,15 +65,15 @@ def approve_payments_directly():
     print(f"✅ Got PostgreSQL credentials for {creds['host']}")
 
     approval_sql = """
-    UPDATE payment_approvals 
-    SET status = 'approved', 
+    UPDATE payment_approvals
+    SET status = 'approved',
         approved_by = 'bryan.maiden@korenet.vip',
         approved_at = NOW(),
         approval_method = 'direct_database_approval'
-    WHERE payment_id IN ('pay-001', 'pay-002') 
+    WHERE payment_id IN ('pay-001', 'pay-002')
     AND status = 'pending';
-    
-    UPDATE payments 
+
+    UPDATE payments
     SET status = 'approved',
         updated_at = NOW()
     WHERE id IN ('pay-001', 'pay-002')
@@ -158,8 +160,8 @@ def verify_approvals():
         ).stdout.strip()
 
         verify_sql = """
-        SELECT id, status, amount, currency, approved_by, approved_at 
-        FROM payments 
+        SELECT id, status, amount, currency, approved_by, approved_at
+        FROM payments
         WHERE id IN ('pay-001', 'pay-002');
         """
 

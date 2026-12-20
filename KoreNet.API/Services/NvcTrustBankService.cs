@@ -50,7 +50,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[NVC-TRUST-BANK] Creating institutional vault for NVC Trust Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
-                
+
 
                 // Create institutional vault with NVC Trust Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(

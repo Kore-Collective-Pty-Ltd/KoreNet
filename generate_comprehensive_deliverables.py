@@ -11,9 +11,10 @@ Generate comprehensive deliverables for all 33 Investec accounts:
 import json
 import os
 import sys
-import requests
-from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+
+import requests
 
 # Azure SQL (KoreNetProd) — PostgreSQL retired. The connection string comes
 # from KORENET_SQL_CONNECTION_STRING via Scripts/_sql_env.py, which fails

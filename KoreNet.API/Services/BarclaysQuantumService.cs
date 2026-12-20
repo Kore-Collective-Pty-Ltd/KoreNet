@@ -64,7 +64,7 @@ namespace KoreNet.API.Services
                 var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 var accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
-                
+
                 await _auditTrail.LogAsync("BarclaysQuantumRouting", new
                 {
                     transactionId,
@@ -239,7 +239,7 @@ namespace KoreNet.API.Services
                 });
 
                 var lickHmacKey = await GetLickHmacKeyAsync();
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var requestBody = JsonSerializer.Serialize(new
                 {
@@ -290,7 +290,7 @@ namespace KoreNet.API.Services
                     return await BuildAccountRetrievalFailureAsync(request, "No accounts returned from Open Banking API", "Unavailable");
                 }
 
-                var matchingAccount = accountDetails.Accounts.FirstOrDefault(a => 
+                var matchingAccount = accountDetails.Accounts.FirstOrDefault(a =>
                     a.SortCode?.Replace("-", "") == request.SortCode?.Replace("-", ""));
 
                 if (matchingAccount == null)
@@ -395,7 +395,7 @@ namespace KoreNet.API.Services
                 var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net";
                 var secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
                 var secret = await secretClient.GetSecretAsync("jwt-secret");
-                
+
                 var jwtSecret = secret.Value.Value;
                 var tokenHandler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
                 var key = Encoding.UTF8.GetBytes(jwtSecret);
@@ -429,7 +429,7 @@ namespace KoreNet.API.Services
             var keyBytes = Convert.FromBase64String(hmacKey);
             var payload = requestBody + timestamp;
             var payloadBytes = Encoding.UTF8.GetBytes(payload);
-            
+
             using var hmac = new HMACSHA256(keyBytes);
             var hashBytes = hmac.ComputeHash(payloadBytes);
             return Convert.ToBase64String(hashBytes);

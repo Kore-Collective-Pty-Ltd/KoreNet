@@ -254,7 +254,9 @@ def test_no_postgres_driver_imports_and_sql_env_used(name):
             imported.update(a.name.split(".")[0] for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
-    assert not (imported & _FORBIDDEN_MODULES), f"{name} imports {imported & _FORBIDDEN_MODULES}"
+    assert not (
+        imported & _FORBIDDEN_MODULES
+    ), f"{name} imports {imported & _FORBIDDEN_MODULES}"
     if name not in NO_DB:
         assert "_sql_env" in imported, f"{name} does not use Scripts/_sql_env.py"
 
@@ -293,7 +295,9 @@ def test_fabric_schema_parameterised_and_top(run_script):
     cols = [(s, p) for s, p in rec.statements if "INFORMATION_SCHEMA.COLUMNS" in s]
     assert ("payments_sa", "transactions") in [p for _, p in cols]
     assert all("TOP (30)" in s and "?" in s for s, _ in cols)
-    assert any("SELECT TOP (2) * FROM [fabric].[Vaults]" in s for s, _ in rec.statements)
+    assert any(
+        "SELECT TOP (2) * FROM [fabric].[Vaults]" in s for s, _ in rec.statements
+    )
 
 
 def test_dump_all_tables_single_pass(run_script):
@@ -321,9 +325,17 @@ def test_schema_missing_maps_public_to_db_schema(run_script):
 def test_check_vault_schema_aliases_aggregates(run_script):
     def responder(sql, params):
         if "SUM([Balance])" in sql:
-            return [{"sum_balance": Decimal("10.50"), "min_balance": Decimal("1"), "max_balance": Decimal("9.5")}]
+            return [
+                {
+                    "sum_balance": Decimal("10.50"),
+                    "min_balance": Decimal("1"),
+                    "max_balance": Decimal("9.5"),
+                }
+            ]
         if "GROUP BY custodian" in sql:
-            return [{"custodian": "KoreNet", "count": 2, "sum_balance": Decimal("3.25")}]
+            return [
+                {"custodian": "KoreNet", "count": 2, "sum_balance": Decimal("3.25")}
+            ]
         return []
 
     out, _ = run_script("_check_vault_schema.py", responder)
@@ -335,11 +347,18 @@ def test_check_vault_schema_aliases_aggregates(run_script):
 def test_vz_zulu_formats_balance_exactly(run_script):
     def responder(sql, params):
         if "[crm].[crm_vaults]" in sql:
-            return [{
-                "vault_id": "VAULT-VZ-1", "name": "VZ Vault", "vault_type": "X",
-                "currency": "USD", "balance": Decimal("1234.50"), "status": "ACTIVE",
-                "beneficiary_id": None, "instrument_id": None,
-            }]
+            return [
+                {
+                    "vault_id": "VAULT-VZ-1",
+                    "name": "VZ Vault",
+                    "vault_type": "X",
+                    "currency": "USD",
+                    "balance": Decimal("1234.50"),
+                    "status": "ACTIVE",
+                    "beneficiary_id": None,
+                    "instrument_id": None,
+                }
+            ]
         return []
 
     out, _ = run_script("_vz_zulu.py", responder)
@@ -366,9 +385,15 @@ def test_audit_exchange_registration_counts_and_types(run_script):
 
 def test_audit_instrument_identifiers_flags_invalid_isin(run_script):
     base = {
-        "name": "n", "instrument_type": "BOND", "currency": "USD", "cusip": "037833100",
-        "cins": None, "euroclear_isin": None, "clearstream_isin": None,
-        "status": "ACTIVE", "is_globally_searchable": True,
+        "name": "n",
+        "instrument_type": "BOND",
+        "currency": "USD",
+        "cusip": "037833100",
+        "cins": None,
+        "euroclear_isin": None,
+        "clearstream_isin": None,
+        "status": "ACTIVE",
+        "is_globally_searchable": True,
     }
 
     def responder(sql, params):
@@ -422,10 +447,15 @@ def test_inventory_treasury_vaults_identity_match_param(run_script):
 
 
 def test_z2_recovers_uetr_from_metadata(run_script):
-    meta = json.dumps({"uetr": "480f3760-60a4-4e78-b2f3-66ab732fecc9", "recipient": "ACME"})
+    meta = json.dumps(
+        {"uetr": "480f3760-60a4-4e78-b2f3-66ab732fecc9", "recipient": "ACME"}
+    )
 
     def responder(sql, params):
-        return [(1, "TT-1", "ZAR", Decimal("100.00"), meta), (2, "TT-2", "ZAR", Decimal("5"), None)]
+        return [
+            (1, "TT-1", "ZAR", Decimal("100.00"), meta),
+            (2, "TT-2", "ZAR", Decimal("5"), None),
+        ]
 
     out, rec = run_script("_z2.py", responder)
     assert "RECOVERABLE (uetr + recipient in metadata): 1" in out

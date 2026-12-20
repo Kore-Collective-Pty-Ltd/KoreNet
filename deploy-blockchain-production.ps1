@@ -24,10 +24,10 @@ Azure subscription ID (optional, uses current subscription)
 param(
     [Parameter(Mandatory = $true)]
     [string]$ResourceGroup,
-    
+
     [Parameter(Mandatory = $false)]
     [string]$Location = "East US 2",
-    
+
     [Parameter(Mandatory = $false)]
     [string]$SubscriptionId
 )

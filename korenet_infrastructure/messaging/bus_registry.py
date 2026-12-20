@@ -52,9 +52,7 @@ def resolve_fqdn(env: Optional[Mapping[str, str]] = None) -> str:
         if val:
             return val if "." in val else f"{val}.servicebus.windows.net"
     text = _load_registry_yaml()
-    match = re.search(
-        r'fqdn:\s*"(korenet-servicebus\.servicebus\.windows\.net)"', text
-    )
+    match = re.search(r'fqdn:\s*"(korenet-servicebus\.servicebus\.windows\.net)"', text)
     return match.group(1) if match else PRIMARY_SERVICEBUS_FQDN
 
 

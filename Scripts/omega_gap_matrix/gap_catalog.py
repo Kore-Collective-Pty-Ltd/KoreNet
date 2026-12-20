@@ -958,11 +958,11 @@ GAPS: list[dict] = [
         "severity": "P1",
         "state": "CLOSED",
         "claim": "PnrShadowAttestationValidator previously read static configuration only; it did not measure a real "
-                 "rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 "
-                 "(commit f65f0b4271): validator rewritten to require signed measured evidence; override path "
-                 "quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the "
-                 "authoritative standalone PNR control plane now runs the measured-evidence validator and reports "
-                 "shadowAttestationValid=true from the signed rehearsal artifact.",
+        "rehearsal, and arming could proceed via ConfirmShadowAttestation=true. REMEDIATED 2025-12-03 "
+        "(commit f65f0b4271): validator rewritten to require signed measured evidence; override path "
+        "quorum-gated; fail-closed without genuine SHADOW_RUN_EVIDENCE. CLOSED 2026-12-12: the "
+        "authoritative standalone PNR control plane now runs the measured-evidence validator and reports "
+        "shadowAttestationValid=true from the signed rehearsal artifact.",
         "evidence": [
             "Recorded finding: master-sovereign-armed-gate-boundary",
             "KoreOps.PNR.Module (verified present 2026-09-05)",

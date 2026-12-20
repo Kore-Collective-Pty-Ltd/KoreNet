@@ -284,16 +284,24 @@ def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict
         "face_value": principal,
         "isin": rec.get("isin") or isin,
         "cusip": si.get("cusip") or rec.get("cusip") or "",
-        "instrument_kore_id": rec.get("instrument_kore_id") or add.get("instrument_kore_id") or "",
+        "instrument_kore_id": rec.get("instrument_kore_id")
+        or add.get("instrument_kore_id")
+        or "",
         "uetr": rec.get("uetr") or add.get("uetr") or "",
         "status": rec.get("status") or "REGISTERED",
         "issue_date": _parse_date(rec.get("issue_date") or add.get("issue_date")),
-        "maturity_date": _parse_date(rec.get("maturity_date") or add.get("maturity_date")),
+        "maturity_date": _parse_date(
+            rec.get("maturity_date") or add.get("maturity_date")
+        ),
         "sector": add.get("sector") or "",
         "country": (rec.get("isin") or isin)[:2] if (rec.get("isin") or isin) else "",
         "source_system": "isin_registry",
         "source_path": source_path,
-        "metadata": {"instrument_type": itype, "ncd_type": add.get("ncd_type"), "bucket": bucket},
+        "metadata": {
+            "instrument_type": itype,
+            "ncd_type": add.get("ncd_type"),
+            "bucket": bucket,
+        },
     }
 
 
@@ -307,35 +315,54 @@ def records_from_corporate_ncds(manifest_path: Path, corporate_dir: Path) -> Lis
         if fp.exists():
             detail = json.loads(fp.read_text(encoding="utf-8"))
         issuer_obj = detail.get("issuer") or {}
-        issuer = issuer_obj.get("legal_name") if isinstance(issuer_obj, dict) else entry.get("issuer")
-        principal = _dec((detail.get("principal") or {}).get("amount") or entry.get("amount") or 0)
+        issuer = (
+            issuer_obj.get("legal_name")
+            if isinstance(issuer_obj, dict)
+            else entry.get("issuer")
+        )
+        principal = _dec(
+            (detail.get("principal") or {}).get("amount") or entry.get("amount") or 0
+        )
         dates = detail.get("dates") or {}
         isin = entry.get("isin") or detail.get("isin") or ""
         holder_obj = detail.get("holder")
-        holder = holder_obj.get("name") if isinstance(holder_obj, dict) else "Kore Collective Pty Ltd"
-        rows.append({
-            "record_id": detail.get("ncd_id") or f"CORP-NCD-{isin}",
-            "record_type": "CORPORATE_NCD",
-            "category": "instrument",
-            "name": f"Corporate NCD - {issuer}",
-            "issuer": issuer,
-            "holder": holder,
-            "currency": (entry.get("currency") or "USD").upper(),
-            "amount": principal,
-            "face_value": principal,
-            "isin": isin,
-            "cusip": "",
-            "instrument_kore_id": "",
-            "uetr": "",
-            "status": detail.get("status") or "ISSUED",
-            "issue_date": _parse_date(dates.get("issue_date")),
-            "maturity_date": _parse_date(dates.get("maturity_date")),
-            "sector": entry.get("sector") or (issuer_obj.get("sector") if isinstance(issuer_obj, dict) else "") or "",
-            "country": entry.get("country") or (issuer_obj.get("country") if isinstance(issuer_obj, dict) else "") or "",
-            "source_system": "corporate_ncds",
-            "source_path": str(fp if fp.exists() else manifest_path),
-            "metadata": {"filename": fn, "manifest_id": manifest.get("manifest_id")},
-        })
+        holder = (
+            holder_obj.get("name")
+            if isinstance(holder_obj, dict)
+            else "Kore Collective Pty Ltd"
+        )
+        rows.append(
+            {
+                "record_id": detail.get("ncd_id") or f"CORP-NCD-{isin}",
+                "record_type": "CORPORATE_NCD",
+                "category": "instrument",
+                "name": f"Corporate NCD - {issuer}",
+                "issuer": issuer,
+                "holder": holder,
+                "currency": (entry.get("currency") or "USD").upper(),
+                "amount": principal,
+                "face_value": principal,
+                "isin": isin,
+                "cusip": "",
+                "instrument_kore_id": "",
+                "uetr": "",
+                "status": detail.get("status") or "ISSUED",
+                "issue_date": _parse_date(dates.get("issue_date")),
+                "maturity_date": _parse_date(dates.get("maturity_date")),
+                "sector": entry.get("sector")
+                or (issuer_obj.get("sector") if isinstance(issuer_obj, dict) else "")
+                or "",
+                "country": entry.get("country")
+                or (issuer_obj.get("country") if isinstance(issuer_obj, dict) else "")
+                or "",
+                "source_system": "corporate_ncds",
+                "source_path": str(fp if fp.exists() else manifest_path),
+                "metadata": {
+                    "filename": fn,
+                    "manifest_id": manifest.get("manifest_id"),
+                },
+            }
+        )
     return rows
 
 
@@ -345,29 +372,31 @@ def records_from_vault_por(por_path: Path) -> List[dict]:
     for v in data.get("vaults") or []:
         vid = v.get("vault_id") or str(uuid.uuid4())
         amount = _dec(v.get("amount") or 0)
-        rows.append({
-            "record_id": vid,
-            "record_type": "VAULT",
-            "category": "position",
-            "name": v.get("name") or vid,
-            "issuer": v.get("custodian") or v.get("beneficial_owner") or "",
-            "holder": v.get("beneficial_owner") or v.get("custodian") or "",
-            "currency": (v.get("currency") or "USD").upper(),
-            "amount": amount,
-            "face_value": amount,
-            "isin": "",
-            "cusip": "",
-            "instrument_kore_id": v.get("kore_id") or "",
-            "uetr": "",
-            "status": v.get("status") or "ACTIVE",
-            "issue_date": None,
-            "maturity_date": None,
-            "sector": "",
-            "country": "",
-            "source_system": "vault_por",
-            "source_path": str(por_path),
-            "metadata": {"vault_type": v.get("type"), "source": v.get("source")},
-        })
+        rows.append(
+            {
+                "record_id": vid,
+                "record_type": "VAULT",
+                "category": "position",
+                "name": v.get("name") or vid,
+                "issuer": v.get("custodian") or v.get("beneficial_owner") or "",
+                "holder": v.get("beneficial_owner") or v.get("custodian") or "",
+                "currency": (v.get("currency") or "USD").upper(),
+                "amount": amount,
+                "face_value": amount,
+                "isin": "",
+                "cusip": "",
+                "instrument_kore_id": v.get("kore_id") or "",
+                "uetr": "",
+                "status": v.get("status") or "ACTIVE",
+                "issue_date": None,
+                "maturity_date": None,
+                "sector": "",
+                "country": "",
+                "source_system": "vault_por",
+                "source_path": str(por_path),
+                "metadata": {"vault_type": v.get("type"), "source": v.get("source")},
+            }
+        )
     return rows
 
 
@@ -380,27 +409,31 @@ def records_from_ncd_portal_snapshot(snapshot_path: Path) -> List[dict]:
     for item in items:
         ncd_id = item.get("ncd_id") or item.get("isin") or str(uuid.uuid4())
         amount = _dec(item.get("amount") or 0)
-        rows.append({
-            "record_id": ncd_id,
-            "record_type": "NCD",
-            "category": "instrument",
-            "name": f"NCD - {item.get('bank_name', '')}",
-            "issuer": item.get("bank_name") or "",
-            "holder": item.get("beneficiary_name") or "",
-            "currency": (item.get("currency") or "USD").upper(),
-            "amount": amount,
-            "face_value": amount,
-            "isin": item.get("isin") or "",
-            "cusip": item.get("cusip") or "",
-            "instrument_kore_id": item.get("instrument_kore_id") or "",
-            "uetr": item.get("uetr") or "",
-            "status": item.get("status") or "ACTIVE",
-            "issue_date": _parse_date(item.get("issue_date")),
-            "maturity_date": _parse_date(item.get("maturity_date")),
-            "sector": "",
-            "country": item.get("bank_jurisdiction") or "",
-            "source_system": "ncd_portal",
-            "source_path": str(snapshot_path),
-            "metadata": {"instrument_type_label": item.get("instrument_type_label")},
-        })
+        rows.append(
+            {
+                "record_id": ncd_id,
+                "record_type": "NCD",
+                "category": "instrument",
+                "name": f"NCD - {item.get('bank_name', '')}",
+                "issuer": item.get("bank_name") or "",
+                "holder": item.get("beneficiary_name") or "",
+                "currency": (item.get("currency") or "USD").upper(),
+                "amount": amount,
+                "face_value": amount,
+                "isin": item.get("isin") or "",
+                "cusip": item.get("cusip") or "",
+                "instrument_kore_id": item.get("instrument_kore_id") or "",
+                "uetr": item.get("uetr") or "",
+                "status": item.get("status") or "ACTIVE",
+                "issue_date": _parse_date(item.get("issue_date")),
+                "maturity_date": _parse_date(item.get("maturity_date")),
+                "sector": "",
+                "country": item.get("bank_jurisdiction") or "",
+                "source_system": "ncd_portal",
+                "source_path": str(snapshot_path),
+                "metadata": {
+                    "instrument_type_label": item.get("instrument_type_label")
+                },
+            }
+        )
     return rows

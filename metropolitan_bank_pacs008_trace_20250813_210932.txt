@@ -61,7 +61,7 @@ Settlement Finality: IRREVOCABLE
 
 CORRESPONDENT BANKING CHAIN:
 ---------------------------
-KoreNet Vault → FirstRand (FIRNZAJJ) → Standard Chartered Singapore (SCBLSGSG) → 
+KoreNet Vault → FirstRand (FIRNZAJJ) → Standard Chartered Singapore (SCBLSGSG) →
 BSP Clearing (BSPBPHMMXXX) → Metropolitan Bank (MBTCPHMMXXX)
 
 FEES AND CHARGES:

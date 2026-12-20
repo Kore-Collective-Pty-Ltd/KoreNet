@@ -26,6 +26,7 @@ from azure.identity import DefaultAzureCredential
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import korenet_mssql  # noqa: E402
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 RUNBOOK_ID = "RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001"
@@ -110,8 +111,14 @@ def require_parameters(parameters: dict[str, object]) -> bool:
     return all(parameters.get(key) == value for key, value in expected.items())
 
 
-def fabric_execute(api_base: str, token: str, correlation_id: str,
-                   entity_id: str, sql: str, parameters: list) -> None:
+def fabric_execute(
+    api_base: str,
+    token: str,
+    correlation_id: str,
+    entity_id: str,
+    sql: str,
+    parameters: list,
+) -> None:
     scope = os.getenv("KORENET_API_SCOPE", f"{api_base}/.default")
     response = requests.post(
         f"{api_base}/internal/fabric/execute",

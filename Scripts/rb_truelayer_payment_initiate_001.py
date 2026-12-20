@@ -41,10 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from payment_idempotency import (  # noqa: E402
-    PaymentAlreadyExecuted,
-    PaymentIdempotency,
-)
+from payment_idempotency import PaymentAlreadyExecuted, PaymentIdempotency  # noqa: E402
 
 RUNBOOK = "RB-TRUELAYER-PAYMENT-INITIATE-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"

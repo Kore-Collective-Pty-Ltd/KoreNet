@@ -9,7 +9,7 @@ UETR          : 028e471b-a79a-4ecb-a47f-fe22266be95c
 To Account    : GB28REVO00997031271790
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:54Z
 Entry Dir     : CREDIT

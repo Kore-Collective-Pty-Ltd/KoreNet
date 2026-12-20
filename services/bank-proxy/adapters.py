@@ -654,17 +654,25 @@ def _mint_service_jwt(secret: str, ttl_s: int = 300) -> str:
         return _b64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
 
     now = int(_t.time())
-    signing_input = enc({"alg": "HS256", "typ": "JWT"}) + "." + enc(
-        {
-            "iss": os.environ.get("RAIL_JWT_ISSUER", "korenet.cloud"),
-            "aud": os.environ.get("RAIL_JWT_AUDIENCE", "api.korenet.cloud"),
-            "sub": "agent:bank-proxy",
-            "iat": now,
-            "exp": now + ttl_s,
-        }
+    signing_input = (
+        enc({"alg": "HS256", "typ": "JWT"})
+        + "."
+        + enc(
+            {
+                "iss": os.environ.get("RAIL_JWT_ISSUER", "korenet.cloud"),
+                "aud": os.environ.get("RAIL_JWT_AUDIENCE", "api.korenet.cloud"),
+                "sub": "agent:bank-proxy",
+                "iat": now,
+                "exp": now + ttl_s,
+            }
+        )
     )
-    sig = hmac.new(secret.encode("utf-8"), signing_input.encode("ascii"), hashlib.sha256).digest()
-    return signing_input + "." + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode("ascii")
+    sig = hmac.new(
+        secret.encode("utf-8"), signing_input.encode("ascii"), hashlib.sha256
+    ).digest()
+    return (
+        signing_input + "." + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode("ascii")
+    )
 
 
 class KorenetRailIsoAdapter(ChannelAdapter):

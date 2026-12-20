@@ -77,8 +77,8 @@ namespace KoreNet.API.Controllers
                         ExpiresAt = DateTime.UtcNow.AddHours(24),
                         Permissions = new[]
                         {
-                            "bond:search", "bond:view", "bond:call", "bond:claim", 
-                            "bond:drawdown", "bond:cede", "bond:verify", "bond:tokenize", 
+                            "bond:search", "bond:view", "bond:call", "bond:claim",
+                            "bond:drawdown", "bond:cede", "bond:verify", "bond:tokenize",
                             "bond:trade", "bond:return", "bond:print"
                         }
                     };

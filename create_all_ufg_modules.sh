@@ -23,9 +23,9 @@ for module in "${MODULES[@]}"; do
   (
     MODULE_DIR="${module}.Module"
     echo "Creating ${MODULE_DIR}..."
-    
+
     mkdir -p "${MODULE_DIR}"/{Controllers,Services,Models,Protos,Configuration}
-    
+
     # Create .csproj file
     cat > "${MODULE_DIR}/${module}.Module.csproj" << EOF
 <Project Sdk="Microsoft.NET.Sdk.Web">

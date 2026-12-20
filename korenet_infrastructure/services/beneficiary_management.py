@@ -4,7 +4,6 @@ CRUD for beneficiary profiles with validation, deduplication.
 """
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import uuid
@@ -12,6 +11,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 logger = logging.getLogger("KoreNet.CRM.Beneficiary")
 

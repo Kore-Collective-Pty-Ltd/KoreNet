@@ -62,8 +62,7 @@ _W11_PASSTHROUGH_URL = _w11_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 _W11_UUID_VALUE = _w11_re.compile(
-    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
-    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-" r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 )
 _W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
 
@@ -172,7 +171,11 @@ def _w11_post(url, **kwargs):
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
         )
     elif 400 <= _code < 500:
         _w11_finish(
@@ -180,7 +183,11 @@ def _w11_post(url, **kwargs):
         )
     else:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
         )
     return _resp
 
@@ -227,7 +234,7 @@ def pair_kcsa_vault_with_capitec():
         "primaryFundingSource": True,
     }
 
-    print("ðŸ¦ Pairing KCSA Vault with Capitec Account and Card")
+    print("ðŸ¦ Pairing KCSA Vault with Capitec Account and Card")
     print(f"KCSA Vault: {kcsa_vault_id}")
     print(f"Bank: {capitec_account_details['bankName']}")
     print(f"Account: {capitec_account_details['accountNumber']}")
@@ -270,7 +277,9 @@ def pair_kcsa_vault_with_capitec():
 
         if pairing_response.status_code == 200:
             pairing_data = pairing_response.json()
-            print(f"✅ Capitec account pairing dispatch acknowledged: {pairing_data.get('pairingId', 'N/A')}")
+            print(
+                f"✅ Capitec account pairing dispatch acknowledged: {pairing_data.get('pairingId', 'N/A')}"
+            )
             print("   (HTTP ack = DISPATCHED_UNCONFIRMED; pairing state UNCONFIRMED)")
 
             print("\nðŸ’³ Step 2: Pairing card with KCSA vault...")
@@ -288,7 +297,9 @@ def pair_kcsa_vault_with_capitec():
 
             if card_response.status_code == 200:
                 card_data = card_response.json()
-                print(f"✅ Capitec card pairing dispatch acknowledged: {card_data.get('cardId', 'N/A')}")
+                print(
+                    f"✅ Capitec card pairing dispatch acknowledged: {card_data.get('cardId', 'N/A')}"
+                )
 
                 print(
                     "\nðŸ”„ Step 3: Initializing vault sync with Capitec banking systems..."
@@ -338,11 +349,17 @@ def pair_kcsa_vault_with_capitec():
                         print(
                             f"   Transaction ID: {load_data.get('transactionId', 'N/A')}"
                         )
-                        print(f"   Amount (API-reported): R{load_data.get('amount', 'UNCONFIRMED'):,.2f}" if isinstance(load_data.get('amount'), (int, float)) else f"   Amount: {load_data.get('amount', 'UNCONFIRMED')}")
+                        print(
+                            f"   Amount (API-reported): R{load_data.get('amount', 'UNCONFIRMED'):,.2f}"
+                            if isinstance(load_data.get("amount"), (int, float))
+                            else f"   Amount: {load_data.get('amount', 'UNCONFIRMED')}"
+                        )
                         print(
                             f"   Remaining Balance: {load_data.get('remainingBalance', 'UNCONFIRMED')}"
                         )
-                        print("   (HTTP ack = DISPATCHED_UNCONFIRMED; balance UNCONFIRMED)")
+                        print(
+                            "   (HTTP ack = DISPATCHED_UNCONFIRMED; balance UNCONFIRMED)"
+                        )
 
                         print("\nðŸ”„ Step 5: Executing micro transaction (100 ZAR)...")
                         micro_transaction_request = {
@@ -369,7 +386,9 @@ def pair_kcsa_vault_with_capitec():
                             print(
                                 f"   Transaction ID: {micro_data.get('transactionId', 'N/A')}"
                             )
-                            print(f"   Amount: {micro_data.get('amount', 'UNCONFIRMED')}")
+                            print(
+                                f"   Amount: {micro_data.get('amount', 'UNCONFIRMED')}"
+                            )
                             print(
                                 f"   Remaining Balance: {micro_data.get('remainingBalance', 'UNCONFIRMED')}"
                             )
@@ -428,7 +447,9 @@ def pair_kcsa_vault_with_capitec():
                                     print(
                                         f"   Release ID: {release_data.get('releaseId', 'N/A')}"
                                     )
-                                    print("   (HTTP ack = DISPATCHED_UNCONFIRMED; funds movement UNCONFIRMED)")
+                                    print(
+                                        "   (HTTP ack = DISPATCHED_UNCONFIRMED; funds movement UNCONFIRMED)"
+                                    )
 
                                     print(
                                         "\nðŸ“„ Step 8: Generating comprehensive documentation..."
@@ -458,7 +479,9 @@ def pair_kcsa_vault_with_capitec():
 
                                     if pdf_response.status_code == 200:
                                         pdf_data = pdf_response.json()
-                                        print(f"✅ Documentation dispatch acknowledged!")
+                                        print(
+                                            f"✅ Documentation dispatch acknowledged!"
+                                        )
                                         print(
                                             f"   PDF Path: {pdf_data.get('pdfPath', 'N/A')}"
                                         )
@@ -544,12 +567,18 @@ if __name__ == "__main__":
         # HTTP acknowledgement only — pairing/card-load/fund-release/balance
         # states remain UNCONFIRMED until bank/rail evidence exists.
         print(f"\nDISPATCHES ACKNOWLEDGED: KCSA-Capitec Integration Run")
-        print(f"Card 528497XXXXXX7454 (MR C KOTZE) load dispatch acknowledged (balance UNCONFIRMED)")
+        print(
+            f"Card 528497XXXXXX7454 (MR C KOTZE) load dispatch acknowledged (balance UNCONFIRMED)"
+        )
         print(f"Account 1560706447 pairing dispatch acknowledged (state UNCONFIRMED)")
-        print(f"STP / Ledger Sync / Unlimited Limits / Tight Integration: API-requested only, UNCONFIRMED")
+        print(
+            f"STP / Ledger Sync / Unlimited Limits / Tight Integration: API-requested only, UNCONFIRMED"
+        )
         print(f"Master Vault Sync: dispatch acknowledged (effect UNCONFIRMED)")
         print(f"Fund Release: dispatch acknowledged (funds movement UNCONFIRMED)")
-        print(f"Micro transaction (R100): dispatch acknowledged (settlement UNCONFIRMED)")
+        print(
+            f"Micro transaction (R100): dispatch acknowledged (settlement UNCONFIRMED)"
+        )
         print(f"KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
 
         test_vault_status()

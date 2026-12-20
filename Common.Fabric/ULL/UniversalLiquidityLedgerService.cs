@@ -22,7 +22,7 @@ namespace Common.Fabric.ULL
         Task<ULLLiquiditySnapshot> ComputeGlobalLiquidityAsync(DateTime timestamp, CancellationToken ct = default);
         Task<ULLComplianceResult> ValidateGlobalComplianceAsync(CancellationToken ct = default);
         Task<ULLBankingIntegrationResult> IntegrateGlobalBankingAsync(List<string> bankIds, CancellationToken ct = default);
-        
+
         // Additional methods for GlobalReleaseOrchestrator
         Task<ULLSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default);
         Task<ULLMergeResult> MergeLedgerAsync(string sourceLedgerId, string targetLedgerId, CancellationToken ct = default);
@@ -36,13 +36,13 @@ namespace Common.Fabric.ULL
         Task<decimal> GetAvailableBalanceAsync(string accountId, string currency, CancellationToken ct = default);
         Task<ULLAccountSyncResult> SyncAllAccountsAsync(CancellationToken ct = default);
         Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, CancellationToken ct = default);
-        
+
         // Additional methods for GlobalCompletePostTransferOrchestrator production implementation
         Task<ULLAckVerificationResult> VerifyAckCompletenessAsync(string dealId, CancellationToken ct = default);
         Task<ULLUetrTrackingResult> VerifyUetrTrackingAsync(string uetr, CancellationToken ct = default);
         Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, string hash, Dictionary<string, object> metadata, CancellationToken ct = default);
         Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, string anchorHash, Dictionary<string, object> metadata, CancellationToken ct = default);
-        
+
         // Additional methods for GlobalKIPResetEscrowOmnifinalOrchestrator
         Task<ULLKIPResetResult> ResetKIPStateAsync(string target, string workflowId, CancellationToken ct = default);
         Task<ULLClearArtifactsResult> ClearPendingArtifactsAsync(string workflowId, CancellationToken ct = default);
@@ -655,9 +655,9 @@ namespace Common.Fabric.ULL
         public async Task<ULLAckVerificationResult> VerifyAckCompletenessAsync(string dealId, CancellationToken ct = default)
         {
             _logger.LogInformation("Verifying ACK completeness for deal {DealId} via Fabric.Data gRPC", dealId);
-            
+
             var result = await _fabricClient.VerifyAckCompletenessAsync(dealId, ct);
-            
+
             return new ULLAckVerificationResult
             {
                 Success = result.Success,
@@ -673,9 +673,9 @@ namespace Common.Fabric.ULL
         public async Task<ULLUetrTrackingResult> VerifyUetrTrackingAsync(string uetr, CancellationToken ct = default)
         {
             _logger.LogInformation("Verifying UETR tracking for {Uetr} via Fabric.Data gRPC", uetr);
-            
+
             var result = await _fabricClient.VerifyUetrTrackingAsync(uetr, ct);
-            
+
             return new ULLUetrTrackingResult
             {
                 Success = result.Success,
@@ -688,15 +688,15 @@ namespace Common.Fabric.ULL
         }
 
         public async Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(
-            string operationId, 
-            string hash, 
-            Dictionary<string, object> metadata, 
+            string operationId,
+            string hash,
+            Dictionary<string, object> metadata,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Anchoring operation {OperationId} with hash {Hash} to blockchain via Fabric.Data gRPC", operationId, hash);
-            
+
             var result = await _fabricClient.AnchorToBlockchainWithMetadataAsync(operationId, hash, metadata, ct);
-            
+
             return new Services.BlockchainAnchorResult
             {
                 Success = result.Success,
@@ -709,15 +709,15 @@ namespace Common.Fabric.ULL
         }
 
         public async Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(
-            string operationId, 
-            string anchorHash, 
-            Dictionary<string, object> metadata, 
+            string operationId,
+            string anchorHash,
+            Dictionary<string, object> metadata,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Executing final sync for operation {OperationId} with anchor hash {AnchorHash} via Fabric.Data gRPC", operationId, anchorHash);
-            
+
             var result = await _fabricClient.ExecuteFinalSyncWithMetadataAsync(operationId, anchorHash, metadata, ct);
-            
+
             return new ULLFinalSyncResult
             {
                 Success = result.Success,
@@ -748,12 +748,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { target, workflowId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/kip/reset-state", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("KIP state reset completed for {Target}", target);
                 }
-                
+
                 return new ULLKIPResetResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -779,12 +779,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { workflowId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/artifacts/clear-pending", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Pending artifacts cleared for workflow {WorkflowId}", workflowId);
                 }
-                
+
                 return new ULLClearArtifactsResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -810,12 +810,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { workflowId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/reconciliation/reset-states", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Reconciliation states reset for workflow {WorkflowId}", workflowId);
                 }
-                
+
                 return new ULLReconciliationResetResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -842,12 +842,12 @@ namespace Common.Fabric.ULL
                 var broadcastId = $"KIPBC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { target, workflowId, broadcastId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/kip/broadcast-completion", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("KIP reset completion broadcasted to {Target}", target);
                 }
-                
+
                 return new ULLBroadcastResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -873,12 +873,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { workflowId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/kip/reinitialize", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("KIP system reinitialized for workflow {WorkflowId}", workflowId);
                 }
-                
+
                 return new ULLReinitializeResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -903,12 +903,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { escrowId, amount, currency, treasuryHoldId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/treasury/reserve-funds", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Treasury funds reserved: {Amount} {Currency}", amount, currency);
                 }
-                
+
                 return new ULLTreasuryReserveResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -938,12 +938,12 @@ namespace Common.Fabric.ULL
                 var instructionId = $"BPI{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { request.Amount, request.Currency, BeneficiaryAccount = request.DestinationAccount, request.BeneficiaryName, uetr, instructionId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/bank/payment-instruction", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Bank payment instruction created with UETR {Uetr}", uetr);
                 }
-                
+
                 return new ULLBankPaymentInstructionResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -969,12 +969,12 @@ namespace Common.Fabric.ULL
                 httpClient.Timeout = timeout;
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/bank/confirmation/{uetr}", ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Bank confirmation received for UETR {Uetr}", uetr);
                 }
-                
+
                 return new ULLBankConfirmationResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1000,12 +1000,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { escrowId, accountId, status, clientPortalRef, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/portal/update-visibility", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Client portal updated: {Status}", status);
                 }
-                
+
                 return new ULLClientPortalUpdateResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1034,12 +1034,12 @@ namespace Common.Fabric.ULL
                 var settlementId = $"T0SET{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { dealId, amount, currency, broadcastTargets, settlementId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/settlement/execute-t0", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("T+0 settlement completed: {SettlementId}", settlementId);
                 }
-                
+
                 return new ULLT0SettlementResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1068,12 +1068,12 @@ namespace Common.Fabric.ULL
                 var releaseId = $"VREL{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { vaultId, amount, currency, releaseId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/vault/release-funds", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Funds released from vault: {ReleaseId}", releaseId);
                 }
-                
+
                 return new ULLVaultReleaseResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1101,12 +1101,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { vaultId, preservedAccounts, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/vault/dissolve-pairings", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Vault pairings dissolved for {VaultId}", vaultId);
                 }
-                
+
                 return new ULLDissolvePairingsResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1133,12 +1133,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { vaultId, broadcastTargets, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/vault/sync-master", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Master vault sync completed for {VaultId}", vaultId);
                 }
-                
+
                 return new ULLMasterVaultSyncResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1165,12 +1165,12 @@ namespace Common.Fabric.ULL
                 var broadcastId = $"BC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { target, dealId, status, broadcastId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/broadcast/target", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Broadcasted to {Target}: {Status}", target, status);
                 }
-                
+
                 return new ULLBroadcastResult
                 {
                     Success = response.IsSuccessStatusCode,
@@ -1196,12 +1196,12 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var payload = new { vaultId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/vault/reinstate-pairings", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Vault pairings reinstated for {VaultId}", vaultId);
                 }
-                
+
                 return new ULLReinstatePairingsResult
                 {
                     Success = response.IsSuccessStatusCode,

@@ -198,10 +198,10 @@ resources:
 
       memory: "4Gi"
 
-  
 
 
-  
+
+
 
   redis:
 
@@ -246,7 +246,7 @@ networking:
 
   serviceType: "LoadBalancer"
 
-  
+
 
 replication:
 
@@ -263,4 +263,3 @@ replication:
     - "westeurope"
 
     - "westus"
-

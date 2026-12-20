@@ -25,19 +25,75 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
 from _sql_env import connect  # noqa: E402
 
 SERVICES = [
-    'KoreOracle','KorePulse','KoreValues','KoreID','KoreRouter','KoreNow','KoreOrchestrator',
-    'KorePay','KoreVault','KoreBridge','KoreCard','KoreExchange','KoreSettlement','KoreLedger',
-    'KoreMesh','Sentinel','Watchdog','KoreISO','Treasury','KORS','KoreNation','KoreTunnel',
-    'KoreGlobal','KoreAudit','KoreQuantum','KoreSafe','GlobalMesh','LICK','PaymentReconciliation',
-    'PaymentFinality','RailSync','KorePassport','KoreGuard','Escrow','ULL','KoreSwiftNet',
-    'SmartContracts','Stablecoin','OmniView','KoreOrch','FX','OnOffRamp','GSSC','PayBlockX',
-    'PayLocksX','Sahara','KorePayX','KoreTradeX','KoreDex','KoreNext','KoreTreasury','KoreOps',
-    'KoreChain','GBCC','SatelliteMesh','KoreReconcile','KoreRecognition','KESF','engines_router'
+    "KoreOracle",
+    "KorePulse",
+    "KoreValues",
+    "KoreID",
+    "KoreRouter",
+    "KoreNow",
+    "KoreOrchestrator",
+    "KorePay",
+    "KoreVault",
+    "KoreBridge",
+    "KoreCard",
+    "KoreExchange",
+    "KoreSettlement",
+    "KoreLedger",
+    "KoreMesh",
+    "Sentinel",
+    "Watchdog",
+    "KoreISO",
+    "Treasury",
+    "KORS",
+    "KoreNation",
+    "KoreTunnel",
+    "KoreGlobal",
+    "KoreAudit",
+    "KoreQuantum",
+    "KoreSafe",
+    "GlobalMesh",
+    "LICK",
+    "PaymentReconciliation",
+    "PaymentFinality",
+    "RailSync",
+    "KorePassport",
+    "KoreGuard",
+    "Escrow",
+    "ULL",
+    "KoreSwiftNet",
+    "SmartContracts",
+    "Stablecoin",
+    "OmniView",
+    "KoreOrch",
+    "FX",
+    "OnOffRamp",
+    "GSSC",
+    "PayBlockX",
+    "PayLocksX",
+    "Sahara",
+    "KorePayX",
+    "KoreTradeX",
+    "KoreDex",
+    "KoreNext",
+    "KoreTreasury",
+    "KoreOps",
+    "KoreChain",
+    "GBCC",
+    "SatelliteMesh",
+    "KoreReconcile",
+    "KoreRecognition",
+    "KESF",
+    "engines_router",
 ]
-RAILS = ['SWIFT','SEPA','FEDWIRE','ACH','RTGS','SADC','CHAPS','TARGETS2']
+RAILS = ["SWIFT", "SEPA", "FEDWIRE", "ACH", "RTGS", "SADC", "CHAPS", "TARGETS2"]
 
-SCHEMA = 'fabric'
-SYNC_TABLES = ('uetr_sync_ledger', 'uv_sync_ledger', 'rail_sync_ledger', 'ledger_sync_status')
+SCHEMA = "fabric"
+SYNC_TABLES = (
+    "uetr_sync_ledger",
+    "uv_sync_ledger",
+    "rail_sync_ledger",
+    "ledger_sync_status",
+)
 
 # ---------------------------------------------------------------------------
 # W19-MICRO truthNote: ledger_sync_status.drift_score / unreconciled_count
@@ -95,7 +151,7 @@ def preflight(cur):
         "AND COLUMN_NAME IN ('drift_score', 'unreconciled_count')",
         (SCHEMA,),
     )
-    not_null = [r[0] for r in cur.fetchall() if str(r[1]).upper() != 'YES']
+    not_null = [r[0] for r in cur.fetchall() if str(r[1]).upper() != "YES"]
     if not_null:
         raise RuntimeError(
             f"FAIL-CLOSED: fabric.ledger_sync_status columns {not_null} are NOT NULL — "
@@ -107,10 +163,10 @@ def preflight(cur):
 def seed(conn):
     cur = conn.cursor()
     preflight(cur)
-    print('Tables verified')
+    print("Tables verified")
 
     for svc in SERVICES:
-        cur.execute(INSERT_UETR, (svc, f'BOOT-{svc}'))
+        cur.execute(INSERT_UETR, (svc, f"BOOT-{svc}"))
         cur.execute(INSERT_UV, (svc,))
         for rail in RAILS:
             cur.execute(INSERT_RAIL, (svc, rail))
@@ -139,7 +195,7 @@ def main(conn=None):
     finally:
         if own_conn:
             conn.close()
-    print(f'Seeded {len(SERVICES)} services x 4 tables')
+    print(f"Seeded {len(SERVICES)} services x 4 tables")
 
 
 if __name__ == "__main__":

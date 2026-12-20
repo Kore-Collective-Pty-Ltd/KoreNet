@@ -40,7 +40,7 @@ namespace Common.Fabric.RetroOps.Hashing
             var key = await _keyClient.GetKeyAsync(_keyName, cancellationToken: cancellationToken);
             _keyId = key.Value.Id.ToString();
             _cryptoClient = new CryptographyClient(key.Value.Id, global::Common.Fabric.Security.AzureCredentialFactory.Create());
-            
+
             _logger.LogInformation("Initialized Key Vault signer with key {KeyId}", _keyId);
         }
 
@@ -130,7 +130,7 @@ namespace Common.Fabric.RetroOps.Hashing
             _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
 
             _certificate = new X509Certificate2(certificatePath, password, X509KeyStorageFlags.Exportable);
-            _privateKey = _certificate.GetRSAPrivateKey() 
+            _privateKey = _certificate.GetRSAPrivateKey()
                 ?? throw new InvalidOperationException("Certificate does not contain an RSA private key"); // Production: operation guard
             _keyId = _certificate.Thumbprint;
 

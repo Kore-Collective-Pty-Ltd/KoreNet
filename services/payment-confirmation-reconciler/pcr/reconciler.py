@@ -96,7 +96,9 @@ def build_outcome(
         correlation_id=correlation_id,
         detail=detail,
         bank_reference=(
-            None if internal_posting else (evidence.bank_reference if evidence else None)
+            None
+            if internal_posting
+            else (evidence.bank_reference if evidence else None)
         ),
         evidence_source=(
             "INTERNAL_LEDGER_POSTING"

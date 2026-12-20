@@ -37,9 +37,9 @@ namespace KoreNet.API.Services
         }
 
         public async Task SendEscrowInitiationNotificationAsync(
-            string escrowId, 
-            EscrowSettlementRequest request, 
-            List<string> recipients, 
+            string escrowId,
+            EscrowSettlementRequest request,
+            List<string> recipients,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Sending escrow initiation notification for {EscrowId} to {Count} recipients",
@@ -87,9 +87,9 @@ KoreNet Escrow Framework
         }
 
         public async Task SendEscrowRollbackNotificationAsync(
-            string escrowId, 
-            string reason, 
-            List<string> recipients, 
+            string escrowId,
+            string reason,
+            List<string> recipients,
             CancellationToken ct = default)
         {
             _logger.LogWarning("Sending escrow rollback notification for {EscrowId}", escrowId);
@@ -132,9 +132,9 @@ KoreNet Escrow Framework
         }
 
         public async Task SendBankCreditConfirmationNotificationAsync(
-            string escrowId, 
-            string uetr, 
-            List<string> recipients, 
+            string escrowId,
+            string uetr,
+            List<string> recipients,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Sending bank credit confirmation notification for {EscrowId}", escrowId);
@@ -172,8 +172,8 @@ KoreNet Escrow Framework
         }
 
         public async Task SendMultisigReleaseNotificationAsync(
-            string escrowId, 
-            List<string> recipients, 
+            string escrowId,
+            List<string> recipients,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Sending multisig release notification for {EscrowId}", escrowId);

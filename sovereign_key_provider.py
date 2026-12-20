@@ -48,10 +48,10 @@ class SovereignKeyProvider:
     _SB_ERROR_TOPIC = "korenet-vault-errors"
 
     # Secret names in koreconfigsa
-    _SECRET_LICK_HMAC       = "lick-signing-key"
-    _SECRET_JWT_HMAC        = "jwt-hmac-key"
-    _SECRET_SB_CONN         = "sb-connection-string"
-    _SECRET_GRAPH_SECRET    = "graph-client-secret"
+    _SECRET_LICK_HMAC = "lick-signing-key"
+    _SECRET_JWT_HMAC = "jwt-hmac-key"
+    _SECRET_SB_CONN = "sb-connection-string"
+    _SECRET_GRAPH_SECRET = "graph-client-secret"
 
     def __init__(self, vault_url: Optional[str] = None) -> None:
         self._vault_url = vault_url or os.environ.get(
@@ -64,6 +64,7 @@ class SovereignKeyProvider:
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
+
             credential = DefaultAzureCredential()
             return SecretClient(vault_url=self._vault_url, credential=credential)
         except ImportError as exc:
@@ -98,6 +99,7 @@ class SovereignKeyProvider:
     def _publish_vault_error(self, secret_name: str, error_detail: str) -> None:
         """Publish structured error to korenet-vault-errors Service Bus topic."""
         import uuid
+
         correlation_id = str(uuid.uuid4())
         error_envelope = {
             "correlationId": correlation_id,
@@ -142,6 +144,7 @@ class SovereignKeyProvider:
 
 # ── Module-level singleton (cached per process) ───────────────────────────────
 
+
 @lru_cache(maxsize=1)
 def get_provider() -> SovereignKeyProvider:
     """Return the process-singleton SovereignKeyProvider instance."""
@@ -149,6 +152,7 @@ def get_provider() -> SovereignKeyProvider:
 
 
 # ── Convenience helpers ───────────────────────────────────────────────────────
+
 
 def get_lick_hmac_key() -> bytes:
     """Module-level convenience: get LICK HMAC key. Fail-closed."""
@@ -167,6 +171,7 @@ def get_sb_connection_string() -> str:
 
 # ── Internal: best-effort SB error publish ────────────────────────────────────
 
+
 def _try_publish_sb_error(envelope: dict) -> None:
     """
     Best-effort publish to korenet-vault-errors.
@@ -174,11 +179,16 @@ def _try_publish_sb_error(envelope: dict) -> None:
     Silently fails (cannot publish error about error publisher failing).
     """
     try:
-        from azure.servicebus import ServiceBusClient, ServiceBusMessage
         from azure.identity import DefaultAzureCredential
-        ns = os.environ.get("AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net")
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        ns = os.environ.get(
+            "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
+        )
         cred = DefaultAzureCredential()
-        with ServiceBusClient(fully_qualified_namespace=ns, credential=cred) as sb_client:
+        with ServiceBusClient(
+            fully_qualified_namespace=ns, credential=cred
+        ) as sb_client:
             sender = sb_client.get_topic_sender("korenet-vault-errors")
             with sender:
                 msg = ServiceBusMessage(

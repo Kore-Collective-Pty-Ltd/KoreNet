@@ -5,23 +5,35 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from prometheus_client import Counter, Histogram, generate_latest
-from starlette.responses import Response
-
+from app.routers import (
+    alerts,
+    auth,
+    dependencies,
+    entities,
+    projects,
+    reports,
+    runs,
+    scenarios,
+    signals,
+)
 from essl_common.config import get_settings
 from essl_common.database import check_db_health, get_engine
 from essl_common.logging import setup_logging
 from essl_common.models import Base, HealthResponse
 from essl_common.neo4j_client import check_neo4j_health, close_neo4j
 from essl_common.redis_client import check_redis_health, close_redis
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from prometheus_client import Counter, Histogram, generate_latest
+from starlette.responses import Response
 
-from app.routers import auth, projects, entities, dependencies, signals, scenarios, runs, alerts, reports
-
-REQUEST_COUNT = Counter("essl_http_requests_total", "Total HTTP requests", ["method", "path", "status"])
-REQUEST_LATENCY = Histogram("essl_http_request_duration_seconds", "HTTP request latency", ["method", "path"])
+REQUEST_COUNT = Counter(
+    "essl_http_requests_total", "Total HTTP requests", ["method", "path", "status"]
+)
+REQUEST_LATENCY = Histogram(
+    "essl_http_request_duration_seconds", "HTTP request latency", ["method", "path"]
+)
 
 logger = setup_logging("api-gateway")
 
@@ -70,7 +82,9 @@ async def metrics_middleware(request: Request, call_next):  # type: ignore[no-un
     duration = time.perf_counter() - start
 
     path = request.url.path
-    REQUEST_COUNT.labels(method=request.method, path=path, status=response.status_code).inc()
+    REQUEST_COUNT.labels(
+        method=request.method, path=path, status=response.status_code
+    ).inc()
     REQUEST_LATENCY.labels(method=request.method, path=path).observe(duration)
 
     return response
@@ -87,12 +101,24 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(projects.router, prefix="/projects", tags=["projects"])
-app.include_router(entities.router, prefix="/projects/{project_id}/entities", tags=["entities"])
-app.include_router(dependencies.router, prefix="/projects/{project_id}/dependencies", tags=["dependencies"])
-app.include_router(signals.router, prefix="/projects/{project_id}/signals", tags=["signals"])
-app.include_router(scenarios.router, prefix="/projects/{project_id}/scenarios", tags=["scenarios"])
+app.include_router(
+    entities.router, prefix="/projects/{project_id}/entities", tags=["entities"]
+)
+app.include_router(
+    dependencies.router,
+    prefix="/projects/{project_id}/dependencies",
+    tags=["dependencies"],
+)
+app.include_router(
+    signals.router, prefix="/projects/{project_id}/signals", tags=["signals"]
+)
+app.include_router(
+    scenarios.router, prefix="/projects/{project_id}/scenarios", tags=["scenarios"]
+)
 app.include_router(runs.router, prefix="/runs", tags=["runs"])
-app.include_router(alerts.router, prefix="/projects/{project_id}/alerts", tags=["alerts"])
+app.include_router(
+    alerts.router, prefix="/projects/{project_id}/alerts", tags=["alerts"]
+)
 app.include_router(reports.router, prefix="/reports", tags=["reports"])
 
 

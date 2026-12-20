@@ -124,7 +124,7 @@ namespace KoreNet.API.Services
 
                 await _progressService.UpdateProgressAsync(migrationId, MigrationStage.KYC_AML_CHECK, 20, "Performing KYC/AML validation", ct);
                 var kycAmlValidation = await ValidateSandboxUserAsync(request.SandboxUserId, ct);
-                
+
                 _metricsService.RecordKycAmlValidation(kycAmlValidation.IsValid);
                 _metricsService.RecordOfacScreening(kycAmlValidation.OfacResult?.IsCompliant ?? false);
 
@@ -170,7 +170,7 @@ namespace KoreNet.API.Services
                 {
                     await _progressService.UpdateProgressAsync(migrationId, MigrationStage.BIOMETRIC_VERIFICATION, 30, "Verifying biometric identity", ct);
                     biometricVerification = await _biometricService.VerifyBiometricIdentityAsync(request.SandboxUserId, request.BiometricData, ct);
-                    
+
                     if (!biometricVerification.Success)
                     {
                         return new UserMigrationResult
@@ -203,8 +203,8 @@ namespace KoreNet.API.Services
 
                 await _progressService.UpdateProgressAsync(migrationId, MigrationStage.ASSIGNING_ROLES, 70, "Assigning user roles and permissions", ct);
                 var rolesAssigned = await _roleAssignment.AssignRolesAsync(
-                    productionUser.ProductionUserId, 
-                    request.RequestedPermissions, 
+                    productionUser.ProductionUserId,
+                    request.RequestedPermissions,
                     ct);
                 await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.ROLES_ASSIGNED, new { roles = rolesAssigned }, ct);
 
@@ -249,9 +249,9 @@ namespace KoreNet.API.Services
                 }
 
                 await _progressService.UpdateProgressAsync(migrationId, MigrationStage.ANCHORING_BLOCKCHAIN, 90, "Anchoring migration to blockchain", ct);
-                
+
                 await _progressService.UpdateProgressAsync(migrationId, MigrationStage.FINALIZING, 95, "Finalizing migration", ct);
-                
+
                 var duration = (DateTime.UtcNow - startTime).TotalSeconds;
                 _metricsService.RecordMigrationCompleted(migrationId, true, duration);
 
@@ -346,7 +346,7 @@ namespace KoreNet.API.Services
                 var ofacResult = await _complianceEngine.ValidateOFACSanctionsAsync(ofacRequest, ct);
 
                 var validationErrors = new List<string>();
-                
+
                 if (!ofacResult.IsCompliant)
                 {
                     validationErrors.Add($"OFAC sanctions screening failed: {ofacResult.BlockedEntities} blocked entities found");
@@ -440,7 +440,7 @@ namespace KoreNet.API.Services
         private async Task<KycAmlCertificate> GenerateKycAmlCertificateAsync(string userId, OfacComplianceResult ofacResult, bool isValid)
         {
             var certificateId = _koreIdService.GenerateEntityKoreId();
-            
+
             var certificateData = new
             {
                 certificateId,
@@ -478,11 +478,11 @@ COMPLIANCE DETAILS:
   Validation Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}
   Certificate Expiry: {DateTime.UtcNow.AddYears(1):yyyy-MM-dd}
   Next Screening: {ofacResult.NextScreeningDate:yyyy-MM-dd HH:mm:ss UTC}
-  
+
 ISSUER:
   KoreNet Compliance Authority
   Regulatory Framework: FATF, OFAC, Basel III/IV
-  
+
 DIGITAL SIGNATURE:
   Algorithm: RSA-4096 + SHA-256
   Blockchain Anchored: TRUE

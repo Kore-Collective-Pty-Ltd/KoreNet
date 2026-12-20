@@ -22,13 +22,13 @@ public class QuestIntegrationService : FabricIntegrationBase, IQuestIntegrationS
         try
         {
             using var httpClient = new System.Net.Http.HttpClient();
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new { correlation_id = request.CorrelationId, quest_id = request.QuestId, quest_type = request.QuestType, quest_data = request.QuestData, operation = "initiate_quest", service_type = "QUEST" };
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
             if (!string.IsNullOrEmpty(lickKey))

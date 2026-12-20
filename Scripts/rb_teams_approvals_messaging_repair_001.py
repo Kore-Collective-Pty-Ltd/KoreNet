@@ -11,7 +11,6 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
-
 RUNBOOK_ID = "RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "RECONCILE_TEAMS_APPROVALS_MESSAGING"
@@ -95,7 +94,9 @@ def arm_json(
         if allow_not_found and error.code == 404:
             return None
         detail = error.read().decode("utf-8", errors="replace")[-1500:]
-        raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+        raise RunbookError(
+            f"Azure ARM operation failed ({error.code}): {detail}"
+        ) from error
     except urllib.error.URLError as error:
         raise RunbookError(f"Azure ARM operation failed: {error.reason}") from error
     if not isinstance(result, dict):
@@ -151,16 +152,21 @@ def namespace_scope(namespace: dict[str, Any]) -> str:
 
 
 def verify_principal_roles(scope: str) -> list[str]:
-    encoded_filter = urllib.parse.quote(f"principalId eq '{APPROVALS_PRINCIPAL_OBJECT_ID}'")
+    encoded_filter = urllib.parse.quote(
+        f"principalId eq '{APPROVALS_PRINCIPAL_OBJECT_ID}'"
+    )
     result = arm_json(
         "GET",
         f"{NAMESPACE_URL}/providers/Microsoft.Authorization/roleAssignments?$filter={encoded_filter}",
         RBAC_API_VERSION,
     )
     role_ids = {
-        str(item.get("properties", {}).get("roleDefinitionId", "")).lower().rsplit("/", 1)[-1]
+        str(item.get("properties", {}).get("roleDefinitionId", ""))
+        .lower()
+        .rsplit("/", 1)[-1]
         for item in (result or {}).get("value", [])
-        if item.get("properties", {}).get("principalId") == APPROVALS_PRINCIPAL_OBJECT_ID
+        if item.get("properties", {}).get("principalId")
+        == APPROVALS_PRINCIPAL_OBJECT_ID
     }
     role_map = {
         "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0": "Azure Service Bus Data Receiver",
@@ -178,10 +184,16 @@ def verify_principal_roles(scope: str) -> list[str]:
 
 def get_subscription() -> dict[str, Any] | None:
     resource = arm_json(
-        "GET", SUBSCRIPTION_URL, SERVICE_BUS_API_VERSION,
+        "GET",
+        SUBSCRIPTION_URL,
+        SERVICE_BUS_API_VERSION,
         allow_not_found=True,
     )
-    return resource_properties(resource, "Dedicated Teams approvals subscription") if resource else None
+    return (
+        resource_properties(resource, "Dedicated Teams approvals subscription")
+        if resource
+        else None
+    )
 
 
 def verify_subscription(subscription: dict[str, Any] | None) -> dict[str, Any]:
@@ -201,12 +213,16 @@ def verify_subscription(subscription: dict[str, Any] | None) -> dict[str, Any]:
 
 def create_subscription() -> None:
     arm_json(
-        "PUT", SUBSCRIPTION_URL, SERVICE_BUS_API_VERSION,
-        {"properties": {
-            "lockDuration": "PT1M",
-            "maxDeliveryCount": 10,
-            "deadLetteringOnFilterEvaluationExceptions": True,
-        }},
+        "PUT",
+        SUBSCRIPTION_URL,
+        SERVICE_BUS_API_VERSION,
+        {
+            "properties": {
+                "lockDuration": "PT1M",
+                "maxDeliveryCount": 10,
+                "deadLetteringOnFilterEvaluationExceptions": True,
+            }
+        },
     )
 
 
@@ -216,7 +232,9 @@ def delete_created_subscription() -> None:
 
 def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
     namespace = arm_json("GET", NAMESPACE_URL, SERVICE_BUS_API_VERSION)
-    namespace_properties = resource_properties(namespace, "Canonical Service Bus namespace")
+    namespace_properties = resource_properties(
+        namespace, "Canonical Service Bus namespace"
+    )
     if namespace_properties.get("status") != "Active":
         raise RunbookError("Canonical Service Bus namespace is not Active")
     scope = namespace_scope(namespace)
@@ -262,7 +280,12 @@ def main() -> int:
     try:
         correlation_id, apply = validate_context()
         result = execute(correlation_id, apply)
-        emit("COMPLETED", correlation_id, "Teams approvals messaging reconciled", **result)
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "Teams approvals messaging reconciled",
+            **result,
+        )
         return 0
     except Exception as error:
         emit("FAILED", correlation_id, str(error))

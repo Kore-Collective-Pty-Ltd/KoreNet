@@ -222,7 +222,11 @@ class NostroPosition:
             "intradayBalance": s(self.intraday_balance),
             "availableBalance": s(self.available_balance),
             "reservedBalance": s(self.reserved_balance),
-            "closingBalance": s(self.closing_balance if self.closing_balance is not None else self.computed_closing),
+            "closingBalance": s(
+                self.closing_balance
+                if self.closing_balance is not None
+                else self.computed_closing
+            ),
             "authorityLevel": self.authority_level,
         }
 
@@ -301,8 +305,16 @@ def reconcile_position(
             "materiality": str(mat),
             "break": True,
         }
-    exp_close = expected.closing_balance if expected.closing_balance is not None else expected.computed_closing
-    rep_close = reported.closing_balance if reported.closing_balance is not None else reported.computed_closing
+    exp_close = (
+        expected.closing_balance
+        if expected.closing_balance is not None
+        else expected.computed_closing
+    )
+    rep_close = (
+        reported.closing_balance
+        if reported.closing_balance is not None
+        else reported.computed_closing
+    )
     diff = rep_close - exp_close
     is_break = abs(diff) > mat
     reported.unmatched_entries = unmatched_reported

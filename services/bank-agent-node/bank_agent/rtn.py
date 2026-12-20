@@ -46,12 +46,12 @@ _CALLBACK_ATTEMPTS = max(1, int(os.environ.get("RTN_CALLBACK_ATTEMPTS", "2")))
 _CALLBACK_BACKOFF_S = float(os.environ.get("RTN_CALLBACK_BACKOFF_S", "0.75"))
 
 # RTN observation classes — the universalSettlement contract's evidence types.
-CLASS_INSTRUCTION = "INSTRUCTION"          # dispatch leg seen by the RTN
-CLASS_STATUS_UPDATE = "STATUS_UPDATE"      # intermediate bank status (PDNG/ACCP)
-CLASS_DEBIT_ADVICE = "DEBIT_ADVICE"        # source-side debit evidence (MT900/DBIT)
+CLASS_INSTRUCTION = "INSTRUCTION"  # dispatch leg seen by the RTN
+CLASS_STATUS_UPDATE = "STATUS_UPDATE"  # intermediate bank status (PDNG/ACCP)
+CLASS_DEBIT_ADVICE = "DEBIT_ADVICE"  # source-side debit evidence (MT900/DBIT)
 CLASS_CREDIT_EVIDENCE = "CREDIT_EVIDENCE"  # terminal beneficiary credit (pacs.002 ACCC / MT910 / camt.054 CRDT)
-CLASS_REJECTION = "REJECTION"              # bank rejection (pacs.002 RJCT / pain.002 RJCT)
-CLASS_UNKNOWN = "UNKNOWN"                  # observed but not classifiable
+CLASS_REJECTION = "REJECTION"  # bank rejection (pacs.002 RJCT / pain.002 RJCT)
+CLASS_UNKNOWN = "UNKNOWN"  # observed but not classifiable
 
 # Early acknowledgement — NOT a finality evidence class. Emitted when the
 # beneficiary-side node reports ACCEPTANCE of the instruction (pacs.002
@@ -187,9 +187,7 @@ class _PtDedupe:
         self._dedupe = None
         path = os.environ.get("RTN_DEDUPE_PATH", "").strip()
         try:
-            store = (
-                pt.JsonlDedupeStore(path) if path else pt.InMemoryDedupeStore()
-            )
+            store = pt.JsonlDedupeStore(path) if path else pt.InMemoryDedupeStore()
             self._dedupe = pt.PaymentDedupe(store)
         except Exception as exc:  # noqa: BLE001
             logger.warning("canonical RTN dedupe unavailable: %s", exc)
@@ -261,19 +259,37 @@ def mark_envelope_delivered(envelope: Dict[str, Any]) -> None:
     else:
         d.mark(pid)
 
+
 # messageType/type/status tokens observed on the rails, mapped to RTN classes.
 _CREDIT_TOKENS = {
-    "ACCC", "CRDT_CONFIRMED", "CREDIT_CONFIRMED", "DESTINATION_CREDIT_CONFIRMED",
-    "MT910", "PACS002_ACCC", "CAMT054_CRDT",
+    "ACCC",
+    "CRDT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "DESTINATION_CREDIT_CONFIRMED",
+    "MT910",
+    "PACS002_ACCC",
+    "CAMT054_CRDT",
 }
 _DEBIT_TOKENS = {"MT900", "DBIT_CONFIRMED", "DEBIT_CONFIRMED", "CAMT054_DBIT"}
 _REJECT_TOKENS = {"RJCT", "REJECTED", "NRTG", "PACS002_RJCT", "PAIN002_RJCT"}
 _STATUS_TOKENS = {
-    "ACCP", "ACSC", "ACSP", "PDNG", "RCVD", "ACWC", "ACWP",
-    "PAIN002", "PACS002", "ACK",
+    "ACCP",
+    "ACSC",
+    "ACSP",
+    "PDNG",
+    "RCVD",
+    "ACWC",
+    "ACWP",
+    "PAIN002",
+    "PACS002",
+    "ACK",
 }
 _INSTRUCTION_TOKENS = {
-    "INSTRUCTION", "PAYMENT_INSTRUCTION", "PACS008", "PAIN001", "DISPATCH",
+    "INSTRUCTION",
+    "PAYMENT_INSTRUCTION",
+    "PACS008",
+    "PAIN001",
+    "DISPATCH",
     "INSTRUCTION_DISPATCHED",
 }
 # ISO 20022 accepted-for-settlement statuses: the destination agent has
@@ -294,9 +310,18 @@ def _event_tokens(event: Dict[str, Any]) -> Dict[str, str]:
     fields.update(event)
     out: Dict[str, str] = {}
     for key in (
-        "messageType", "message_type", "type", "status", "ackStatus",
-        "documentType", "msgType", "eventType", "groupStatus",
-        "transactionStatus", "txStatus", "creditDebit",
+        "messageType",
+        "message_type",
+        "type",
+        "status",
+        "ackStatus",
+        "documentType",
+        "msgType",
+        "eventType",
+        "groupStatus",
+        "transactionStatus",
+        "txStatus",
+        "creditDebit",
     ):
         v = fields.get(key)
         if v is not None:
@@ -379,8 +404,14 @@ def build_early_ack_envelope(
     consumer cannot mistake acceptance for posted-credit finality.
     """
     envelope = build_evidence_envelope(
-        event, CLASS_EARLY_ACK, basis,
-        bank_key, bank_slug, bank_bic, node_id, correlation_id,
+        event,
+        CLASS_EARLY_ACK,
+        basis,
+        bank_key,
+        bank_slug,
+        bank_bic,
+        node_id,
+        correlation_id,
         provenance=provenance,
     )
     envelope["messageType"] = "RTN_EARLY_ACK"
@@ -427,10 +458,12 @@ def build_evidence_envelope(
         merged.update(raw)
     merged.update(canon)
     merged.update(entry)
-    merged.update({k: v for k, v in event.items()
-                   if k not in ("canonical", "entry", "raw")})
-    raw_bytes = json.dumps(event, separators=(",", ":"), sort_keys=True,
-                           default=str).encode("utf-8")
+    merged.update(
+        {k: v for k, v in event.items() if k not in ("canonical", "entry", "raw")}
+    )
+    raw_bytes = json.dumps(
+        event, separators=(",", ":"), sort_keys=True, default=str
+    ).encode("utf-8")
     return {
         "messageType": f"RTN_{rtn_class}",
         "rtnClass": rtn_class,
@@ -447,8 +480,12 @@ def build_evidence_envelope(
         "uetr": _first_present(merged, "uetr", "UETR"),
         "koreId": _first_present(merged, "koreId", "kore_id"),
         "providerReference": _first_present(
-            merged, "providerReference", "bankReference", "bankTransactionId",
-            "accountServicerReference", "reference",
+            merged,
+            "providerReference",
+            "bankReference",
+            "bankTransactionId",
+            "accountServicerReference",
+            "reference",
         ),
         "amount": merged.get("amount"),
         "currency": merged.get("currency"),
@@ -477,24 +514,27 @@ def build_evidence_envelope(
     }
 
 
-def _rtn_post(url: str, payload: Dict[str, Any], correlation_id: str,
-              timeout: float) -> Dict[str, Any]:
+def _rtn_post(
+    url: str, payload: Dict[str, Any], correlation_id: str, timeout: float
+) -> Dict[str, Any]:
     """Shared authenticated POST for the universal-settlement RTN surface.
     Transient transport errors are retried a bounded number of times then
     raised; a non-2xx is returned, not raised, so the caller can surface the
     real status (a 404 means the endpoint is not deployed — that is reported,
     not hidden)."""
     secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
-    body = json.dumps(payload, separators=(",", ":"), sort_keys=True,
-                      default=str).encode("utf-8")
+    body = json.dumps(
+        payload, separators=(",", ":"), sort_keys=True, default=str
+    ).encode("utf-8")
     headers = {
         "Content-Type": "application/json; charset=utf-8",
         "X-Correlation-Id": correlation_id,
     }
     if secret:
-        headers["X-Kore-Signature"] = "sha256=" + hmac.new(
-            secret.encode("utf-8"), body, hashlib.sha256
-        ).hexdigest()
+        headers["X-Kore-Signature"] = (
+            "sha256="
+            + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+        )
     token = os.environ.get("RTN_CALLBACK_TOKEN", "")
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -504,8 +544,7 @@ def _rtn_post(url: str, payload: Dict[str, Any], correlation_id: str,
     last_exc: Optional[Exception] = None
     for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
         try:
-            resp = httpx.post(url, content=body, headers=headers,
-                              timeout=timeout)
+            resp = httpx.post(url, content=body, headers=headers, timeout=timeout)
             break
         except httpx.TransportError as exc:
             last_exc = exc
@@ -516,7 +555,10 @@ def _rtn_post(url: str, payload: Dict[str, Any], correlation_id: str,
             )
             logger.warning(
                 "rtn callback attempt %d/%d failed (%s); retrying in %.2fs",
-                attempt, _CALLBACK_ATTEMPTS, exc, delay,
+                attempt,
+                _CALLBACK_ATTEMPTS,
+                exc,
+                delay,
             )
             time.sleep(delay)
     else:
@@ -553,8 +595,11 @@ def build_registration_payload(
     Returns None when the envelope lacks the correlation or amount fields a
     registration requires — a partial registration is never sent."""
     instruction_id = (
-        envelope.get("instructionId") or envelope.get("koreId")
-        or envelope.get("endToEndId") or envelope.get("uetr") or ""
+        envelope.get("instructionId")
+        or envelope.get("koreId")
+        or envelope.get("endToEndId")
+        or envelope.get("uetr")
+        or ""
     )
     amount_raw = envelope.get("amount")
     currency = envelope.get("currency") or ""
@@ -594,6 +639,7 @@ def register_rtn_transfer(
     unknown transfer. Server-side insert is keyed on instructionId."""
     if timeout is None:
         timeout = _CALLBACK_TIMEOUT_S
-    url = (universal_settlement_url.rstrip("/") + registration_path)
-    return _rtn_post(url, registration,
-                     registration.get("correlationId") or "", timeout)
+    url = universal_settlement_url.rstrip("/") + registration_path
+    return _rtn_post(
+        url, registration, registration.get("correlationId") or "", timeout
+    )

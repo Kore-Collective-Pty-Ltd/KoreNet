@@ -29,18 +29,61 @@ CARD_CONTEXT = re.compile(
 )
 ISSUER_PREFIX = re.compile(r"^(4\d{5}|5[1-5]\d{4}|2[2-7]\d{4}|3[47]\d{4}|6011|65\d{4})")
 TEST_FIXTURES = {
-    "4111111111111111", "4242424242424242", "5555555555554444",
-    "4000000000000002", "4000000000000000",
+    "4111111111111111",
+    "4242424242424242",
+    "5555555555554444",
+    "4000000000000002",
+    "4000000000000000",
 }
 _GLOBS = [
-    "--glob", "*.py", "--glob", "*.json", "--glob", "*.txt", "--glob", "*.md",
-    "--glob", "*.ts", "--glob", "*.tsx", "--glob", "*.cs", "--glob", "*.yaml",
-    "--glob", "*.yml", "--glob", "*.sql", "--glob", "*.js", "--glob", "*.csv",
-    "--glob", "*.ps1", "--glob", "*.sh", "--glob", "*.env",
-    "--glob", "!node_modules/**", "--glob", "!docs/**", "--glob", "!bin/**",
-    "--glob", "!obj/**", "--glob", "!dist/**", "--glob", "!*.pdf",
-    "--glob", "!.devin-tmp/**", "--glob", "!_kapi-ctx/**",
-    "--glob", "!AFRA_GLOBAL/**",
+    "--glob",
+    "*.py",
+    "--glob",
+    "*.json",
+    "--glob",
+    "*.txt",
+    "--glob",
+    "*.md",
+    "--glob",
+    "*.ts",
+    "--glob",
+    "*.tsx",
+    "--glob",
+    "*.cs",
+    "--glob",
+    "*.yaml",
+    "--glob",
+    "*.yml",
+    "--glob",
+    "*.sql",
+    "--glob",
+    "*.js",
+    "--glob",
+    "*.csv",
+    "--glob",
+    "*.ps1",
+    "--glob",
+    "*.sh",
+    "--glob",
+    "*.env",
+    "--glob",
+    "!node_modules/**",
+    "--glob",
+    "!docs/**",
+    "--glob",
+    "!bin/**",
+    "--glob",
+    "!obj/**",
+    "--glob",
+    "!dist/**",
+    "--glob",
+    "!*.pdf",
+    "--glob",
+    "!.devin-tmp/**",
+    "--glob",
+    "!_kapi-ctx/**",
+    "--glob",
+    "!AFRA_GLOBAL/**",
 ]
 _SELF = {"audit_pan_card_data.py"}
 
@@ -61,7 +104,9 @@ def _candidates() -> dict[str, set[str]]:
     """file -> 13-19 digit runs (ripgrep extraction)."""
     r = subprocess.run(
         ["rg", "-o", "--no-messages", *_GLOBS, r"\b\d{13,19}\b", "."],
-        cwd=REPO_ROOT, capture_output=True, text=True,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
     )
     cands: dict[str, set[str]] = {}
     for line in r.stdout.splitlines():
@@ -89,7 +134,7 @@ def offenders() -> dict[str, list[str]]:
                 continue
             i = text.find(n)
             while i >= 0:
-                if CARD_CONTEXT.search(text[max(0, i - 160): i + len(n) + 160]):
+                if CARD_CONTEXT.search(text[max(0, i - 160) : i + len(n) + 160]):
                     found.setdefault(rel.replace(os.sep, "/"), set()).add(n)
                     break
                 i = text.find(n, i + 1)
@@ -112,14 +157,20 @@ def main() -> int:
     fail = False
     if new:
         fail = True
-        print("FAIL new card-data offenders (fix by redaction/deletion, never by listing):")
+        print(
+            "FAIL new card-data offenders (fix by redaction/deletion, never by listing):"
+        )
         for f in new:
             print(f"  {f}: {[n[:6]+'***'+n[-4:] for n in found[f]]}")
     if stale:
-        print("NOTE burn-down entries no longer offending - remove them from pan_baseline.json:")
+        print(
+            "NOTE burn-down entries no longer offending - remove them from pan_baseline.json:"
+        )
         for f in stale:
             print(f"  {f}")
-    print(f"scan: {len(found)} offending files ({len(baseline)} in baseline, {len(new)} new)")
+    print(
+        f"scan: {len(found)} offending files ({len(baseline)} in baseline, {len(new)} new)"
+    )
     return 1 if fail else 0
 
 

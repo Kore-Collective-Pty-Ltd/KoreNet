@@ -114,7 +114,9 @@ class Settings(BaseSettings):
     neo4j_user: str = Field(default="neo4j")
     neo4j_password: str = Field(default="")
 
-    redis_url: str = Field(default="redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0")
+    redis_url: str = Field(
+        default="redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0"
+    )
 
     kafka_bootstrap_servers: str = Field(default="localhost:9092")
     kafka_topic_signals: str = Field(default="essl.signals")
@@ -147,7 +149,9 @@ class Settings(BaseSettings):
 
     @property
     def sql_odbc_connection_string(self) -> str:
-        return to_odbc_connection_string(self.sql_connection_string, self.sql_odbc_driver)
+        return to_odbc_connection_string(
+            self.sql_connection_string, self.sql_odbc_driver
+        )
 
     @property
     def sql_dsn(self) -> str:

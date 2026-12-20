@@ -109,7 +109,7 @@ namespace KoreNet.API.Middleware
 
             if (providedApiKey != expectedApiKey)
             {
-                _logger.LogWarning("[BOFA-AUTH] Invalid API key for {AccountType} from {RemoteIp}", 
+                _logger.LogWarning("[BOFA-AUTH] Invalid API key for {AccountType} from {RemoteIp}",
                     accountType, context.Connection.RemoteIpAddress);
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsJsonAsync(new
@@ -255,7 +255,7 @@ namespace KoreNet.API.Middleware
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[BOFA-AUTH] Error refreshing API keys from Key Vault");
-                
+
                 // Use environment variables as fallback
                 _prologisApiKey ??= Environment.GetEnvironmentVariable("BOFA_PROLOGIS_API_KEY");
                 _dstarApiKey ??= Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY");

@@ -9,7 +9,7 @@ UETR          : 7fb2e19b-5fb9-4021-8035-69213f1bf257
 To Account    : NL74INGB0005527979
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:19:13Z
 Entry Dir     : CREDIT

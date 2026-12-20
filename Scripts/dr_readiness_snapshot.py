@@ -32,8 +32,8 @@ import os
 import re
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -210,9 +210,7 @@ def _drill_map(items: List[Dict[str, Any]]) -> Dict[str, str]:
             m = pat.match(n)
             if not m:
                 continue
-            parent = _KNOWN_DRILL_PARENTS.get(
-                m.group("parent"), m.group("parent")
-            )
+            parent = _KNOWN_DRILL_PARENTS.get(m.group("parent"), m.group("parent"))
             created = (it.get("systemData") or {}).get("createdAt")
             d = m.groupdict().get("d")
             if created:
@@ -293,9 +291,7 @@ def survey(subscription: str) -> Dict[str, Any]:
                 continue
             props = db.get("properties", {})
             has_pitr = bool(props.get("earliestRestoreDate"))
-            links = arm.list(
-                f"{db['id']}/replicationLinks", API_VERSIONS["sql_links"]
-            )
+            links = arm.list(f"{db['id']}/replicationLinks", API_VERSIONS["sql_links"])
             replica = None
             for lk in links:
                 lp = lk.get("properties", {})
@@ -346,9 +342,7 @@ def survey(subscription: str) -> Dict[str, Any]:
             .get("standardTierStorageRedundancy", "")
         )
         vloc = v.get("location", "")
-        items = arm.list(
-            f"{vid}/backupProtectedItems", API_VERSIONS["rsv_items"]
-        )
+        items = arm.list(f"{vid}/backupProtectedItems", API_VERSIONS["rsv_items"])
         for it in items:
             if "_error" in it:
                 continue
@@ -360,11 +354,7 @@ def survey(subscription: str) -> Dict[str, Any]:
                     tier=_tier(rg),
                     last_backup=last_rp or EPOCH,
                     freq_h=24,
-                    replica=(
-                        PAIRED_REGION.get(vloc)
-                        if "Geo" in redundancy
-                        else None
-                    ),
+                    replica=(PAIRED_REGION.get(vloc) if "Geo" in redundancy else None),
                     retention=0,
                     drill=None,
                 )
@@ -405,8 +395,7 @@ def survey(subscription: str) -> Dict[str, Any]:
 
     # --- Service Bus namespaces (geo-DR requires Premium) ------------------
     sbs = arm.list(
-        f"/subscriptions/{subscription}/providers/Microsoft.ServiceBus"
-        f"/namespaces",
+        f"/subscriptions/{subscription}/providers/Microsoft.ServiceBus" f"/namespaces",
         API_VERSIONS["sb"],
     )
     for sb in sbs:
@@ -417,17 +406,13 @@ def survey(subscription: str) -> Dict[str, Any]:
         paired = False
         partner_region = None
         if premium:
-            drs = arm.list(
-                f"{sb['id']}/disasterRecoveryConfigs", API_VERSIONS["sb_dr"]
-            )
+            drs = arm.list(f"{sb['id']}/disasterRecoveryConfigs", API_VERSIONS["sb_dr"])
             for d in drs:
                 if "_error" in d:
                     continue
                 if (d.get("properties", {}).get("role") or "") == "Primary":
                     paired = True
-                    partner = d.get("properties", {}).get(
-                        "partnerNamespace", ""
-                    )
+                    partner = d.get("properties", {}).get("partnerNamespace", "")
                     partner_region = partner.split("/")[4] if partner else None
         resources.append(
             _res(
@@ -536,8 +521,9 @@ def main() -> None:
     ap.add_argument("--publish", action="store_true")
     ap.add_argument(
         "--base-url",
-        default=os.environ.get("DR_INVENTORY_API_BASE_URL",
-                               "https://api.korenet.cloud"),
+        default=os.environ.get(
+            "DR_INVENTORY_API_BASE_URL", "https://api.korenet.cloud"
+        ),
     )
     args = ap.parse_args()
 
@@ -547,7 +533,9 @@ def main() -> None:
 
         subscription = subprocess.run(
             ["az", "account", "show", "--query", "id", "-o", "tsv"],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
 
     inventory = survey(subscription)

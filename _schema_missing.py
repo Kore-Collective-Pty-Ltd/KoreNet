@@ -6,34 +6,34 @@ from _sql_env import connect  # noqa: E402
 
 TABLES = [
     # (former PG db, schema, table) -- resolved to the Azure SQL schema by _sql_schema()
-    ('korenet_fabric', 'public', 'bic_directory'),
-    ('korenet_fabric', 'public', 'mirror_nostro_sync'),
-    ('korenet_fabric', 'public', 'nostro_accounts'),
-    ('korenet_fabric', 'public', 'nostro_ledger'),
-    ('korenet_fabric', 'public', 'nostro_payment_authorizations'),
-    ('korenet_fabric', 'payments_sa', 'clearing_confirmations'),
-    ('korenet_fabric', 'public', 'bankserv_settlement_confirmations'),
-    ('korenet_fabric', 'public', 'StagedTransactions'),
-    ('korenet_fabric', 'public', 'EscrowSettlements'),
-    ('korenet_fabric', 'public', 'ULLSnapshots'),
-    ('korenet_fabric', 'public', 'CardRecords'),
-    ('korenet_fabric', 'public', 'CardTransactions'),
-    ('korenet_fabric', 'public', 'TreasuryRecipients'),
-    ('korenet_fabric', 'public', 'BankAccountPairings'),
-    ('korenet_fabric', 'public', 'credit_lines'),
-    ('korenet_fabric', 'public', 'beneficiaries'),
-    ('korenet_fabric', 'public', 'kore_id_anchors'),
-    ('korenet_fabric', 'public', 'linked_bank_accounts'),
-    ('korenet_fabric', 'public', 'reconciliation_reports'),
-    ('korenet_fabric', 'public', 'regulatory_restrictions'),
-    ('korenet_fabric', 'ledger', 'ledger_accounts'),
-    ('korenet_fabric', 'ledger', 'ledger_entries'),
-    ('korenet_fabric', 'ledger', 'account_balances'),
-    ('postgres', 'genesis_finalization', 'account_records'),
-    ('postgres', 'genesis_finalization', 'institution_records'),
-    ('postgres', 'genesis_finalization', 'vault_records'),
-    ('postgres', 'genesis_finalization', 'treasury_profiles'),
-    ('postgres', 'genesis_audit', 'genesis_audit_entries'),
+    ("korenet_fabric", "public", "bic_directory"),
+    ("korenet_fabric", "public", "mirror_nostro_sync"),
+    ("korenet_fabric", "public", "nostro_accounts"),
+    ("korenet_fabric", "public", "nostro_ledger"),
+    ("korenet_fabric", "public", "nostro_payment_authorizations"),
+    ("korenet_fabric", "payments_sa", "clearing_confirmations"),
+    ("korenet_fabric", "public", "bankserv_settlement_confirmations"),
+    ("korenet_fabric", "public", "StagedTransactions"),
+    ("korenet_fabric", "public", "EscrowSettlements"),
+    ("korenet_fabric", "public", "ULLSnapshots"),
+    ("korenet_fabric", "public", "CardRecords"),
+    ("korenet_fabric", "public", "CardTransactions"),
+    ("korenet_fabric", "public", "TreasuryRecipients"),
+    ("korenet_fabric", "public", "BankAccountPairings"),
+    ("korenet_fabric", "public", "credit_lines"),
+    ("korenet_fabric", "public", "beneficiaries"),
+    ("korenet_fabric", "public", "kore_id_anchors"),
+    ("korenet_fabric", "public", "linked_bank_accounts"),
+    ("korenet_fabric", "public", "reconciliation_reports"),
+    ("korenet_fabric", "public", "regulatory_restrictions"),
+    ("korenet_fabric", "ledger", "ledger_accounts"),
+    ("korenet_fabric", "ledger", "ledger_entries"),
+    ("korenet_fabric", "ledger", "account_balances"),
+    ("postgres", "genesis_finalization", "account_records"),
+    ("postgres", "genesis_finalization", "institution_records"),
+    ("postgres", "genesis_finalization", "vault_records"),
+    ("postgres", "genesis_finalization", "treasury_profiles"),
+    ("postgres", "genesis_audit", "genesis_audit_entries"),
 ]
 
 
@@ -41,9 +41,9 @@ def _sql_schema(db, schema):
     """Former PG (db, schema) -> Azure SQL schema (db/azure-sql/010-012):
     a database's `public` schema becomes the db-derived schema
     (korenet_<x> -> <x>; korenet, postgres verbatim); named schemas are kept."""
-    if schema != 'public':
+    if schema != "public":
         return schema
-    return db[len('korenet_'):] if db.startswith('korenet_') else db
+    return db[len("korenet_") :] if db.startswith("korenet_") else db
 
 
 def _q(name):
@@ -59,19 +59,21 @@ def main():
                 cols = conn.fetch(
                     "SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
                     "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",
-                    sc, tbl
+                    sc,
+                    tbl,
                 )
-                cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(tbl)}')
-                print(f'\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ({cnt} rows) ===')
+                cnt = conn.fetchval(f"SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(tbl)}")
+                print(f"\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ({cnt} rows) ===")
                 for c in cols:
                     print(f'  {c["column_name"]}  {c["data_type"]}')
                 # Sample 1 row
-                row = conn.fetchrow(f'SELECT TOP (1) * FROM {_q(sc)}.{_q(tbl)}')
+                row = conn.fetchrow(f"SELECT TOP (1) * FROM {_q(sc)}.{_q(tbl)}")
                 if row:
-                    print(f'  SAMPLE: {dict(row)}')
+                    print(f"  SAMPLE: {dict(row)}")
             except Exception as e:
-                print(f'\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ERROR: {e} ===')
+                print(f"\n=== {db}.{schema}.{tbl} -> {sc}.{tbl} ERROR: {e} ===")
     finally:
         conn.close()
+
 
 main()

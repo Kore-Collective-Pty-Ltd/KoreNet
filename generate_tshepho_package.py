@@ -9,17 +9,20 @@ import zipfile
 from datetime import datetime
 
 # Load the card issuance result
-with open('/home/ubuntu/repos/KoreNet/docs/cards/tshepho_madisa_card_issuance_20251117_135711.json', 'r') as f:
+with open(
+    "/home/ubuntu/repos/KoreNet/docs/cards/tshepho_madisa_card_issuance_20251117_135711.json",
+    "r",
+) as f:
     issuance_data = json.load(f)
 
-card_data = issuance_data['result']['data']
-card_id = card_data['cardKoreId']
-last4 = card_data['last4']
-holder_name = card_data['holderKoreId']
-holder_email = card_data['metadata']['holderEmail']
+card_data = issuance_data["result"]["data"]
+card_id = card_data["cardKoreId"]
+last4 = card_data["last4"]
+holder_name = card_data["holderKoreId"]
+holder_email = card_data["metadata"]["holderEmail"]
 
 # Create package directory
-package_dir = f'/home/ubuntu/repos/KoreNet/docs/cards/packages'
+package_dir = f"/home/ubuntu/repos/KoreNet/docs/cards/packages"
 os.makedirs(package_dir, exist_ok=True)
 
 # Create card details JSON
@@ -31,15 +34,15 @@ card_details = {
     "holderName": holder_name,
     "holderEmail": holder_email,
     "last4": last4,
-    "expiryMonth": card_data['expiryMonth'],
-    "expiryYear": card_data['expiryYear'],
-    "currency": card_data['currency'],
+    "expiryMonth": card_data["expiryMonth"],
+    "expiryYear": card_data["expiryYear"],
+    "currency": card_data["currency"],
     "status": "Active",
-    "issuedAt": card_data['createdAt'],
+    "issuedAt": card_data["createdAt"],
     "vaultPairing": {
         "vaultId": "BARC-INSTITUTIONAL-7C2D4E6F",
         "vaultName": "Barclays Institutional Vault",
-        "isPrimaryFunding": True
+        "isPrimaryFunding": True,
     },
     "features": {
         "contactless": True,
@@ -47,13 +50,13 @@ card_details = {
         "internationalTransactions": True,
         "onlineTransactions": True,
         "chipAndPin": True,
-        "virtualCard": False
+        "virtualCard": False,
     },
     "limits": {
         "daily": 100000.00,
         "monthly": 1000000.00,
         "perTransaction": 50000.00,
-        "currency": "USD"
+        "currency": "USD",
     },
     "portalAccess": {
         "portalUrl": "https://cards.korenet.cloud",
@@ -62,8 +65,8 @@ card_details = {
         "passwordChangeRequired": True,
         "apiBaseUrl": "https://korecard.korenet.cloud/v1",
         "rateLimit": "1000 requests/hour",
-        "scopes": ["cards:read", "cards:manage", "transactions:read", "balance:read"]
-    }
+        "scopes": ["cards:read", "cards:manage", "transactions:read", "balance:read"],
+    },
 }
 
 # Create README
@@ -121,17 +124,19 @@ For assistance, contact KoreNet Support at support@korenet.cloud
 """
 
 # Create ZIP package
-zip_filename = f'{package_dir}/KoreOne_Black_{holder_name.replace(" ", "_")}_{last4}.zip'
+zip_filename = (
+    f'{package_dir}/KoreOne_Black_{holder_name.replace(" ", "_")}_{last4}.zip'
+)
 
-with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED) as zipf:
+with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
     # Add card details JSON
-    zipf.writestr('card_details.json', json.dumps(card_details, indent=2))
-    
+    zipf.writestr("card_details.json", json.dumps(card_details, indent=2))
+
     # Add README
-    zipf.writestr('README.md', readme_content)
-    
+    zipf.writestr("README.md", readme_content)
+
     # Add issuance record
-    zipf.writestr('issuance_record.json', json.dumps(issuance_data, indent=2))
+    zipf.writestr("issuance_record.json", json.dumps(issuance_data, indent=2))
 
 print(f"✅ Package created: {zip_filename}")
 print(f"   Size: {os.path.getsize(zip_filename)} bytes")

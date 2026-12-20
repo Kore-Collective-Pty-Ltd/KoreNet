@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("EmiratesIslamicBank");
-            
+
             // Load configuration from Azure Key Vault
             LoadConfiguration();
         }
@@ -50,10 +50,10 @@ namespace KoreNet.API.Services
                 {
                     var cifEndpointSecret = client.GetSecret("EIB-CIF-API-ENDPOINT");
                     _cifApiEndpoint = cifEndpointSecret.Value.Value;
-                    
+
                     var cifApiKeySecret = client.GetSecret("EIB-CIF-API-KEY");
                     _cifApiKey = cifApiKeySecret.Value.Value;
-                    
+
                     _logger.LogInformation("✓ Loaded Emirates Islamic Bank CIF API configuration from Azure Key Vault");
                 }
                 catch (Exception ex)
@@ -66,10 +66,10 @@ namespace KoreNet.API.Services
                 {
                     var flexcubeEndpointSecret = client.GetSecret("EIB-FLEXCUBE-ENDPOINT");
                     _flexcubeEndpoint = flexcubeEndpointSecret.Value.Value;
-                    
+
                     var flexcubeApiKeySecret = client.GetSecret("EIB-FLEXCUBE-API-KEY");
                     _flexcubeApiKey = flexcubeApiKeySecret.Value.Value;
-                    
+
                     _logger.LogInformation("✓ Loaded Emirates Islamic Bank Flexcube API configuration from Azure Key Vault");
                 }
                 catch (Exception ex)
@@ -134,7 +134,7 @@ namespace KoreNet.API.Services
                 var request = new HttpRequestMessage(HttpMethod.Post, $"{_flexcubeEndpoint}/api/cif/query");
                 request.Headers.Add("X-API-Key", _flexcubeApiKey);
                 request.Headers.Add("X-Bank-Code", "MEBLAEADXXX");
-                
+
                 var payload = new
                 {
                     accountNumber = accountNumber,
@@ -142,7 +142,7 @@ namespace KoreNet.API.Services
                     includeBoMapping = true,
                     includeBranchDetails = true
                 };
-                
+
                 request.Content = new StringContent(
                     JsonSerializer.Serialize(payload),
                     Encoding.UTF8,
@@ -150,12 +150,12 @@ namespace KoreNet.API.Services
                 );
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var content = await response.Content.ReadAsStringAsync();
                     var cifData = JsonSerializer.Deserialize<FlexcubeCifResponse>(content);
-                    
+
                     return new CifInformation
                     {
                         AccountNumber = accountNumber,
@@ -209,12 +209,12 @@ namespace KoreNet.API.Services
                 request.Headers.Add("X-Bank-Code", "MEBLAEADXXX");
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var content = await response.Content.ReadAsStringAsync();
                     var cifData = JsonSerializer.Deserialize<CifApiResponse>(content);
-                    
+
                     return new CifInformation
                     {
                         AccountNumber = accountNumber,
@@ -283,7 +283,7 @@ namespace KoreNet.API.Services
             {
                 errors.Add("RM code is missing");
             }
-            
+
             if (string.IsNullOrEmpty(cifInfo.RmName))
             {
                 errors.Add("RM name is missing");
@@ -307,7 +307,7 @@ namespace KoreNet.API.Services
             {
                 errors.Add("BO code is missing");
             }
-            
+
             if (string.IsNullOrEmpty(cifInfo.BoName))
             {
                 errors.Add("BO name is missing");
@@ -367,7 +367,7 @@ namespace KoreNet.API.Services
                 var request = new HttpRequestMessage(HttpMethod.Post, $"{_cifApiEndpoint}/api/cif/refresh");
                 request.Headers.Add("Authorization", $"Bearer {_cifApiKey}");
                 request.Headers.Add("X-Bank-Code", "MEBLAEADXXX");
-                
+
                 var payload = new
                 {
                     cifNumber = cifNumber,
@@ -376,7 +376,7 @@ namespace KoreNet.API.Services
                     updateRmMapping = true,
                     updateBoMapping = true
                 };
-                
+
                 request.Content = new StringContent(
                     JsonSerializer.Serialize(payload),
                     Encoding.UTF8,
@@ -384,14 +384,14 @@ namespace KoreNet.API.Services
                 );
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var content = await response.Content.ReadAsStringAsync();
                     var refreshResponse = JsonSerializer.Deserialize<CifRefreshApiResponse>(content);
-                    
+
                     _logger.LogInformation($"✓ CIF refresh request submitted successfully. Ticket: {refreshResponse.TicketNumber}");
-                    
+
                     return new CifRefreshResult
                     {
                         Success = true,
@@ -404,7 +404,7 @@ namespace KoreNet.API.Services
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError($"✗ CIF refresh request failed with status {response.StatusCode}: {errorContent}");
-                    
+
                     return new CifRefreshResult
                     {
                         Success = false,
@@ -428,7 +428,7 @@ namespace KoreNet.API.Services
         public string CifNumber { get; set; }
         public string BranchCode { get; set; }
         public string BranchName { get; set; }
-        
+
         // Relationship Manager
         public string RmCode { get; set; }
         public string RmName { get; set; }
@@ -436,7 +436,7 @@ namespace KoreNet.API.Services
         public string RmPhone { get; set; }
         public string RmTitle { get; set; }
         public string RmDepartment { get; set; }
-        
+
         // Bank Officer
         public string BoCode { get; set; }
         public string BoName { get; set; }
@@ -444,7 +444,7 @@ namespace KoreNet.API.Services
         public string BoPhone { get; set; }
         public string BoTitle { get; set; }
         public string BoDepartment { get; set; }
-        
+
         // Metadata
         public string Source { get; set; }
         public DateTime QueryTimestamp { get; set; }

@@ -140,7 +140,9 @@ PURPOSE_MAP = {
 def purpose(account_type: str) -> str:
     mapped = PURPOSE_MAP.get(account_type, account_type)
     if len(mapped) > 16:
-        raise ValueError(f"purpose '{mapped}' exceeds ledger.accounts.purpose nvarchar(16)")
+        raise ValueError(
+            f"purpose '{mapped}' exceeds ledger.accounts.purpose nvarchar(16)"
+        )
     return mapped
 
 
@@ -434,18 +436,30 @@ def repair_account(ccy: str) -> str:
     return f"MASTER-VAULT-REPAIR-{ccy}"
 
 
-def insert_account(cur, acct: str, account_type: str, name: str,
-                   ccy: str, balance_cents: int, vault_id, meta: str) -> None:
+def insert_account(
+    cur,
+    acct: str,
+    account_type: str,
+    name: str,
+    ccy: str,
+    balance_cents: int,
+    vault_id,
+    meta: str,
+) -> None:
     cur.execute(
         INSERT_ACCOUNT_SQL,
-        (acct, name, purpose(account_type), ccy,
-         f"vault:{vault_id}" if vault_id else None, acct),
+        (
+            acct,
+            name,
+            purpose(account_type),
+            ccy,
+            f"vault:{vault_id}" if vault_id else None,
+            acct,
+        ),
     )
     if balance_cents and (cur.rowcount or 0) > 0:
         credits = balance_cents if balance_cents > 0 else 0
-        cur.execute(
-            INSERT_BALANCE_SQL, (acct, balance_cents, credits, acct)
-        )
+        cur.execute(INSERT_BALANCE_SQL, (acct, balance_cents, credits, acct))
 
 
 def main() -> int:
@@ -495,8 +509,10 @@ def main() -> int:
         schema_notes = []
         cur.execute(TABLE_EXISTS_SQL, ("ledger", "ledger_accounts"))
         if cur.fetchone()[0]:
-            targets = [("ledger", "ledger_accounts", "vault_id"),
-                       ("ledger", "ledger_entries", "vault_id")]
+            targets = [
+                ("ledger", "ledger_accounts", "vault_id"),
+                ("ledger", "ledger_entries", "vault_id"),
+            ]
         else:
             schema_notes.append(
                 "ledger.ledger_accounts absent post-cutover — accounts map to "
@@ -542,24 +558,51 @@ def main() -> int:
                         "correlationId": correlation_id,
                     }
                 )
-                insert_account(cur, acct, "VAULT", f"Vault {vault_id}",
-                               ccy, cents, vault_id, meta)
-                insert_account(cur, src, "SEED_PROVENANCE",
-                               f"Seed provenance {ccy}", ccy, -cents, None, meta)
+                insert_account(
+                    cur, acct, "VAULT", f"Vault {vault_id}", ccy, cents, vault_id, meta
+                )
+                insert_account(
+                    cur,
+                    src,
+                    "SEED_PROVENANCE",
+                    f"Seed provenance {ccy}",
+                    ccy,
+                    -cents,
+                    None,
+                    meta,
+                )
                 ref = f"SEED-{vault_id}-{ccy}"
                 cur.execute(
                     INSERT_ENTRY_SQL,
                     (
-                        f"{ref}-CR", acct, "CREDIT", cents, ccy, cents,
-                        f"Seed credit {vault_id}", ref, ref, vault_id, meta,
+                        f"{ref}-CR",
+                        acct,
+                        "CREDIT",
+                        cents,
+                        ccy,
+                        cents,
+                        f"Seed credit {vault_id}",
+                        ref,
+                        ref,
+                        vault_id,
+                        meta,
                         f"{ref}-CR",
                     ),
                 )
                 cur.execute(
                     INSERT_ENTRY_SQL,
                     (
-                        f"{ref}-DR", src, "DEBIT", cents, ccy, -cents,
-                        f"Seed debit provenance {ccy}", ref, ref, None, meta,
+                        f"{ref}-DR",
+                        src,
+                        "DEBIT",
+                        cents,
+                        ccy,
+                        -cents,
+                        f"Seed debit provenance {ccy}",
+                        ref,
+                        ref,
+                        None,
+                        meta,
                         f"{ref}-DR",
                     ),
                 )
@@ -584,9 +627,16 @@ def main() -> int:
                         "correlationId": correlation_id,
                     }
                 )
-                insert_account(cur, acct, "MASTER_VAULT_REPAIR",
-                               f"Master vault repair contra {ccy}",
-                               ccy, 0, None, meta)
+                insert_account(
+                    cur,
+                    acct,
+                    "MASTER_VAULT_REPAIR",
+                    f"Master vault repair contra {ccy}",
+                    ccy,
+                    0,
+                    None,
+                    meta,
+                )
 
         for e in journal:
             amount = e.get("amount")
@@ -630,22 +680,48 @@ def main() -> int:
                 }
             )
             # migrated source account + master-vault repair leg, balanced pair
-            insert_account(cur, src_acct, "MIGRATED_SOURCE",
-                           f"Migrated source {jid}", ccy, 0, None, meta)
+            insert_account(
+                cur,
+                src_acct,
+                "MIGRATED_SOURCE",
+                f"Migrated source {jid}",
+                ccy,
+                0,
+                None,
+                meta,
+            )
             cur.execute(
                 INSERT_ENTRY_SQL,
                 (
-                    f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
-                    f"Repair credit for unpaired journal {jid}", ref, ref,
-                    None, meta, f"{ref}-CR",
+                    f"{ref}-CR",
+                    src_acct,
+                    "CREDIT",
+                    cents,
+                    ccy,
+                    cents,
+                    f"Repair credit for unpaired journal {jid}",
+                    ref,
+                    ref,
+                    None,
+                    meta,
+                    f"{ref}-CR",
                 ),
             )
             cur.execute(
                 INSERT_ENTRY_SQL,
                 (
-                    f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy,
-                    -cents, f"Master-vault repair debit for journal {jid}",
-                    ref, ref, None, meta, f"{ref}-DR",
+                    f"{ref}-DR",
+                    repair_account(ccy),
+                    "DEBIT",
+                    cents,
+                    ccy,
+                    -cents,
+                    f"Master-vault repair debit for journal {jid}",
+                    ref,
+                    ref,
+                    None,
+                    meta,
+                    f"{ref}-DR",
                 ),
             )
             repaired += 1
@@ -702,25 +778,58 @@ def main() -> int:
                             "resolvedCurrency": ccy,
                         }
                     )
-                    insert_account(cur, repair_account(ccy), "MASTER_VAULT_REPAIR",
-                                   f"Master vault repair contra {ccy}",
-                                   ccy, 0, None, meta)
-                    insert_account(cur, src_acct, "MIGRATED_SOURCE",
-                                   f"Migrated source {jid}", ccy, 0, None, meta)
+                    insert_account(
+                        cur,
+                        repair_account(ccy),
+                        "MASTER_VAULT_REPAIR",
+                        f"Master vault repair contra {ccy}",
+                        ccy,
+                        0,
+                        None,
+                        meta,
+                    )
+                    insert_account(
+                        cur,
+                        src_acct,
+                        "MIGRATED_SOURCE",
+                        f"Migrated source {jid}",
+                        ccy,
+                        0,
+                        None,
+                        meta,
+                    )
                     cur.execute(
                         INSERT_ENTRY_SQL,
                         (
-                            f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
+                            f"{ref}-CR",
+                            src_acct,
+                            "CREDIT",
+                            cents,
+                            ccy,
+                            cents,
                             f"Repair credit for unpaired journal {jid} (source-resolved)",
-                            ref, ref, None, meta, f"{ref}-CR",
+                            ref,
+                            ref,
+                            None,
+                            meta,
+                            f"{ref}-CR",
                         ),
                     )
                     cur.execute(
                         INSERT_ENTRY_SQL,
                         (
-                            f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy,
-                            -cents, f"Master-vault repair debit for journal {jid}",
-                            ref, ref, None, meta, f"{ref}-DR",
+                            f"{ref}-DR",
+                            repair_account(ccy),
+                            "DEBIT",
+                            cents,
+                            ccy,
+                            -cents,
+                            f"Master-vault repair debit for journal {jid}",
+                            ref,
+                            ref,
+                            None,
+                            meta,
+                            f"{ref}-DR",
                         ),
                     )
                 resolved_via_source += 1

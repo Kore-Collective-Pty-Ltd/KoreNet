@@ -6,13 +6,13 @@ namespace KoreNet.Config.Options;
 public class KoreNetOptions
 {
     public const string SectionName = "KoreNet";
-    
+
     public string Environment { get; set; } = "Production";
     public string Version { get; set; } = "7.7.7";
     public string ServiceName { get; set; } = "KoreNet";
     public bool EnableTelemetry { get; set; } = true;
     public bool EnableHealthChecks { get; set; } = true;
-    
+
     public ApiOptions Api { get; set; } = new();
     public FabricOptions Fabric { get; set; } = new();
     public SecurityOptions Security { get; set; } = new();

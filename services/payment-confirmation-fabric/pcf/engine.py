@@ -215,7 +215,9 @@ def evaluate(
     # external finality from internal liquidity movements (defect found
     # 2026-12-03 on XNG-MX78RP6U-DBBFA1DF). Fail closed: no account match,
     # no confirmation.
-    payee_acct = "".join(str(payment.get("payee_account") or "").split()) if payment else ""
+    payee_acct = (
+        "".join(str(payment.get("payee_account") or "").split()) if payment else ""
+    )
     cred = [
         e
         for e in ev.get("statement_entries", [])

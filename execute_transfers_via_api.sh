@@ -18,7 +18,7 @@ curl -X POST "${API_URL}/transfer/vault-to-vault" \
 echo ""
 sleep 2
 
-# Transfer 2: Emirates 50M USD  
+# Transfer 2: Emirates 50M USD
 echo "Transfer 2: Emirates 50M USD"
 TS2=$(date +%s%3N)
 PAYLOAD2='{"fromVaultId":"INF-01-SOV","toVaultId":"EMIRATES-ISLAMIC-50M","amount":50000000,"currency":"USD","beneficiary":{"accountHolder":"KHADIJA ISLAM PERFUME TRADING L.L.C","swift":"MEBLAEAD","accountNumber":"3708501517102"},"reference":"Emirates 50M USD","uetr":"879f9660-00ca-41d2-abfc-60181ef4e71e"}'

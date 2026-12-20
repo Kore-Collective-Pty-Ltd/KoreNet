@@ -9,7 +9,12 @@ from _sql_env import connect  # noqa: E402
 # host/user/password. Azure SQL: korenet_fabric.public -> [fabric].
 conn = connect()
 cur = conn.cursor()
-for tbl in ["uetr_sync_ledger","uv_sync_ledger","rail_sync_ledger","ledger_sync_status"]:
+for tbl in [
+    "uetr_sync_ledger",
+    "uv_sync_ledger",
+    "rail_sync_ledger",
+    "ledger_sync_status",
+]:
     cur.execute(f"SELECT COUNT(*) FROM [fabric].[{tbl}]")
     print(f"{tbl}: {cur.fetchone()[0]}")
 cur.close()

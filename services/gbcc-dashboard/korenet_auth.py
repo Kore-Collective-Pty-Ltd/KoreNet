@@ -751,21 +751,30 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             # ValueError raised by MSAL and are never retried.
             for attempt in range(2):
                 try:
-                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+                    result = msal_app.acquire_token_by_auth_code_flow(
+                        flow, request.args
+                    )
                     break
                 except json.JSONDecodeError as exc:
                     last_exc = exc
                     log.warning(
                         "OAuth token endpoint returned non-JSON response (attempt %d): %s",
-                        attempt + 1, exc,
+                        attempt + 1,
+                        exc,
                     )
                     if attempt == 0:
                         time.sleep(1.5)
                     continue
             if result is None:
-                raise last_exc if last_exc is not None else RuntimeError("token exchange produced no result")
+                raise (
+                    last_exc
+                    if last_exc is not None
+                    else RuntimeError("token exchange produced no result")
+                )
         except json.JSONDecodeError as exc:
-            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
+            log.warning(
+                "OAuth token endpoint returned non-JSON response after retry: %s", exc
+            )
             return redirect(
                 url_for(
                     "korenet_auth.login_page",

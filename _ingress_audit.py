@@ -8,6 +8,7 @@ the deployment wires Redis and Postgres (Azure vs in-memory).
 
 No mutation. No cluster calls. Pure analysis of the JSON snapshot.
 """
+
 from __future__ import annotations
 
 import json
@@ -56,7 +57,9 @@ def deploy_for_service(ns, s):
     for dp in deploy:
         if dp["metadata"]["namespace"] != ns:
             continue
-        labels = ((dp["spec"].get("template") or {}).get("metadata") or {}).get("labels") or {}
+        labels = ((dp["spec"].get("template") or {}).get("metadata") or {}).get(
+            "labels"
+        ) or {}
         if all(labels.get(k) == v for k, v in sel.items()):
             return dp
     return None
@@ -79,16 +82,42 @@ def analyze_deploy(dp):
     blob = " ".join(env_blob).lower() + " " + " ".join(images).lower()
 
     redis = "redis" in blob
-    pg = any(k in blob for k in ["postgres", "postgresql", "pg_connection", "pgconnection", "npgsql", "pg_host", "database_url"])
+    pg = any(
+        k in blob
+        for k in [
+            "postgres",
+            "postgresql",
+            "pg_connection",
+            "pgconnection",
+            "npgsql",
+            "pg_host",
+            "database_url",
+        ]
+    )
     # An Azure-hosted Postgres hostname always contains both "postgres" and
     # "azure", so this single predicate covers it without naming the host.
     pg_azure = "azure" in blob and pg
     inmem = "in-memory" in blob or "inmemory" in blob or "memory_store" in blob
     img = images[0] if images else ""
     low = img.lower()
-    if any(k in low for k in ["nginx", "spa", "frontend", "front-end", "portal", "dashboard", "ui", "web"]):
+    if any(
+        k in low
+        for k in [
+            "nginx",
+            "spa",
+            "frontend",
+            "front-end",
+            "portal",
+            "dashboard",
+            "ui",
+            "web",
+        ]
+    ):
         role = "front-end"
-    elif any(k in low for k in ["api", "server", "backend", "back-end", "svc", "service", "engine"]):
+    elif any(
+        k in low
+        for k in ["api", "server", "backend", "back-end", "svc", "service", "engine"]
+    ):
         role = "back-end"
     else:
         role = "unknown"
@@ -118,19 +147,23 @@ for ing in ingress:
         backends = []
         for p in (r.get("http") or {}).get("paths") or []:
             b = p.get("backend", {}).get("service", {})
-            backends.append({
-                "svc": b.get("name"),
-                "port": (b.get("port") or {}).get("number"),
-                "path": p.get("path", "/"),
-            })
-        host_ingresses[host].append({
-            "ns": m["namespace"],
-            "name": m["name"],
-            "created": m.get("creationTimestamp"),
-            "class": spec.get("ingressClassName"),
-            "tls": host in tls_hosts,
-            "backends": backends,
-        })
+            backends.append(
+                {
+                    "svc": b.get("name"),
+                    "port": (b.get("port") or {}).get("number"),
+                    "path": p.get("path", "/"),
+                }
+            )
+        host_ingresses[host].append(
+            {
+                "ns": m["namespace"],
+                "name": m["name"],
+                "created": m.get("creationTimestamp"),
+                "class": spec.get("ingressClassName"),
+                "tls": host in tls_hosts,
+                "backends": backends,
+            }
+        )
 
 
 def svc_detail(ns, name):
@@ -155,13 +188,19 @@ def report_host(host):
     print(f"\n=== {host} ===")
     print(f"  claiming ingresses: {len(ings)}  (split-brain={len(ings)>1})")
     for i in sorted(ings, key=lambda x: x["created"] or ""):
-        print(f"  - {i['ns']}/{i['name']}  created={i['created']} class={i['class']} tls={i['tls']}")
+        print(
+            f"  - {i['ns']}/{i['name']}  created={i['created']} class={i['class']} tls={i['tls']}"
+        )
         for b in i["backends"]:
             det = svc_detail(i["ns"], b["svc"]) if b["svc"] else {}
             if det.get("externalName"):
-                print(f"      backend {b['svc']}:{b['port']}{b['path']} -> EXTERNALNAME {det['externalName']} (nginx 504-prone)")
+                print(
+                    f"      backend {b['svc']}:{b['port']}{b['path']} -> EXTERNALNAME {det['externalName']} (nginx 504-prone)"
+                )
             else:
-                print(f"      backend {b['svc']}:{b['port']}{b['path']} type={det.get('type')} eps={det.get('endpoints')} selectorless={det.get('selectorless')} img={det.get('image')} redis={det.get('redis')} pg={det.get('postgres')} pgAzure={det.get('postgresAzure')} role={det.get('roleHint')}")
+                print(
+                    f"      backend {b['svc']}:{b['port']}{b['path']} type={det.get('type')} eps={det.get('endpoints')} selectorless={det.get('selectorless')} img={det.get('image')} redis={det.get('redis')} pg={det.get('postgres')} pgAzure={det.get('postgresAzure')} role={det.get('roleHint')}"
+                )
 
 
 if __name__ == "__main__":
@@ -169,14 +208,16 @@ if __name__ == "__main__":
     if args and args[0] == "--host":
         for h in args[1:]:
             # allow substring match
-            matches = [x for x in host_ingresses if args[1] in x] if len(args) == 2 else [h]
+            matches = (
+                [x for x in host_ingresses if args[1] in x] if len(args) == 2 else [h]
+            )
             for mm in matches:
                 report_host(mm)
     elif args and args[0] == "--splitbrains":
         sb = {h: v for h, v in host_ingresses.items() if len(v) > 1}
         print(f"TOTAL hosts={len(host_ingresses)}  split-brain hosts={len(sb)}")
         for h in sorted(sb):
-            nss = sorted({i['ns'] for i in sb[h]})
+            nss = sorted({i["ns"] for i in sb[h]})
             print(f"  {h}  ingresses={len(sb[h])}  ns={nss}")
     else:
         print(f"TOTAL unique hosts={len(host_ingresses)}")

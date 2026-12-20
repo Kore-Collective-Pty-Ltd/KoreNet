@@ -60,9 +60,12 @@ CHART = Path("Infrastructure/edge-nodes/helm/korenet-edge")
 # the same workload pair: bank-agent-node deployment + edge-gateway deployment.
 BANKS: dict[str, dict[str, Any]] = {
     "RB-ONBOARD-SDSBSZMB-001": {
-        "slug": "sdsbszmb", "bic": "SDSBSZMB", "bankCode": "SDS_SZ",
+        "slug": "sdsbszmb",
+        "bic": "SDSBSZMB",
+        "bankCode": "SDS_SZ",
         "legalName": "Eswatini Development and Savings Bank (Swazi Bank)",
-        "namespace": "bank-sdsbszmb", "createNamespace": True,
+        "namespace": "bank-sdsbszmb",
+        "createNamespace": True,
         "gatewayHost": "sdsbszmb.edge.korenet.cloud",
         "requestedAction": "ONBOARD_SDSBSZMB_SHADOW",
         "sbSubscription": "sdsbszmb-ledger-sync",
@@ -73,9 +76,12 @@ BANKS: dict[str, dict[str, Any]] = {
         ],
     },
     "RB-ACTIVATE-SBSWSZMB-001": {
-        "slug": "sbswszmb", "bic": "SBSWSZMB", "bankCode": "SBS_SZ",
+        "slug": "sbswszmb",
+        "bic": "SBSWSZMB",
+        "bankCode": "SBS_SZ",
         "legalName": "SBS Bank Eswatini",
-        "namespace": "bank-sbswszmb", "createNamespace": False,
+        "namespace": "bank-sbswszmb",
+        "createNamespace": False,
         "gatewayHost": "sbs.edge.korenet.cloud",
         "requestedAction": "ACTIVATE_SBSWSZMB_SHADOW",
         "sbSubscription": "sbswszmb-ledger-sync",
@@ -86,9 +92,12 @@ BANKS: dict[str, dict[str, Any]] = {
         ],
     },
     "RB-ONBOARD-SBICSZMX-001": {
-        "slug": "sbicszmx", "bic": "SBICSZMX", "bankCode": "STANDARD_BANK_SZ",
+        "slug": "sbicszmx",
+        "bic": "SBICSZMX",
+        "bankCode": "STANDARD_BANK_SZ",
         "legalName": "Standard Bank Eswatini",
-        "namespace": "bank-sbicszmx", "createNamespace": True,
+        "namespace": "bank-sbicszmx",
+        "createNamespace": True,
         "gatewayHost": "sbicszmx.edge.korenet.cloud",
         "requestedAction": "ONBOARD_SBICSZMX_SHADOW",
         "sbSubscription": "sbicszmx-ledger-sync",
@@ -99,9 +108,12 @@ BANKS: dict[str, dict[str, Any]] = {
         ],
     },
     "RB-ONBOARD-REVOGB21-001": {
-        "slug": "revogb21", "bic": "REVOGB21", "bankCode": "REVO",
+        "slug": "revogb21",
+        "bic": "REVOGB21",
+        "bankCode": "REVO",
         "legalName": "Revolut Ltd",
-        "namespace": "bank-revogb21", "createNamespace": True,
+        "namespace": "bank-revogb21",
+        "createNamespace": True,
         "gatewayHost": "revogb21.edge.korenet.cloud",
         "requestedAction": "ONBOARD_REVOGB21_SHADOW",
         "sbSubscription": "revogb21-ledger-sync",
@@ -112,13 +124,16 @@ BANKS: dict[str, dict[str, Any]] = {
         ],
     },
     "RB-ONBOARD-BBVAESMM-001": {
-        "slug": "bbvaesmm", "bic": "BBVAESMM", "bankCode": "BBV",
+        "slug": "bbvaesmm",
+        "bic": "BBVAESMM",
+        "bankCode": "BBV",
         "legalName": "Banco Bilbao Vizcaya Argentaria, S.A.",
         # westeurope completion runbook - served by rb_onboard_bbvaesmm_001.py,
         # never by this southafricanorth handler (bank dict kept here so the
         # shared provisioning/validation helpers resolve runbookId correctly).
         "externalHandler": True,
-        "namespace": "bank-bbvaesmm", "createNamespace": True,
+        "namespace": "bank-bbvaesmm",
+        "createNamespace": True,
         "gatewayHost": "bbvaesmm.edge.korenet.cloud",
         "requestedAction": "ONBOARD_BBVAESMM_SHADOW",
         "sbSubscription": "bbvaesmm-ledger-sync",
@@ -149,7 +164,9 @@ class ValidationError(ValueError):
     pass
 
 
-def emit(runbook_id: str, status: str, correlation_id: str, reason: str, **extra: object) -> None:
+def emit(
+    runbook_id: str, status: str, correlation_id: str, reason: str, **extra: object
+) -> None:
     print(
         json.dumps(
             {
@@ -170,15 +187,27 @@ def emit(runbook_id: str, status: str, correlation_id: str, reason: str, **extra
     )
 
 
-def run(args: list[str], *, input_text: str | None = None, timeout: int = 600,
-        env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+def run(
+    args: list[str],
+    *,
+    input_text: str | None = None,
+    timeout: int = 600,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        args, input=input_text, capture_output=True, text=True,
-        timeout=timeout, check=False, env=env,
+        args,
+        input=input_text,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+        env=env,
     )
 
 
-def run_helm(args: list[str], *, timeout: int = 600) -> subprocess.CompletedProcess[str]:
+def run_helm(
+    args: list[str], *, timeout: int = 600
+) -> subprocess.CompletedProcess[str]:
     return run(args, timeout=timeout, env={**os.environ, "HELM_DRIVER": "configmap"})
 
 
@@ -187,8 +216,12 @@ def kubectl_arguments(kubeconfig: Path, *args: str) -> list[str]:
 
 
 def _aks_user_credential_url() -> str:
-    subscription_id = os.environ.get("SA_BANK_AKS_SUBSCRIPTION_ID", DEFAULT_SUBSCRIPTION_ID)
-    resource_group = os.environ.get("SA_BANK_AKS_RESOURCE_GROUP", DEFAULT_RESOURCE_GROUP)
+    subscription_id = os.environ.get(
+        "SA_BANK_AKS_SUBSCRIPTION_ID", DEFAULT_SUBSCRIPTION_ID
+    )
+    resource_group = os.environ.get(
+        "SA_BANK_AKS_RESOURCE_GROUP", DEFAULT_RESOURCE_GROUP
+    )
     cluster_name = os.environ.get("SA_BANK_AKS_CLUSTER_NAME", DEFAULT_CLUSTER_NAME)
     for name, value in (
         ("SA_BANK_AKS_SUBSCRIPTION_ID", subscription_id),
@@ -221,24 +254,37 @@ def validate_user_kubeconfig(kubeconfig: Path) -> None:
             raise RuntimeError("AKS user kubeconfig contains an invalid user")
         forbidden = {"client-certificate-data", "client-key-data", "token"} & set(user)
         if forbidden:
-            raise RuntimeError("AKS user kubeconfig contains embedded privileged credentials")
+            raise RuntimeError(
+                "AKS user kubeconfig contains embedded privileged credentials"
+            )
         exec_config = user.get("exec")
-        if not isinstance(exec_config, dict) or exec_config.get("command") != "kubelogin":
-            raise RuntimeError("AKS user kubeconfig is not configured for kubelogin authentication")
+        if (
+            not isinstance(exec_config, dict)
+            or exec_config.get("command") != "kubelogin"
+        ):
+            raise RuntimeError(
+                "AKS user kubeconfig is not configured for kubelogin authentication"
+            )
 
 
 def acquire_aks_user_kubeconfig(destination: Path) -> Path:
     try:
         from azure.identity import DefaultAzureCredential
     except ImportError as exc:
-        raise RuntimeError("azure-identity is required for AKS Workload Identity") from exc
+        raise RuntimeError(
+            "azure-identity is required for AKS Workload Identity"
+        ) from exc
 
     credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
     try:
         token = credential.get_token(AZURE_MANAGEMENT_SCOPE).token
         request = Request(
-            _aks_user_credential_url(), data=b"{}",
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            _aks_user_credential_url(),
+            data=b"{}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
             method="POST",
         )
         with urlopen(request, timeout=30) as response:
@@ -260,8 +306,14 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
         raise RuntimeError("AKS returned an invalid encoded kubeconfig") from exc
 
     conversion = run(
-        ["kubelogin", "convert-kubeconfig", "--login", "workloadidentity",
-         "--kubeconfig", str(destination)],
+        [
+            "kubelogin",
+            "convert-kubeconfig",
+            "--login",
+            "workloadidentity",
+            "--kubeconfig",
+            str(destination),
+        ],
         timeout=30,
     )
     if conversion.returncode != 0:
@@ -275,7 +327,9 @@ def get_azure_management_token() -> str:
     try:
         from azure.identity import DefaultAzureCredential
     except ImportError as exc:
-        raise RuntimeError("azure-identity is required for Azure DNS publication") from exc
+        raise RuntimeError(
+            "azure-identity is required for Azure DNS publication"
+        ) from exc
     credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
     try:
         return credential.get_token(AZURE_MANAGEMENT_SCOPE).token
@@ -283,24 +337,31 @@ def get_azure_management_token() -> str:
         credential.close()
 
 
-def validate_parameters(runbook_id: str, bank: dict[str, Any],
-                        parameters: dict[str, Any]) -> dict[str, Any]:
+def validate_parameters(
+    runbook_id: str, bank: dict[str, Any], parameters: dict[str, Any]
+) -> dict[str, Any]:
     image = parameters.get("image")
     edge_image = parameters.get("edgeGatewayImage")
     if not isinstance(image, str) or not BANK_AGENT_IMAGE_RE.fullmatch(image):
         raise ValidationError(
             "image must be korenetsacr.azurecr.io/bank-agent-node@sha256:<64-hex> (immutable digest)"
         )
-    if not isinstance(edge_image, str) or not EDGE_GATEWAY_IMAGE_RE.fullmatch(edge_image):
+    if not isinstance(edge_image, str) or not EDGE_GATEWAY_IMAGE_RE.fullmatch(
+        edge_image
+    ):
         raise ValidationError(
             "edgeGatewayImage must be korenetsacr.azurecr.io/korenet-edge-gateway@sha256:<64-hex>"
         )
     sb_fqdn = parameters.get("serviceBusNamespaceFqdn")
     if not isinstance(sb_fqdn, str) or not SERVICE_BUS_RE.fullmatch(sb_fqdn):
-        raise ValidationError("serviceBusNamespaceFqdn must be <ns>.servicebus.windows.net")
+        raise ValidationError(
+            "serviceBusNamespaceFqdn must be <ns>.servicebus.windows.net"
+        )
     dns_zone = parameters.get("dnsZoneResourceId")
     if not isinstance(dns_zone, str) or not DNS_ZONE_ID_RE.fullmatch(dns_zone):
-        raise ValidationError("dnsZoneResourceId must be an ARM korenet.cloud dnsZones resource id")
+        raise ValidationError(
+            "dnsZoneResourceId must be an ARM korenet.cloud dnsZones resource id"
+        )
     bindings = parameters.get("bindings")
     if not isinstance(bindings, dict) or not bindings:
         raise ValidationError("bindings must name the CSI secret names/keys to verify")
@@ -311,32 +372,51 @@ def validate_parameters(runbook_id: str, bank: dict[str, Any],
         raise ValidationError(
             f"executionIntentObject.requestedAction must be {bank['requestedAction']}"
         )
-    for flag in ("movesMoney", "financialExecution", "enablesPaymentRails", "linksVaults"):
+    for flag in (
+        "movesMoney",
+        "financialExecution",
+        "enablesPaymentRails",
+        "linksVaults",
+    ):
         if intent.get(flag) is not False:
             raise ValidationError(f"executionIntentObject.{flag} must be false")
     provisioning_endpoint = parameters.get("railsProvisioningEndpoint")
-    if not isinstance(provisioning_endpoint, str) or not RAILS_PROVISIONING_URL_RE.fullmatch(
-        provisioning_endpoint
-    ):
+    if not isinstance(
+        provisioning_endpoint, str
+    ) or not RAILS_PROVISIONING_URL_RE.fullmatch(provisioning_endpoint):
         raise ValidationError(
             "railsProvisioningEndpoint must be an https URL for the rails-provisioning service"
         )
     return {
-        "image": image, "edgeGatewayImage": edge_image,
-        "serviceBusNamespaceFqdn": sb_fqdn, "dnsZoneResourceId": dns_zone,
-        "bindings": bindings, "railsProvisioningEndpoint": provisioning_endpoint,
+        "image": image,
+        "edgeGatewayImage": edge_image,
+        "serviceBusNamespaceFqdn": sb_fqdn,
+        "dnsZoneResourceId": dns_zone,
+        "bindings": bindings,
+        "railsProvisioningEndpoint": provisioning_endpoint,
         "execute": parameters.get("execute") is True,
     }
 
 
-def helm_arguments(namespace: str, release: str, image: str,
-                   service_bus_fqdn: str, dry_run: bool) -> list[str]:
+def helm_arguments(
+    namespace: str, release: str, image: str, service_bus_fqdn: str, dry_run: bool
+) -> list[str]:
     command = [
-        "helm", "upgrade", "--install", release, str(CHART),
-        "--namespace", namespace, "--create-namespace",
-        "--set", f"image={image}",
-        "--set", f"serviceBus.namespaceFqdn={service_bus_fqdn}",
-        "--atomic", "--timeout", "10m",
+        "helm",
+        "upgrade",
+        "--install",
+        release,
+        str(CHART),
+        "--namespace",
+        namespace,
+        "--create-namespace",
+        "--set",
+        f"image={image}",
+        "--set",
+        f"serviceBus.namespaceFqdn={service_bus_fqdn}",
+        "--atomic",
+        "--timeout",
+        "10m",
     ]
     if dry_run:
         command += ["--dry-run=server"]
@@ -357,23 +437,41 @@ def ensure_namespace(kubeconfig: Path, bank: dict[str, Any], execute: bool) -> N
         if existing.returncode != 0:
             if not execute:
                 return
-            create = run(kubectl_arguments(
-                kubeconfig, "create", "namespace", ns,
-                "--dry-run=server", "-o", "name"), timeout=60)
+            create = run(
+                kubectl_arguments(
+                    kubeconfig,
+                    "create",
+                    "namespace",
+                    ns,
+                    "--dry-run=server",
+                    "-o",
+                    "name",
+                ),
+                timeout=60,
+            )
             if create.returncode != 0:
-                raise RuntimeError(f"namespace server dry-run failed: {create.stderr[-500:]}")
-            apply = run(kubectl_arguments(kubeconfig, "create", "namespace", ns), timeout=60)
+                raise RuntimeError(
+                    f"namespace server dry-run failed: {create.stderr[-500:]}"
+                )
+            apply = run(
+                kubectl_arguments(kubeconfig, "create", "namespace", ns), timeout=60
+            )
             if apply.returncode != 0:
                 raise RuntimeError(f"namespace create failed: {apply.stderr[-500:]}")
         return
     # ACTIVATE path: namespace must pre-exist and be empty.
     if existing.returncode != 0:
-        raise RuntimeError(f"namespace {ns} does not exist; ACTIVATE requires the pre-created edge namespace")
+        raise RuntimeError(
+            f"namespace {ns} does not exist; ACTIVATE requires the pre-created edge namespace"
+        )
     all_resources = kubectl_json(
         kubeconfig, "get", "deployments,services,pods", "-n", ns
     )
-    items = [i for i in all_resources.get("items", [])
-             if not (i.get("metadata", {}).get("name", "").startswith("kube"))]
+    items = [
+        i
+        for i in all_resources.get("items", [])
+        if not (i.get("metadata", {}).get("name", "").startswith("kube"))
+    ]
     if items:
         names = [i.get("metadata", {}).get("name", "?") for i in items]
         raise RuntimeError(
@@ -381,8 +479,9 @@ def ensure_namespace(kubeconfig: Path, bank: dict[str, Any], execute: bool) -> N
         )
 
 
-def verify_secret_prerequisites(kubeconfig: Path, namespace: str,
-                              bindings: dict[str, Any]) -> list[dict[str, object]]:
+def verify_secret_prerequisites(
+    kubeconfig: Path, namespace: str, bindings: dict[str, Any]
+) -> list[dict[str, object]]:
     evidence: list[dict[str, object]] = []
     for logical_name, spec in bindings.items():
         secret_name = spec.get("secret") if isinstance(spec, dict) else spec
@@ -398,15 +497,33 @@ def verify_secret_prerequisites(kubeconfig: Path, namespace: str,
     return evidence
 
 
-def verify_rollout(kubeconfig: Path, namespace: str, deployment: str) -> dict[str, object]:
-    status = run(kubectl_arguments(
-        kubeconfig, "rollout", "status", f"deployment/{deployment}",
-        "-n", namespace, "--timeout=600s"), timeout=660)
+def verify_rollout(
+    kubeconfig: Path, namespace: str, deployment: str
+) -> dict[str, object]:
+    status = run(
+        kubectl_arguments(
+            kubeconfig,
+            "rollout",
+            "status",
+            f"deployment/{deployment}",
+            "-n",
+            namespace,
+            "--timeout=600s",
+        ),
+        timeout=660,
+    )
     if status.returncode != 0:
-        raise RuntimeError(f"rollout {deployment} failed: {status.stdout[-500:]} {status.stderr[-500:]}")
+        raise RuntimeError(
+            f"rollout {deployment} failed: {status.stdout[-500:]} {status.stderr[-500:]}"
+        )
     slices = kubectl_json(
-        kubeconfig, "get", "endpointslice", "-n", namespace,
-        "-l", f"kubernetes.io/service-name={deployment}"
+        kubeconfig,
+        "get",
+        "endpointslice",
+        "-n",
+        namespace,
+        "-l",
+        f"kubernetes.io/service-name={deployment}",
     )
     ready = [
         ep.get("addresses")
@@ -428,11 +545,18 @@ def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     )
 
 
-def write_dns_a_record(token: str, dns_zone_resource_id: str, host: str, ipv4: str) -> None:
+def write_dns_a_record(
+    token: str, dns_zone_resource_id: str, host: str, ipv4: str
+) -> None:
     request = Request(
         dns_record_url(dns_zone_resource_id, host),
-        data=json.dumps({"properties": {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]}}).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        data=json.dumps(
+            {"properties": {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]}}
+        ).encode(),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
         method="PUT",
     )
     with urlopen(request, timeout=30) as response:
@@ -443,7 +567,8 @@ def write_dns_a_record(token: str, dns_zone_resource_id: str, host: str, ipv4: s
 def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> None:
     request = Request(
         dns_record_url(dns_zone_resource_id, host),
-        headers={"Authorization": f"Bearer {token}"}, method="DELETE",
+        headers={"Authorization": f"Bearer {token}"},
+        method="DELETE",
     )
     try:
         with urlopen(request, timeout=30):
@@ -455,17 +580,16 @@ def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> Non
 
 def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -> str:
     doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
-    ingress = (
-        doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
-    )
+    ingress = doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
     for item in ingress:
         if item.get("ip"):
             return item["ip"]
     raise RuntimeError(f"service {service} has no LoadBalancer IPv4 yet")
 
 
-def provision_registry_rows(endpoint: str, bank: dict[str, Any],
-                            correlation_id: str) -> dict[str, object]:
+def provision_registry_rows(
+    endpoint: str, bank: dict[str, Any], correlation_id: str
+) -> dict[str, object]:
     """Insert railsync.bank_agent_node rows via rails-provisioning service only."""
     body = {
         "runbookId": next(k for k, v in BANKS.items() if v is bank),
@@ -474,7 +598,9 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
         "rows": [
             {
                 "node_id": node_id,
-                "node_side": "BANK_FACING" if node_id.startswith("bankface.") else "KORENET",
+                "node_side": (
+                    "BANK_FACING" if node_id.startswith("bankface.") else "KORENET"
+                ),
                 "protocol": "korenet.bank-rail",
                 "api_version": "v1",
                 "enabled": True,
@@ -485,8 +611,11 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                 "bank_swift": bank["bic"],
                 "namespace": bank["namespace"],
                 "capabilities": [
-                    "OBSERVE_TRANSACTION", "RETRIEVE_STATEMENT",
-                    "RETRIEVE_BALANCE", "ACKNOWLEDGE_EVENT", "RECONCILE",
+                    "OBSERVE_TRANSACTION",
+                    "RETRIEVE_STATEMENT",
+                    "RETRIEVE_BALANCE",
+                    "ACKNOWLEDGE_EVENT",
+                    "RECONCILE",
                 ],
                 "credential_reference": None,
                 "certificate_reference": None,
@@ -504,10 +633,14 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
         with urlopen(request, timeout=60) as response:
             payload = json.loads(response.read().decode("utf-8"))
             if response.status not in (200, 201, 202):
-                raise RuntimeError(f"rails-provisioning returned {response.status}: {payload}")
+                raise RuntimeError(
+                    f"rails-provisioning returned {response.status}: {payload}"
+                )
             return {"httpStatus": response.status, "response": payload}
     except HTTPError as exc:
-        raise RuntimeError(f"rails-provisioning rejected rows: HTTP {exc.code}") from exc
+        raise RuntimeError(
+            f"rails-provisioning rejected rows: HTTP {exc.code}"
+        ) from exc
 
 
 def main() -> int:
@@ -515,13 +648,21 @@ def main() -> int:
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "")
     bank = BANKS.get(runbook_id)
     if bank is None:
-        emit(runbook_id or "UNKNOWN", "FAILED", correlation_id,
-             "runbookId is not a member of the shared onboarding family")
+        emit(
+            runbook_id or "UNKNOWN",
+            "FAILED",
+            correlation_id,
+            "runbookId is not a member of the shared onboarding family",
+        )
         return 2
     if bank.get("externalHandler"):
-        emit(runbook_id, "FAILED", correlation_id,
-             "runbookId is bound to a dedicated handler (see spec scriptPath); "
-             "this shared southafricanorth handler must not run it")
+        emit(
+            runbook_id,
+            "FAILED",
+            correlation_id,
+            "runbookId is bound to a dedicated handler (see spec scriptPath); "
+            "this shared southafricanorth handler must not run it",
+        )
         return 2
     expected_phrase = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
     if os.environ.get("KORENET_CONFIRMATION_PHRASE") != expected_phrase:
@@ -530,7 +671,12 @@ def main() -> int:
     try:
         parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     except json.JSONDecodeError:
-        emit(runbook_id, "FAILED", correlation_id, "KORENET_RUNBOOK_PARAMETERS is not JSON")
+        emit(
+            runbook_id,
+            "FAILED",
+            correlation_id,
+            "KORENET_RUNBOOK_PARAMETERS is not JSON",
+        )
         return 2
 
     try:
@@ -543,8 +689,13 @@ def main() -> int:
     ns = bank["namespace"]
     agent_deploy = f"bank-{bank['slug']}"
     gateway_deploy = f"edge-{bank['slug']}"
-    evidence: dict[str, Any] = {"runbookId": runbook_id, "correlationId": correlation_id,
-                              "bank": bank["slug"], "namespace": ns, "dryRun": not execute}
+    evidence: dict[str, Any] = {
+        "runbookId": runbook_id,
+        "correlationId": correlation_id,
+        "bank": bank["slug"],
+        "namespace": ns,
+        "dryRun": not execute,
+    }
 
     with tempfile.TemporaryDirectory(prefix=f"{bank['slug']}-onboard-") as workdir:
         kubeconfig = acquire_aks_user_kubeconfig(Path(workdir) / "kubeconfig")
@@ -557,8 +708,13 @@ def main() -> int:
                 (gateway_deploy, resolved["edgeGatewayImage"]),
             ):
                 rendered = run_helm(
-                    helm_arguments(ns, release, image,
-                                   resolved["serviceBusNamespaceFqdn"], dry_run=True),
+                    helm_arguments(
+                        ns,
+                        release,
+                        image,
+                        resolved["serviceBusNamespaceFqdn"],
+                        dry_run=True,
+                    ),
                     timeout=300,
                 )
                 if rendered.returncode != 0:
@@ -579,8 +735,13 @@ def main() -> int:
 
             if not execute:
                 evidence["status"] = "DRY_RUN_PASSED"
-                emit(runbook_id, "COMPLETED", correlation_id,
-                     "dry-run passed; execute=true required for mutation", evidence=evidence)
+                emit(
+                    runbook_id,
+                    "COMPLETED",
+                    correlation_id,
+                    "dry-run passed; execute=true required for mutation",
+                    evidence=evidence,
+                )
                 return 0
 
             for release, image in (
@@ -588,12 +749,19 @@ def main() -> int:
                 (gateway_deploy, resolved["edgeGatewayImage"]),
             ):
                 applied = run_helm(
-                    helm_arguments(ns, release, image,
-                                   resolved["serviceBusNamespaceFqdn"], dry_run=False),
+                    helm_arguments(
+                        ns,
+                        release,
+                        image,
+                        resolved["serviceBusNamespaceFqdn"],
+                        dry_run=False,
+                    ),
                     timeout=660,
                 )
                 if applied.returncode != 0:
-                    raise RuntimeError(f"helm install {release} failed: {applied.stderr[-1000:]}")
+                    raise RuntimeError(
+                        f"helm install {release} failed: {applied.stderr[-1000:]}"
+                    )
                 mutations.append(f"helm:{release}")
 
             evidence["workloads"] = [
@@ -603,8 +771,9 @@ def main() -> int:
 
             ipv4 = gateway_load_balancer_ipv4(kubeconfig, ns, gateway_deploy)
             dns_token = get_azure_management_token()
-            write_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                               bank["gatewayHost"], ipv4)
+            write_dns_a_record(
+                dns_token, resolved["dnsZoneResourceId"], bank["gatewayHost"], ipv4
+            )
             mutations.append("dns")
             evidence["gatewayHost"] = {"host": bank["gatewayHost"], "ipv4": ipv4}
 
@@ -613,9 +782,13 @@ def main() -> int:
             )
             evidence["productionEnabled"] = False
 
-            emit(runbook_id, "COMPLETED", correlation_id,
-                 "shadow-mode onboarding complete; production_enabled=false",
-                 evidence=evidence)
+            emit(
+                runbook_id,
+                "COMPLETED",
+                correlation_id,
+                "shadow-mode onboarding complete; production_enabled=false",
+                evidence=evidence,
+            )
             return 0
         except Exception as exc:  # noqa: BLE001 - exact rollback then report
             rollback_notes: list[str] = []
@@ -623,19 +796,34 @@ def main() -> int:
                 try:
                     if item.startswith("helm:"):
                         release = item.split(":", 1)[1]
-                        run_helm(["helm", "uninstall", release, "--namespace", ns], timeout=300)
+                        run_helm(
+                            ["helm", "uninstall", release, "--namespace", ns],
+                            timeout=300,
+                        )
                         rollback_notes.append(f"uninstalled {release}")
                     elif item == "dns" and dns_token:
-                        delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                                            bank["gatewayHost"])
+                        delete_dns_a_record(
+                            dns_token,
+                            resolved["dnsZoneResourceId"],
+                            bank["gatewayHost"],
+                        )
                         rollback_notes.append("dns record removed")
                     elif item == "namespace":
-                        run(kubectl_arguments(kubeconfig, "delete", "namespace", ns), timeout=300)
+                        run(
+                            kubectl_arguments(kubeconfig, "delete", "namespace", ns),
+                            timeout=300,
+                        )
                         rollback_notes.append("namespace removed")
                 except Exception as rb_exc:  # noqa: BLE001
                     rollback_notes.append(f"{item} rollback failed: {rb_exc}")
-            emit(runbook_id, "FAILED", correlation_id, str(exc),
-                 rollback=rollback_notes, evidence=evidence)
+            emit(
+                runbook_id,
+                "FAILED",
+                correlation_id,
+                str(exc),
+                rollback=rollback_notes,
+                evidence=evidence,
+            )
             return 2
 
 

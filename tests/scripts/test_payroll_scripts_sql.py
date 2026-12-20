@@ -125,7 +125,9 @@ class _Conn:
 @pytest.fixture()
 def fake_sql(monkeypatch):
     """Install a fake ``pyodbc`` and return a controller with ``.log``/``.set``."""
-    state = types.SimpleNamespace(log=[], connects=[], responder=lambda s, p: (None, []))
+    state = types.SimpleNamespace(
+        log=[], connects=[], responder=lambda s, p: (None, [])
+    )
 
     fake = types.ModuleType("pyodbc")
     fake.Error = type("Error", (Exception,), {})
@@ -209,12 +211,41 @@ def test_referenced_tables_exist_in_azure_sql(rel):
 
 def test_extract_crm_accounts_issues_tsql(fake_sql):
     mod = _load("p15_extract_crm", "Scripts/extract_crm_accounts_to_registry.py")
-    cols = ["account_number", "iban", "currency", "account_bic", "account_type",
-            "status", "is_primary", "beneficiary", "beneficiary_bic", "bank_name",
-            "bank_bic", "bank_country"]
-    fake_sql.set(lambda s, p: (cols, [("000111222", "", "ZAR", "TESTZAJJ", "CURRENT",
-                                        "ACTIVE", True, "Synthetic Holder", None,
-                                        "Synthetic Bank", None, "ZA")]))
+    cols = [
+        "account_number",
+        "iban",
+        "currency",
+        "account_bic",
+        "account_type",
+        "status",
+        "is_primary",
+        "beneficiary",
+        "beneficiary_bic",
+        "bank_name",
+        "bank_bic",
+        "bank_country",
+    ]
+    fake_sql.set(
+        lambda s, p: (
+            cols,
+            [
+                (
+                    "000111222",
+                    "",
+                    "ZAR",
+                    "TESTZAJJ",
+                    "CURRENT",
+                    "ACTIVE",
+                    True,
+                    "Synthetic Holder",
+                    None,
+                    "Synthetic Bank",
+                    None,
+                    "ZA",
+                )
+            ],
+        )
+    )
     out = asyncio.run(mod._extract(mod._dsn(None), "ACTIVE"))
     _assert_tsql(fake_sql.log)
     sql, params = fake_sql.log[-1]
@@ -226,19 +257,28 @@ def test_extract_crm_accounts_issues_tsql(fake_sql):
 
 
 @pytest.mark.parametrize(
-    "rel", ["Scripts/generate_all_payroll_payslips.py",
-            "Scripts/rebuild_payroll_payslip_manifest.py"]
+    "rel",
+    [
+        "Scripts/generate_all_payroll_payslips.py",
+        "Scripts/rebuild_payroll_payslip_manifest.py",
+    ],
 )
 def test_build_profile_translates_placeholders_and_keeps_decimal(fake_sql, rel):
     mod = _load("p15_" + Path(rel).stem, rel)
 
     def responder(sql, params):
         if "crm.crm_payroll_employees" in sql:
-            return (["employee_id", "salary_usd", "status"],
-                    [("EMP-T01", Decimal("12345.67"), "ACTIVE")])
-        return (["scheme_code", "value_type", "pct_salary", "effective_value_usd"],
-                [("S1", "PCT_SALARY", Decimal("7.50"), None),
-                 ("S2", "FIXED", None, Decimal("100.10"))])
+            return (
+                ["employee_id", "salary_usd", "status"],
+                [("EMP-T01", Decimal("12345.67"), "ACTIVE")],
+            )
+        return (
+            ["scheme_code", "value_type", "pct_salary", "effective_value_usd"],
+            [
+                ("S1", "PCT_SALARY", Decimal("7.50"), None),
+                ("S2", "FIXED", None, Decimal("100.10")),
+            ],
+        )
 
     fake_sql.set(responder)
     import _sql_env
@@ -262,11 +302,27 @@ def test_build_payroll_eft_upload_reads_crm_and_writes_exact_amounts(
 ):
     monkeypatch.chdir(tmp_path)
     mod = _load("p15_eft", "Scripts/build_payroll_eft_upload.py")
-    fake_sql.set(lambda s, p: (
-        ["employee_id"],
-        [("EMP-T01", "Synthetic One", "000111", "", "fnb", None, None, "ZAR",
-          Decimal("1234.56"), "x@example.invalid", "Ops", "ACTIVE")],
-    ))
+    fake_sql.set(
+        lambda s, p: (
+            ["employee_id"],
+            [
+                (
+                    "EMP-T01",
+                    "Synthetic One",
+                    "000111",
+                    "",
+                    "fnb",
+                    None,
+                    None,
+                    "ZAR",
+                    Decimal("1234.56"),
+                    "x@example.invalid",
+                    "Ops",
+                    "ACTIVE",
+                )
+            ],
+        )
+    )
     mod.main()
     _assert_tsql(fake_sql.log)
     assert "FROM crm.crm_payroll_employees" in fake_sql.log[0][0]
@@ -277,19 +333,50 @@ def test_build_payroll_eft_upload_reads_crm_and_writes_exact_amounts(
 
 def test_emp001_reconciliation_joins_beneficiary_by_id(fake_sql):
     mod = _load("p15_emp001", "Scripts/generate_emp001_honest_reconciliation.py")
-    emp_cols = ["employee_id", "full_name", "account_number", "bank_name",
-                "swift_bic", "branch_code", "currency", "kyc_status",
-                "sanctions_status", "risk_rating", "beneficiary_id"]
-    ben_cols = ["beneficiary_id", "name", "account_number", "bic", "bank_name",
-                "branch_code", "screening_status", "status"]
+    emp_cols = [
+        "employee_id",
+        "full_name",
+        "account_number",
+        "bank_name",
+        "swift_bic",
+        "branch_code",
+        "currency",
+        "kyc_status",
+        "sanctions_status",
+        "risk_rating",
+        "beneficiary_id",
+    ]
+    ben_cols = [
+        "beneficiary_id",
+        "name",
+        "account_number",
+        "bic",
+        "bank_name",
+        "branch_code",
+        "screening_status",
+        "status",
+    ]
 
     def responder(sql, params):
         if "crm.crm_payroll_employees" in sql:
-            return emp_cols, [("EMP-001", "Synthetic", "0", "B", "TESTZAJJ", "1",
-                               "ZAR", "K", "S", "LOW",
-                               "00000000-0000-0000-0000-000000000001")]
-        return ben_cols, [("BEN-T", "Synthetic", "0", "TESTZAJJ", "B", "1",
-                           "CLEAR", "ACTIVE")]
+            return emp_cols, [
+                (
+                    "EMP-001",
+                    "Synthetic",
+                    "0",
+                    "B",
+                    "TESTZAJJ",
+                    "1",
+                    "ZAR",
+                    "K",
+                    "S",
+                    "LOW",
+                    "00000000-0000-0000-0000-000000000001",
+                )
+            ]
+        return ben_cols, [
+            ("BEN-T", "Synthetic", "0", "TESTZAJJ", "B", "1", "CLEAR", "ACTIVE")
+        ]
 
     fake_sql.set(responder)
     emp, ben = asyncio.run(mod.load_db())
@@ -300,10 +387,15 @@ def test_emp001_reconciliation_joins_beneficiary_by_id(fake_sql):
 
 
 def test_emp001_reconciliation_optional_without_connection(monkeypatch):
-    for var in ("KORENET_SQL_CONNECTION_STRING", "SQL_CONNECTION_STRING",
-                "KORENET_CRM_SQL_CONNECTION_STRING", "SQL_SERVER",
-                "ConnectionStrings__SqlConnection", "ConnectionStrings__FabricSqlDb",
-                "ConnectionStrings__KoreNetDb"):
+    for var in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "KORENET_CRM_SQL_CONNECTION_STRING",
+        "SQL_SERVER",
+        "ConnectionStrings__SqlConnection",
+        "ConnectionStrings__FabricSqlDb",
+        "ConnectionStrings__KoreNetDb",
+    ):
         monkeypatch.delenv(var, raising=False)
     mod = _load("p15_emp001_none", "Scripts/generate_emp001_honest_reconciliation.py")
     assert asyncio.run(mod.load_db()) == (None, None)
@@ -338,6 +430,8 @@ def test_verify_crm_cases_uses_object_id(fake_sql, capsys):
     sqls = [s for s, _ in fake_sql.log]
     assert "SELECT DB_NAME()" in sqls
     assert [p for s, p in fake_sql.log if "OBJECT_ID" in s] == [
-        ("crm.crm_cases",), ("crm.crm_case_events",), ("crm.crm_contacts",)
+        ("crm.crm_cases",),
+        ("crm.crm_case_events",),
+        ("crm.crm_contacts",),
     ]
     assert "EXISTS" in capsys.readouterr().out

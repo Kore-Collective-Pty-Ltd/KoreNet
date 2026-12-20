@@ -245,7 +245,9 @@ def test_pyodbc_connect_retries_transient_login_timeout(monkeypatch) -> None:
         SimpleNamespace(connect=connect, OperationalError=OperationalError),
     )
     monkeypatch.setattr(pg_source.time, "sleep", lambda _: None)
-    conn = pg_source._connect_pyodbc("Server=offline;Database=fixture;UID=u;PWD=p", 1501)
+    conn = pg_source._connect_pyodbc(
+        "Server=offline;Database=fixture;UID=u;PWD=p", 1501
+    )
     assert isinstance(conn, Connection)
     assert len(calls) == 2
     assert calls[0][1] == {"autocommit": False, "timeout": 2}

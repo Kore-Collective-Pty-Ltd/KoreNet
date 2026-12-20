@@ -71,8 +71,8 @@ _LEG_INSTRUCTION_BASE = {
     "retryAttempt": os.environ.get("RETRY_ATTEMPT", "1"),
 }
 
-from payment_idempotency import (  # noqa: E402
-    DuplicateSubmission,
+from payment_idempotency import DuplicateSubmission  # noqa: E402
+from payment_idempotency import (
     IndeterminateSubmission,
     PaymentConflict,
     payment_post,
@@ -95,12 +95,17 @@ def gate_pnr_preflight() -> None:
     if not PNR_PREFLIGHT_URL:
         raise RunbookGateError("PNR_PREFLIGHT_URL not configured - fail-CLOSED")
     headers: Dict[str, str] = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get("SENTINEL_BEARER", "")
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
-        req = Request(f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status",
-                      headers=headers, method="GET")
+        req = Request(
+            f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status",
+            headers=headers,
+            method="GET",
+        )
         with urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read())
         if data.get("killSwitchArmed"):
@@ -116,39 +121,59 @@ def gate_pnr_preflight() -> None:
 
 
 def _jwt_token() -> Optional[str]:
-    for name in ("SENTINEL_BEARER", "KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
+    for name in (
+        "SENTINEL_BEARER",
+        "KORENET_PROD_TOKEN",
+        "KORENET_JWT_TOKEN",
+        "JWT_BEARER",
+    ):
         raw = os.environ.get(name, "").strip()
         if raw:
             return raw.removeprefix("Bearer ").strip()
     if os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT_SECRET"):
         try:
             from generate_superadmin_jwt_token import generate_superadmin_jwt_token
+
             return generate_superadmin_jwt_token()
         except Exception:
             return None
     return None
 
 
-def _http_json(method: str, path: str, body: Dict[str, Any], token: str,
-               idem: Optional[tuple] = None) -> Dict[str, Any]:
+def _http_json(
+    method: str,
+    path: str,
+    body: Dict[str, Any],
+    token: str,
+    idem: Optional[tuple] = None,
+) -> Dict[str, Any]:
     import requests
-    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {token}",
-               "X-Runbook-Id": RUNBOOK_ID}
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {token}",
+        "X-Runbook-Id": RUNBOOK_ID,
+    }
     url = f"{API_BASE}{path}"
     try:
         if method == "POST" and idem is not None:
             # Durable (payment_id, instruction) claim before dispatch.
             resp = payment_post(
-                url, payment_id=idem[0], instruction=idem[1],
-                json=body, headers=headers, timeout=60,
+                url,
+                payment_id=idem[0],
+                instruction=idem[1],
+                json=body,
+                headers=headers,
+                timeout=60,
             )
         else:
-            resp = requests.request(method, url, headers=headers,
-                                    json=body, timeout=60)
-    except (DuplicateSubmission, IndeterminateSubmission,
-            PaymentConflict) as exc:
-        return {"status_code": None, "ok": False,
-                "body": {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}}
+            resp = requests.request(method, url, headers=headers, json=body, timeout=60)
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        return {
+            "status_code": None,
+            "ok": False,
+            "body": {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"},
+        }
     try:
         payload = resp.json()
     except Exception:
@@ -156,8 +181,9 @@ def _http_json(method: str, path: str, body: Dict[str, Any], token: str,
     return {"status_code": resp.status_code, "ok": resp.ok, "body": payload}
 
 
-def build_leg_payload(*, leg: Dict[str, str], correlation_id: str,
-                      kore_id: str, uetr: str, reference: str) -> Dict[str, Any]:
+def build_leg_payload(
+    *, leg: Dict[str, str], correlation_id: str, kore_id: str, uetr: str, reference: str
+) -> Dict[str, Any]:
     payload: Dict[str, Any] = {
         "koreId": kore_id,
         "uetr": uetr,
@@ -203,9 +229,12 @@ def parse_parameters(raw: str) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=RUNBOOK_ID)
-    parser.add_argument("--correlation-id", default=os.environ.get("KORENET_CORRELATION_ID"))
-    parser.add_argument("--confirmation-phrase",
-                        default=os.environ.get("KORENET_CONFIRMATION_PHRASE"))
+    parser.add_argument(
+        "--correlation-id", default=os.environ.get("KORENET_CORRELATION_ID")
+    )
+    parser.add_argument(
+        "--confirmation-phrase", default=os.environ.get("KORENET_CONFIRMATION_PHRASE")
+    )
     parser.add_argument("--execute", action="store_true", help="Live rail submissions")
     args = parser.parse_args()
 
@@ -219,14 +248,18 @@ def main() -> int:
         or params.get("correlationId")
         or f"KCSA-FNB-CERT-{uuid.uuid4().hex[:12].upper()}"
     )
-    kore_id = str(params.get("koreId") or f"KORE-CERT-R10-{uuid.uuid4().hex[:10].upper()}")
+    kore_id = str(
+        params.get("koreId") or f"KORE-CERT-R10-{uuid.uuid4().hex[:10].upper()}"
+    )
     uetr = str(params.get("uetr") or str(uuid.uuid4()))
     reference = str(params.get("reference") or f"KCSA-FNB-CERT-R10-{correlation_id}")
 
     print(f"RUNBOOK {RUNBOOK_ID}")
     print(f"correlationId={correlation_id}")
     print(f"mode={'DRY-RUN' if dry_run else 'EXECUTE'}")
-    print("sequencing: runs AFTER RB-CSRB-DISBURSEMENT-001 + CSRB-CURRENCY-VAULT-PAIRING-001")
+    print(
+        "sequencing: runs AFTER RB-CSRB-DISBURSEMENT-001 + CSRB-CURRENCY-VAULT-PAIRING-001"
+    )
 
     if not _confirmation_ok(args.confirmation_phrase):
         raise RunbookGateError(f"Confirmation phrase required: {CONFIRMATION_PHRASE}")
@@ -238,14 +271,25 @@ def main() -> int:
         raise RunbookGateError(f"R{AMOUNT_ZAR} exceeds PayShap limit")
     print(f"  OK amount R{AMOUNT_ZAR:,.2f} within PayShap limit")
 
-    legs = [build_leg_payload(leg=leg, correlation_id=correlation_id,
-                              kore_id=f"{kore_id}-{leg['legId']}", uetr=uetr,
-                              reference=f"{reference}-{leg['legId']}")
-            for leg in LEGS]
-    plan = {"runbookId": RUNBOOK_ID, "correlationId": correlation_id,
-            "dryRun": dry_run, "sourceVault": SOURCE_VAULT,
-            "beneficiary": BENEFICIARY_NAME, "legs": legs,
-            "timestamp": datetime.now(timezone.utc).isoformat()}
+    legs = [
+        build_leg_payload(
+            leg=leg,
+            correlation_id=correlation_id,
+            kore_id=f"{kore_id}-{leg['legId']}",
+            uetr=uetr,
+            reference=f"{reference}-{leg['legId']}",
+        )
+        for leg in LEGS
+    ]
+    plan = {
+        "runbookId": RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "dryRun": dry_run,
+        "sourceVault": SOURCE_VAULT,
+        "beneficiary": BENEFICIARY_NAME,
+        "legs": legs,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
     plan_path = write_evidence("cert_test_plan", plan)
     print(f"  plan: {plan_path}")
 
@@ -261,21 +305,30 @@ def main() -> int:
     idempotency_blocked = []
     for leg, payload in zip(LEGS, legs):
         result = _http_json(
-            "POST", leg["endpoint"], payload, token,
+            "POST",
+            leg["endpoint"],
+            payload,
+            token,
             idem=(
                 f"kcsa-fnb-cert-r10:{leg['legId']}:a{os.environ.get('RETRY_ATTEMPT', '1')}",
-                {**_LEG_INSTRUCTION_BASE, "leg": leg["legId"],
-                 "rail": leg["rail"]},
+                {**_LEG_INSTRUCTION_BASE, "leg": leg["legId"], "rail": leg["rail"]},
             ),
         )
         if isinstance(result["body"], dict) and str(
-                result["body"].get("error", "")).startswith("IDEMPOTENCY_GUARD"):
+            result["body"].get("error", "")
+        ).startswith("IDEMPOTENCY_GUARD"):
             idempotency_blocked.append(leg["legId"])
-        receipt = {"runbookId": RUNBOOK_ID, "legId": leg["legId"],
-                   "correlationId": correlation_id, "httpStatus": result["status_code"],
-                   "response": result["body"],
-                   "timestamp": datetime.now(timezone.utc).isoformat()}
-        receipt_path = write_evidence(f"{leg['rail'].lower()}_submission_receipt", receipt)
+        receipt = {
+            "runbookId": RUNBOOK_ID,
+            "legId": leg["legId"],
+            "correlationId": correlation_id,
+            "httpStatus": result["status_code"],
+            "response": result["body"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        receipt_path = write_evidence(
+            f"{leg['rail'].lower()}_submission_receipt", receipt
+        )
         print(f"  {leg['legId']}: HTTP {result['status_code']} -> {receipt_path}")
         if not result["ok"]:
             failures.append((leg["legId"], result["status_code"], result["body"]))
@@ -285,9 +338,7 @@ def main() -> int:
     record_script_decision(
         scope=f"{RUNBOOK_ID}:{correlation_id}",
         decision=(
-            "fail_closed"
-            if (failures or idempotency_blocked)
-            else "accept_for_purpose"
+            "fail_closed" if (failures or idempotency_blocked) else "accept_for_purpose"
         ),
         rule_id="kcsa_fnb_cert_test_r10.execute",
         evidence_ref=uetr if not (failures or idempotency_blocked) else "",
@@ -305,8 +356,12 @@ def main() -> int:
         raise RunbookGateError(
             "Certification test legs failed: "
             + json.dumps([{"leg": f[0], "http": f[1]} for f in failures])
-            + (f" idempotency_blocked={idempotency_blocked}"
-               if idempotency_blocked else ""))
+            + (
+                f" idempotency_blocked={idempotency_blocked}"
+                if idempotency_blocked
+                else ""
+            )
+        )
     print("EXECUTE complete - all 3 rails submitted")
     return 0
 

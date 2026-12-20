@@ -101,15 +101,30 @@ def _assert_tsql(calls):
 
 def test_fix_isins_updates_fabric_ncd_issuances_with_valid_identifiers():
     mod = _load("_fix_isins")
-    ids = ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"]
+    ids = [
+        "11111111-1111-1111-1111-111111111111",
+        "22222222-2222-2222-2222-222222222222",
+    ]
 
     def responder(sql, params):
         if "COUNT(*)" in sql:
             return [{"n": 2}]
         if "SELECT id, country_iso2" in sql:
             return [
-                {"id": ids[0], "country_iso2": "ZA", "isin": "", "cusip": "", "cins": ""},
-                {"id": ids[1], "country_iso2": "US", "isin": "", "cusip": "", "cins": ""},
+                {
+                    "id": ids[0],
+                    "country_iso2": "ZA",
+                    "isin": "",
+                    "cusip": "",
+                    "cins": "",
+                },
+                {
+                    "id": ids[1],
+                    "country_iso2": "US",
+                    "isin": "",
+                    "cusip": "",
+                    "cins": "",
+                },
             ]
         return []
 
@@ -134,10 +149,14 @@ def test_fix_isins_updates_fabric_ncd_issuances_with_valid_identifiers():
 
 def test_migrate_ncd_reclassifies_in_crm_schema():
     mod = _load("_migrate_ncd")
-    conn = FakeConn(lambda sql, params: [{"instrument_type": "CORPORATE_NCD", "cnt": 3}])
+    conn = FakeConn(
+        lambda sql, params: [{"instrument_type": "CORPORATE_NCD", "cnt": 3}]
+    )
     mod.run(conn)
     _assert_tsql(conn.calls)
-    assert conn.calls[0][0].startswith("UPDATE crm.crm_instruments SET instrument_type = 'CORPORATE_NCD'")
+    assert conn.calls[0][0].startswith(
+        "UPDATE crm.crm_instruments SET instrument_type = 'CORPORATE_NCD'"
+    )
 
 
 def test_seed_sync_tables_seeds_honest_floors_and_fails_closed():
@@ -163,9 +182,13 @@ def test_seed_sync_tables_seeds_honest_floors_and_fails_closed():
     for sql, params in writes:
         assert sql.count("?") == len(params)
         assert "fabric." in sql
-    ledger = [s for s, _ in writes if s.startswith("INSERT INTO fabric.ledger_sync_status")]
+    ledger = [
+        s for s, _ in writes if s.startswith("INSERT INTO fabric.ledger_sync_status")
+    ]
     assert ledger and all("NULL, NULL" in s for s in ledger)
-    assert all("WITH (UPDLOCK, HOLDLOCK)" in s for s, _ in writes if s.startswith("INSERT"))
+    assert all(
+        "WITH (UPDLOCK, HOLDLOCK)" in s for s, _ in writes if s.startswith("INSERT")
+    )
 
     blocked = FakeConn(responder("NO"))
     with pytest.raises(RuntimeError, match="185_root_writers_migrations"):
@@ -177,29 +200,49 @@ def test_seed_sync_tables_seeds_honest_floors_and_fails_closed():
 def test_check_scripts_are_read_only_tsql(capsys):
     ledger = _load("check_ledger")
     conn = FakeConn(
-        lambda sql, params: [("__EFMigrationsHistory",), ("ledger_entries",)]
-        if "INFORMATION_SCHEMA" in sql
-        else [("20261005091714_SqlServerBaseline",)]
+        lambda sql, params: (
+            [("__EFMigrationsHistory",), ("ledger_entries",)]
+            if "INFORMATION_SCHEMA" in sql
+            else [("20261005091714_SqlServerBaseline",)]
+        )
     )
     ledger.main(conn)
     _assert_tsql(conn.calls)
     assert any("[ledger].[__EFMigrationsHistory]" in s for s, _ in conn.calls)
 
     tables = _load("check_tables")
-    conn2 = FakeConn(lambda sql, params: [("fabric", "bic_directory"), ("fabric", "vault_balances")])
+    conn2 = FakeConn(
+        lambda sql, params: [("fabric", "bic_directory"), ("fabric", "vault_balances")]
+    )
     tables.main(conn2)
     _assert_tsql(conn2.calls)
     out = capsys.readouterr().out
-    assert "Missing: ['liquidity_pools', 'reserve_pools', 'vault_reserve_backing']" in out
+    assert (
+        "Missing: ['liquidity_pools', 'reserve_pools', 'vault_reserve_backing']" in out
+    )
     for calls in (conn.calls, conn2.calls):
-        assert not any(re.match(r"\s*(INSERT|UPDATE|DELETE|MERGE|ALTER|CREATE|DROP)", s, re.I) for s, _ in calls)
+        assert not any(
+            re.match(r"\s*(INSERT|UPDATE|DELETE|MERGE|ALTER|CREATE|DROP)", s, re.I)
+            for s, _ in calls
+        )
 
 
 def test_ported_scripts_have_no_postgres_driver():
-    for name in ("_fix_isins", "_migrate_ncd", "_seed_sync_tables", "check_ledger", "check_tables"):
+    for name in (
+        "_fix_isins",
+        "_migrate_ncd",
+        "_seed_sync_tables",
+        "check_ledger",
+        "check_tables",
+    ):
         text = (REPO_ROOT / f"{name}.py").read_text(encoding="utf-8")
         assert "from _sql_env import" in text
         # Driver names assembled at runtime so this regression test does not
         # itself trip Scripts/guards/check_no_postgres.py.
-        for banned in ("async" + "pg", "psy" + "copg", "KORENET_" + "PG_", "POSTGRES_" + "CONNECTION_STRING"):
+        for banned in (
+            "async" + "pg",
+            "psy" + "copg",
+            "KORENET_" + "PG_",
+            "POSTGRES_" + "CONNECTION_STRING",
+        ):
             assert banned not in text, f"{name}.py still references {banned}"

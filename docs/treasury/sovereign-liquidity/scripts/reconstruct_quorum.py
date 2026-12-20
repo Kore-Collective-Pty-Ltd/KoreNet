@@ -1,4 +1,5 @@
 """Reconstruct sovereign liquidity quorum evidence from APPROVAL_PLAYBOOK (non-executable)."""
+
 from __future__ import annotations
 
 import argparse
@@ -8,7 +9,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-_EVIDENCE_BASE = Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", ""))
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
 SIGNATURES = EVIDENCE / "signatures"
 
@@ -100,7 +105,9 @@ def _ensure_key_ceremony_log() -> dict:
     if CEREMONY_PATH.is_file():
         return _read_json(CEREMONY_PATH)
     CEREMONY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CEREMONY_PATH.write_text(json.dumps(DEFAULT_CEREMONY, indent=2) + "\n", encoding="utf-8")
+    CEREMONY_PATH.write_text(
+        json.dumps(DEFAULT_CEREMONY, indent=2) + "\n", encoding="utf-8"
+    )
     return DEFAULT_CEREMONY
 
 
@@ -125,7 +132,11 @@ def _multisig_roster_from_ceremony(ceremony: dict) -> dict:
         "roster": roster,
         "phaseQuorumRef": "signatures/phase-quorum-v1.json",
         "keyCeremonyRef": "signatures/key-ceremony-log-v1.json",
-        "signers": [p.get("signerId") for p in ceremony.get("participants") or [] if p.get("signerId")],
+        "signers": [
+            p.get("signerId")
+            for p in ceremony.get("participants") or []
+            if p.get("signerId")
+        ],
     }
 
 
@@ -200,11 +211,15 @@ def reconstruct_quorum(*, wire_ceremony: bool = False) -> dict:
             roster_doc = _multisig_roster_from_ceremony(ceremony)
         else:
             roster_doc = _multisig_roster_template()
-        roster_path.write_text(json.dumps(roster_doc, indent=2) + "\n", encoding="utf-8")
+        roster_path.write_text(
+            json.dumps(roster_doc, indent=2) + "\n", encoding="utf-8"
+        )
         wrote_roster = True
 
     if not quorum_sealed:
-        phase_quorum_path.write_text(json.dumps(PHASE_QUORUM_DOC, indent=2) + "\n", encoding="utf-8")
+        phase_quorum_path.write_text(
+            json.dumps(PHASE_QUORUM_DOC, indent=2) + "\n", encoding="utf-8"
+        )
         wrote_quorum = True
 
     approval_count = _update_approval_records()
@@ -215,13 +230,19 @@ def reconstruct_quorum(*, wire_ceremony: bool = False) -> dict:
         "wroteRoster": wrote_roster,
         "wrotePhaseQuorum": wrote_quorum,
         "ceremonyCreated": ceremony_created,
-        "ceremonyPath": str(CEREMONY_PATH.relative_to(ROOT)) if CEREMONY_PATH.is_relative_to(ROOT) else str(CEREMONY_PATH),
+        "ceremonyPath": (
+            str(CEREMONY_PATH.relative_to(ROOT))
+            if CEREMONY_PATH.is_relative_to(ROOT)
+            else str(CEREMONY_PATH)
+        ),
         "approvalRecordsUpdated": approval_count,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Reconstruct sovereign liquidity quorum evidence")
+    parser = argparse.ArgumentParser(
+        description="Reconstruct sovereign liquidity quorum evidence"
+    )
     parser.add_argument(
         "--wire-ceremony",
         action="store_true",

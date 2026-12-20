@@ -295,7 +295,11 @@ def _tenant_session_for_request(
 
 def _base_url(request: Request) -> str:
     scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.hostname
+    host = (
+        request.headers.get("x-forwarded-host")
+        or request.headers.get("host")
+        or request.url.hostname
+    )
     return f"{scheme}://{host}"
 
 
@@ -393,9 +397,7 @@ def init(app: FastAPI, *, tenants: dict, resolve_tenant=None) -> None:
             return _signin_error("OAuth session expired — please sign in again")
 
         try:
-            result = _msal_app().acquire_token_by_auth_code_flow(
-                record["flow"], params
-            )
+            result = _msal_app().acquire_token_by_auth_code_flow(record["flow"], params)
         except ValueError as exc:
             log.warning("M365 callback validation failed: %s", exc)
             return _signin_error("State mismatch — possible CSRF")
@@ -415,7 +417,9 @@ def init(app: FastAPI, *, tenants: dict, resolve_tenant=None) -> None:
         audience = record.get("audience", "operator")
         next_url = _safe_next(record.get("next", ""))
         if audience == "tenant":
-            host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+            host = request.headers.get("x-forwarded-host") or request.headers.get(
+                "host"
+            )
             session_payload = _tenant_session_for_request(
                 upn, host, tenants, resolve_tenant
             )

@@ -67,7 +67,7 @@
 2026-11-09 14:09:06,377 - INFO - \u2705 Audit pack generated: M1_Funds_Audit_Pack_20261109_140906.json
 2026-11-09 14:09:06,378 - INFO - \u2705 Summary generated: M1_Funds_Audit_Summary_20261109_140906.txt
 2026-11-09 14:09:06,378 - INFO - ================================================================================
-2026-11-09 14:09:06,378 - ERROR - \u274c M1 SETTLEMENT INCOMPLETE  one or more legs failed
+2026-11-09 14:09:06,378 - ERROR - \u274c M1 SETTLEMENT INCOMPLETE  one or more legs failed
 2026-11-09 14:09:06,378 - INFO - ================================================================================
 2026-11-09 14:09:06,378 - INFO - Ledger: KV-LEDGER-20170628-001
 2026-11-09 14:09:06,378 - INFO - Transaction: 17-0628-789-US-1
@@ -80,5 +80,5 @@
 2026-11-09 14:09:06,378 - INFO - KoreNet Broadcast ID: SQL-KNET-876C865B
 2026-11-09 14:09:06,378 - INFO - Blockchain Anchor: None
 2026-11-09 14:09:06,378 - INFO - Audit Pack: M1_Funds_Audit_Pack_20261109_140906.json, M1_Funds_Audit_Summary_20261109_140906.txt
-2026-11-09 14:09:06,378 - INFO - Status: FAILED  see per-leg results above
+2026-11-09 14:09:06,378 - INFO - Status: FAILED  see per-leg results above
 2026-11-09 14:09:06,378 - INFO - ================================================================================

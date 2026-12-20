@@ -1,4 +1,5 @@
 """Read-only APPROVAL_PLAYBOOK execution report generator (non-executable)."""
+
 from __future__ import annotations
 
 import json
@@ -8,15 +9,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 PACK = ROOT / "docs/treasury/sovereign-liquidity"
-_EVIDENCE_BASE = Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"])
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
-REPORT = (EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK) / "APPROVAL_PLAYBOOK_EXECUTION.md"
+REPORT = (
+    EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK
+) / "APPROVAL_PLAYBOOK_EXECUTION.md"
 
 
 def main() -> None:
     now = datetime.now(timezone.utc)
     corr = f"sl-approval-playbook-{now.strftime('%Y%m%d')}-exec-confirmed"
-    playbook = (PACK / "APPROVAL_PLAYBOOK.md").read_text(encoding="utf-8", errors="replace")
+    playbook = (PACK / "APPROVAL_PLAYBOOK.md").read_text(
+        encoding="utf-8", errors="replace"
+    )
 
     phase_dirs = {
         f"phase-{c}": (EVIDENCE / "signatures" / f"phase-{c}").is_dir() for c in "abcde"
@@ -30,15 +39,25 @@ def main() -> None:
             pending += 1
 
     artifacts = {
-        "multisig-roster-v1.json": (EVIDENCE / "signatures/multisig-roster-v1.json").exists(),
+        "multisig-roster-v1.json": (
+            EVIDENCE / "signatures/multisig-roster-v1.json"
+        ).exists(),
         "pool-catalogue-v1.json": (EVIDENCE / "pools/catalogue-v1.json").exists(),
-        "exchange-envelope-v1.json": (EVIDENCE / "exchanges/exchange-envelope-v1.json").exists(),
-        "deployed-vs-reserved-v1.json": (EVIDENCE / "vaults/deployed-vs-reserved-v1.json").exists(),
-        "corridor-register-v1.json": (EVIDENCE / "bridges/corridor-register-v1.json").exists(),
+        "exchange-envelope-v1.json": (
+            EVIDENCE / "exchanges/exchange-envelope-v1.json"
+        ).exists(),
+        "deployed-vs-reserved-v1.json": (
+            EVIDENCE / "vaults/deployed-vs-reserved-v1.json"
+        ).exists(),
+        "corridor-register-v1.json": (
+            EVIDENCE / "bridges/corridor-register-v1.json"
+        ).exists(),
     }
 
     phases_complete = approved > 0 and pending == 0
-    overall = all(phase_dirs.values()) and all(artifacts.values()) and "SPENDABLE" in playbook
+    overall = (
+        all(phase_dirs.values()) and all(artifacts.values()) and "SPENDABLE" in playbook
+    )
     spendable = False
 
     def yn(ok: bool) -> str:

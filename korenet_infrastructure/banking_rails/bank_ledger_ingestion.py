@@ -78,6 +78,7 @@ def _resolve_bank_id(bic: str) -> str:
     except Exception:  # noqa: BLE001 - unprofiled banks fall back to the BIC
         return bic_key
 
+
 # Two-decimal money quantum (minor units). Instruments requiring more precision
 # must raise rather than silently truncate.
 _CENTS = Decimal("0.01")
@@ -386,7 +387,13 @@ def statement_from_api(
 
     raw_entries = (
         _pick(
-            body, "transactions", "entries", "entry", "statementEntries", "Ntry", "transaction"
+            body,
+            "transactions",
+            "entries",
+            "entry",
+            "statementEntries",
+            "Ntry",
+            "transaction",
         )
         or []
     )
@@ -591,9 +598,7 @@ def _forward_to_bank_agent(
     ledger-sync worker, and invokes the inward-confirmation callback. Returns
     False on refusal or transport failure — never raises; the caller reports.
     """
-    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
-        "utf-8"
-    )
+    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
     request = urllib.request.Request(
         url,
         data=body,

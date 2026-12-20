@@ -48,8 +48,7 @@ def _load_parties() -> list[dict]:
 
 
 def _http(url: str, *, method="GET", body=None, headers=None, timeout=30):
-    req = urllib.request.Request(url, data=body, method=method,
-                                 headers=headers or {})
+    req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace")[:2000]
@@ -76,8 +75,9 @@ def _send_sentinel_event(conn: str, envelope: dict) -> tuple[bool, str]:
     except ImportError:
         return False, "azure-servicebus package not installed"
     try:
-        msg = ServiceBusMessage(json.dumps(envelope).encode("utf-8"),
-                                subject="convergence.mission")
+        msg = ServiceBusMessage(
+            json.dumps(envelope).encode("utf-8"), subject="convergence.mission"
+        )
         with ServiceBusClient.from_connection_string(conn) as c:
             with c.get_topic_sender(SENTINEL_TOPIC) as s:
                 s.send_messages(msg)
@@ -88,8 +88,10 @@ def _send_sentinel_event(conn: str, envelope: dict) -> tuple[bool, str]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description="M07 world convergence handoff")
-    p.add_argument("--api-base", default=os.environ.get(
-        "DSM_API_BASE", "https://api.korenet.cloud"))
+    p.add_argument(
+        "--api-base",
+        default=os.environ.get("DSM_API_BASE", "https://api.korenet.cloud"),
+    )
     p.add_argument("--output-json", default="")
     p.add_argument("--correlation-id", default=str(uuid.uuid4()))
     args = p.parse_args()
@@ -120,61 +122,85 @@ def main() -> int:
             f"{api}/api/v1/usetttl/statements",
             method="POST",
             body=json.dumps(stmt).encode("utf-8"),
-            headers={"Content-Type": "application/json",
-                     "X-Correlation-Id": corr},
+            headers={"Content-Type": "application/json", "X-Correlation-Id": corr},
         )
         evidence["partyStatements"].append(
-            {"bic": party["bic"], "httpStatus": code,
-             "accepted": 200 <= code < 300,
-             "detail": resp[:300]})
+            {
+                "bic": party["bic"],
+                "httpStatus": code,
+                "accepted": 200 <= code < 300,
+                "detail": resp[:300],
+            }
+        )
 
     # 2. Dragon mission envelope into sentinel-events (bus path).
-    conn = os.environ.get("SERVICEBUS_CONNECTION_STRING") or \
-        os.environ.get("AZURE_SERVICEBUS_BOND_CONNECTION_STRING", "")
+    conn = os.environ.get("SERVICEBUS_CONNECTION_STRING") or os.environ.get(
+        "AZURE_SERVICEBUS_BOND_CONNECTION_STRING", ""
+    )
     if not conn:
-        evidence["sentinelPublish"] = {"ok": False,
-                                       "error": "SERVICEBUS_CONNECTION_STRING not set"}
+        evidence["sentinelPublish"] = {
+            "ok": False,
+            "error": "SERVICEBUS_CONNECTION_STRING not set",
+        }
     else:
-        ok, detail = _send_sentinel_event(conn, {
-            "eventType": "CONVERGENCE_MISSION_INJECTED",
-            "missionId": DRAGON_MISSION,
-            "correlationId": corr,
-            "injectedAt": datetime.now(timezone.utc).isoformat(),
-            "partyCount": len(parties),
-        })
-        evidence["sentinelPublish"] = {"ok": ok, "detail": detail,
-                                       "topic": SENTINEL_TOPIC}
+        ok, detail = _send_sentinel_event(
+            conn,
+            {
+                "eventType": "CONVERGENCE_MISSION_INJECTED",
+                "missionId": DRAGON_MISSION,
+                "correlationId": corr,
+                "injectedAt": datetime.now(timezone.utc).isoformat(),
+                "partyCount": len(parties),
+            },
+        )
+        evidence["sentinelPublish"] = {
+            "ok": ok,
+            "detail": detail,
+            "topic": SENTINEL_TOPIC,
+        }
 
     # 3. Live orchestration probes (read-only + dry-run only; mutating calls
     #    are expected to fail under documented split-brain until M02 lands).
     for name, method, path, body in [
         ("apiReady", "GET", "/health/ready", None),
         ("fleetHeartbeats", "GET", "/api/v1/fleet/agents/heartbeats", None),
-        ("governanceDryRun", "POST",
-         "/api/v1/fleet/governance/status-check/dry-run", b"{}"),
+        (
+            "governanceDryRun",
+            "POST",
+            "/api/v1/fleet/governance/status-check/dry-run",
+            b"{}",
+        ),
     ]:
-        code, resp = _http(f"{api}{path}", method=method, body=body,
-                           headers={"X-Correlation-Id": corr})
+        code, resp = _http(
+            f"{api}{path}", method=method, body=body, headers={"X-Correlation-Id": corr}
+        )
         evidence["calls"].append(
-            {"name": name, "httpStatus": code, "detail": resp[:300]})
+            {"name": name, "httpStatus": code, "detail": resp[:300]}
+        )
 
     accepted = sum(1 for s in evidence["partyStatements"] if s["accepted"])
     evidence["summary"] = {
         "parties": len(parties),
         "statementsAccepted": accepted,
         "statementsRejected": len(parties) - accepted,
-        "sentinelPublished": bool(evidence["sentinelPublish"]
-                                and evidence["sentinelPublish"]["ok"]),
+        "sentinelPublished": bool(
+            evidence["sentinelPublish"] and evidence["sentinelPublish"]["ok"]
+        ),
     }
-    evidence["status"] = "COMPLETED_WITH_EXCEPTIONS" if (
-        accepted < len(parties) or not evidence["summary"]["sentinelPublished"]
-    ) else "COMPLETED"
+    evidence["status"] = (
+        "COMPLETED_WITH_EXCEPTIONS"
+        if (accepted < len(parties) or not evidence["summary"]["sentinelPublished"])
+        else "COMPLETED"
+    )
 
     text = json.dumps(evidence, indent=2)
     print(text)
     out = args.output_json or str(
-        REPO / "deployments" / "sovereign_evidence"
-        / f"world-convergence-handoff-{corr[:8]}.json")
+        REPO
+        / "deployments"
+        / "sovereign_evidence"
+        / f"world-convergence-handoff-{corr[:8]}.json"
+    )
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(text, encoding="utf-8")
     print(f"evidence -> {out}", file=sys.stderr)

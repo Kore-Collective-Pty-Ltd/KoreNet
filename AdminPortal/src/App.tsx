@@ -143,7 +143,7 @@ const App: React.FC = () => {
 
   const handleLogin = async (credentials: { username: string; password: string }) => {
     const apiBaseUrl = API_BASE_URL;
-    
+
     try {
       const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
         method: 'POST',
@@ -162,7 +162,7 @@ const App: React.FC = () => {
       }
 
       const authResponse = await response.json();
-      
+
       const user: User = {
         id: authResponse.userId || authResponse.id,
         username: authResponse.username || credentials.username,
@@ -174,7 +174,7 @@ const App: React.FC = () => {
       };
 
       const token = authResponse.token || authResponse.accessToken;
-      
+
       if (!token) {
         throw new Error('No authentication token received from server');
       }
@@ -244,68 +244,68 @@ const App: React.FC = () => {
     <Router>
       <div className="admin-app">
         <a className="portal-skip-link" href="#portal-main">Skip to main content</a>
-        <Navigation 
+        <Navigation
           onPageChange={setCurrentPage}
           user={authState.user!}
           onLogout={handleLogout}
           notifications={notifications}
           signalRStatus={signalRStatus}
         />
-        
-        <EmbeddedAIAssistant 
+
+        <EmbeddedAIAssistant
           pageContext={currentPage}
           userAction={lastUserAction}
           onSuggestionApplied={handleAISuggestion}
           user={authState.user!}
         />
-        
+
         <main className="admin-main-content" id="portal-main" tabIndex={-1}>
           <Routes>
-            <Route 
-              path="/dashboard" 
+            <Route
+              path="/dashboard"
               element={
-                <AdminDashboard 
+                <AdminDashboard
                   user={authState.user!}
                   onUserAction={updateUserAction}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/users" 
+            <Route
+              path="/users"
               element={
-                <UserManagement 
+                <UserManagement
                   user={authState.user!}
                   onUserAction={updateUserAction}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/security" 
+            <Route
+              path="/security"
               element={
-                <SecurityRights 
+                <SecurityRights
                   user={authState.user!}
                   onUserAction={updateUserAction}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/monitoring" 
+            <Route
+              path="/monitoring"
               element={
-                <SystemMonitoring 
+                <SystemMonitoring
                   user={authState.user!}
                   onUserAction={updateUserAction}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/approvals-console" 
+            <Route
+              path="/approvals-console"
               element={
-                <TransferApprovalDashboard 
+                <TransferApprovalDashboard
                   user={authState.user!}
                   token={authState.token!}
                   onUserAction={updateUserAction}
                 />
-              } 
+              }
             />
             <Route
               path="/escrow-signoff"
@@ -352,8 +352,8 @@ const App: React.FC = () => {
                           onUserAction={updateUserAction}
                         />
                       ) : (
-                        <DashboardEmbed 
-                          url={dashboard.url} 
+                        <DashboardEmbed
+                          url={dashboard.url}
                           title={`${dashboard.label} Dashboard`}
                           dashboardId={dashboard.id}
                           token={authState.token}
@@ -361,8 +361,8 @@ const App: React.FC = () => {
                         />
                       )
                     ) : (
-                      <DashboardEmbed 
-                        url={dashboard.url} 
+                      <DashboardEmbed
+                        url={dashboard.url}
                         title={`${dashboard.label} Dashboard`}
                         dashboardId={dashboard.id}
                         token={authState.token}

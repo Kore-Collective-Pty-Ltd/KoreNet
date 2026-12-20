@@ -29,10 +29,10 @@ try:
         },
         timeout=60
     )
-    
+
     print(f"Status: {response.status_code}")
     print(f"Response: {response.text}")
-    
+
     result = {
         "success": response.status_code in [200, 201],
         "timestamp": datetime.datetime.now().isoformat(),
@@ -40,12 +40,12 @@ try:
         "amount": 500000.00,
         "beneficiary": "BW MAIDEN - FNB 63143136273"
     }
-    
+
     with open('/tmp/transfer_result.json', 'w') as f:
         json.dump(result, f, indent=2)
-    
+
     print("\nTransfer result saved to /tmp/transfer_result.json")
-    
+
 except Exception as e:
     print(f"Error: {e}")
     import traceback

@@ -47,13 +47,19 @@ def validate_context() -> tuple[str, bool]:
         raise RunbookError("A UUID v4 correlation ID is required")
     if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
         raise RunbookError("Runbook ID mismatch")
-    if os.getenv("KORENET_CONFIRMATION_PHRASE") != f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}":
+    if (
+        os.getenv("KORENET_CONFIRMATION_PHRASE")
+        != f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+    ):
         raise RunbookError("Confirmation phrase mismatch")
     try:
         parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
     except json.JSONDecodeError as error:
         raise RunbookError("Invalid parameters JSON") from error
-    if not isinstance(parameters, dict) or set(parameters) - {"executionIntentObject", "execute"}:
+    if not isinstance(parameters, dict) or set(parameters) - {
+        "executionIntentObject",
+        "execute",
+    }:
         raise RunbookError("Unexpected runbook parameters")
     if parameters.get("executionIntentObject") != {
         "runbookId": RUNBOOK_ID,
@@ -115,18 +121,25 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
     if not apply:
         return {"mode": "DRY_RUN", "plan": plan, "created": False}
     if existing is None:
-        arm_json("PUT", assignment_url, RBAC_API, {
-            "properties": {
-                "principalId": PRINCIPAL_ID,
-                "principalType": "ServicePrincipal",
-                "roleDefinitionId": ROLE_ID,
-                "description": f"{RUNBOOK_ID}; correlationId={correlation_id}",
+        arm_json(
+            "PUT",
+            assignment_url,
+            RBAC_API,
+            {
+                "properties": {
+                    "principalId": PRINCIPAL_ID,
+                    "principalType": "ServicePrincipal",
+                    "roleDefinitionId": ROLE_ID,
+                    "description": f"{RUNBOOK_ID}; correlationId={correlation_id}",
+                },
             },
-        })
+        )
     observed = arm_json("GET", assignment_url, RBAC_API)
     verify_assignment(observed)
     return {
-        "mode": "EXECUTE", "plan": plan, "created": existing is None,
+        "mode": "EXECUTE",
+        "plan": plan,
+        "created": existing is None,
         "assignmentVerified": True,
         "dataPlanePublicationVerified": False,
     }
@@ -140,18 +153,31 @@ def main() -> int:
         status, reason = "COMPLETED", "Sender assignment inspected"
         exit_code = 0
     except Exception as error:
-        result = {"roleAssignmentId": ASSIGNMENT_SCOPE, "requiresStateReconciliation": True}
+        result = {
+            "roleAssignmentId": ASSIGNMENT_SCOPE,
+            "requiresStateReconciliation": True,
+        }
         status, reason = "FAILED", str(error)
         exit_code = 1
-    print(json.dumps({
-        "eventType": "benjii.sentinel.sender.repair",
-        "timestampUtc": datetime.now(timezone.utc).isoformat(),
-        "source": RUNBOOK_ID, "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id, "causationId": correlation_id,
-        "severity": "HIGH" if exit_code else "LOW",
-        "status": status, "reason": reason, "movesMoney": False,
-        "setsCustomerVisible": False, **result,
-    }), flush=True)
+    print(
+        json.dumps(
+            {
+                "eventType": "benjii.sentinel.sender.repair",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "source": RUNBOOK_ID,
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "severity": "HIGH" if exit_code else "LOW",
+                "status": status,
+                "reason": reason,
+                "movesMoney": False,
+                "setsCustomerVisible": False,
+                **result,
+            }
+        ),
+        flush=True,
+    )
     return exit_code
 
 

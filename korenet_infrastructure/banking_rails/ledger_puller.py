@@ -87,9 +87,7 @@ def _hydrate_secret_files(directory: str | None = None) -> list[str]:
     # unaffected. Env var names and rule names are logged, never values.
     from .credential_guard import scrub_credential_env
 
-    rejected = scrub_credential_env(
-        os.environ, scope="ledger-puller-secret-hydrate"
-    )
+    rejected = scrub_credential_env(os.environ, scope="ledger-puller-secret-hydrate")
     if rejected:
         rejected_names = {name for name, _rule in rejected}
         hydrated = [name for name in hydrated if name not in rejected_names]

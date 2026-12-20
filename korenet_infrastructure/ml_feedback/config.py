@@ -10,7 +10,6 @@ import json
 import os
 from dataclasses import dataclass
 
-
 # Every KoreNet system-data topic the ML loop ingests for full-system agent
 # training. Each is drained on its own dedicated subscription so consumption is
 # non-destructive to the live operational consumers of these topics.
@@ -101,7 +100,13 @@ def _parse_sources(
                 sub = str(item.get("subscription", DEFAULT_INGEST_SUBSCRIPTION)).strip()
                 mode = str(item.get("mode", "system")).strip().lower()
                 if topic:
-                    parsed.append(FeedbackSource(topic, sub, mode if mode in {"strict", "system"} else "system"))
+                    parsed.append(
+                        FeedbackSource(
+                            topic,
+                            sub,
+                            mode if mode in {"strict", "system"} else "system",
+                        )
+                    )
         else:
             for chunk in raw.split(","):
                 parts = [p.strip() for p in chunk.split(":") if p.strip()]
@@ -109,7 +114,11 @@ def _parse_sources(
                     continue
                 topic = parts[0]
                 sub = parts[1] if len(parts) > 1 else DEFAULT_INGEST_SUBSCRIPTION
-                mode = parts[2].lower() if len(parts) > 2 and parts[2].lower() in {"strict", "system"} else "system"
+                mode = (
+                    parts[2].lower()
+                    if len(parts) > 2 and parts[2].lower() in {"strict", "system"}
+                    else "system"
+                )
                 parsed.append(FeedbackSource(topic, sub, mode))
         if parsed:
             return tuple(parsed)
@@ -165,7 +174,9 @@ class FeedbackLoopSettings:
             ),
             feedback_topic=feedback_topic,
             feedback_subscription=feedback_subscription,
-            verdict_topic=_env("FEEDBACK_VERDICT_TOPIC", "korenet-ai-feedback-verdicts"),
+            verdict_topic=_env(
+                "FEEDBACK_VERDICT_TOPIC", "korenet-ai-feedback-verdicts"
+            ),
             max_messages=_env_int("FEEDBACK_MAX_MESSAGES", 500),
             receive_timeout_s=_env_int("FEEDBACK_RECEIVE_TIMEOUT_S", 30),
             feedback_sources=_parse_sources(
@@ -178,8 +189,12 @@ class FeedbackLoopSettings:
             foundry_project_endpoint=_env("FOUNDRY_PROJECT_ENDPOINT"),
             evaluation_deployment=_env("FEEDBACK_EVAL_DEPLOYMENT", "gpt-5.4-pro"),
             evaluation_model=_env("FEEDBACK_EVAL_MODEL", "gpt-5.4-pro"),
-            onelake_account_url=_env("ONELAKE_ACCOUNT_URL", "https://onelake.dfs.fabric.microsoft.com"),
+            onelake_account_url=_env(
+                "ONELAKE_ACCOUNT_URL", "https://onelake.dfs.fabric.microsoft.com"
+            ),
             onelake_filesystem=_env("ONELAKE_FILESYSTEM", ""),
             onelake_dataset_path=_env("ONELAKE_DATASET_PATH", "Files/ml_feedback"),
-            staging_dir=_env("FEEDBACK_STAGING_DIR", os.path.join(os.getcwd(), ".feedback_staging")),
+            staging_dir=_env(
+                "FEEDBACK_STAGING_DIR", os.path.join(os.getcwd(), ".feedback_staging")
+            ),
         )

@@ -24,7 +24,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
     private readonly string _secretName;
     private readonly bool _devAllowLocalKeys;
     private readonly bool _failClosed;
-    
+
     private byte[]? _cachedKey;
     private string? _keyId;
     private bool _retrievalAttempted;
@@ -37,7 +37,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
         _secretName = Environment.GetEnvironmentVariable("LICK_SECRET_NAME") ?? "KORE-LICK-HMAC-KEY";
         _devAllowLocalKeys = bool.TryParse(Environment.GetEnvironmentVariable("DEV_ALLOW_LOCAL_KEYS"), out var dal) && dal;
         _failClosed = !bool.TryParse(Environment.GetEnvironmentVariable("FAIL_CLOSED_ON_KEYVAULT_ERROR"), out var fc) || fc;
-        
+
         _logger.LogInformation(
             "KeyVaultLickKeyProvider initialized for {VaultUrl}, fail-closed: {FailClosed}, dev local keys: {DevAllowLocal}",
             _vaultUrl, _failClosed, _devAllowLocalKeys);
@@ -76,7 +76,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
                 KeyId = _keyId
             };
         }
-        
+
         // Try Azure Key Vault
         LickKeyResult keyResult;
         try
@@ -96,9 +96,9 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
             _logger.LogError(ex, "Key Vault retrieval failed");
             keyResult = new LickKeyResult { Success = false, Error = ex.Message };
         }
-        
+
         _retrievalAttempted = true;
-        
+
         // CRITICAL: For execution mode, NEVER fall back to local keys
         if (forExecution)
         {
@@ -112,11 +112,11 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
                     Error = "Key Vault retrieval failed. Execution blocked (fail-closed)."
                 };
             }
-            
+
             _logger.LogWarning(
                 "Key Vault retrieval failed but fail-closed is disabled. THIS IS A SECURITY RISK.");
         }
-        
+
         // For validation-only mode, check if dev local keys are allowed
         if (!forExecution && _devAllowLocalKeys)
         {
@@ -133,7 +133,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
                 };
             }
         }
-        
+
         return new LickKeyResult
         {
             Success = false,
@@ -145,11 +145,11 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
     {
         try
         {
-            var clientId = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID") 
+            var clientId = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
                 ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
-            var clientSecret = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") 
+            var clientSecret = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
                 ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
-            var tenantId = Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID") 
+            var tenantId = Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
                 ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
             var federatedTokenFile = Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE");
 
@@ -178,11 +178,11 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
                 credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
                 _logger.LogInformation("Using DefaultAzureCredential for Key Vault");
             }
-            
+
             var client = new SecretClient(new Uri(_vaultUrl), credential);
-            
+
             var secret = await client.GetSecretAsync(_secretName);
-            
+
             // Decode the key (may be base64 encoded)
             byte[] keyBytes;
             try
@@ -193,7 +193,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
             {
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(secret.Value.Value);
             }
-            
+
             return new LickKeyResult
             {
                 Success = true,
@@ -212,7 +212,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
     {
         var localKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
         if (string.IsNullOrEmpty(localKey)) return null;
-        
+
         try
         {
             return Convert.FromBase64String(localKey);

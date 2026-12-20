@@ -19,7 +19,7 @@ public class SaharaSandsIntegrationService : FabricIntegrationBase, ISaharaSands
 
     public async Task<SaharaSandsResponse> ProcessSaharaSandsTransactionAsync(SaharaSandsRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("SaharaSands: Processing transaction for KoreId={KoreId}, Amount={Amount} {Currency}", 
+        _logger.LogInformation("SaharaSands: Processing transaction for KoreId={KoreId}, Amount={Amount} {Currency}",
             request.KoreId, request.Amount, request.Currency);
 
         await PublishEventAsync("SAHARA_SANDS_TRANSACTION_REQUESTED", request, ct);

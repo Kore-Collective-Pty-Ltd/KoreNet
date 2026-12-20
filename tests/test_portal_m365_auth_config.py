@@ -45,11 +45,7 @@ def _workload_env(manifest_path: Path, kind: str, name: str) -> dict[str, str]:
         for item in workload["spec"]["template"]["spec"]["containers"]
         if item["name"] == name
     )
-    return {
-        item["name"]: item["value"]
-        for item in container["env"]
-        if "value" in item
-    }
+    return {item["name"]: item["value"] for item in container["env"] if "value" in item}
 
 
 def _load_auth_module(name: str, path: Path):

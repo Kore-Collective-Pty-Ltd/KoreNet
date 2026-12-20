@@ -30,9 +30,9 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             _logger = logger;
             _options = options.Value;
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
-            _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+            _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
-            
+
             _httpClient.BaseAddress = new Uri(_options.Api?.BaseUrl ?? "https://api.korenet.cloud/api/v1");
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
@@ -41,25 +41,25 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
         {
             try
             {
-                _logger.LogInformation("Creating escrow contract for {Amount} {Currency} on {Chain}", 
+                _logger.LogInformation("Creating escrow contract for {Amount} {Currency} on {Chain}",
                     request.Amount, request.Currency, request.Chain);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/escrows/contracts", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowContractResult>(cancellationToken: ct);
                     return result ?? new EscrowContractResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
+
                 var errorContent = await response.Content.ReadAsStringAsync(ct);
                 _logger.LogWarning("Failed to create escrow contract: {StatusCode} - {Error}", response.StatusCode, errorContent);
-                
-                return new EscrowContractResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}: {errorContent}" 
+
+                return new EscrowContractResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}: {errorContent}"
                 };
             }
             catch (Exception ex)
@@ -73,22 +73,22 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
         {
             try
             {
-                _logger.LogInformation("Funding escrow {EscrowId} with {Amount} {Currency}", 
+                _logger.LogInformation("Funding escrow {EscrowId} with {Amount} {Currency}",
                     escrowId, request.Amount, request.Currency);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/fund", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowContractResult>(cancellationToken: ct);
                     return result ?? new EscrowContractResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowContractResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowContractResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -103,20 +103,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Verifying condition {ConditionId} for escrow {EscrowId}", conditionId, escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/conditions/{conditionId}/verify");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<ConditionVerificationResult>(cancellationToken: ct);
                     return result ?? new ConditionVerificationResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new ConditionVerificationResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new ConditionVerificationResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -131,20 +131,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Verifying compliance for escrow {EscrowId}", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/compliance/verify");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<ComplianceVerificationResult>(cancellationToken: ct);
                     return result ?? new ComplianceVerificationResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new ComplianceVerificationResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new ComplianceVerificationResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -159,20 +159,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Releasing escrow {EscrowId}", escrowId);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/release", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowContractResult>(cancellationToken: ct);
                     return result ?? new EscrowContractResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowContractResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowContractResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -187,20 +187,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Refunding escrow {EscrowId}", escrowId);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/refund", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowContractResult>(cancellationToken: ct);
                     return result ?? new EscrowContractResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowContractResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowContractResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -215,16 +215,16 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting escrow details for {EscrowId}", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/escrows/{escrowId}");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowContractDetails>(cancellationToken: ct);
                     return result ?? new EscrowContractDetails { EscrowId = escrowId };
                 }
-                
+
                 return new EscrowContractDetails { EscrowId = escrowId };
             }
             catch (Exception ex)
@@ -239,7 +239,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Listing escrows with filter");
-                
+
                 var queryParams = new List<string>();
                 if (filter != null)
                 {
@@ -252,17 +252,17 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     queryParams.Add($"pageSize={filter.PageSize}");
                     queryParams.Add($"pageNumber={filter.PageNumber}");
                 }
-                
+
                 var path = queryParams.Count > 0 ? $"/escrows?{string.Join("&", queryParams)}" : "/escrows";
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, path);
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<List<EscrowContractDetails>>(cancellationToken: ct);
                     return result ?? new List<EscrowContractDetails>();
                 }
-                
+
                 return new List<EscrowContractDetails>(); // Production: empty list return
             }
             catch (Exception ex)
@@ -277,16 +277,16 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting escrow system statistics");
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, "/escrows/statistics");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowStatistics>(cancellationToken: ct);
                     return result ?? new EscrowStatistics { LastUpdated = DateTime.UtcNow };
                 }
-                
+
                 return new EscrowStatistics { LastUpdated = DateTime.UtcNow };
             }
             catch (Exception ex)
@@ -301,20 +301,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Anchoring escrow {EscrowId} to blockchain", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/anchor");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<BlockchainAnchorResult>(cancellationToken: ct);
                     return result ?? new BlockchainAnchorResult { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new BlockchainAnchorResult 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new BlockchainAnchorResult
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -329,16 +329,16 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting audit trail for escrow {EscrowId}", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/escrows/{escrowId}/audit");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<List<EscrowAuditEntry>>(cancellationToken: ct);
                     return result ?? new List<EscrowAuditEntry>();
                 }
-                
+
                 return new List<EscrowAuditEntry>(); // Production: empty list return
             }
             catch (Exception ex)
@@ -356,25 +356,25 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                 ? path
                 : "/api/v1" + (path.StartsWith("/") ? path : "/" + path);
             var request = new HttpRequestMessage(method, normalizedPath);
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var bodyJson = body != null ? JsonSerializer.Serialize(body) : "";
             var signature = GenerateLickSignature(bodyJson, timestamp);
-            
+
             request.Headers.Add("x-lick-ts", timestamp);
             request.Headers.Add("x-lick-sig", signature);
-            
+
             var jwtToken = Environment.GetEnvironmentVariable("KORENET_JWT_TOKEN");
             if (!string.IsNullOrEmpty(jwtToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
             }
-            
+
             if (body != null)
             {
                 request.Content = JsonContent.Create(body);
             }
-            
+
             return request;
         }
 

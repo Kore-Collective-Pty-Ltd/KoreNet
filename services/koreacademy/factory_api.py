@@ -182,9 +182,11 @@ def create_blueprint(
     _competency_lock = threading.Lock()
     _cert_backing = attempt_store if hasattr(attempt_store, "cert_all") else None
     cert_authority = _acert.CertificationAuthority(
-        _acert.MssqlCertificationStore(_cert_backing)
-        if _cert_backing is not None
-        else _acert.CertificationStore(data_dir),
+        (
+            _acert.MssqlCertificationStore(_cert_backing)
+            if _cert_backing is not None
+            else _acert.CertificationStore(data_dir)
+        ),
         lick_key,
     )
 
@@ -605,7 +607,9 @@ def create_blueprint(
 
     @bp.route("/api/academy/agent-certifications/agent/<agent>")
     def agent_certs_for(agent: str):
-        return jsonify({"agent": agent, "certifications": cert_authority.for_agent(agent)})
+        return jsonify(
+            {"agent": agent, "certifications": cert_authority.for_agent(agent)}
+        )
 
     @bp.route("/api/academy/agent-certifications", methods=["POST"])
     def agent_cert_issue():

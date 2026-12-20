@@ -41,6 +41,8 @@ from typing import Any, Dict, List
 
 # Reuse the proven canonical runner's client + helpers.
 from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
+    _IDEM_BLOCK_EXC,
+    _IDEM_SKIP_EXC,
     API_BASE,
     API_V1,
     GFO_OP_ENDPOINT,
@@ -54,8 +56,6 @@ from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
     _gfo777_fail,
     _now_iso,
     _stable_wire_prefix,
-    _IDEM_BLOCK_EXC,
-    _IDEM_SKIP_EXC,
 )
 from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
@@ -864,9 +864,7 @@ def _run_777_for_payment_dispatch(
                 quantum_handshake_id=qh_id,
                 # W9: deterministic wire key — stable across reruns so the
                 # gateway can dedupe a retried dispatch of the same op.
-                idempotency_key=(
-                    f"{_stable_wire_prefix(txn)}-OP{op_num:03d}"
-                ),
+                idempotency_key=(f"{_stable_wire_prefix(txn)}-OP{op_num:03d}"),
             )
             slim = {
                 "op_num": op_num,
@@ -917,9 +915,7 @@ def _run_777_for_payment_dispatch(
             uv_transition_url,
             tx_body,
             quantum_handshake_id=qh_id,
-            idempotency_key=(
-                f"{_stable_wire_prefix(txn)}-UV-{state_name}"
-            ),
+            idempotency_key=(f"{_stable_wire_prefix(txn)}-UV-{state_name}"),
         )
         body = tx_rec.get("response_body") or {}
         status_record = body.get("statusRecord") or {}

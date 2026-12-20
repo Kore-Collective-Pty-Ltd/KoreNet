@@ -19,26 +19,27 @@ Date: 2026-01-27
 """
 
 import datetime
-import os
 import hashlib
-import uuid
 import json
+import os
+import uuid
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm, inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
-    KeepTogether,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, cm
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
 
 # =============================================================================
 # KORE COLLECTIVE CORPORATE INFORMATION
@@ -491,49 +492,78 @@ class ComprehensiveTradeKYCGenerator:
 
         # Company name and registration
         letterhead_data = [
-            [Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", ParagraphStyle(
-                "LetterheadTitle",
-                parent=self.styles["Normal"],
-                fontSize=20,
-                textColor=self.kore_blue,
-                fontName="Helvetica-Bold",
-                alignment=TA_CENTER,
-            ))],
-            [Paragraph("Registration No: 2020/118214/07", ParagraphStyle(
-                "LetterheadReg",
-                parent=self.styles["Normal"],
-                fontSize=10,
-                textColor=colors.Color(0.4, 0.4, 0.4),
-                alignment=TA_CENTER,
-            ))],
-            [Paragraph("Sovereign Financial Infrastructure | Global Treasury Operations", ParagraphStyle(
-                "LetterheadTagline",
-                parent=self.styles["Normal"],
-                fontSize=10,
-                textColor=self.kore_gold,
-                alignment=TA_CENTER,
-            ))],
-            [Paragraph("70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa", ParagraphStyle(
-                "LetterheadAddress",
-                parent=self.styles["Normal"],
-                fontSize=9,
-                textColor=colors.Color(0.4, 0.4, 0.4),
-                alignment=TA_CENTER,
-            ))],
-            [Paragraph("Email: bryan@korecollective.co.za | Phone: +27 73 8555959", ParagraphStyle(
-                "LetterheadContact",
-                parent=self.styles["Normal"],
-                fontSize=9,
-                textColor=colors.Color(0.4, 0.4, 0.4),
-                alignment=TA_CENTER,
-            ))],
+            [
+                Paragraph(
+                    "<b>KORE COLLECTIVE PTY LTD</b>",
+                    ParagraphStyle(
+                        "LetterheadTitle",
+                        parent=self.styles["Normal"],
+                        fontSize=20,
+                        textColor=self.kore_blue,
+                        fontName="Helvetica-Bold",
+                        alignment=TA_CENTER,
+                    ),
+                )
+            ],
+            [
+                Paragraph(
+                    "Registration No: 2020/118214/07",
+                    ParagraphStyle(
+                        "LetterheadReg",
+                        parent=self.styles["Normal"],
+                        fontSize=10,
+                        textColor=colors.Color(0.4, 0.4, 0.4),
+                        alignment=TA_CENTER,
+                    ),
+                )
+            ],
+            [
+                Paragraph(
+                    "Sovereign Financial Infrastructure | Global Treasury Operations",
+                    ParagraphStyle(
+                        "LetterheadTagline",
+                        parent=self.styles["Normal"],
+                        fontSize=10,
+                        textColor=self.kore_gold,
+                        alignment=TA_CENTER,
+                    ),
+                )
+            ],
+            [
+                Paragraph(
+                    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+                    ParagraphStyle(
+                        "LetterheadAddress",
+                        parent=self.styles["Normal"],
+                        fontSize=9,
+                        textColor=colors.Color(0.4, 0.4, 0.4),
+                        alignment=TA_CENTER,
+                    ),
+                )
+            ],
+            [
+                Paragraph(
+                    "Email: bryan@korecollective.co.za | Phone: +27 73 8555959",
+                    ParagraphStyle(
+                        "LetterheadContact",
+                        parent=self.styles["Normal"],
+                        fontSize=9,
+                        textColor=colors.Color(0.4, 0.4, 0.4),
+                        alignment=TA_CENTER,
+                    ),
+                )
+            ],
         ]
 
         letterhead_table = Table(letterhead_data, colWidths=[6.5 * inch])
-        letterhead_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        letterhead_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
 
         elements.append(letterhead_table)
         elements.append(Spacer(1, 5))
@@ -541,9 +571,13 @@ class ComprehensiveTradeKYCGenerator:
         # Gold line separator
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5 * inch])
-        line_table.setStyle(TableStyle([
-            ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
-        ]))
+        line_table.setStyle(
+            TableStyle(
+                [
+                    ("LINEBELOW", (0, 0), (-1, -1), 2, self.kore_gold),
+                ]
+            )
+        )
         elements.append(line_table)
         elements.append(Spacer(1, 20))
 
@@ -554,7 +588,9 @@ class ComprehensiveTradeKYCGenerator:
         elements = []
 
         elements.append(Paragraph("COMPREHENSIVE TRADE KYC DOCUMENT", self.title_style))
-        elements.append(Paragraph("Know Your Customer - All Treasury Accounts", self.subtitle_style))
+        elements.append(
+            Paragraph("Know Your Customer - All Treasury Accounts", self.subtitle_style)
+        )
         elements.append(Spacer(1, 10))
 
         ref_data = [
@@ -566,15 +602,19 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         ref_table = Table(ref_data, colWidths=[2 * inch, 4.5 * inch])
-        ref_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TEXTCOLOR', (0, 0), (0, -1), self.kore_gold),
-            ('TEXTCOLOR', (1, 0), (1, -1), colors.black),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), self.kore_gold),
+                    ("TEXTCOLOR", (1, 0), (1, -1), colors.black),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
 
         elements.append(ref_table)
         elements.append(Spacer(1, 20))
@@ -637,20 +677,29 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         entity_table = Table(entity_data, colWidths=[2.5 * inch, 4 * inch])
-        entity_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        entity_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(entity_table)
         elements.append(Spacer(1, 15))
@@ -661,10 +710,16 @@ class ComprehensiveTradeKYCGenerator:
         """Create directors and authorized signatories section"""
         elements = []
 
-        elements.append(Paragraph("2. DIRECTORS & AUTHORIZED SIGNATORIES", self.header_style))
+        elements.append(
+            Paragraph("2. DIRECTORS & AUTHORIZED SIGNATORIES", self.header_style)
+        )
 
         for i, director in enumerate(DIRECTORS, 1):
-            elements.append(Paragraph(f"<b>Director {i} - {director['title']}</b>", self.subheader_style))
+            elements.append(
+                Paragraph(
+                    f"<b>Director {i} - {director['title']}</b>", self.subheader_style
+                )
+            )
 
             director_data = [
                 ["Field", "Details"],
@@ -675,34 +730,47 @@ class ComprehensiveTradeKYCGenerator:
             ]
 
             if "passport_number" in director:
-                director_data.extend([
-                    ["Passport Number", director["passport_number"]],
-                    ["Passport Issue Date", director["passport_issue_date"]],
-                    ["Passport Expiry Date", director["passport_expiry_date"]],
-                    ["Date of Birth", director["date_of_birth"]],
-                ])
+                director_data.extend(
+                    [
+                        ["Passport Number", director["passport_number"]],
+                        ["Passport Issue Date", director["passport_issue_date"]],
+                        ["Passport Expiry Date", director["passport_expiry_date"]],
+                        ["Date of Birth", director["date_of_birth"]],
+                    ]
+                )
 
-            director_data.extend([
-                ["Appointment Date", director["appointment_date"]],
-                ["Residential Address", director["residential_address"]],
-                ["Signatory Authority", director["signatory_authority"]],
-                ["PEP Status", director["pep_status"]],
-                ["Sanctions Screening", director["sanctions_status"]],
-            ])
+            director_data.extend(
+                [
+                    ["Appointment Date", director["appointment_date"]],
+                    ["Residential Address", director["residential_address"]],
+                    ["Signatory Authority", director["signatory_authority"]],
+                    ["PEP Status", director["pep_status"]],
+                    ["Sanctions Screening", director["sanctions_status"]],
+                ]
+            )
 
             director_table = Table(director_data, colWidths=[2.5 * inch, 4 * inch])
-            director_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), self.kore_gold),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-                ('TOPPADDING', (0, 0), (-1, -1), 5),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ]))
+            director_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), self.kore_gold),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 1),
+                            (-1, -1),
+                            [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                        ),
+                        ("TOPPADDING", (0, 0), (-1, -1), 5),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
 
             elements.append(director_table)
             elements.append(Spacer(1, 15))
@@ -714,7 +782,11 @@ class ComprehensiveTradeKYCGenerator:
         elements = []
 
         elements.append(PageBreak())
-        elements.append(Paragraph("3. BOARD RESOLUTION - AUTHORIZATION FOR TRADE", self.header_style))
+        elements.append(
+            Paragraph(
+                "3. BOARD RESOLUTION - AUTHORIZATION FOR TRADE", self.header_style
+            )
+        )
 
         # Resolution header
         resolution_header = """
@@ -727,52 +799,56 @@ class ComprehensiveTradeKYCGenerator:
 
         # Resolution date
         resolution_date = self.timestamp.strftime("%d %B %Y")
-        elements.append(Paragraph(f"<b>Date of Resolution:</b> {resolution_date}", self.center_style))
+        elements.append(
+            Paragraph(
+                f"<b>Date of Resolution:</b> {resolution_date}", self.center_style
+            )
+        )
         elements.append(Spacer(1, 15))
 
         # Resolution text
         resolution_text = f"""
         <b>RESOLUTION:</b> Authorization of Bryan Wayne Maiden for Trade Operations<br/><br/>
-        
-        <b>WHEREAS</b>, Kore Collective Pty Ltd (the "Company") is engaged in sovereign financial 
+
+        <b>WHEREAS</b>, Kore Collective Pty Ltd (the "Company") is engaged in sovereign financial
         infrastructure and global treasury operations;<br/><br/>
-        
-        <b>WHEREAS</b>, the Company maintains treasury accounts with multiple financial institutions 
+
+        <b>WHEREAS</b>, the Company maintains treasury accounts with multiple financial institutions
         globally for the purpose of conducting international trade and financial operations;<br/><br/>
-        
-        <b>WHEREAS</b>, the Board of Directors deems it necessary and appropriate to authorize 
+
+        <b>WHEREAS</b>, the Board of Directors deems it necessary and appropriate to authorize
         specific individuals to execute trade transactions on behalf of the Company;<br/><br/>
-        
-        <b>NOW, THEREFORE, BE IT RESOLVED</b>, that Bryan Wayne Maiden (ID: 750625XXX1083, 
-        Passport: A10475783), in his capacity as Executive Director and Chief Executive Officer 
+
+        <b>NOW, THEREFORE, BE IT RESOLVED</b>, that Bryan Wayne Maiden (ID: 750625XXX1083,
+        Passport: A10475783), in his capacity as Executive Director and Chief Executive Officer
         of the Company, is hereby authorized to:<br/><br/>
-        
-        1. Execute, sign, and deliver any and all documents, agreements, contracts, and instruments 
+
+        1. Execute, sign, and deliver any and all documents, agreements, contracts, and instruments
         necessary or appropriate for the conduct of trade operations on behalf of the Company;<br/><br/>
-        
-        2. Open, operate, and close bank accounts, treasury accounts, and trading accounts with 
+
+        2. Open, operate, and close bank accounts, treasury accounts, and trading accounts with
         any financial institution, bank, or trading platform;<br/><br/>
-        
-        3. Initiate, authorize, and execute wire transfers, SWIFT payments, SEPA transfers, 
+
+        3. Initiate, authorize, and execute wire transfers, SWIFT payments, SEPA transfers,
         FEDWIRE transfers, and any other form of electronic funds transfer;<br/><br/>
-        
-        4. Enter into foreign exchange transactions, currency hedging agreements, and other 
+
+        4. Enter into foreign exchange transactions, currency hedging agreements, and other
         treasury management activities;<br/><br/>
-        
-        5. Execute trade finance instruments including letters of credit, bank guarantees, 
+
+        5. Execute trade finance instruments including letters of credit, bank guarantees,
         documentary collections, and trade loans;<br/><br/>
-        
-        6. Represent the Company in all matters relating to trade operations with banks, 
+
+        6. Represent the Company in all matters relating to trade operations with banks,
         financial institutions, counterparties, and regulatory authorities;<br/><br/>
-        
-        7. Delegate any of the foregoing authorities to other officers or employees of the 
+
+        7. Delegate any of the foregoing authorities to other officers or employees of the
         Company as deemed appropriate;<br/><br/>
-        
-        <b>BE IT FURTHER RESOLVED</b>, that this authorization shall remain in full force and 
+
+        <b>BE IT FURTHER RESOLVED</b>, that this authorization shall remain in full force and
         effect until revoked by a subsequent resolution of the Board of Directors;<br/><br/>
-        
-        <b>BE IT FURTHER RESOLVED</b>, that any actions taken by Bryan Wayne Maiden prior to 
-        the adoption of this resolution that would have been authorized hereby are ratified 
+
+        <b>BE IT FURTHER RESOLVED</b>, that any actions taken by Bryan Wayne Maiden prior to
+        the adoption of this resolution that would have been authorized hereby are ratified
         and confirmed in all respects.
         """
 
@@ -782,10 +858,10 @@ class ComprehensiveTradeKYCGenerator:
         # Certification
         certification_text = """
         <b>CERTIFICATION</b><br/><br/>
-        
-        I, Francis Hendrika van Heerden, Non-Executive Director of Kore Collective Pty Ltd, 
-        hereby certify that the foregoing is a true and correct copy of a resolution duly 
-        adopted by the Board of Directors of the Company by written consent in accordance 
+
+        I, Francis Hendrika van Heerden, Non-Executive Director of Kore Collective Pty Ltd,
+        hereby certify that the foregoing is a true and correct copy of a resolution duly
+        adopted by the Board of Directors of the Company by written consent in accordance
         with the Company's Memorandum of Incorporation and applicable law.
         """
         elements.append(Paragraph(certification_text, self.resolution_style))
@@ -800,13 +876,17 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         sig_table = Table(sig_data, colWidths=[3 * inch, 3 * inch])
-        sig_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(sig_table)
         elements.append(Spacer(1, 15))
@@ -818,13 +898,17 @@ class ComprehensiveTradeKYCGenerator:
         elements = []
 
         elements.append(PageBreak())
-        elements.append(Paragraph("4. COMPANY REGISTRATION DOCUMENT (CIPC)", self.header_style))
+        elements.append(
+            Paragraph("4. COMPANY REGISTRATION DOCUMENT (CIPC)", self.header_style)
+        )
 
-        elements.append(Paragraph(
-            "The following information is extracted from the official CIPC (Companies and Intellectual "
-            "Property Commission) Registration Certificate issued on 25 October 2022:",
-            self.normal_style
-        ))
+        elements.append(
+            Paragraph(
+                "The following information is extracted from the official CIPC (Companies and Intellectual "
+                "Property Commission) Registration Certificate issued on 25 October 2022:",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 10))
 
         cipc_data = [
@@ -838,48 +922,83 @@ class ComprehensiveTradeKYCGenerator:
             ["Enterprise Status", "In Business"],
             ["Financial Year End", "February"],
             ["TAX Number", "9043142281"],
-            ["Postal Address", "70 KRUGER STREET, PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685"],
-            ["Registered Office", "70 KRUGER STREET, PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685"],
+            [
+                "Postal Address",
+                "70 KRUGER STREET, PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685",
+            ],
+            [
+                "Registered Office",
+                "70 KRUGER STREET, PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685",
+            ],
         ]
 
         cipc_table = Table(cipc_data, colWidths=[2.5 * inch, 4 * inch])
-        cipc_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        cipc_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(cipc_table)
         elements.append(Spacer(1, 15))
 
         # Directors from CIPC
-        elements.append(Paragraph("<b>Active Members / Directors (per CIPC):</b>", self.subheader_style))
+        elements.append(
+            Paragraph(
+                "<b>Active Members / Directors (per CIPC):</b>", self.subheader_style
+            )
+        )
 
         directors_data = [
             ["Name", "Type", "ID Number", "Appointment Date"],
             ["MAIDEN, BRYAN WAYNE", "Director", "750625XXX1083", "09/03/2020"],
-            ["VAN HEERDEN, FRANCIS HENDRIKA", "Director", "8202060151085", "09/03/2020"],
+            [
+                "VAN HEERDEN, FRANCIS HENDRIKA",
+                "Director",
+                "8202060151085",
+                "09/03/2020",
+            ],
         ]
 
-        directors_table = Table(directors_data, colWidths=[2.2 * inch, 1.2 * inch, 1.5 * inch, 1.5 * inch])
-        directors_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_gold),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        directors_table = Table(
+            directors_data, colWidths=[2.2 * inch, 1.2 * inch, 1.5 * inch, 1.5 * inch]
+        )
+        directors_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_gold),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(directors_table)
         elements.append(Spacer(1, 15))
@@ -890,9 +1009,16 @@ class ComprehensiveTradeKYCGenerator:
         """Create director identification documents section"""
         elements = []
 
-        elements.append(Paragraph("5. DIRECTOR IDENTIFICATION DOCUMENTS", self.header_style))
+        elements.append(
+            Paragraph("5. DIRECTOR IDENTIFICATION DOCUMENTS", self.header_style)
+        )
 
-        elements.append(Paragraph("<b>Bryan Wayne Maiden - South African Passport</b>", self.subheader_style))
+        elements.append(
+            Paragraph(
+                "<b>Bryan Wayne Maiden - South African Passport</b>",
+                self.subheader_style,
+            )
+        )
 
         passport_data = [
             ["Field", "Details"],
@@ -916,24 +1042,38 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         passport_table = Table(passport_data, colWidths=[2.5 * inch, 4 * inch])
-        passport_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        passport_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(passport_table)
         elements.append(Spacer(1, 15))
 
         # National ID Card
-        elements.append(Paragraph("<b>Bryan Wayne Maiden - South African National Identity Card</b>", self.subheader_style))
+        elements.append(
+            Paragraph(
+                "<b>Bryan Wayne Maiden - South African National Identity Card</b>",
+                self.subheader_style,
+            )
+        )
 
         id_data = [
             ["Field", "Details"],
@@ -953,18 +1093,27 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         id_table = Table(id_data, colWidths=[2.5 * inch, 4 * inch])
-        id_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_gold),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        id_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_gold),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(id_table)
         elements.append(Spacer(1, 15))
@@ -976,12 +1125,16 @@ class ComprehensiveTradeKYCGenerator:
         elements = []
 
         elements.append(PageBreak())
-        elements.append(Paragraph("6. PROOF OF ADDRESS (LEASE AGREEMENT)", self.header_style))
+        elements.append(
+            Paragraph("6. PROOF OF ADDRESS (LEASE AGREEMENT)", self.header_style)
+        )
 
-        elements.append(Paragraph(
-            "The following information is extracted from the Residential Lease Agreement dated 25 January 2024:",
-            self.normal_style
-        ))
+        elements.append(
+            Paragraph(
+                "The following information is extracted from the Residential Lease Agreement dated 25 January 2024:",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 10))
 
         lease_data = [
@@ -990,7 +1143,10 @@ class ComprehensiveTradeKYCGenerator:
             ["Agreement Date", "25 January 2024"],
             ["Landlord", "Die Ford Familie Trust represented by DA Ford"],
             ["Landlord Address", "33 Plomer str, Parkrand, Boksburg, 1460"],
-            ["Tenant", "Bryan Wayne Maiden & Francis Hendrika van Heerden & Kore Collective Pty Ltd"],
+            [
+                "Tenant",
+                "Bryan Wayne Maiden & Francis Hendrika van Heerden & Kore Collective Pty Ltd",
+            ],
             ["Property Address", "169 Trichardts Rd, Parkrand, Boksburg"],
             ["Property Type", "Single-Family / Apartment"],
             ["Bedrooms", "1"],
@@ -1004,24 +1160,35 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         lease_table = Table(lease_data, colWidths=[2.5 * inch, 4 * inch])
-        lease_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        lease_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(lease_table)
         elements.append(Spacer(1, 15))
 
         # Signatures
-        elements.append(Paragraph("<b>Lease Agreement Signatures:</b>", self.subheader_style))
+        elements.append(
+            Paragraph("<b>Lease Agreement Signatures:</b>", self.subheader_style)
+        )
 
         sig_data = [
             ["Party", "Name", "Date"],
@@ -1030,17 +1197,26 @@ class ComprehensiveTradeKYCGenerator:
         ]
 
         sig_table = Table(sig_data, colWidths=[1.5 * inch, 3 * inch, 2 * inch])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_gold),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_gold),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(sig_table)
         elements.append(Spacer(1, 15))
@@ -1051,18 +1227,37 @@ class ComprehensiveTradeKYCGenerator:
         """Create treasury accounts section for a specific region"""
         elements = []
 
-        elements.append(Paragraph(f"{section_number}. TREASURY ACCOUNTS - {region_name.upper()}", self.header_style))
+        elements.append(
+            Paragraph(
+                f"{section_number}. TREASURY ACCOUNTS - {region_name.upper()}",
+                self.header_style,
+            )
+        )
 
-        filtered_accounts = [a for a in accounts if a.get("region", "").upper() == region_name.upper() or 
-                           (region_name == "Africa (Non-SA)" and a.get("region", "") in ["Namibia", "Uganda", "Kenya"])]
+        filtered_accounts = [
+            a
+            for a in accounts
+            if a.get("region", "").upper() == region_name.upper()
+            or (
+                region_name == "Africa (Non-SA)"
+                and a.get("region", "") in ["Namibia", "Uganda", "Kenya"]
+            )
+        ]
 
         if not filtered_accounts:
-            elements.append(Paragraph(f"No treasury accounts configured for {region_name}.", self.normal_style))
+            elements.append(
+                Paragraph(
+                    f"No treasury accounts configured for {region_name}.",
+                    self.normal_style,
+                )
+            )
             elements.append(Spacer(1, 15))
             return elements
 
         for account in filtered_accounts:
-            elements.append(Paragraph(f"<b>{account['bank_name']}</b>", self.subheader_style))
+            elements.append(
+                Paragraph(f"<b>{account['bank_name']}</b>", self.subheader_style)
+            )
 
             account_data = [
                 ["Field", "Details"],
@@ -1080,27 +1275,38 @@ class ComprehensiveTradeKYCGenerator:
             if "iban" in account:
                 account_data.append(["IBAN", account["iban"]])
 
-            account_data.extend([
-                ["Currency", account["currency"]],
-                ["Region", account.get("region", "N/A")],
-                ["Account Holder", "Kore Collective Pty Ltd"],
-                ["Authorized Signatory", "Bryan Wayne Maiden"],
-                ["Status", account["status"]],
-            ])
+            account_data.extend(
+                [
+                    ["Currency", account["currency"]],
+                    ["Region", account.get("region", "N/A")],
+                    ["Account Holder", "Kore Collective Pty Ltd"],
+                    ["Authorized Signatory", "Bryan Wayne Maiden"],
+                    ["Status", account["status"]],
+                ]
+            )
 
             account_table = Table(account_data, colWidths=[2.5 * inch, 4 * inch])
-            account_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-                ('TOPPADDING', (0, 0), (-1, -1), 4),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ]))
+            account_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 1),
+                            (-1, -1),
+                            [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                        ),
+                        ("TOPPADDING", (0, 0), (-1, -1), 4),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
 
             elements.append(account_table)
             elements.append(Spacer(1, 10))
@@ -1112,50 +1318,97 @@ class ComprehensiveTradeKYCGenerator:
         elements = []
 
         elements.append(PageBreak())
-        elements.append(Paragraph("14. AML/KYC COMPLIANCE VERIFICATION", self.header_style))
+        elements.append(
+            Paragraph("14. AML/KYC COMPLIANCE VERIFICATION", self.header_style)
+        )
 
         compliance_data = [
             ["Compliance Check", "Status", "Date"],
-            ["Identity Verification (KYC)", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Anti-Money Laundering (AML)", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Sanctions Screening (OFAC/UN/EU)", "CLEAR - No Matches", self.timestamp.strftime("%Y-%m-%d")],
+            [
+                "Identity Verification (KYC)",
+                "UNVERIFIED",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
+            [
+                "Anti-Money Laundering (AML)",
+                "CLEAR",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
+            [
+                "Sanctions Screening (OFAC/UN/EU)",
+                "CLEAR - No Matches",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
             ["PEP Screening", "CLEAR - Not a PEP", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Funds Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Wealth Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Ultimate Beneficial Owner (UBO)", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["FATF Travel Rule Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            [
+                "Source of Funds Verification",
+                "UNVERIFIED",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
+            [
+                "Source of Wealth Verification",
+                "UNVERIFIED",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
+            [
+                "Ultimate Beneficial Owner (UBO)",
+                "UNVERIFIED",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
+            [
+                "FATF Travel Rule Compliance",
+                "UNVERIFIED",
+                self.timestamp.strftime("%Y-%m-%d"),
+            ],
             ["SARB Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             ["FIC Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
 
-        compliance_table = Table(compliance_data, colWidths=[3 * inch, 2 * inch, 1.5 * inch])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('TEXTCOLOR', (1, 1), (1, -1), colors.Color(0, 0.5, 0)),
-        ]))
+        compliance_table = Table(
+            compliance_data, colWidths=[3 * inch, 2 * inch, 1.5 * inch]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("TEXTCOLOR", (1, 1), (1, -1), colors.Color(0, 0.5, 0)),
+                ]
+            )
+        )
 
         elements.append(compliance_table)
         elements.append(Spacer(1, 15))
 
         # Compliance certificate
-        cert_hash = hashlib.sha256(f"{self.document_id}-{self.timestamp.isoformat()}".encode()).hexdigest()[:32]
+        cert_hash = hashlib.sha256(
+            f"{self.document_id}-{self.timestamp.isoformat()}".encode()
+        ).hexdigest()[:32]
 
-        elements.append(Paragraph("<b>Compliance Certificate</b>", self.subheader_style))
-        elements.append(Paragraph(
-            f"This document certifies that Kore Collective Pty Ltd (Registration: 2020/118214/07) "
-            f"has successfully completed all required KYC/AML verification procedures as of "
-            f"{self.timestamp.strftime('%d %B %Y')}. Certificate Hash: {cert_hash.upper()}",
-            self.normal_style
-        ))
+        elements.append(
+            Paragraph("<b>Compliance Certificate</b>", self.subheader_style)
+        )
+        elements.append(
+            Paragraph(
+                f"This document certifies that Kore Collective Pty Ltd (Registration: 2020/118214/07) "
+                f"has successfully completed all required KYC/AML verification procedures as of "
+                f"{self.timestamp.strftime('%d %B %Y')}. Certificate Hash: {cert_hash.upper()}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 15))
 
         return elements
@@ -1164,14 +1417,18 @@ class ComprehensiveTradeKYCGenerator:
         """Create authorization and digital signatures section"""
         elements = []
 
-        elements.append(Paragraph("15. AUTHORIZATION & DIGITAL SIGNATURES", self.header_style))
+        elements.append(
+            Paragraph("15. AUTHORIZATION & DIGITAL SIGNATURES", self.header_style)
+        )
 
-        elements.append(Paragraph(
-            "We, the undersigned, hereby certify that all information contained in this Trade KYC "
-            "document is true, accurate, and complete to the best of our knowledge. We authorize "
-            "the use of this document for trade operations and banking relationships.",
-            self.normal_style
-        ))
+        elements.append(
+            Paragraph(
+                "We, the undersigned, hereby certify that all information contained in this Trade KYC "
+                "document is true, accurate, and complete to the best of our knowledge. We authorize "
+                "the use of this document for trade operations and banking relationships.",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
 
         # Signature blocks
@@ -1180,17 +1437,24 @@ class ComprehensiveTradeKYCGenerator:
             ["Bryan Wayne Maiden", "Francis Hendrika van Heerden"],
             ["Executive Director / CEO", "Non-Executive Director / COO"],
             ["ID: 750625XXX1083", "ID: 8202060151085"],
-            [f"Date: {self.timestamp.strftime('%d %B %Y')}", f"Date: {self.timestamp.strftime('%d %B %Y')}"],
+            [
+                f"Date: {self.timestamp.strftime('%d %B %Y')}",
+                f"Date: {self.timestamp.strftime('%d %B %Y')}",
+            ],
         ]
 
         sig_table = Table(sig_data, colWidths=[3 * inch, 3 * inch])
-        sig_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(sig_table)
         elements.append(Spacer(1, 30))
@@ -1201,23 +1465,44 @@ class ComprehensiveTradeKYCGenerator:
         notary_data = [
             ["Signatory", "Role", "Signature ID"],
             ["BW Maiden", "Governor", f"SIG-BWM-{uuid.uuid4().hex[:8].upper()}"],
-            ["General Benjii", "Military Signatory", f"SIG-GBJ-{uuid.uuid4().hex[:8].upper()}"],
-            ["Kore Society Sovereign DAO", "DAO Authority", f"SIG-DAO-{uuid.uuid4().hex[:8].upper()}"],
-            ["Notary Public", "Legal Witness", f"SIG-NTP-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "General Benjii",
+                "Military Signatory",
+                f"SIG-GBJ-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Kore Society Sovereign DAO",
+                "DAO Authority",
+                f"SIG-DAO-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Notary Public",
+                "Legal Witness",
+                f"SIG-NTP-{uuid.uuid4().hex[:8].upper()}",
+            ],
         ]
 
         notary_table = Table(notary_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
-        notary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.kore_gold),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        notary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_gold),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         elements.append(notary_table)
         elements.append(Spacer(1, 20))
@@ -1230,17 +1515,24 @@ class ComprehensiveTradeKYCGenerator:
             ["Document ID:", self.document_id],
             ["Generation Timestamp:", self.timestamp.isoformat()],
             ["Document Hash:", doc_hash[:32].upper()],
-            ["Verification URL:", "https://verify.korenet.cloud/kyc/" + self.document_id],
+            [
+                "Verification URL:",
+                "https://verify.korenet.cloud/kyc/" + self.document_id,
+            ],
         ]
 
         verification_table = Table(verification_data, colWidths=[2 * inch, 4.5 * inch])
-        verification_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TEXTCOLOR', (0, 0), (0, -1), self.kore_gold),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        verification_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), self.kore_gold),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
 
         elements.append(verification_table)
 
@@ -1254,11 +1546,11 @@ class ComprehensiveTradeKYCGenerator:
 
         footer_text = """
         <b>CONFIDENTIALITY NOTICE</b><br/>
-        This document contains confidential information intended solely for the use of the 
-        addressee. Any unauthorized review, use, disclosure, or distribution is prohibited. 
-        If you have received this document in error, please notify the sender immediately 
+        This document contains confidential information intended solely for the use of the
+        addressee. Any unauthorized review, use, disclosure, or distribution is prohibited.
+        If you have received this document in error, please notify the sender immediately
         and destroy all copies.<br/><br/>
-        
+
         <b>Kore Collective Pty Ltd</b> | Registration: 2020/118214/07<br/>
         70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa<br/>
         Email: bryan@korecollective.co.za | Phone: +27 73 8555959
@@ -1294,21 +1586,47 @@ class ComprehensiveTradeKYCGenerator:
 
         # Treasury accounts by region
         elements.append(PageBreak())
-        elements.extend(self.create_treasury_accounts_section("South Africa", 7, TREASURY_ACCOUNTS))
+        elements.extend(
+            self.create_treasury_accounts_section("South Africa", 7, TREASURY_ACCOUNTS)
+        )
         elements.append(PageBreak())
-        elements.extend(self.create_treasury_accounts_section("United Kingdom", 8, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("United States", 9, TREASURY_ACCOUNTS))
+        elements.extend(
+            self.create_treasury_accounts_section(
+                "United Kingdom", 8, TREASURY_ACCOUNTS
+            )
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("United States", 9, TREASURY_ACCOUNTS)
+        )
         elements.append(PageBreak())
-        elements.extend(self.create_treasury_accounts_section("Netherlands", 10, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("Germany", 10, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("Italy", 10, TREASURY_ACCOUNTS))
+        elements.extend(
+            self.create_treasury_accounts_section("Netherlands", 10, TREASURY_ACCOUNTS)
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("Germany", 10, TREASURY_ACCOUNTS)
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("Italy", 10, TREASURY_ACCOUNTS)
+        )
         elements.append(PageBreak())
-        elements.extend(self.create_treasury_accounts_section("United Arab Emirates", 11, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("Namibia", 12, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("Uganda", 12, TREASURY_ACCOUNTS))
+        elements.extend(
+            self.create_treasury_accounts_section(
+                "United Arab Emirates", 11, TREASURY_ACCOUNTS
+            )
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("Namibia", 12, TREASURY_ACCOUNTS)
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("Uganda", 12, TREASURY_ACCOUNTS)
+        )
         elements.append(PageBreak())
-        elements.extend(self.create_treasury_accounts_section("Singapore", 13, TREASURY_ACCOUNTS))
-        elements.extend(self.create_treasury_accounts_section("Hong Kong", 13, TREASURY_ACCOUNTS))
+        elements.extend(
+            self.create_treasury_accounts_section("Singapore", 13, TREASURY_ACCOUNTS)
+        )
+        elements.extend(
+            self.create_treasury_accounts_section("Hong Kong", 13, TREASURY_ACCOUNTS)
+        )
 
         elements.extend(self.create_compliance_section())
         elements.extend(self.create_authorization_section())
@@ -1334,7 +1652,9 @@ def main():
 
     # Generate PDF
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    pdf_path = os.path.join(output_dir, f"Kore_Collective_Trade_KYC_Comprehensive_{timestamp}.pdf")
+    pdf_path = os.path.join(
+        output_dir, f"Kore_Collective_Trade_KYC_Comprehensive_{timestamp}.pdf"
+    )
 
     print(f"\nGenerating comprehensive Trade KYC document...")
     print(f"Document ID: {generator.document_id}")

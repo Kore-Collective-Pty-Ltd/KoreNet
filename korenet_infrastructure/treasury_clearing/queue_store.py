@@ -73,7 +73,9 @@ def _pyodbc_available() -> bool:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -126,7 +128,13 @@ class InMemoryQueueStore:
 class SqlQueueStore:
     """Azure SQL-backed, multi-replica-safe settlement-queue store."""
 
-    def __init__(self, connection_string: Optional[str] = None, *, minconn: int = 1, maxconn: int = 8) -> None:
+    def __init__(
+        self,
+        connection_string: Optional[str] = None,
+        *,
+        minconn: int = 1,
+        maxconn: int = 8,
+    ) -> None:
         # minconn/maxconn kept for signature compatibility — connection reuse is
         # handled by the ODBC driver's built-in connection pooling.
         self._connection_string = connection_string or _sql_connection_string()
@@ -136,9 +144,7 @@ class SqlQueueStore:
         self._ensure_schema()
 
     def _get_conn(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         return pyodbc_connect(self._connection_string)
 
@@ -232,7 +238,11 @@ class SqlQueueStore:
                     SET status=?, doc=?, updated_at=SYSUTCDATETIME()
                     WHERE clearing_id=?
                     """,
-                    (entry.status.value, json.dumps(entry.to_dict()), entry.clearing_id),
+                    (
+                        entry.status.value,
+                        json.dumps(entry.to_dict()),
+                        entry.clearing_id,
+                    ),
                 )
             conn.commit()
         except Exception:
@@ -245,7 +255,9 @@ class SqlQueueStore:
         conn = self._get_conn()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT doc FROM treasury_settlement_queue ORDER BY seq ASC")
+                cur.execute(
+                    "SELECT doc FROM treasury_settlement_queue ORDER BY seq ASC"
+                )
                 rows = cur.fetchall()
         finally:
             self._put_conn(conn)
@@ -287,8 +299,6 @@ class SqlQueueStore:
             pass  # per-operation connections; nothing pooled to close
 
 
-
-
 def build_queue_store():
     """Return the appropriate settlement-queue store for the environment.
 
@@ -302,7 +312,9 @@ def build_queue_store():
     if override == "memory":
         return InMemoryQueueStore()
     if override in ("postgres", "postgresql"):
-        raise QueueBackendUnavailable("PostgreSQL treasury backends are retired; use sqlserver")
+        raise QueueBackendUnavailable(
+            "PostgreSQL treasury backends are retired; use sqlserver"
+        )
     if override in ("mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
             return SqlQueueStore(conn)

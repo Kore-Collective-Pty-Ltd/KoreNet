@@ -9,7 +9,7 @@ UETR          : cf6fb383-2588-4ab9-924f-704c91ed59f3
 To Account    : GB94REVO00997099837671
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:44Z
 Entry Dir     : CREDIT

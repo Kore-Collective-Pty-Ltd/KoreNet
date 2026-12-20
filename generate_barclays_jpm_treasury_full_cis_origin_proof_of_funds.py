@@ -21,20 +21,26 @@ Includes:
 - Digital Signatures (4-signatory notarization)
 """
 
-import json
 import hashlib
+import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, HRFlowable
+    HRFlowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER
 
 ENTITY = {
     "legal_name": "Kore Collective Pty Ltd",
@@ -115,7 +121,14 @@ BARCLAYS = {
     "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
     "coreledger_id": "KC-CORELEDGER-BARCLAYS-TREASURY",
     "sync_targets": ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"],
-    "compliance_frameworks": ["FATF", "Basel III", "UK_GDPR", "FCA_RULES", "PSD2", "MLR2017"],
+    "compliance_frameworks": [
+        "FATF",
+        "Basel III",
+        "UK_GDPR",
+        "FCA_RULES",
+        "PSD2",
+        "MLR2017",
+    ],
     "payment_rails": ["SWIFT", "CHAPS", "Faster Payments", "BACS", "SEPA", "TARGET2"],
 }
 
@@ -135,8 +148,25 @@ JPMORGAN = {
     "country_code": "US",
     "vault_id": "JPM-SOVEREIGN-VAULT-US-TREASURY",
     "coreledger_id": "KC-CORELEDGER-JPM-TREASURY",
-    "sync_targets": ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"],
-    "compliance_frameworks": ["FATF", "Basel III", "BSA_AML", "OFAC", "DODD_FRANK", "SOX", "FCPA", "VOLCKER_RULE"],
+    "sync_targets": [
+        "ULL",
+        "UBL",
+        "CoreLedger",
+        "KoreLedger",
+        "TreasuryLedger",
+        "USComplianceLedger",
+        "BALKC",
+    ],
+    "compliance_frameworks": [
+        "FATF",
+        "Basel III",
+        "BSA_AML",
+        "OFAC",
+        "DODD_FRANK",
+        "SOX",
+        "FCPA",
+        "VOLCKER_RULE",
+    ],
     "payment_rails": ["SWIFT", "Fedwire", "CHIPS", "ACH", "JPM Coin"],
 }
 
@@ -145,41 +175,71 @@ def build_styles():
     styles = getSampleStyleSheet()
     custom = {}
     custom["title"] = ParagraphStyle(
-        "CISTitle", parent=styles["Heading1"], fontSize=22, spaceAfter=20,
-        alignment=TA_CENTER, textColor=colors.HexColor("#003366"),
+        "CISTitle",
+        parent=styles["Heading1"],
+        fontSize=22,
+        spaceAfter=20,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#003366"),
     )
     custom["section"] = ParagraphStyle(
-        "CISSection", parent=styles["Heading2"], fontSize=14,
-        spaceBefore=18, spaceAfter=10, textColor=colors.HexColor("#003366"),
-        borderWidth=1, borderColor=colors.HexColor("#003366"), borderPadding=6,
+        "CISSection",
+        parent=styles["Heading2"],
+        fontSize=14,
+        spaceBefore=18,
+        spaceAfter=10,
+        textColor=colors.HexColor("#003366"),
+        borderWidth=1,
+        borderColor=colors.HexColor("#003366"),
+        borderPadding=6,
     )
     custom["subsection"] = ParagraphStyle(
-        "CISSubsection", parent=styles["Heading3"], fontSize=11,
-        spaceBefore=10, spaceAfter=5, textColor=colors.HexColor("#006633"),
+        "CISSubsection",
+        parent=styles["Heading3"],
+        fontSize=11,
+        spaceBefore=10,
+        spaceAfter=5,
+        textColor=colors.HexColor("#006633"),
     )
     custom["normal"] = ParagraphStyle(
-        "CISNormal", parent=styles["Normal"], fontSize=9, spaceAfter=4,
+        "CISNormal",
+        parent=styles["Normal"],
+        fontSize=9,
+        spaceAfter=4,
     )
     custom["small"] = ParagraphStyle(
-        "CISSmall", parent=styles["Normal"], fontSize=7, spaceAfter=3,
+        "CISSmall",
+        parent=styles["Normal"],
+        fontSize=7,
+        spaceAfter=3,
         textColor=colors.grey,
     )
     custom["center"] = ParagraphStyle(
-        "CISCenter", parent=styles["Normal"], fontSize=9, alignment=TA_CENTER,
+        "CISCenter",
+        parent=styles["Normal"],
+        fontSize=9,
+        alignment=TA_CENTER,
     )
     custom["bold_center"] = ParagraphStyle(
-        "CISBoldCenter", parent=styles["Normal"], fontSize=10,
-        alignment=TA_CENTER, fontName="Helvetica-Bold",
+        "CISBoldCenter",
+        parent=styles["Normal"],
+        fontSize=10,
+        alignment=TA_CENTER,
+        fontName="Helvetica-Bold",
     )
     custom["declaration"] = ParagraphStyle(
-        "CISDeclaration", parent=styles["Normal"], fontSize=9,
-        spaceAfter=6, leading=14,
+        "CISDeclaration",
+        parent=styles["Normal"],
+        fontSize=9,
+        spaceAfter=6,
+        leading=14,
     )
     return custom
 
 
-def make_table(data, col_widths=None, header_color=colors.HexColor("#003366"),
-               has_header=None):
+def make_table(
+    data, col_widths=None, header_color=colors.HexColor("#003366"), has_header=None
+):
     if col_widths is None:
         col_widths = [2.2 * inch, 4.8 * inch]
     t = Table(data, colWidths=col_widths)
@@ -194,8 +254,8 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#003366"),
     ]
     # Determine whether to apply header-row styling: explicit flag wins,
     # otherwise fall back to the original heuristic (>2 columns).
-    apply_header = has_header if has_header is not None else (
-        len(data) > 0 and len(data[0]) > 2
+    apply_header = (
+        has_header if has_header is not None else (len(data) > 0 and len(data[0]) > 2)
     )
     if apply_header:
         style_commands.append(("BACKGROUND", (0, 0), (-1, 0), header_color))
@@ -207,12 +267,18 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#003366"),
 
 def generate_cis_pdf(timestamp, output_dir, document_id):
     s = build_styles()
-    output_file = output_dir / f"Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_{timestamp}.pdf"
+    output_file = (
+        output_dir
+        / f"Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_{timestamp}.pdf"
+    )
 
     doc = SimpleDocTemplate(
-        str(output_file), pagesize=A4,
-        rightMargin=0.5 * inch, leftMargin=0.5 * inch,
-        topMargin=0.5 * inch, bottomMargin=0.5 * inch,
+        str(output_file),
+        pagesize=A4,
+        rightMargin=0.5 * inch,
+        leftMargin=0.5 * inch,
+        topMargin=0.5 * inch,
+        bottomMargin=0.5 * inch,
     )
 
     content = []
@@ -222,13 +288,23 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     content.append(Paragraph("KORE COLLECTIVE PTY LTD", s["title"]))
     content.append(Paragraph("Registration: 2020/118214/07", s["center"]))
     content.append(Spacer(1, 0.2 * inch))
-    content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    content.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     content.append(Spacer(1, 0.15 * inch))
     content.append(Paragraph("FULL CUSTOMER INFORMATION SHEET (CIS)", s["title"]))
-    content.append(Paragraph("WITH ORIGIN OF FUNDS &amp; PROOF OF FUNDS", s["bold_center"]))
-    content.append(Paragraph("INSTRUCTION TO POST &amp; MANDATE FROM ATRA &amp; ACB", s["bold_center"]))
+    content.append(
+        Paragraph("WITH ORIGIN OF FUNDS &amp; PROOF OF FUNDS", s["bold_center"])
+    )
+    content.append(
+        Paragraph(
+            "INSTRUCTION TO POST &amp; MANDATE FROM ATRA &amp; ACB", s["bold_center"]
+        )
+    )
     content.append(Spacer(1, 0.15 * inch))
-    content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    content.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     content.append(Spacer(1, 0.3 * inch))
 
     cover_data = [
@@ -295,7 +371,12 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     content.append(Paragraph("2. BOARD OF DIRECTORS &amp; OFFICERS", s["section"]))
 
     for d in DIRECTORS:
-        content.append(Paragraph(f"{'Primary' if d.get('is_primary') else 'Secondary'} Director", s["subsection"]))
+        content.append(
+            Paragraph(
+                f"{'Primary' if d.get('is_primary') else 'Secondary'} Director",
+                s["subsection"],
+            )
+        )
         rows = [
             ["Full Name", d["name"]],
             ["Title / Role", d["title"]],
@@ -319,12 +400,25 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     ne_rows = [["Name", "Title / Role"]]
     for ne in NON_EXEC:
         ne_rows.append([ne["name"], ne["title"]])
-    content.append(make_table(ne_rows, col_widths=[3 * inch, 4 * inch], header_color=colors.HexColor("#006633"), has_header=True))
+    content.append(
+        make_table(
+            ne_rows,
+            col_widths=[3 * inch, 4 * inch],
+            header_color=colors.HexColor("#006633"),
+            has_header=True,
+        )
+    )
     content.append(PageBreak())
 
     # ========== 3. IDENTITY EVIDENCE ==========
-    content.append(Paragraph("3. AUTHORIZED SIGNATORY - IDENTITY EVIDENCE", s["section"]))
-    content.append(Paragraph("Republic of South Africa Passport - Bryan Wayne Maiden", s["subsection"]))
+    content.append(
+        Paragraph("3. AUTHORIZED SIGNATORY - IDENTITY EVIDENCE", s["section"])
+    )
+    content.append(
+        Paragraph(
+            "Republic of South Africa Passport - Bryan Wayne Maiden", s["subsection"]
+        )
+    )
     passport_rows = [
         ["Document Type", "Passport"],
         ["Country of Issue", "Republic of South Africa (ZAF)"],
@@ -347,7 +441,12 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
 
     # ========== 4. BOARD RESOLUTION ==========
     content.append(Paragraph("4. BOARD RESOLUTION", s["section"]))
-    content.append(Paragraph("Resolution Authorizing Bryan Wayne Maiden to Act for Treasury Operations", s["subsection"]))
+    content.append(
+        Paragraph(
+            "Resolution Authorizing Bryan Wayne Maiden to Act for Treasury Operations",
+            s["subsection"],
+        )
+    )
     resolution = """
     <b>BOARD RESOLUTION OF KORE COLLECTIVE PTY LTD</b><br/><br/>
     <b>Registration Number:</b> 2020/118214/07<br/>
@@ -385,10 +484,26 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     content.append(Spacer(1, 0.2 * inch))
     sig_data = [
         ["Role", "Name", "Signature", "Date"],
-        ["Director (CEO)", "Bryan Wayne Maiden", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Director (COO)", "Francis Hendrika van Heerden", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        [
+            "Director (CEO)",
+            "Bryan Wayne Maiden",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "Director (COO)",
+            "Francis Hendrika van Heerden",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
     ]
-    content.append(make_table(sig_data, col_widths=[1.5 * inch, 2.5 * inch, 1.5 * inch, 1.2 * inch], header_color=colors.HexColor("#003366")))
+    content.append(
+        make_table(
+            sig_data,
+            col_widths=[1.5 * inch, 2.5 * inch, 1.5 * inch, 1.2 * inch],
+            header_color=colors.HexColor("#003366"),
+        )
+    )
     content.append(PageBreak())
 
     # ========== 5. BARCLAYS TREASURY ACCOUNT ==========
@@ -490,13 +605,39 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
 
     origin_summary = [
         ["Origin Category", "Description", "Verification"],
-        ["Sovereign Treasury Capital", "Board-authorized capital injections", "Board Resolution / Treasury Authorization"],
-        ["Institutional Trading Revenue", "Treasury trading & settlement operations", "Audited Financial Statements"],
-        ["CoreLedger Settlements", "KoreNet verified ledger postings", "LICK/UV Authentication & ULL Sync"],
-        ["NCD Proceeds", "Matured NCDs via Clearstream/Euroclear", "ISIN Registry / Clearinghouse Confirms"],
-        ["Interbank Settlements", "SWIFT/CHAPS/Fedwire/CHIPS receipts", "SWIFT GPI Tracker / Bank ACKs"],
+        [
+            "Sovereign Treasury Capital",
+            "Board-authorized capital injections",
+            "Board Resolution / Treasury Authorization",
+        ],
+        [
+            "Institutional Trading Revenue",
+            "Treasury trading & settlement operations",
+            "Audited Financial Statements",
+        ],
+        [
+            "CoreLedger Settlements",
+            "KoreNet verified ledger postings",
+            "LICK/UV Authentication & ULL Sync",
+        ],
+        [
+            "NCD Proceeds",
+            "Matured NCDs via Clearstream/Euroclear",
+            "ISIN Registry / Clearinghouse Confirms",
+        ],
+        [
+            "Interbank Settlements",
+            "SWIFT/CHAPS/Fedwire/CHIPS receipts",
+            "SWIFT GPI Tracker / Bank ACKs",
+        ],
     ]
-    content.append(make_table(origin_summary, col_widths=[1.8 * inch, 2.5 * inch, 2.5 * inch], header_color=colors.HexColor("#006633")))
+    content.append(
+        make_table(
+            origin_summary,
+            col_widths=[1.8 * inch, 2.5 * inch, 2.5 * inch],
+            header_color=colors.HexColor("#006633"),
+        )
+    )
     content.append(PageBreak())
 
     # ========== 8. PROOF OF FUNDS ==========
@@ -530,14 +671,43 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
 
     pof_summary = [
         ["Account", "Bank", "Currency", "Overdraft Limit", "Daily Limit", "Status"],
-        ["BARC-TREASURY-GBP", "Barclays PLC", "GBP", "50,000,000", "1,000,000,000", "ACTIVE"],
-        ["JPM-TREASURY-USD", "JPMorgan Chase", "USD", "500,000,000", "25,000,000,000", "ACTIVE"],
+        [
+            "BARC-TREASURY-GBP",
+            "Barclays PLC",
+            "GBP",
+            "50,000,000",
+            "1,000,000,000",
+            "ACTIVE",
+        ],
+        [
+            "JPM-TREASURY-USD",
+            "JPMorgan Chase",
+            "USD",
+            "500,000,000",
+            "25,000,000,000",
+            "ACTIVE",
+        ],
     ]
-    content.append(make_table(pof_summary, col_widths=[1.3 * inch, 1.2 * inch, 0.6 * inch, 1.2 * inch, 1.3 * inch, 0.8 * inch], header_color=colors.HexColor("#003366")))
+    content.append(
+        make_table(
+            pof_summary,
+            col_widths=[
+                1.3 * inch,
+                1.2 * inch,
+                0.6 * inch,
+                1.2 * inch,
+                1.3 * inch,
+                0.8 * inch,
+            ],
+            header_color=colors.HexColor("#003366"),
+        )
+    )
     content.append(PageBreak())
 
     # ========== 9. INSTRUCTION TO POST ==========
-    content.append(Paragraph("9. INSTRUCTION TO POST (SETTLEMENT MANDATE)", s["section"]))
+    content.append(
+        Paragraph("9. INSTRUCTION TO POST (SETTLEMENT MANDATE)", s["section"])
+    )
     itp_text = """
     <b>INSTRUCTION TO POST</b><br/><br/>
     <b>From:</b> Kore Collective Pty Ltd (Registration: 2020/118214/07)<br/>
@@ -712,18 +882,64 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     content.append(Paragraph("13. SANCTIONS SCREENING RESULTS", s["section"]))
     sanctions_rows = [
         ["Screening List", "Result", "Date"],
-        ["OFAC SDN", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["OFAC SSI", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["UN Consolidated", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["EU Sanctions", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["UK HMT Sanctions", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["FATF Grey/Black List", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["FCA Sanctions", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["PRA Sanctions", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["FinCEN", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["SARB Sanctions", "CLEAR - No matches", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        [
+            "OFAC SDN",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "OFAC SSI",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "UN Consolidated",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "EU Sanctions",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "UK HMT Sanctions",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "FATF Grey/Black List",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "FCA Sanctions",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "PRA Sanctions",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "FinCEN",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "SARB Sanctions",
+            "CLEAR - No matches",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
     ]
-    content.append(make_table(sanctions_rows, col_widths=[2.5 * inch, 2 * inch, 1.5 * inch], header_color=colors.HexColor("#006633")))
+    content.append(
+        make_table(
+            sanctions_rows,
+            col_widths=[2.5 * inch, 2 * inch, 1.5 * inch],
+            header_color=colors.HexColor("#006633"),
+        )
+    )
     content.append(Spacer(1, 0.15 * inch))
 
     content.append(Paragraph("Entities Screened", s["subsection"]))
@@ -737,7 +953,13 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
         ["Zaheer Sheikh", "CFO", "CLEAR"],
         ["Thabiso Morrison Mokoena", "CSO", "CLEAR"],
     ]
-    content.append(make_table(screened_rows, col_widths=[2.5 * inch, 2 * inch, 1.5 * inch], header_color=colors.HexColor("#003366")))
+    content.append(
+        make_table(
+            screened_rows,
+            col_widths=[2.5 * inch, 2 * inch, 1.5 * inch],
+            header_color=colors.HexColor("#003366"),
+        )
+    )
     content.append(PageBreak())
 
     # ========== 14. RISK ASSESSMENT ==========
@@ -745,14 +967,24 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     risk_rows = [
         ["Risk Category", "Assessment", "Notes"],
         ["Entity Risk", "LOW", "Registered SA Private Company, compliant"],
-        ["Geographic Risk", "LOW-MEDIUM", "SA jurisdiction, UK & US correspondent banking"],
+        [
+            "Geographic Risk",
+            "LOW-MEDIUM",
+            "SA jurisdiction, UK & US correspondent banking",
+        ],
         ["Product Risk", "LOW", "Standard treasury operations"],
         ["Transaction Risk", "LOW", "Institutional treasury flows"],
         ["Channel Risk", "LOW", "SWIFT / Fedwire / CHAPS authenticated channels"],
         ["Customer Risk", "LOW", "Fully identified UBO, no PEP/sanctions matches"],
         ["Overall Risk Rating", "LOW", "Full KYC/AML compliance confirmed"],
     ]
-    content.append(make_table(risk_rows, col_widths=[1.8 * inch, 1.3 * inch, 3.5 * inch], header_color=colors.HexColor("#003366")))
+    content.append(
+        make_table(
+            risk_rows,
+            col_widths=[1.8 * inch, 1.3 * inch, 3.5 * inch],
+            header_color=colors.HexColor("#003366"),
+        )
+    )
     content.append(PageBreak())
 
     # ========== 15. DIGITAL SIGNATURES ==========
@@ -781,18 +1013,51 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
 
     sig_block = [
         ["Signatory", "Role", "Signature", "Date"],
-        ["BW Maiden", "Governor / Primary Authority", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Kore Society Sovereign DAO", "Institutional Authority", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["General Benjii", "Technical Custodian / AI Operator", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Notary Public", "Legal Witness", "____________________", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        [
+            "BW Maiden",
+            "Governor / Primary Authority",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "Kore Society Sovereign DAO",
+            "Institutional Authority",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "General Benjii",
+            "Technical Custodian / AI Operator",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "Notary Public",
+            "Legal Witness",
+            "____________________",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
     ]
-    content.append(make_table(sig_block, col_widths=[2 * inch, 2 * inch, 1.5 * inch, 1.2 * inch], header_color=colors.HexColor("#003366")))
+    content.append(
+        make_table(
+            sig_block,
+            col_widths=[2 * inch, 2 * inch, 1.5 * inch, 1.2 * inch],
+            header_color=colors.HexColor("#003366"),
+        )
+    )
     content.append(Spacer(1, 0.3 * inch))
-    content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    content.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     content.append(Spacer(1, 0.1 * inch))
     content.append(Paragraph("END OF DOCUMENT", s["bold_center"]))
     content.append(Paragraph(f"Document ID: {document_id}", s["small"]))
-    content.append(Paragraph("KoreNet Financial Systems | Kore Collective Pty Ltd | 2020/118214/07", s["small"]))
+    content.append(
+        Paragraph(
+            "KoreNet Financial Systems | Kore Collective Pty Ltd | 2020/118214/07",
+            s["small"],
+        )
+    )
 
     doc.build(content)
     print(f"CIS PDF generated: {output_file}")

@@ -35,7 +35,7 @@ public class UVEventService : IUVEventService
 
     public async Task EmitEventAsync(UVEvent uvEvent, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Emitting UV event {EventType} for bank case {BankCaseId}", 
+        _logger.LogInformation("Emitting UV event {EventType} for bank case {BankCaseId}",
             uvEvent.EventType, uvEvent.BankCaseId);
 
         var message = new ServiceBusMessage(JsonSerializer.Serialize(uvEvent))

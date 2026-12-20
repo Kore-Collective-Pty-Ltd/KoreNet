@@ -19,7 +19,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
     private readonly IConfiguration _configuration;
     private readonly IUniversalVisibilityService _uvService;
     private readonly SemaphoreSlim _keySemaphore = new(1, 1);
-    
+
     private byte[]? _omniVisionKey;
     private byte[]? _sentinelKey;
     private byte[]? _krptKey;
@@ -56,7 +56,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
             var client = new SecretClient(new Uri(keyVaultUri), credential);
 
             var lickKey = await FetchKeyAsync(client, "KORE-LICK-HMAC-KEY", cancellationToken);
-            
+
             _omniVisionKey = await FetchKeyAsync(client, "KORE-OMNIVISION-KEY", cancellationToken) ?? DeriveKey(lickKey, "omnivision");
             _sentinelKey = await FetchKeyAsync(client, "KORE-SENTINEL-KEY", cancellationToken) ?? DeriveKey(lickKey, "sentinel");
             _krptKey = await FetchKeyAsync(client, "KORE-KRPT-KEY", cancellationToken) ?? DeriveKey(lickKey, "krpt");
@@ -105,13 +105,13 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
         var sessionId = GenerateKoreIdCompliantId("OVSESS");
         var timestamp = DateTimeOffset.UtcNow;
         var layers = GetLayersForScope(scope);
-        
+
         // Generate session signature using OmniVision key
         var signaturePayload = $"{sessionId}:{scope}:{timestamp.ToUnixTimeSeconds()}";
         using var hmac = new HMACSHA256(keys["omnivision"]);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
         var signature = Convert.ToHexString(hash).ToLowerInvariant();
-        
+
         var session = new OmniVisionSession
         {
             SessionId = sessionId,
@@ -122,13 +122,13 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
             ActiveLayers = layers,
             Status = OmniVisionStatus.Active
         };
-        
+
         _logger.LogInformation("Created OmniVision session {SessionId} with scope {Scope} and {LayerCount} active layers",
             sessionId, scope, layers.Length);
-        
+
         return session;
     }
-    
+
     private int GetSessionDurationHours(OmniVisionScope scope)
     {
         return scope switch
@@ -158,7 +158,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
         var keys = await GetOmniVisionKeysAsync(cancellationToken);
         var snapshotId = GenerateKoreIdCompliantId("OVSNAP");
         var capturedAt = DateTimeOffset.UtcNow;
-        
+
         var layerSnapshots = new List<LayerSnapshot>();
         foreach (var layer in session.ActiveLayers)
         {
@@ -171,7 +171,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
                 Checksum = GenerateLayerChecksum(layer, capturedAt)
             });
         }
-        
+
         var snapshot = new OmniVisionSnapshot
         {
             SnapshotId = snapshotId,
@@ -183,13 +183,13 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
             IntegrityStatus = "VERIFIED",
             ComplianceFlags = new[] { "AML_CLEARED", "KYC_VERIFIED", "SANCTIONS_CHECKED" }
         };
-        
+
         _logger.LogInformation("Captured OmniVision snapshot {SnapshotId} for session {SessionId} with {LayerCount} layers and {RecordCount} total records",
             snapshotId, session.SessionId, layerSnapshots.Count, snapshot.TotalRecords);
-        
+
         return snapshot;
     }
-    
+
     private int GetLayerSyncOffsetSeconds(string layer)
     {
         // Different layers have different sync frequencies
@@ -237,7 +237,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
     public async Task<Dictionary<string, string>> GenerateOmniVisionHeadersAsync(OmniVisionSession session, CancellationToken cancellationToken = default)
     {
         var uvHeaders = await _uvService.GenerateUvHeadersAsync(UvMode.Celestial, "omnivision", cancellationToken);
-        
+
         var headers = new Dictionary<string, string>(uvHeaders)
         {
             ["x-omnivision-session"] = session.SessionId,
@@ -256,26 +256,26 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
     {
         var keys = await GetOmniVisionKeysAsync(cancellationToken);
         _logger.LogInformation("Retrieving audit trail for entity {EntityId} from {From} to {To}", entityId, from, to);
-        
+
         // Generate audit entries with KoreID-compliant IDs
         var entries = new List<AuditEntry>();
         var operations = new[] { "CREATE", "UPDATE", "READ", "TRANSFER", "SETTLE", "VERIFY" };
         var layers = new[] { "ULL", "UBL", "KoreChain", "Sentinel", "Treasury" };
         var actors = new[] { "SYSTEM", "ORCHESTRATOR", "SENTINEL", "COMPLIANCE" };
-        
+
         // Generate deterministic entries based on entity and time range
         var entryCount = Math.Min(50, (int)(to - from).TotalHours);
         for (int i = 0; i < entryCount; i++)
         {
             var entryTimestamp = from.AddHours(i);
             var entryId = GenerateKoreIdCompliantId("AUDIT");
-            
+
             // Generate signature for audit entry
             var signaturePayload = $"{entryId}:{entityId}:{entryTimestamp.ToUnixTimeSeconds()}";
             using var hmac = new HMACSHA256(keys["sentinel"]);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
             var signature = Convert.ToHexString(hash[..16]).ToLowerInvariant();
-            
+
             entries.Add(new AuditEntry
             {
                 EntryId = entryId,
@@ -288,7 +288,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
                 Signature = signature
             });
         }
-        
+
         return new AuditTrail
         {
             EntityId = entityId,
@@ -299,7 +299,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
             IntegrityVerified = true
         };
     }
-    
+
     /// <summary>
     /// Generate KoreID-compliant identifier using timestamp + type code + cryptographic hash
     /// Format: DDMMYY-TYPE-HASH (compliant with KoreID display specification)
@@ -308,13 +308,13 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
     {
         var now = DateTime.UtcNow;
         var datePart = now.ToString("ddMMyy");
-        
+
         // Generate cryptographic hash component using SHA256
         using var sha256 = SHA256.Create();
         var input = $"{datePart}:{typeCode}:{now.Ticks}:{Environment.MachineName}";
         var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
         var hashPart = Convert.ToHexString(hash[..12]).ToLowerInvariant();
-        
+
         return $"{datePart}-{typeCode}-{hashPart}";
     }
 

@@ -29,9 +29,6 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-import truth_panel  # noqa: E402
-from korenet_auth import register_auth  # noqa: E402
-
 import json
 import logging
 import statistics
@@ -42,7 +39,10 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 
 import requests
+import truth_panel  # noqa: E402
 from flask import Flask, jsonify, request
+
+from korenet_auth import register_auth  # noqa: E402
 
 try:  # k8s client is required for chaos scenarios; probe scenarios work without it
     from kubernetes import client as _k8s_client
@@ -53,9 +53,7 @@ try:  # k8s client is required for chaos scenarios; probe scenarios work without
 except Exception:  # pragma: no cover
     _K8S_OK = False
 
-logging.basicConfig(
-    format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO
-)
+logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
 log = logging.getLogger("ecostress-lab")
 
 app = Flask(__name__)
@@ -113,7 +111,11 @@ SCENARIOS = [
         "time-to-recovery against its health endpoint.",
         "params": {
             "killCount": {"label": "Pods to kill", "type": "int", "default": 1},
-            "recoveryBudgetSec": {"label": "Recovery budget (s)", "type": "int", "default": 120},
+            "recoveryBudgetSec": {
+                "label": "Recovery budget (s)",
+                "type": "int",
+                "default": 120,
+            },
         },
     },
     {
@@ -124,7 +126,11 @@ SCENARIOS = [
         "desc": "kubectl rollout restart equivalent — annotates the deployment "
         "template, measures availability through the cycle.",
         "params": {
-            "recoveryBudgetSec": {"label": "Recovery budget (s)", "type": "int", "default": 180},
+            "recoveryBudgetSec": {
+                "label": "Recovery budget (s)",
+                "type": "int",
+                "default": 180,
+            },
         },
     },
     {
@@ -137,7 +143,11 @@ SCENARIOS = [
         "params": {
             "replicas": {"label": "Target replicas", "type": "int", "required": True},
             "holdSec": {"label": "Hold (s)", "type": "int", "default": 60},
-            "recoveryBudgetSec": {"label": "Recovery budget (s)", "type": "int", "default": 180},
+            "recoveryBudgetSec": {
+                "label": "Recovery budget (s)",
+                "type": "int",
+                "default": 180,
+            },
         },
     },
     {
@@ -155,7 +165,11 @@ SCENARIOS = [
                 "default": "ingress+egress",
             },
             "holdSec": {"label": "Hold (s)", "type": "int", "default": 30},
-            "recoveryBudgetSec": {"label": "Recovery budget (s)", "type": "int", "default": 60},
+            "recoveryBudgetSec": {
+                "label": "Recovery budget (s)",
+                "type": "int",
+                "default": 60,
+            },
         },
     },
     {
@@ -222,9 +236,11 @@ def _list_deployments(ns):
                 "namespace": d.metadata.namespace,
                 "replicas": d.spec.replicas,
                 "ready": d.status.ready_replicas or 0,
-                "image": d.spec.template.spec.containers[0].image.split("/")[-1]
-                if d.spec.template.spec.containers
-                else "",
+                "image": (
+                    d.spec.template.spec.containers[0].image.split("/")[-1]
+                    if d.spec.template.spec.containers
+                    else ""
+                ),
             }
             for d in apps.list_namespaced_deployment(ns).items
         ]
@@ -239,9 +255,7 @@ def _pods_for_app(ns, app_label):
         return []
     core, _, _ = apis
     try:
-        return core.list_namespaced_pod(
-            ns, label_selector=f"app={app_label}"
-        ).items
+        return core.list_namespaced_pod(ns, label_selector=f"app={app_label}").items
     except Exception as e:  # noqa: BLE001
         log.warning("list pods %s/%s: %s", ns, app_label, e)
         return []
@@ -312,7 +326,10 @@ def _apply_partition(ns, app_label, direction):
         types.append("Egress")
         egress = []
     pol = _k8s_client.V1NetworkPolicy(
-        metadata={"name": name, "labels": {"app.kubernetes.io/created-by": "ecostress-lab"}},
+        metadata={
+            "name": name,
+            "labels": {"app.kubernetes.io/created-by": "ecostress-lab"},
+        },
         spec={
             "podSelector": {"matchLabels": {"app": app_label}},
             "policyTypes": types,
@@ -361,9 +378,12 @@ def _exec_in_pod(ns, pod, command, timeout):
 def _wait_ready(ns, app_label, want, deadline):
     """Poll until at least `want` pods of the app are Ready or deadline hits.
     Returns seconds waited (None on timeout)."""
-    core_ready = lambda p: all(  # noqa: E731
-        cs.ready for cs in (p.status.container_statuses or [])
-    ) and p.status.phase == "Running"
+    core_ready = (
+        lambda p: all(  # noqa: E731
+            cs.ready for cs in (p.status.container_statuses or [])
+        )
+        and p.status.phase == "Running"
+    )
     t0 = time.time()
     while time.time() < deadline:
         pods = _pods_for_app(ns, app_label)
@@ -511,14 +531,26 @@ def _run_worker(run):
             _step(run, "probe", f"latency x{p.get('requests', 20)} → {url}")
             m = probe(url, p.get("requests", 20))
             _step(run, "measure", "latency collected", m)
-            v = "PASS" if m["errorRate"] == 0 else ("DEGRADED" if m["errorRate"] < 0.5 else "FAIL")
+            v = (
+                "PASS"
+                if m["errorRate"] == 0
+                else ("DEGRADED" if m["errorRate"] < 0.5 else "FAIL")
+            )
             _finish(run, v, f"errorRate={m['errorRate']} p95={m['p95']}")
             return
         if sid == "http-load":
-            _step(run, "load", f"{p.get('workers', 8)} workers x {p.get('durationSec', 20)}s")
+            _step(
+                run,
+                "load",
+                f"{p.get('workers', 8)} workers x {p.get('durationSec', 20)}s",
+            )
             m = load_probe(url, p.get("workers", 8), p.get("durationSec", 20))
             _step(run, "measure", "load collected", m)
-            v = "PASS" if m["errorRate"] == 0 else ("DEGRADED" if m["errorRate"] < 0.25 else "FAIL")
+            v = (
+                "PASS"
+                if m["errorRate"] == 0
+                else ("DEGRADED" if m["errorRate"] < 0.25 else "FAIL")
+            )
             _finish(run, v, f"errorRate={m['errorRate']} rps={m['throughput']}")
             return
         # ---- chaos scenarios need the k8s API + a target app ----
@@ -563,13 +595,20 @@ def _run_worker(run):
             out = _exec_in_pod(
                 ns,
                 pods[0].metadata.name,
-                ["python3", "-c",
-                 f"import threading,time\n"
-                 f"def b():\n t=time.time()+{dur}\n while time.time()<t: pass\n"
-                 f"[threading.Thread(target=b).start() for _ in range({w})]\n"],
+                [
+                    "python3",
+                    "-c",
+                    f"import threading,time\n"
+                    f"def b():\n t=time.time()+{dur}\n while time.time()<t: pass\n"
+                    f"[threading.Thread(target=b).start() for _ in range({w})]\n",
+                ],
                 timeout=dur + 15,
             )
-            _step(run, "action", f"cpu-hog exec on {pods[0].metadata.name}: {str(out)[:200]}")
+            _step(
+                run,
+                "action",
+                f"cpu-hog exec on {pods[0].metadata.name}: {str(out)[:200]}",
+            )
         elif sid == "mem-hog":
             pods = _pods_for_app(ns, app_label)
             if not pods:
@@ -580,11 +619,18 @@ def _run_worker(run):
             out = _exec_in_pod(
                 ns,
                 pods[0].metadata.name,
-                ["python3", "-c",
-                 f"import time\nx=bytearray({mb}*1024*1024)\ntime.sleep({dur})\n"],
+                [
+                    "python3",
+                    "-c",
+                    f"import time\nx=bytearray({mb}*1024*1024)\ntime.sleep({dur})\n",
+                ],
                 timeout=dur + 15,
             )
-            _step(run, "action", f"mem-hog exec on {pods[0].metadata.name}: {str(out)[:200]}")
+            _step(
+                run,
+                "action",
+                f"mem-hog exec on {pods[0].metadata.name}: {str(out)[:200]}",
+            )
         # ---- hold + impact measurement ----
         hold = float(p.get("holdSec", 0) or 0)
         if hold > 0:
@@ -604,14 +650,20 @@ def _run_worker(run):
         elif sid == "net-partition":
             _remove_partition(ns, pol)
             _step(run, "restore", f"NetworkPolicy {pol} removed")
-        want = orig_replicas if sid in ("pod-kill", "scale-stress") else (
-            len(_pods_for_app(ns, app_label)) or 1
+        want = (
+            orig_replicas
+            if sid in ("pod-kill", "scale-stress")
+            else (len(_pods_for_app(ns, app_label)) or 1)
         )
         deadline = time.time() + budget
         while time.time() < deadline and _cancelled(run):
             break
         rec = _wait_ready(ns, app_label, want, deadline)
-        _step(run, "recovery", f"ready={rec}s" if rec is not None else "recovery timed out")
+        _step(
+            run,
+            "recovery",
+            f"ready={rec}s" if rec is not None else "recovery timed out",
+        )
         if _cancelled(run):
             _finish(run, "CANCELLED", "cancelled by operator")
         elif rec is None:
@@ -647,13 +699,16 @@ def ready():
 
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
 
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 

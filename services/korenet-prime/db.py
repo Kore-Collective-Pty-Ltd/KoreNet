@@ -133,8 +133,7 @@ def _connect(dsn: str):
     dsn_noauth = ";".join(
         part
         for part in dsn.split(";")
-        if part.strip()
-        and part.split("=", 1)[0].strip().lower() not in _AUTH_DSN_KEYS
+        if part.strip() and part.split("=", 1)[0].strip().lower() not in _AUTH_DSN_KEYS
     )
     return pyodbc.connect(
         dsn_noauth,

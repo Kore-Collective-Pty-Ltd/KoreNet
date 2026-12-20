@@ -1,4 +1,5 @@
 """Read-only EXCHANGE_INTEGRATION_PLAN execution report generator (non-executable)."""
+
 from __future__ import annotations
 
 import json
@@ -9,9 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 PACK = ROOT / "docs/treasury/sovereign-liquidity"
-_EVIDENCE_BASE = Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"])
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
-REPORT = (EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK) / "EXCHANGE_INTEGRATION_PLAN_EXECUTION.md"
+REPORT = (
+    EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK
+) / "EXCHANGE_INTEGRATION_PLAN_EXECUTION.md"
 
 SECTION_MARKERS = [
     "## 1. Purpose",
@@ -68,7 +75,9 @@ def main() -> None:
     fail_closed_ok = "fail-closed" in plan.lower() or "Fail-closed" in plan
     non_executable_ok = "non-executable" in plan.lower() or "conceptual" in plan.lower()
     no_secrets_ok = not _has_literal_secret(plan)
-    alignment_ref_ok = "DELEGATED_AUTHORITY_ALIGNMENT" in plan and alignment_path.exists()
+    alignment_ref_ok = (
+        "DELEGATED_AUTHORITY_ALIGNMENT" in plan and alignment_path.exists()
+    )
 
     envelope_data: dict = {}
     envelope_present = envelope_path.exists()
@@ -96,10 +105,13 @@ def main() -> None:
     }
 
     referenced_artifacts = {
-        "pool-risk-params-v1.json": (EVIDENCE / "pools/pool-risk-params-v1.json").exists(),
+        "pool-risk-params-v1.json": (
+            EVIDENCE / "pools/pool-risk-params-v1.json"
+        ).exists(),
         "confirmation-policy-v1.json": (
             EVIDENCE / "bridges/confirmation-policy-v1.json"
-        ).exists() or (EVIDENCE / "pools/confirmation-policy-v1.json").exists(),
+        ).exists()
+        or (EVIDENCE / "pools/confirmation-policy-v1.json").exists(),
     }
 
     envelope_ok = envelope_present and all(envelope_parity.values()) and plan_pct_ok

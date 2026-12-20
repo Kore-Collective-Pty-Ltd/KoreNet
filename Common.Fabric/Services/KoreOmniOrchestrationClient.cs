@@ -196,7 +196,7 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogDebug("Publishing event {EventId} via gRPC to {Endpoint}", omniEvent.EventId, _grpcEndpoint);
-                
+
                 using var channel = GrpcChannel.ForAddress(_grpcEndpoint, new GrpcChannelOptions
                 {
                     HttpHandler = new System.Net.Http.SocketsHttpHandler
@@ -223,26 +223,26 @@ namespace Common.Fabric.Services
 
                 var json = JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
+
                 if (!string.IsNullOrEmpty(lickKey))
                 {
                     var canonical = json + "\n" + timestamp;
                     using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                     var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                     var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
+
                     content.Headers.Add("x-lick-ts", timestamp);
                     content.Headers.Add("x-lick-sig", signature);
                 }
 
-                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/fabric";
-                
+
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/omniversal/publish", content, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogDebug("Successfully published event {EventId} via Fabric.Data API", omniEvent.EventId);
@@ -250,7 +250,7 @@ namespace Common.Fabric.Services
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync(ct);
-                    _logger.LogWarning("Fabric.Data API returned {StatusCode} for event {EventId}: {Error}", 
+                    _logger.LogWarning("Fabric.Data API returned {StatusCode} for event {EventId}: {Error}",
                         response.StatusCode, omniEvent.EventId, errorContent);
                 }
             }
@@ -322,7 +322,7 @@ namespace Common.Fabric.Services
         private async Task<List<RedisKey>> GetHealthKeysAsync(IDatabase db, CancellationToken ct)
         {
             var keys = new List<RedisKey>();
-            
+
             try
             {
                 var server = _redis?.GetServer(_redis.GetEndPoints().First());

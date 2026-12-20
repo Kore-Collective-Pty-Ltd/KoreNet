@@ -67,7 +67,10 @@ except ModuleNotFoundError:  # noqa: WPS440 - generator not present in all image
     write_pack = None  # type: ignore[assignment]
 
 
-from kore_lick_key_shim import fetch_lick_hmac_key_from_azure, get_azure_credential  # noqa: E402
+from kore_lick_key_shim import (  # noqa: E402
+    fetch_lick_hmac_key_from_azure,
+    get_azure_credential,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,7 +80,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 logging.getLogger("azure").setLevel(logging.WARNING)
 logging.getLogger("azure.identity").setLevel(logging.WARNING)
-logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(
+    logging.WARNING
+)
 
 _jwt_secret_cache: Optional[str] = None
 _jwt_token_cache: Optional[str] = None
@@ -154,8 +159,8 @@ def _resolve_jwt_secret() -> str:
         if _jwt_secret_cache:
             return _jwt_secret_cache
         try:
-            from azure.keyvault.secrets import SecretClient
             from azure.core.exceptions import ResourceNotFoundError
+            from azure.keyvault.secrets import SecretClient
 
             vault = os.getenv("AZURE_VAULT_NAME", "koreconfigsa")
             client = SecretClient(
@@ -185,7 +190,11 @@ def jwt_token() -> str:
         if _jwt_token_cache:
             return _jwt_token_cache
         secret = _resolve_jwt_secret()
-        fail_gate("auth", bool(secret), "JWT_BEARER or JWT secret in KV (JWT--SecretKey) required.")
+        fail_gate(
+            "auth",
+            bool(secret),
+            "JWT_BEARER or JWT secret in KV (JWT--SecretKey) required.",
+        )
         os.environ["KORENET_JWT_SECRET"] = secret
         os.environ["JWT_SECRET"] = secret
         from generate_superadmin_jwt_token import generate_superadmin_jwt_token
@@ -227,13 +236,20 @@ def _get_api_post_guard():
 
 def _api_post_identity(payload: Dict[str, Any], phase: str):
     pid = str(
-        payload.get("uetr") or payload.get("koreId") or payload.get("kore_id")
-        or payload.get("transactionId") or payload.get("paymentId") or ""
+        payload.get("uetr")
+        or payload.get("koreId")
+        or payload.get("kore_id")
+        or payload.get("transactionId")
+        or payload.get("paymentId")
+        or ""
     )
     if not pid:
-        pid = "payload-" + hashlib.sha256(
-            json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
-        ).hexdigest()[:24]
+        pid = (
+            "payload-"
+            + hashlib.sha256(
+                json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()[:24]
+        )
     return f"API-POST:{phase}:{pid}", payload
 
 
@@ -281,12 +297,15 @@ def api_post(
             claim = guard.claim(payment_id, instruction, channel=phase)
         except Exception as exc:  # PaymentConflict etc. — fail closed
             if require_ok:
-                fail_gate(phase, False, f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
+                fail_gate(
+                    phase, False, f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+                )
             return 0, {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}
         if claim.status == "duplicate":
             logger.info(
                 "[%s] dedupe skip — identical instruction already "
-                "acknowledged; not resubmitted", phase,
+                "acknowledged; not resubmitted",
+                phase,
             )
             return 200, {
                 "success": True,
@@ -294,7 +313,7 @@ def api_post(
                 "dedupe": "already_acknowledged",
                 "canonicalEvidenceClass": None,
                 "truthNote": "identical instruction already acknowledged "
-                             "on a prior run (local dedupe marker)",
+                "on a prior run (local dedupe marker)",
             }
         if claim.status == "indeterminate":
             err = (
@@ -313,22 +332,33 @@ def api_post(
             try:
                 data = resp.json()
             except Exception:
-                data = {"raw": (resp.text or "")[:2000], "status_code": resp.status_code}
+                data = {
+                    "raw": (resp.text or "")[:2000],
+                    "status_code": resp.status_code,
+                }
             if resp.status_code < 400:
                 logger.info("[%s] OK HTTP %s", phase, resp.status_code)
                 if guard is not None and claim is not None:
                     try:
-                        guard.finish(payment_id, instruction, "acknowledged",
-                                     detail=f"HTTP {resp.status_code}")
+                        guard.finish(
+                            payment_id,
+                            instruction,
+                            "acknowledged",
+                            detail=f"HTTP {resp.status_code}",
+                        )
                     except Exception:
                         pass
                 return resp.status_code, data
             last_err = f"HTTP {resp.status_code}: {data}"
             last_status = resp.status_code
-            logger.warning("[%s] attempt %s/%s %s", phase, attempt, MAX_RETRIES, last_err)
+            logger.warning(
+                "[%s] attempt %s/%s %s", phase, attempt, MAX_RETRIES, last_err
+            )
         except RequestException as exc:
             last_err = str(exc)
-            logger.warning("[%s] attempt %s/%s error: %s", phase, attempt, MAX_RETRIES, exc)
+            logger.warning(
+                "[%s] attempt %s/%s error: %s", phase, attempt, MAX_RETRIES, exc
+            )
         if attempt < MAX_RETRIES:
             time.sleep(2.0 * attempt)
     # Retries exhausted — record the honest terminal outcome. A definitive
@@ -337,9 +367,13 @@ def api_post(
     if guard is not None and claim is not None:
         try:
             guard.finish(
-                payment_id, instruction,
-                "rejected" if (last_status is not None and 400 <= last_status < 500)
-                else "indeterminate",
+                payment_id,
+                instruction,
+                (
+                    "rejected"
+                    if (last_status is not None and 400 <= last_status < 500)
+                    else "indeterminate"
+                ),
                 detail=(last_err or "API call failed")[:300],
             )
         except Exception:
@@ -353,9 +387,7 @@ def api_post(
     return (last_status or 0), {"error": last_err, "status_code": last_status}
 
 
-def run_production_pipeline(
-    ids: Dict[str, str], lick_key: bytes
-) -> Dict[str, Any]:
+def run_production_pipeline(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
     correlation_id = str(uuid.uuid4())
     results: Dict[str, Any] = {
         "correlationId": correlation_id,
@@ -446,7 +478,9 @@ def run_production_pipeline(
     return results
 
 
-def enrich_summary(pack_dir: Path, ids: Dict[str, str], api_results: Dict[str, Any]) -> None:
+def enrich_summary(
+    pack_dir: Path, ids: Dict[str, str], api_results: Dict[str, Any]
+) -> None:
     for p in pack_dir.glob("execution_summary_*.json"):
         data = json.loads(p.read_text(encoding="utf-8"))
         data["productionExecution"] = api_results
@@ -456,7 +490,9 @@ def enrich_summary(pack_dir: Path, ids: Dict[str, str], api_results: Dict[str, A
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="FNB 300K ZAR production ledger deposit")
+    parser = argparse.ArgumentParser(
+        description="FNB 300K ZAR production ledger deposit"
+    )
     parser.add_argument(
         "--mode",
         choices=("execute", "dry_run"),
@@ -466,7 +502,11 @@ def main() -> int:
     args = parser.parse_args()
 
     assert_production_environment()
-    fail_gate("mode", args.mode == "execute", "Only --mode execute allowed for production run.")
+    fail_gate(
+        "mode",
+        args.mode == "execute",
+        "Only --mode execute allowed for production run.",
+    )
 
     ts = datetime.now(timezone.utc)
     ids = make_ids(ts)
@@ -497,7 +537,9 @@ def main() -> int:
     auto_dir, _ = write_pack(out, "01_AUTO_DEPOSITED_MERGED", True, ids=ids, ts=ts)
     manual_dir, _ = write_pack(out, "02_ON_FILE_MANUAL_DEPOSIT", False, ids=ids, ts=ts)
     enrich_summary(auto_dir, ids, api_results)
-    enrich_summary(manual_dir, ids, {**api_results, "manualPackNote": "on_file_for_beneficiary"})
+    enrich_summary(
+        manual_dir, ids, {**api_results, "manualPackNote": "on_file_for_beneficiary"}
+    )
 
     master = {
         "generatedAt": ts.isoformat(),
@@ -513,7 +555,9 @@ def main() -> int:
         "manualPack": str(manual_dir),
         "apiResults": str(out / "production_api_results.json"),
     }
-    (out / "MASTER_INDEX.json").write_text(json.dumps(master, indent=2), encoding="utf-8")
+    (out / "MASTER_INDEX.json").write_text(
+        json.dumps(master, indent=2), encoding="utf-8"
+    )
 
     logger.info("Output: %s", out)
     logger.info("No stubs. No fallback. Fail-gate enforced.")

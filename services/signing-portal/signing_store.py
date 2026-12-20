@@ -74,6 +74,7 @@ def _interprocess_lock(lock_path: Path):
         finally:
             fh.close()
 
+
 ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
 SIGNER_STATUSES = ("pending", "signed", "declined")
 
@@ -211,7 +212,10 @@ class EnvelopeStore:
             if env.get("status") != "sent":
                 continue
             for s in env.get("signers", []):
-                if _normalise_email(s.get("email")) == target and s.get("status") == "pending":
+                if (
+                    _normalise_email(s.get("email")) == target
+                    and s.get("status") == "pending"
+                ):
                     out.append(env)
                     break
         return out
@@ -249,7 +253,9 @@ class EnvelopeStore:
         for i, s in enumerate(signers):
             email = _normalise_email(s.get("email"))
             if not _valid_email(email):
-                raise StoreError(f"signer {i + 1} has an invalid email: {s.get('email')!r}")
+                raise StoreError(
+                    f"signer {i + 1} has an invalid email: {s.get('email')!r}"
+                )
             if email in seen:
                 raise StoreError(f"duplicate signer: {email}")
             seen.add(email)
@@ -350,9 +356,7 @@ class EnvelopeStore:
 
         def _apply(envelope: Dict[str, Any]) -> None:
             if envelope.get("status") != "sent":
-                raise StoreError(
-                    f"envelope is {envelope.get('status')}, cannot sign"
-                )
+                raise StoreError(f"envelope is {envelope.get('status')}, cannot sign")
             signer = self._find_signer(envelope, signer_email)
             if signer["status"] == "signed":
                 raise StoreError("envelope already signed by this signer")
@@ -450,9 +454,7 @@ class EnvelopeStore:
             if creator != _normalise_email(actor_email):
                 raise StoreError("only the envelope creator can void it")
             if envelope.get("status") != "sent":
-                raise StoreError(
-                    f"envelope is {envelope.get('status')}, cannot void"
-                )
+                raise StoreError(f"envelope is {envelope.get('status')}, cannot void")
             envelope["status"] = "voided"
             envelope["voidedAt"] = _now_iso()
             self._audit(

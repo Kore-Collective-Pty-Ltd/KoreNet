@@ -798,4 +798,4 @@ Candidates should note that doctrine amendments issued after this casebook's pub
 
 ---
 
-*Kore Academy DAP Engineer Case Defence Casebook  approved by the Board of Examiners.*
+*Kore Academy DAP Engineer Case Defence Casebook  approved by the Board of Examiners.*

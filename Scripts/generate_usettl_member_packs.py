@@ -32,14 +32,12 @@ from pathlib import Path
 
 import yaml
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt, RGBColor
 
 REPO = Path(__file__).resolve().parent.parent
-USETTL_DIR = Path(
-    r"C:\Users\BryanMaiden\korenet-plugin-v2\modules\node-desk\usettl"
-)
+USETTL_DIR = Path(r"C:\Users\BryanMaiden\korenet-plugin-v2\modules\node-desk\usettl")
 BANK_PROFILES_DIR = REPO / "config" / "banks"
 INSTRUCTIONS_MD = (
     REPO
@@ -49,8 +47,10 @@ INSTRUCTIONS_MD = (
     / "KORENET_BANK_PREFUNDING_AND_BENEFITS_REQUIREMENTS_20260826.md"
 )
 OUT_ROOT = (
-    Path(r"C:\Users\BryanMaiden\Kore Collective Pty Ltd"
-         r"\KoreNet Docs - Documents\00 - Banks\USETTL\member-packs")
+    Path(
+        r"C:\Users\BryanMaiden\Kore Collective Pty Ltd"
+        r"\KoreNet Docs - Documents\00 - Banks\USETTL\member-packs"
+    )
     / date.today().isoformat()
 )
 TODAY = date.today()
@@ -112,7 +112,9 @@ def load_bank_profiles():
 
 
 def member_keys(bid: str, bic: str):
-    return [k for k in (bid.lower(), bid.lower().replace("-", ""), (bic or "").lower()) if k]
+    return [
+        k for k in (bid.lower(), bid.lower().replace("-", ""), (bic or "").lower()) if k
+    ]
 
 
 def resolve_names(members, by_node_key, by_bic):
@@ -201,29 +203,33 @@ def member_rows(member, resolved):
     mf = member["manifest"]
     name, bic = bank_display(member, resolved)
     caps = r.get("capabilities", {})
-    return name, bic, [
-        ("Bank node ID", r.get("bankNodeId")),
-        ("Legal / display name", name),
-        ("BIC", bic or "-"),
-        ("Jurisdiction", r.get("jurisdiction")),
-        ("USETTL membership", r.get("membership")),
-        ("Evidence", r.get("evidence")),
-        ("Pairing ID", r.get("pairingId")),
-        ("Pairing certificate", mf.get("pairingCertificate")),
-        ("Mandate ID", mf.get("mandateId")),
-        ("Delegation ID", mf.get("delegationId")),
-        ("Trust anchor", mf.get("trustAnchorId")),
-        ("Manifest issued", mf.get("issuedAt")),
-        ("Manifest expires", mf.get("expiresAt")),
-        ("Member node", r.get("memberNodeUrl") or "-"),
-        ("Posting contract", r.get("postingContract") or "-"),
-        ("Posting endpoint", r.get("postingEndpoint") or "-"),
-        ("Posting account", r.get("postingAccountId") or "-"),
-        (
-            "Capabilities",
-            ", ".join(k for k, v in caps.items() if v) or "none",
-        ),
-    ]
+    return (
+        name,
+        bic,
+        [
+            ("Bank node ID", r.get("bankNodeId")),
+            ("Legal / display name", name),
+            ("BIC", bic or "-"),
+            ("Jurisdiction", r.get("jurisdiction")),
+            ("USETTL membership", r.get("membership")),
+            ("Evidence", r.get("evidence")),
+            ("Pairing ID", r.get("pairingId")),
+            ("Pairing certificate", mf.get("pairingCertificate")),
+            ("Mandate ID", mf.get("mandateId")),
+            ("Delegation ID", mf.get("delegationId")),
+            ("Trust anchor", mf.get("trustAnchorId")),
+            ("Manifest issued", mf.get("issuedAt")),
+            ("Manifest expires", mf.get("expiresAt")),
+            ("Member node", r.get("memberNodeUrl") or "-"),
+            ("Posting contract", r.get("postingContract") or "-"),
+            ("Posting endpoint", r.get("postingEndpoint") or "-"),
+            ("Posting account", r.get("postingAccountId") or "-"),
+            (
+                "Capabilities",
+                ", ".join(k for k, v in caps.items() if v) or "none",
+            ),
+        ],
+    )
 
 
 def vault_rows(member):
@@ -254,8 +260,14 @@ def nostro_vostro_entries(member):
     for acct, v in (r.get("accountVaults") or {}).items():
         t = (v.get("accountType") or "").upper()
         own = v.get("ownership") or {}
-        if "NOSTRO" in t or "VOSTRO" in t or own.get("accountClass") == "BANK_LEDGER_NOSTRO":
-            out.append((acct, v.get("accountName", ""), t or own.get("accountClass", ""), own))
+        if (
+            "NOSTRO" in t
+            or "VOSTRO" in t
+            or own.get("accountClass") == "BANK_LEDGER_NOSTRO"
+        ):
+            out.append(
+                (acct, v.get("accountName", ""), t or own.get("accountClass", ""), own)
+            )
     return out
 
 
@@ -271,9 +283,7 @@ def build_document(member, resolved):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
 
-    title = doc.add_heading(
-        f"USETTL Member Pack — {name}", level=0
-    )
+    title = doc.add_heading(f"USETTL Member Pack — {name}", level=0)
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     sub = doc.add_paragraph()
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -308,7 +318,15 @@ def build_document(member, resolved):
     if vrows:
         add_table(
             doc,
-            ["Account / ref", "Account name", "Type", "BIC", "Currency", "Vault ID", "Paired at"],
+            [
+                "Account / ref",
+                "Account name",
+                "Type",
+                "BIC",
+                "Currency",
+                "Vault ID",
+                "Paired at",
+            ],
             vrows,
         )
     else:
@@ -320,7 +338,7 @@ def build_document(member, resolved):
         doc,
         "KoreNet requires the bank to supply or confirm the following through its "
         "approved secure channel. Credentials, private keys and secrets must never "
-        "be sent by ordinary email or chat."
+        "be sent by ordinary email or chat.",
     )
     add_bullets(
         doc,
@@ -381,13 +399,23 @@ def build_document(member, resolved):
             "asset is hosted on a KoreNet ledger, the bank confirms the asset "
             "ownership shown. KoreNet acts as settlement orchestrator and "
             "evidence keeper only and claims no economic ownership of bank-ledger "
-            "positions."
+            "positions.",
         )
         add_table(
             doc,
             ["Account ref", "Account name", "Position type", "Ownership note"],
             [
-                [a, n, t, (o.get("assetMeaning") or o.get("liabilityMeaning") or o.get("korenetRole") or "-")]
+                [
+                    a,
+                    n,
+                    t,
+                    (
+                        o.get("assetMeaning")
+                        or o.get("liabilityMeaning")
+                        or o.get("korenetRole")
+                        or "-"
+                    ),
+                ]
                 for a, n, t, o in nv
             ],
         )
@@ -423,7 +451,7 @@ def build_document(member, resolved):
         "Receipt and signature below acknowledge review of this pack and the "
         "attestations above. Signature does not itself move value; binding rights "
         "arise only from definitive agreements executed by authorized human "
-        "signatories."
+        "signatories.",
     )
     add_table(
         doc,
@@ -484,7 +512,9 @@ def add_markdown_annex(doc, md_path: Path, annex_title: str):
         nonlocal table_rows, in_table
         if table_rows:
             header = table_rows[0]
-            body = [r for r in table_rows[1:] if not all(set(c) <= set("-: ") for c in r)]
+            body = [
+                r for r in table_rows[1:] if not all(set(c) <= set("-: ") for c in r)
+            ]
             if body:
                 add_table(doc, header, body)
         table_rows = []
@@ -537,7 +567,12 @@ def add_markdown_annex(doc, md_path: Path, annex_title: str):
         i += 1
         while i < len(lines):
             nxt = lines[i].strip()
-            if not nxt or nxt.startswith(("|", "#", "-", "*", ">")) or re.match(r"^\d+[.)]\s", nxt) or nxt in ("---", "***", "___"):
+            if (
+                not nxt
+                or nxt.startswith(("|", "#", "-", "*", ">"))
+                or re.match(r"^\d+[.)]\s", nxt)
+                or nxt in ("---", "***", "___")
+            ):
                 break
             buf.append(nxt)
             i += 1
@@ -576,7 +611,9 @@ def convert_to_pdf(out_root: Path) -> int:
     produced = 0
     for i in range(0, len(docx_files), batch):
         chunk = docx_files[i : i + batch]
-        print(f"Converting PDFs {i + 1}-{min(i + batch, len(docx_files))}/{len(docx_files)} ...")
+        print(
+            f"Converting PDFs {i + 1}-{min(i + batch, len(docx_files))}/{len(docx_files)} ..."
+        )
         proc = subprocess.run(
             cmd + [str(f) for f in chunk],
             capture_output=True,
@@ -630,9 +667,11 @@ def main():
     idx = OUT_ROOT / "INDEX.md"
     with idx.open("w", encoding="utf-8") as f:
         f.write(f"# USETTL member packs — {TODAY.isoformat()}\n\n")
-        f.write(f"Generated by `Scripts/generate_usettl_member_packs.py` from the "
-                f"signed USETTL member registry ({len(active)} active members; "
-                f"{len(revoked)} REVOKED members excluded).\n\n")
+        f.write(
+            f"Generated by `Scripts/generate_usettl_member_packs.py` from the "
+            f"signed USETTL member registry ({len(active)} active members; "
+            f"{len(revoked)} REVOKED members excluded).\n\n"
+        )
         f.write("| bankNodeId | Bank | Document |\n|---|---|---|\n")
         for bid, name, docname in index_rows:
             f.write(f"| {bid} | {name} | `{docname}` |\n")
@@ -645,8 +684,10 @@ def main():
             f.write("\n## Failures\n\n")
             for bid, err in failures:
                 f.write(f"- {bid}: {err}\n")
-    print(f"\nDone: {len(index_rows)} documents, {len(failures)} failures, "
-          f"{len(revoked)} revoked excluded -> {OUT_ROOT}")
+    print(
+        f"\nDone: {len(index_rows)} documents, {len(failures)} failures, "
+        f"{len(revoked)} revoked excluded -> {OUT_ROOT}"
+    )
 
     if args.pdf and not failures:
         convert_to_pdf(OUT_ROOT)

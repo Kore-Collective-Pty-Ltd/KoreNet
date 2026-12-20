@@ -22,7 +22,7 @@ public class RRRIntegrationService : FabricIntegrationBase, IRRRIntegrationServi
     public async Task<RRRResponse> ProcessRRRTransactionAsync(RRRRequest request, CancellationToken ct = default)
     {
         var transactionId = BuildTransactionId(request, "RRR-TXN");
-        _logger.LogInformation("RRR: Processing transaction for KoreId={KoreId}, Amount={Amount} {Currency}", 
+        _logger.LogInformation("RRR: Processing transaction for KoreId={KoreId}, Amount={Amount} {Currency}",
             request.KoreId, request.Amount, request.Currency);
 
         await PublishEventAsync("RRR_TRANSACTION_REQUESTED", new

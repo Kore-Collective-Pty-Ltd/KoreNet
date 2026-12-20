@@ -124,9 +124,7 @@ def _connect(dsn: str, timeout: int):
     # strips the Authentication keyword and attaches the federated token.
     # Verified: the pod identity reads omegafinal.vault_pair on KoreNetProd.
     if not re.search(r"(?i)\b(user id|uid|password|pwd)\s*=", dsn):
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         conn = pyodbc_connect(dsn, timeout=max(1, timeout))
     else:
@@ -206,7 +204,9 @@ def omegafinal_read(
     last_exc = None
     for label, conn_str in candidates:
         try:
-            db = _connect(conn_str, timeout=int(os.getenv("OMEGAFINAL_READ_TIMEOUT", "30")))
+            db = _connect(
+                conn_str, timeout=int(os.getenv("OMEGAFINAL_READ_TIMEOUT", "30"))
+            )
             try:
                 cur = db.cursor()
                 cur.execute(sql, params)

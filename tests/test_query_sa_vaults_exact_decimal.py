@@ -15,14 +15,23 @@ sys.path.insert(0, str(REPO))
 import _query_sa_vaults as q  # noqa: E402
 
 MONEY_FIELDS = (
-    "Balance", "DailyLimit", "WeeklyLimit", "PerTxLimit", "_credit_line_zar", "_card_limit_zar",
+    "Balance",
+    "DailyLimit",
+    "WeeklyLimit",
+    "PerTxLimit",
+    "_credit_line_zar",
+    "_card_limit_zar",
 )
 
 
 def _records():
     pairing = q._synthesize_pairing_vault(
-        {"VaultId": "V-1", "BankName": "ABSA", "Jurisdiction": "SOUTH_AFRICA",
-         "AuthorizedSigners": ["jane.doe"]}
+        {
+            "VaultId": "V-1",
+            "BankName": "ABSA",
+            "Jurisdiction": "SOUTH_AFRICA",
+            "AuthorizedSigners": ["jane.doe"],
+        }
     )
     return [*q._synthesize_investec_roster(), q._synthesize_strategic5(), pairing]
 
@@ -38,7 +47,9 @@ def test_no_float_money_in_synthesised_vaults():
 
 def test_roster_values_are_exact_source_decimals():
     roster = q._synthesize_investec_roster()
-    for rec, (_name, _slug, _kind, credit, balance, card) in zip(roster, q.INVESTEC_ROSTER):
+    for rec, (_name, _slug, _kind, credit, balance, card) in zip(
+        roster, q.INVESTEC_ROSTER
+    ):
         assert Decimal(rec["Balance"]) == balance
         assert Decimal(rec["_credit_line_zar"]) == credit
         assert Decimal(rec["DailyLimit"]) == Decimal(rec["PerTxLimit"]) == card

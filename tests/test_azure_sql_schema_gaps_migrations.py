@@ -35,7 +35,9 @@ _PG_ISMS = re.compile(
 
 
 def _strip_comments(sql: str) -> str:
-    return "\n".join(line for line in sql.splitlines() if not line.lstrip().startswith("--"))
+    return "\n".join(
+        line for line in sql.splitlines() if not line.lstrip().startswith("--")
+    )
 
 
 def _batches(path: Path) -> list[str]:
@@ -48,11 +50,17 @@ def test_every_batch_is_idempotency_guarded(path: Path) -> None:
     batches = _batches(path)
     assert batches, f"{path.name} has no statements"
     for batch in batches:
-        assert batch.upper().startswith("IF "), f"unguarded batch in {path.name}: {batch[:80]}"
+        assert batch.upper().startswith(
+            "IF "
+        ), f"unguarded batch in {path.name}: {batch[:80]}"
         if re.search(r"\bCREATE\s+TABLE\b", batch, re.I):
-            assert re.match(r"IF\s+OBJECT_ID\(N'[\w.]+',\s*N'U'\)\s+IS\s+NULL\s", batch, re.I), batch[:120]
+            assert re.match(
+                r"IF\s+OBJECT_ID\(N'[\w.]+',\s*N'U'\)\s+IS\s+NULL\s", batch, re.I
+            ), batch[:120]
         elif re.search(r"\bADD\s+CONSTRAINT\b.*\bDEFAULT\b", batch, re.I | re.S):
-            assert "COL_LENGTH(" in batch and "default_object_id = 0" in batch, batch[:120]
+            assert "COL_LENGTH(" in batch and "default_object_id = 0" in batch, batch[
+                :120
+            ]
             assert "is_nullable = 0" in batch, batch[:120]
         else:
             pytest.fail(f"{path.name}: unexpected statement kind: {batch[:120]}")
@@ -62,8 +70,15 @@ def test_every_batch_is_idempotency_guarded(path: Path) -> None:
 def test_no_postgres_constructs_or_destructive_ddl(path: Path) -> None:
     body = _strip_comments(path.read_text(encoding="utf-8-sig"))
     assert not _PG_ISMS.search(body), f"PostgreSQL construct in {path.name}"
-    for forbidden in (r"\bDROP\b", r"\bUPDATE\b", r"\bDELETE\b", r"\bINSERT\b", r"\bTRUNCATE\b",
-                      r"\bALTER\s+COLUMN\b", r"\bCHECK\b"):
+    for forbidden in (
+        r"\bDROP\b",
+        r"\bUPDATE\b",
+        r"\bDELETE\b",
+        r"\bINSERT\b",
+        r"\bTRUNCATE\b",
+        r"\bALTER\s+COLUMN\b",
+        r"\bCHECK\b",
+    ):
         assert not re.search(forbidden, body, re.I), f"{forbidden} in {path.name}"
 
 
@@ -120,17 +135,25 @@ def test_vault_limit_check_policy_is_not_altered() -> None:
 
 def test_governance_pools_match_dc17_translation() -> None:
     if not DC17.is_file():
-        pytest.skip("migrations-sql/dc17-governance-tables.sql not present in this checkout")
-    dc17 = [b.strip() for b in _GO.split(_strip_comments(DC17.read_text(encoding="utf-8-sig")))]
+        pytest.skip(
+            "migrations-sql/dc17-governance-tables.sql not present in this checkout"
+        )
+    dc17 = [
+        b.strip()
+        for b in _GO.split(_strip_comments(DC17.read_text(encoding="utf-8-sig")))
+    ]
     wanted = {"liquidity_pools", "reserve_pools", "vault_reserve_backing"}
     reference = [
-        b for b in dc17
+        b
+        for b in dc17
         if (m := re.search(r"CREATE TABLE fabric\.(\w+)", b)) and m.group(1) in wanted
     ]
     assert len(reference) == 3
     assert _batches(GOVERNANCE_POOLS) == reference
     for batch in _batches(GOVERNANCE_POOLS):
-        assert re.search(r"\bnumeric\(28,8\)", batch), "pool amounts must stay exact numeric(28,8)"
+        assert re.search(
+            r"\bnumeric\(28,8\)", batch
+        ), "pool amounts must stay exact numeric(28,8)"
         assert not re.search(r"\b(float|real|money)\b", batch, re.I)
 
 
@@ -141,7 +164,10 @@ def test_ledger_accounts_has_a_single_ddl_author() -> None:
     # with it on a greenfield `database update`.
     pattern = re.compile(r"CREATE\s+TABLE\s+\[?ledger\]?\.\[?accounts\]?\s*\(", re.I)
     offenders = [
-        p.name for p in AZURE_SQL.glob("*.sql")
-        if pattern.search(_strip_comments(p.read_text(encoding="utf-8-sig", errors="replace")))
+        p.name
+        for p in AZURE_SQL.glob("*.sql")
+        if pattern.search(
+            _strip_comments(p.read_text(encoding="utf-8-sig", errors="replace"))
+        )
     ]
     assert offenders == []

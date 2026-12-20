@@ -97,7 +97,7 @@ LedgerSyncEnabled: true
 STPEnabled: true
 
 Pairing 2: PAIR1759923206002
-VaultId: 1560706447  
+VaultId: 1560706447
 AccountNumber: 1560706447 (Vault-as-account registration)
 BankName: Capitec Bank Limited
 KoreId: KORE1759923206002
@@ -145,7 +145,7 @@ Card 5456 should now successfully process transactions with the following charac
 
 The "master vault sync register" connection requested by the user is established through:
 
-1. **Database Funding Relationship**: 
+1. **Database Funding Relationship**:
    - Vault 1560706447 funded from INFINITY_MASTER_VAULT
    - StagedTransactions record links both vaults
    - Audit trail documents funding source
@@ -209,7 +209,7 @@ The vault-to-account pairing ensures that when card 5456 is used:
 #### Check Master Vault Balance
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\", \"VaultType\" FROM \"Vaults\" 
+  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\", \"VaultType\" FROM \"Vaults\"
    WHERE \"Id\" = 'INFINITY_MASTER_VAULT'"
 ```
 
@@ -223,13 +223,13 @@ Expected Output:
 #### Check Vault 1560706447 Balance
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\" FROM \"Vaults\" 
+  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\" FROM \"Vaults\"
    WHERE \"Id\" = '1560706447'"
 ```
 
 Expected Output:
 ```
-     Id     |    Balance    | Currency |       VaultName         
+     Id     |    Balance    | Currency |       VaultName
 ------------+---------------+----------+-------------------------
  1560706447 | 1000000000.00 | ZAR      | Capitec Vault 1560706447
 ```
@@ -237,26 +237,26 @@ Expected Output:
 #### Check Both Vaults Together
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\" FROM \"Vaults\" 
-   WHERE \"Id\" IN ('INFINITY_MASTER_VAULT', '1560706447') 
+  "SELECT \"Id\", \"Balance\", \"Currency\", \"VaultName\" FROM \"Vaults\"
+   WHERE \"Id\" IN ('INFINITY_MASTER_VAULT', '1560706447')
    ORDER BY \"VaultType\" DESC"
 ```
 
 #### Check Funding Transaction Record
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"FromVaultId\", \"ToVaultId\", \"Amount\", \"Status\", \"CreatedAt\" 
-   FROM \"StagedTransactions\" 
-   WHERE \"ToVaultId\" = '1560706447' AND \"TransactionType\" = 'VAULT_FUNDING' 
+  "SELECT \"Id\", \"FromVaultId\", \"ToVaultId\", \"Amount\", \"Status\", \"CreatedAt\"
+   FROM \"StagedTransactions\"
+   WHERE \"ToVaultId\" = '1560706447' AND \"TransactionType\" = 'VAULT_FUNDING'
    ORDER BY \"CreatedAt\" DESC LIMIT 1"
 ```
 
 #### Check Bank Account Pairings
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"VaultId\", \"AccountNumber\", \"BankName\" 
-   FROM \"BankAccountPairings\" 
-   WHERE \"VaultId\" = '1560706447' 
+  "SELECT \"Id\", \"VaultId\", \"AccountNumber\", \"BankName\"
+   FROM \"BankAccountPairings\"
+   WHERE \"VaultId\" = '1560706447'
    ORDER BY \"AccountNumber\""
 ```
 
@@ -391,13 +391,13 @@ Contact Capitec Business Banking at 0860 10 20 43 to request emergency credit.
 
 ## Success Criteria
 
-✅ **Master Vault Created**: INFINITY_MASTER_VAULT with 100B ZAR  
-✅ **Vault Funded**: 1560706447 with 1B ZAR from master vault  
-✅ **Pairings Verified**: Both BankAccountPairing records exist and active  
-✅ **Transaction Recorded**: StagedTransactions entry documents funding  
-✅ **Card Ready**: Card 5456 can now process transactions up to limits  
-✅ **Sync Register**: Master vault relationship established via funding  
-✅ **Audit Trail**: All operations logged with timestamps  
+✅ **Master Vault Created**: INFINITY_MASTER_VAULT with 100B ZAR
+✅ **Vault Funded**: 1560706447 with 1B ZAR from master vault
+✅ **Pairings Verified**: Both BankAccountPairing records exist and active
+✅ **Transaction Recorded**: StagedTransactions entry documents funding
+✅ **Card Ready**: Card 5456 can now process transactions up to limits
+✅ **Sync Register**: Master vault relationship established via funding
+✅ **Audit Trail**: All operations logged with timestamps
 
 ## Next Steps
 

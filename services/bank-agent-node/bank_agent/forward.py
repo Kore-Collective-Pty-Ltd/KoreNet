@@ -37,14 +37,14 @@ _BACKOFF_BASE_S = float(os.environ.get("ICI_FORWARD_BACKOFF_S", "0.75"))
 _BACKOFF_MAX_S = float(os.environ.get("ICI_FORWARD_BACKOFF_MAX_S", "8"))
 
 
-def _post_with_retry(url: str, body: bytes, headers: Dict[str, str]) -> "httpx.Response":
+def _post_with_retry(
+    url: str, body: bytes, headers: Dict[str, str]
+) -> "httpx.Response":
     """POST with bounded retry on transient transport errors only."""
     last_exc: Optional[Exception] = None
     for attempt in range(1, _ATTEMPTS + 1):
         try:
-            return httpx.post(
-                url, content=body, headers=headers, timeout=_TIMEOUT_S
-            )
+            return httpx.post(url, content=body, headers=headers, timeout=_TIMEOUT_S)
         except httpx.TransportError as exc:
             last_exc = exc
             if attempt >= _ATTEMPTS:
@@ -56,7 +56,10 @@ def _post_with_retry(url: str, body: bytes, headers: Dict[str, str]) -> "httpx.R
             )
             logger.warning(
                 "forward attempt %d/%d failed (%s); retrying in %.2fs",
-                attempt, _ATTEMPTS, exc, delay,
+                attempt,
+                _ATTEMPTS,
+                exc,
+                delay,
             )
             time.sleep(delay)
     # Unreachable — the loop returns or raises — but keeps type-checkers honest.
@@ -69,14 +72,16 @@ INSTRUCTION_ECHO_TRANSACTION_TYPE = "INSTRUCTION_ECHO"
 # posting. Keep aligned with bank_agent.rtn._INSTRUCTION_TOKENS; duplicated
 # here so the evidence shape is decided at serialisation time even when the
 # RTN classifier is not imported.
-_INSTRUCTION_EVENT_TYPES = frozenset({
-    "INSTRUCTION",
-    "PAYMENT_INSTRUCTION",
-    "PACS008",
-    "PAIN001",
-    "DISPATCH",
-    "INSTRUCTION_DISPATCHED",
-})
+_INSTRUCTION_EVENT_TYPES = frozenset(
+    {
+        "INSTRUCTION",
+        "PAYMENT_INSTRUCTION",
+        "PACS008",
+        "PAIN001",
+        "DISPATCH",
+        "INSTRUCTION_DISPATCHED",
+    }
+)
 
 _SAFE_REF_COMPONENT = re.compile(r"^[A-Za-z0-9_.:-]+$")
 
@@ -106,10 +111,9 @@ def _merged_event_fields(event: Dict[str, Any]) -> Dict[str, Any]:
     payload = event.get("payload")
     if isinstance(payload, dict):
         merged.update(payload)
-    merged.update({
-        k: v for k, v in event.items()
-        if k not in ("raw", "canonical", "entry")
-    })
+    merged.update(
+        {k: v for k, v in event.items() if k not in ("raw", "canonical", "entry")}
+    )
     return merged
 
 
@@ -189,8 +193,9 @@ def _instruction_identity(event: Dict[str, Any], fields: Dict[str, Any]) -> str:
     instructions remain separated by their own UETR/instruction identifier.
     """
     digest = hashlib.sha256(
-        json.dumps(event, separators=(",", ":"), sort_keys=True,
-                   default=str).encode("utf-8")
+        json.dumps(event, separators=(",", ":"), sort_keys=True, default=str).encode(
+            "utf-8"
+        )
     ).hexdigest()
     for keys, namespace in (
         (("uetr", "UETR"), "uetr"),
@@ -244,7 +249,10 @@ def build_statement_doc(
     event_type = _event_type(fields)
     instruction_echo = event_type in _INSTRUCTION_EVENT_TYPES
     direction = (
-        canonical.get("direction") or entry.get("direction") or fields.get("direction") or "CREDIT"
+        canonical.get("direction")
+        or entry.get("direction")
+        or fields.get("direction")
+        or "CREDIT"
     )
     amount = raw.get("amount") if isinstance(raw, dict) else None
     if amount is None:
@@ -276,8 +284,7 @@ def build_statement_doc(
     )
     entry_doc: Dict[str, Any] = {
         "amount": amount,
-        "valueDate": canonical.get("valueDate")
-        or entry.get("valueDate", ""),
+        "valueDate": canonical.get("valueDate") or entry.get("valueDate", ""),
         "accountServicerReference": reference,
         "narrative": entry.get("narrative") or reference or None,
     }
@@ -305,16 +312,18 @@ def build_statement_doc(
             or ""
         ),
         "entries": [entry_doc],
-        "upstreamPayload": raw
-        if isinstance(raw, str)
-        else json.dumps(raw, separators=(",", ":"), sort_keys=True),
+        "upstreamPayload": (
+            raw
+            if isinstance(raw, str)
+            else json.dumps(raw, separators=(",", ":"), sort_keys=True)
+        ),
     }
 
 
 def sign(secret: str, body: bytes) -> str:
-    return "sha256=" + hmac.new(
-        secret.encode("utf-8"), body, hashlib.sha256
-    ).hexdigest()
+    return (
+        "sha256=" + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+    )
 
 
 # Mirrors the ingestor's mandatory bank-api contract
@@ -365,13 +374,11 @@ def statement_doc_error(doc: Dict[str, Any]) -> Optional[str]:
         if is_echo:
             if cd:
                 return (
-                    f"bank-api entry {i} instruction echo must not carry "
-                    "creditDebit"
+                    f"bank-api entry {i} instruction echo must not carry " "creditDebit"
                 )
         elif cd not in ("CRDT", "DBIT"):
             return (
-                f"bank-api entry {i} creditDebit must be CRDT or DBIT, "
-                f"got {cd!r}"
+                f"bank-api entry {i} creditDebit must be CRDT or DBIT, " f"got {cd!r}"
             )
     return None
 

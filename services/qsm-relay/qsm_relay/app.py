@@ -26,11 +26,7 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from qsm_relay import __version__
-from qsm_relay.handoff_matrix import (
-    HandoffMatrixError,
-    HandoffRejected,
-    get_matrix,
-)
+from qsm_relay.handoff_matrix import HandoffMatrixError, HandoffRejected, get_matrix
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("qsm-relay")
@@ -260,7 +256,9 @@ async def relay(request: Request) -> JSONResponse:
     except HandoffRejected as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)
-        return JSONResponse({"relayed": False, "error": exc.code, "message": str(exc)}, 409)
+        return JSONResponse(
+            {"relayed": False, "error": exc.code, "message": str(exc)}, 409
+        )
     except (HandoffMatrixError, RuntimeError) as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)

@@ -124,10 +124,17 @@ def _manifest(tmp_path, **overrides):
 
 def _cfg():
     return config.NodeConfig(
-        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
-        node_id="agent-fnb", ingestor_url="http://ici",
-        webhook_secret_present=True, sb_connection_present=False,
-        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+        bank_key="FNB",
+        bank_slug="fnb",
+        bank_bic="",
+        bank_name="",
+        node_id="agent-fnb",
+        ingestor_url="http://ici",
+        webhook_secret_present=True,
+        sb_connection_present=False,
+        sb_topic="t",
+        sb_subscription="s",
+        universal_settlement_url="",
     )
 
 
@@ -180,7 +187,9 @@ def test_wrong_node_denied(tmp_path, monkeypatch):
 def test_claimed_pairing_mismatch_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
-    d = g.check("agent-fnb", claimed_pairing_id="P-OTHER", operation="PAYMENT_INSTRUCTION")
+    d = g.check(
+        "agent-fnb", claimed_pairing_id="P-OTHER", operation="PAYMENT_INSTRUCTION"
+    )
     assert d.allowed is False
 
 
@@ -199,9 +208,7 @@ def test_treasury_class_without_scope_denied(tmp_path, monkeypatch):
 
 
 def test_expired_pairing_denies_trusted_claims(tmp_path, monkeypatch):
-    monkeypatch.setenv(
-        "KORENET_PAIRING_MANIFEST", _manifest(tmp_path, expiresAt=PAST)
-    )
+    monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path, expiresAt=PAST))
     g = pairing.PairingGuard.from_environment()
     assert g.state == "expired"
     d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
@@ -258,8 +265,14 @@ def test_revoked_pairing_denies_trusted_claims(tmp_path, monkeypatch):
     )
     g = pairing.PairingGuard.from_environment()
     assert g.state == "revoked"
-    d = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", operation="PAYMENT_INSTRUCTION")
+    d = g.check(
+        "agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb",
+        operation="PAYMENT_INSTRUCTION",
+    )
     assert d.allowed is True and d.trusted is False
     assert g.provenance()["issuance"] == "INTERNAL_OBSERVATION"
-    t = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", message_class="PAYMENT")
+    t = g.check(
+        "agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb",
+        message_class="PAYMENT",
+    )
     assert t.allowed is False

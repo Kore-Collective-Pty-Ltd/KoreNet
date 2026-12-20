@@ -46,6 +46,7 @@ def _is_sweep_leader() -> bool:
         return True
     return _elector.acquire_or_renew()
 
+
 _last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
 _stats = {
@@ -110,7 +111,9 @@ def sweep(pub: EventPublisher) -> int:
             "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
         )
         return 0
-    conn = source_factory.connect(timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45")))
+    conn = source_factory.connect(
+        timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45"))
+    )
     emitted = 0
     seen = 0
     try:

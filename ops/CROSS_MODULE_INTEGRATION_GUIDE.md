@@ -105,12 +105,12 @@ using Common.Fabric.Messaging;
 public class VaultService
 {
     private readonly IMessageBus _messageBus;
-    
+
     public VaultService(IMessageBus messageBus)
     {
         _messageBus = messageBus;
     }
-    
+
     public async Task NotifyVaultUpdate(string vaultId, double balance)
     {
         await _messageBus.PublishVaultOperationAsync(
@@ -183,21 +183,21 @@ using Common.Fabric.Security;
 public class LICKAuthenticatedRequest
 {
     private readonly ILICKKeyService _lickService;
-    
+
     public async Task<HttpResponseMessage> SendAuthenticatedRequest(string endpoint, object payload)
     {
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
         var jsonPayload = JsonSerializer.Serialize(payload);
-        
+
         // Generate LICK signature
         var signature = await _lickService.GenerateSignature(jsonPayload, timestamp);
-        
+
         var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
         request.Headers.Add("x-lick-ts", timestamp);
         request.Headers.Add("x-lick-sig", signature);
         request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
         request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-        
+
         return await _httpClient.SendAsync(request);
     }
 }
@@ -212,7 +212,7 @@ public class LICKAuthenticatedRequest
 public class KoreIDService
 {
     private readonly FabricData.FabricDataClient _fabricClient;
-    
+
     public async Task<string> CreateIdentity(string username, string email)
     {
         var request = new CreateUserRequest
@@ -221,14 +221,14 @@ public class KoreIDService
             Email = email,
             PasswordHash = HashPassword(password)
         };
-        
+
         var response = await _fabricClient.CreateUserAsync(request);
-        
+
         if (response.Success)
         {
             return response.UserId;
         }
-        
+
         throw new Exception($"User creation failed: {response.Error}");
     }
 }
@@ -241,7 +241,7 @@ public class KoreIDService
 public class ValuesService
 {
     private readonly IMessageBus _messageBus;
-    
+
     public async Task UpdateValue(string key, string value, string owner)
     {
         // Store in Fabric
@@ -251,7 +251,7 @@ public class ValuesService
             Value = value,
             Owner = owner
         });
-        
+
         // Notify other modules
         await _messageBus.PublishAsync("values.updated", new
         {
@@ -272,18 +272,18 @@ public class StablecoinMintService
     private readonly FabricData.FabricDataClient _fabricClient;
     private readonly IMessageBus _messageBus;
     private readonly IDatabase _redis;
-    
+
     public async Task<string> MintStablecoin(string vaultId, double amount)
     {
         // 1. Acquire distributed lock via Redis
         var lockKey = $"mint:lock:{vaultId}";
         var lockAcquired = await _redis.LockTakeAsync(lockKey, "mint-op", TimeSpan.FromSeconds(30));
-        
+
         if (!lockAcquired)
         {
             throw new Exception("Cannot acquire mint lock");
         }
-        
+
         try
         {
             // 2. Update vault via gRPC
@@ -292,12 +292,12 @@ public class StablecoinMintService
                 VaultId = vaultId,
                 Delta = amount
             });
-            
+
             if (!updateResponse.Success)
             {
                 throw new Exception($"Vault update failed: {updateResponse.Error}");
             }
-            
+
             // 3. Publish event via RabbitMQ
             await _messageBus.PublishAsync("stablecoin.minted", new
             {
@@ -306,14 +306,14 @@ public class StablecoinMintService
                 Timestamp = DateTime.UtcNow,
                 TransactionId = Guid.NewGuid().ToString()
             });
-            
+
             // 4. Cache result in Redis
             await _redis.StringSetAsync(
                 $"stablecoin:last_mint:{vaultId}",
                 JsonSerializer.Serialize(new { Amount = amount, Time = DateTime.UtcNow }),
                 TimeSpan.FromHours(1)
             );
-            
+
             return "Mint successful";
         }
         finally
@@ -339,16 +339,16 @@ public class Startup
     {
         // Add Common.Fabric services
         services.AddCommonFabric(configuration);
-        
+
         // Add gRPC client
         services.AddGrpcClient<FabricData.FabricDataClient>(options =>
         {
             options.Address = new Uri("http://fabric-data:50051");
         });
-        
+
         // Add module-specific services
         services.AddScoped<IKoreIDService, KoreIDService>();
-        
+
         // Configure RabbitMQ
         configuration["MessageBus:HostName"] = "korenet-rabbitmq";
         configuration["MessageBus:UserName"] = "korenet";
@@ -410,13 +410,13 @@ public class HealthCheckService
             return false;
         }
     }
-    
+
     public async Task<bool> CheckRabbitMQConnectivity()
     {
         // MessageBus health check
         return _messageBus != null;
     }
-    
+
     public async Task<bool> CheckRedisConnectivity()
     {
         try
@@ -446,7 +446,7 @@ public class CrossModuleIntegrationTests
         // Arrange
         var fabricClient = CreateFabricClient();
         var vaultId = $"TEST-{Guid.NewGuid()}";
-        
+
         // Act - Create vault
         var createResponse = await fabricClient.CreatePayLockXVaultAsync(new CreatePayLockXVaultRequest
         {
@@ -455,15 +455,15 @@ public class CrossModuleIntegrationTests
             Currency = "USD",
             VaultName = "Test Vault"
         });
-        
+
         Assert.True(createResponse.Success);
-        
+
         // Act - Retrieve vault
         var getResponse = await fabricClient.GetVaultAsync(new GetVaultRequest
         {
             VaultId = createResponse.VaultId
         });
-        
+
         // Assert
         Assert.True(getResponse.Found);
         Assert.Equal(1000.00, getResponse.Balance);
@@ -499,7 +499,7 @@ using Common.Fabric.Logging;
 public class ModuleService
 {
     private readonly IStructuredLogger _logger;
-    
+
     public async Task PerformOperation()
     {
         await _logger.LogAsync("OperationStarted", new
@@ -508,11 +508,11 @@ public class ModuleService
             Operation = "CreateUser",
             Timestamp = DateTime.UtcNow
         });
-        
+
         try
         {
             // Operation logic
-            
+
             await _logger.LogAsync("OperationCompleted", new
             {
                 Module = "KoreID",

@@ -1013,7 +1013,9 @@ def main():
     print("\n🔐 Retrieving authentication credentials...")
     hmac_key = get_azure_secret("KORE-LICK-HMAC-KEY")
     if not hmac_key:
-        raise RuntimeError("KORE-LICK-HMAC-KEY not retrievable from Key Vault/env (W26 — no hardcoded fallback)")
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not retrievable from Key Vault/env (W26 — no hardcoded fallback)"
+        )
 
     try:
         jwt_token = generate_production_jwt()

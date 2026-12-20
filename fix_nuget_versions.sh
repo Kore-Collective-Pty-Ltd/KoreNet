@@ -22,12 +22,12 @@ echo "Fixing NuGet package versions to match available stable versions..."
 for module in "${MODULES[@]}"; do
   MODULE_DIR="${module}.Module"
   CSPROJ="${MODULE_DIR}/${module}.Module.csproj"
-  
+
   echo "Fixing ${CSPROJ}..."
-  
+
   # Use stable versions available in NuGet
   sed -i 's/RabbitMQ.Client" Version="6.8.2"/RabbitMQ.Client" Version="6.8.1"/g' ${CSPROJ}
-  
+
   echo "✓ Fixed ${CSPROJ}"
 done
 

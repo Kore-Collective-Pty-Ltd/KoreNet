@@ -189,7 +189,11 @@ class FakeDb:
             for item in excluded_sets:
                 excluded |= set(json.loads(item))
             return (
-                [(t,) for (s, t) in sorted(self.tables) if s == schema and t not in excluded],
+                [
+                    (t,)
+                    for (s, t) in sorted(self.tables)
+                    if s == schema and t not in excluded
+                ],
                 ["TABLE_NAME"],
                 -1,
             )
@@ -294,7 +298,9 @@ def _run_registry(registry, monkeypatch, tmp_path, *, execute, router, schema=No
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(params))
     monkeypatch.delenv("RUNBOOK_DISABLE_KORECHAIN_CONTRACT_REGISTRY", raising=False)
     conn = FakeConn(router)
-    monkeypatch.setattr(registry, "_connection_string", lambda: "Server=tcp:x;Database=KoreNetProd")
+    monkeypatch.setattr(
+        registry, "_connection_string", lambda: "Server=tcp:x;Database=KoreNetProd"
+    )
     monkeypatch.setattr(registry, "connect_sql", lambda raw: conn)
     return conn
 
@@ -316,7 +322,9 @@ def test_registry_dry_run_locks_with_binary_collation_and_rolls_back(
     assert json.loads(capsys.readouterr().out)["mode"] == "DRY_RUN"
 
 
-def test_registry_legacy_public_schema_resolves_to_fabric(registry, monkeypatch, tmp_path):
+def test_registry_legacy_public_schema_resolves_to_fabric(
+    registry, monkeypatch, tmp_path
+):
     conn = _run_registry(
         registry,
         monkeypatch,
@@ -375,7 +383,9 @@ def test_registry_refuses_column_absent_on_azure_sql(registry, monkeypatch, tmp_
 def test_registry_intent_mismatch_fails_before_connecting(registry, monkeypatch):
     monkeypatch.setenv(
         "KORENET_RUNBOOK_PARAMETERS",
-        json.dumps({"executionIntentObject": {**_INTENT_REGISTRY, "verificationOnly": True}}),
+        json.dumps(
+            {"executionIntentObject": {**_INTENT_REGISTRY, "verificationOnly": True}}
+        ),
     )
 
     def boom(*_):
@@ -438,12 +448,18 @@ def _preserve_intent():
     }
 
 
-def test_preserve_exports_from_azure_sql_read_only(preserve, monkeypatch, tmp_path, capsys):
+def test_preserve_exports_from_azure_sql_read_only(
+    preserve, monkeypatch, tmp_path, capsys
+):
     conn = FakeConn(FakeDb(_estate()))
     monkeypatch.setenv(
         "KORENET_RUNBOOK_PARAMETERS",
         json.dumps(
-            {"executionIntentObject": _preserve_intent(), "execute": True, "evidenceDir": str(tmp_path)}
+            {
+                "executionIntentObject": _preserve_intent(),
+                "execute": True,
+                "evidenceDir": str(tmp_path),
+            }
         ),
     )
     monkeypatch.setattr(preserve, "_connection_string", lambda: "Server=tcp:x")
@@ -466,7 +482,9 @@ def test_preserve_exports_from_azure_sql_read_only(preserve, monkeypatch, tmp_pa
     }
     assert document["crmEmployeeSnapshot"]["columnCount"] == 3
     # The migration gate recomputes this digest over the file it reads back.
-    canonical = json.dumps(document, sort_keys=True, default=str, allow_nan=False).encode()
+    canonical = json.dumps(
+        document, sort_keys=True, default=str, allow_nan=False
+    ).encode()
     assert hashlib.sha256(canonical).hexdigest() == summary["documentSha256"]
 
 
@@ -538,7 +556,9 @@ def test_omegafinal_pack_round_trips_into_journal_sha_match(
     assert pack["sourceDataAuthority"] == "mssql-azure-sql"
     assert "postgresPostState" not in pack
     journal_rows = pack["structures"]["double_entry_journal"]
-    crm_row = next(e for e in journal_rows if e["sourceTable"] == '"crm"."crm_payments"')
+    crm_row = next(
+        e for e in journal_rows if e["sourceTable"] == '"crm"."crm_payments"'
+    )
     assert crm_row["status"] == "MIGRATED_UNPAIRED"
     assert [r["sourceTable"] for r in pack["structures"]["operational_record"]] == [
         '"crm"."crm_misc"'
@@ -547,7 +567,9 @@ def test_omegafinal_pack_round_trips_into_journal_sha_match(
     # The journal repair re-reads the same Azure SQL row and must reproduce the
     # pack's sourceRowSha256 exactly.
     entry = dict(crm_row, journalId=None, amount=None, currency=None)
-    resolved, missing = journal.resolve_unrepairable([entry], {"fabric": FakeConn(FakeDb(tables))})
+    resolved, missing = journal.resolve_unrepairable(
+        [entry], {"fabric": FakeConn(FakeDb(tables))}
+    )
     assert missing == []
     amount, ccy, rid = resolved[crm_row["sourceRowSha256"]]
     # exact Decimal (was float) — journal repair never converts money via float
@@ -602,8 +624,12 @@ def test_journal_dry_run_never_writes(journal, monkeypatch, tmp_path, capsys):
             ]
         }
     }
-    (tmp_path / "omegafinal-migration-0001.json").write_text(json.dumps(pack), encoding="utf-8")
-    monkeypatch.setattr(journal, "MIGRATION_PACK_GLOB", str(tmp_path / "omegafinal-migration-*.json"))
+    (tmp_path / "omegafinal-migration-0001.json").write_text(
+        json.dumps(pack), encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        journal, "MIGRATION_PACK_GLOB", str(tmp_path / "omegafinal-migration-*.json")
+    )
     monkeypatch.setenv(
         "KORENET_RUNBOOK_PARAMETERS",
         json.dumps(
@@ -624,22 +650,33 @@ def test_journal_dry_run_never_writes(journal, monkeypatch, tmp_path, capsys):
         if "INFORMATION_SCHEMA.COLUMNS" in sql:
             return [(64,)], ["n"], -1
         if "FROM [fabric].[VaultBalances]" in sql:
-            return [("V1", "ZAR", Decimal("1.00"))], ["VaultId", "Currency", "AvailableBalance"], -1
+            return (
+                [("V1", "ZAR", Decimal("1.00"))],
+                ["VaultId", "Currency", "AvailableBalance"],
+                -1,
+            )
         raise AssertionError(sql)
 
     conn = FakeConn(route)
-    monkeypatch.setitem(sys.modules, "korenet_mssql", types.SimpleNamespace(connect=lambda: conn))
+    monkeypatch.setitem(
+        sys.modules, "korenet_mssql", types.SimpleNamespace(connect=lambda: conn)
+    )
     assert journal.main() == 0
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "DRY_RUN"
     assert result["vaultGapsDetected"] == 1 and result["vaultGapPairsPosted"] == 0
-    assert not any(s.lstrip().startswith(("INSERT", "ALTER", "UPDATE")) for s, _ in conn.cur.executed)
+    assert not any(
+        s.lstrip().startswith(("INSERT", "ALTER", "UPDATE"))
+        for s, _ in conn.cur.executed
+    )
     assert conn.commits == 0 and conn.rollbacks == 1
     assert conn.converters == [-155]
 
 
 def test_journal_intent_mismatch_fails_before_connecting(journal, monkeypatch):
-    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps({"executionIntentObject": {}}))
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS", json.dumps({"executionIntentObject": {}})
+    )
     monkeypatch.setitem(sys.modules, "korenet_mssql", None)  # import would fail
     with pytest.raises(SystemExit):
         journal.main()
@@ -667,11 +704,22 @@ class PurgeDb:
             return [("A1",), ("A2",)], ["ApplicationId"], -1
         if "sys.foreign_key_columns" in sql:
             if params == ("fabric.bank_applications",):
-                return [("fabric", "bank_application_documents", "ApplicationId")], ["s", "t", "c"], -1
+                return (
+                    [("fabric", "bank_application_documents", "ApplicationId")],
+                    ["s", "t", "c"],
+                    -1,
+                )
             return [], ["s", "t", "c"], -1
         if "INFORMATION_SCHEMA.COLUMNS" in sql:
             assert params == ("fabric",)
-            return [("bank_applications", "ApplicationId"), ("kyc_sweeps", "ApplicationId")], ["t", "c"], -1
+            return (
+                [
+                    ("bank_applications", "ApplicationId"),
+                    ("kyc_sweeps", "ApplicationId"),
+                ],
+                ["t", "c"],
+                -1,
+            )
         if sql.startswith("DELETE FROM"):
             ids = json.loads(params[0])
             if "[bank_applications]" in sql or "[entity_applications]" in sql:
@@ -717,8 +765,13 @@ def test_purge_execute_deletes_in_fabric_with_json_id_sets(purge, monkeypatch, c
     )
     assert json.loads(deletes[0][1][0]) == ["A1", "A2"]
     assert any(s.startswith("DELETE FROM [fabric].[kyc_sweeps]") for s, _ in deletes)
-    predicate = next(s for s, p in write.cur.executed if s.startswith("SELECT [ApplicationId]"))
-    assert "DATALENGTH([SubmittedByEmail]) = DATALENGTH(RTRIM([SubmittedByEmail]))" in predicate
+    predicate = next(
+        s for s, p in write.cur.executed if s.startswith("SELECT [ApplicationId]")
+    )
+    assert (
+        "DATALENGTH([SubmittedByEmail]) = DATALENGTH(RTRIM([SubmittedByEmail]))"
+        in predicate
+    )
 
 
 def test_purge_external_domain_aborts_before_any_delete(purge, monkeypatch, capsys):
@@ -787,9 +840,17 @@ def test_verifier_reads_fabric_tables_as_decimals(verifier, monkeypatch, capsys)
     def route(sql, params):
         assert params == ("KORE-USDT-VAULT-20B-DEUTSCHE",)
         if "[fabric].[Vaults]" in sql:
-            return [("KORE-USDT-VAULT-20B-DEUTSCHE", "USDT", Decimal("20000000000.00"))], ["a", "b", "c"], -1
+            return (
+                [("KORE-USDT-VAULT-20B-DEUTSCHE", "USDT", Decimal("20000000000.00"))],
+                ["a", "b", "c"],
+                -1,
+            )
         if "[fabric].[VaultBalances]" in sql:
-            return [("KORE-USDT-VAULT-20B-DEUTSCHE", "USDT", Decimal("9999.99"))], ["a", "b", "c"], -1
+            return (
+                [("KORE-USDT-VAULT-20B-DEUTSCHE", "USDT", Decimal("9999.99"))],
+                ["a", "b", "c"],
+                -1,
+            )
         raise AssertionError(sql)
 
     conn = FakeConn(route)

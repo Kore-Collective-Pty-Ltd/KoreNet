@@ -72,9 +72,7 @@ def test_dependency_exception_is_redacted_and_reported(monkeypatch, component):
     monkeypatch.setattr(db, "readiness", Mock(return_value=True))
     publisher.servicebus_ready.return_value = True
     if component == "database":
-        monkeypatch.setattr(
-            db, "readiness", Mock(side_effect=RuntimeError("SECRET"))
-        )
+        monkeypatch.setattr(db, "readiness", Mock(side_effect=RuntimeError("SECRET")))
     else:
         publisher.servicebus_ready.side_effect = RuntimeError("SECRET")
     assert (

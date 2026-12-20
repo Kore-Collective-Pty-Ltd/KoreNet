@@ -130,9 +130,7 @@ def test_statement_period_and_entry_provenance_fields():
         <RmtInf><Ustrd>INV-9</Ustrd></RmtInf>
       </TxDtls></NtryDtls>
     </Ntry>"""
-    xml = _doc(
-        _bal("OPBD", "0.00") + _bal("CLBD", "10.00"), ntry
-    ).replace(
+    xml = _doc(_bal("OPBD", "0.00") + _bal("CLBD", "10.00"), ntry).replace(
         "<Id>STMT-2026-09-19</Id>",
         "<Id>STMT-2026-09-19</Id><CreDtTm>2026-09-19T22:00:00</CreDtTm>"
         "<FrToDt><FrDtTm>2026-09-01</FrDtTm><ToDtTm>2026-09-19</ToDtTm></FrToDt>",

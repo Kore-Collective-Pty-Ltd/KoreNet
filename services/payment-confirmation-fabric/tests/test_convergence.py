@@ -4,6 +4,7 @@ Invariant under test: a payment cannot reach DELIVERY_FINAL unless every
 required leg of the finality vector is PROVEN on authority-sufficient
 evidence. Internal KoreNet state can never prove an external leg.
 """
+
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -162,6 +163,7 @@ def _eval(ev):
 
 # ------------------------------------------------------------- §22 matrix ---
 
+
 def test_settled_but_not_posted_is_not_delivery_final():
     r = _eval(SETTLED)
     assert r.vector["settlementFinal"] == "PROVEN"
@@ -260,6 +262,7 @@ def test_no_evidence_is_pending_not_final():
 
 # ------------------------------------------------- anti-false-positive -----
 
+
 def test_internal_rows_never_prove_external_legs():
     """canonical_payment/finality flags without refs are not bank truth."""
     r = evaluate_convergence(
@@ -284,9 +287,7 @@ def test_finality_flag_without_reference_is_derived_not_proof():
 
 def test_violation_available_under_hold():
     ev = _merge(SETTLED, GL_POSTED, CUST_CREDITED, VISIBLE, AVAILABLE)
-    ev["payment_status_view"] = [
-        dict(ev["payment_status_view"][0], hold_code="LIEN-7")
-    ]
+    ev["payment_status_view"] = [dict(ev["payment_status_view"][0], hold_code="LIEN-7")]
     r = _eval(ev)
     rules = [v.rule for v in r.violations]
     assert "AVAILABLE_UNDER_HOLD" in rules

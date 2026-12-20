@@ -29,7 +29,8 @@ def run():
             rows = c.fetch(
                 "SELECT TOP (30) COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
                 "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",
-                schema, table,
+                schema,
+                table,
             )
             print(f"=== {schema}.{table} ===")
             for r in rows:
@@ -42,9 +43,7 @@ def run():
             ("fabric", "Vaults", "*"),
             ("payments_sa", "transactions", "*"),
         ]:
-            rows = c.fetch(
-                f'SELECT TOP (2) * FROM {_q(schema)}.{_q(table)}'
-            )
+            rows = c.fetch(f"SELECT TOP (2) * FROM {_q(schema)}.{_q(table)}")
             print(f"\n=== SAMPLE {schema}.{table} ===")
             for r in rows:
                 print(dict(r))

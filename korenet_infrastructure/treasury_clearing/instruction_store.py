@@ -36,7 +36,9 @@ import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Dict, Iterator, List, Optional
 
-if TYPE_CHECKING:  # avoid a runtime import cycle (clearing.py imports nothing from here at module load)
+if (
+    TYPE_CHECKING
+):  # avoid a runtime import cycle (clearing.py imports nothing from here at module load)
     from .clearing import ClearingInstruction, ClearingState
 
 logger = logging.getLogger("KoreNet.TreasuryClearing.InstructionStore")
@@ -76,7 +78,9 @@ def _pyodbc_available() -> bool:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -114,7 +118,9 @@ class InMemoryInstructionStore:
         with self._lock:
             self._instructions[instruction.clearing_id] = instruction
 
-    def list(self, state: "Optional[ClearingState]" = None) -> "List[ClearingInstruction]":
+    def list(
+        self, state: "Optional[ClearingState]" = None
+    ) -> "List[ClearingInstruction]":
         with self._lock:
             items = list(self._instructions.values())
         if state is not None:
@@ -137,7 +143,13 @@ class SqlInstructionStore:
     row locks held for the duration of the caller's transaction.
     """
 
-    def __init__(self, connection_string: Optional[str] = None, *, minconn: int = 1, maxconn: int = 8) -> None:
+    def __init__(
+        self,
+        connection_string: Optional[str] = None,
+        *,
+        minconn: int = 1,
+        maxconn: int = 8,
+    ) -> None:
         # minconn/maxconn kept for signature compatibility — connection reuse is
         # handled by the ODBC driver's built-in connection pooling.
         self._connection_string = connection_string or _sql_connection_string()
@@ -147,9 +159,7 @@ class SqlInstructionStore:
         self._ensure_schema()
 
     def _get_conn(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         return pyodbc_connect(self._connection_string)
 
@@ -244,7 +254,9 @@ class SqlInstructionStore:
         finally:
             self._put_conn(conn)
 
-    def list(self, state: "Optional[ClearingState]" = None) -> "List[ClearingInstruction]":
+    def list(
+        self, state: "Optional[ClearingState]" = None
+    ) -> "List[ClearingInstruction]":
         conn = self._get_conn()
         try:
             with conn.cursor() as cur:
@@ -289,7 +301,11 @@ class SqlInstructionStore:
                         SET state=?, doc=?, updated_at=SYSUTCDATETIME()
                         WHERE clearing_id=?
                         """,
-                        (instruction.state.value, json.dumps(instruction.to_dict()), clearing_id),
+                        (
+                            instruction.state.value,
+                            json.dumps(instruction.to_dict()),
+                            clearing_id,
+                        ),
                     )
             conn.commit()
         except Exception:
@@ -303,8 +319,6 @@ class SqlInstructionStore:
             pass  # per-operation connections; nothing pooled to close
 
 
-
-
 def build_instruction_store():
     """Return the appropriate instruction store for the environment.
 
@@ -314,13 +328,17 @@ def build_instruction_store():
     In production the in-memory fallback is refused unless ``KORENET_DEV_VOLATILE=1``
     (fail closed — mirrors the ledger store contract).
     """
-    override = os.environ.get("KORENET_TREASURY_INSTRUCTION_BACKEND", "").strip().lower()
+    override = (
+        os.environ.get("KORENET_TREASURY_INSTRUCTION_BACKEND", "").strip().lower()
+    )
     conn = _sql_connection_string()
 
     if override == "memory":
         return InMemoryInstructionStore()
     if override in ("postgres", "postgresql"):
-        raise InstructionBackendUnavailable("PostgreSQL treasury backends are retired; use sqlserver")
+        raise InstructionBackendUnavailable(
+            "PostgreSQL treasury backends are retired; use sqlserver"
+        )
     if override in ("mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
             return SqlInstructionStore(conn)
@@ -330,7 +348,9 @@ def build_instruction_store():
                 raise InstructionBackendUnavailable(
                     f"SQL instruction store required in production but unavailable: {exc}"
                 ) from exc
-            logger.warning("falling back to in-memory instruction store (non-production)")
+            logger.warning(
+                "falling back to in-memory instruction store (non-production)"
+            )
             return InMemoryInstructionStore()
 
     if _is_production() and not _volatile_allowed():

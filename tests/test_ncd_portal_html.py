@@ -325,7 +325,10 @@ def test_ncd_workflow_builds_only_confirmed_immutable_source():
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"' in guard
     assert '--image "${IMAGE}:${SOURCE_SHA}"' in scripts
     assert '--file "${CONTEXT_DIR}/services/ncd-portal/Dockerfile"' in scripts
-    assert 'cp -a services/ncd-portal services/shared "${CONTEXT_DIR}/services/"' in scripts
+    assert (
+        'cp -a services/ncd-portal services/shared "${CONTEXT_DIR}/services/"'
+        in scripts
+    )
     upload = next(
         step for step in steps if step.get("uses") == "actions/upload-artifact@v4"
     )

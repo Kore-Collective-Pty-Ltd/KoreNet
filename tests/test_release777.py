@@ -189,7 +189,9 @@ def test_direct_database_mutation_contract_fails_closed(mode):
     else:
         claim["architecture"]["direct" + "PostgresMutation"] = True
     claim["manifestDigest"] = compute_manifest_digest(claim)
-    assert "DIRECT_DB_MUTATION" in {f.code for f in validate_manifest(claim, RELEASE_DIR)}
+    assert "DIRECT_DB_MUTATION" in {
+        f.code for f in validate_manifest(claim, RELEASE_DIR)
+    }
 
 
 def test_tampered_manifest_fails_digest():

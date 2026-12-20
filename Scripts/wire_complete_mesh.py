@@ -71,14 +71,18 @@ def _resolve_conn_str() -> str:
             return val
     sys.path.insert(0, str(ROOT))
     try:
-        from korenet_infrastructure.messaging.bus_registry import resolve_connection_string
+        from korenet_infrastructure.messaging.bus_registry import (
+            resolve_connection_string,
+        )
 
         return resolve_connection_string() or ""
     except Exception:
         return ""
 
 
-def _ensure_subscription(admin, topic: str, sub: str, created: list, skipped: list) -> None:
+def _ensure_subscription(
+    admin, topic: str, sub: str, created: list, skipped: list
+) -> None:
     try:
         admin.get_subscription(topic, sub)
         skipped.append(f"{topic}/{sub}")
@@ -178,7 +182,11 @@ def _wire_institutions() -> dict:
         if r.get("success"):
             wired += 1
     summary = registry_summary()
-    return {"institutionsWired": wired, "institutionTotal": len(load_all_institutions()), "registry": summary}
+    return {
+        "institutionsWired": wired,
+        "institutionTotal": len(load_all_institutions()),
+        "registry": summary,
+    }
 
 
 def _init_global_mesh_status() -> dict:
@@ -252,7 +260,9 @@ def run() -> int:
     else:
         leg_statuses.append("OK")
     gm = report["globalMesh"]
-    leg_statuses.append("OK" if gm.get("status") == "OK" else str(gm.get("status") or "UNKNOWN"))
+    leg_statuses.append(
+        "OK" if gm.get("status") == "OK" else str(gm.get("status") or "UNKNOWN")
+    )
     inst = report["institutions"]
     leg_statuses.append("OK" if inst.get("institutionsWired", 0) > 0 else "SKIP")
     hub = report["twoWayHub"].get("hub") or {}

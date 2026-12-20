@@ -59,8 +59,8 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
 
             // Calculate overall risk score based on individual checks
             response.OverallRiskScore = CalculateOverallRiskScore(response);
-            response.IsCompliant = response.OverallRiskScore < 70 && 
-                                   response.AMLResult.Passed && 
+            response.IsCompliant = response.OverallRiskScore < 70 &&
+                                   response.AMLResult.Passed &&
                                    response.SanctionsResult.Passed;
             response.CompletedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -93,7 +93,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
 
             var httpClient = _httpClientFactory.CreateClient("Compliance");
             response.AMLResult = await PerformAMLCheckInternalAsync(httpClient, request, ct);
-            
+
             response.IsCompliant = response.AMLResult.Passed;
             response.OverallRiskScore = response.AMLResult.RiskScore;
             response.CompletedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -304,7 +304,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
     private int CalculateOverallRiskScore(ComplianceResponse response)
     {
         var scores = new List<int>();
-        
+
         if (response.AMLResult != null) scores.Add(response.AMLResult.RiskScore);
         if (response.KYCResult != null) scores.Add(response.KYCResult.RiskScore);
         if (response.SanctionsResult != null) scores.Add(response.SanctionsResult.RiskScore * 2); // Weight sanctions higher

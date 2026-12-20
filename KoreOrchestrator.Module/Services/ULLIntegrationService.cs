@@ -28,7 +28,7 @@ public class ULLIntegrationService : IULLIntegrationService
     {
         try
         {
-            _logger.LogInformation("Broadcasting ULL event: {EventType} for KoreId: {KoreId}", 
+            _logger.LogInformation("Broadcasting ULL event: {EventType} for KoreId: {KoreId}",
                 request.EventType, request.KoreId);
 
             var response = new ULLBroadcastResponse
@@ -37,8 +37,8 @@ public class ULLIntegrationService : IULLIntegrationService
                 Success = true
             };
 
-            var targetSystems = request.TargetSystems.Count() > 0 
-                ? request.TargetSystems.ToList() 
+            var targetSystems = request.TargetSystems.Count() > 0
+                ? request.TargetSystems.ToList()
                 : new List<string> { "KORENETWORK", "KOREPULSE", "KOREGUARD", "KOREROUTER", "KORESETTLEMENT" };
 
             foreach (var system in targetSystems)
@@ -79,7 +79,7 @@ public class ULLIntegrationService : IULLIntegrationService
 
             response.Success = response.FailedSystems.Count == 0;
 
-            _logger.LogInformation("ULL broadcast completed: {Success}/{Total} systems", 
+            _logger.LogInformation("ULL broadcast completed: {Success}/{Total} systems",
                 targetSystems.Count - response.FailedSystems.Count, targetSystems.Count);
 
             return await Task.FromResult(response);
@@ -94,37 +94,37 @@ public class ULLIntegrationService : IULLIntegrationService
     private async Task<string> GenerateAnchorHashAsync(ULLBroadcastRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Generating ULL anchor hash for KoreId: {KoreId} via blockchain service", request.KoreId);
-        
-        var blockchainEndpoint = _configuration["Blockchain:AnchorEndpoint"] 
-            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT") 
+
+        var blockchainEndpoint = _configuration["Blockchain:AnchorEndpoint"]
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT")
             ?? "https://api.korenet.cloud/api/v1/blockchain";
-        var blockchainApiKey = _configuration["Blockchain:ApiKey"] 
-            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY") 
+        var blockchainApiKey = _configuration["Blockchain:ApiKey"]
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY")
             ?? "";
-        
+
         using var client = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
         if (!string.IsNullOrEmpty(blockchainApiKey))
         {
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {blockchainApiKey}");
         }
-        
+
         // Add LICK authentication headers
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var lickSecret = _configuration["Lick:HmacSecret"] 
-            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+        var lickSecret = _configuration["Lick:HmacSecret"]
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
             ?? "";
-        
+
         if (!string.IsNullOrEmpty(lickSecret))
         {
             var payload = JsonSerializer.Serialize(new { request.KoreId, request.EventType, timestamp });
             using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(lickSecret));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload + timestamp));
             var signature = Convert.ToHexString(hash).ToLowerInvariant();
-            
+
             client.DefaultRequestHeaders.Add("x-lick-ts", timestamp.ToString());
             client.DefaultRequestHeaders.Add("x-lick-sig", signature);
         }
-        
+
         var anchorPayload = new
         {
             kore_id = request.KoreId,
@@ -134,18 +134,18 @@ public class ULLIntegrationService : IULLIntegrationService
             correlation_id = request.CorrelationId,
             anchor_type = "ULL_BROADCAST"
         };
-        
+
         var response = await client.PostAsJsonAsync($"{blockchainEndpoint}/anchor", anchorPayload, ct);
         response.EnsureSuccessStatusCode();
-        
+
         var result = await response.Content.ReadFromJsonAsync<AnchorResponse>(cancellationToken: ct);
-        
-        _logger.LogInformation("ULL anchor hash generated: {AnchorHash} for KoreId: {KoreId}", 
+
+        _logger.LogInformation("ULL anchor hash generated: {AnchorHash} for KoreId: {KoreId}",
             result?.AnchorHash, request.KoreId);
-        
+
         return result?.AnchorHash ?? throw new InvalidOperationException("Failed to get anchor hash from blockchain service"); // Production: operation guard
     }
-    
+
     private class AnchorResponse
     {
         public string AnchorHash { get; set; } = string.Empty;

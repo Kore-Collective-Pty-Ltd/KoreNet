@@ -80,7 +80,7 @@ public class BankingIntegrationService : IBankingIntegrationService
     public async Task<SWIFTTransferResult> ExecuteSWIFTTransferAsync(SWIFTRequest request)
     {
         _logger.LogInformation("Executing SWIFT transfer: {SWIFT}", request.SWIFTCode);
-        
+
         var swiftGatewayUrl = _configuration["SWIFT:AllianceGateway:Url"]
             ?? Environment.GetEnvironmentVariable("SWIFT_GATEWAY_URL")
             ?? throw new InvalidOperationException("SWIFT_GATEWAY_URL not configured for production SWIFT transfers");
@@ -140,9 +140,9 @@ public class BankingIntegrationService : IBankingIntegrationService
 
     public async Task<BalanceCheckResult> CheckBankBalanceAsync(string accountNumber, string bankCode)
     {
-        _logger.LogInformation("Checking balance for account {Account} at {Bank}", 
+        _logger.LogInformation("Checking balance for account {Account} at {Bank}",
             accountNumber, bankCode);
-        
+
         var bankingApiUrl = _configuration[$"Banking:{bankCode}:ApiUrl"]
             ?? Environment.GetEnvironmentVariable($"{bankCode.ToUpper()}_API_URL")
             ?? throw new InvalidOperationException($"{bankCode}_API_URL not configured for production balance checks");

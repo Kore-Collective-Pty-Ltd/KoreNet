@@ -40,7 +40,9 @@ logger = logging.getLogger("korenet.lick_key_shim")
 # Suppress noisy IMDS 400 traces when running off-Azure (local dev / CI).
 logging.getLogger("azure").setLevel(logging.WARNING)
 logging.getLogger("azure.identity").setLevel(logging.WARNING)
-logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(
+    logging.WARNING
+)
 
 _VAULT_NAME = os.environ.get("AZURE_VAULT_NAME", "koreconfigsa")
 _LICK_SECRET_NAMES = (
@@ -118,7 +120,9 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
             or os.environ.get("LICK__HmacKey")
         )
         if env_key:
-            logger.info("[LICK_KEY_SHIM] Using LICK HMAC key from operator-injected env var")
+            logger.info(
+                "[LICK_KEY_SHIM] Using LICK HMAC key from operator-injected env var"
+            )
             _cached_key = get_lick_key_bytes(env_key)
             return _cached_key
 
@@ -138,7 +142,9 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
 
         vault_url = f"https://{_VAULT_NAME}.vault.azure.net"
         try:
-            client = SecretClient(vault_url=vault_url, credential=get_azure_credential())
+            client = SecretClient(
+                vault_url=vault_url, credential=get_azure_credential()
+            )
             errors: list[str] = []
             for secret_name in _LICK_SECRET_NAMES:
                 try:
@@ -203,6 +209,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
 def _publish_vault_error(secret_name: str, detail: str) -> None:
     """Best-effort: publish structured error to korenet-vault-errors."""
     import uuid
+
     envelope = {
         "correlationId": str(uuid.uuid4()),
         "severity": "CRITICAL",
@@ -220,20 +227,22 @@ def _publish_vault_error(secret_name: str, detail: str) -> None:
     logger.critical(json.dumps(envelope))
     try:
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
         ns = os.environ.get(
-            "AZURE_SERVICEBUS_NAMESPACE",
-            "korenet-sbus-alias.servicebus.windows.net"
+            "AZURE_SERVICEBUS_NAMESPACE", "korenet-sbus-alias.servicebus.windows.net"
         )
         cred = get_azure_credential()
         with ServiceBusClient(fully_qualified_namespace=ns, credential=cred) as sbc:
             with sbc.get_topic_sender(_SB_ERROR_TOPIC) as sender:
-                sender.send_messages(ServiceBusMessage(
-                    body=json.dumps(envelope).encode("utf-8"),
-                    content_type="application/json",
-                    application_properties={
-                        "correlationId": envelope["correlationId"],
-                        "severity": "CRITICAL",
-                    },
-                ))
+                sender.send_messages(
+                    ServiceBusMessage(
+                        body=json.dumps(envelope).encode("utf-8"),
+                        content_type="application/json",
+                        application_properties={
+                            "correlationId": envelope["correlationId"],
+                            "severity": "CRITICAL",
+                        },
+                    )
+                )
     except Exception:
         pass  # Never raise from error publisher

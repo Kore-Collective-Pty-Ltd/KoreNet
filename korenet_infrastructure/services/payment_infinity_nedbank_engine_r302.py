@@ -4,9 +4,12 @@ Reclassified as an alias of PaymentInfinityNedbankEngineR222: the r302 generator
 scaffold for a bank already covered by the canonical engine. Kept for
 import compatibility; evaluates identical readiness.
 """
+
 from __future__ import annotations
 
-from korenet_infrastructure.services.payment_infinity_ned_engine_r222 import PaymentInfinityNedbankEngineR222
+from korenet_infrastructure.services.payment_infinity_ned_engine_r222 import (
+    PaymentInfinityNedbankEngineR222,
+)
 
 
 class PaymentInfinityNedbankEngineR302(PaymentInfinityNedbankEngineR222):

@@ -9,7 +9,7 @@ UETR          : d1690cbc-19f5-4a40-8be1-91fed5eb1805
 To Account    : NL05RABO0383162963
 Issued By     : Receiving Bank
 Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
-Connector     : 
+Connector     :
 Status        : STATEMENT_ISSUED_PAYROLL
 Issued At     : 2026-06-18T17:18:56Z
 Entry Dir     : CREDIT

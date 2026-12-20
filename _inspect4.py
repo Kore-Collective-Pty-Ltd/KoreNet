@@ -11,7 +11,7 @@ from _sql_env import connect  # noqa: E402
 def _pg_db_schema(db):
     """Former PostgreSQL database -> Azure SQL schema holding its `public`
     tables (db/azure-sql/010-012: korenet_<x> -> <x>; korenet, postgres verbatim)."""
-    return db[len("korenet_"):] if db.startswith("korenet_") else db
+    return db[len("korenet_") :] if db.startswith("korenet_") else db
 
 
 def _q(name):
@@ -21,10 +21,11 @@ def _q(name):
 def check(conn, db, tbl):
     schema = _pg_db_schema(db)
     try:
-        cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(tbl)}')
+        cnt = conn.fetchval(f"SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(tbl)}")
         print(f"{db}.{tbl} count: {cnt}")
     except Exception as e:
         print(f"{db}.{tbl} ERR: {str(e)[:100]}")
+
 
 def main():
     checks = [
@@ -45,5 +46,6 @@ def main():
             check(conn, db, tbl)
     finally:
         conn.close()
+
 
 main()

@@ -77,7 +77,7 @@ public partial class VaultViewModel : ObservableObject
             var endDate = DateTime.UtcNow;
 
             var pdfPath = await _pdfService.GenerateVaultSummaryPdfAsync(SelectedVault, startDate, endDate);
-            
+
             if (!string.IsNullOrEmpty(pdfPath))
             {
                 await ShowAlert($"Vault statement generated: {Path.GetFileName(pdfPath)}");

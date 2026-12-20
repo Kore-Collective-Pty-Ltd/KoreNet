@@ -22,26 +22,32 @@ import os
 from datetime import datetime, timezone
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    sql_connect,
     resolve_sql_connection_string,
+    sql_connect,
 )
 
 logger = logging.getLogger(__name__)
 
 _COLUMNS: list[tuple[str, str]] = [
-    ("settlement_status",   "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_settlement_status DEFAULT 'PENDING'"),
-    ("ledger_truth",        "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_ledger_truth DEFAULT 'UNVERIFIED'"),
-    ("finality_at",         "DATETIMEOFFSET NULL"),
-    ("reconciled_at",       "DATETIMEOFFSET NULL"),
-    ("reconciliation_ref",  "NVARCHAR(64) NULL"),
-    ("settlement_cycle",    "NVARCHAR(16) NULL"),
-    ("ledger_hash",         "NVARCHAR(128) NULL"),
+    (
+        "settlement_status",
+        "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_settlement_status DEFAULT 'PENDING'",
+    ),
+    (
+        "ledger_truth",
+        "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_ledger_truth DEFAULT 'UNVERIFIED'",
+    ),
+    ("finality_at", "DATETIMEOFFSET NULL"),
+    ("reconciled_at", "DATETIMEOFFSET NULL"),
+    ("reconciliation_ref", "NVARCHAR(64) NULL"),
+    ("settlement_cycle", "NVARCHAR(16) NULL"),
+    ("ledger_hash", "NVARCHAR(128) NULL"),
 ]
 
 _INDEXES = [
     ("idx_tx_legs_settlement_status", "(settlement_status)", ""),
-    ("idx_tx_legs_ledger_truth",      "(ledger_truth)", ""),
-    ("idx_tx_legs_finality_at",       "(finality_at)", " WHERE finality_at IS NOT NULL"),
+    ("idx_tx_legs_ledger_truth", "(ledger_truth)", ""),
+    ("idx_tx_legs_finality_at", "(finality_at)", " WHERE finality_at IS NOT NULL"),
 ]
 
 
@@ -77,8 +83,11 @@ async def _run(conn_str: str) -> dict:
                 f"SELECT CASE WHEN OBJECT_ID(N'{tx_legs}') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if not exists:
-                logger.warning("transaction_legs table does not exist — creating minimal shell")
-                await conn.execute(f"""
+                logger.warning(
+                    "transaction_legs table does not exist — creating minimal shell"
+                )
+                await conn.execute(
+                    f"""
                     CREATE TABLE {tx_legs} (
                         id               UNIQUEIDENTIFIER NOT NULL CONSTRAINT pk_transaction_legs PRIMARY KEY DEFAULT NEWID(),
                         transaction_id   NVARCHAR(64) NOT NULL,
@@ -86,7 +95,8 @@ async def _run(conn_str: str) -> dict:
                         created_at       DATETIMEOFFSET NOT NULL CONSTRAINT df_tl_created DEFAULT SYSUTCDATETIME(),
                         updated_at       DATETIMEOFFSET NOT NULL CONSTRAINT df_tl_updated DEFAULT SYSUTCDATETIME()
                     )
-                """)
+                """
+                )
                 applied.append(f"CREATE TABLE {tx_legs} (shell)")
 
             # 2. Add missing columns
@@ -112,7 +122,8 @@ async def _run(conn_str: str) -> dict:
                 f"SELECT CASE WHEN COL_LENGTH('{tx_legs}', 'current_state') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if has_current_state:
-                await conn.execute(f"""
+                await conn.execute(
+                    f"""
                     UPDATE {tx_legs}
                     SET settlement_status = CASE
                         WHEN current_state IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
@@ -121,10 +132,12 @@ async def _run(conn_str: str) -> dict:
                         ELSE 'PENDING'
                     END
                     WHERE settlement_status = 'PENDING' OR settlement_status IS NULL
-                """)
+                """
+                )
                 applied.append("BACKFILL settlement_status (current_state)")
             else:
-                await conn.execute(f"""
+                await conn.execute(
+                    f"""
                     UPDATE tl
                     SET settlement_status = CASE
                         WHEN t.status IN ('SETTLED','FINALIZED','COMPLETED','RELEASED') THEN 'SETTLED'
@@ -136,11 +149,13 @@ async def _run(conn_str: str) -> dict:
                     INNER JOIN {tx_table} t
                         ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
                     WHERE tl.settlement_status = 'PENDING' OR tl.settlement_status IS NULL
-                """)
+                """
+                )
                 applied.append("BACKFILL settlement_status (parent transaction status)")
 
             # 4. Backfill ledger_truth
-            await conn.execute(f"""
+            await conn.execute(
+                f"""
                 UPDATE {tx_legs}
                 SET ledger_truth = CASE
                     WHEN settlement_status = 'SETTLED' AND ledger_hash IS NOT NULL THEN 'VERIFIED'
@@ -148,7 +163,8 @@ async def _run(conn_str: str) -> dict:
                     ELSE 'UNVERIFIED'
                 END
                 WHERE ledger_truth = 'UNVERIFIED' OR ledger_truth IS NULL
-            """)
+            """
+            )
             applied.append("BACKFILL ledger_truth")
 
             # 5. Provision the transaction-level ledger anchor column used by the
@@ -180,7 +196,8 @@ async def _run(conn_str: str) -> dict:
                 )
             }
             if {"core_status", "status"} <= sync_cols:
-                await conn.execute("""
+                await conn.execute(
+                    """
                     UPDATE dbo.transactions
                     SET core_status = CASE
                         WHEN status IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
@@ -189,12 +206,18 @@ async def _run(conn_str: str) -> dict:
                         ELSE 'PENDING'
                     END
                     WHERE core_status IS NULL
-                """)
+                """
+                )
                 applied.append("BACKFILL dbo.transactions.core_status")
 
-            if {"kore_status", "reconciled_at", "posted_at",
-                    "ledger_hash_sha256"} <= sync_cols:
-                await conn.execute("""
+            if {
+                "kore_status",
+                "reconciled_at",
+                "posted_at",
+                "ledger_hash_sha256",
+            } <= sync_cols:
+                await conn.execute(
+                    """
                     UPDATE dbo.transactions
                     SET kore_status = CASE
                         WHEN ledger_hash_sha256 IS NOT NULL
@@ -204,14 +227,16 @@ async def _run(conn_str: str) -> dict:
                         ELSE kore_status
                     END
                     WHERE kore_status IS NULL
-                """)
+                """
+                )
                 applied.append("BACKFILL dbo.transactions.kore_status")
 
             uv_exists = await conn.fetchval(
                 "SELECT CASE WHEN OBJECT_ID(N'uv_sync_ledger') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if uv_exists:
-                await conn.execute("""
+                await conn.execute(
+                    """
                     INSERT INTO uv_sync_ledger (service_name, uetr, current_state)
                     SELECT 'globalpipelines', t.uetr,
                            CASE WHEN t.status IN
@@ -221,21 +246,24 @@ async def _run(conn_str: str) -> dict:
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (
                         SELECT 1 FROM uv_sync_ledger u WHERE u.uetr = t.uetr)
-                """)
+                """
+                )
                 applied.append("BACKFILL uv_sync_ledger")
 
             usl_exists = await conn.fetchval(
                 "SELECT CASE WHEN OBJECT_ID(N'uetr_sync_ledger') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if usl_exists:
-                await conn.execute("""
+                await conn.execute(
+                    """
                     INSERT INTO uetr_sync_ledger (service_name, uetr, sync_status, correlation_id)
                     SELECT 'globalpipelines', t.uetr, 'UNVERIFIED', t.kore_id
                     FROM dbo.transactions t
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (
                         SELECT 1 FROM uetr_sync_ledger u WHERE u.uetr = t.uetr)
-                """)
+                """
+                )
                 applied.append("BACKFILL uetr_sync_ledger")
 
         # 6. Create indexes — run after the transaction commits so index
@@ -247,7 +275,9 @@ async def _run(conn_str: str) -> dict:
             # returns -1 for nvarchar(max).
             key_cols = [c.strip() for c in idx_cols.strip("()").split(",") if c.strip()]
             col_lens = {
-                col: await conn.fetchval("SELECT COL_LENGTH($1, $2)", "dbo.transaction_legs", col)
+                col: await conn.fetchval(
+                    "SELECT COL_LENGTH($1, $2)", "dbo.transaction_legs", col
+                )
                 for col in key_cols
             }
             if any(ln is None for ln in col_lens.values()):

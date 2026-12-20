@@ -19,7 +19,7 @@ public class CelestialQuantumLickService : ILickSigningService
     private readonly ILogger<CelestialQuantumLickService> _logger;
     private readonly IConfiguration _configuration;
     private readonly SemaphoreSlim _keySemaphore = new(1, 1);
-    
+
     // Multi-tier HMAC keys for different authentication levels
     private byte[]? _universalKey;
     private byte[]? _sovereignKey;
@@ -122,11 +122,11 @@ public class CelestialQuantumLickService : ILickSigningService
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        
+
         // Build multi-tier signature chain
         var signatures = new List<string>();
         var tierKey = GetKeyForTier(keys, tier);
-        
+
         // Primary signature with specified tier
         var primaryMessage = $"{payload}\n{timestamp}\n{tier}";
         using (var hmac = new HMACSHA256(tierKey))
@@ -145,7 +145,7 @@ public class CelestialQuantumLickService : ILickSigningService
 
         // Combine signatures with tier indicator
         var combinedSignature = $"{tier}:{string.Join(":", signatures)}";
-        
+
         _logger.LogDebug("Generated Celestial Quantum LICK signature with tier {Tier} at timestamp {Timestamp}", tier, timestamp);
         return combinedSignature;
     }
@@ -168,7 +168,7 @@ public class CelestialQuantumLickService : ILickSigningService
     public async Task<bool> VerifyAsync(string payload, string signature, CancellationToken cancellationToken = default)
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
-        
+
         // Parse tier from signature
         var parts = signature.Split(':');
         if (parts.Length < 2)
@@ -190,11 +190,11 @@ public class CelestialQuantumLickService : ILickSigningService
         {
             var timestamp = currentTimestamp + offset;
             var message = $"{payload}\n{timestamp}\n{tier}";
-            
+
             using var hmac = new HMACSHA256(tierKey);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
             var expectedSignature = Convert.ToHexString(hash).ToLowerInvariant();
-            
+
             if (parts.Length > 1 && string.Equals(parts[1], expectedSignature, StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug("Celestial Quantum LICK signature verified successfully with tier {Tier}", tier);
@@ -256,10 +256,10 @@ public class CelestialQuantumLickService : ILickSigningService
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        
+
         // Generate multi-tier header signature
         var message = $"{body}\n{timestamp}\nTotalityGrandmaster";
-        
+
         using var hmac = new HMACSHA256(keys["totality_grandmaster"]);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
         var signature = $"TotalityGrandmaster:{Convert.ToHexString(hash).ToLowerInvariant()}";
@@ -276,7 +276,7 @@ public class CelestialQuantumLickService : ILickSigningService
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        
+
         // Generate KoreID-compliant trace ID using timestamp + cryptographic hash
         var traceId = GenerateKoreIdCompliantId("TRACE");
         var idempotencyKey = GenerateKoreIdCompliantId("IDEMP");
@@ -297,7 +297,7 @@ public class CelestialQuantumLickService : ILickSigningService
         {
             var tierKey = GetKeyForTier(keys, tier);
             var message = $"{body}\n{timestamp}\n{tier}";
-            
+
             using var hmac = new HMACSHA256(tierKey);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
             headers[$"x-lick-sig-{tier.ToString().ToLowerInvariant()}"] = Convert.ToHexString(hash).ToLowerInvariant();
@@ -309,7 +309,7 @@ public class CelestialQuantumLickService : ILickSigningService
         _logger.LogDebug("Generated full Celestial Quantum LICK auth headers with {Count} signatures", headers.Count);
         return headers;
     }
-    
+
     /// <summary>
     /// Generate KoreID-compliant identifier using timestamp + type code + cryptographic hash
     /// Format: DDMMYY-TYPE-HASH (34 chars total)
@@ -318,13 +318,13 @@ public class CelestialQuantumLickService : ILickSigningService
     {
         var now = DateTime.UtcNow;
         var datePart = now.ToString("ddMMyy");
-        
+
         // Generate cryptographic hash component
         using var sha256 = SHA256.Create();
         var input = $"{datePart}:{typeCode}:{now.Ticks}:{Environment.MachineName}";
         var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
         var hashPart = Convert.ToHexString(hash[..12]).ToLowerInvariant();
-        
+
         return $"{datePart}-{typeCode}-{hashPart}";
     }
 }

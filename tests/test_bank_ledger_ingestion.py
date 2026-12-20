@@ -55,17 +55,31 @@ def _balanced_statement() -> BankStatement:
 # --------------------------------------------------------------------------- #
 def test_float_amount_rejected():
     with pytest.raises(TypeError):
-        LedgerEntry(entry_ref="x", side="CREDIT", amount=10.5, currency="ZAR", value_date="d")
+        LedgerEntry(
+            entry_ref="x", side="CREDIT", amount=10.5, currency="ZAR", value_date="d"
+        )
 
 
 def test_over_precision_amount_rejected():
     with pytest.raises(ValueError):
-        LedgerEntry(entry_ref="x", side="CREDIT", amount="10.005", currency="ZAR", value_date="d")
+        LedgerEntry(
+            entry_ref="x",
+            side="CREDIT",
+            amount="10.005",
+            currency="ZAR",
+            value_date="d",
+        )
 
 
 def test_bad_side_rejected():
     with pytest.raises(ValueError):
-        LedgerEntry(entry_ref="x", side="SIDEWAYS", amount="1.00", currency="ZAR", value_date="d")
+        LedgerEntry(
+            entry_ref="x",
+            side="SIDEWAYS",
+            amount="1.00",
+            currency="ZAR",
+            value_date="d",
+        )
 
 
 def test_balance_math_exact():
@@ -82,7 +96,9 @@ def test_balance_math_exact():
 def test_balanced_statement_emits_all_events():
     cap = _Capture()
     result = BankLedgerIngestor(publish=cap).ingest(
-        bank_name="First National Bank", bic="FIRNZAJJXXX", statement=_balanced_statement()
+        bank_name="First National Bank",
+        bic="FIRNZAJJXXX",
+        statement=_balanced_statement(),
     )
     assert result.ok is True
     assert result.balanced is True
@@ -106,7 +122,9 @@ def test_unbalanced_statement_fails_closed():
         closing_balance="999.00",  # wrong
         entries=[_entry("CREDIT", "10.00", "C1")],
     )
-    result = BankLedgerIngestor(publish=cap).ingest(bank_name="B", bic="BIC", statement=bad)
+    result = BankLedgerIngestor(publish=cap).ingest(
+        bank_name="B", bic="BIC", statement=bad
+    )
     assert result.ok is False
     assert result.balanced is False
     assert result.entries_ingested == 0
@@ -179,8 +197,11 @@ def test_parallel_isolates_one_bad_bank():
     statements = {
         "GOODBANK1XXX": _balanced_statement(),
         "BADBANK01XXX": BankStatement(
-            statement_id="ST-BAD", account="A", currency="ZAR",
-            opening_balance="0.00", closing_balance="5.00",
+            statement_id="ST-BAD",
+            account="A",
+            currency="ZAR",
+            opening_balance="0.00",
+            closing_balance="5.00",
             entries=[_entry("CREDIT", "10.00", "C1")],  # unbalanced
         ),
     }
@@ -194,9 +215,21 @@ def test_empty_batch_returns_empty():
     assert ingest_ledgers_parallel({}, {}) == []
 
 
-@pytest.mark.parametrize("acknowledgement", [None, {}, {"status": "ERROR", "reason": "private-provider-data"}, {"status": "NO_CONNECTION_STRING"}, {"status": "SDK_UNAVAILABLE"}])
-def test_default_publisher_requires_acknowledgement(monkeypatch, acknowledgement, caplog):
+@pytest.mark.parametrize(
+    "acknowledgement",
+    [
+        None,
+        {},
+        {"status": "ERROR", "reason": "private-provider-data"},
+        {"status": "NO_CONNECTION_STRING"},
+        {"status": "SDK_UNAVAILABLE"},
+    ],
+)
+def test_default_publisher_requires_acknowledgement(
+    monkeypatch, acknowledgement, caplog
+):
     from types import SimpleNamespace
+
     from korenet_infrastructure.middleware import event_bus_singleton
 
     calls = []
@@ -205,9 +238,13 @@ def test_default_publisher_requires_acknowledgement(monkeypatch, acknowledgement
         calls.append((topic, payload))
         return acknowledgement
 
-    monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish))
+    monkeypatch.setattr(
+        event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish)
+    )
     with pytest.raises(RuntimeError, match="not acknowledged"):
-        BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+        BankLedgerIngestor().ingest(
+            bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement()
+        )
     assert len(calls) == 1
     assert "private-provider-data" not in caplog.text
 
@@ -217,11 +254,14 @@ def test_default_publisher_rejects_missing_bus(monkeypatch):
 
     monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: None)
     with pytest.raises(RuntimeError, match="unavailable"):
-        BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+        BankLedgerIngestor().ingest(
+            bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement()
+        )
 
 
 def test_default_publisher_accepts_acknowledged_events(monkeypatch):
     from types import SimpleNamespace
+
     from korenet_infrastructure.middleware import event_bus_singleton
 
     calls = []
@@ -230,8 +270,12 @@ def test_default_publisher_accepts_acknowledged_events(monkeypatch):
         calls.append((topic, payload))
         return {"status": "OK"}
 
-    monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish))
-    result = BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+    monkeypatch.setattr(
+        event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish)
+    )
+    result = BankLedgerIngestor().ingest(
+        bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement()
+    )
     assert result.ok
     # 2 credits + 1 debit + 1 BankStatementIngest bridge + 1 StatementIngested
     assert len(calls) == 5
@@ -272,7 +316,11 @@ def test_pull_and_ingest_classifies_skip_error_and_pull(monkeypatch):
     from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
 
     events = []
-    monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", lambda topic, payload: events.append((topic, payload)))
+    monkeypatch.setattr(
+        bank_ledger_ingestion,
+        "_default_publish",
+        lambda topic, payload: events.append((topic, payload)),
+    )
 
     class _Good:
         bank_name = "Good"
@@ -296,7 +344,11 @@ def test_pull_and_ingest_classifies_skip_error_and_pull(monkeypatch):
             raise RuntimeError("api down")
 
     d = RailDispatcher()
-    d._connectors = {"GOODBANK1XXX": _Good(), "NOIMPL001XXX": _NoImpl(), "ERRBANK01XXX": _Err()}
+    d._connectors = {
+        "GOODBANK1XXX": _Good(),
+        "NOIMPL001XXX": _NoImpl(),
+        "ERRBANK01XXX": _Err(),
+    }
 
     captured = {}
 

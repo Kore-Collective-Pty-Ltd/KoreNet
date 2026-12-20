@@ -121,7 +121,9 @@ def _pick_best_account(
     return best
 
 
-def load_coreledger_accounts_by_swift(appsettings_path: Path) -> Dict[str, List[Dict[str, str]]]:
+def load_coreledger_accounts_by_swift(
+    appsettings_path: Path,
+) -> Dict[str, List[Dict[str, str]]]:
     if not appsettings_path.exists():
         return {}
     try:
@@ -275,10 +277,15 @@ class SovereignCorridorAccountSync:
 
     def __post_init__(self) -> None:
         self.pairing_path = (
-            self.repo_root / "config" / "vaults" / "sovereign-activated-corridor-vault-pairing.yaml"
+            self.repo_root
+            / "config"
+            / "vaults"
+            / "sovereign-activated-corridor-vault-pairing.yaml"
         )
         self.appsettings_path = self.repo_root / "KoreNet.API" / "appsettings.json"
-        self.coreledger_by_swift = load_coreledger_accounts_by_swift(self.appsettings_path)
+        self.coreledger_by_swift = load_coreledger_accounts_by_swift(
+            self.appsettings_path
+        )
         self.nostro_index = load_nostro_stub_index(self.repo_root)
         self.records = load_corridor_records(self.pairing_path)
 
@@ -287,7 +294,9 @@ class SovereignCorridorAccountSync:
 
     def fetch_institution(self, swift: str) -> Dict[str, Any]:
         canonical = remediate_bic(swift)
-        return self.api_client.get(f"/api/v1/open-banking/institution/{canonical}/accounts")
+        return self.api_client.get(
+            f"/api/v1/open-banking/institution/{canonical}/accounts"
+        )
 
     def sync_open_banking(self, swift: str) -> Dict[str, Any]:
         canonical = remediate_bic(swift)
@@ -402,18 +411,29 @@ class SovereignCorridorAccountSync:
             out[swift] = self.resolve_one(record)
         return out
 
-    def apply_to_pairing_yaml(self, resolved: Dict[str, ResolvedAccount]) -> Dict[str, Any]:
+    def apply_to_pairing_yaml(
+        self, resolved: Dict[str, ResolvedAccount]
+    ) -> Dict[str, Any]:
         text = self.pairing_path.read_text(encoding="utf-8")
         changes: List[Dict[str, str]] = []
 
         for swift, res in resolved.items():
             if not res.account_number:
                 continue
-            for old_swift in (swift, *([k for k, v in {
-                "AABORAZJ": "AFRCZAJJ",
-                "TABORAZJ": "CBZAZAJJ",
-                "EABORAED": "EBILAEAD",
-            }.items() if v == swift])):
+            for old_swift in (
+                swift,
+                *(
+                    [
+                        k
+                        for k, v in {
+                            "AABORAZJ": "AFRCZAJJ",
+                            "TABORAZJ": "CBZAZAJJ",
+                            "EABORAED": "EBILAEAD",
+                        }.items()
+                        if v == swift
+                    ]
+                ),
+            ):
                 pattern_acct = re.compile(
                     rf"(swift:\s*{re.escape(old_swift)}\s*\n(?:[^\n]*\n)*?\s*account_ref:\s*)\"?([^\"\n]*)\"?",
                     re.MULTILINE,
@@ -443,15 +463,26 @@ class SovereignCorridorAccountSync:
                         text,
                     )
                     changes.append(
-                        {"swift": swift, "field": "bic_remediation", "from": old_swift, "to": swift}
+                        {
+                            "swift": swift,
+                            "field": "bic_remediation",
+                            "from": old_swift,
+                            "to": swift,
+                        }
                     )
 
         if changes:
             self.pairing_path.write_text(text, encoding="utf-8")
-        return {"path": str(self.pairing_path), "changeCount": len(changes), "changes": changes}
+        return {
+            "path": str(self.pairing_path),
+            "changeCount": len(changes),
+            "changes": changes,
+        }
 
     def write_registry_json(self, resolved: Dict[str, ResolvedAccount]) -> Path:
-        out_path = self.repo_root / "config" / "corridors" / "corridor-bank-accounts.json"
+        out_path = (
+            self.repo_root / "config" / "corridors" / "corridor-bank-accounts.json"
+        )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         rows = []
         for swift, res in sorted(resolved.items()):

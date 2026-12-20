@@ -486,9 +486,7 @@ def validate_parameters(
                 f"{bank} regulator licence reference is not verified input"
             )
         if not values["sqlServerFqdn"].endswith(".database.windows.net"):
-            raise ValidationError(
-                f"{bank} sqlServerFqdn is not an Azure SQL FQDN"
-            )
+            raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
         if PLACEHOLDER_RE.search(values["sqlUsername"]):
             raise ValidationError(f"{bank} sqlUsername is not verified input")
         validated[bank] = values

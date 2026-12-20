@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
             _settlementRepo = settlementRepo;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
-            
+
             var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://korenet-kv.vault.azure.net/";
             _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
@@ -99,13 +99,13 @@ namespace KoreNet.API.Services
         {
             var today = DateTime.UtcNow.Date;
             var tomorrow = today.AddDays(1);
-            
+
             var transactions = await _settlementRepo.GetPendingForPostAsync(1000);
             var dailyTotal = transactions
                 .Where(t => t.CreatedAt >= today && t.CreatedAt < tomorrow)
                 .Where(t => t.BankName == "Investec" || t.BankSwift == "IVESZAJJXXX")
                 .Sum(t => (double)t.Amount);
-            
+
             _logger.LogInformation("Daily Investec total calculated: {Total} ZAR", dailyTotal);
             return dailyTotal;
         }
@@ -116,10 +116,10 @@ namespace KoreNet.API.Services
             {
                 var investecApiKey = await _keyVaultClient.GetSecretAsync("InvestecApiKey");
                 var investecApiUrl = _configuration["Investec:ApiUrl"] ?? "https://openapi.investec.com";
-                
+
                 var httpClient = _httpClientFactory.CreateClient();
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {investecApiKey.Value.Value}");
-                
+
                 var settlementPayload = new
                 {
                     transferId = request.TransferId,
@@ -131,18 +131,18 @@ namespace KoreNet.API.Services
                     swiftCode = "IVESZAJJXXX",
                     timestamp = DateTime.UtcNow
                 };
-                
+
                 var response = await httpClient.PostAsJsonAsync(
                     $"{investecApiUrl}/za/pb/v1/accounts/transfer",
                     settlementPayload
                 );
-                
+
                 response.EnsureSuccessStatusCode();
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-                
-                var executionReference = result.GetProperty("transactionReference").GetString() 
+
+                var executionReference = result.GetProperty("transactionReference").GetString()
                     ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                
+
                 var settlementEntity = new SettlementTransactionEntity
                 {
                     PaymentId = request.TransferId,
@@ -167,9 +167,9 @@ namespace KoreNet.API.Services
                         apiResponse = result.ToString()
                     })
                 };
-                
+
                 await _settlementRepo.CreateAsync(settlementEntity);
-                
+
                 _logger.LogInformation("Investec T0 settlement processed: {Reference}", executionReference);
                 return executionReference;
             }
@@ -193,33 +193,33 @@ namespace KoreNet.API.Services
             {
                 var investecApiKey = await _keyVaultClient.GetSecretAsync("InvestecApiKey");
                 var investecApiUrl = _configuration["Investec:ApiUrl"] ?? "https://openapi.investec.com";
-                
+
                 var httpClient = _httpClientFactory.CreateClient();
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {investecApiKey.Value.Value}");
-                
+
                 var endDate = DateTime.UtcNow;
                 var startDate = endDate.AddDays(-request.DurationDays);
-                
+
                 var accountNumber = request.AccountNumber ?? "50023258486";
-                
+
                 var statementUrl = $"{investecApiUrl}/za/pb/v1/accounts/{accountNumber}/transactions" +
                     $"?fromDate={startDate:yyyy-MM-dd}&toDate={endDate:yyyy-MM-dd}";
-                
+
                 var statementResponse = await httpClient.GetAsync(statementUrl);
                 statementResponse.EnsureSuccessStatusCode();
-                
+
                 var statementData = await statementResponse.Content.ReadFromJsonAsync<JsonElement>();
-                
+
                 var balanceUrl = $"{investecApiUrl}/za/pb/v1/accounts/{accountNumber}/balance";
                 var balanceResponse = await httpClient.GetAsync(balanceUrl);
                 balanceResponse.EnsureSuccessStatusCode();
-                
+
                 var balanceData = await balanceResponse.Content.ReadFromJsonAsync<JsonElement>();
                 var currentBalance = balanceData.GetProperty("currentBalance").GetDecimal();
                 var currency = balanceData.GetProperty("currency").GetString() ?? "USD";
-                
+
                 var transactions = new List<NostroTransaction>();
-                
+
                 if (statementData.TryGetProperty("transactions", out var transactionsArray))
                 {
                     foreach (var txn in transactionsArray.EnumerateArray())
@@ -237,7 +237,7 @@ namespace KoreNet.API.Services
                         });
                     }
                 }
-                
+
                 var subLedgers = new List<SubLedger>();
                 if (request.IncludeSubLedgers)
                 {
@@ -246,7 +246,7 @@ namespace KoreNet.API.Services
                         .Where(t => t.AccountNumber == accountNumber)
                         .Where(t => t.Description?.Contains("ESCROW", StringComparison.OrdinalIgnoreCase) == true)
                         .ToList();
-                    
+
                     if (escrowTransactions.Any())
                     {
                         var escrowBalance = escrowTransactions.Sum(t => t.Amount);
@@ -261,7 +261,7 @@ namespace KoreNet.API.Services
                             Reference = t.SettlementReference ?? "",
                             Status = t.Status
                         }).ToList();
-                        
+
                         subLedgers.Add(new SubLedger
                         {
                             SubLedgerId = "INVESTEC-ESCROW-001",
@@ -273,7 +273,7 @@ namespace KoreNet.API.Services
                         });
                     }
                 }
-                
+
                 var response = new InvestecNostroOperationsResponse
                 {
                     AccountNumber = accountNumber,
@@ -287,7 +287,7 @@ namespace KoreNet.API.Services
                     SubLedgers = subLedgers,
                     GeneratedAt = DateTime.UtcNow
                 };
-                
+
                 await _auditTrail.LogAsync("InvestecNostroStatementGenerated", new
                 {
                     accountNumber,
@@ -295,7 +295,7 @@ namespace KoreNet.API.Services
                     subLedgerCount = subLedgers.Count,
                     currentBalance
                 });
-                
+
                 return response;
             }
             catch (Exception ex)

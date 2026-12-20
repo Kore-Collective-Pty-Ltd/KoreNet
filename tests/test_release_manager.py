@@ -1,5 +1,6 @@
-import os
 import json
+import os
+
 from Scripts import release_manager
 
 

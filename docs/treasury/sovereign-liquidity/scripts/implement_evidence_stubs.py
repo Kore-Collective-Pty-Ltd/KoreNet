@@ -20,10 +20,10 @@ Implement sovereign liquidity evidence pack (full stack, LICK-sealed, no TEMPLAT
 
 from __future__ import annotations
 
-import os
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,11 +72,36 @@ SOVEREIGN_STACK = {
 }
 
 POOL_META = [
-    {"poolId": "POOL-ETH-BTC", "pair": "ETH/BTC", "chain": "ethereum", "oracleFeed": "koreoracle:ETH/BTC"},
-    {"poolId": "POOL-ETH-USDC", "pair": "ETH/USDC", "chain": "ethereum", "oracleFeed": "koreoracle:ETH/USDC"},
-    {"poolId": "POOL-ETH-USDT", "pair": "ETH/USDT", "chain": "ethereum", "oracleFeed": "koreoracle:ETH/USDT"},
-    {"poolId": "POOL-BTC-USDC", "pair": "BTC/USDC", "chain": "bitcoin", "oracleFeed": "koreoracle:BTC/USDC"},
-    {"poolId": "POOL-BTC-USDT", "pair": "BTC/USDT", "chain": "bitcoin", "oracleFeed": "koreoracle:BTC/USDT"},
+    {
+        "poolId": "POOL-ETH-BTC",
+        "pair": "ETH/BTC",
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/BTC",
+    },
+    {
+        "poolId": "POOL-ETH-USDC",
+        "pair": "ETH/USDC",
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/USDC",
+    },
+    {
+        "poolId": "POOL-ETH-USDT",
+        "pair": "ETH/USDT",
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/USDT",
+    },
+    {
+        "poolId": "POOL-BTC-USDC",
+        "pair": "BTC/USDC",
+        "chain": "bitcoin",
+        "oracleFeed": "koreoracle:BTC/USDC",
+    },
+    {
+        "poolId": "POOL-BTC-USDT",
+        "pair": "BTC/USDT",
+        "chain": "bitcoin",
+        "oracleFeed": "koreoracle:BTC/USDT",
+    },
 ]
 
 CORRIDORS = [
@@ -223,7 +248,9 @@ def _update_approval_records(correlation_id: str, ts: str) -> int:
     return updated
 
 
-def _cascade_address_registry(addresses: dict[str, str | None], correlation_id: str, ts: str) -> None:
+def _cascade_address_registry(
+    addresses: dict[str, str | None], correlation_id: str, ts: str
+) -> None:
     """Propagate wired registry addresses into dependent evidence artifacts."""
     registry = _read_json(EVIDENCE / "contracts/address-registry-v1.json")
     if registry.get("status") != "UNVERIFIED":
@@ -364,7 +391,11 @@ def implement_evidence(*, correlation_id: str) -> dict:
         (
             "signatures/phase-e/dashboard-attestation-v1.json",
             "phase-e-dashboard-attestation-v1",
-            {"checkpointId": "E2", "dashboardReady": False, "liquidityState": "NOT_EVIDENCED"},
+            {
+                "checkpointId": "E2",
+                "dashboardReady": False,
+                "liquidityState": "NOT_EVIDENCED",
+            },
         ),
         (
             "signatures/phase-e/exchange-health-v1.json",
@@ -419,7 +450,9 @@ def implement_evidence(*, correlation_id: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Implement sovereign liquidity evidence (full, LICK-sealed)")
+    parser = argparse.ArgumentParser(
+        description="Implement sovereign liquidity evidence (full, LICK-sealed)"
+    )
     parser.add_argument(
         "--correlation-id",
         default=f"sl-implement-{datetime.now(timezone.utc).strftime('%Y%m%d')}",

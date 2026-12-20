@@ -13,17 +13,18 @@ def main():
     c = connect(timeout=15)
     try:
         # Get all vaults
-        rows = c.fetch('SELECT * FROM [korenet].[vaults]')
+        rows = c.fetch("SELECT * FROM [korenet].[vaults]")
         print(f"Vaults ({len(rows)}):")
         for r in rows:
             print(dict(r))
 
         # Get cases
-        cases = c.fetch('SELECT * FROM [payments].[cases]')
+        cases = c.fetch("SELECT * FROM [payments].[cases]")
         print(f"\nPayment Cases ({len(cases)}):")
         for case in cases:
             print(dict(case))
     finally:
         c.close()
+
 
 main()

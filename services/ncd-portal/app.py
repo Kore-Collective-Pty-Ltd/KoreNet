@@ -74,6 +74,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import euroclear_governance as ecgov  # noqa: E402
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from identifier_provenance_guard import classify_identifier  # noqa: E402
 from identifier_registry import (  # noqa: E402
@@ -101,7 +102,6 @@ from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
 )
-import euroclear_governance as ecgov  # noqa: E402
 from portal_sovereign_profile import (  # noqa: E402
     build_instrument_sovereign_envelope,
     build_sovereign_ui_config,
@@ -9662,7 +9662,7 @@ def _ncd_build_instrument_email_html(instrument: dict, event: str) -> str:
 <html><body style="font-family:Segoe UI,Arial,sans-serif;background:#0d1117;color:#e6edf3;padding:24px">
 <div style="max-width:640px;margin:0 auto;background:#161b22;border-radius:12px;padding:32px;border:1px solid #30363d">
   <div style="text-align:center;margin-bottom:24px">
-    <div style="font-size:32px;margin-bottom:8px">ðŸ¦</div>
+    <div style="font-size:32px;margin-bottom:8px">ðŸ¦</div>
     <h1 style="color:#f0b429;margin:0;font-size:22px">KoreNet — NCD Instrument Notification</h1>
     <p style="color:#8b949e;margin:8px 0 0">Sovereign Certificate of Deposit</p>
   </div>
@@ -11128,7 +11128,7 @@ def api_teams_alert(ncd_id):
                     "body": [
                         {
                             "type": "TextBlock",
-                            "text": f"ðŸ¦ NCD {event} — {isin}",
+                            "text": f"ðŸ¦ NCD {event} — {isin}",
                             "weight": "bolder",
                             "size": "medium",
                             "color": "accent",

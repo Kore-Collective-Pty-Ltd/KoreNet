@@ -22,7 +22,7 @@ namespace Common.Fabric.Services
         Task<OmniVisionGodModeResult> ActivateOmniVisionGodModeAsync(OmniVisionGodModeRequest request, CancellationToken ct = default);
         Task<GBCCLaunchResult> LaunchGBCCAsync(GBCCLaunchRequest request, CancellationToken ct = default);
         Task<SovereigntyAssertionResult> AssertGlobalSovereigntyAsync(SovereigntyAssertionRequest request, CancellationToken ct = default);
-        
+
         /// <summary>
         /// Execute full orchestration workflow with Quantum Global Audit triple-flow
         /// Includes: Ledger Sync, Triple-Flow (Quantum + Global + Audit), OmniVision GodMode,
@@ -632,7 +632,7 @@ namespace Common.Fabric.Services
                 {
                     totalPhases++;
                     _logger.LogInformation("FULL ORCHESTRATION: Phase 3 - OmniVision GodMode");
-                    
+
                     var godMode48h = await ActivateOmniVisionGodModeAsync(new OmniVisionGodModeRequest
                     {
                         Mode = "OMNIVISION_GODMODE_48H",
@@ -675,7 +675,7 @@ namespace Common.Fabric.Services
                 {
                     totalPhases++;
                     _logger.LogInformation("FULL ORCHESTRATION: Phase 4 - Sovereignty and GBCC");
-                    
+
                     SovereigntyAssertionResult? sovereigntyResult = null;
                     GBCCLaunchResult? gbccResult = null;
 

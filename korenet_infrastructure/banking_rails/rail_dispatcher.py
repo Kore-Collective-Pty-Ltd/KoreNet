@@ -526,19 +526,17 @@ class RailDispatcher:
             # Register lazy per-transport builders so dispatch_payment can honor
             # a per-transaction transport without paying connect() cost for
             # every alternate at initialize() time.
-            self._rail_transport_builders.setdefault(bic, {})["direct"] = (
-                _builder_for(direct_factory, creds, bank_label)
+            self._rail_transport_builders.setdefault(bic, {})["direct"] = _builder_for(
+                direct_factory, creds, bank_label
             )
             if info.get("agent_node_slug"):
-                self._rail_transport_builders.setdefault(bic, {})[
-                    "agent-node"
-                ] = lambda bic=bic, info=info, creds=creds, bank_label=bank_label: (
-                    _agent_node_connect(bic, info, dict(creds), bank_label)
+                self._rail_transport_builders.setdefault(bic, {})["agent-node"] = (
+                    lambda bic=bic, info=info, creds=creds, bank_label=bank_label: (
+                        _agent_node_connect(bic, info, dict(creds), bank_label)
+                    )
                 )
             if transport == "agent-node":
-                connector, connected = _agent_node_connect(
-                    bic, info, creds, bank_label
-                )
+                connector, connected = _agent_node_connect(bic, info, creds, bank_label)
                 _remember_primary(bic, connector)
                 return connector, connected
             connector = _safe_construct(direct_factory, bank_label)
@@ -795,7 +793,9 @@ class RailDispatcher:
         ] = _modhumoti_agent_build
 
         modhumoti_connector, modhumoti_connected = _modhumoti_agent_build()
-        _register("MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC")
+        _register(
+            "MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC"
+        )
         _remember_primary("MODHBDDH", modhumoti_connector)
 
         # Across-the-board agent-node connectors — every deployed bank-agent
@@ -1276,19 +1276,12 @@ class RailDispatcher:
         if len(resolved) >= 8:
             candidates.append(resolved[:8])
         for key in candidates:
-            if (
-                key in self._rail_transport_builders
-                or key in self._rail_transports
-            ):
+            if key in self._rail_transport_builders or key in self._rail_transports:
                 return key
         prefix = resolved[:8] if len(resolved) >= 8 else resolved
-        known_keys = set(self._rail_transport_builders) | set(
-            self._rail_transports
-        )
+        known_keys = set(self._rail_transport_builders) | set(self._rail_transports)
         for key in known_keys:
-            if key.startswith(prefix) or (
-                len(key) >= 8 and prefix.startswith(key[:8])
-            ):
+            if key.startswith(prefix) or (len(key) >= 8 and prefix.startswith(key[:8])):
                 return key
         return resolved
 
@@ -1310,9 +1303,7 @@ class RailDispatcher:
         for key in self._connectors:
             if key in ordered:
                 continue
-            if key.startswith(prefix) or (
-                len(key) >= 8 and prefix.startswith(key[:8])
-            ):
+            if key.startswith(prefix) or (len(key) >= 8 and prefix.startswith(key[:8])):
                 ordered.append(key)
         matches: List[BankingRailConnector] = []
         seen = set()
@@ -1350,16 +1341,10 @@ class RailDispatcher:
         if cached is not None and getattr(cached, "connected", False):
             return cached
 
-        builder = (self._rail_transport_builders.get(registry_key) or {}).get(
-            transport
-        )
+        builder = (self._rail_transport_builders.get(registry_key) or {}).get(transport)
         failure_key = (registry_key, transport)
         last_failure = self._transport_build_failures.get(failure_key, 0.0)
-        if (
-            builder is None
-            and existing
-            and (time.monotonic() - last_failure) >= 60.0
-        ):
+        if builder is None and existing and (time.monotonic() - last_failure) >= 60.0:
             # No lazy builder registered for this transport: retry the existing
             # connector at most once per minute rather than on every payment.
             candidate = existing[0]
@@ -1383,9 +1368,7 @@ class RailDispatcher:
             return None
 
         with self._transport_build_lock:
-            lock = self._transport_build_locks.setdefault(
-                failure_key, threading.Lock()
-            )
+            lock = self._transport_build_locks.setdefault(failure_key, threading.Lock())
         with lock:
             cached = transports.get(transport)
             if cached is not None and getattr(cached, "connected", False):

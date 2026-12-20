@@ -47,8 +47,8 @@ from typing import Any
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
     UndefinedTableError,
-    sql_connect,
     resolve_sql_connection_string,
+    sql_connect,
 )
 
 logger = logging.getLogger(__name__)
@@ -169,7 +169,9 @@ class SovereignStackUnifiedOrchestrator:
             os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
         )
         raw_key = os.environ.get("LICK_HMAC_KEY", "")
-        self._lick_key = raw_key.encode() if raw_key else os.environ["KORE_LICK_HMAC_KEY"].encode()
+        self._lick_key = (
+            raw_key.encode() if raw_key else os.environ["KORE_LICK_HMAC_KEY"].encode()
+        )
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}

@@ -19,6 +19,7 @@ korenet-bond-servicebus/ledger-events/*-ledger-sync:
 No financial posting is implied: these are evidence requests and audit
 records. DLQ originals are only completed after delivery is verified.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -32,7 +33,9 @@ from datetime import datetime, timezone
 
 import pyodbc
 
-RUN_ID = os.environ.get("REPLAY_RUN_ID", "SBR-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
+RUN_ID = os.environ.get(
+    "REPLAY_RUN_ID", "SBR-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+)
 SOURCE_NS = "korenet-bond-servicebus"
 SOURCE_TOPIC = "ledger-events"
 TARGET_NS = "korenet-servicebus-premium"
@@ -42,15 +45,28 @@ PRODUCER = "sb-dlq-repair"
 
 # SA universal branch codes — public constants, the "rtn" for domestic rails.
 SA_UNIVERSAL_RTN = {
-    "absa": "632005", "absa bank": "632005",
-    "fnb": "250655", "first national bank": "250655",
-    "standard bank": "051001", "standard bank of south africa": "051001",
-    "sbsa": "051001", "nedbank": "198765", "capitec": "470010",
-    "capitec bank": "470010", "bidvest": "462005", "bidvest bank": "462005",
-    "investec": "580105", "discovery": "679000", "discovery bank": "679000",
-    "tymebank": "678910", "african bank": "430000",
-    "tyme bank": "678910", "bank zero": "670002", "zero bank": "670002",
-    "mutual bank": "581000", "capitec business": "470010",
+    "absa": "632005",
+    "absa bank": "632005",
+    "fnb": "250655",
+    "first national bank": "250655",
+    "standard bank": "051001",
+    "standard bank of south africa": "051001",
+    "sbsa": "051001",
+    "nedbank": "198765",
+    "capitec": "470010",
+    "capitec bank": "470010",
+    "bidvest": "462005",
+    "bidvest bank": "462005",
+    "investec": "580105",
+    "discovery": "679000",
+    "discovery bank": "679000",
+    "tymebank": "678910",
+    "african bank": "430000",
+    "tyme bank": "678910",
+    "bank zero": "670002",
+    "zero bank": "670002",
+    "mutual bank": "581000",
+    "capitec business": "470010",
 }
 
 
@@ -59,28 +75,47 @@ def canon(obj) -> str:
 
 
 def connect():
-    tok = subprocess.check_output(
-        ["az.cmd", "account", "get-access-token", "--resource",
-         "https://database.windows.net", "--query", "accessToken", "-o", "tsv"]
-    ).decode().strip()
-    conn = ("Driver={ODBC Driver 17 for SQL Server};"
-            "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
-            "Database=KoreNetProd;Encrypt=yes;Connection Timeout=15")
+    tok = (
+        subprocess.check_output(
+            [
+                "az.cmd",
+                "account",
+                "get-access-token",
+                "--resource",
+                "https://database.windows.net",
+                "--query",
+                "accessToken",
+                "-o",
+                "tsv",
+            ]
+        )
+        .decode()
+        .strip()
+    )
+    conn = (
+        "Driver={ODBC Driver 17 for SQL Server};"
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+        "Database=KoreNetProd;Encrypt=yes;Connection Timeout=15"
+    )
     attrs = {1256: struct.pack("=i", len(tok) * 2) + tok.encode("utf-16-le")}
     return pyodbc.connect(conn, attrs_before=attrs, autocommit=True)
 
 
 def resolve_rtn(cur, items):
     """Join escrow items to EscrowSettlements -> bank name -> universal RTN."""
-    ids = [i.get("escrowId") for i in items if isinstance(i, dict) and i.get("escrowId")]
+    ids = [
+        i.get("escrowId") for i in items if isinstance(i, dict) and i.get("escrowId")
+    ]
     found = {}
     for off in range(0, len(ids), 200):
-        chunk = ids[off:off + 200]
+        chunk = ids[off : off + 200]
         marks = ",".join("?" * len(chunk))
         cur.execute(
             "SELECT EscrowId, BeneficiaryBankName, BeneficiaryRoutingNumber, "
             "BeneficiaryAccountNumber, FinalStatus FROM escrow.EscrowSettlements "
-            f"WHERE EscrowId IN ({marks})", chunk)
+            f"WHERE EscrowId IN ({marks})",
+            chunk,
+        )
         for r in cur.fetchall():
             found[r[0]] = dict(bank=r[1], dbRtn=r[2], acct=r[3], status=r[4])
     enriched, unresolved = [], []
@@ -92,8 +127,11 @@ def resolve_rtn(cur, items):
         it2 = dict(it)
         it2["bank"] = bank
         it2["rtn"] = rtn
-        it2["rtnSource"] = ("escrow.db" if (row or {}).get("dbRtn")
-                            else "sa-universal-branch-code" if rtn else "unresolved")
+        it2["rtnSource"] = (
+            "escrow.db"
+            if (row or {}).get("dbRtn")
+            else "sa-universal-branch-code" if rtn else "unresolved"
+        )
         it2["escrowStatus"] = (row or {}).get("status")
         enriched.append(it2)
         if not bank:
@@ -107,8 +145,11 @@ def main() -> None:
     src = json.load(open(src_file))
     db = connect()
     cur = db.cursor()
-    cur.execute("SELECT TOP 1 QGMAnchorId, AnchorHash FROM qgm.QGMAnchors "
-                "WHERE GlobalReplayRunId=? ORDER BY AnchoredAt DESC", RUN_ID)
+    cur.execute(
+        "SELECT TOP 1 QGMAnchorId, AnchorHash FROM qgm.QGMAnchors "
+        "WHERE GlobalReplayRunId=? ORDER BY AnchoredAt DESC",
+        RUN_ID,
+    )
     prev = cur.fetchone()
     prev_id, prev_hash = (prev[0], prev[1]) if prev else (None, None)
 
@@ -118,22 +159,39 @@ def main() -> None:
         # RTN enrichment for item-carrying messages (payroll + evidence request)
         if isinstance(b.get("items"), list):
             b["items"], unres = resolve_rtn(cur, b["items"])
-            b["rtnResolution"] = {"resolved": len(b["items"]) - len(unres),
-                                  "unresolved": len(unres),
-                                  "method": "escrow.EscrowSettlements->SA universal branch code"}
+            b["rtnResolution"] = {
+                "resolved": len(b["items"]) - len(unres),
+                "unresolved": len(unres),
+                "method": "escrow.EscrowSettlements->SA universal branch code",
+            }
             if unres:
                 b["rtnUnresolvedEscrowIds"] = unres[:20]
         # canonical envelope completion (preserve existing fields)
-        payload = {k: v for k, v in b.items()
-                   if k not in ("eventId", "eventType", "schemaVersion", "timestamp",
-                                "producer", "environment", "bankId", "nodeId",
-                                "correlationId", "causationId", "payloadHash")}
+        payload = {
+            k: v
+            for k, v in b.items()
+            if k
+            not in (
+                "eventId",
+                "eventType",
+                "schemaVersion",
+                "timestamp",
+                "producer",
+                "environment",
+                "bankId",
+                "nodeId",
+                "correlationId",
+                "causationId",
+                "payloadHash",
+            )
+        }
         env = {
             "eventId": b.get("eventId") or str(m.get("id")),
             "eventType": b.get("eventType"),
             "schemaVersion": b.get("schemaVersion") or SCHEMA_VERSION,
-            "timestamp": b.get("timestamp") or b.get("timestampUtc")
-                or m.get("enqueued"),
+            "timestamp": b.get("timestamp")
+            or b.get("timestampUtc")
+            or m.get("enqueued"),
             "producer": b.get("producer") or PRODUCER,
             "environment": b.get("environment") or "prod",
             "bankId": b.get("bankId"),
@@ -144,32 +202,43 @@ def main() -> None:
             "payloadHash": hashlib.sha256(canon(payload).encode()).hexdigest(),
             # replay lineage — execution-attempt identity is new; economic is preserved
             "replayId": str(uuid.uuid4()),
-            "replayedFrom": {"namespace": SOURCE_NS, "topic": SOURCE_TOPIC,
-                             "subscription": "*-ledger-sync",
-                             "deadLetterSeq": m["seq"],
-                             "dlqReason": m.get("dlqReason"),
-                             "dlqDescription": str(m.get("dlqDesc"))[:200]},
+            "replayedFrom": {
+                "namespace": SOURCE_NS,
+                "topic": SOURCE_TOPIC,
+                "subscription": "*-ledger-sync",
+                "deadLetterSeq": m["seq"],
+                "dlqReason": m.get("dlqReason"),
+                "dlqDescription": str(m.get("dlqDesc"))[:200],
+            },
             "replayReason": "bank-evidence broadcast misrouted to strict "
-                            "ledger-events schema; repaired to canonical envelope "
-                            "and republished to rail-events (bank-agent channel)",
+            "ledger-events schema; repaired to canonical envelope "
+            "and republished to rail-events (bank-agent channel)",
             "replayRunId": RUN_ID,
             "rtnCallbackPath": "/api/settlement/callback/rtn",
         }
         # QGM anchor — hash-chained within this replay run
         anchor_hash = hashlib.sha256(
-            (canon(env) + "|" + (prev_hash or "GENESIS")).encode()).hexdigest()
+            (canon(env) + "|" + (prev_hash or "GENESIS")).encode()
+        ).hexdigest()
         anchor_id = "QGM-" + anchor_hash[:24].upper()
         env["qgmAnchorId"] = anchor_id
-        anchors.append(dict(QGMAnchorId=anchor_id,
-                            ReplayAttemptId=env["replayId"],
-                            OriginalPaymentId=(env["payload"].get("canonicalPaymentId")
-                                               or ",".join(env["payload"].get("canonicalPaymentIds") or [])
-                                               or env["eventId"]),
-                            PreviousAnchorId=prev_id, PreviousAnchorHash=prev_hash,
-                            SourceLedgerHash=env["payloadHash"],
-                            DestinationEvidenceHash=None,
-                            FinalState="DLQ_REPAIRED_REPLAYED",
-                            AnchorHash=anchor_hash))
+        anchors.append(
+            dict(
+                QGMAnchorId=anchor_id,
+                ReplayAttemptId=env["replayId"],
+                OriginalPaymentId=(
+                    env["payload"].get("canonicalPaymentId")
+                    or ",".join(env["payload"].get("canonicalPaymentIds") or [])
+                    or env["eventId"]
+                ),
+                PreviousAnchorId=prev_id,
+                PreviousAnchorHash=prev_hash,
+                SourceLedgerHash=env["payloadHash"],
+                DestinationEvidenceHash=None,
+                FinalState="DLQ_REPAIRED_REPLAYED",
+                AnchorHash=anchor_hash,
+            )
+        )
         prev_id, prev_hash = anchor_id, anchor_hash
         repaired.append(env)
 
@@ -180,18 +249,29 @@ def main() -> None:
             "ReplayAttemptId, OriginalPaymentId, PreviousAnchorId, "
             "PreviousAnchorHash, SourceLedgerHash, DestinationEvidenceHash, "
             "CurrentFinalState, AnchorHash) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            a["QGMAnchorId"], a["QGMAnchorId"], RUN_ID, a["ReplayAttemptId"],
-            str(a["OriginalPaymentId"])[:128], a["PreviousAnchorId"],
-            a["PreviousAnchorHash"], a["SourceLedgerHash"],
-            a["DestinationEvidenceHash"], a["FinalState"], a["AnchorHash"])
+            a["QGMAnchorId"],
+            a["QGMAnchorId"],
+            RUN_ID,
+            a["ReplayAttemptId"],
+            str(a["OriginalPaymentId"])[:128],
+            a["PreviousAnchorId"],
+            a["PreviousAnchorHash"],
+            a["SourceLedgerHash"],
+            a["DestinationEvidenceHash"],
+            a["FinalState"],
+            a["AnchorHash"],
+        )
         if a["PreviousAnchorId"]:
             cur.execute(
                 "IF NOT EXISTS (SELECT 1 FROM qgm.QGMAnchorLinks WHERE "
                 "QGMAnchorId=? AND PreviousAnchorId=? AND LinkKind='DLQ_REPLAY') "
                 "INSERT INTO qgm.QGMAnchorLinks (QGMAnchorId, PreviousAnchorId, "
                 "LinkKind) VALUES (?,?,'DLQ_REPLAY')",
-                a["QGMAnchorId"], a["PreviousAnchorId"],
-                a["QGMAnchorId"], a["PreviousAnchorId"])
+                a["QGMAnchorId"],
+                a["PreviousAnchorId"],
+                a["QGMAnchorId"],
+                a["PreviousAnchorId"],
+            )
 
     out = out_file
     with open(out, "w", encoding="utf-8") as f:
@@ -201,8 +281,15 @@ def main() -> None:
     print("chain:", anchors[0]["QGMAnchorId"], "->", anchors[-1]["QGMAnchorId"])
     for e in repaired:
         rr = e["payload"].get("rtnResolution")
-        print(" ", e["eventId"][:36], "|", e["eventType"], "| qgm:",
-              e["qgmAnchorId"][:20], ("| rtn:" + str(rr) if rr else ""))
+        print(
+            " ",
+            e["eventId"][:36],
+            "|",
+            e["eventType"],
+            "| qgm:",
+            e["qgmAnchorId"][:20],
+            ("| rtn:" + str(rr) if rr else ""),
+        )
 
 
 if __name__ == "__main__":

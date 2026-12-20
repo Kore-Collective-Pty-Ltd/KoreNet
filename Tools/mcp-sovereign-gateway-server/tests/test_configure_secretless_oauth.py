@@ -73,9 +73,11 @@ class FederationTests(unittest.TestCase):
             ]
             if apply:
                 argv.append("--apply")
-            with patch.object(configure, "az", side_effect=az), patch(
-                "sys.argv", argv
-            ), contextlib.redirect_stdout(io.StringIO()):
+            with (
+                patch.object(configure, "az", side_effect=az),
+                patch("sys.argv", argv),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
                 configure.main()
             config = json.loads(output.read_text())
             self.assertEqual(config["metadata"]["namespace"], "korenet-copilot")

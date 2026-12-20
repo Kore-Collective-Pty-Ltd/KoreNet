@@ -96,9 +96,9 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                await _monitoringService.RecordCardMetricAsync("vault_to_card_transaction", request.Amount, new { 
-                    vaultId = request.VaultKoreId, 
-                    cardId = request.CardId 
+                await _monitoringService.RecordCardMetricAsync("vault_to_card_transaction", request.Amount, new {
+                    vaultId = request.VaultKoreId,
+                    cardId = request.CardId
                 });
 
                 await _notificationService.NotifyCardFundingAsync(request.CardId, request.Amount);

@@ -26,11 +26,17 @@ def fixed_records(existing=False):
         },
         "namespace": {"id": MODULE.SCOPE, "status": "Active"},
         "role": [{"roleName": MODULE.ROLE_NAME}],
-        "assignments": ([{
-            "principalId": MODULE.EXECUTOR_PRINCIPAL_ID,
-            "roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{MODULE.ROLE_DEFINITION_ID}",
-            "scope": MODULE.SCOPE,
-        }] if existing else []),
+        "assignments": (
+            [
+                {
+                    "principalId": MODULE.EXECUTOR_PRINCIPAL_ID,
+                    "roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{MODULE.ROLE_DEFINITION_ID}",
+                    "scope": MODULE.SCOPE,
+                }
+            ]
+            if existing
+            else []
+        ),
     }
 
 
@@ -55,6 +61,7 @@ def fake_az(records, calls):
             records["assignments"] = []
             return None
         raise AssertionError(arguments)
+
     return invoke
 
 
@@ -76,7 +83,9 @@ def test_execute_creates_one_fixed_assignment(monkeypatch):
     calls = []
     monkeypatch.setattr(MODULE, "az_json", fake_az(records, calls))
     monkeypatch.setattr(MODULE, "require_execution_gate", lambda *_args: None)
-    monkeypatch.setattr(MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False})
+    monkeypatch.setattr(
+        MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False}
+    )
 
     result = MODULE.execute(False, MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
@@ -94,7 +103,9 @@ def test_execute_is_idempotent(monkeypatch):
     calls = []
     monkeypatch.setattr(MODULE, "az_json", fake_az(records, calls))
     monkeypatch.setattr(MODULE, "require_execution_gate", lambda *_args: None)
-    monkeypatch.setattr(MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False})
+    monkeypatch.setattr(
+        MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False}
+    )
 
     result = MODULE.execute(False, MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
@@ -118,7 +129,9 @@ def test_failed_verification_rolls_back_only_created_assignment(monkeypatch):
 
     monkeypatch.setattr(MODULE, "az_json", fail_postcheck)
     monkeypatch.setattr(MODULE, "require_execution_gate", lambda *_args: None)
-    monkeypatch.setattr(MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False})
+    monkeypatch.setattr(
+        MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False}
+    )
 
     with pytest.raises(MODULE.BootstrapError, match="verification failed"):
         MODULE.execute(False, MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
@@ -139,7 +152,9 @@ def test_timeout_after_assignment_commit_is_reconciled(monkeypatch):
 
     monkeypatch.setattr(MODULE, "az_json", timeout_after_commit)
     monkeypatch.setattr(MODULE, "require_execution_gate", lambda *_args: None)
-    monkeypatch.setattr(MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False})
+    monkeypatch.setattr(
+        MODULE, "require_pnr", lambda: {"state": "Armed", "killSwitchArmed": False}
+    )
 
     result = MODULE.execute(False, MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
@@ -168,7 +183,10 @@ def test_assignment_id_is_deterministic_and_scope_is_namespace_only():
 
 def test_workflow_is_hash_bound_pnr_gated_and_bootstrap_audited():
     workflow = (
-        ROOT / ".github" / "workflows" / "executor-servicebus-authorization-bootstrap.yml"
+        ROOT
+        / ".github"
+        / "workflows"
+        / "executor-servicebus-authorization-bootstrap.yml"
     ).read_text(encoding="utf-8")
 
     assert "cancel-in-progress: false" in workflow

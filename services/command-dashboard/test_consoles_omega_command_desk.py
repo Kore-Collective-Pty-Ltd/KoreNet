@@ -34,7 +34,9 @@ class _Http:
         self.exc = exc
 
     def request(self, method, url, headers=None, timeout=None, data=None):
-        self.calls.append({"method": method, "url": url, "headers": headers, "data": data})
+        self.calls.append(
+            {"method": method, "url": url, "headers": headers, "data": data}
+        )
         if self.exc:
             raise self.exc
         return self.resp
@@ -90,7 +92,9 @@ def test_rejects_unlisted_paths_queries_and_methods():
     _login(c)
     assert c.get("/api/omega-command/omega-portal/omega/execute").status_code == 404
     assert c.get("/api/omega-command/nope/omega/catalogue").status_code == 404
-    assert c.get("/api/omega-command/omega-portal/omega/catalogue?x=1").status_code == 400
+    assert (
+        c.get("/api/omega-command/omega-portal/omega/catalogue?x=1").status_code == 400
+    )
     assert c.post("/api/omega-command/omega-portal/omega/catalogue").status_code == 404
     assert http.calls == []
 
@@ -132,7 +136,9 @@ def test_post_writes_are_allowlisted_signed_and_forwarded():
         == 404
     )
     assert (
-        c.post("/api/omega-command/omega-portal/omega/evidence/submit", json={}).status_code
+        c.post(
+            "/api/omega-command/omega-portal/omega/evidence/submit", json={}
+        ).status_code
         == 404
     )
 
@@ -163,7 +169,9 @@ def test_signed_get_with_actor_and_correlation():
     assert r.status_code == 503 and r.get_json() == {"status": "not-ready"}
     assert r.headers["X-Correlation-Id"] == "corr-12345678"
     call = http.calls[0]
-    assert call["method"] == "GET" and call["url"] == "http://upstream:8080/omega/endstate"
+    assert (
+        call["method"] == "GET" and call["url"] == "http://upstream:8080/omega/endstate"
+    )
     h = call["headers"]
     assert h["X-Correlation-Id"] == "corr-12345678"
     for k in (

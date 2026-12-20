@@ -30,9 +30,9 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             _logger = logger;
             _options = options.Value;
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
-            _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+            _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
-            
+
             _httpClient.BaseAddress = new Uri(_options.Api?.BaseUrl ?? "https://api.korenet.cloud/api/v1");
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
@@ -42,20 +42,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Fetching vault {VaultId}", vaultId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/vaults/{vaultId}");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<VaultResponse>(cancellationToken: ct);
                     return result ?? new VaultResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new VaultResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new VaultResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -70,20 +70,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Creating vault for owner {OwnerId}", request.OwnerId);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/vaults", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<VaultResponse>(cancellationToken: ct);
                     return result ?? new VaultResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new VaultResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new VaultResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -98,16 +98,16 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Listing all vaults");
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, "/vaults");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<List<VaultResponse>>(cancellationToken: ct);
                     return result ?? new List<VaultResponse>();
                 }
-                
+
                 return new List<VaultResponse>(); // Production: empty list return
             }
             catch (Exception ex)
@@ -121,22 +121,22 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
         {
             try
             {
-                _logger.LogInformation("Initiating transfer from {Source} to {Destination}", 
+                _logger.LogInformation("Initiating transfer from {Source} to {Destination}",
                     request.SourceVaultId, request.DestinationVaultId);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/transfers", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<TransferResponse>(cancellationToken: ct);
                     return result ?? new TransferResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new TransferResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new TransferResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -151,20 +151,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting transfer status for {TransferId}", transferId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/transfers/{transferId}");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<TransferResponse>(cancellationToken: ct);
                     return result ?? new TransferResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new TransferResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new TransferResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -179,20 +179,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Creating escrow for {Amount} {Currency}", request.Amount, request.Currency);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/escrows", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowResponse>(cancellationToken: ct);
                     return result ?? new EscrowResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -207,20 +207,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting escrow {EscrowId}", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/escrows/{escrowId}");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowResponse>(cancellationToken: ct);
                     return result ?? new EscrowResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -235,20 +235,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Releasing escrow {EscrowId}", escrowId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Post, $"/escrows/{escrowId}/release");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<EscrowResponse>(cancellationToken: ct);
                     return result ?? new EscrowResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new EscrowResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new EscrowResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -263,20 +263,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Initiating settlement for {Amount} {Currency}", request.Amount, request.Currency);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/settlements", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<SettlementResponse>(cancellationToken: ct);
                     return result ?? new SettlementResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new SettlementResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new SettlementResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -291,20 +291,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Getting settlement status for {SettlementId}", settlementId);
-                
+
                 var request = CreateAuthenticatedRequest(HttpMethod.Get, $"/settlements/{settlementId}");
                 var response = await _httpClient.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<SettlementResponse>(cancellationToken: ct);
                     return result ?? new SettlementResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new SettlementResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new SettlementResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -319,20 +319,20 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 _logger.LogInformation("Validating compliance for {EntityId}", request.EntityId);
-                
+
                 var httpRequest = CreateAuthenticatedRequest(HttpMethod.Post, "/compliance/validate", request);
                 var response = await _httpClient.SendAsync(httpRequest, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<ComplianceResponse>(cancellationToken: ct);
                     return result ?? new ComplianceResponse { Success = false, ErrorMessage = "Empty response" };
                 }
-                
-                return new ComplianceResponse 
-                { 
-                    Success = false, 
-                    ErrorMessage = $"API returned {response.StatusCode}" 
+
+                return new ComplianceResponse
+                {
+                    Success = false,
+                    ErrorMessage = $"API returned {response.StatusCode}"
                 };
             }
             catch (Exception ex)
@@ -347,13 +347,13 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             try
             {
                 var response = await _httpClient.GetAsync("/health", ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<HealthResponse>(cancellationToken: ct);
                     return result ?? new HealthResponse { IsHealthy = false };
                 }
-                
+
                 return new HealthResponse { IsHealthy = false };
             }
             catch (Exception ex)
@@ -371,25 +371,25 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                 ? path
                 : "/api/v1" + (path.StartsWith("/") ? path : "/" + path);
             var request = new HttpRequestMessage(method, normalizedPath);
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var bodyJson = body != null ? JsonSerializer.Serialize(body) : "";
             var signature = GenerateLickSignature(bodyJson, timestamp);
-            
+
             request.Headers.Add("x-lick-ts", timestamp);
             request.Headers.Add("x-lick-sig", signature);
-            
+
             var jwtToken = Environment.GetEnvironmentVariable("KORENET_JWT_TOKEN");
             if (!string.IsNullOrEmpty(jwtToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
             }
-            
+
             if (body != null)
             {
                 request.Content = JsonContent.Create(body);
             }
-            
+
             return request;
         }
 

@@ -10,7 +10,13 @@ fabricates bank connectivity evidence.
 Usage: python Scripts/provision_za_supernodes.py [--apply]
 Without --apply: dry-run, prints planned actions only.
 """
-import argparse, base64, os, secrets, subprocess, sys, tempfile
+import argparse
+import base64
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
 
 BANKS = [
     ("discovery", "DISCOVERY", "DISCZAJJ", "Discovery Bank"),
@@ -30,6 +36,7 @@ IMAGE = "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303
 
 def run(cmd, check=True, timeout=180):
     import shutil
+
     exe = shutil.which(cmd[0])
     if exe and exe.lower().endswith((".cmd", ".bat")):
         cmd = ["cmd", "/c", exe] + cmd[1:]
@@ -40,15 +47,44 @@ def run(cmd, check=True, timeout=180):
 
 
 def ensure_kv(name, dry):
-    r = run(["az", "keyvault", "secret", "show", "--vault-name", VAULT, "--name", name, "-o", "none"], check=False)
+    r = run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            VAULT,
+            "--name",
+            name,
+            "-o",
+            "none",
+        ],
+        check=False,
+    )
     if r.returncode == 0:
         print(f"  kv {name}: exists, keeping")
         return
     if dry:
         print(f"  [dry] kv mint {name}")
         return
-    r = run(["az", "keyvault", "secret", "set", "--vault-name", VAULT, "--name", name,
-             "--value", secrets.token_hex(32), "-o", "none"], check=False)
+    r = run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "set",
+            "--vault-name",
+            VAULT,
+            "--name",
+            name,
+            "--value",
+            secrets.token_hex(32),
+            "-o",
+            "none",
+        ],
+        check=False,
+    )
     if r.returncode != 0:
         raise RuntimeError(f"kv set {name}: {r.stderr[:200]}")
     print(f"  kv {name}: minted")
@@ -58,8 +94,39 @@ def issue_mtls(nid, cn, workdir, dry):
     if dry:
         print(f"  [dry] issue mtls cert CN={cn}")
         return None, None
-    cacert = run(["az", "keyvault", "secret", "show", "--vault-name", VAULT, "--name", "mtls-ca-g3-cert", "--query", "value", "-o", "tsv"]).stdout.strip()
-    cakey = run(["az", "keyvault", "secret", "show", "--vault-name", VAULT, "--name", "mtls-ca-g3-key", "--query", "value", "-o", "tsv"]).stdout.strip()
+    cacert = run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            VAULT,
+            "--name",
+            "mtls-ca-g3-cert",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ]
+    ).stdout.strip()
+    cakey = run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            VAULT,
+            "--name",
+            "mtls-ca-g3-key",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ]
+    ).stdout.strip()
+
     def depem(v):
         if v.startswith("-----"):
             return v
@@ -68,19 +135,53 @@ def issue_mtls(nid, cn, workdir, dry):
             return d if d.startswith("-----") else v
         except Exception:
             return v
+
     with open(f"{workdir}/ca.crt", "w") as f:
         f.write(depem(cacert))
     with open(f"{workdir}/ca.key", "w") as f:
         f.write(depem(cakey))
     run(["openssl", "genrsa", "-out", f"{workdir}/tls.key", "4096"])
     subj = f"/C=ZA/ST=Gauteng/L=Johannesburg/O=Kore Collective Pty Ltd/OU=KoreNet Fleet/CN={cn}"
-    run(["openssl", "req", "-new", "-key", f"{workdir}/tls.key", "-out", f"{workdir}/tls.csr", "-subj", subj])
+    run(
+        [
+            "openssl",
+            "req",
+            "-new",
+            "-key",
+            f"{workdir}/tls.key",
+            "-out",
+            f"{workdir}/tls.csr",
+            "-subj",
+            subj,
+        ]
+    )
     san = f"DNS:{nid},DNS:{nid}.{NS}.svc.cluster.local"
     extf = f"{workdir}/ext.cnf"
     with open(extf, "w") as f:
-        f.write(f"subjectAltName={san}\nextendedKeyUsage=clientAuth\nkeyUsage=digitalSignature,keyEncipherment\n")
-    run(["openssl", "x509", "-req", "-in", f"{workdir}/tls.csr", "-CA", f"{workdir}/ca.crt", "-CAkey", f"{workdir}/ca.key",
-         "-CAcreateserial", "-out", f"{workdir}/tls.crt", "-days", "365", "-sha256", "-extfile", extf])
+        f.write(
+            f"subjectAltName={san}\nextendedKeyUsage=clientAuth\nkeyUsage=digitalSignature,keyEncipherment\n"
+        )
+    run(
+        [
+            "openssl",
+            "x509",
+            "-req",
+            "-in",
+            f"{workdir}/tls.csr",
+            "-CA",
+            f"{workdir}/ca.crt",
+            "-CAkey",
+            f"{workdir}/ca.key",
+            "-CAcreateserial",
+            "-out",
+            f"{workdir}/tls.crt",
+            "-days",
+            "365",
+            "-sha256",
+            "-extfile",
+            extf,
+        ]
+    )
     crt = open(f"{workdir}/tls.crt").read()
     key = open(f"{workdir}/tls.key").read()
     return crt, key
@@ -155,15 +256,21 @@ def deploy_yaml(nid, slug, bank_key, bic, name):
         ("KORENET_BANK_KEY", bank_key),
         ("KORENET_BANK_BIC", bic),
         ("KORENET_BANK_NAME", name),
-        ("ICI_WEBHOOK_URL", "http://inward-confirmation-ingestor.default.svc.cluster.local"),
-        ("UNIVERSAL_SETTLEMENT_URL", "http://universal-settlement.korenet.svc.cluster.local:8080"),
+        (
+            "ICI_WEBHOOK_URL",
+            "http://inward-confirmation-ingestor.default.svc.cluster.local",
+        ),
+        (
+            "UNIVERSAL_SETTLEMENT_URL",
+            "http://universal-settlement.korenet.svc.cluster.local:8080",
+        ),
         ("BANK_SERVICE_BUS_TOPIC", "rail-events"),
         ("KORE_DB_PROVIDER", "sqlserver"),
         ("FABRIC_DB_PROVIDER", "sqlserver"),
         ("BANK_SERVICE_BUS_SUBSCRIPTION", f"{slug}-ledger-sync"),
     ]
     env_yaml = "".join(
-        f"        - name: {k}\n          value: \"{v}\"\n" for k, v in env_pairs
+        f'        - name: {k}\n          value: "{v}"\n' for k, v in env_pairs
     )
     return f"""apiVersion: apps/v1
 kind: Deployment
@@ -323,10 +430,27 @@ def create_tls_secret(nid, crt, key, dry):
     if dry:
         print(f"  [dry] tls secret {nid}-mtls")
         return
-    with tempfile.NamedTemporaryFile("w", suffix=".crt", delete=False) as fc, tempfile.NamedTemporaryFile("w", suffix=".key", delete=False) as fk:
+    with (
+        tempfile.NamedTemporaryFile("w", suffix=".crt", delete=False) as fc,
+        tempfile.NamedTemporaryFile("w", suffix=".key", delete=False) as fk,
+    ):
         fc.write(crt)
         fk.write(key)
-    r = run(["kubectl", "create", "secret", "tls", f"{nid}-mtls", f"--cert={fc.name}", f"--key={fk.name}", "-n", NS, "--request-timeout=30s"], check=False)
+    r = run(
+        [
+            "kubectl",
+            "create",
+            "secret",
+            "tls",
+            f"{nid}-mtls",
+            f"--cert={fc.name}",
+            f"--key={fk.name}",
+            "-n",
+            NS,
+            "--request-timeout=30s",
+        ],
+        check=False,
+    )
     os.unlink(fc.name)
     os.unlink(fk.name)
     if r.returncode != 0:
@@ -349,7 +473,20 @@ def main():
             nid = f"sn-bank-za-{slug}"
             print(f"[{nid}]")
             if not dry:
-                r = run(["kubectl", "get", "deploy", nid, "-n", NS, "-o", "name", "--request-timeout=20s"], check=False)
+                r = run(
+                    [
+                        "kubectl",
+                        "get",
+                        "deploy",
+                        nid,
+                        "-n",
+                        NS,
+                        "-o",
+                        "name",
+                        "--request-timeout=20s",
+                    ],
+                    check=False,
+                )
                 if r.returncode == 0:
                     print("  deployment exists — skipping (idempotent)")
                     continue

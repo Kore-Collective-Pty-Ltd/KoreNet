@@ -18,7 +18,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
     private readonly ILogger<UniversalVisibilityService> _logger;
     private readonly IConfiguration _configuration;
     private readonly SemaphoreSlim _keySemaphore = new(1, 1);
-    
+
     private byte[]? _uvUniversalKey;
     private byte[]? _uvSovereignKey;
     private byte[]? _uvQuantumKey;
@@ -56,7 +56,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
 
             // Fetch UV keys - derive from LICK key if specific UV keys not available
             var lickKey = await FetchKeyAsync(client, "KORE-LICK-HMAC-KEY", cancellationToken);
-            
+
             _uvUniversalKey = await FetchKeyAsync(client, "KORE-UV-UNIVERSAL-KEY", cancellationToken) ?? DeriveKey(lickKey, "uv-universal");
             _uvSovereignKey = await FetchKeyAsync(client, "KORE-UV-SOVEREIGN-KEY", cancellationToken) ?? DeriveKey(lickKey, "uv-sovereign");
             _uvQuantumKey = await FetchKeyAsync(client, "KORE-UV-QUANTUM-KEY", cancellationToken) ?? DeriveKey(lickKey, "uv-quantum");
@@ -141,7 +141,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
             ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(timestamp + 3600)
         };
     }
-    
+
     /// <summary>
     /// Generate KoreID-compliant identifier using timestamp + type code + cryptographic hash
     /// Format: DDMMYY-TYPE-HASH (compliant with KoreID display specification)
@@ -150,13 +150,13 @@ public class UniversalVisibilityService : IUniversalVisibilityService
     {
         var now = DateTime.UtcNow;
         var datePart = now.ToString("ddMMyy");
-        
+
         // Generate cryptographic hash component using SHA256
         using var sha256 = SHA256.Create();
         var input = $"{datePart}:{typeCode}:{now.Ticks}:{Environment.MachineName}";
         var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
         var hashPart = Convert.ToHexString(hash[..12]).ToLowerInvariant();
-        
+
         return $"{datePart}-{typeCode}-{hashPart}";
     }
 
@@ -195,7 +195,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
             return true;
         }
 
-        _logger.LogWarning("UV token {TokenId} validation failed (valid={IsValid}, expired={IsExpired})", 
+        _logger.LogWarning("UV token {TokenId} validation failed (valid={IsValid}, expired={IsExpired})",
             token.TokenId, isValid, !isNotExpired);
         return false;
     }
@@ -203,7 +203,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
     public async Task<Dictionary<string, string>> GenerateUvHeadersAsync(UvMode mode, string operation, CancellationToken cancellationToken = default)
     {
         var token = await GenerateTokenAsync(mode, operation, cancellationToken);
-        
+
         return new Dictionary<string, string>
         {
             ["x-uv-mode"] = mode.ToString().ToLowerInvariant(),

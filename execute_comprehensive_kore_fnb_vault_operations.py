@@ -165,7 +165,11 @@ def _w11_post(url, _session=None, **kwargs):
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
         )
     elif 400 <= _code < 500:
         _w11_finish(
@@ -173,7 +177,11 @@ def _w11_post(url, _session=None, **kwargs):
         )
     else:
         _w11_finish(
-            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
         )
     return _resp
 
@@ -473,7 +481,7 @@ def execute_initial_capitec_transfer():
 
 def create_kore_fnb_sovereign_vault():
     """Create Kore_FNB sovereign vault with 15B ZAR"""
-    logger.info("ðŸ¦ CREATING KORE_FNB SOVEREIGN VAULT (15B ZAR)")
+    logger.info("ðŸ¦ CREATING KORE_FNB SOVEREIGN VAULT (15B ZAR)")
 
     headers = get_auth_headers()
 
@@ -1249,18 +1257,19 @@ def submit_to_production_rail(payload):
             "JWT_BEARER environment variable is required for production rail submission"
         )
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
         )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -1330,20 +1339,25 @@ def main():
             + test_results
         )
         _bad = [
-            r
-            for r in _all_results
-            if r.get("status") in ("FAILED", "INDETERMINATE")
+            r for r in _all_results if r.get("status") in ("FAILED", "INDETERMINATE")
         ]
         _deduped = [r for r in _all_results if r.get("status") == "ALREADY_DISPATCHED"]
         _overall = (
             "PARTIAL_FAILURES"
             if _bad
-            else ("ALREADY_DISPATCHED" if _deduped and not any(
-                r.get("status") in ("PAIRED", "DISPATCHED") for r in _all_results
-            ) else "DISPATCHED")
+            else (
+                "ALREADY_DISPATCHED"
+                if _deduped
+                and not any(
+                    r.get("status") in ("PAIRED", "DISPATCHED") for r in _all_results
+                )
+                else "DISPATCHED"
+            )
         )
 
-        logger.info(f"Run status: {_overall} (API-acknowledged dispatches — NOT settlement confirmation)")
+        logger.info(
+            f"Run status: {_overall} (API-acknowledged dispatches — NOT settlement confirmation)"
+        )
         logger.info("=" * 80)
         logger.info("FINAL SUMMARY:")
         logger.info(f"   Vault ID: {vault_id}")
@@ -1386,8 +1400,8 @@ def main():
                 evidence_ref=report_file,
                 next_authorised_action=(
                     "verify balances/credits via rail tracker before claiming completion"
-                    if not _bad else
-                    "reconcile failed/indeterminate legs; do NOT auto-resubmit"
+                    if not _bad
+                    else "reconcile failed/indeterminate legs; do NOT auto-resubmit"
                 ),
                 service=_W11_SCRIPT,
             )

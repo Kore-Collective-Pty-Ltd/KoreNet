@@ -50,7 +50,9 @@ def get_graph_token() -> str:
     tenant = os.environ["AZURE_TENANT_ID"]
     client_id = os.environ["AZURE_CLIENT_ID"]
     token_file = os.environ["AZURE_FEDERATED_TOKEN_FILE"]
-    authority = os.environ.get("AZURE_AUTHORITY_HOST", "https://login.microsoftonline.com/").rstrip("/")
+    authority = os.environ.get(
+        "AZURE_AUTHORITY_HOST", "https://login.microsoftonline.com/"
+    ).rstrip("/")
     with open(token_file, "r", encoding="utf-8") as fh:
         assertion = fh.read().strip()
     form = urllib.parse.urlencode(
@@ -94,8 +96,14 @@ def channel_resources() -> list[str]:
 
 def mailbox_resources() -> list[str]:
     """Inbox resources for every ops mailbox in ``OPS_MAILBOX_UPNS`` (optional)."""
-    upns = [u.strip() for u in os.environ.get("OPS_MAILBOX_UPNS", "").split(",") if u.strip()]
-    return list(dict.fromkeys(f"/users/{upn}/mailFolders('Inbox')/messages" for upn in upns))
+    upns = [
+        u.strip()
+        for u in os.environ.get("OPS_MAILBOX_UPNS", "").split(",")
+        if u.strip()
+    ]
+    return list(
+        dict.fromkeys(f"/users/{upn}/mailFolders('Inbox')/messages" for upn in upns)
+    )
 
 
 def renew_all(token: str) -> int:
@@ -110,7 +118,9 @@ def renew_all(token: str) -> int:
         is_channel = "/mailFolders(" not in resource
         # Channel/chat caps at 60 min; mail caps at 4230 min.
         minutes = 55 if is_channel else 4200
-        new_exp = (datetime.now(timezone.utc) + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        new_exp = (datetime.now(timezone.utc) + timedelta(minutes=minutes)).strftime(
+            "%Y-%m-%dT%H:%M:%S.000Z"
+        )
         # Reconcile notificationUrl drift: a subscription created under an old
         # ingress/host keeps delivering there until PATCHed to the current URL.
         patch: dict = {"expirationDateTime": new_exp}
@@ -132,10 +142,22 @@ def renew_all(token: str) -> int:
                 else:
                     raise
             renewed += 1
-            log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp,
-                notificationUrlUpdated=url_updated)
+            log(
+                "LOW",
+                "subscription renewed",
+                subscriptionId=sub_id,
+                resource=resource,
+                expirationDateTime=new_exp,
+                notificationUrlUpdated=url_updated,
+            )
         except urllib.error.HTTPError as exc:
-            log("MEDIUM", "subscription renew failed", subscriptionId=sub_id, resource=resource, status=exc.code)
+            log(
+                "MEDIUM",
+                "subscription renew failed",
+                subscriptionId=sub_id,
+                resource=resource,
+                status=exc.code,
+            )
         if resource in want_resources:
             found_resources.add(resource)
 
@@ -146,9 +168,14 @@ def renew_all(token: str) -> int:
         if not recreate_subscription(token, resource):
             recreate_failures += 1
     if missing:
-        log("MEDIUM", "self-heal recreate pass complete",
-            missingCount=len(missing), recreated=len(missing) - recreate_failures,
-            failed=recreate_failures, totalMonitored=len(want_resources))
+        log(
+            "MEDIUM",
+            "self-heal recreate pass complete",
+            missingCount=len(missing),
+            recreated=len(missing) - recreate_failures,
+            failed=recreate_failures,
+            totalMonitored=len(want_resources),
+        )
         # A single bad channel must not abort the others, but a total failure
         # (e.g. token/scope problem) should still fail the job loudly.
         if recreate_failures == len(missing):
@@ -160,7 +187,9 @@ def renew_all(token: str) -> int:
 
 def recreate_subscription(token: str, resource: str) -> bool:
     is_mail = "/mailFolders(" in resource
-    exp = (datetime.now(timezone.utc) + timedelta(minutes=4200 if is_mail else 55)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    exp = (
+        datetime.now(timezone.utc) + timedelta(minutes=4200 if is_mail else 55)
+    ).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     body = {
         "changeType": "created" if is_mail else "created,updated",
         "notificationUrl": os.environ["GRAPH_NOTIFICATION_URL"],
@@ -170,12 +199,23 @@ def recreate_subscription(token: str, resource: str) -> bool:
     }
     try:
         created = _http("POST", f"{GRAPH}/subscriptions", token, body)
-        log("MEDIUM", "subscription recreated after lapse",
-            subscriptionId=created.get("id"), resource=resource, expirationDateTime=created.get("expirationDateTime"))
+        log(
+            "MEDIUM",
+            "subscription recreated after lapse",
+            subscriptionId=created.get("id"),
+            resource=resource,
+            expirationDateTime=created.get("expirationDateTime"),
+        )
         return True
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode()[:400]
-        log("HIGH", "subscription recreate FAILED", resource=resource, status=exc.code, detail=detail)
+        log(
+            "HIGH",
+            "subscription recreate FAILED",
+            resource=resource,
+            status=exc.code,
+            detail=detail,
+        )
         return False
 
 

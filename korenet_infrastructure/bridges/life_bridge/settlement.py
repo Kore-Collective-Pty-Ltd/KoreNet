@@ -247,7 +247,9 @@ class SixLayerSettlement:
                     },
                 )
             )
-            self._state.transition(request.transfer_id, BridgeTransferStatus.LIFE_POSTED)
+            self._state.transition(
+                request.transfer_id, BridgeTransferStatus.LIFE_POSTED
+            )
 
             # ---- Layer 3: Merge & Reconcile (balance + oracle attest) ------
             self._gate(layer_results[-1])
@@ -329,7 +331,9 @@ class SixLayerSettlement:
                     consistency_critical=True,
                 )
 
-            self._state.transition(request.transfer_id, BridgeTransferStatus.SETTLEMENT_PENDING)
+            self._state.transition(
+                request.transfer_id, BridgeTransferStatus.SETTLEMENT_PENDING
+            )
 
             if lane == BridgeLane.HTLC_ATOMIC_SWAP:
                 if self._htlc is None:
@@ -414,7 +418,9 @@ class SixLayerSettlement:
                 }
                 reorg = bool(dest_tx.evidence.get("reorg", False))
 
-            self._state.transition(request.transfer_id, BridgeTransferStatus.PROOF_PENDING)
+            self._state.transition(
+                request.transfer_id, BridgeTransferStatus.PROOF_PENDING
+            )
             oracle_proof = self._oracle.verify(
                 expected_value_hash=value_hash,
                 attestations=attestations,
@@ -424,7 +430,9 @@ class SixLayerSettlement:
                 drift_threshold_bps=corridor.drift_threshold_bps,
                 reorg_detected=reorg,
             )
-            self._state.transition(request.transfer_id, BridgeTransferStatus.PROOF_VERIFIED)
+            self._state.transition(
+                request.transfer_id, BridgeTransferStatus.PROOF_VERIFIED
+            )
             self._publisher.publish(
                 ORACLE_CHANNEL,
                 "oracle.bridge.proven",
@@ -546,7 +554,8 @@ class SixLayerSettlement:
             except BridgeError as state_exc:
                 logger.error(
                     "bridge.failed state-transition publish failed transfer=%s: %s",
-                    request.transfer_id, state_exc,
+                    request.transfer_id,
+                    state_exc,
                 )
             try:
                 self._publisher.publish(
@@ -564,7 +573,8 @@ class SixLayerSettlement:
                 # raise still propagates the primary BridgeError.
                 logger.error(
                     "bridge.failed event publish failed transfer=%s: %s",
-                    request.transfer_id, pub_exc,
+                    request.transfer_id,
+                    pub_exc,
                 )
             # Cancel any held escrow on the fail-closed path.
             if self._escrow is not None and escrow_id:
@@ -582,7 +592,8 @@ class SixLayerSettlement:
                 except BridgeError as pub_exc:
                     logger.error(
                         "bridge.escrow.cancelled publish failed transfer=%s: %s",
-                        request.transfer_id, pub_exc,
+                        request.transfer_id,
+                        pub_exc,
                     )
             # Compensate the ledger if value was posted, publish + anchor the failure.
             if posting is not None:
@@ -601,7 +612,8 @@ class SixLayerSettlement:
                 except BridgeError as pub_exc:
                     logger.error(
                         "bridge.compensated publish failed transfer=%s: %s",
-                        request.transfer_id, pub_exc,
+                        request.transfer_id,
+                        pub_exc,
                     )
             raise
 
@@ -623,7 +635,9 @@ class SixLayerSettlement:
             event_ids=event_ids,
             created_at=utc_now(),
             transfer_record=transfer_record,
-            exchange_evidence=exchange_evidence if lane == BridgeLane.VALE_EXCHANGE else {},
+            exchange_evidence=(
+                exchange_evidence if lane == BridgeLane.VALE_EXCHANGE else {}
+            ),
         )
 
     # -- helpers ----------------------------------------------------------

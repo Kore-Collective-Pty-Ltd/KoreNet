@@ -34,10 +34,10 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<Wallet> CreateWalletAsync(CreateWalletRequest request)
     {
         _logger.LogInformation("Creating wallet {Name} for chain {ChainId}", request.Name, request.ChainId);
-        
+
         var walletId = Guid.NewGuid().ToString();
         var address = GenerateAddress(request.ChainId);
-        
+
         var walletRecord = new CryptoWalletRecord
         {
             Id = Guid.NewGuid(),
@@ -57,14 +57,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation("Wallet {WalletId} created and persisted to database", walletId);
-        
+
         return new Wallet(walletId, request.Name, request.ChainId, request.Type, address, DateTime.UtcNow, true, request.Metadata);
     }
 
     public async Task<Wallet> GetWalletAsync(string walletId)
     {
         _logger.LogInformation("Getting wallet {WalletId}", walletId);
-        
+
         var wallet = await _dbContext.CryptoWallets
             .FirstOrDefaultAsync(w => w.WalletId == walletId);
 
@@ -75,8 +75,8 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         }
 
         var walletType = Enum.TryParse<WalletType>(wallet.WalletType, out var wt) ? wt : WalletType.Standard;
-        var metadata = !string.IsNullOrEmpty(wallet.Metadata) 
-            ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(wallet.Metadata) 
+        var metadata = !string.IsNullOrEmpty(wallet.Metadata)
+            ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(wallet.Metadata)
             : null;
 
         return new Wallet(wallet.WalletId, wallet.WalletName, wallet.ChainId, walletType, wallet.Address, wallet.CreatedAt, wallet.IsActive, metadata);
@@ -85,7 +85,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<IEnumerable<Wallet>> ListWalletsAsync(WalletQuery query)
     {
         _logger.LogInformation("Listing wallets with query");
-        
+
         var walletsQuery = _dbContext.CryptoWallets.AsQueryable();
 
         if (!string.IsNullOrEmpty(query.ChainId))
@@ -98,8 +98,8 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
         return wallets.Select(w => {
             var walletType = Enum.TryParse<WalletType>(w.WalletType, out var wt) ? wt : WalletType.Standard;
-            var metadata = !string.IsNullOrEmpty(w.Metadata) 
-                ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(w.Metadata) 
+            var metadata = !string.IsNullOrEmpty(w.Metadata)
+                ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(w.Metadata)
                 : null;
             return new Wallet(w.WalletId, w.WalletName, w.ChainId, walletType, w.Address, w.CreatedAt, w.IsActive, metadata);
         });
@@ -108,7 +108,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<bool> UpdateWalletAsync(string walletId, WalletUpdate update)
     {
         _logger.LogInformation("Updating wallet {WalletId}", walletId);
-        
+
         var wallet = await _dbContext.CryptoWallets.FirstOrDefaultAsync(w => w.WalletId == walletId);
         if (wallet == null) return false;
 
@@ -116,10 +116,10 @@ public class CryptoHostServiceService : ICryptoHostServiceService
             wallet.WalletName = update.Name;
         if (update.Metadata != null)
             wallet.Metadata = System.Text.Json.JsonSerializer.Serialize(update.Metadata);
-        
+
         wallet.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
-        
+
         _logger.LogInformation("Wallet {WalletId} updated", walletId);
         return true;
     }
@@ -127,7 +127,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<bool> DeleteWalletAsync(string walletId)
     {
         _logger.LogInformation("Deleting wallet {WalletId}", walletId);
-        
+
         var wallet = await _dbContext.CryptoWallets.FirstOrDefaultAsync(w => w.WalletId == walletId);
         if (wallet == null) return false;
 
@@ -135,7 +135,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         wallet.Status = "Deleted";
         wallet.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
-        
+
         _logger.LogInformation("Wallet {WalletId} marked as deleted", walletId);
         return true;
     }
@@ -143,7 +143,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<WalletAssetBalance> GetWalletBalanceAsync(string walletId)
     {
         _logger.LogInformation("Getting balance for wallet {WalletId}", walletId);
-        
+
         var balance = await _dbContext.CryptoBalances
             .FirstOrDefaultAsync(b => b.WalletId == walletId);
 
@@ -158,7 +158,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<IEnumerable<WalletAssetBalance>> GetAllBalancesAsync(string walletId)
     {
         _logger.LogInformation("Getting all balances for wallet {WalletId}", walletId);
-        
+
         var balances = await _dbContext.CryptoBalances
             .Where(b => b.WalletId == walletId)
             .ToListAsync();
@@ -223,7 +223,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<IEnumerable<SignatureRecord>> GetSignatureHistoryAsync(SignatureQuery query)
     {
         _logger.LogInformation("Getting signature history for wallet {WalletId}", query.WalletId);
-        
+
         var transactions = await _dbContext.CryptoTransactions
             .Where(t => t.WalletId == query.WalletId && t.TransactionType == "Sign")
             .OrderByDescending(t => t.CreatedAt)
@@ -237,10 +237,10 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<MultiSigWallet> CreateMultiSigWalletAsync(CreateMultiSigRequest request)
     {
         _logger.LogInformation("Creating multi-sig wallet {Name}", request.Name);
-        
+
         var walletId = Guid.NewGuid().ToString();
         var address = GenerateAddress(request.ChainId);
-        
+
         var walletRecord = new CryptoWalletRecord
         {
             Id = Guid.NewGuid(),
@@ -258,20 +258,20 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
         _dbContext.CryptoWallets.Add(walletRecord);
         await _dbContext.SaveChangesAsync();
-        
+
         return new MultiSigWallet(walletId, request.Name, request.ChainId, address, request.RequiredSignatures, request.Signers, DateTime.UtcNow);
     }
 
     public async Task<MultiSigWallet> GetMultiSigWalletAsync(string walletId)
     {
         _logger.LogInformation("Getting multi-sig wallet {WalletId}", walletId);
-        
+
         var wallet = await _dbContext.CryptoWallets.FirstOrDefaultAsync(w => w.WalletId == walletId && w.WalletType == "MultiSig");
         if (wallet == null)
             throw new KeyNotFoundException($"MultiSig wallet {walletId} not found");
 
-        var metadata = !string.IsNullOrEmpty(wallet.Metadata) 
-            ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(wallet.Metadata) 
+        var metadata = !string.IsNullOrEmpty(wallet.Metadata)
+            ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(wallet.Metadata)
             : null;
         var requiredSigs = metadata?.GetValueOrDefault("requiredSignatures") is int rs ? rs : 2;
         var signers = metadata?.GetValueOrDefault("signers") is string[] s ? s : Array.Empty<string>();
@@ -295,11 +295,11 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<DerivedAddress> DeriveAddressAsync(string walletId, string derivationPath)
     {
         _logger.LogInformation("Deriving address for wallet {WalletId} at path {Path}", walletId, derivationPath);
-        
+
         var addressId = Guid.NewGuid().ToString();
         var address = GenerateAddress("ETH");
         var index = derivationPath.Split('/').LastOrDefault() is string last && int.TryParse(last.TrimEnd('\''), out var idx) ? idx : 0;
-        
+
         var depositAddress = new CryptoDepositAddressRecord
         {
             Id = Guid.NewGuid(),
@@ -313,14 +313,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
         _dbContext.CryptoDepositAddresses.Add(depositAddress);
         await _dbContext.SaveChangesAsync();
-        
+
         return new DerivedAddress(addressId, walletId, address, derivationPath, index, DateTime.UtcNow);
     }
 
     public async Task<IEnumerable<DerivedAddress>> GetDerivedAddressesAsync(string walletId)
     {
         _logger.LogInformation("Getting derived addresses for wallet {WalletId}", walletId);
-        
+
         var addresses = await _dbContext.CryptoDepositAddresses
             .Where(a => a.WalletId == walletId)
             .ToListAsync();
@@ -349,10 +349,10 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public async Task<Address> GenerateAddressAsync(string walletId, AddressType type)
     {
         _logger.LogInformation("Generating {Type} address for wallet {WalletId}", type, walletId);
-        
+
         var addressId = Guid.NewGuid().ToString();
         var address = GenerateAddress("ETH");
-        
+
         var depositAddress = new CryptoDepositAddressRecord
         {
             Id = Guid.NewGuid(),
@@ -365,28 +365,28 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
         _dbContext.CryptoDepositAddresses.Add(depositAddress);
         await _dbContext.SaveChangesAsync();
-        
+
         return new Address(addressId, walletId, address, type, null, DateTime.UtcNow, false);
     }
 
     public async Task<Address> GetAddressAsync(string addressId)
     {
         _logger.LogInformation("Getting address {AddressId}", addressId);
-        
+
         if (Guid.TryParse(addressId, out var guid))
         {
             var addr = await _dbContext.CryptoDepositAddresses.FirstOrDefaultAsync(a => a.Id == guid);
             if (addr != null)
                 return new Address(addressId, addr.WalletId, addr.Address, AddressType.External, addr.Memo, addr.CreatedAt, false);
         }
-        
+
         return new Address(addressId, "wallet", $"0x{addressId}", AddressType.External, null, DateTime.UtcNow, false);
     }
 
     public async Task<IEnumerable<Address>> GetWalletAddressesAsync(string walletId)
     {
         _logger.LogInformation("Getting addresses for wallet {WalletId}", walletId);
-        
+
         var addresses = await _dbContext.CryptoDepositAddresses
             .Where(a => a.WalletId == walletId && a.IsActive)
             .ToListAsync();
@@ -414,7 +414,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public Task<AddressValidation> ValidateAddressAsync(string address, string chainId)
     {
         _logger.LogInformation("Validating address {Address} for chain {ChainId}", address, chainId);
-        
+
         var isValid = chainId switch
         {
             "ETH" => address.StartsWith("0x") && address.Length == 42,
@@ -422,7 +422,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
             "TRX" => address.StartsWith("T") && address.Length == 34,
             _ => false
         };
-        
+
         return Task.FromResult(new AddressValidation(address, chainId, isValid, AddressType.External, null));
     }
 

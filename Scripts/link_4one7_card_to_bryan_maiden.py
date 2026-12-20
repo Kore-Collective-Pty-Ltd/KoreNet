@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Apply 4one7 FNB virtual card link to bryan@korenet.cloud (Fabric DB migration SQL)."""
 from __future__ import annotations
+
 # RETIRED (fail-closed): ungated card-pairing write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated card-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated card-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import argparse
 import os
@@ -10,14 +13,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SQL_PATH = ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+SQL_PATH = (
+    ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--connection",
-        default=os.environ.get("FABRIC_DB_CONNECTION", os.environ.get("DATABASE_URL", "")),
+        default=os.environ.get(
+            "FABRIC_DB_CONNECTION", os.environ.get("DATABASE_URL", "")
+        ),
         help="PostgreSQL connection string (or set FABRIC_DB_CONNECTION / DATABASE_URL)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Print SQL only")

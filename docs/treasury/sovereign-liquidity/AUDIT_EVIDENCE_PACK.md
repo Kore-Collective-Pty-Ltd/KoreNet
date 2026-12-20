@@ -1,8 +1,8 @@
-# Sovereign Multi-Chain Liquidity  Audit Evidence Pack
+# Sovereign Multi-Chain Liquidity  Audit Evidence Pack
 
-**Document class:** Audit and compliance specification (non-executable)  
-**System:** Treasury-controlled multi-chain liquidity (Vaults VIIX)  
-**Purpose:** Define mandatory evidence artifacts for internal audit, external audit, and regulatory inquiry  
+**Document class:** Audit and compliance specification (non-executable)
+**System:** Treasury-controlled multi-chain liquidity (Vaults VIIX)
+**Purpose:** Define mandatory evidence artifacts for internal audit, external audit, and regulatory inquiry
 
 ---
 
@@ -17,7 +17,7 @@ This pack specifies what must be produced, retained, and hash-anchored to demons
 - Treasury vault ? pool ? bridge allocation lineage
 - Multisig and governance sign-off completeness
 
-All evidence is **read-only from an operations perspective**  this document does not authorise production of transactions; it authorises production of **records**.
+All evidence is **read-only from an operations perspective**  this document does not authorise production of transactions; it authorises production of **records**.
 
 ---
 
@@ -35,7 +35,7 @@ All evidence is **read-only from an operations perspective**  this document do
 
 ---
 
-## 3. Section A  Contract Evidence
+## 3. Section A  Contract Evidence
 
 ### 3.1 Required artifacts
 
@@ -76,7 +76,7 @@ All evidence is **read-only from an operations perspective**  this document do
 
 ---
 
-## 4. Section B  Liquidity Pools
+## 4. Section B  Liquidity Pools
 
 ### 4.1 Required artifacts
 
@@ -126,7 +126,7 @@ All evidence is **read-only from an operations perspective**  this document do
 
 ---
 
-## 5. Section C  Bridge Evidence
+## 5. Section C  Bridge Evidence
 
 ### 5.1 Swap lifecycle (mandatory stages)
 
@@ -198,7 +198,7 @@ Quote ??? Lock ??? Swap ??? Settle ??? Release
 
 ---
 
-## 6. Section D  Wrapped BTC (KBTC)
+## 6. Section D  Wrapped BTC (KBTC)
 
 ### 6.1 Required artifacts
 
@@ -252,7 +252,7 @@ Quote ??? Lock ??? Swap ??? Settle ??? Release
 
 ---
 
-## 7. Section E  Treasury Traceability
+## 7. Section E  Treasury Traceability
 
 ### 7.1 Vault inventory
 
@@ -314,7 +314,7 @@ KBTC mint ??? backing proof ?? Vault VII BTC reserve
 
 ---
 
-## 8. Section F  Final Evidence Package Structure
+## 8. Section F  Final Evidence Package Structure
 
 ### 8.1 Directory tree
 
@@ -422,7 +422,7 @@ KBTC mint ??? backing proof ?? Vault VII BTC reserve
 | 4 | Every production bridge op has 5-stage bundle | No missing stage |
 | 5 | KBTC supply ? reserve ratio policy | Daily validation PASS |
 | 6 | Deployed vs reserved daily | No open INVESTIGATE > 24h |
-| 7 | Phase AE signatures complete | All checkpoints signed |
+| 7 | Phase AE signatures complete | All checkpoints signed |
 | 8 | Audit manifest published | LICK signature valid |
 
 ---

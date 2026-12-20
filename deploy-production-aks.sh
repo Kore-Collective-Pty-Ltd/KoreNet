@@ -52,7 +52,7 @@ error_exit() {
 # Check prerequisites
 check_prerequisites() {
     log_header "Checking Prerequisites"
-    
+
     # Check required tools
     for tool in kubectl helm az jq curl; do
         if ! command -v $tool &> /dev/null; then
@@ -60,23 +60,23 @@ check_prerequisites() {
         fi
         log_info "$tool: ✓"
     done
-    
+
     # Check Azure CLI login
     if ! az account show &> /dev/null; then
         error_exit "Please login to Azure CLI: az login"
     fi
-    
+
     # Check kubectl context
     if ! kubectl cluster-info &> /dev/null; then
         log_warn "Setting AKS context..."
         az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$CLUSTER_NAME"
     fi
-    
+
     # Verify cluster access
     if ! kubectl get nodes &> /dev/null; then
         error_exit "Cannot access Kubernetes cluster. Please check your credentials."
     fi
-    
+
     local node_count=$(kubectl get nodes --no-headers | wc -l)
     log_info "Connected to cluster '$CLUSTER_NAME' with $node_count nodes"
 }
@@ -84,7 +84,7 @@ check_prerequisites() {
 # Install prerequisites
 install_prerequisites() {
     log_header "Installing Prerequisites"
-    
+
     # Add Helm repositories
     log_info "Adding Helm repositories..."
     helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -93,14 +93,14 @@ install_prerequisites() {
     helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
     helm repo add grafana https://grafana.github.io/helm-charts
     helm repo update
-    
+
     # Create namespaces
     log_info "Creating namespaces..."
     kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
     kubectl create namespace "$MONITORING_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
     kubectl create namespace cert-manager --dry-run=client -o yaml | kubectl apply -f -
     kubectl create namespace ingress-nginx --dry-run=client -o yaml | kubectl apply -f -
-    
+
     # Install cert-manager
     log_info "Installing cert-manager..."
     if ! kubectl get deployment cert-manager -n cert-manager 2>/dev/null; then
@@ -112,7 +112,7 @@ install_prerequisites() {
     else
         log_info "cert-manager already installed"
     fi
-    
+
     # Install ingress-nginx
     log_info "Installing ingress-nginx..."
     if ! kubectl get deployment ingress-nginx-controller -n ingress-nginx 2>/dev/null; then
@@ -126,7 +126,7 @@ install_prerequisites() {
     else
         log_info "ingress-nginx already installed"
     fi
-    
+
     # Wait for external IP
     log_info "Waiting for external IP assignment..."
     local timeout=300
@@ -139,7 +139,7 @@ install_prerequisites() {
         sleep 10
         ((timeout-=10))
     done
-    
+
     if [[ -z "$EXTERNAL_IP" || "$EXTERNAL_IP" == "null" ]]; then
         log_warn "External IP not yet assigned, continuing anyway"
     fi
@@ -148,7 +148,7 @@ install_prerequisites() {
 # Install monitoring stack
 install_monitoring() {
     log_header "Installing Monitoring Stack"
-    
+
     if ! kubectl get deployment prometheus-kube-prometheus-prometheus -n "$MONITORING_NAMESPACE" 2>/dev/null; then
         log_info "Installing kube-prometheus-stack..."
         helm install prometheus prometheus-community/kube-prometheus-stack \
@@ -168,7 +168,7 @@ install_monitoring() {
 # Configure DNS and certificates
 configure_certificates() {
     log_header "Configuring Certificates"
-    
+
     # Create ClusterIssuer for Let's Encrypt
     cat <<EOF | kubectl apply -f -
 apiVersion: cert-manager.io/v1
@@ -186,14 +186,14 @@ spec:
         ingress:
           class: nginx
 EOF
-    
+
     log_info "ClusterIssuer configured for automatic certificate management"
 }
 
 # Deploy secrets
 deploy_secrets() {
     log_header "Deploying Secrets"
-    
+
     # W26 credential scrub: NO literal secrets. Every value must come from the
     # environment (sourced from Azure Key Vault / secret manager) — the script
     # fails closed when any required variable is unset.
@@ -217,40 +217,40 @@ deploy_secrets() {
         --from-literal=bitcoin-rpc-user="$BITCOIN_RPC_USER" \
         --from-literal=bitcoin-rpc-password="$BITCOIN_RPC_PASSWORD" \
         --dry-run=client -o yaml | kubectl apply -f -
-    
+
     log_info "Secrets deployed successfully"
 }
 
 # Validate Helm chart
 validate_helm_chart() {
     log_header "Validating Helm Chart"
-    
+
     cd "$CHART_PATH"
-    
+
     # Update dependencies
     log_info "Updating Helm dependencies..."
     helm dependency update
-    
+
     # Lint chart
     log_info "Linting Helm chart..."
     helm lint .
-    
+
     # Template validation
     log_info "Validating Helm templates..."
     helm template "$RELEASE_NAME" . \
         --values prod-values-akskoreneet.yaml \
         --set global.imageTag="$IMAGE_TAG" \
         --validate > /tmp/korenet-manifests.yaml
-    
+
     log_info "Helm chart validation completed"
 }
 
 # Deploy application
 deploy_application() {
     log_header "Deploying KoreNet Application"
-    
+
     cd "$CHART_PATH"
-    
+
     case "$DEPLOYMENT_MODE" in
         production)
             log_info "Deploying in production mode..."
@@ -281,32 +281,32 @@ deploy_application() {
             error_exit "Unknown deployment mode: $DEPLOYMENT_MODE"
             ;;
     esac
-    
+
     log_info "Application deployed successfully"
 }
 
 # Post-deployment verification
 verify_deployment() {
     log_header "Verifying Deployment"
-    
+
     # Wait for deployments
     log_info "Waiting for deployments to be ready..."
     kubectl wait --for=condition=available --timeout=600s deployment/korenet-api -n "$NAMESPACE" || log_warn "korenet-api deployment not ready"
     kubectl wait --for=condition=available --timeout=300s deployment/treasury -n "$NAMESPACE" || log_warn "treasury deployment not ready"
     kubectl wait --for=condition=available --timeout=300s deployment/governance -n "$NAMESPACE" || log_warn "governance deployment not ready"
-    
+
     # Check pod status
     log_info "Checking pod status..."
     kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/instance="$RELEASE_NAME"
-    
+
     # Check services
     log_info "Checking services..."
     kubectl get svc -n "$NAMESPACE" -l app.kubernetes.io/instance="$RELEASE_NAME"
-    
+
     # Check ingress
     log_info "Checking ingress..."
     kubectl get ingress -n "$NAMESPACE"
-    
+
     # Basic health check
     log_info "Performing health checks..."
     for domain in "api.korenet.cloud" "admin.korenet.cloud" "control.korenet.cloud"; do
@@ -321,7 +321,7 @@ verify_deployment() {
 # Configure monitoring
 configure_monitoring() {
     log_header "Configuring Monitoring"
-    
+
     # Create ServiceMonitor for Prometheus
     cat <<EOF | kubectl apply -f -
 apiVersion: monitoring.coreos.com/v1
@@ -352,7 +352,7 @@ spec:
     path: /metrics
     interval: 30s
 EOF
-    
+
     # Create alerting rules
     cat <<EOF | kubectl apply -f -
 apiVersion: monitoring.coreos.com/v1
@@ -372,7 +372,7 @@ spec:
       annotations:
         summary: "KoreNet API is down"
         description: "KoreNet API has been down for more than 1 minute"
-    
+
     - alert: HighResponseTime
       expr: histogram_quantile(0.95, http_request_duration_seconds_bucket{job="korenet-api-metrics"}) > 0.5
       for: 5m
@@ -381,7 +381,7 @@ spec:
       annotations:
         summary: "High response time detected"
         description: "95th percentile response time is above 500ms"
-    
+
     - alert: HighErrorRate
       expr: rate(http_requests_total{job="korenet-api-metrics",status=~"5.."}[5m]) > 0.1
       for: 2m
@@ -391,14 +391,14 @@ spec:
         summary: "High error rate detected"
         description: "Error rate is above 10% for 2 minutes"
 EOF
-    
+
     log_info "Monitoring configuration deployed"
 }
 
 # Performance testing
 run_performance_tests() {
     log_header "Running Performance Tests"
-    
+
     # Install k6 if not present
     if ! command -v k6 &> /dev/null; then
         log_info "Installing k6..."
@@ -407,7 +407,7 @@ run_performance_tests() {
     else
         K6_BIN="k6"
     fi
-    
+
     # Create basic load test
     cat << 'EOF' > /tmp/loadtest.js
 import http from 'k6/http';
@@ -430,7 +430,7 @@ export default function() {
   sleep(1);
 }
 EOF
-    
+
     log_info "Running load test..."
     $K6_BIN run /tmp/loadtest.js || log_warn "Load test completed with warnings"
 }
@@ -438,9 +438,9 @@ EOF
 # Generate deployment summary
 generate_summary() {
     log_header "Deployment Summary"
-    
+
     local summary_file="$PROJECT_ROOT/.azure/deployment-summary-$(date +%Y%m%d-%H%M%S).md"
-    
+
     cat > "$summary_file" << EOF
 # KoreNet Production Deployment Summary
 
@@ -499,7 +499,7 @@ $(kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/instance="$RELEASE_NAME"
 $(kubectl top nodes 2>/dev/null || echo "Metrics server not available")
 \`\`\`
 EOF
-    
+
     log_info "Deployment summary saved to: $summary_file"
     echo
     cat "$summary_file"
@@ -513,7 +513,7 @@ main() {
     echo "Image Tag: $IMAGE_TAG"
     echo "Deployment Mode: $DEPLOYMENT_MODE"
     echo
-    
+
     # Parse command line arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
@@ -563,31 +563,31 @@ main() {
                 ;;
         esac
     done
-    
+
     # Execute deployment steps
     check_prerequisites
-    
+
     if [[ "${SKIP_PREREQUISITES:-false}" != "true" ]]; then
         install_prerequisites
         configure_certificates
     fi
-    
+
     deploy_secrets
     validate_helm_chart
     deploy_application
     verify_deployment
-    
+
     if [[ "${SKIP_MONITORING:-false}" != "true" ]]; then
         install_monitoring
         configure_monitoring
     fi
-    
+
     if [[ "${SKIP_TESTS:-false}" != "true" ]]; then
         run_performance_tests
     fi
-    
+
     generate_summary
-    
+
     log_info "🎉 KoreNet deployment completed successfully!"
     log_info "Access the application at: https://api.korenet.cloud"
     log_info "Control Center: https://control.korenet.cloud"

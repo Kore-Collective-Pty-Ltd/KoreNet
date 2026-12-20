@@ -23,32 +23,33 @@ Includes:
 Author: Devin AI
 """
 
-import os
-import sys
-import json
-import uuid
 import hashlib
 import hmac
+import json
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    HRFlowable,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
-from PIL import Image as PILImage, ImageDraw, ImageFont
 
 sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
@@ -56,7 +57,6 @@ sys.path.insert(
 from custody_registration_guard import (  # noqa: E402
     require_verified_custody_registration,
 )
-
 
 # =============================================================================
 # ENTITY CONFIGURATION
@@ -332,9 +332,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
         )
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    signature = hmac.new(
-        lick_key, message.encode(), hashlib.sha256
-    ).hexdigest()
+    signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
     return signature, str(timestamp)
 
 
@@ -900,7 +898,10 @@ class KYCProofPDFGenerator:
                 f"{DIRECTOR_PRIMARY['full_name']} - {DIRECTOR_PRIMARY['title']}",
             ],
             ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
-            ["Compliance Status", "KYC UNVERIFIED | AML UNVERIFIED | SANCTIONS UNVERIFIED"],
+            [
+                "Compliance Status",
+                "KYC UNVERIFIED | AML UNVERIFIED | SANCTIONS UNVERIFIED",
+            ],
             ["Generation Date", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Classification", "CONFIDENTIAL - KYC DOCUMENTATION"],
         ]

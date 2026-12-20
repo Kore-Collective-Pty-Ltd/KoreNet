@@ -16,13 +16,7 @@ if _SERVICE_ROOT not in sys.path:
 os.environ.setdefault("CCI_LICK_ALLOW_DEV_KEY", "true")
 
 from cci.config import Settings  # noqa: E402
-from cci.models import (  # noqa: E402
-    AgentProfile,
-    Insight,
-    Proposal,
-    Stance,
-    Vote,
-)
+from cci.models import AgentProfile, Insight, Proposal, Stance, Vote  # noqa: E402
 from cci.security import LickSigner  # noqa: E402
 
 

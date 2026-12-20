@@ -4,7 +4,7 @@ public interface IEscrowService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();
-    
+
     // Escrow lifecycle operations
     Task<CreateEscrowResult> CreateEscrowAsync(CreateEscrowRequest request, CancellationToken ct = default);
     Task<FundEscrowResult> FundEscrowAsync(FundEscrowRequest request, CancellationToken ct = default);
@@ -13,21 +13,21 @@ public interface IEscrowService
     Task<CancelEscrowResult> CancelEscrowAsync(CancelEscrowRequest request, CancellationToken ct = default);
     Task<GetEscrowResult> GetEscrowAsync(string escrowId, CancellationToken ct = default);
     Task<QueryEscrowsResult> QueryEscrowsAsync(QueryEscrowsRequest request, CancellationToken ct = default);
-    
+
     // Condition operations
     Task<AddConditionResult> AddConditionAsync(AddConditionRequest request, CancellationToken ct = default);
     Task<VerifyConditionResult> VerifyConditionAsync(VerifyConditionRequest request, CancellationToken ct = default);
     Task<GetConditionStatusResult> GetConditionStatusAsync(string escrowId, CancellationToken ct = default);
-    
+
     // Signature operations
     Task<AddSignatureResult> AddSignatureAsync(AddSignatureRequest request, CancellationToken ct = default);
     Task<GetSignatureStatusResult> GetSignatureStatusAsync(string escrowId, CancellationToken ct = default);
-    
+
     // Dispute operations
     Task<RaiseDisputeResult> RaiseDisputeAsync(RaiseDisputeRequest request, CancellationToken ct = default);
     Task<ResolveDisputeResult> ResolveDisputeAsync(ResolveDisputeRequest request, CancellationToken ct = default);
     Task<GetDisputeStatusResult> GetDisputeStatusAsync(string escrowId, CancellationToken ct = default);
-    
+
     // Blockchain anchoring
     Task<AnchorEscrowResult> AnchorEscrowAsync(AnchorEscrowRequest request, CancellationToken ct = default);
     Task<VerifyAnchorResult> VerifyAnchorAsync(string escrowId, CancellationToken ct = default);

@@ -28,19 +28,25 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 GATED = {
     "eventbus-consume": (
         "Authorized Consumer Agents",
-        [r"^eventbus-mcp/(\*|eventbus_(receive|complete|abandon|deadletter))$",
-         r"^servicebus-mcp/\*$"],
+        [
+            r"^eventbus-mcp/(\*|eventbus_(receive|complete|abandon|deadletter))$",
+            r"^servicebus-mcp/\*$",
+        ],
     ),
     "golive-orchestration": (
         "Authorized Go-Live Orchestration Agents",
-        [r"^(golive|mcp-golive)-mcp/(\*|golive_proposeRolloutRunbook)$",
-         r"^(golive|mcp-golive)/"],
+        [
+            r"^(golive|mcp-golive)-mcp/(\*|golive_proposeRolloutRunbook)$",
+            r"^(golive|mcp-golive)/",
+        ],
     ),
     "github-write": (
         "Authorized GitHub Write Agents",
-        [r"^github-mcp/(\*|github_commentOnIssue)$",
-         r"^github-mcp-server/(\*|github_commentOnIssue)$",
-         r"^mcp-github/"],
+        [
+            r"^github-mcp/(\*|github_commentOnIssue)$",
+            r"^github-mcp-server/(\*|github_commentOnIssue)$",
+            r"^mcp-github/",
+        ],
     ),
     "devin-automation": (
         "Authorized Devin Automation Agents",
@@ -70,7 +76,7 @@ def authorized_agents(agents_md: str, heading: str) -> set[str]:
         return set()
     # section ends at the next heading of same-or-higher level or horizontal rule
     tail = agents_md[i:]
-    end = re.search(r"\n### |\n## |\n---", tail[len(heading):])
+    end = re.search(r"\n### |\n## |\n---", tail[len(heading) :])
     block = tail[: len(heading) + (end.start() if end else len(tail))]
     names: set[str] = set()
     for line in block.splitlines():
@@ -90,7 +96,9 @@ def authorized_agents(agents_md: str, heading: str) -> set[str]:
 def display_to_file_slug(agents_md: str) -> dict[str, str]:
     """Fleet table in AGENTS.md maps display names to manifest filenames."""
     out: dict[str, str] = {}
-    for m in re.finditer(r"\|\s*([^|]+?)\s*\|\s*`?\.github/agents/([a-z0-9-]+)\.agent\.md`?", agents_md):
+    for m in re.finditer(
+        r"\|\s*([^|]+?)\s*\|\s*`?\.github/agents/([a-z0-9-]+)\.agent\.md`?", agents_md
+    ):
         out[m.group(1).strip().lower()] = m.group(2)
     return out
 
@@ -113,7 +121,10 @@ def violations() -> dict[str, list[str]]:
     def to_file_slug(name: str) -> str:
         return display_map.get(name.lower(), slugify(name))
 
-    auth = {fam: {to_file_slug(n) for n in authorized_agents(agents_md, heading)} for fam, (heading, _) in GATED.items()}
+    auth = {
+        fam: {to_file_slug(n) for n in authorized_agents(agents_md, heading)}
+        for fam, (heading, _) in GATED.items()
+    }
     out: dict[str, list[str]] = {}
     for mf in sorted((REPO_ROOT / ".github/agents").glob("*.agent.md")):
         slug = mf.name[: -len(".agent.md")]
@@ -144,7 +155,9 @@ def main() -> int:
     fail = False
     if new:
         fail = True
-        print("FAIL new unauthorized gated-tool grants (narrow the grant or amend AGENTS.md, never list):")
+        print(
+            "FAIL new unauthorized gated-tool grants (narrow the grant or amend AGENTS.md, never list):"
+        )
         for a, fams in sorted(new.items()):
             print(f"  {a}: {fams}")
     stale = sorted(set(baseline) - set(found))
@@ -152,7 +165,9 @@ def main() -> int:
         print("NOTE baseline entries no longer violating - remove them:")
         for a in stale:
             print(f"  {a}")
-    print(f"scan: {len(found)} violating agents ({len(baseline)} in baseline, {len(new)} new)")
+    print(
+        f"scan: {len(found)} violating agents ({len(baseline)} in baseline, {len(new)} new)"
+    )
     return 1 if fail else 0
 
 

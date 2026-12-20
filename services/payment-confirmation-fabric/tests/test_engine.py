@@ -50,9 +50,7 @@ def test_bank_ack_proves_rail_and_destination_not_beneficiary():
 
 def test_statement_credit_confirms_beneficiary():
     ev = {
-        "statement_entries": [
-            {"id": 5, "credit_debit": "C", "account": "10277185279"}
-        ]
+        "statement_entries": [{"id": 5, "credit_debit": "C", "account": "10277185279"}]
     }
     r = evaluate(
         {
@@ -67,7 +65,9 @@ def test_statement_credit_confirms_beneficiary():
 
 
 def test_statement_credit_to_other_account_never_confirms_beneficiary():
-    ev = {"statement_entries": [{"id": 5, "credit_debit": "C", "account": "TREASURY-1"}]}
+    ev = {
+        "statement_entries": [{"id": 5, "credit_debit": "C", "account": "TREASURY-1"}]
+    }
     r = evaluate(
         {"id": 1, "uetr": "u", "nostro_posted": True, "payee_account": "10277185279"},
         ev,

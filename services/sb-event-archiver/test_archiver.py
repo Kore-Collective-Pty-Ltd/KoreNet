@@ -19,7 +19,9 @@ def archiver(monkeypatch):
     servicebus.ServiceBusSubQueue = SimpleNamespace(DEAD_LETTER="dlq")
     identity = ModuleType("azure.identity")
     identity.DefaultAzureCredential = Mock()
-    identity.DefaultAzureCredential.return_value.get_token.return_value.token = "offline-test-token"
+    identity.DefaultAzureCredential.return_value.get_token.return_value.token = (
+        "offline-test-token"
+    )
     identity.ManagedIdentityCredential = Mock()
     monkeypatch.setitem(sys.modules, "azure", ModuleType("azure"))
     monkeypatch.setitem(sys.modules, "azure.servicebus", servicebus)
@@ -35,17 +37,26 @@ def archiver(monkeypatch):
     monkeypatch.delenv("SQL_PASSWORD", raising=False)
     monkeypatch.delenv("SQL_USER", raising=False)
     monkeypatch.delenv("SQL_AUTHENTICATION", raising=False)
-    spec = importlib.util.spec_from_file_location("lane9_archiver", Path(__file__).with_name("archiver.py"))
+    spec = importlib.util.spec_from_file_location(
+        "lane9_archiver", Path(__file__).with_name("archiver.py")
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 def message(**changes):
-    values = dict(body_type="data", body=[b"\x00\xff", b"{}"], sequence_number=42,
-                  enqueued_time_utc=datetime(2026, 10, 11, 12, 34, 56, 123456, timezone.utc),
-                  message_id="event-1", subject=None, correlation_id="corr-1", content_type="application/json",
-                  application_properties={b"same-key": b"opaque", "same-key": "different"})
+    values = dict(
+        body_type="data",
+        body=[b"\x00\xff", b"{}"],
+        sequence_number=42,
+        enqueued_time_utc=datetime(2026, 10, 11, 12, 34, 56, 123456, timezone.utc),
+        message_id="event-1",
+        subject=None,
+        correlation_id="corr-1",
+        content_type="application/json",
+        application_properties={b"same-key": b"opaque", "same-key": "different"},
+    )
     return SimpleNamespace(**(values | changes))
 
 
@@ -79,8 +90,11 @@ def test_commit_precedes_complete(archiver):
     timeline.attach_mock(receiver.complete_message, "complete")
     assert archiver._process_batch(receiver, [message()], "topic", "sub", Mock()) == 1
     assert [call[0] for call in timeline.mock_calls] == ["commit", "complete"]
-    inserts = [call for call in cursor.execute.call_args_list
-               if "INSERT INTO railsync.sb_event_archive" in call.args[0]]
+    inserts = [
+        call
+        for call in cursor.execute.call_args_list
+        if "INSERT INTO railsync.sb_event_archive" in call.args[0]
+    ]
     assert inserts, "batch insert not executed"
     assert "OUTPUT inserted.sequence_number" in inserts[0].args[0]
     assert "NOT EXISTS" in inserts[0].args[0]
@@ -94,15 +108,21 @@ def test_exact_duplicate_commits_without_insert(archiver):
     cursor.fetchall.side_effect = [[stored_row(archiver, row)]]
     archiver._archive_batch([message()], "topic", "sub")
     connection.commit.assert_called_once()
-    inserts = [call for call in cursor.execute.call_args_list
-               if "INSERT INTO railsync.sb_event_archive" in call.args[0]]
+    inserts = [
+        call
+        for call in cursor.execute.call_args_list
+        if "INSERT INTO railsync.sb_event_archive" in call.args[0]
+    ]
     assert not inserts, "exact duplicate must not re-insert"
 
 
 def test_identical_key_twice_in_batch_collapses(archiver):
     connection, cursor = database(archiver)
     cursor.fetchall.side_effect = [[], [(42,)]]
-    assert archiver._process_batch(Mock(), [message(), message()], "topic", "sub", Mock()) == 2
+    assert (
+        archiver._process_batch(Mock(), [message(), message()], "topic", "sub", Mock())
+        == 2
+    )
 
 
 def test_same_batch_key_with_different_evidence_conflicts(archiver):
@@ -112,7 +132,10 @@ def test_same_batch_key_with_different_evidence_conflicts(archiver):
     cursor.fetchall.side_effect = [[]]
     receiver = Mock()
     archiver._report_error = Mock()
-    assert archiver._process_batch(receiver, [message(), other], "topic", "sub", Mock()) == 0
+    assert (
+        archiver._process_batch(receiver, [message(), other], "topic", "sub", Mock())
+        == 0
+    )
     connection.rollback.assert_called_once()
     receiver.complete_message.assert_not_called()
     assert archiver._report_error.call_args.args[1] == "ARCHIVER_EVIDENCE_CONFLICT"
@@ -151,7 +174,9 @@ def test_complete_failure_does_not_abandon_already_completed(archiver):
     receiver = Mock()
     first, second = message(), message(sequence_number=43)
     receiver.complete_message.side_effect = [None, RuntimeError("lock lost")]
-    assert archiver._process_batch(receiver, [first, second], "topic", "sub", Mock()) == 1
+    assert (
+        archiver._process_batch(receiver, [first, second], "topic", "sub", Mock()) == 1
+    )
     receiver.abandon_message.assert_called_once_with(second)
 
 
@@ -161,7 +186,10 @@ def test_abandon_failure_is_visible(archiver):
     receiver = Mock()
     receiver.abandon_message.side_effect = RuntimeError("lock expired")
     archiver._process_batch(receiver, [message()], "topic", "sub", Mock())
-    assert [call.args[1] for call in archiver._report_error.call_args_list] == ["ARCHIVER_ABANDON_FAILED", "ARCHIVER_WRITE_FAILED"]
+    assert [call.args[1] for call in archiver._report_error.call_args_list] == [
+        "ARCHIVER_ABANDON_FAILED",
+        "ARCHIVER_WRITE_FAILED",
+    ]
 
 
 def test_tenant_namespace_and_dlq_are_part_of_key(archiver, monkeypatch):
@@ -171,17 +199,34 @@ def test_tenant_namespace_and_dlq_are_part_of_key(archiver, monkeypatch):
     changed = archiver._rows([message()], "topic", "sub|DLQ")[0]
     assert original[:4] != changed[:4]
     assert "tenant_id = ? AND namespace_fqdn = ?" in archiver.SELECT_SQL
-    assert "UPDLOCK" not in archiver.SELECT_SQL + archiver.PROBE_SQL + archiver.BATCH_INSERT_HEAD
+    assert (
+        "UPDLOCK"
+        not in archiver.SELECT_SQL + archiver.PROBE_SQL + archiver.BATCH_INSERT_HEAD
+    )
 
 
-@pytest.mark.parametrize("properties", [{"tenantId": "00000000-0000-0000-0000-000000000001"}, {b"tenant_id": b"not-a-tenant"}, {"tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c", b"tenantId": b"00000000-0000-0000-0000-000000000001"}])
+@pytest.mark.parametrize(
+    "properties",
+    [
+        {"tenantId": "00000000-0000-0000-0000-000000000001"},
+        {b"tenant_id": b"not-a-tenant"},
+        {
+            "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            b"tenantId": b"00000000-0000-0000-0000-000000000001",
+        },
+    ],
+)
 def test_cross_tenant_or_conflicting_tenant_tags_rejected(archiver, properties):
     with pytest.raises(ValueError):
-        archiver._archive_batch([message(application_properties=properties)], "topic", "sub")
+        archiver._archive_batch(
+            [message(application_properties=properties)], "topic", "sub"
+        )
     archiver.pyodbc.connect.assert_not_called()
 
 
-@pytest.mark.parametrize("properties", [{b"tenantId": None}, {"tenantId": None}, {b"tenant_id": b""}, {}])
+@pytest.mark.parametrize(
+    "properties", [{b"tenantId": None}, {"tenantId": None}, {b"tenant_id": b""}, {}]
+)
 def test_absent_or_null_tenant_tag_is_not_a_claim(archiver, properties):
     rows = archiver._rows([message(application_properties=properties)], "topic", "sub")
     assert len(rows) == 1
@@ -189,11 +234,21 @@ def test_absent_or_null_tenant_tag_is_not_a_claim(archiver, properties):
 
 def test_matching_tenant_tag_is_archived_exactly(archiver):
     properties = {b"tenantId": b"C44685BE-FD01-4433-A3B6-C46D3E11B82C"}
-    row = archiver._rows([message(application_properties=properties)], "topic", "sub")[0]
+    row = archiver._rows([message(application_properties=properties)], "topic", "sub")[
+        0
+    ]
     assert row[10] == archiver._json(archiver._typed(properties))
 
 
-@pytest.mark.parametrize("changes", [{"body_type": "value"}, {"sequence_number": None}, {"sequence_number": True}, {"enqueued_time_utc": datetime(2026, 10, 11)}])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"body_type": "value"},
+        {"sequence_number": None},
+        {"sequence_number": True},
+        {"enqueued_time_utc": datetime(2026, 10, 11)},
+    ],
+)
 def test_invalid_evidence_fails_before_connection(archiver, changes):
     with pytest.raises(ValueError):
         archiver._archive_batch([message(**changes)], "topic", "sub")
@@ -214,7 +269,9 @@ def test_workload_identity_token_binding(archiver):
     import struct
 
     archiver._connect_sql()
-    archiver.sql_credential.get_token.assert_called_once_with("https://database.windows.net/.default")
+    archiver.sql_credential.get_token.assert_called_once_with(
+        "https://database.windows.net/.default"
+    )
     call = archiver.pyodbc.connect.call_args
     assert "Authentication=" not in call.args[0]
     assert "UID=" not in call.args[0] and "PWD=" not in call.args[0]
@@ -241,7 +298,9 @@ def test_postgres_environment_is_not_a_fallback(archiver, monkeypatch):
         archiver._sql_dsn()
 
 
-@pytest.mark.parametrize("target", ["topic", ":sub", "topic:", "topic:sub|typo", "topic:sub:other"])
+@pytest.mark.parametrize(
+    "target", ["topic", ":sub", "topic:", "topic:sub|typo", "topic:sub:other"]
+)
 def test_bad_target_rejected(archiver, target):
     with pytest.raises(ValueError):
         archiver._target(target)
@@ -260,9 +319,14 @@ def test_receiver_is_peek_locked_without_prefetch(archiver):
     assert options["receive_mode"] == "peek-lock"
     assert options["prefetch_count"] == 0
     assert options["sub_queue"] == "dlq"
-    assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
+    assert (
+        options["auto_lock_renewer"]
+        is archiver.AutoLockRenewer.return_value.__enter__.return_value
+    )
     archiver.AutoLockRenewer.assert_called_once_with(max_lock_renewal_duration=300)
-    receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
+    receiver.receive_messages.assert_called_once_with(
+        max_message_count=archiver.WRITE_CHUNK, max_wait_time=10
+    )
 
 
 def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
@@ -273,7 +337,9 @@ def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
     cursor.fetchall.side_effect = [[(43,) + tuple(evidence)]]
     receiver = Mock()
     archiver._report_error = Mock()
-    assert archiver._process_batch(receiver, [first, second], "topic", "sub", Mock()) == 0
+    assert (
+        archiver._process_batch(receiver, [first, second], "topic", "sub", Mock()) == 0
+    )
     connection.rollback.assert_called_once()
     connection.commit.assert_not_called()
     receiver.complete_message.assert_not_called()
@@ -282,7 +348,11 @@ def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
 
 def test_diagnostic_failures_do_not_republish_recursively(archiver, caplog):
     sb = Mock()
-    archiver._report_error(sb, "ARCHIVER_WRITE_FAILED", message(application_properties={b"archiverDiagnostic": True}))
+    archiver._report_error(
+        sb,
+        "ARCHIVER_WRITE_FAILED",
+        message(application_properties={b"archiverDiagnostic": True}),
+    )
     sb.get_topic_sender.assert_not_called()
     assert "ARCHIVER_WRITE_FAILED" in caplog.text
     assert "corr-1" in caplog.text
@@ -314,7 +384,9 @@ def test_connection_is_reused_across_batches(archiver):
 
 def test_failed_batch_discards_connection_so_next_reconnects(archiver):
     first, cursor = database(archiver)
-    cursor.execute.side_effect = archiver.pyodbc.connect.side_effect or RuntimeError("pipe broken")
+    cursor.execute.side_effect = archiver.pyodbc.connect.side_effect or RuntimeError(
+        "pipe broken"
+    )
     with pytest.raises(RuntimeError):
         archiver._archive_batch([message()], "topic", "sub")
     second = Mock()
@@ -337,11 +409,17 @@ def test_deployment_yaml_and_dependency_contract():
     import yaml
 
     directory = Path(__file__).parent
-    deployments = [item for item in yaml.safe_load_all((directory / "k8s-archiver.yaml").read_text()) if item]
+    deployments = [
+        item
+        for item in yaml.safe_load_all((directory / "k8s-archiver.yaml").read_text())
+        if item
+    ]
     assert len(deployments) == 9
     for deployment in deployments:
         container = deployment["spec"]["template"]["spec"]["containers"][0]
-        assert container["envFrom"][0]["configMapRef"] == {"name": "sb-event-archiver-sql"}
+        assert container["envFrom"][0]["configMapRef"] == {
+            "name": "sb-event-archiver-sql"
+        }
         assert not any("PG_CONNECTION" in entry["name"] for entry in container["env"])
     requirements = (directory / "requirements.txt").read_text()
     assert "pyodbc" in requirements and "psycopg" not in requirements

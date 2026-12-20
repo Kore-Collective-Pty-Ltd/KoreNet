@@ -70,6 +70,7 @@ def test_sql_mode_never_contacts_or_substitutes_memory_mcp(monkeypatch):
 
 def test_workload_identity_reuses_credential_and_packs_token(monkeypatch):
     import struct
+
     import azure.identity
 
     credential = Mock()
@@ -91,9 +92,11 @@ def test_workload_identity_connect_strips_conflicting_auth(monkeypatch):
     driver = types.SimpleNamespace(connect=Mock())
     monkeypatch.setitem(__import__("sys").modules, "pyodbc", driver)
     monkeypatch.setattr(db, "_workload_identity_token", Mock(return_value=b"packed"))
-    db._connect("Driver={ODBC Driver 18 for SQL Server};Server=approved;Database=approved;"
-                "Authentication=ActiveDirectoryServicePrincipal; UID=old;PWD=old;"
-                "User ID=old;Password=old;Encrypt=yes;")
+    db._connect(
+        "Driver={ODBC Driver 18 for SQL Server};Server=approved;Database=approved;"
+        "Authentication=ActiveDirectoryServicePrincipal; UID=old;PWD=old;"
+        "User ID=old;Password=old;Encrypt=yes;"
+    )
     driver.connect.assert_called_once_with(
         "Driver={ODBC Driver 18 for SQL Server};Server=approved;Database=approved;Encrypt=yes",
         autocommit=True,
@@ -105,7 +108,9 @@ def test_workload_identity_connect_strips_conflicting_auth(monkeypatch):
 def test_workload_identity_failure_never_falls_back_to_dsn_auth(monkeypatch):
     driver = types.SimpleNamespace(connect=Mock())
     monkeypatch.setitem(__import__("sys").modules, "pyodbc", driver)
-    monkeypatch.setattr(db, "_workload_identity_token", Mock(side_effect=RuntimeError("unavailable")))
+    monkeypatch.setattr(
+        db, "_workload_identity_token", Mock(side_effect=RuntimeError("unavailable"))
+    )
     with pytest.raises(RuntimeError, match="unavailable"):
         db._connect("Authentication=ActiveDirectoryServicePrincipal;UID=old;PWD=old")
     driver.connect.assert_not_called()

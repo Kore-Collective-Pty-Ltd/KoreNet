@@ -10,14 +10,14 @@ This script creates proper BankAccountPairing database records via gRPC linking:
 - Vault 1560706447 → Account 1560706447 (vault-as-account registration)
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
 import subprocess
+import sys
+import time
 from datetime import datetime, timezone
 
 DIRECT_IP = "4.236.240.87"

@@ -17,7 +17,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
@@ -32,7 +32,7 @@ try
     Console.WriteLine($"Connecting to Key Vault: {keyVaultUrl}");
     var credential = new DefaultAzureCredential();
     var secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
-    
+
     var teamsSecrets = new Dictionary<string, string>
     {
         { "teams-tenant-id", "Teams:Graph:TenantId" },
@@ -51,7 +51,7 @@ try
         { "servicebus-connection", "Teams:ServiceBus:ConnectionString" },
         { "storage-connection", "Teams:Storage:ConnectionString" }
     };
-    
+
     foreach (var (secretName, configKey) in teamsSecrets)
     {
         try
@@ -195,19 +195,19 @@ app.MapPost("/api/teams/test-message", async (HttpContext context, KoreNet.Share
     var teamId = context.Request.Query["teamId"].ToString();
     var channelId = context.Request.Query["channelId"].ToString();
     var message = context.Request.Query["message"].ToString();
-    
+
     if (string.IsNullOrEmpty(teamId) || string.IsNullOrEmpty(channelId))
     {
         return Results.BadRequest(new { error = "teamId and channelId are required" });
     }
-    
+
     var result = await teamsClient.PostMessageAsync(
         teamId,
         channelId,
         message ?? "Test message from KoreNet Teams Integration",
         "normal",
         context.RequestAborted);
-    
+
     return Results.Ok(new
     {
         success = result.Success,

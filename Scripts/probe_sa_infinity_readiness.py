@@ -27,25 +27,63 @@ from typing import Any, Dict, Optional
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from korenet_infrastructure.engines.bank_infinity_engine import BankInfinityEngine  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_absa_engine_r221 import PaymentInfinityAbsaEngineR221  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_african_engine_r224 import PaymentInfinityAfricanBankEngineR224  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_bidvest_engine_r224 import PaymentInfinityBidvestEngineR224  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_capitec_engine_r222 import PaymentInfinityCapitecEngineR222  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_discovery_engine_r223 import PaymentInfinityDiscoveryEngineR223  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_eml_engine_r302 import PaymentInfinityEMLEngineR302  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_fnb_engine_r221 import PaymentInfinityFNBEngineR221  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_grindrod_engine_r301 import PaymentInfinityGrindrodEngineR301  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_investec_engine_r222 import PaymentInfinityInvestecEngineR222  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_ithala_engine_r302 import PaymentInfinityIthalaEngineR302  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_mercantile_engine_r301 import PaymentInfinityMercantileEngineR301  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_ned_engine_r222 import PaymentInfinityNedbankEngineR222  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_rmb_engine_r302 import PaymentInfinityRMBEngineR302  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_sasfin_engine_r301 import PaymentInfinitySasfinEngineR301  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_standard_engine_r221 import PaymentInfinityStandardBankEngineR221  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_stanlib_engine_r302 import PaymentInfinityStanlibEngineR302  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_tyme_engine_r223 import PaymentInfinityTymeBankEngineR223  # noqa: E402
-from korenet_infrastructure.services.payment_infinity_ubank_engine_r301 import PaymentInfinityUbankEngineR301  # noqa: E402
+from korenet_infrastructure.engines.bank_infinity_engine import (  # noqa: E402
+    BankInfinityEngine,
+)
+from korenet_infrastructure.services.payment_infinity_absa_engine_r221 import (  # noqa: E402
+    PaymentInfinityAbsaEngineR221,
+)
+from korenet_infrastructure.services.payment_infinity_african_engine_r224 import (  # noqa: E402
+    PaymentInfinityAfricanBankEngineR224,
+)
+from korenet_infrastructure.services.payment_infinity_bidvest_engine_r224 import (  # noqa: E402
+    PaymentInfinityBidvestEngineR224,
+)
+from korenet_infrastructure.services.payment_infinity_capitec_engine_r222 import (  # noqa: E402
+    PaymentInfinityCapitecEngineR222,
+)
+from korenet_infrastructure.services.payment_infinity_discovery_engine_r223 import (  # noqa: E402
+    PaymentInfinityDiscoveryEngineR223,
+)
+from korenet_infrastructure.services.payment_infinity_eml_engine_r302 import (  # noqa: E402
+    PaymentInfinityEMLEngineR302,
+)
+from korenet_infrastructure.services.payment_infinity_fnb_engine_r221 import (  # noqa: E402
+    PaymentInfinityFNBEngineR221,
+)
+from korenet_infrastructure.services.payment_infinity_grindrod_engine_r301 import (  # noqa: E402
+    PaymentInfinityGrindrodEngineR301,
+)
+from korenet_infrastructure.services.payment_infinity_investec_engine_r222 import (  # noqa: E402
+    PaymentInfinityInvestecEngineR222,
+)
+from korenet_infrastructure.services.payment_infinity_ithala_engine_r302 import (  # noqa: E402
+    PaymentInfinityIthalaEngineR302,
+)
+from korenet_infrastructure.services.payment_infinity_mercantile_engine_r301 import (  # noqa: E402
+    PaymentInfinityMercantileEngineR301,
+)
+from korenet_infrastructure.services.payment_infinity_ned_engine_r222 import (  # noqa: E402
+    PaymentInfinityNedbankEngineR222,
+)
+from korenet_infrastructure.services.payment_infinity_rmb_engine_r302 import (  # noqa: E402
+    PaymentInfinityRMBEngineR302,
+)
+from korenet_infrastructure.services.payment_infinity_sasfin_engine_r301 import (  # noqa: E402
+    PaymentInfinitySasfinEngineR301,
+)
+from korenet_infrastructure.services.payment_infinity_standard_engine_r221 import (  # noqa: E402
+    PaymentInfinityStandardBankEngineR221,
+)
+from korenet_infrastructure.services.payment_infinity_stanlib_engine_r302 import (  # noqa: E402
+    PaymentInfinityStanlibEngineR302,
+)
+from korenet_infrastructure.services.payment_infinity_tyme_engine_r223 import (  # noqa: E402
+    PaymentInfinityTymeBankEngineR223,
+)
+from korenet_infrastructure.services.payment_infinity_ubank_engine_r301 import (  # noqa: E402
+    PaymentInfinityUbankEngineR301,
+)
 
 # slug -> (engine class, agent-node deployment name or None)
 # Only deployments that actually exist in the cluster are listed; a missing
@@ -201,7 +239,12 @@ def main() -> int:
     out = Path(args.output_json)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: report[k] for k in ("statusCounts", "banksReady", "banksTotal")}, indent=2))
+    print(
+        json.dumps(
+            {k: report[k] for k in ("statusCounts", "banksReady", "banksTotal")},
+            indent=2,
+        )
+    )
     for r in report["results"]:
         print(
             f"{r['slug']:<14} {r['evaluation']['status']:<18} blocking={','.join(r['evaluation']['blocking']) or 'none'}"

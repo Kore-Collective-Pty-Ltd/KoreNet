@@ -19,19 +19,21 @@ def main(conn=None):
         "WHERE TABLE_SCHEMA = 'ledger' AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME"
     )
     rows = cur.fetchall()
-    print('Ledger schema tables:', [r[0] for r in rows])
+    print("Ledger schema tables:", [r[0] for r in rows])
 
-    if any(r[0] == '__EFMigrationsHistory' for r in rows):
-        cur.execute('SELECT [MigrationId] FROM [ledger].[__EFMigrationsHistory] ORDER BY 1')
+    if any(r[0] == "__EFMigrationsHistory" for r in rows):
+        cur.execute(
+            "SELECT [MigrationId] FROM [ledger].[__EFMigrationsHistory] ORDER BY 1"
+        )
         migs = cur.fetchall()
-        print('Migrations baselined:', [m[0] for m in migs])
+        print("Migrations baselined:", [m[0] for m in migs])
     else:
-        print('Migrations baselined: (no ledger.__EFMigrationsHistory table)')
+        print("Migrations baselined: (no ledger.__EFMigrationsHistory table)")
 
     cur.close()
     if own_conn:
         conn.close()
-    print('Done.')
+    print("Done.")
 
 
 if __name__ == "__main__":

@@ -28,8 +28,12 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-PROBE_JOURNAL_ID = os.getenv("WAVE1_PROBE_JOURNAL_ID", f"JNL-PROBE-{uuid.uuid4().hex[:8].upper()}")
-PROBE_KORE_ID = os.getenv("WAVE1_PROBE_KORE_ID", f"KORE-PROBE-{uuid.uuid4().hex[:8].upper()}")
+PROBE_JOURNAL_ID = os.getenv(
+    "WAVE1_PROBE_JOURNAL_ID", f"JNL-PROBE-{uuid.uuid4().hex[:8].upper()}"
+)
+PROBE_KORE_ID = os.getenv(
+    "WAVE1_PROBE_KORE_ID", f"KORE-PROBE-{uuid.uuid4().hex[:8].upper()}"
+)
 PROBE_UETR = str(uuid.uuid4())
 PROBE_AMOUNT = float(os.getenv("WAVE1_PROBE_AMOUNT", "1.00"))
 
@@ -155,10 +159,25 @@ def run_in_cluster_health() -> Dict[str, Any]:
     try:
         resp = requests.get(url, timeout=30)
         body = resp.json()
-        ok = resp.status_code == 200 and body.get("mode") == "api_2xx" and body.get("ready") is True
-        return {"leg": "in-cluster-bofa-health", "url": url, "httpStatus": resp.status_code, "ok": ok, "body": body}
+        ok = (
+            resp.status_code == 200
+            and body.get("mode") == "api_2xx"
+            and body.get("ready") is True
+        )
+        return {
+            "leg": "in-cluster-bofa-health",
+            "url": url,
+            "httpStatus": resp.status_code,
+            "ok": ok,
+            "body": body,
+        }
     except requests.RequestException as exc:
-        return {"leg": "in-cluster-bofa-health", "url": url, "ok": False, "error": str(exc)}
+        return {
+            "leg": "in-cluster-bofa-health",
+            "url": url,
+            "ok": False,
+            "error": str(exc),
+        }
 
 
 def main() -> int:
@@ -168,7 +187,9 @@ def main() -> int:
     for leg in LEGS:
         results.append(run_leg(leg))
 
-    print(json.dumps({"probeJournalId": PROBE_JOURNAL_ID, "results": results}, indent=2))
+    print(
+        json.dumps({"probeJournalId": PROBE_JOURNAL_ID, "results": results}, indent=2)
+    )
     passed = sum(1 for r in results if r.get("ok"))
     total = len(results)
     print(f"\nWave-1 probe: {passed}/{total} legs passed", file=sys.stderr)

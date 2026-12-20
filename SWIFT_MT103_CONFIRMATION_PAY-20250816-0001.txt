@@ -17,7 +17,7 @@ Bulgaria
 
 MULTI-SIGNATURE VALIDATION:
 - Primary Authority: General Benjii
-- Secondary Authority: BW Maiden  
+- Secondary Authority: BW Maiden
 - System Authority: settlement.executor@korenet.vip
 
 SETTLEMENT DETAILS:

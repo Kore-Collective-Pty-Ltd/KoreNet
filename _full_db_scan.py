@@ -33,7 +33,7 @@ def scan_db():
                 schema = row["table_schema"]
                 tbl = row["table_name"]
                 try:
-                    cnt = c.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(tbl)}')
+                    cnt = c.fetchval(f"SELECT COUNT_BIG(*) FROM {_q(schema)}.{_q(tbl)}")
                     if cnt and cnt > 0:
                         results.append((db, schema, tbl, cnt))
                 except Exception:
@@ -43,6 +43,7 @@ def scan_db():
     except Exception as e:
         pass
     return results
+
 
 def main():
     all_data = []
@@ -54,6 +55,9 @@ def main():
     if not all_data:
         print("No non-empty tables found across all schemas.")
     else:
-        print(f"\nTotal: {len(all_data)} non-empty tables across {len(schemas)} schemas")
+        print(
+            f"\nTotal: {len(all_data)} non-empty tables across {len(schemas)} schemas"
+        )
+
 
 main()

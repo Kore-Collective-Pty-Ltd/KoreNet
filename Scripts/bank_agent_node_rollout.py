@@ -55,72 +55,107 @@ def manifests(bank, image):
         {"name": "BANK_SERVICE_BUS_SUBSCRIPTION", "value": f"{slug}-ledger-sync"},
         {
             "name": "ICI_WEBHOOK_SECRET",
-            "valueFrom": {"secretKeyRef": {
-                "name": "edge-gateway-secrets", "key": "iciWebhookSecret",
-                "optional": True}},
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "edge-gateway-secrets",
+                    "key": "iciWebhookSecret",
+                    "optional": True,
+                }
+            },
         },
         {
             "name": "RTN_CALLBACK_TOKEN",
-            "valueFrom": {"secretKeyRef": {
-                "name": "bank-ledger-sync-secrets", "key": "rtnCallbackToken",
-                "optional": True}},
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "bank-ledger-sync-secrets",
+                    "key": "rtnCallbackToken",
+                    "optional": True,
+                }
+            },
         },
         {
             "name": "EDGE_INSTRUCTION_BUS_URL",
-            "valueFrom": {"secretKeyRef": {
-                "name": "edge-gateway-secrets", "key": "serviceBusConnection",
-                "optional": True}},
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "edge-gateway-secrets",
+                    "key": "serviceBusConnection",
+                    "optional": True,
+                }
+            },
         },
         # Estate convention: SQL Server is the system-of-record provider.
         {"name": "KORE_DB_PROVIDER", "value": "sqlserver"},
         {"name": "FABRIC_DB_PROVIDER", "value": "sqlserver"},
         {
             "name": "CONNECTIONSTRINGS__FABRICSQLDB",
-            "valueFrom": {"secretKeyRef": {
-                "name": "korenet-sql-connection",
-                "key": "ConnectionStrings__FabricSqlDb",
-                "optional": True}},
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "korenet-sql-connection",
+                    "key": "ConnectionStrings__FabricSqlDb",
+                    "optional": True,
+                }
+            },
         },
         {
             "name": "KORENET_SQL_CONNECTION_STRING",
-            "valueFrom": {"secretKeyRef": {
-                "name": "korenet-sql-connection",
-                "key": "KORENET_SQL_CONNECTION_STRING",
-                "optional": True}},
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "korenet-sql-connection",
+                    "key": "KORENET_SQL_CONNECTION_STRING",
+                    "optional": True,
+                }
+            },
         },
     ]
     labels = {"app": "bank-agent-node", "bank": slug, "region": bank["region"]}
     deploy = {
-        "apiVersion": "apps/v1", "kind": "Deployment",
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
         "metadata": {"name": name, "namespace": NAMESPACE, "labels": labels},
         "spec": {
             "replicas": 1,
             "selector": {"matchLabels": labels},
             "template": {
                 "metadata": {"labels": labels},
-                "spec": {"containers": [{
-                    "name": "bank-agent-node",
-                    "image": image,
-                    "imagePullPolicy": "IfNotPresent",
-                    "env": env,
-                    "ports": [{"containerPort": 8080, "name": "http"}],
-                    "livenessProbe": {"httpGet": {"path": "/health", "port": "http"},
-                                      "initialDelaySeconds": 5, "periodSeconds": 30,
-                                      "timeoutSeconds": 5, "failureThreshold": 5},
-                    "readinessProbe": {"httpGet": {"path": "/readyz", "port": "http"},
-                                       "initialDelaySeconds": 5, "periodSeconds": 10,
-                                       "timeoutSeconds": 5},
-                    "resources": {"limits": {"cpu": "500m", "memory": "512Mi"},
-                                  "requests": {"cpu": "100m", "memory": "192Mi"}},
-                }]},
+                "spec": {
+                    "containers": [
+                        {
+                            "name": "bank-agent-node",
+                            "image": image,
+                            "imagePullPolicy": "IfNotPresent",
+                            "env": env,
+                            "ports": [{"containerPort": 8080, "name": "http"}],
+                            "livenessProbe": {
+                                "httpGet": {"path": "/health", "port": "http"},
+                                "initialDelaySeconds": 5,
+                                "periodSeconds": 30,
+                                "timeoutSeconds": 5,
+                                "failureThreshold": 5,
+                            },
+                            "readinessProbe": {
+                                "httpGet": {"path": "/readyz", "port": "http"},
+                                "initialDelaySeconds": 5,
+                                "periodSeconds": 10,
+                                "timeoutSeconds": 5,
+                            },
+                            "resources": {
+                                "limits": {"cpu": "500m", "memory": "512Mi"},
+                                "requests": {"cpu": "100m", "memory": "192Mi"},
+                            },
+                        }
+                    ]
+                },
             },
         },
     }
     svc = {
-        "apiVersion": "v1", "kind": "Service",
+        "apiVersion": "v1",
+        "kind": "Service",
         "metadata": {"name": name, "namespace": NAMESPACE, "labels": labels},
-        "spec": {"selector": labels,
-                 "ports": [{"name": "http", "port": 8080, "targetPort": "http"}]},
+        "spec": {
+            "selector": labels,
+            "ports": [{"name": "http", "port": 8080, "targetPort": "http"}],
+        },
     }
     return deploy, svc
 
@@ -132,11 +167,11 @@ def main():
         if a == "--image" and i + 1 < len(sys.argv):
             image = sys.argv[i + 1]
 
-    deps = json.loads(sh("get", "deploy", "-n", NAMESPACE, "-o", "json").stdout)["items"]
+    deps = json.loads(sh("get", "deploy", "-n", NAMESPACE, "-o", "json").stdout)[
+        "items"
+    ]
     edges = [d for d in deps if d["metadata"]["name"].startswith("edge-")]
-    existing = {
-        d["metadata"]["name"]: d["metadata"].get("labels", {}) for d in deps
-    }
+    existing = {d["metadata"]["name"]: d["metadata"].get("labels", {}) for d in deps}
     print(f"{len(edges)} edge deployments -> bank-agent-nodes")
 
     for dep in edges:
@@ -150,7 +185,8 @@ def main():
             "region": env.get("KORENET_EDGE_REGION", "unknown"),
         }
         if not bank["slug"]:
-            print(f"skip {dep['metadata']['name']} — no bank slug"); continue
+            print(f"skip {dep['metadata']['name']} — no bank slug")
+            continue
         target = NAME_OVERRIDES.get(bank["slug"], f"{bank['slug']}-agent-node")
         incumbent = existing.get(target)
         if incumbent is not None and incumbent.get("app") != "bank-agent-node":
@@ -164,8 +200,10 @@ def main():
                 print(f"[dry-run] {obj['kind']} {obj['metadata']['name']}")
                 continue
             r = sh("apply", "-f", "-", input=json.dumps(obj), check=False)
-            print(f"{obj['kind']} {obj['metadata']['name']}:",
-                  r.stdout.strip() or r.stderr.strip())
+            print(
+                f"{obj['kind']} {obj['metadata']['name']}:",
+                r.stdout.strip() or r.stderr.strip(),
+            )
 
 
 if __name__ == "__main__":

@@ -14,11 +14,11 @@ API_URL="http://korenet-api.korenet-prod.svc.cluster.local:80/api"
 generate_lick_sig() {
     local payload="$1"
     local timestamp=$(date +%s%3N)  # milliseconds
-    
+
     local canonical="${payload}\n${timestamp}"
-    
+
     local signature=$(echo -n "${canonical}" | openssl dgst -sha256 -hmac "${LICK_KEY}" | awk '{print $2}')
-    
+
     echo "${signature}|${timestamp}"
 }
 

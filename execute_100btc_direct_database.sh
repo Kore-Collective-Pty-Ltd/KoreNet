@@ -74,7 +74,7 @@ INSERT INTO crypto_withdrawals (
 RETURNING id, status, created_at;
 
 -- Update vault balance (deduct 50 BTC)
-UPDATE vaults 
+UPDATE vaults
 SET btc_balance = COALESCE(btc_balance, 0) - 50.0,
     updated_at = NOW()
 WHERE vault_id = 'kore-ai-fidelity-vault-primary';
@@ -144,7 +144,7 @@ INSERT INTO crypto_withdrawals (
 RETURNING id, status, created_at;
 
 -- Update vault balance (deduct 50 BTC)
-UPDATE vaults 
+UPDATE vaults
 SET btc_balance = COALESCE(btc_balance, 0) - 50.0,
     updated_at = NOW()
 WHERE vault_id = 'sohar-bank-oman-reserve-vault';

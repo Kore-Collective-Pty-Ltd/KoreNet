@@ -22,7 +22,7 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
         try
         {
             using var httpClient = new System.Net.Http.HttpClient();
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -36,23 +36,23 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
+
             if (!string.IsNullOrEmpty(lickKey))
             {
                 var canonical = json + "\n" + timestamp;
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                 var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
+
                 httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
                 httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
             }
 
             var response = await httpClient.PostAsync($"{fabricEndpoint}/koredoctor/system/diagnose", content, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -66,7 +66,7 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
                     Recommendations = new List<string>()
                 };
             }
-            
+
             _logger.LogWarning("KoreDoctor system diagnosis returned {StatusCode} for DiagnosticType {DiagnosticType}", response.StatusCode, request.DiagnosticType);
             return new KoreDoctorResponse { Status = "FAILED", Issues = new List<string>(), Recommendations = new List<string>() };
         }
@@ -82,7 +82,7 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
         try
         {
             using var httpClient = new System.Net.Http.HttpClient();
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -96,23 +96,23 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
+
             if (!string.IsNullOrEmpty(lickKey))
             {
                 var canonical = json + "\n" + timestamp;
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                 var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
+
                 httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
                 httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
             }
 
             var response = await httpClient.PostAsync($"{fabricEndpoint}/koredoctor/system/heal", content, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -126,7 +126,7 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
                     Recommendations = new List<string>()
                 };
             }
-            
+
             _logger.LogWarning("KoreDoctor system healing returned {StatusCode} for CorrelationId {CorrelationId}", response.StatusCode, request.CorrelationId);
             return new KoreDoctorResponse { Status = "FAILED", Issues = new List<string>(), Recommendations = new List<string>() };
         }

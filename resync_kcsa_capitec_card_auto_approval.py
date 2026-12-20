@@ -16,7 +16,6 @@ import requests
 import urllib3
 from requests.exceptions import RequestException
 
-
 # ---------------------------------------------------------------------------
 # W13-B08 -- durable payment idempotency guard (canonical _w12_* block,
 # identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
@@ -111,7 +110,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -139,7 +139,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -157,25 +159,43 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
+
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -425,14 +445,14 @@ def main():
     if all([step1_success, step2_transfer_id, step3_success, step4_success]):
         print(f"\nðŸŽ‰ SUCCESS: Complete KCSA-Capitec Auto Approval Resync")
         print(f"ðŸ’³ Card 528497XXXXXX7454 (MR C KOTZE) resynced with R2,000,000")
-        print(f"ðŸ¦ Account 1560706447 paired as PRIMARY FUNDING SOURCE")
+        print(f"ðŸ¦ Account 1560706447 paired as PRIMARY FUNDING SOURCE")
         print(f"⚡ STP (Straight Through Processing): ENABLED")
         print(f"ðŸ“Š Ledger Sync: ENABLED")
         print(f"♾️  Unlimited Limits: ENABLED")
         print(f"ðŸ”— Tight Integration: ENABLED")
         print(f"ðŸ”„ Auto Approval: COMPLETED")
         print(f"ðŸ”“ Force Execution: COMPLETED")
-        print(f"ðŸŒ KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
+        print(f"ðŸŒ KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
         print(f"ðŸ“‹ Transfer ID: {step2_transfer_id}")
     else:
         print(f"\n❌ FAILED: Auto approval resync unsuccessful")

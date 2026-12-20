@@ -549,7 +549,9 @@ class PeekLockBus:
         )
         return Lease(self, token, event)
 
-    def _resolve(self, token: str, disposition: Disposition, reason: str = "") -> _Lease:
+    def _resolve(
+        self, token: str, disposition: Disposition, reason: str = ""
+    ) -> _Lease:
         lease = self._leases.get(token)
         if lease is None:
             raise HarnessError(f"unknown lock token {token!r}")
@@ -574,9 +576,7 @@ class PeekLockBus:
         if not reason:
             raise HarnessError("deadletter requires a reason")
         lease = self._resolve(token, Disposition.DEAD_LETTERED, reason)
-        self._dead_letters.append(
-            {**lease.event.as_dict(), "deadletterReason": reason}
-        )
+        self._dead_letters.append({**lease.event.as_dict(), "deadletterReason": reason})
 
     def disposition_of(self, token: str) -> Optional[Disposition]:
         lease = self._leases.get(token)
@@ -784,7 +784,9 @@ class ReplayResult:
             },
             "checks": {
                 "deterministicRecovery": "GREEN" if self.deterministic else "RED",
-                "duplicateDeliveryNoSecondEffect": "GREEN" if self.idempotent else "RED",
+                "duplicateDeliveryNoSecondEffect": (
+                    "GREEN" if self.idempotent else "RED"
+                ),
                 "convergesUnderDuplication": (
                     "GREEN" if self.converges_under_duplication else "RED"
                 ),
@@ -959,9 +961,7 @@ def run(argv: Optional[Sequence[str]] = None) -> int:
                 "(fail-closed: an empty run is not a pass)"
             )
         results = [replay_window(w) for w in windows]
-        evidence = build_evidence(
-            results, correlation_id=correlation_id, source=TOOL
-        )
+        evidence = build_evidence(results, correlation_id=correlation_id, source=TOOL)
     except Exception as exc:  # noqa: BLE001 — fail-closed, never a silent pass
         evidence = {
             "tool": TOOL,

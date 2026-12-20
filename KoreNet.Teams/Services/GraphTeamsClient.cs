@@ -43,7 +43,7 @@ public sealed class GraphTeamsClient : ITeamsClient
 
         if (graphOptions.UseCertificateAuth && !string.IsNullOrEmpty(graphOptions.CertThumbprint))
         {
-            _logger.LogInformation("Using certificate-based authentication with thumbprint: {Thumbprint}", 
+            _logger.LogInformation("Using certificate-based authentication with thumbprint: {Thumbprint}",
                 graphOptions.CertThumbprint[..8] + "...");
 
             return new ClientCertificateCredential(

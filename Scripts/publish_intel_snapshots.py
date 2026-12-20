@@ -88,7 +88,6 @@ def _request(
         return exc.code, exc.read()
 
 
-
 # Canonical watchlist source labels accepted by the omega30-sanctions-intelligence
 # WatchlistSource enum: ofac/un/eu/hmt/other. The upstream UK OFSI feed labels
 # entries "uk"; map it to its canonical family "hmt" (UK HM Treasury / OFSI

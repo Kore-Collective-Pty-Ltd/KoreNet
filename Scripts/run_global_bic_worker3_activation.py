@@ -23,8 +23,8 @@ import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
-from korenet_lick_client import apply_lick_headers, load_dotenv, try_load_production_lick_key  # noqa: E402
-
+from korenet_lick_client import load_dotenv  # noqa: E402
+from korenet_lick_client import apply_lick_headers, try_load_production_lick_key
 
 # ---------------------------------------------------------------------------
 # W12-FINAL-AUDIT — durable payment idempotency guard
@@ -115,7 +115,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -143,7 +144,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -161,25 +164,43 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
+
 
 # ---------------------------------------------------------------------------
 # W12-FINAL-AUDIT — de-fabrication pass
@@ -192,9 +213,21 @@ def _w12_requests_post():
 # assert a funds outcome is left intact.
 # ---------------------------------------------------------------------------
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
 }
 _W12_STRONG_CTX = _w12_re.compile(
@@ -225,9 +258,18 @@ def _w12_defabricate(obj, _path=""):
                 ku = str(k).lower()
                 vu = v.upper()
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -239,8 +281,14 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
                 elif vu in ("CREDITED", "CONFIRMED"):
@@ -264,9 +312,16 @@ def _w12_defabricate(obj, _path=""):
         return obj
     return obj
 
+
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
-EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence" / "global_bic_activation"
-VERIFY_SSL = os.getenv("KORENET_VERIFY_SSL", "1").strip().lower() not in ("0", "false", "no")
+EVIDENCE_ROOT = (
+    REPO_ROOT / "deployments" / "sovereign_evidence" / "global_bic_activation"
+)
+VERIFY_SSL = os.getenv("KORENET_VERIFY_SSL", "1").strip().lower() not in (
+    "0",
+    "false",
+    "no",
+)
 
 GATES = [
     "bank_operations",
@@ -344,7 +399,10 @@ def _jwt_token() -> Optional[str]:
 
         return generate_superadmin_jwt_token()
     except Exception as exc:
-        print(json.dumps({"warning": "jwt_generation_failed", "error": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"warning": "jwt_generation_failed", "error": str(exc)}),
+            file=sys.stderr,
+        )
         return os.getenv("KORENET_JWT_TOKEN")
 
 
@@ -374,7 +432,9 @@ def _req(
         if method == "GET":
             resp = requests.get(url, headers=signed, timeout=180, verify=VERIFY_SSL)
         else:
-            resp = _w12_post(url, headers=signed, json=body or {}, timeout=180, verify=VERIFY_SSL)
+            resp = _w12_post(
+                url, headers=signed, json=body or {}, timeout=180, verify=VERIFY_SSL
+            )
         try:
             data: Any = resp.json() if resp.text.strip() else {}
         except Exception:
@@ -477,7 +537,9 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
     entry["coreLedgerBefore"] = core_ledger_before
     entry["httpMatrix"]["core_ledger_before"] = core_ledger_before.get("status_code", 0)
 
-    ob_before = _req("GET", f"/api/v1/open-banking/institution/{swift}/accounts", headers)
+    ob_before = _req(
+        "GET", f"/api/v1/open-banking/institution/{swift}/accounts", headers
+    )
     body_ob = ob_before.get("body") or {}
     accts = body_ob.get("accounts") or body_ob.get("data") or []
     entry["accountsCountBefore"] = len(accts) if isinstance(accts, list) else 0
@@ -505,7 +567,11 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
         "POST",
         "/api/coreledger/orchestrator/execute",
         headers,
-        {"swiftCode": swift, "correlationId": correlation_id, "service": "CoreLedgerAccounts"},
+        {
+            "swiftCode": swift,
+            "correlationId": correlation_id,
+            "service": "CoreLedgerAccounts",
+        },
     )
     if not core_orch.get("ok") and core_orch.get("status_code") in (404, 405):
         core_orch = _req(
@@ -521,7 +587,12 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
         "POST",
         "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
         headers,
-        {"koreId": vault, "uetr": orch_body["uetr"], "entityId": vault, "swiftCode": swift},
+        {
+            "koreId": vault,
+            "uetr": orch_body["uetr"],
+            "entityId": vault,
+            "swiftCode": swift,
+        },
     )
     entry["seedShadow"] = seed
     entry["httpMatrix"]["seed_shadow"] = seed.get("status_code", 0)
@@ -551,13 +622,23 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
         headers,
         {
             "entityId": vault,
-            "sources": ["nostro", "vostro", "settlement", "corresponding", "vault", "pool", "treasury"],
+            "sources": [
+                "nostro",
+                "vostro",
+                "settlement",
+                "corresponding",
+                "vault",
+                "pool",
+                "treasury",
+            ],
         },
     )
     entry["hydrateUnifyAggregate"] = unify_agg
     entry["httpMatrix"]["hydrate_unify_aggregate"] = unify_agg.get("status_code", 0)
 
-    bic_route = _req("POST", "/api/v1/sovereign/stack/bic-routing/global", headers, orch_body)
+    bic_route = _req(
+        "POST", "/api/v1/sovereign/stack/bic-routing/global", headers, orch_body
+    )
     entry["bicCorresponding"] = bic_route
     entry["httpMatrix"]["bic_corresponding"] = bic_route.get("status_code", 0)
 
@@ -584,7 +665,9 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
         "accountNumber": account,
         "jurisdiction": bank["jurisdiction"],
     }
-    bank_reg = _req("POST", "/api/v1/sovereign/stack/bank-registration/register", headers, sov_bank)
+    bank_reg = _req(
+        "POST", "/api/v1/sovereign/stack/bank-registration/register", headers, sov_bank
+    )
     if not bank_reg.get("ok"):
         bank_reg = _req(
             "POST",
@@ -595,7 +678,9 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
     entry["bankReg"] = bank_reg
     entry["httpMatrix"]["bank_reg"] = bank_reg.get("status_code", 0)
 
-    bank_pair = _req("POST", "/api/v1/sovereign/stack/bank-registration/pair", headers, sov_bank)
+    bank_pair = _req(
+        "POST", "/api/v1/sovereign/stack/bank-registration/pair", headers, sov_bank
+    )
     if not bank_pair.get("ok"):
         bank_pair = _req(
             "POST",
@@ -642,7 +727,11 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
 
     if not batch.get("ok"):
         entry["blockers"].append(
-            {"step": "signoff-batch", "http": batch.get("status_code"), "detail": batch.get("body")}
+            {
+                "step": "signoff-batch",
+                "http": batch.get("status_code"),
+                "detail": batch.get("body"),
+            }
         )
         for gate in GATES:
             gate_body = {
@@ -668,7 +757,11 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
     entry["orchestratePhasesTotal"] = total_phases
     if ok_phases < total_phases:
         entry["blockers"].append(
-            {"step": "orchestrate-all", "phasesOk": ok_phases, "phasesTotal": total_phases}
+            {
+                "step": "orchestrate-all",
+                "phasesOk": ok_phases,
+                "phasesTotal": total_phases,
+            }
         )
 
     gap = (orch.get("body") or {}).get("signoffGapDetails") or {}
@@ -693,12 +786,18 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
             or sg_body.get("totalGates")
             or len(sg_body.get("signoffs") or sg_body.get("gates") or [])
         )
-        entry["allHumanSigned"] = entry.get("allHumanSigned") or sg_body.get("allHumanSigned")
+        entry["allHumanSigned"] = entry.get("allHumanSigned") or sg_body.get(
+            "allHumanSigned"
+        )
 
     if entry["signoffCount"] != 8:
-        entry["blockers"].append({"step": "signoff-verify", "count": entry["signoffCount"]})
+        entry["blockers"].append(
+            {"step": "signoff-verify", "count": entry["signoffCount"]}
+        )
 
-    ob_after = _req("GET", f"/api/v1/open-banking/institution/{swift}/accounts", headers)
+    ob_after = _req(
+        "GET", f"/api/v1/open-banking/institution/{swift}/accounts", headers
+    )
     body_ob2 = ob_after.get("body") or {}
     accts2 = body_ob2.get("accounts") or body_ob2.get("data") or []
     entry["accountsCountAfter"] = len(accts2) if isinstance(accts2, list) else 0
@@ -718,7 +817,11 @@ def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
         {
             "worker": "3/10",
             "correlationId": correlation_id,
-            "orchestrateAll": {"status": orch.get("status_code"), "phasesOk": ok_phases, "phasesTotal": total_phases},
+            "orchestrateAll": {
+                "status": orch.get("status_code"),
+                "phasesOk": ok_phases,
+                "phasesTotal": total_phases,
+            },
             "allHumanSigned": entry["allHumanSigned"],
             "signoffCount": entry["signoffCount"],
             "gateMatrix": entry["gateMatrix"],
@@ -757,12 +860,18 @@ def main() -> int:
             "POST",
             f"/api/v1/sovereign/emergency-payroll/integration/{banks[0]['swift']}/signoff-batch",
             h,
-            {"correlationId": f"{args.correlation_prefix}-probe", "attestedBy": "probe"},
+            {
+                "correlationId": f"{args.correlation_prefix}-probe",
+                "attestedBy": "probe",
+            },
         )
         if batch_probe.get("status_code") == 500:
             deploy_script = REPO_ROOT / "Scripts" / "deploy_sovereign_global_stack.ps1"
             if deploy_script.exists():
-                print(f"[DEPLOY] batch 500 - deploying tag {args.deploy_tag}", file=sys.stderr)
+                print(
+                    f"[DEPLOY] batch 500 - deploying tag {args.deploy_tag}",
+                    file=sys.stderr,
+                )
                 subprocess.call(
                     [
                         "powershell",

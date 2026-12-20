@@ -11,25 +11,25 @@ public class AzureKeyVaultConfigProvider : ConfigurationProvider
 {
     private readonly string _vaultUri;
     private readonly string[] _secretNames;
-    
+
     public AzureKeyVaultConfigProvider(string vaultUri, string[]? secretNames = null)
     {
         _vaultUri = vaultUri;
         _secretNames = secretNames ?? Array.Empty<string>();
     }
-    
+
     public override void Load()
     {
         if (string.IsNullOrEmpty(_vaultUri))
             return;
-            
+
         try
         {
             var credential = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"))
                 ? (Azure.Core.TokenCredential)new WorkloadIdentityCredential()
                 : new DefaultAzureCredential();
             var client = new SecretClient(new Uri(_vaultUri), credential);
-            
+
             if (_secretNames.Length > 0)
             {
                 foreach (var secretName in _secretNames)
@@ -69,7 +69,7 @@ public class AzureKeyVaultConfigProvider : ConfigurationProvider
             // Key Vault not accessible, continue without secrets
         }
     }
-    
+
     private static string NormalizeKey(string key)
     {
         // Convert Key Vault naming convention to configuration key format
@@ -85,7 +85,7 @@ public class AzureKeyVaultConfigSource : IConfigurationSource
 {
     public string VaultUri { get; set; } = string.Empty;
     public string[]? SecretNames { get; set; }
-    
+
     public IConfigurationProvider Build(IConfigurationBuilder builder)
     {
         return new AzureKeyVaultConfigProvider(VaultUri, SecretNames);
@@ -98,8 +98,8 @@ public class AzureKeyVaultConfigSource : IConfigurationSource
 public static class AzureKeyVaultConfigExtensions
 {
     public static IConfigurationBuilder AddAzureKeyVault(
-        this IConfigurationBuilder builder, 
-        string vaultUri, 
+        this IConfigurationBuilder builder,
+        string vaultUri,
         string[]? secretNames = null)
     {
         builder.Add(new AzureKeyVaultConfigSource

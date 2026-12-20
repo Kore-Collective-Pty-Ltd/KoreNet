@@ -1,16 +1,16 @@
 # Vault to Account Transfer - Card 5456 Funding Report
 
-**Date**: October 8, 2025  
-**Card**: 401600XXXXXX5456 (****5456)  
-**Vault**: 1560706447  
-**Account**: 1053597150  
+**Date**: October 8, 2025
+**Card**: 401600XXXXXX5456 (****5456)
+**Vault**: 1560706447
+**Account**: 1053597150
 **Amount**: 1,000,000,000.00 ZAR
 
 ## Executive Summary
 
 Card 5456 was declining all transactions despite successful vault funding (1B ZAR) because Capitec processes card transactions through their external banking systems which check the **account balance** (1053597150) rather than the **vault balance** (1560706447) stored in KoreNet's database.
 
-✅ **Solution**: Transfer 1B ZAR from vault 1560706447 to Capitec account 1053597150  
+✅ **Solution**: Transfer 1B ZAR from vault 1560706447 to Capitec account 1053597150
 ⚠️ **Auto-Funding**: Configuration flags set, but webhook implementation not available (future work)
 
 ## Root Cause Analysis
@@ -109,8 +109,8 @@ kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
 
 # Check transfer record (important-comment)
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT * FROM \"StagedTransactions\" 
-   WHERE \"FromVaultId\" = '1560706447' OR \"ToVaultId\" = '1053597150' 
+  "SELECT * FROM \"StagedTransactions\"
+   WHERE \"FromVaultId\" = '1560706447' OR \"ToVaultId\" = '1053597150'
    ORDER BY \"CreatedAt\" DESC LIMIT 5"
 ```
 
@@ -118,9 +118,9 @@ kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
 
 ```bash
 kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
-  "SELECT \"Id\", \"VaultId\", \"AccountNumber\", \"IsActive\", 
-          \"EscrowEnabled\", \"LedgerSyncEnabled\" 
-   FROM \"BankAccountPairings\" 
+  "SELECT \"Id\", \"VaultId\", \"AccountNumber\", \"IsActive\",
+          \"EscrowEnabled\", \"LedgerSyncEnabled\"
+   FROM \"BankAccountPairings\"
    WHERE \"VaultId\" = '1560706447' AND \"AccountNumber\" = '1053597150'"
 ```
 
@@ -133,10 +133,10 @@ kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
 
 ## Expected Behavior After Fix
 
-✅ **Card 5456 transactions should authorize successfully (after manual transfer)**  
-✅ **Vault balance visible in KoreNet database**  
-⚠️ **Auto-funding requires manual transfer then webhook implementation**  
-⚠️ **May require 2-4 hours for Capitec systems to sync**  
+✅ **Card 5456 transactions should authorize successfully (after manual transfer)**
+✅ **Vault balance visible in KoreNet database**
+⚠️ **Auto-funding requires manual transfer then webhook implementation**
+⚠️ **May require 2-4 hours for Capitec systems to sync**
 ⚠️ **Manual card activation may still be required**
 
 ## Alternative: Manual Transfer
@@ -176,7 +176,7 @@ To make auto-funding actually work (not just flag configuration):
 
 1. **Database Migration** - Add columns to `BankAccountPairings`:
    ```sql
-   ALTER TABLE "BankAccountPairings" 
+   ALTER TABLE "BankAccountPairings"
    ADD COLUMN "AutoFundingEnabled" BOOLEAN DEFAULT false,
    ADD COLUMN "PrimaryFundingSource" VARCHAR(255),
    ADD COLUMN "DailyFundingLimit" DECIMAL(18, 2),
@@ -255,6 +255,6 @@ This configuration exists in scripts but is not implemented in the actual API/da
 
 ---
 
-**Report Generated**: October 8, 2025  
-**Session**: https://app.devin.ai/sessions/0f0705825037472d97294ac356e8b556  
+**Report Generated**: October 8, 2025
+**Session**: https://app.devin.ai/sessions/0f0705825037472d97294ac356e8b556
 **Requested By**: Bryan Kore (@Bryankore)

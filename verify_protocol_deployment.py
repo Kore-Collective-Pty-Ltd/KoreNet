@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Verify comprehensive gRPC, TLS, mTLS, and HTTP/2 deployment across KoreNet infrastructure"""
 
-import subprocess
 import json
-import yaml
-import requests
 import socket
 import ssl
+import subprocess
 from pathlib import Path
+
+import requests
 import urllib3
+import yaml
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

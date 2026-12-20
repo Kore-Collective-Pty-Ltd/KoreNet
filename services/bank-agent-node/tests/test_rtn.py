@@ -78,10 +78,10 @@ sys.modules.setdefault("fastapi.responses", _responses)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bank_agent import rtn  # noqa: E402
 from bank_agent import app as app_module  # noqa: E402
 from bank_agent import config  # noqa: E402
 from bank_agent import pairing  # noqa: E402
+from bank_agent import rtn  # noqa: E402
 
 # The temporary FastAPI stubs above are only needed while importing the
 # service modules. Remove them from sys.modules immediately afterwards so
@@ -93,14 +93,22 @@ sys.modules.pop("fastapi.responses", None)
 def _trusted_guard():
     """A PairingGuard holding an active manifest — provenance trusted."""
     manifest = pairing.PairingManifest(
-        pairing_id="P-FNB-1", bank_node_id="agent-fnb",
-        edge_node_id="edge-fnb", bank_tenant_id="t", kore_tenant_id="k",
-        trust_anchor_id="ta", mandate_id="m", delegation_id="d",
+        pairing_id="P-FNB-1",
+        bank_node_id="agent-fnb",
+        edge_node_id="edge-fnb",
+        bank_tenant_id="t",
+        kore_tenant_id="k",
+        trust_anchor_id="ta",
+        mandate_id="m",
+        delegation_id="d",
         pairing_certificate="c",
         allowed_operations={"PAYMENT_INSTRUCTION", "LEDGER_SYNC"},
-        allowed_message_types=set(), allowed_ledger_scopes=set(),
-        allowed_settlement_scopes=set(), allowed_communication_scopes=set(),
-        jurisdiction="ZA", issued_at="2025-01-01T00:00:00+00:00",
+        allowed_message_types=set(),
+        allowed_ledger_scopes=set(),
+        allowed_settlement_scopes=set(),
+        allowed_communication_scopes=set(),
+        jurisdiction="ZA",
+        issued_at="2025-01-01T00:00:00+00:00",
         expires_at="2999-01-01T00:00:00+00:00",
     )
     return pairing.PairingGuard(manifest)
@@ -108,10 +116,16 @@ def _trusted_guard():
 
 def _cfg(**over):
     base = dict(
-        bank_key="FNB", bank_slug="fnb", bank_bic="FIRNZAJJ",
-        bank_name="FNB", node_id="agent-fnb",
-        ingestor_url="http://ici", webhook_secret_present=True,
-        sb_connection_present=False, sb_topic="t", sb_subscription="s",
+        bank_key="FNB",
+        bank_slug="fnb",
+        bank_bic="FIRNZAJJ",
+        bank_name="FNB",
+        node_id="agent-fnb",
+        ingestor_url="http://ici",
+        webhook_secret_present=True,
+        sb_connection_present=False,
+        sb_topic="t",
+        sb_subscription="s",
         universal_settlement_url="http://us",
         rtn_evidence_path="/api/settlement/callback/rtn",
         rtn_callback_enabled=True,
@@ -141,6 +155,7 @@ def _clean_env(monkeypatch):
 
 # ---- classifier ---------------------------------------------------------------
 
+
 def test_pacs002_accc_is_credit_evidence():
     cls, basis = rtn.classify_event({"messageType": "PACS002", "status": "ACCC"})
     assert cls == rtn.CLASS_CREDIT_EVIDENCE
@@ -163,12 +178,14 @@ def test_pdng_is_status_update():
 
 
 def test_ledger_entry_direction_maps():
-    assert rtn.classify_event(
-        {"entry": {"direction": "CREDIT", "amount": "1"}}
-    )[0] == rtn.CLASS_CREDIT_EVIDENCE
-    assert rtn.classify_event(
-        {"entry": {"direction": "DEBIT", "amount": "1"}}
-    )[0] == rtn.CLASS_DEBIT_ADVICE
+    assert (
+        rtn.classify_event({"entry": {"direction": "CREDIT", "amount": "1"}})[0]
+        == rtn.CLASS_CREDIT_EVIDENCE
+    )
+    assert (
+        rtn.classify_event({"entry": {"direction": "DEBIT", "amount": "1"}})[0]
+        == rtn.CLASS_DEBIT_ADVICE
+    )
 
 
 def test_unclassifiable_is_unknown():
@@ -179,12 +196,22 @@ def test_unclassifiable_is_unknown():
 
 # ---- envelope -----------------------------------------------------------------
 
+
 def test_envelope_carries_correlation_and_digest_not_raw():
     env = rtn.build_evidence_envelope(
-        {"uetr": "UETR-9", "amount": "100.00", "currency": "ZAR",
-         "instructionId": "INS-1"},
-        rtn.CLASS_CREDIT_EVIDENCE, "status=ACCC",
-        "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+        {
+            "uetr": "UETR-9",
+            "amount": "100.00",
+            "currency": "ZAR",
+            "instructionId": "INS-1",
+        },
+        rtn.CLASS_CREDIT_EVIDENCE,
+        "status=ACCC",
+        "FNB",
+        "fnb",
+        "FIRNZAJJ",
+        "agent-fnb",
+        "cid-1",
     )
     assert env["messageType"] == "RTN_CREDIT_EVIDENCE"
     assert env["instructionId"] == "INS-1"
@@ -197,6 +224,7 @@ def test_envelope_carries_correlation_and_digest_not_raw():
 
 # ---- callback -----------------------------------------------------------------
 
+
 def test_post_rtn_evidence_signs_and_posts(monkeypatch):
     monkeypatch.setenv("ICI_WEBHOOK_SECRET", "s3")
     captured = {}
@@ -207,8 +235,15 @@ def test_post_rtn_evidence_signs_and_posts(monkeypatch):
 
     monkeypatch.setattr(rtn.httpx, "post", fake_post)
     env = rtn.build_evidence_envelope(
-        {"instructionId": "INS-1"}, rtn.CLASS_CREDIT_EVIDENCE, "x",
-        "FNB", "fnb", "", "agent-fnb", "cid-9")
+        {"instructionId": "INS-1"},
+        rtn.CLASS_CREDIT_EVIDENCE,
+        "x",
+        "FNB",
+        "fnb",
+        "",
+        "agent-fnb",
+        "cid-9",
+    )
     out = rtn.post_rtn_evidence("http://us", "/api/settlement/callback/rtn", env)
     assert out["httpStatus"] == 200
     assert captured["url"] == "http://us/api/settlement/callback/rtn"
@@ -224,16 +259,21 @@ def test_unknown_event_skips_callback(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     called = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence", lambda *a, **k: called.append(1) or {"httpStatus": 200}
+        rtn,
+        "post_rtn_evidence",
+        lambda *a, **k: called.append(1) or {"httpStatus": 200},
     )
-    resp = _run(app_module.receive_event(
-        _Request(b'{"unclassifiable": true}'), None))
+    resp = _run(app_module.receive_event(_Request(b'{"unclassifiable": true}'), None))
     assert resp.status_code == 200
     assert resp.content["rtn"]["rtnClass"] == "UNKNOWN"
     assert resp.content["rtn"]["callback"] == "SKIPPED_NOT_EVIDENCE"
@@ -244,21 +284,34 @@ def test_credit_event_emits_callback_and_tracks_instruction(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     seen = {}
 
     def fake_cb(url, path, envelope, timeout=30.0):
         seen.update(url=url, path=path, env=envelope)
-        return {"httpStatus": 200, "correlationId": envelope["correlationId"],
-                "callbackResponse": "{}", "callbackUrl": url + path}
+        return {
+            "httpStatus": 200,
+            "correlationId": envelope["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        }
 
     monkeypatch.setattr(rtn, "post_rtn_evidence", fake_cb)
-    resp = _run(app_module.receive_event(
-        _Request(b'{"messageType":"PACS002","status":"ACCC","instructionId":"INS-7","uetr":"U1","amount":"5.00"}'),
-        None))
+    resp = _run(
+        app_module.receive_event(
+            _Request(
+                b'{"messageType":"PACS002","status":"ACCC","instructionId":"INS-7","uetr":"U1","amount":"5.00"}'
+            ),
+            None,
+        )
+    )
     assert resp.status_code == 200
     assert resp.content["rtn"]["rtnClass"] == "CREDIT_EVIDENCE"
     assert resp.content["rtn"]["callback"] == "DELIVERED"
@@ -272,17 +325,24 @@ def test_callback_failure_surfaced_not_faked(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
 
     def boom(*a, **k):
         raise RuntimeError("universal-settlement unreachable")
 
     monkeypatch.setattr(rtn, "post_rtn_evidence", boom)
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACCC","instructionId":"INS-8"}'), None))
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACCC","instructionId":"INS-8"}'), None
+        )
+    )
     # ingestor forward still succeeds — the callback failure is reported,
     # never translated into a fake delivery or a swallowed error.
     assert resp.status_code == 200
@@ -296,15 +356,29 @@ def test_callback_rejection_records_http_status(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
-    monkeypatch.setattr(rtn, "post_rtn_evidence", lambda *a, **k: {
-        "httpStatus": 404, "correlationId": "c", "callbackResponse": "not found",
-        "callbackUrl": "http://us/api/settlement/callback/rtn"})
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACCC","instructionId":"INS-9"}'), None))
+    monkeypatch.setattr(
+        rtn,
+        "post_rtn_evidence",
+        lambda *a, **k: {
+            "httpStatus": 404,
+            "correlationId": "c",
+            "callbackResponse": "not found",
+            "callbackUrl": "http://us/api/settlement/callback/rtn",
+        },
+    )
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACCC","instructionId":"INS-9"}'), None
+        )
+    )
     assert resp.content["rtn"]["callback"] == "REJECTED"
     assert resp.content["rtn"]["callbackHttpStatus"] == 404
     assert app_module._state.rtn_callbacks_failed == 1
@@ -314,12 +388,19 @@ def test_callback_disabled_still_classifies(monkeypatch):
     cfg = _cfg(rtn_callback_enabled=False)
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACCC","instructionId":"INS-10"}'), None))
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACCC","instructionId":"INS-10"}'), None
+        )
+    )
     assert resp.content["rtn"]["rtnClass"] == "CREDIT_EVIDENCE"
     assert resp.content["rtn"]["callback"] == "DISABLED"
 
@@ -328,16 +409,21 @@ def test_ingestor_failure_skips_callback(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 502, "correlationId": "c",
-                         "ingestorResponse": "down"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 502,
+            "correlationId": "c",
+            "ingestorResponse": "down",
+        },
     )
     called = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence", lambda *a, **k: called.append(1) or {"httpStatus": 200}
+        rtn,
+        "post_rtn_evidence",
+        lambda *a, **k: called.append(1) or {"httpStatus": 200},
     )
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACCC"}'), None))
+    resp = _run(app_module.receive_event(_Request(b'{"status":"ACCC"}'), None))
     assert resp.status_code == 502
     assert resp.content["rtn"] is None
     assert called == []
@@ -354,6 +440,7 @@ def test_status_reports_rtn_block():
 
 # ---- early ACK (escrow-release acceptance evidence) ----------------------------
 
+
 def test_early_ack_tokens_detect_acceptance():
     for status in ("ACCP", "ACSC", "ACSP", "ACWC", "ACWP"):
         acked, basis = rtn.detect_early_ack({"status": status})
@@ -365,8 +452,12 @@ def test_early_ack_rejects_terminal_and_receipt_statuses():
     # ACCC/MT910 are posted credit; PDNG/RCVD are mere receipt — none of them
     # are acceptance-for-settlement, so none may issue an early ACK.
     for event in (
-        {"status": "ACCC"}, {"messageType": "MT910"}, {"status": "PDNG"},
-        {"status": "RCVD"}, {"status": "RJCT"}, {"foo": "bar"},
+        {"status": "ACCC"},
+        {"messageType": "MT910"},
+        {"status": "PDNG"},
+        {"status": "RCVD"},
+        {"status": "RJCT"},
+        {"foo": "bar"},
     ):
         acked, _ = rtn.detect_early_ack(event)
         assert not acked, event
@@ -390,9 +481,19 @@ def test_early_ack_is_not_a_finality_class():
 
 def test_early_ack_envelope_is_distinct_and_correlated():
     env = rtn.build_early_ack_envelope(
-        {"status": "ACSC", "instructionId": "INS-1", "uetr": "UETR-9",
-         "amount": "100.00", "currency": "ZAR"},
-        "status=ACSC", "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+        {
+            "status": "ACSC",
+            "instructionId": "INS-1",
+            "uetr": "UETR-9",
+            "amount": "100.00",
+            "currency": "ZAR",
+        },
+        "status=ACSC",
+        "FNB",
+        "fnb",
+        "FIRNZAJJ",
+        "agent-fnb",
+        "cid-1",
     )
     assert env["messageType"] == "RTN_EARLY_ACK"
     assert env["rtnClass"] == rtn.CLASS_EARLY_ACK
@@ -410,21 +511,34 @@ def test_acceptance_event_emits_status_evidence_and_early_ack(monkeypatch):
     app_module._config = cfg
     app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     posted = []
 
     def fake_cb(url, path, envelope, timeout=30.0):
         posted.append(envelope["messageType"])
-        return {"httpStatus": 200, "correlationId": envelope["correlationId"],
-                "callbackResponse": "{}", "callbackUrl": url + path}
+        return {
+            "httpStatus": 200,
+            "correlationId": envelope["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        }
 
     monkeypatch.setattr(rtn, "post_rtn_evidence", fake_cb)
-    resp = _run(app_module.receive_event(
-        _Request(b'{"messageType":"PACS002","status":"ACSC","instructionId":"INS-20","uetr":"U9"}'),
-        None))
+    resp = _run(
+        app_module.receive_event(
+            _Request(
+                b'{"messageType":"PACS002","status":"ACSC","instructionId":"INS-20","uetr":"U9"}'
+            ),
+            None,
+        )
+    )
     assert resp.status_code == 200
     assert resp.content["rtn"]["rtnClass"] == "STATUS_UPDATE"
     assert resp.content["rtn"]["callback"] == "DELIVERED"
@@ -438,18 +552,31 @@ def test_credit_evidence_emits_no_early_ack(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     posted = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence",
-        lambda url, path, env, **k: posted.append(env["messageType"]) or {
-            "httpStatus": 200, "correlationId": env["correlationId"],
-            "callbackResponse": "{}", "callbackUrl": url + path})
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACCC","instructionId":"INS-21"}'), None))
+        rtn,
+        "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env["messageType"])
+        or {
+            "httpStatus": 200,
+            "correlationId": env["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        },
+    )
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACCC","instructionId":"INS-21"}'), None
+        )
+    )
     assert resp.content["rtn"]["rtnClass"] == "CREDIT_EVIDENCE"
     assert "earlyAck" not in resp.content["rtn"]
     assert posted == ["RTN_CREDIT_EVIDENCE"]
@@ -461,18 +588,31 @@ def test_early_ack_disabled_reports_disabled(monkeypatch):
     app_module._config = cfg
     app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     posted = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence",
-        lambda url, path, env, **k: posted.append(env["messageType"]) or {
-            "httpStatus": 200, "correlationId": env["correlationId"],
-            "callbackResponse": "{}", "callbackUrl": url + path})
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACSP","instructionId":"INS-22"}'), None))
+        rtn,
+        "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env["messageType"])
+        or {
+            "httpStatus": 200,
+            "correlationId": env["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        },
+    )
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACSP","instructionId":"INS-22"}'), None
+        )
+    )
     assert resp.content["rtn"]["earlyAck"] == "DISABLED"
     # only the status-evidence envelope went out
     assert posted == ["RTN_STATUS_UPDATE"]
@@ -483,9 +623,13 @@ def test_early_ack_callback_failure_surfaced(monkeypatch):
     app_module._config = cfg
     app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     calls = []
 
@@ -493,12 +637,19 @@ def test_early_ack_callback_failure_surfaced(monkeypatch):
         calls.append(env["messageType"])
         if env["messageType"] == "RTN_EARLY_ACK":
             raise RuntimeError("universal-settlement unreachable")
-        return {"httpStatus": 200, "correlationId": env["correlationId"],
-                "callbackResponse": "{}", "callbackUrl": url + path}
+        return {
+            "httpStatus": 200,
+            "correlationId": env["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        }
 
     monkeypatch.setattr(rtn, "post_rtn_evidence", selective_fail)
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACSC","instructionId":"INS-23"}'), None))
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACSC","instructionId":"INS-23"}'), None
+        )
+    )
     # evidence leg delivered; early-ACK leg failed and is reported — never faked
     assert resp.content["rtn"]["callback"] == "DELIVERED"
     assert resp.content["rtn"]["earlyAck"] == "FAILED"
@@ -511,10 +662,17 @@ def test_early_ack_callback_failure_surfaced(monkeypatch):
 # may mark issuance BANK_DELEGATED; anything else is INTERNAL_OBSERVATION.
 # An unauthenticated acceptance must never reach the escrow-release path.
 
+
 def test_envelope_defaults_to_internal_observation():
     env = rtn.build_evidence_envelope(
-        {"instructionId": "INS-1"}, rtn.CLASS_CREDIT_EVIDENCE, "status=ACCC",
-        "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+        {"instructionId": "INS-1"},
+        rtn.CLASS_CREDIT_EVIDENCE,
+        "status=ACCC",
+        "FNB",
+        "fnb",
+        "FIRNZAJJ",
+        "agent-fnb",
+        "cid-1",
     )
     assert env["provenance"]["trusted"] is False
     assert env["provenance"]["issuance"] == "INTERNAL_OBSERVATION"
@@ -524,12 +682,21 @@ def test_envelope_defaults_to_internal_observation():
 
 def test_envelope_stamps_bank_delegated_when_paired():
     prov = {
-        "trusted": True, "pairingState": "active",
-        "issuance": "BANK_DELEGATED", "pairingId": "P-FNB-1",
+        "trusted": True,
+        "pairingState": "active",
+        "issuance": "BANK_DELEGATED",
+        "pairingId": "P-FNB-1",
     }
     env = rtn.build_evidence_envelope(
-        {"instructionId": "INS-1"}, rtn.CLASS_CREDIT_EVIDENCE, "status=ACCC",
-        "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1", provenance=prov,
+        {"instructionId": "INS-1"},
+        rtn.CLASS_CREDIT_EVIDENCE,
+        "status=ACCC",
+        "FNB",
+        "fnb",
+        "FIRNZAJJ",
+        "agent-fnb",
+        "cid-1",
+        provenance=prov,
     )
     assert env["provenance"]["issuance"] == "BANK_DELEGATED"
     assert env["provenance"]["pairingId"] == "P-FNB-1"
@@ -538,7 +705,12 @@ def test_envelope_stamps_bank_delegated_when_paired():
 def test_early_ack_envelope_inherits_provenance():
     env = rtn.build_early_ack_envelope(
         {"status": "ACSC", "instructionId": "INS-1"},
-        "status=ACSC", "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+        "status=ACSC",
+        "FNB",
+        "fnb",
+        "FIRNZAJJ",
+        "agent-fnb",
+        "cid-1",
         provenance={"trusted": False, "issuance": "INTERNAL_OBSERVATION"},
     )
     assert env["provenance"]["issuance"] == "INTERNAL_OBSERVATION"
@@ -553,18 +725,31 @@ def test_untrusted_acceptance_suppresses_early_ack(monkeypatch):
     app_module._config = cfg
     # no _pairing_guard set -> unconfigured -> untrusted
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     posted = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence",
-        lambda url, path, env, **k: posted.append(env) or {
-            "httpStatus": 200, "correlationId": env["correlationId"],
-            "callbackResponse": "{}", "callbackUrl": url + path})
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACSC","instructionId":"INS-30"}'), None))
+        rtn,
+        "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env)
+        or {
+            "httpStatus": 200,
+            "correlationId": env["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        },
+    )
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACSC","instructionId":"INS-30"}'), None
+        )
+    )
     assert resp.content["rtn"]["callback"] == "DELIVERED"
     assert resp.content["rtn"]["earlyAck"] == "SUPPRESSED_UNTRUSTED"
     # only the status evidence went out — and it is marked internal
@@ -578,18 +763,31 @@ def test_trusted_acceptance_stamps_early_ack_delegated(monkeypatch):
     app_module._config = cfg
     app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
-        app_module, "post_statement",
-        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
-                         "ingestorResponse": "{}"},
+        app_module,
+        "post_statement",
+        lambda *a, **k: {
+            "httpStatus": 200,
+            "correlationId": "c",
+            "ingestorResponse": "{}",
+        },
     )
     posted = []
     monkeypatch.setattr(
-        rtn, "post_rtn_evidence",
-        lambda url, path, env, **k: posted.append(env) or {
-            "httpStatus": 200, "correlationId": env["correlationId"],
-            "callbackResponse": "{}", "callbackUrl": url + path})
-    resp = _run(app_module.receive_event(
-        _Request(b'{"status":"ACSC","instructionId":"INS-31"}'), None))
+        rtn,
+        "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env)
+        or {
+            "httpStatus": 200,
+            "correlationId": env["correlationId"],
+            "callbackResponse": "{}",
+            "callbackUrl": url + path,
+        },
+    )
+    resp = _run(
+        app_module.receive_event(
+            _Request(b'{"status":"ACSC","instructionId":"INS-31"}'), None
+        )
+    )
     assert resp.content["rtn"]["earlyAck"] == "DELIVERED"
     ack = [e for e in posted if e["messageType"] == "RTN_EARLY_ACK"][0]
     assert ack["provenance"]["issuance"] == "BANK_DELEGATED"

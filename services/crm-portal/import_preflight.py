@@ -20,7 +20,10 @@ JOIN sys.columns AS columns ON columns.object_id = objects.object_id
 JOIN sys.types AS types ON types.user_type_id = columns.user_type_id
 WHERE objects.type IN ('U', 'V')"""
 
-SECONDARY_METADATA_SQL = METADATA_SQL + " AND objects.name IN ('CardRecords', 'linked_bank_accounts', 'crypto_transactions', 'fabric_ledger_transactions')"
+SECONDARY_METADATA_SQL = (
+    METADATA_SQL
+    + " AND objects.name IN ('CardRecords', 'linked_bank_accounts', 'crypto_transactions', 'fabric_ledger_transactions')"
+)
 DEFAULT_SCHEMA_SQL = "SELECT SCHEMA_NAME() AS default_schema"
 SECONDARY_COLUMNS = {
     "payroll": {
@@ -57,18 +60,28 @@ async def require_secondary_schema(connection, owner):
         (row["schema_name"], row["table_name"], row["column_name"]): row
         for row in metadata
     }
-    money = {"Balance", "AvailableBalance", "PendingBalance", "available_balance", "pending_balance"}
+    money = {
+        "Balance",
+        "AvailableBalance",
+        "PendingBalance",
+        "available_balance",
+        "pending_balance",
+    }
     for table, columns in SECONDARY_COLUMNS[owner].items():
         for column in columns:
             row = actual.get((schema, table, column))
             if row is None:
-                raise RuntimeError(f"Required SQL schema contract missing: {schema}.{table}.{column}")
+                raise RuntimeError(
+                    f"Required SQL schema contract missing: {schema}.{table}.{column}"
+                )
             if column in money and (
                 row["type_name"].lower() not in {"numeric", "decimal"}
                 or row["scale"] < 2
                 or row["precision"] - row["scale"] < 16
             ):
-                raise RuntimeError(f"Exact NUMERIC(18,2) range required: {schema}.{table}.{column}")
+                raise RuntimeError(
+                    f"Exact NUMERIC(18,2) range required: {schema}.{table}.{column}"
+                )
 
 
 def schema_gaps(source: str, metadata: list[dict]) -> list[dict]:

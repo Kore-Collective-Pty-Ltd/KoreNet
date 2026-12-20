@@ -3,34 +3,75 @@
 # Each copy carries bankId=<target bank key> — the deployed agent only
 # forwards messages whose bankId matches its own KORENET_BANK_KEY.
 # Item lists are filtered per bank: a bank receives only its own items.
-import hashlib, json, os, sys, uuid
+import hashlib
+import json
+import os
+import sys
+import uuid
+
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
 
 def canon(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
 
+
 SLUG_KEY = {
-    "abn-amro":"ABN_AMRO","absa":"ABSA","absa-uganda":"ABSA_UGANDA",
-    "african-bank":"AFRICAN_BANK","anz":"ANZ","bank-of-america":"BANK_OF_AMERICA",
-    "bank-of-china":"BANK_OF_CHINA","bank-of-uganda":"BANK_OF_UGANDA",
-    "barclays":"BARCLAYS","bdo":"BDO","bidvest":"BIDVEST","bny-mellon":"BNY_MELLON",
-    "capitec":"CAPITEC_BUSINESS","citibank-ny":"CITIBANK_NY",
-    "citibank-uganda":"CITIBANK_UGANDA","commonwealth-bank":"COMMONWEALTH_BANK",
-    "deutsche-bank":"DEUTSCHE_BANK","dfcu-uganda":"DFCU_UGANDA",
-    "discovery":"DISCOVERY_BANK","emirates-nbd":"EMIRATES_NBD",
-    "eml-mutual":"EML_MUTUAL_BANK","equity-uganda":"EQUITY_UGANDA",
-    "fnb":"FNB","grindrod":"GRINDROD_BANK","hsbc-hong-kong":"HSBC_HK",
-    "hsbc-uk":"HSBC_UK","ing":"ING","investec":"INVESTEC","ithala":"ITHALA",
-    "jpmorgan":"JPMORGAN","lloyds":"LLOYDS","mercantile":"MERCANTILE_BANK",
-    "metrobank":"METROBANK","mizuho":"MIZUHO","mufg":"MUFG","nedbank":"NEDBANK",
-    "rabobank":"RABOBANK","rbc":"RBC","rmb":"RMB","sarb":"SARB",
-    "sasfin":"SASFIN_BANK","smbc":"SMBC","stanbic-uganda":"STANBIC_UGANDA",
-    "standardbank":"STANDARD_BANK","stanlib":"STANLIB","td-bank":"TD_BANK",
-    "truist":"TRUIST","tymebank":"TYMEBANK","ubank":"UBANK","ubs":"UBS",
-    "wells-fargo":"WELLS_FARGO","westpac":"WESTPAC",
-    "zurich-kantonalbank":"ZURICH_KANTONALBANK",
+    "abn-amro": "ABN_AMRO",
+    "absa": "ABSA",
+    "absa-uganda": "ABSA_UGANDA",
+    "african-bank": "AFRICAN_BANK",
+    "anz": "ANZ",
+    "bank-of-america": "BANK_OF_AMERICA",
+    "bank-of-china": "BANK_OF_CHINA",
+    "bank-of-uganda": "BANK_OF_UGANDA",
+    "barclays": "BARCLAYS",
+    "bdo": "BDO",
+    "bidvest": "BIDVEST",
+    "bny-mellon": "BNY_MELLON",
+    "capitec": "CAPITEC_BUSINESS",
+    "citibank-ny": "CITIBANK_NY",
+    "citibank-uganda": "CITIBANK_UGANDA",
+    "commonwealth-bank": "COMMONWEALTH_BANK",
+    "deutsche-bank": "DEUTSCHE_BANK",
+    "dfcu-uganda": "DFCU_UGANDA",
+    "discovery": "DISCOVERY_BANK",
+    "emirates-nbd": "EMIRATES_NBD",
+    "eml-mutual": "EML_MUTUAL_BANK",
+    "equity-uganda": "EQUITY_UGANDA",
+    "fnb": "FNB",
+    "grindrod": "GRINDROD_BANK",
+    "hsbc-hong-kong": "HSBC_HK",
+    "hsbc-uk": "HSBC_UK",
+    "ing": "ING",
+    "investec": "INVESTEC",
+    "ithala": "ITHALA",
+    "jpmorgan": "JPMORGAN",
+    "lloyds": "LLOYDS",
+    "mercantile": "MERCANTILE_BANK",
+    "metrobank": "METROBANK",
+    "mizuho": "MIZUHO",
+    "mufg": "MUFG",
+    "nedbank": "NEDBANK",
+    "rabobank": "RABOBANK",
+    "rbc": "RBC",
+    "rmb": "RMB",
+    "sarb": "SARB",
+    "sasfin": "SASFIN_BANK",
+    "smbc": "SMBC",
+    "stanbic-uganda": "STANBIC_UGANDA",
+    "standardbank": "STANDARD_BANK",
+    "stanlib": "STANLIB",
+    "td-bank": "TD_BANK",
+    "truist": "TRUIST",
+    "tymebank": "TYMEBANK",
+    "ubank": "UBANK",
+    "ubs": "UBS",
+    "wells-fargo": "WELLS_FARGO",
+    "westpac": "WESTPAC",
+    "zurich-kantonalbank": "ZURICH_KANTONALBANK",
 }
+
 
 # item BeneficiaryBankName -> agent slug (free-text normalisation, conservative:
 # ambiguous names stay unmapped rather than misrouted)
@@ -86,20 +127,25 @@ def main():
                     copy["replayId"] = str(uuid.uuid4())
                     if isinstance(items, list):
                         own = [i for i in items if slug_for(i.get("bank")) == slug]
-                        copy["payload"] = dict(e["payload"], items=own,
-                                               itemsForThisBank=len(own))
+                        copy["payload"] = dict(
+                            e["payload"], items=own, itemsForThisBank=len(own)
+                        )
                         copy["payloadHash"] = hashlib.sha256(
-                            canon(copy["payload"]).encode()).hexdigest()
+                            canon(copy["payload"]).encode()
+                        ).hexdigest()
                     msg = ServiceBusMessage(
                         json.dumps(copy),
                         message_id=copy["replayId"],
                         subject=e["eventType"],
-                        correlation_id=e.get("correlationId"))
+                        correlation_id=e.get("correlationId"),
+                    )
                     msg.application_properties = {
-                        "eventType": e["eventType"], "bankId": key,
+                        "eventType": e["eventType"],
+                        "bankId": key,
                         "qgmAnchorId": e["qgmAnchorId"],
                         "originalEventId": e["eventId"],
-                        "replayRunId": e["replayRunId"]}
+                        "replayRunId": e["replayRunId"],
+                    }
                     sender.send_messages(msg)
                     sent += 1
                     per_bank[slug] = per_bank.get(slug, 0) + 1

@@ -64,7 +64,7 @@ public sealed class ApiVisibilityService : IVisibilityService
             var token = Environment.GetEnvironmentVariable("KORENET_API_TOKEN");
             if (!string.IsNullOrEmpty(token))
             {
-                _httpClient.DefaultRequestHeaders.Authorization = 
+                _httpClient.DefaultRequestHeaders.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
             }
 
@@ -89,7 +89,7 @@ public sealed class ApiVisibilityService : IVisibilityService
         try
         {
             var response = await _httpClient.SendAsync(CreateSignedRequest(HttpMethod.Get, $"{_apiBaseUrl}/visibility/records"), cancellationToken);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var records = await response.Content.ReadFromJsonAsync<List<VisibilityRecord>>(cancellationToken: cancellationToken);
@@ -98,7 +98,7 @@ public sealed class ApiVisibilityService : IVisibilityService
             }
             else
             {
-                _logger?.LogWarning("Failed to get visibility records from API: {StatusCode} - {Reason}", 
+                _logger?.LogWarning("Failed to get visibility records from API: {StatusCode} - {Reason}",
                     response.StatusCode, response.ReasonPhrase);
                 return Array.Empty<VisibilityRecord>(); // Production: empty array return
             }
@@ -121,7 +121,7 @@ public sealed class ApiVisibilityService : IVisibilityService
         try
         {
             var response = await _httpClient.SendAsync(CreateSignedRequest(HttpMethod.Get, $"{_apiBaseUrl}/visibility/records?status={status}"), cancellationToken);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var records = await response.Content.ReadFromJsonAsync<List<VisibilityRecord>>(cancellationToken: cancellationToken);
@@ -130,7 +130,7 @@ public sealed class ApiVisibilityService : IVisibilityService
             }
             else
             {
-                _logger?.LogWarning("Failed to get visibility records by status from API: {StatusCode} - {Reason}", 
+                _logger?.LogWarning("Failed to get visibility records by status from API: {StatusCode} - {Reason}",
                     response.StatusCode, response.ReasonPhrase);
                 return Array.Empty<VisibilityRecord>(); // Production: empty array return
             }

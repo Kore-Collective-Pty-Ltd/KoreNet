@@ -22,13 +22,7 @@ from .consensus import compute_consensus
 from .engine import CollectiveEngine
 from .events import EventPublisher
 from .fabric import build_fabric
-from .models import (
-    AgentProfile,
-    CollectiveSnapshot,
-    Insight,
-    Proposal,
-    Vote,
-)
+from .models import AgentProfile, CollectiveSnapshot, Insight, Proposal, Vote
 from .persistence import get_store
 from .routing import route_capability
 from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id

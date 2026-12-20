@@ -61,7 +61,9 @@ def test_sql_connect_returns_working_shared_wrapper(module, monkeypatch) -> None
     async def run():
         conn = await module._sql_connect()
         assert isinstance(conn, sync_ledger_schema._AsyncSqlConn)
-        row = await conn.fetchrow("SELECT kore_id, core_status FROM transactions WHERE uetr = ?", UETR)
+        row = await conn.fetchrow(
+            "SELECT kore_id, core_status FROM transactions WHERE uetr = ?", UETR
+        )
         await conn.close()
         return row
 

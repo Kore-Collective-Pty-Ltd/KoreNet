@@ -19,7 +19,7 @@ public class SymbolicIntegrationService : FabricIntegrationBase, ISymbolicIntegr
 
     public async Task<SymbolicResponse> ProcessSymbolicTransactionAsync(SymbolicRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Symbolic: Processing transaction for KoreId={KoreId}, Type={SymbolicType}", 
+        _logger.LogInformation("Symbolic: Processing transaction for KoreId={KoreId}, Type={SymbolicType}",
             request.KoreId, request.SymbolicType);
 
         await PublishEventAsync("SYMBOLIC_TRANSACTION_REQUESTED", request, ct);

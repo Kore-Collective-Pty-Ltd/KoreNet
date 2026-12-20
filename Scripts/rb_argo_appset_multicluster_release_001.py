@@ -233,7 +233,9 @@ def refresh_application() -> None:
         raise RuntimeError(f"Application refresh failed: {detail(result)}")
 
 
-def operation_failure_is_stale(operation: dict[str, Any], mutation_started_at: str) -> bool:
+def operation_failure_is_stale(
+    operation: dict[str, Any], mutation_started_at: str
+) -> bool:
     """An Error/Failed operationState only evidences a release failure if the
     operation finished after the mutation began. A stale terminal state from
     before the release (for example the ComparisonError this release exists
@@ -853,9 +855,10 @@ def wait_for_release(
         else:
             previous_new_failures = ()
             consecutive_new_failure_samples = 0
-        if last["operationPhase"] in {"Error", "Failed"} and not operation_failure_is_stale(
-            operation, mutation_started_at
-        ):
+        if last["operationPhase"] in {
+            "Error",
+            "Failed",
+        } and not operation_failure_is_stale(operation, mutation_started_at):
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
             )
@@ -874,9 +877,7 @@ def wait_for_release(
         last["specRevision"] = spec_revision
         last["comparisonError"] = bool(comparison_conditions)
         if fresh_comparison_failure:
-            raise RuntimeError(
-                "Desired-state comparison failed at the target revision"
-            )
+            raise RuntimeError("Desired-state comparison failed at the target revision")
         if (
             spec_revision == revision
             and last["revision"] == revision

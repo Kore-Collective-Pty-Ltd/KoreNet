@@ -42,7 +42,8 @@ def _engine_class(module):
     candidates = [
         obj
         for name, obj in inspect.getmembers(module, inspect.isclass)
-        if name.startswith("PaymentInfinity") and not (name.endswith("Item") or name.endswith("Record"))
+        if name.startswith("PaymentInfinity")
+        and not (name.endswith("Item") or name.endswith("Record"))
     ]
     for obj in candidates:
         if obj.__module__ == module.__name__:
@@ -92,7 +93,9 @@ def test_rmb_engine_resolves_rmb_corridor_not_fnb():
     cls = _engine_class(module)
     engine = cls()
     r = engine.validate_readiness()
-    corridor_check = next(c for c in r["checks"] if c["check_name"] == "corridor_readiness")
+    corridor_check = next(
+        c for c in r["checks"] if c["check_name"] == "corridor_readiness"
+    )
     assert corridor_check["passed"] is True
     assert "RMB_ZAR_CORRIDOR" in corridor_check["detail"]
 

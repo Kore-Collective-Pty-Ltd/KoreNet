@@ -10,7 +10,7 @@
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            
+
             <converters:IsNotNullConverter x:Key="IsNotNullConverter" />
             <converters:StringNotEmptyConverter x:Key="StringNotEmpty" />
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />

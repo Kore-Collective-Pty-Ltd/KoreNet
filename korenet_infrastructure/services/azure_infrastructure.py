@@ -26,6 +26,7 @@ logger = logging.getLogger("KoreNet.AzureInfrastructure")
 
 class AzureEnvironment(Enum):
     """Deployment environment."""
+
     DEV = "dev"
     STAGING = "staging"
     PRODUCTION = "production"
@@ -33,6 +34,7 @@ class AzureEnvironment(Enum):
 
 class ResourceStatus(Enum):
     """Azure resource health status."""
+
     HEALTHY = "HEALTHY"
     DEGRADED = "DEGRADED"
     UNHEALTHY = "UNHEALTHY"
@@ -43,6 +45,7 @@ class ResourceStatus(Enum):
 @dataclass
 class KeyVaultSecret:
     """A secret retrieved from Azure Key Vault."""
+
     name: str = ""
     value: str = ""
     vault_url: str = ""
@@ -52,7 +55,9 @@ class KeyVaultSecret:
     expires_on: str = ""
     created_on: str = ""
     updated_on: str = ""
-    retrieved_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    retrieved_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -69,6 +74,7 @@ class KeyVaultSecret:
 @dataclass
 class AzureResource:
     """An Azure resource tracked by the infrastructure manager."""
+
     resource_id: str = field(default_factory=lambda: f"AZR-{uuid.uuid4().hex[:8]}")
     name: str = ""
     resource_type: str = ""
@@ -95,15 +101,20 @@ class AzureResource:
 @dataclass
 class ARMTemplate:
     """An ARM template for Azure resource deployment."""
+
     template_id: str = field(default_factory=lambda: f"ARM-{uuid.uuid4().hex[:8]}")
     name: str = ""
     description: str = ""
-    schema: str = "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#"
+    schema: str = (
+        "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#"
+    )
     content_version: str = "1.0.0.0"
     resources: List[Dict[str, Any]] = field(default_factory=list)
     parameters: Dict[str, Any] = field(default_factory=dict)
     outputs: Dict[str, Any] = field(default_factory=dict)
-    generated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    generated_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_arm_json(self) -> Dict[str, Any]:
         return {
@@ -140,8 +151,14 @@ class AzureInfrastructureManager:
         location: str = "southafricanorth",
         key_vault_url: str = "",
     ) -> None:
-        _env_lower = environment.lower() if isinstance(environment, str) else environment
-        self._environment = AzureEnvironment(_env_lower) if _env_lower in [e.value for e in AzureEnvironment] else AzureEnvironment.DEV
+        _env_lower = (
+            environment.lower() if isinstance(environment, str) else environment
+        )
+        self._environment = (
+            AzureEnvironment(_env_lower)
+            if _env_lower in [e.value for e in AzureEnvironment]
+            else AzureEnvironment.DEV
+        )
         self._resource_group = resource_group
         self._location = location
         self._key_vault_url = key_vault_url or os.environ.get("AZURE_KEY_VAULT_URL")
@@ -155,8 +172,12 @@ class AzureInfrastructureManager:
         self._kv_client_initialized = False
 
         self._register_default_resources()
-        logger.info("AzureInfrastructureManager initialized env=%s rg=%s location=%s",
-                     self._environment.value, self._resource_group, self._location)
+        logger.info(
+            "AzureInfrastructureManager initialized env=%s rg=%s location=%s",
+            self._environment.value,
+            self._resource_group,
+            self._location,
+        )
 
     def _register_default_resources(self) -> None:
         """Register the default KoreNet Azure resources."""
@@ -167,14 +188,22 @@ class AzureInfrastructureManager:
                 resource_type="Microsoft.KeyVault/vaults",
                 resource_group=self._resource_group,
                 location=self._location,
-                status=ResourceStatus.HEALTHY if self._key_vault_url else ResourceStatus.UNKNOWN,
+                status=(
+                    ResourceStatus.HEALTHY
+                    if self._key_vault_url
+                    else ResourceStatus.UNKNOWN
+                ),
             ),
             AzureResource(
                 name=f"sql-korenet-{env}",
                 resource_type="Microsoft.Sql/servers",
                 resource_group=self._resource_group,
                 location=self._location,
-                status=ResourceStatus.HEALTHY if self._pg_connection_string else ResourceStatus.UNKNOWN,
+                status=(
+                    ResourceStatus.HEALTHY
+                    if self._pg_connection_string
+                    else ResourceStatus.UNKNOWN
+                ),
             ),
             AzureResource(
                 name=f"ca-korenet-api-{env}",
@@ -241,7 +270,9 @@ class AzureInfrastructureManager:
 
                 if not self._kv_client_initialized:
                     credential = DefaultAzureCredential()
-                    self._kv_client = SecretClient(vault_url=self._key_vault_url, credential=credential)
+                    self._kv_client = SecretClient(
+                        vault_url=self._key_vault_url, credential=credential
+                    )
                     self._kv_client_initialized = True
 
                 kv_secret = self._kv_client.get_secret(secret_name)
@@ -259,7 +290,9 @@ class AzureInfrastructureManager:
             except ImportError:
                 logger.warning("Azure SDK not available for Key Vault access")
             except Exception as e:
-                logger.error("Failed to fetch secret '%s' from Key Vault: %s", secret_name, e)
+                logger.error(
+                    "Failed to fetch secret '%s' from Key Vault: %s", secret_name, e
+                )
 
         logger.warning("Secret '%s' not found in env or Key Vault", secret_name)
         return None
@@ -291,139 +324,231 @@ class AzureInfrastructureManager:
             "location": {"type": "string", "defaultValue": loc},
             "resourceGroup": {"type": "string", "defaultValue": rg},
             "sqlServerName": {"type": "string", "defaultValue": f"sql-korenet-{env}"},
-            "containerRegistryName": {"type": "string", "defaultValue": f"crkorenet{env}"},
+            "containerRegistryName": {
+                "type": "string",
+                "defaultValue": f"crkorenet{env}",
+            },
             "apiImageTag": {"type": "string", "defaultValue": "latest"},
         }
 
         resources: List[Dict[str, Any]] = []
 
         # Key Vault
-        resources.append({
-            "type": "Microsoft.KeyVault/vaults",
-            "apiVersion": "2023-07-01",
-            "name": f"kv-korenet-{env}",
-            "location": "[parameters('location')]",
-            "properties": {
-                "sku": {"family": "A", "name": "standard"},
-                "tenantId": "[subscription().tenantId]",
-                "enableSoftDelete": True,
-                "softDeleteRetentionInDays": 90,
-                "enableRbacAuthorization": True,
-            },
-        })
+        resources.append(
+            {
+                "type": "Microsoft.KeyVault/vaults",
+                "apiVersion": "2023-07-01",
+                "name": f"kv-korenet-{env}",
+                "location": "[parameters('location')]",
+                "properties": {
+                    "sku": {"family": "A", "name": "standard"},
+                    "tenantId": "[subscription().tenantId]",
+                    "enableSoftDelete": True,
+                    "softDeleteRetentionInDays": 90,
+                    "enableRbacAuthorization": True,
+                },
+            }
+        )
 
         # Azure SQL is externally governed/approved; do not provision it here.
 
         # Container Apps Environment
-        resources.append({
-            "type": "Microsoft.App/managedEnvironments",
-            "apiVersion": "2023-05-01",
-            "name": f"cae-korenet-{env}",
-            "location": "[parameters('location')]",
-            "properties": {
-                "zoneRedundant": env == "production",
-                "workloadProfiles": [
-                    {"name": "Consumption", "workloadProfileType": "Consumption"},
-                ],
-            },
-        })
-
-        # API Container App
-        resources.append({
-            "type": "Microsoft.App/containerApps",
-            "apiVersion": "2023-05-01",
-            "name": f"ca-korenet-api-{env}",
-            "location": "[parameters('location')]",
-            "dependsOn": [f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]"],
-            "properties": {
-                "managedEnvironmentId": f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]",
-                "configuration": {
-                    "ingress": {"external": True, "targetPort": 8000, "transport": "auto"},
-                    "registries": [{"server": f"[concat(parameters('containerRegistryName'), '.azurecr.io')]"}],
-                    "secrets": [
-                        {"name": "sql-connection-string", "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-SQL-CONNECTION-STRING"},
-                        {"name": "redis-connection-string", "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-REDIS-URL"},
+        resources.append(
+            {
+                "type": "Microsoft.App/managedEnvironments",
+                "apiVersion": "2023-05-01",
+                "name": f"cae-korenet-{env}",
+                "location": "[parameters('location')]",
+                "properties": {
+                    "zoneRedundant": env == "production",
+                    "workloadProfiles": [
+                        {"name": "Consumption", "workloadProfileType": "Consumption"},
                     ],
                 },
-                "template": {
-                    "containers": [{
-                        "name": "korenet-api",
-                        "image": f"[concat(parameters('containerRegistryName'), '.azurecr.io/korenet-api:', parameters('apiImageTag'))]",
-                        "resources": {"cpu": 0.5 if env == "dev" else 2.0, "memory": "1Gi" if env == "dev" else "4Gi"},
-                        "env": [
-                            {"name": "KORENET_ENVIRONMENT", "value": env},
-                            {"name": "KORENET_SQL_CONNECTION_STRING", "secretRef": "sql-connection-string"},
-                            {"name": "KORENET_REDIS_URL", "secretRef": "redis-connection-string"},
+            }
+        )
+
+        # API Container App
+        resources.append(
+            {
+                "type": "Microsoft.App/containerApps",
+                "apiVersion": "2023-05-01",
+                "name": f"ca-korenet-api-{env}",
+                "location": "[parameters('location')]",
+                "dependsOn": [
+                    f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]"
+                ],
+                "properties": {
+                    "managedEnvironmentId": f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]",
+                    "configuration": {
+                        "ingress": {
+                            "external": True,
+                            "targetPort": 8000,
+                            "transport": "auto",
+                        },
+                        "registries": [
+                            {
+                                "server": f"[concat(parameters('containerRegistryName'), '.azurecr.io')]"
+                            }
                         ],
-                        "probes": [
-                            {"type": "liveness", "httpGet": {"path": "/api/v1/health", "port": 8000}, "periodSeconds": 30},
-                            {"type": "readiness", "httpGet": {"path": "/api/v1/health", "port": 8000}, "periodSeconds": 10},
-                            {"type": "startup", "httpGet": {"path": "/api/v1/health", "port": 8000}, "failureThreshold": 30, "periodSeconds": 10},
+                        "secrets": [
+                            {
+                                "name": "sql-connection-string",
+                                "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-SQL-CONNECTION-STRING",
+                            },
+                            {
+                                "name": "redis-connection-string",
+                                "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-REDIS-URL",
+                            },
                         ],
-                    }],
-                    "scale": {
-                        "minReplicas": 1 if env == "dev" else 2,
-                        "maxReplicas": 3 if env == "dev" else 10,
-                        "rules": [{"name": "http-scaler", "http": {"metadata": {"concurrentRequests": "50"}}}],
+                    },
+                    "template": {
+                        "containers": [
+                            {
+                                "name": "korenet-api",
+                                "image": f"[concat(parameters('containerRegistryName'), '.azurecr.io/korenet-api:', parameters('apiImageTag'))]",
+                                "resources": {
+                                    "cpu": 0.5 if env == "dev" else 2.0,
+                                    "memory": "1Gi" if env == "dev" else "4Gi",
+                                },
+                                "env": [
+                                    {"name": "KORENET_ENVIRONMENT", "value": env},
+                                    {
+                                        "name": "KORENET_SQL_CONNECTION_STRING",
+                                        "secretRef": "sql-connection-string",
+                                    },
+                                    {
+                                        "name": "KORENET_REDIS_URL",
+                                        "secretRef": "redis-connection-string",
+                                    },
+                                ],
+                                "probes": [
+                                    {
+                                        "type": "liveness",
+                                        "httpGet": {
+                                            "path": "/api/v1/health",
+                                            "port": 8000,
+                                        },
+                                        "periodSeconds": 30,
+                                    },
+                                    {
+                                        "type": "readiness",
+                                        "httpGet": {
+                                            "path": "/api/v1/health",
+                                            "port": 8000,
+                                        },
+                                        "periodSeconds": 10,
+                                    },
+                                    {
+                                        "type": "startup",
+                                        "httpGet": {
+                                            "path": "/api/v1/health",
+                                            "port": 8000,
+                                        },
+                                        "failureThreshold": 30,
+                                        "periodSeconds": 10,
+                                    },
+                                ],
+                            }
+                        ],
+                        "scale": {
+                            "minReplicas": 1 if env == "dev" else 2,
+                            "maxReplicas": 3 if env == "dev" else 10,
+                            "rules": [
+                                {
+                                    "name": "http-scaler",
+                                    "http": {"metadata": {"concurrentRequests": "50"}},
+                                }
+                            ],
+                        },
                     },
                 },
-            },
-        })
+            }
+        )
 
         # Worker Container App
-        resources.append({
-            "type": "Microsoft.App/containerApps",
-            "apiVersion": "2023-05-01",
-            "name": f"ca-korenet-worker-{env}",
-            "location": "[parameters('location')]",
-            "dependsOn": [f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]"],
-            "properties": {
-                "managedEnvironmentId": f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]",
-                "template": {
-                    "containers": [{
-                        "name": "korenet-worker",
-                        "image": f"[concat(parameters('containerRegistryName'), '.azurecr.io/korenet-worker:', parameters('apiImageTag'))]",
-                        "resources": {"cpu": 0.25 if env == "dev" else 1.0, "memory": "0.5Gi" if env == "dev" else "2Gi"},
-                        "env": [
-                            {"name": "KORENET_ENVIRONMENT", "value": env},
-                            {"name": "KORENET_SQL_CONNECTION_STRING", "secretRef": "sql-connection-string"},
-                            {"name": "KORENET_REDIS_URL", "secretRef": "redis-connection-string"},
+        resources.append(
+            {
+                "type": "Microsoft.App/containerApps",
+                "apiVersion": "2023-05-01",
+                "name": f"ca-korenet-worker-{env}",
+                "location": "[parameters('location')]",
+                "dependsOn": [
+                    f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]"
+                ],
+                "properties": {
+                    "managedEnvironmentId": f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]",
+                    "template": {
+                        "containers": [
+                            {
+                                "name": "korenet-worker",
+                                "image": f"[concat(parameters('containerRegistryName'), '.azurecr.io/korenet-worker:', parameters('apiImageTag'))]",
+                                "resources": {
+                                    "cpu": 0.25 if env == "dev" else 1.0,
+                                    "memory": "0.5Gi" if env == "dev" else "2Gi",
+                                },
+                                "env": [
+                                    {"name": "KORENET_ENVIRONMENT", "value": env},
+                                    {
+                                        "name": "KORENET_SQL_CONNECTION_STRING",
+                                        "secretRef": "sql-connection-string",
+                                    },
+                                    {
+                                        "name": "KORENET_REDIS_URL",
+                                        "secretRef": "redis-connection-string",
+                                    },
+                                ],
+                            }
                         ],
-                    }],
-                    "scale": {"minReplicas": 1, "maxReplicas": 5},
+                        "scale": {"minReplicas": 1, "maxReplicas": 5},
+                    },
                 },
-            },
-        })
+            }
+        )
 
         # Redis Cache
-        resources.append({
-            "type": "Microsoft.Cache/Redis",
-            "apiVersion": "2023-08-01",
-            "name": f"redis-korenet-{env}",
-            "location": "[parameters('location')]",
-            "properties": {
-                "sku": {"name": "Basic" if env == "dev" else "Standard", "family": "C", "capacity": 0 if env == "dev" else 2},
-                "enableNonSslPort": False,
-                "minimumTlsVersion": "1.2",
-                "redisConfiguration": {"maxmemory-policy": "volatile-lru"},
-            },
-        })
+        resources.append(
+            {
+                "type": "Microsoft.Cache/Redis",
+                "apiVersion": "2023-08-01",
+                "name": f"redis-korenet-{env}",
+                "location": "[parameters('location')]",
+                "properties": {
+                    "sku": {
+                        "name": "Basic" if env == "dev" else "Standard",
+                        "family": "C",
+                        "capacity": 0 if env == "dev" else 2,
+                    },
+                    "enableNonSslPort": False,
+                    "minimumTlsVersion": "1.2",
+                    "redisConfiguration": {"maxmemory-policy": "volatile-lru"},
+                },
+            }
+        )
 
         # Log Analytics Workspace
-        resources.append({
-            "type": "Microsoft.OperationalInsights/workspaces",
-            "apiVersion": "2022-10-01",
-            "name": f"log-korenet-{env}",
-            "location": "[parameters('location')]",
-            "properties": {
-                "sku": {"name": "PerGB2018"},
-                "retentionInDays": 30 if env == "dev" else 90,
-            },
-        })
+        resources.append(
+            {
+                "type": "Microsoft.OperationalInsights/workspaces",
+                "apiVersion": "2022-10-01",
+                "name": f"log-korenet-{env}",
+                "location": "[parameters('location')]",
+                "properties": {
+                    "sku": {"name": "PerGB2018"},
+                    "retentionInDays": 30 if env == "dev" else 90,
+                },
+            }
+        )
 
         outputs = {
-            "apiUrl": {"type": "string", "value": f"[reference(resourceId('Microsoft.App/containerApps', 'ca-korenet-api-{env}')).configuration.ingress.fqdn]"},
-            "keyVaultUri": {"type": "string", "value": f"[reference(resourceId('Microsoft.KeyVault/vaults', 'kv-korenet-{env}')).vaultUri]"},
+            "apiUrl": {
+                "type": "string",
+                "value": f"[reference(resourceId('Microsoft.App/containerApps', 'ca-korenet-api-{env}')).configuration.ingress.fqdn]",
+            },
+            "keyVaultUri": {
+                "type": "string",
+                "value": f"[reference(resourceId('Microsoft.KeyVault/vaults', 'kv-korenet-{env}')).vaultUri]",
+            },
             "sqlServer": {"type": "string", "value": "[parameters('sqlServerName')]"},
         }
 
@@ -499,9 +624,21 @@ class AzureInfrastructureManager:
             "checked_at": now,
             "environment": self._environment.value,
             "total_resources": len(self._resources),
-            "healthy": sum(1 for r in self._resources.values() if r.status == ResourceStatus.HEALTHY),
-            "degraded": sum(1 for r in self._resources.values() if r.status == ResourceStatus.DEGRADED),
-            "unhealthy": sum(1 for r in self._resources.values() if r.status == ResourceStatus.UNHEALTHY),
+            "healthy": sum(
+                1
+                for r in self._resources.values()
+                if r.status == ResourceStatus.HEALTHY
+            ),
+            "degraded": sum(
+                1
+                for r in self._resources.values()
+                if r.status == ResourceStatus.DEGRADED
+            ),
+            "unhealthy": sum(
+                1
+                for r in self._resources.values()
+                if r.status == ResourceStatus.UNHEALTHY
+            ),
             "results": results,
         }
         self._health_checks.append(health_record)
@@ -518,8 +655,16 @@ class AzureInfrastructureManager:
             "resource_group": self._resource_group,
             "location": self._location,
             "total_resources": len(self._resources),
-            "healthy_resources": sum(1 for r in self._resources.values() if r.status == ResourceStatus.HEALTHY),
-            "degraded_resources": sum(1 for r in self._resources.values() if r.status == ResourceStatus.DEGRADED),
+            "healthy_resources": sum(
+                1
+                for r in self._resources.values()
+                if r.status == ResourceStatus.HEALTHY
+            ),
+            "degraded_resources": sum(
+                1
+                for r in self._resources.values()
+                if r.status == ResourceStatus.DEGRADED
+            ),
             "total_secret_fetches": self._total_secret_fetches,
             "cached_secrets": len(self._secrets_cache),
             "arm_templates": len(self._arm_templates),

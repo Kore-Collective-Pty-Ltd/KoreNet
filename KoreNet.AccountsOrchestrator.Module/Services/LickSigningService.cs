@@ -43,7 +43,7 @@ public class LickSigningService : ILickSigningService
 
             var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
             var client = new SecretClient(new Uri(keyVaultUri), credential);
-            
+
             var secret = await client.GetSecretAsync(secretName, cancellationToken: cancellationToken);
             var secretValue = secret.Value.Value;
 
@@ -70,7 +70,7 @@ public class LickSigningService : ILickSigningService
         var key = await GetHmacKeyAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var message = $"{payload}\n{timestamp}";
-        
+
         using var hmac = new HMACSHA256(key);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
         var signature = Convert.ToHexString(hash).ToLowerInvariant();
@@ -82,17 +82,17 @@ public class LickSigningService : ILickSigningService
     public async Task<bool> VerifyAsync(string payload, string signature, CancellationToken cancellationToken = default)
     {
         var key = await GetHmacKeyAsync(cancellationToken);
-        
+
         var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         for (var offset = -300; offset <= 300; offset++)
         {
             var timestamp = currentTimestamp + offset;
             var message = $"{payload}\n{timestamp}";
-            
+
             using var hmac = new HMACSHA256(key);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
             var expectedSignature = Convert.ToHexString(hash).ToLowerInvariant();
-            
+
             if (string.Equals(signature, expectedSignature, StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug("LICK signature verified successfully");
@@ -155,7 +155,7 @@ public class LickSigningService : ILickSigningService
         var key = await GetHmacKeyAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var message = $"{body}\n{timestamp}";
-        
+
         using var hmac = new HMACSHA256(key);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
         var signature = Convert.ToHexString(hash).ToLowerInvariant();

@@ -29,14 +29,17 @@ def main():
             "AND SCHEMA_NAME NOT LIKE 'db[_]%' ORDER BY 1"
         )
         for s in schemas:
-            sc = s['schema_name']
+            sc = s["schema_name"]
             tables = conn.fetch(
                 "SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES "
-                "WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE' ORDER BY 1", sc
+                "WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE' ORDER BY 1",
+                sc,
             )
             for t in tables:
                 try:
-                    cnt = conn.fetchval(f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(t["table_name"])}')
+                    cnt = conn.fetchval(
+                        f'SELECT COUNT_BIG(*) FROM {_q(sc)}.{_q(t["table_name"])}'
+                    )
                     if cnt and cnt > 0:
                         print(f"{db}\t{sc}\t{t['table_name']}\t{cnt}")
                 except Exception:
@@ -45,5 +48,6 @@ def main():
         print(f"ERROR {e}")
     finally:
         conn.close()
+
 
 main()

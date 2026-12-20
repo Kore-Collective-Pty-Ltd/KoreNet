@@ -102,9 +102,7 @@ def test_ledger_build_is_manual_oidc_build_only():
     assert "ledger-dashboard:${SOURCE_SHA}" in text
     # `az acr build --file` is resolved against the working directory (the repo
     # root here), so the Dockerfile must be addressed by its repository path.
-    assert (
-        "-f services/ledger-dashboard/Dockerfile services/ledger-dashboard" in text
-    )
+    assert "-f services/ledger-dashboard/Dockerfile services/ledger-dashboard" in text
     assert "-f Dockerfile " not in text
 
 

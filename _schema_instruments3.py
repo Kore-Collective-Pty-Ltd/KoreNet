@@ -30,7 +30,7 @@ def _sql_schema(db, schema):
     (korenet_<x> -> <x>; korenet, postgres verbatim); named schemas are kept."""
     if schema != "public":
         return schema
-    return db[len("korenet_"):] if db.startswith("korenet_") else db
+    return db[len("korenet_") :] if db.startswith("korenet_") else db
 
 
 def _q(name):
@@ -49,9 +49,11 @@ def main():
             try:
                 cols = conn.fetch(
                     "SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
-                    "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION", sq, t
+                    "WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",
+                    sq,
+                    t,
                 )
-                rows = conn.fetch(f'SELECT TOP (2) * FROM {_q(sq)}.{_q(t)}')
+                rows = conn.fetch(f"SELECT TOP (2) * FROM {_q(sq)}.{_q(t)}")
                 print(f"\n=== {db}.{sc}.{t} -> {sq}.{t} ===")
                 print("COLS:", [r["column_name"] for r in cols])
                 for row in rows:
@@ -60,5 +62,6 @@ def main():
                 print(f"ERROR {db}.{sc}.{t} -> {sq}.{t}: {e}")
     finally:
         conn.close()
+
 
 main()

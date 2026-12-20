@@ -276,7 +276,7 @@ namespace KoreNet.API.Controllers
         public string FeedType { get; set; } = "fx";
         public string[] Pairs { get; set; } = Array.Empty<string>();
         public int IntervalMs { get; set; } = 1000;
-    
+
 
 
 

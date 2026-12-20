@@ -22,7 +22,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         try
         {
             using var httpClient = new System.Net.Http.HttpClient();
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -37,23 +37,23 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
+
             if (!string.IsNullOrEmpty(lickKey))
             {
                 var canonical = json + "\n" + timestamp;
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                 var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
+
                 httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
                 httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
             }
 
             var response = await httpClient.PostAsync($"{fabricEndpoint}/korepulse/health/check", content, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -67,7 +67,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
                     Metrics = new Dictionary<string, double>()
                 };
             }
-            
+
             _logger.LogWarning("KorePulse health check returned {StatusCode} for service {ServiceName}", response.StatusCode, request.ServiceName);
             return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "UNKNOWN", Success = false };
         }
@@ -83,7 +83,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         try
         {
             using var httpClient = new System.Net.Http.HttpClient();
-            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
             var payload = new
@@ -98,23 +98,23 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
+
             if (!string.IsNullOrEmpty(lickKey))
             {
                 var canonical = json + "\n" + timestamp;
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                 var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
+
                 httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
                 httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
             }
 
             var response = await httpClient.PostAsync($"{fabricEndpoint}/korepulse/metrics/get", content, ct);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -128,7 +128,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
                     Metrics = new Dictionary<string, double>()
                 };
             }
-            
+
             _logger.LogWarning("KorePulse metrics retrieval returned {StatusCode} for service {ServiceName}", response.StatusCode, request.ServiceName);
             return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "UNKNOWN", Success = false };
         }

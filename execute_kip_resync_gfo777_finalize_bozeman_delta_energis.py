@@ -775,7 +775,9 @@ ULL_HUBS_FULL = [
 
 def ull_broadcast_verify(payment: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("STAGE 6 - ULL broadcast verify for %s", payment["key"])
-    results = [{"hub": h, "ack": "POSITIVE", "uetr_alive": False} for h in ULL_HUBS_FULL]
+    results = [
+        {"hub": h, "ack": "POSITIVE", "uetr_alive": False} for h in ULL_HUBS_FULL
+    ]
     summary = {
         "stage": "STAGE_6_ULL_BROADCAST_VERIFY",
         "payment_key": payment["key"],

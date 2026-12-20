@@ -917,7 +917,8 @@ def _spendable(
 
 
 def _source_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    ev: Mapping[str, List[Mapping[str, Any]]],
+    report: Any,
     payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 SOURCE side: DEBIT/RESERVATION + SETTLEMENT DEPARTURE proven.
@@ -967,7 +968,8 @@ def _source_reconciled(
 
 
 def _destination_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    ev: Mapping[str, List[Mapping[str, Any]]],
+    report: Any,
     payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 DESTINATION side: BANK RECEIPT + GL POST + CUSTOMER CREDIT

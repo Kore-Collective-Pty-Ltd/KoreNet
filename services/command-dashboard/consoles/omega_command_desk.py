@@ -115,9 +115,7 @@ def register(
             }
         return jsonify(out)
 
-    @app.route(
-        "/api/omega-command/<source>/<path:sub>", methods=["GET", "POST"]
-    )
+    @app.route("/api/omega-command/<source>/<path:sub>", methods=["GET", "POST"])
     def omega_command_proxy(source: str, sub: str):  # noqa: ANN202
         user = _current_user()
         if not user or not (user.get("email") or user.get("sub")):
@@ -128,11 +126,18 @@ def register(
         # GET /omega/evidence accepts server-side filters; all other params are refused.
         query = ""
         if request.args:
-            allowed_q = {"catalogueId", "verification"} if sub == "omega/evidence" and request.method == "GET" else set()
+            allowed_q = (
+                {"catalogueId", "verification"}
+                if sub == "omega/evidence" and request.method == "GET"
+                else set()
+            )
             if not set(request.args) <= allowed_q:
                 return (
                     jsonify(
-                        {"error": "bad_query", "detail": "query parameters are not allowed"}
+                        {
+                            "error": "bad_query",
+                            "detail": "query parameters are not allowed",
+                        }
                     ),
                     400,
                 )
@@ -147,9 +152,7 @@ def register(
                 _json.loads(body)
             except ValueError:
                 return (
-                    jsonify(
-                        {"error": "bad_body", "detail": "POST body must be JSON"}
-                    ),
+                    jsonify({"error": "bad_body", "detail": "POST body must be JSON"}),
                     400,
                 )
         missing = _missing(src, cfg)

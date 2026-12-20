@@ -11,6 +11,7 @@ import subprocess
 import sys
 from typing import Any
 
+
 def _resolve_az_executable() -> str:
     """Resolve Azure CLI on Windows (az.cmd) and POSIX."""
     for candidate in ("az", "az.cmd", "az.bat"):
@@ -19,13 +20,26 @@ def _resolve_az_executable() -> str:
             return found
     if sys.platform == "win32":
         for pat in (
-            os.path.join(os.environ.get("ProgramFiles", ""), "Microsoft SDKs", "Azure", "CLI2", "wbin", "az.cmd"),
-            os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft SDKs", "Azure", "CLI2", "wbin", "az.cmd"),
+            os.path.join(
+                os.environ.get("ProgramFiles", ""),
+                "Microsoft SDKs",
+                "Azure",
+                "CLI2",
+                "wbin",
+                "az.cmd",
+            ),
+            os.path.join(
+                os.environ.get("ProgramFiles(x86)", ""),
+                "Microsoft SDKs",
+                "Azure",
+                "CLI2",
+                "wbin",
+                "az.cmd",
+            ),
         ):
             if pat and os.path.isfile(pat):
                 return pat
     return "az"
-
 
 
 VAULT = "koreconfigsa"
@@ -153,7 +167,9 @@ def load_fcmo_env(*, include_service_bus: bool = True) -> dict[str, str]:
     for secret_name, env_name in _KV_SECRETS.items():
         value = _az_kv_get(secret_name)
         if not value:
-            raise RuntimeError(f"Failed to read Key Vault secret '{secret_name}' from {VAULT}")
+            raise RuntimeError(
+                f"Failed to read Key Vault secret '{secret_name}' from {VAULT}"
+            )
         _set_env(env_name, value)
         loaded[env_name] = "<redacted>"
 
@@ -176,7 +192,10 @@ def load_fcmo_env(*, include_service_bus: bool = True) -> dict[str, str]:
 
         eh_conn = _az_kv_get_first(_EH_SECRET_ALIASES)
         if eh_conn:
-            for alias in ("KORENET_EVENTHUB_CONNECTION_STRING", "EVENTHUB_CONNECTION_STRING"):
+            for alias in (
+                "KORENET_EVENTHUB_CONNECTION_STRING",
+                "EVENTHUB_CONNECTION_STRING",
+            ):
                 _set_env(alias, eh_conn)
                 loaded[alias] = "<redacted>"
 
@@ -185,7 +204,9 @@ def load_fcmo_env(*, include_service_bus: bool = True) -> dict[str, str]:
 
 def fcmo_env_status() -> dict[str, Any]:
     """Return readiness snapshot without exposing secret values."""
-    missing = [name for name in _REQUIRED_FOR_FCMO if not os.environ.get(name, "").strip()]
+    missing = [
+        name for name in _REQUIRED_FOR_FCMO if not os.environ.get(name, "").strip()
+    ]
     present = [name for name in _REQUIRED_FOR_FCMO if os.environ.get(name, "").strip()]
     return {
         "vault": VAULT,
@@ -203,9 +224,15 @@ def main() -> None:
     import argparse
     import json
 
-    parser = argparse.ArgumentParser(description="Load FCMO env from Key Vault koreconfigsa")
-    parser.add_argument("--load-env", action="store_true", help="Load env vars into process")
-    parser.add_argument("--status", action="store_true", help="Print env readiness JSON")
+    parser = argparse.ArgumentParser(
+        description="Load FCMO env from Key Vault koreconfigsa"
+    )
+    parser.add_argument(
+        "--load-env", action="store_true", help="Load env vars into process"
+    )
+    parser.add_argument(
+        "--status", action="store_true", help="Print env readiness JSON"
+    )
     args = parser.parse_args()
 
     if args.load_env:

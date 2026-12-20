@@ -1,4 +1,5 @@
 """Read-only TREASURY_DASHBOARD_SPEC execution report generator (non-executable)."""
+
 from __future__ import annotations
 
 import re
@@ -7,9 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 PACK = ROOT / "docs/treasury/sovereign-liquidity"
-_EVIDENCE_BASE = Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+_EVIDENCE_BASE = (
+    Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"])
+    if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    else (ROOT / "evidence")
+)
 EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
-REPORT = (EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK) / "TREASURY_DASHBOARD_SPEC_EXECUTION.md"
+REPORT = (
+    EVIDENCE if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else PACK
+) / "TREASURY_DASHBOARD_SPEC_EXECUTION.md"
 
 SECTION_MARKERS = [
     "## 1. Purpose",
@@ -92,7 +99,9 @@ def main() -> None:
     spendable_gates = "PNR" in spec and "killSwitchArmed" in spec
     read_only_ok = "read-only" in spec.lower()
     fail_closed_ok = "fail-closed" in spec.lower() or "Fail-closed" in spec
-    vault_views_ok = all(v in spec for v in ["Vault VII", "Vault VIII", "Vault IX", "Vault X"])
+    vault_views_ok = all(
+        v in spec for v in ["Vault VII", "Vault VIII", "Vault IX", "Vault X"]
+    )
 
     evidence_artifacts = {
         "vaults/deployed-vs-reserved-v1.json": (
