@@ -1,0 +1,77 @@
+# Sovereign Reserve Bank tenant + rail declaration
+#
+# STATUS: DECLARED, UNPROVISIONED. Provisioning runs through governed runbook
+# RB-SRB-TENANT-ONBOARD-001 (confirmation phrase + PNR preflight + approval envelope).
+# Bank admitted to USETTL 2026-12-20; hosted at Mercantile/LISAZAJJ (ZA).
+
+tenantId: srb
+applicationId: TENANT-SRB
+legalName: Sovereign Reserve Bank
+displayName: Sovereign Reserve Bank
+tenantType: BANK
+status: DECLARED_UNPROVISIONED
+createdBy: OWNER
+createdAt: "2026-12-20"
+posture: OMEGA777_QUANTUM_SOVEREIGN
+
+usettl:
+  bankNodeId: srb
+  pairingId: BAP-SRESERVE-KORE-ZA-001
+  membership: ADMITTED
+  hostBankNodeId: mercantile
+  hostBic: LISAZAJJ
+
+provisioning:
+  runbookRef: config/runbooks/RB-SRB-TENANT-ONBOARD-001.yaml
+  manifestRef: deploy/k8s/srb-tenant.yaml
+  rbacRef: deploy/k8s/mcp-runbook-executor/rbac-srb-tenant-onboard.yaml
+  scriptRef: Scripts/rb_srb_tenant_onboard_001.py
+  state: NOT_EXECUTED
+  requiredParameters:
+    - operatorEmail
+    - workloadIdentityClientId
+    - manifestSha256
+    - executionIntentObject
+
+jurisdictions:
+  - country: ZA
+    regulator: SARB
+    standing: DECLARED
+    rails: [PASA_EFT, RTC, PAYSHAP]
+
+hosts:
+  production:
+    host: srb.korenet.cloud
+    ingress: default/srb-gateway
+    tlsSecret: wildcardcloudcert-fullchain
+    mtlsClientCaSecret: default/srb-mtls-client-ca
+    deployState: pending-onboarding
+  admin:
+    host: srbadmin.korenet.cloud
+    state: DECLARED
+
+security:
+  mtlsRequired: true
+  minimumTlsVersion: "1.3"
+  workloadIdentityRequired: true
+  unifiedJwtRequired: true
+  lickRequired: true
+  secretsSource: Azure Key Vault
+  keyvaultName: koreconfigsa
+  hardcodedCredentialsAllowed: false
+  identity:
+    serviceAccount: default/srb-gateway
+    workloadIdentityClientId: PROVISIONED_AT_RUNBOOK
+    mtlsObjects:
+      - srb-mtls-client-cert
+      - srb-mtls-client-key
+      - srb-mtls-client-ca
+
+railsModules:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
