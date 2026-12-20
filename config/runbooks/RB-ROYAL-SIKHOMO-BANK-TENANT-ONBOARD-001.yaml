@@ -1,0 +1,94 @@
+runbookId: RB-ROYAL-SIKHOMO-BANK-TENANT-ONBOARD-001
+version: "1.1.0"
+status: ACTIVE
+title: Royal Sikhomo Bank Tenant and Rails Onboarding
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ROYAL-SIKHOMO-BANK-TENANT-ONBOARD-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  failClosed: true
+  autoRollbackOnFailure: true
+
+target:
+  applicationId: TENANT-ROYAL-SIKHOMO-BANK
+  institutionName: Royal Sikhomo Bank
+  bankSlug: royal-sikhomo-bank
+  primaryDomain: royal-sikhomo-bank.korenet.cloud
+  adminDomain: royal-sikhomo-bankadmin.korenet.cloud
+  namespace: default
+  deployment: royal-sikhomo-bank-gateway
+
+requiredParameters:
+  - applicationId
+  - institutionName
+  - bankSlug
+  - operatorEmail
+  - workloadIdentityClientId
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - apiBaseUrl
+  - execute
+
+authentication:
+  source: Azure Workload Identity
+  tokenScope: api://korenet-production/.default
+  tokenAlgorithm: RS256
+  tokenPersistence: none
+  tokenLogging: forbidden
+  mtlsMaterialSource: koreconfigsa
+  mtlsObjects:
+    - royal-sikhomo-bank-mtls-client-cert
+    - royal-sikhomo-bank-mtls-client-key
+    - royal-sikhomo-bank-mtls-client-ca
+
+rails:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
+
+verification:
+  - tenantApiSuccessTrue
+  - tenantIdPresent
+  - persistedApplicationIdExact
+  - persistedInstitutionNameExact
+  - persistedBankSlugExact
+  - persistedOperatorEmailExact
+  - persistedDomainsExact
+  - manifestSha256Exact
+  - workloadIdentityClientIdUuid
+  - rs256TokenHeaderExact
+  - gatewayImageDigestExact
+  - gatewayServiceAccountExact
+  - gatewayReadyReplicasTwo
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_royal-sikhomo-bank_tenant_onboard_001.py
+  manifestPath: deploy/k8s/royal-sikhomo-bank-tenant.yaml
+
+outOfScope:
+  - legalEntityAssertion
+  - bicAssignment
+  - accountCreation
+  - corridorActivation
+  - currencyOrLimitAssignment
+  - keyVaultSecretMutation
+  - certificateIssuance
+  - paymentExecution
+  - settlementExecution
+  - ledgerMutation
