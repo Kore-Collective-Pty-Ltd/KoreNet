@@ -772,6 +772,10 @@ const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
   'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
+const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
+  'RB-SMBC-BENEFICIARY-SCREEN-001';
+const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
+  'RB-SMBC-BENEFICIARY-SCREEN-001';
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID =
@@ -8165,6 +8169,66 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
   },
   {
+    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'beneficiaryId',
+      'accountNumber',
+      'beneficiaryName',
+      'swiftCode',
+      'countryCode',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
+  },
+  {
+    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'beneficiaryId',
+      'accountNumber',
+      'beneficiaryName',
+      'swiftCode',
+      'countryCode',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
+  },
+  {
       runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
       title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
       registered: true,
@@ -11991,6 +12055,56 @@ function createMcpServer(): McpServer {
                           exactIdentityObjectIdsRequired: true,
                           risk: 'HIGH',
                           note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+                        },
+            {
+                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+                          executable: true,
+                          executionPath: 'python-script',
+                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
+                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
+                          requiredParams: [
+                            'beneficiaryId',
+                            'accountNumber',
+                            'beneficiaryName',
+                            'swiftCode',
+                            'countryCode',
+                            'executionIntentObject',
+                          ],
+                          optionalParams: ['execute'],
+                          movesMoney: false,
+                          setsCustomerVisible: false,
+                          idempotent: true,
+                          shadowModeOnly: true,
+                          pnrPreflightRequired: true,
+                          approvalEnvelopeRequired: true,
+                          risk: 'HIGH',
+                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
+                        },
+            {
+                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+                          executable: true,
+                          executionPath: 'python-script',
+                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
+                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
+                          requiredParams: [
+                            'beneficiaryId',
+                            'accountNumber',
+                            'beneficiaryName',
+                            'swiftCode',
+                            'countryCode',
+                            'executionIntentObject',
+                          ],
+                          optionalParams: ['execute'],
+                          movesMoney: false,
+                          setsCustomerVisible: false,
+                          idempotent: true,
+                          shadowModeOnly: true,
+                          pnrPreflightRequired: true,
+                          approvalEnvelopeRequired: true,
+                          risk: 'HIGH',
+                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
                         },
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
@@ -17216,6 +17330,26 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
+      }
+    } else if (runbookId === SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_smbc_beneficiary_screen_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review beneficiary screening-registration diagnostics.`);
+      }
+    } else if (runbookId === SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_smbc_beneficiary_screen_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review beneficiary screening-registration diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

@@ -1,0 +1,53 @@
+runbookId: RB-SMBC-BENEFICIARY-SCREEN-001
+version: "1.0.0"
+status: ACTIVE
+title: SMBC Beneficiary Pre-Activation Sanctions Screening Registration
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+
+beneficiary:
+  beneficiaryId: BEN-SMBC-2265267429
+  beneficiaryName: Koichi Tsuda
+  accountNumber: "226-5267429"
+  bankName: Sumitomo Mitsui Banking Corporation
+  branchCode: "226"
+  swiftCode: SMBCJPJT
+  countryCode: JP
+  beneficiaryType: INDIVIDUAL
+  trustStatus: UNVERIFIED
+  kycStatus: UNVERIFIED
+  amlStatus: PENDING
+  sanctionsStatus: PENDING
+  isVerified: false
+  # is_active=1 so the /api/v1/sanc/snapshot feed screens the party continuously
+  # BEFORE activation. Screening coverage only - never payout approval.
+  status: SCREENING_COVERAGE_ONLY
+
+provenance:
+  sourceDocument: owner-chat-bank-details-2026-12-04
+  configRecord: config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
+  ownerAttestation: OWNER_ATTESTED_PENDING_BANK_HANDSHAKE
+  bankSideVerification: OUTSTANDING
+  adhocScreening:
+    screenedAt: "2026-12-20T05:50:00Z"
+    lists: [OFAC-SDN-2026-12-18, UN-SC-CONSOLIDATED-2026-12-20]
+    result: NO_EXACT_MATCH
+    nearMatch: "TSUDA Chikara (OFAC uid 24686, TCO) - different given name, adjudication limited pending DOB/identifiers"
+  gapFixed: >-
+    Beneficiary existed only as config yaml; no fabric.beneficiaries row meant
+    the screening snapshot (WHERE is_active) never covered him.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_smbc_beneficiary_screen_001.py
+  writeGate: fabric-gateway
