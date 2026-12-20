@@ -7,7 +7,9 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.22 AS build
+# Build on glibc (noble): grpc.tools' protoc is a glibc binary and cannot run
+# on musl. Publish is framework-dependent, so the output runs on musl runtime.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["QuantumHandshake.Module/QuantumHandshake.Module.csproj", "QuantumHandshake.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
