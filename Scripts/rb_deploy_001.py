@@ -263,6 +263,7 @@ class ArmClient:
                 f"ARM {method} failed with HTTP {response.status_code}: {detail}"
             )
             error.status_code = response.status_code  # type: ignore[attr-defined]
+            error.safe_detail = f"http-{response.status_code}"  # type: ignore[attr-defined]
             raise error
         return response
 
@@ -312,18 +313,30 @@ def apim_resource(client: ArmClient) -> dict[str, Any] | None:
     return response.json()
 
 
+def _scope_error(message: str, detail: str) -> RuntimeError:
+    error = RuntimeError(message)
+    error.safe_detail = detail  # type: ignore[attr-defined]
+    return error
+
+
 def validate_apim_scope(body: dict[str, Any]) -> None:
     tags = body.get("tags") or {}
     if (
         tags.get("korenet.runbookId") != RUNBOOK_ID
         or tags.get("korenet.deploymentName") != DEPLOYMENT_NAME
     ):
-        raise RuntimeError("Existing APIM is not owned by this runbook deployment")
+        raise _scope_error(
+            "Existing APIM is not owned by this runbook deployment", "ownership-tags"
+        )
     actual_location = re.sub(r"[^a-z0-9]", "", body.get("location", "").lower())
     if actual_location != APIM_LOCATION:
-        raise RuntimeError("Existing APIM location does not match immutable scope")
+        raise _scope_error(
+            "Existing APIM location does not match immutable scope", "location"
+        )
     if body.get("sku", {}).get("name") != APIM_SKU:
-        raise RuntimeError("Existing APIM SKU does not match immutable scope")
+        raise _scope_error(
+            "Existing APIM SKU does not match immutable scope", "sku"
+        )
 
 
 def apim_exists(client: ArmClient) -> bool:
@@ -331,6 +344,12 @@ def apim_exists(client: ArmClient) -> bool:
     if body is None:
         return False
     validate_apim_scope(body)
+    state = str(body.get("properties", {}).get("provisioningState") or "").lower()
+    if state != "succeeded":
+        raise _scope_error(
+            f"Existing APIM provisioningState is {state or 'unknown'}, not Succeeded",
+            f"provisioning-{state or 'unknown'}",
+        )
     return True
 
 
@@ -368,11 +387,15 @@ def wait_for_apim_ready(client: ArmClient) -> dict[str, Any]:
             if state == "succeeded":
                 return body
             if state in APIM_TERMINAL_FAILURE_STATES:
-                raise RuntimeError(f"APIM provisioning ended with {state}")
+                raise _scope_error(
+                    f"APIM provisioning ended with {state}",
+                    f"provisioning-{state}",
+                )
         if time.monotonic() >= deadline:
-            raise RuntimeError(
+            raise _scope_error(
                 "APIM did not reach Succeeded within "
-                f"{APIM_READY_TIMEOUT_SECONDS:.0f}s (last state: {last_state})"
+                f"{APIM_READY_TIMEOUT_SECONDS:.0f}s (last state: {last_state})",
+                f"timeout-last-{last_state}",
             )
         time.sleep(APIM_READY_POLL_INTERVAL_SECONDS)
 
@@ -486,14 +509,31 @@ def execute_phase(correlation_id: str, execute: bool) -> int:
 
     try:
         deployment = deploy(client, payload)
-        apim = wait_for_apim_ready(client)
-    except Exception:
+    except Exception as exc:
         rollback_error = rollback_created_apim(client)
         emit(
             "FAILED",
             correlation_id,
             "APIM deployment failed and rollback was attempted",
+            failureType=type(exc).__name__,
+            failureDetail=str(getattr(exc, "safe_detail", ""))[:120],
+            rollbackAttempted=True,
             rollbackError=rollback_error,
+            **evidence,
+        )
+        return 10
+
+    try:
+        apim = wait_for_apim_ready(client)
+    except Exception as exc:
+        emit(
+            "FAILED",
+            correlation_id,
+            "ARM deployment succeeded but APIM readiness verification failed",
+            failureType=type(exc).__name__,
+            failureDetail=str(getattr(exc, "safe_detail", ""))[:120],
+            deploymentState=deployment.get("properties", {}).get("provisioningState"),
+            rollbackAttempted=False,
             **evidence,
         )
         return 10
