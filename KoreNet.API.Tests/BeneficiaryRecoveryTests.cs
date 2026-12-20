@@ -76,6 +76,18 @@ public class BeneficiaryRecoveryTests
         Assert.Equal(503, unavailable.StatusCode);
     }
 
+    [Theory]
+    [InlineData("INITIATED_AWAITING_BANK_CONFIRMATION")]
+    [InlineData("SETTLED_INTERNAL")]
+    [InlineData("SETTLED")]
+    [InlineData("FAILED")]
+    [InlineData(null)]
+    public void EscrowStatusAloneCannotProveDebit(string? status)
+    {
+        Assert.Null(EscrowStatusController.DebitEvidence(status));
+        Assert.False(EscrowStatusController.DebitEvidence("VAULT_DEBIT_FAILED"));
+    }
+
     [Fact]
     public void CompatibilityRoutesCannotIssueSyntheticEvidence()
     {

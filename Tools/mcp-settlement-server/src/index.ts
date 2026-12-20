@@ -159,6 +159,20 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
+function readError(status: number, path: string, body: string): Error {
+  if (status === 409) {
+    try {
+      const code = JSON.parse(body)?.error;
+      if (['AMBIGUOUS_SETTLEMENT', 'AMBIGUOUS_ESCROW', 'SETTLEMENT_PROJECTION_MISSING'].includes(code)) {
+        return new Error(code === 'SETTLEMENT_PROJECTION_MISSING'
+          ? 'SETTLEMENT_PROJECTION_MISSING: check escrow_getContractStatus by escrow ID. Do not resubmit.'
+          : code);
+      }
+    } catch { /* Never publish error bodies. */ }
+  }
+  return new Error(`KoreNet API error ${status} for ${path.split('?')[0]}`);
+}
+
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
   const token = await getBearerToken();
@@ -166,7 +180,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' };
   if (url.startsWith('https://')) {
     const { status, body } = await httpsGetJson(url, headers);
-    if (status < 200 || status >= 300) throw new Error(`KoreNet API error ${status} for ${path.split('?')[0]}`);
+    if (status < 200 || status >= 300) throw readError(status, path, body);
     // Tolerant parse: body may be plain-text (e.g. "Healthy"); avoid a JSON parse throw.
     if (body.trim().length === 0) return {} as unknown;
     try {
@@ -177,8 +191,9 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   }
   const response = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(8000), redirect: 'error' });
   if (!response.ok) {
+    if (response.status === 409) throw readError(409, path, await response.text());
     await response.body?.cancel();
-    throw new Error(`KoreNet API error ${response.status} for ${path.split('?')[0]}`);
+    throw readError(response.status, path, '');
   }
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
   const text = await response.text();
@@ -193,7 +208,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
-    if (tool === 'settlement.getReleasedToBeneficiary') {
+    if (tool === 'settlement.getReleasedToBeneficiary' || tool === 'settlement.getPendingForPost') {
       const result = data as { source?: string; count?: number; transactions?: unknown[] } | null;
       if (result?.source !== 'settlement_transactions' || !Array.isArray(result.transactions)
           || result.count !== result.transactions.length) {
@@ -277,11 +292,21 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'settlement_getPendingForPost',
-    'Read settlement transactions pending customer/GL post. READ-ONLY.',
-    { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
-    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
-      const corrId = correlationId ?? uuidv4();
-      return readTool('settlement.getPendingForPost', `/v1/settlement/pending_for_post?limit=${limit}`, corrId, { limit });
+    'Read pending customer/GL posts within an authorized vault, amount and currency. READ-ONLY.',
+    {
+      vaultId: z.string().trim().min(1).max(100),
+      amount: z.string().regex(/^(?!0(?:\.0{1,2})?$)(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      uetr: z.string().uuid().optional(),
+      limit: z.number().int().min(1).max(500).default(100),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ vaultId, amount, currency, uetr, limit, correlationId }: {
+      vaultId: string; amount: string; currency: string; uetr?: string; limit: number; correlationId?: string;
+    }) => {
+      const params = new URLSearchParams({ vaultId, amount, currency, limit: String(limit) });
+      if (uetr) params.set('uetr', uetr);
+      return readTool('settlement.getPendingForPost', `/v1/settlement/pending_for_post?${params}`, correlationId ?? uuidv4(), { limit });
     }
   );
 

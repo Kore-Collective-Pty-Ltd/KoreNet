@@ -95,6 +95,11 @@ public class BeneficiaryTests : IDisposable
         p["swiftCode"] = " deutdeff ";
         BeneficiaryRulesEngine.ValidatePayload(p).Should().BeEmpty();
         BeneficiaryRulesEngine.Fingerprint(p).Should().Be(expected);
+        p["bic"] = "DEUTDEFFXXX";
+        BeneficiaryRulesEngine.ValidatePayload(p).Should().BeEmpty();
+        BeneficiaryRulesEngine.Fingerprint(p).Should().Be(expected);
+        p["bic"] = "DEUTDEFF123";
+        BeneficiaryRulesEngine.ValidatePayload(p).Should().Contain("conflicting bank identifier codes");
         p["bic"] = "TESTUS33";
         BeneficiaryRulesEngine.ValidatePayload(p).Should().Contain("conflicting bank identifier codes");
         p.Remove("bic");

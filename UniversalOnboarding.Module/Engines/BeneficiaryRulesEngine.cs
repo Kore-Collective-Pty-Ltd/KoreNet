@@ -119,6 +119,8 @@ public static class BeneficiaryRulesEngine
     private static string[] BankCodes(JsonObject payload) =>
         new[] { "bic", "swift", "bank.bic", "swiftCode" }
             .Select(key => Str(payload, key)).OfType<string>()
+            .Select(code => code.Length == 11 && code.EndsWith("XXX", StringComparison.OrdinalIgnoreCase)
+                ? code[..8] : code)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
     /// <summary>Extract a non-empty trimmed string at a dotted path, else null.</summary>

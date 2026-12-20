@@ -1,5 +1,3 @@
-using Fabric.Data.Repositories;
-using System.Text.Json;
 using System.Security.Claims;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
@@ -20,21 +18,29 @@ public sealed class BeneficiaryReleaseReadController(
 {
     public const string Released = "RELEASED_TO_BENEFICIARY_LEDGER";
 
+    private enum View { Released, PendingPost, Reconcile }
+
+    [HttpGet("/v1/settlement/pending_for_post")]
+    public Task<IActionResult> GetPendingForPost(
+        [FromQuery] string vaultId, [FromQuery] decimal amount, [FromQuery] string currency,
+        [FromQuery] int limit = 100, [FromQuery] Guid? uetr = null, CancellationToken ct = default)
+        => Read(vaultId, amount, currency, limit, View.PendingPost, uetr, ct);
+
     [HttpGet("released-to-beneficiary")]
     public Task<IActionResult> ReleasedToBeneficiary(
         [FromQuery] string vaultId, [FromQuery] decimal amount, [FromQuery] string currency,
         [FromQuery] int limit = 100, [FromQuery] Guid? uetr = null, CancellationToken ct = default)
-        => Read(vaultId, amount, currency, limit, true, uetr, ct);
+        => Read(vaultId, amount, currency, limit, View.Released, uetr, ct);
 
     // Also include pre-release, posted and terminal records when tracing an existing instruction.
     [HttpGet("beneficiary-reconciliation")]
     public Task<IActionResult> Reconcile(
         [FromQuery] string vaultId, [FromQuery] decimal amount, [FromQuery] string currency,
         [FromQuery] Guid? uetr = null, CancellationToken ct = default)
-        => Read(vaultId, amount, currency, 2, false, uetr, ct);
+        => Read(vaultId, amount, currency, 2, View.Reconcile, uetr, ct);
 
     private async Task<IActionResult> Read(string vaultId, decimal amount, string currency,
-        int limit, bool releasedOnly, Guid? uetr, CancellationToken ct)
+        int limit, View view, Guid? uetr, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(vaultId) || vaultId.Length > 100 || vaultId != vaultId.Trim()
             || amount <= 0 || amount != decimal.Round(amount, 2) || limit is < 1 or > 500
@@ -54,26 +60,33 @@ public sealed class BeneficiaryReleaseReadController(
 
             var query = db.SettlementTransactions.AsNoTracking()
                 .Where(t => t.VaultId == vaultId && t.Amount == amount && t.Currency == currency);
-            if (releasedOnly)
-                query = OutstandingReleases(query);
+            if (view == View.Released) query = OutstandingReleases(query);
+            if (view == View.PendingPost)
+                query = query.Where(t => !t.GlPosted && t.PostedAt == null &&
+                    (t.Status == "SETTLEMENT_PENDING_GL_POST" || t.Status == "SETTLED" || t.Status == "BANK_ACCEPTED"));
             if (uetr.HasValue)
             {
                 var key = uetr.Value.ToString("D");
                 query = query.Where(t => t.Uetr == key);
             }
 
-            var rows = await query.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.Id)
+            var rows = await query.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
                 .Take(limit).Select(t => new { t.PaymentId, t.Uetr, t.Status, t.GlPosted,
                     t.PostedAt, t.Amount, t.Currency, t.AccountNumber, t.SettlementReference })
                 .ToListAsync(ct);
 
-            if (IsAmbiguous(releasedOnly, rows.Count))
+            // Escrow and treasury writers can persist before the settlement projection exists.
+            // Never turn a missing projection into a negative escrow or payment finding.
+            if (view == View.Reconcile && rows.Count == 0)
+                return Conflict(new { error = "SETTLEMENT_PROJECTION_MISSING", escrowStatus = "UNKNOWN",
+                    nextRead = "escrow_getContractStatus", correlationId = HttpContext.TraceIdentifier });
+            if (IsAmbiguous(view != View.Reconcile, rows.Count))
                 return Conflict(new { error = "AMBIGUOUS_SETTLEMENT", correlationId = HttpContext.TraceIdentifier });
 
             // An amount or a name alone must never link an escrow to a payment.
             object? escrow = null;
             bool? destinationAllowed = null;
-            if (!releasedOnly && rows.Count == 1)
+            if (view == View.Reconcile && rows.Count == 1)
             {
                 var row = rows[0];
                 if (!string.IsNullOrWhiteSpace(row.AccountNumber) && row.AccountNumber.All(char.IsAsciiDigit))
@@ -104,7 +117,7 @@ public sealed class BeneficiaryReleaseReadController(
                 HttpContext.TraceIdentifier, rows.Count);
             return Ok(new
             {
-                source = "settlement_transactions", count = rows.Count,
+                source = "settlement_transactions", view = view.ToString(), count = rows.Count,
                 transactions = rows.Select(t => new { t.PaymentId, t.Uetr, t.Status, t.Amount,
                     t.Currency, t.SettlementReference, t.GlPosted, t.PostedAt }),
                 escrow, destinationAllowed, bankCreditVerified = (bool?)null,
@@ -121,68 +134,10 @@ public sealed class BeneficiaryReleaseReadController(
     }
 
     [NonAction]
-    public static bool IsAmbiguous(bool releasedOnly, int count) => !releasedOnly && count > 1;
+    public static bool IsAmbiguous(bool queue, int count) => !queue && count > 1;
 
     [NonAction]
     public static IQueryable<SettlementTransactionEntity> OutstandingReleases(
         IQueryable<SettlementTransactionEntity> rows) =>
         rows.Where(t => t.Status == Released && !t.GlPosted && t.PostedAt == null);
-}
-
-[ApiController]
-[Authorize]
-public sealed class PendingSettlementReadController(ILogger<PendingSettlementReadController> logger) : ControllerBase
-{
-    /// <summary>
-    /// Get Pending For Post.
-    /// </summary>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpGet("/v1/settlement/pending_for_post")]
-    public async Task<IActionResult> GetPendingForPost([FromServices] ISettlementTransactionRepository repository,
-        [FromQuery] int limit = 100, CancellationToken ct = default)
-    {
-        try
-        {
-            if (limit is < 1 or > 500) return BadRequest(new { error = "INVALID_LIMIT" });
-            var pendingTransactions = await repository.GetPendingForPostAsync(limit, ct);
-
-            var response = pendingTransactions.Select(t => new
-            {
-                id = t.Id,
-                paymentId = t.PaymentId,
-                status = t.Status,
-                glPosted = t.GlPosted,
-                amount = t.Amount,
-                currency = t.Currency,
-                customerId = t.CustomerId,
-                customerName = t.CustomerName,
-                bankName = t.BankName,
-                bankSwift = t.BankSwift,
-                vaultId = t.VaultId,
-                settlementReference = t.SettlementReference,
-                uetr = t.Uetr,
-                accountNumber = t.AccountNumber,
-                branchCode = t.BranchCode,
-                glAccount = t.GlAccount,
-                description = t.Description,
-                metadata = t.Metadata != null ? JsonSerializer.Deserialize<object>(t.Metadata) : null,
-                createdAt = t.CreatedAt,
-                settledAt = t.SettledAt,
-                retryCount = t.RetryCount
-            }).ToList();
-
-            logger.LogInformation("Retrieved {Count} pending settlements for GL posting", response.Count);
-            return Ok(response);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error retrieving pending settlements");
-            return StatusCode(500, new { error = "Failed to retrieve pending settlements" });
-        }
-    }
 }
