@@ -52,6 +52,11 @@ spec:
           env:
             - name: ENTRA_JWT_AUDIENCE
               value: "df2d2a45-9a91-46f1-aafc-278624be936c"
+            # Optional comma-separated AAD client-id allowlist for POST
+            # /error-relay (the APIM managed identity client id). Empty means
+            # any verified korenet-fleet token may ingest error telemetry.
+            - name: APIM_ERROR_RELAY_CLIENT_IDS
+              value: ""
             - name: TEAMS_TEAM_ID
               valueFrom:
                 configMapKeyRef:
