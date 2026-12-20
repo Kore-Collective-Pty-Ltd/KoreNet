@@ -2969,7 +2969,7 @@ migrationRunnerCron:
   suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261219-f5e24c69fbe-runnerfix"
+    tag: "20261220-ff6505c53f-coverage"
 
 workflow-job:
   enabled: true
