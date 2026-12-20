@@ -134,7 +134,8 @@ def test_privilege_lookup_error_is_not_misreported_as_denial(monkeypatch):
 def test_retired_vault_backfill_fails_closed_on_import():
     tool = (
         Path(__file__).resolve().parents[2]
-        / "Scripts"
+        / "retired"
+        / "pg-scripts"
         / "rb_restore_vault_array_notnull.py"
     )
     spec = importlib.util.spec_from_file_location(

@@ -27,6 +27,10 @@ UETR provenance notes:
     form by the locked template).
 """
 
+raise RuntimeError(
+    "RETIRED: at least one bound source treasury account was removed; this owner-directive paypack batch cannot be regenerated without a fresh reviewed binding."
+)
+
 import hashlib
 import sys
 import uuid
@@ -63,7 +67,7 @@ ZAR_7777777_COMMON = {
     'settlement_type': 'T+0 USETTLE LEDGER SYNC (SYNCED_INTERNAL) - EXTERNAL BANK LEG PENDING',
     'purpose': 'Treasury Settlement - MESH LEDGER SYNC + UNIVERSAL SETTLEMENT',
     'originator_name': 'STANDARD BANK OF SOUTH AFRICA LIMITED - NOSTRO',
-    'originator_account': '421058796',
+    'originator_account': 'REMOVED_SOURCE_ACCOUNT',
     'originator_bank': 'STANDARD BANK OF SOUTH AFRICA LIMITED',
     'originator_swift': 'SBZAZAJJ',
     'originator_branch': '051001',

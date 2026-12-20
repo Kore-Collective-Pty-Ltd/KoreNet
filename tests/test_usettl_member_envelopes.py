@@ -273,7 +273,7 @@ class BuilderTests(unittest.TestCase):
     def test_envelopes_route_to_member_topic(self):
         self.build()
         routing = self.envelope("alpha")["routing"]
-        self.assertEqual((routing["namespace"], routing["topic"]), ("korenet-servicebus", "usettl-member-events"))
+        self.assertEqual((routing["namespace"], routing["topic"]), ("korenet-servicebus-premium", "usettl-member-events"))
 
     def test_publish_sends_every_envelope_with_event_id_and_records_receipt(self):
         self.build()

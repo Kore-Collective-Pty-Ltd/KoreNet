@@ -15,7 +15,7 @@ contract:
 fixedTarget:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
-  namespace: korenet-servicebus
+  namespace: korenet-servicebus-premium
   topic: sentinel-events
   identityName: korenet-fleet-wi-01
   principalId: 0706e7a9-0b17-4d66-b89e-77565c35d73f

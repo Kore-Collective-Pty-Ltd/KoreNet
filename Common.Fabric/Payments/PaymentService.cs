@@ -84,7 +84,7 @@ namespace Common.Fabric.Payments
                     break;
                 case PaymentMethod.AkoPayPayout:
                     paymentResult = await _akoPayPort.ExecutePayoutAsync(new Adapters.AkoPay.AkoPayPayoutRequest(
-                        Reference: request.Trn ?? $"KORE-AKO-{request.Uetr ?? System.Guid.NewGuid().ToString("N")[..12]}",
+                        Reference: request.Trn ?? KoreIdService.OperationalKoreId("AKO", request.Currency),
                         Amount: request.Amount,
                         Currency: request.Currency,
                         Destination: new Adapters.AkoPay.AkoPayDestination(

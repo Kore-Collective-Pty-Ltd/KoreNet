@@ -1,0 +1,118 @@
+{
+  "bindings": {
+    "absa": {
+      "namespace": "bank-absazajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/absa.yaml",
+      "valuesSha256": "df000db236313ffd266fbb4f37fb9c6aec814c776bbdafef72a7787bf7880445"
+    },
+    "african-bank": {
+      "namespace": "bank-afrczajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/african-bank.yaml",
+      "valuesSha256": "078959eab20fc73e03b60b6a414e7d223876aa736ada4d0faba09510f82a2c64"
+    },
+    "bidvest": {
+      "namespace": "bank-bidbzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/bidvest.yaml",
+      "valuesSha256": "0866c55a5da598d7efc8af66f6fe0c0d2115d88fd2811f160bf105222abffc5e"
+    },
+    "capitec": {
+      "namespace": "bank-cablzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/capitec.yaml",
+      "valuesSha256": "5c92c62625e00221996cf0537e588df491f24dcb86e869ccfc3f48845618cf7e"
+    },
+    "discovery": {
+      "namespace": "bank-disczajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/discovery.yaml",
+      "valuesSha256": "dbfe34b80306d3994b617d8bda83437bae6fda89930ee3812253e0c3b70f4f12"
+    },
+    "eml-mutual": {
+      "namespace": "bank-emlmzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/eml-mutual.yaml",
+      "valuesSha256": "1eceff8d7d965d3f6294c9a20e019704e439f00612118a0d1af01aa0d8771f0d"
+    },
+    "fnb": {
+      "namespace": "bank-firnzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/fnb.yaml",
+      "valuesSha256": "42c1a0e97d28bf40445d5d0ed9491c5ec736490aebac32f5a137660bbadfd8c6"
+    },
+    "grindrod": {
+      "namespace": "bank-gridzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/grindrod.yaml",
+      "valuesSha256": "d493878983f7277b9593243987754f74f1cc12a43892338ce1264bea1f21372c"
+    },
+    "investec": {
+      "namespace": "bank-iveszajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/investec.yaml",
+      "valuesSha256": "25ed7a48a80544e12062b6b5009c91033419ab0a67e622c2e03a2c4f9d377fde"
+    },
+    "ithala": {
+      "namespace": "bank-ithlzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/ithala.yaml",
+      "valuesSha256": "109e4d140e5ef0636f87bb41c7306d02c436cc2c29f51b8e397fdffeab4bce9e"
+    },
+    "mercantile": {
+      "namespace": "bank-lisazajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/mercantile.yaml",
+      "valuesSha256": "a5abbcfcf5d0cb8b673d199943cd59c40d1b02e3b4fd87dab768ea7b316ad24b"
+    },
+    "nedbank": {
+      "namespace": "bank-nedszajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/nedbank.yaml",
+      "valuesSha256": "3f8440f6fc02bd6bd290f82dea4b88f4843d468b0eb7a3124cca9d0e88f0f535"
+    },
+    "postbank": {
+      "namespace": "bank-poskzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/postbank.yaml",
+      "valuesSha256": "00beeec96d8337fc385ddeec449c9ecb0211ce181d99a048d4e111db86dc6dfe"
+    },
+    "sarb": {
+      "namespace": "bank-sarbzajp",
+      "valuesPath": "Infrastructure/edge-nodes/configs/sarb.yaml",
+      "valuesSha256": "c167b0961315a277b939ae4a40d2c2b8fb1861c3365863744d1f5fb9f31b0290"
+    },
+    "sasfin": {
+      "namespace": "bank-sasfzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/sasfin.yaml",
+      "valuesSha256": "161edc43e3077bc22041f2216d92fe64053949fd5d0990eba5c98549ab2ddf2f"
+    },
+    "standard_bank": {
+      "namespace": "bank-sbzazajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/standard_bank.yaml",
+      "valuesSha256": "3b47e19bdb50bf1a463c6fc733490e241db180ca9fe26181437c74da953d7527"
+    },
+    "standardchartered": {
+      "namespace": "bank-scblzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/standardchartered.yaml",
+      "valuesSha256": "63cc2bc2b809fea8cc5281fa6cec988056f9169ddc0755528957e67a9b030529"
+    },
+    "stanlib": {
+      "namespace": "bank-slibzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/stanlib.yaml",
+      "valuesSha256": "534c69ca8167aeef0cb60434e9c16696fd1c744356112155b50df441ffda06c3"
+    },
+    "tymebank": {
+      "namespace": "bank-cbzazajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/tymebank.yaml",
+      "valuesSha256": "360600218714760393636ca948388379f5f69e43d41ceb5111aec9079c0b1ea4"
+    },
+    "ubank": {
+      "namespace": "bank-ubanzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/ubank.yaml",
+      "valuesSha256": "efcb82bad8b3951fa402c5bbaed9e012a95e02973327a0c4804655275a81b71f"
+    },
+    "zerobank": {
+      "namespace": "bank-zermzajj",
+      "valuesPath": "Infrastructure/edge-nodes/configs/zerobank.yaml",
+      "valuesSha256": "926aaacae983d4bb231ef712bc9a2713128b63e307505be0fa2a0e52ae59dcfc"
+    }
+  },
+  "executionIntentObject": {
+    "runbookId": "RB-SA-BANK-EDGE-ALL-RECONCILE-001",
+    "requestedAction": "RECONCILE_SA_BANK_EDGE_STACKS",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "submitsBankInstructions": false,
+    "executeMode": false
+  },
+  "execute": false
+}

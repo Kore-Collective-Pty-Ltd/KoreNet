@@ -47,7 +47,7 @@
         "consumer_group": "nostro-fx-monitor",
         "bootstrap_servers": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-BOOTSTRAP-SERVERS)",
         "sasl_username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-SASL-USERNAME)",
-        "sasl_password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-SASL-PASSWORD)"
+        "sasl_password": "<redacted:rotate>"
       }
     },
     "stuck_tx_retry": {
@@ -376,7 +376,7 @@
         "host": "smtp.office365.com",
         "port": 587,
         "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SMTP-USERNAME)",
-        "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SMTP-PASSWORD)"
+        "password": "<redacted:rotate>"
       }
     },
     "escalation_policy": [
@@ -406,7 +406,7 @@
       "elasticsearch_url": "https://elk.korenet.cloud:9200",
       "elasticsearch_credentials": {
         "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/ELK-USERNAME)",
-        "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/ELK-PASSWORD)"
+        "password": "<redacted:rotate>"
       }
     }
   },
@@ -417,7 +417,7 @@
       "port": 5432,
       "database": "nostro_recon_za",
       "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-RECON-DB-USER)",
-      "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-RECON-DB-PASSWORD)",
+      "password": "<redacted:rotate>",
       "ssl_mode": "require",
       "connection_pool": {
         "min_size": 5,
@@ -580,7 +580,7 @@
       "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-API-TOKEN --value \"<generate-secure-token>\"",
       "",
       "# Reconciliation Database URI",
-      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-URI --value \"postgresql://nostro_user:secure_password@korenet-postgres.postgres.database.azure.com:5432/nostro_recon_za?sslmode=require\"",
+      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-URI --value \"postgresql://nostro_user:<redacted:rotate>@korenet-postgres.postgres.database.azure.com:5432/nostro_recon_za?sslmode=require\"",
       "",
       "# Reconciliation Database Credentials",
       "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-USER --value \"nostro_recon_admin\"",

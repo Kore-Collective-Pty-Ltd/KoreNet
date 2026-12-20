@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "smbc-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -68,8 +74,13 @@
       "pointer": "/members/61"
     },
     {
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "sha256": "b399e51c8822d9ccba8667a8ad6b34af49428db5fe6612e505572ecab5c1ff0e",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-japanwest.banks.json",
-      "sha256": "52ee50806368d4d5f3b5ce1f3811e6824b6de10cc818505069a934bb14f83622",
+      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=smbc-agent-node]"
     }
@@ -84,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "smbc",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "2d8fd122a628fe3e06f6b0777df59bcf2b688ed82710ca17c5985328cb844fa7"
+  "eventId": "c3b058e7-f641-5ca6-a4e4-0cb0aa4483f6",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "04d977d5b6030ae83c1ea1d204e9a275f32cc495568b81ec23d0e959252bc696"
 }

@@ -17,6 +17,7 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         {{- include "korevault.labels" . | nindent 8 }}
         app.kubernetes.io/component: worker
     spec:
@@ -27,9 +28,13 @@ spec:
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           env:
+            - name: Teams__ApprovalPersistence__ExpectedDatabase
+              value: KoreNetProd
             {{- include "korevault.secretEnv" . | nindent 12 }}
-            {{- with .Values.env }}
-            {{- toYaml . | nindent 12 }}
+            {{- range $item := .Values.env }}
+            {{- if ne $item.name "Teams__ApprovalPersistence__ExpectedDatabase" }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
             {{- end }}
           {{- with .Values.envFromSecrets }}
           envFrom:

@@ -13,17 +13,17 @@ signatureAccount:
   currency: ZAR
   status: ACTIVE
 treasuryAccount:
-  accountId: SOV-SBZAZAJJ-421058796
-  accountNumber: "421058796"
+  accountId: ""
+  accountNumber: ""
   vaultId: STANDBANK_ZAR_CORRIDOR
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
   accountTier: SOVEREIGN_CORRIDOR
-  status: ACTIVE
+  status: DISABLED
 pairing:
   direction: SIGNATURE_TO_TREASURY
   settlementMode: T+0
-  sweepEnabled: true
-  autoReconciliation: true
+  sweepEnabled: false
+  autoReconciliation: false
   coreLedgerEndpoint: /api/v1/admin/treasury/link-account
   vaultPairingConfig: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
   emergencyPayrollConfig: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
