@@ -2064,6 +2064,11 @@ async function dispatchSimplePythonRunbookAsync(
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
   const approvalEnvelopeJson = typeof approvalContext === 'string' ? approvalContext : undefined;
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
+  // The handler-level markBusy uses the generic 30-minute budget, but this
+  // dispatch may carry a longer timeout (e.g. the 2h all-bank reconcile). Re-mark
+  // with the real budget so the liveness sentinel does not report busy-overrun —
+  // and fail the pod's liveness probe — while a legitimately long run is alive.
+  livenessSentinel?.markBusy(runbookId, timeoutMs);
   return normalizeGadgetGrantDispatch(runbookId, correlationId, await runAsyncProcess('python', [scriptPath, ...cliArgs], {
     cwd: REPO_ROOT,
     timeoutMs,
