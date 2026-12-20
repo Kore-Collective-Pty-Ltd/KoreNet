@@ -1,3 +1,0 @@
-trigger: redeploy to recover from 503 Application Error
-timestamp: 2025-08-25T06:40:15Z
-reason: trigger GitHub Actions korenet-api-appservice.yml to redeploy latest main
