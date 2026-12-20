@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 
-MODULE_PATH = Path(__file__).parents[2] / "Scripts" / "rb_sa_bank_edge_all_reconcile_001.py"
+MODULE_PATH = (
+    Path(__file__).parents[2] / "Scripts" / "rb_sa_bank_edge_all_reconcile_001.py"
+)
 SPEC = importlib.util.spec_from_file_location("sa_bank_edge_all_reconcile", MODULE_PATH)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -51,8 +53,17 @@ def test_all_twenty_one_bindings_are_required_and_hash_bound():
 
 
 def test_execution_intent_rejects_money_or_bank_instructions():
-    for field, value in [("movesMoney", True), ("submitsBankInstructions", True), ("verificationOnly", True)]:
-        assert MODULE.validate_intent({**parameters()["executionIntentObject"], field: value}) is None
+    for field, value in [
+        ("movesMoney", True),
+        ("submitsBankInstructions", True),
+        ("verificationOnly", True),
+    ]:
+        assert (
+            MODULE.validate_intent(
+                {**parameters()["executionIntentObject"], field: value}
+            )
+            is None
+        )
 
 
 def test_binding_digest_change_is_rejected():
@@ -73,10 +84,18 @@ def test_dry_run_never_calls_helm_upgrade(monkeypatch, capsys):
         }
         for slug, namespace in MODULE.STACKS.BANKS.items()
     }
-    monkeypatch.setattr(MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: (plan, temporary))
-    monkeypatch.setattr(MODULE.STACKS, "ensure_kubeconfig", lambda *args, **kwargs: None)
-    monkeypatch.setattr(MODULE.STACKS, "write_evidence", lambda *args: Path("evidence.json"))
-    monkeypatch.setattr(MODULE.STACKS, "helm_upgrade", lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr(
+        MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: (plan, temporary)
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "ensure_kubeconfig", lambda *args, **kwargs: None
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "write_evidence", lambda *args: Path("evidence.json")
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "helm_upgrade", lambda *args, **kwargs: calls.append(args)
+    )
     environment(monkeypatch, parameters())
     assert MODULE.main() == 0
     assert calls == []
@@ -96,13 +115,35 @@ def test_execute_mode_calls_helm_upgrade_per_bank(monkeypatch, capsys):
         }
         for slug, namespace in MODULE.STACKS.BANKS.items()
     }
-    monkeypatch.setattr(MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: (plan, temporary))
-    monkeypatch.setattr(MODULE.STACKS, "ensure_kubeconfig", lambda *args, **kwargs: None)
-    monkeypatch.setattr(MODULE.STACKS, "write_evidence", lambda *args: Path("evidence.json"))
-    monkeypatch.setattr(MODULE.STACKS, "helm_release_state", lambda *args, **kwargs: {"status": "deployed", "storageDriver": "configmap", "revision": "1"})
-    monkeypatch.setattr(MODULE.STACKS, "read_yaml_file", lambda path: {"bank": {"slug": "x"}})
-    monkeypatch.setattr(MODULE.STACKS, "helm_upgrade", lambda *args, **kwargs: calls.append(kwargs))
-    monkeypatch.setattr(MODULE.STACKS, "verify_bank", lambda *args: {"namespace": args[1], "helmStatus": "deployed"})
+    monkeypatch.setattr(
+        MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: (plan, temporary)
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "ensure_kubeconfig", lambda *args, **kwargs: None
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "write_evidence", lambda *args: Path("evidence.json")
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS,
+        "helm_release_state",
+        lambda *args, **kwargs: {
+            "status": "deployed",
+            "storageDriver": "configmap",
+            "revision": "1",
+        },
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "read_yaml_file", lambda path: {"bank": {"slug": "x"}}
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS, "helm_upgrade", lambda *args, **kwargs: calls.append(kwargs)
+    )
+    monkeypatch.setattr(
+        MODULE.STACKS,
+        "verify_bank",
+        lambda *args: {"namespace": args[1], "helmStatus": "deployed"},
+    )
     params = parameters()
     params["executionIntentObject"]["executeMode"] = True
     params["execute"] = True
@@ -115,8 +156,12 @@ def test_execute_mode_calls_helm_upgrade_per_bank(monkeypatch, capsys):
 
 def test_executor_approval_envelope_is_not_read_or_asserted(monkeypatch):
     environment(monkeypatch, parameters())
-    monkeypatch.setenv("KORENET_APPROVAL_ENVELOPE_JSON", json.dumps({"signature": "test-only"}))
-    assert "KORENET_APPROVAL_ENVELOPE_JSON" not in Path(MODULE_PATH).read_text(encoding="utf-8")
+    monkeypatch.setenv(
+        "KORENET_APPROVAL_ENVELOPE_JSON", json.dumps({"signature": "test-only"})
+    )
+    assert "KORENET_APPROVAL_ENVELOPE_JSON" not in Path(MODULE_PATH).read_text(
+        encoding="utf-8"
+    )
 
 
 def test_confirmation_mismatch_never_prepares_plan(monkeypatch):
@@ -125,7 +170,9 @@ def test_confirmation_mismatch_never_prepares_plan(monkeypatch):
     monkeypatch.setenv("KORENET_CORRELATION_ID", "test")
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", "wrong")
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters()))
-    monkeypatch.setattr(MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: called.append(True))
+    monkeypatch.setattr(
+        MODULE.STACKS, "prepare_plan", lambda *args, **kwargs: called.append(True)
+    )
     assert MODULE.main() == 2
     assert called == []
 
