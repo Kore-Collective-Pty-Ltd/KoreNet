@@ -669,7 +669,9 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
 
 def _use_lick_signing(headers: Dict[str, str], path: str) -> bool:
     # Welcome-pack core onboarding must carry LICK through ingress even when JWT is present.
-    if path.startswith("/api/onboard") or path.startswith("/api/intake"):
+    # Open-banking reads also require LICK headers server-side (401 lick_auth_required without them).
+    if (path.startswith("/api/onboard") or path.startswith("/api/intake")
+            or path.startswith("/api/open-banking") or path.startswith("/api/v1/open-banking")):
         return True
     if headers.get("Authorization"):
         return False
