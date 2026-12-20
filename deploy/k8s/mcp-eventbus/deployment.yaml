@@ -35,7 +35,7 @@ spec:
       containers:
         - name: mcp-eventbus
           # IMAGE: Set by deploy workflow — e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
-          image: "korenetsacr.azurecr.io/mcp/eventbus:77.7.7@sha256:452239ed2c3eafee9a21a63d4098a2d33e448882d18ec189fb7a43624eb8a677"
+          image: "korenetsacr.azurecr.io/mcp/eventbus:error-relay-20261220@sha256:4bc21aa72da315cad2d17c8835f38baf286f2b70213a6f21b47fcdc33af18b43"
           imagePullPolicy: Always
 
           ports:
