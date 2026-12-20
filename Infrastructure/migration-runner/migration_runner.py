@@ -385,6 +385,23 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     # not live SQL Server schema sources and must not fail the coverage gate.
     "retired/pg-deploy-db-migrations/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
     "retired/pg-deploy-db-postgres/postgres/migrations": "retired PostgreSQL deployment migrations retained for provenance only; excluded from SQL Server bulk execution",
+    # Nested duplicate trees committed at repo root. kapi-ctx/ and ubctx/ mirror
+    # canonical service/schema sources already scanned or deferred at their
+    # top-level paths; the copies own no independent schema and must never
+    # execute a second time. Parent entries cover their grants/rollback/EF/
+    # SqlServer subdirectories through the prefix rule.
+    "kapi-ctx/Sentinel/KoreNet.Sentinel.Worker/Migrations": "nested duplicate of Sentinel/KoreNet.Sentinel.Worker/Migrations (kapi-ctx tree)",
+    "kapi-ctx/services/crm-portal/migrations": "nested duplicate of services/crm-portal/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/fnb-agent-node/migrations": "nested duplicate of services/fnb-agent-node/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/golden-age-system/migrations": "nested duplicate of services/golden-age-system/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/inward-confirmation-ingestor/db/migrations": "nested duplicate of services/inward-confirmation-ingestor/db/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/ncd-portal/migrations": "nested duplicate of services/ncd-portal/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/payment-confirmation-fabric/pcf/migrations": "nested duplicate of services/payment-confirmation-fabric/pcf/migrations (kapi-ctx tree)",
+    "kapi-ctx/services/tier-one-trading/migrations": "nested duplicate of services/tier-one-trading/migrations (kapi-ctx tree)",
+    "kapi-ctx/src/KoreNet.Data/Migrations/Scripts": "nested duplicate of src/KoreNet.Data/Migrations/Scripts (kapi-ctx tree)",
+    "kapi-ctx/src/KoreNet.Ksscp/Persistence/Migrations": "nested duplicate of src/KoreNet.Ksscp/Persistence/Migrations (kapi-ctx tree)",
+    "kapi-ctx/src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations": "nested duplicate of the canonical Payments.SA persistence migrations (kapi-ctx tree)",
+    "ubctx/Fabric.Data/Migrations": "nested duplicate of Fabric.Data/Migrations (ubctx tree); canonical source already scanned",
 }
 
 
@@ -400,6 +417,13 @@ def find_sql_migration_dirs(root: str) -> List[str]:
         "_publish",
         ".artifacts",
         "helm",
+        # Context-dump trees committed at repo root (build/ACR artifacts and
+        # nested repo copies) - mirrors of canonical sources, never schema owners.
+        "kapi-ctx",
+        "kapi-ctx2",
+        "ubctx",
+        "_acr-ctx",
+        "_exec-buildctx",
     )
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip]
@@ -432,11 +456,15 @@ def assert_sql_source_coverage(root: str) -> None:
 def find_ef_migration_owners(root: str, max_depth: int = 5) -> Dict[str, int]:
     """Directories owning EF migrations, keyed by the project dir relative to root."""
     owners: Dict[str, int] = {}
+    # Context-dump trees committed at repo root (build/ACR artifacts and nested
+    # repo copies). They mirror canonical sources and own no schema of their own;
+    # walking them only produces duplicate-coverage noise at the gate.
+    artifact_trees = {"kapi-ctx", "kapi-ctx2", "ubctx", "_acr-ctx", "_exec-buildctx"}
     skip = {"bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts"}
     root_depth = root.rstrip(os.sep).count(os.sep)
 
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in skip]
+        dirnames[:] = [d for d in dirnames if d not in skip and d not in artifact_trees]
         if dirpath.count(os.sep) - root_depth >= max_depth:
             dirnames[:] = []
             continue
