@@ -211,6 +211,37 @@ def test_failed_new_deployment_attempts_bounded_rollback(monkeypatch, capsys) ->
     assert "deploy failed" not in json.dumps(event)
 
 
+def test_execute_verification_failure_does_not_rollback(monkeypatch, capsys) -> None:
+    configure_environment(monkeypatch, execute=True)
+    configure_successful_preflight(monkeypatch)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda client, payload: {"properties": {"provisioningState": "Succeeded"}},
+    )
+    monkeypatch.setattr(
+        RUNBOOK,
+        "wait_for_apim_ready",
+        lambda client: (_ for _ in ()).throw(
+            RuntimeError("APIM provisioning ended with failed")
+        ),
+    )
+    rollback_calls: list[str] = []
+    monkeypatch.setattr(
+        RUNBOOK,
+        "rollback_created_apim",
+        lambda client: rollback_calls.append(RUNBOOK.APIM_NAME) or None,
+    )
+
+    assert RUNBOOK.main() == 10
+    assert rollback_calls == []
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "FAILED"
+    assert event["rollbackAttempted"] is False
+    assert event["failureType"] == "RuntimeError"
+    assert "deploy failed" not in json.dumps(event)
+
+
 def test_preflight_failure_blocks_before_deploy(monkeypatch, capsys) -> None:
     configure_environment(monkeypatch, execute=True)
     monkeypatch.setattr(
@@ -275,6 +306,7 @@ def test_existing_apim_requires_runbook_ownership_tags() -> None:
                     "location": RUNBOOK.APIM_LOCATION,
                     "sku": {"name": RUNBOOK.APIM_SKU},
                     "tags": self.tags,
+                    "properties": {"provisioningState": "Succeeded"},
                 },
             )
 
@@ -300,6 +332,7 @@ def test_existing_apim_requires_runbook_ownership_tags() -> None:
                         "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
                         "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
                     },
+                    "properties": {"provisioningState": "Succeeded"},
                 },
             )
 
@@ -316,11 +349,30 @@ def test_existing_apim_requires_runbook_ownership_tags() -> None:
                         "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
                         "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
                     },
+                    "properties": {"provisioningState": "Succeeded"},
                 },
             )
 
     with pytest.raises(RuntimeError, match="location does not match"):
         RUNBOOK.apim_exists(WrongLocationClient({}))
+
+    class NotReadyClient(Client):
+        def request(self, *args, **kwargs):
+            return FakeResponse(
+                200,
+                {
+                    "location": RUNBOOK.APIM_LOCATION,
+                    "sku": {"name": RUNBOOK.APIM_SKU},
+                    "tags": {
+                        "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+                        "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+                    },
+                    "properties": {"provisioningState": "Failed"},
+                },
+            )
+
+    with pytest.raises(RuntimeError, match="not Succeeded"):
+        RUNBOOK.apim_exists(NotReadyClient({}))
     with pytest.raises(RuntimeError, match="deletion"):
         RUNBOOK.validate_what_if_changes(
             {
