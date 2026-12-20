@@ -198,7 +198,7 @@ var apiPolicyXml = '''
         <value>application/json</value>
       </set-header>
       <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
-      <body>@{
+      <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
         relayPayload["correlationId"] = context.CorrelationId;
@@ -218,7 +218,7 @@ var apiPolicyXml = '''
           relayPayload["lastError"] = errorDetail;
         }
         return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
-      }</body>
+      }</set-body>
     </send-request>
   </on-error>
 </policies>
@@ -276,7 +276,7 @@ var v13ApiPolicyXml = '''
         <value>application/json</value>
       </set-header>
       <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
-      <body>@{
+      <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
         relayPayload["correlationId"] = context.CorrelationId;
@@ -296,7 +296,7 @@ var v13ApiPolicyXml = '''
           relayPayload["lastError"] = errorDetail;
         }
         return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
-      }</body>
+      }</set-body>
     </send-request>
   </on-error>
 </policies>
@@ -349,7 +349,7 @@ var ecosystemApiPolicyXml = '''
         <value>application/json</value>
       </set-header>
       <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
-      <body>@{
+      <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
         relayPayload["correlationId"] = context.CorrelationId;
@@ -369,7 +369,7 @@ var ecosystemApiPolicyXml = '''
           relayPayload["lastError"] = errorDetail;
         }
         return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
-      }</body>
+      }</set-body>
     </send-request>
   </on-error>
 </policies>
