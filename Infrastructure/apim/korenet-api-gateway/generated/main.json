@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "16010361803431506563"
+      "templateHash": "15102293620701837082"
     }
   },
   "definitions": {
@@ -149,7 +149,7 @@
     },
     "errorRelayUrl": {
       "type": "string",
-      "defaultValue": "https://mcp-eventbus.korenet.cloud/error-relay",
+      "defaultValue": "https://mcp-eventbus-relay.korenet.cloud/error-relay",
       "metadata": {
         "description": "HTTPS URL of the KoreNet.API gateway error-relay endpoint that receives APIM on-error events."
       }

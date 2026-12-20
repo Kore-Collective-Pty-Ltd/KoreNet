@@ -30,5 +30,5 @@ param diagnosticSamplingPercentage = 25
 
 // APIM on-error managed-identity relay into KoreNet.API
 // (api/v1/gateway/error-relay -> korenet-infrastructure-errors).
-param errorRelayUrl = 'https://mcp-eventbus.korenet.cloud/error-relay'
+param errorRelayUrl = 'https://mcp-eventbus-relay.korenet.cloud/error-relay'
 param errorRelayTokenResource = 'api://korenet-fleet'

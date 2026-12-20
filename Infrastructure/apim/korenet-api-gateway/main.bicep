@@ -60,7 +60,7 @@ param dotnetRuntimeVersion string = '10.0'
 param pythonRuntimeVersion string = '3.11'
 
 @description('HTTPS URL of the KoreNet.API gateway error-relay endpoint that receives APIM on-error events.')
-param errorRelayUrl string = 'https://mcp-eventbus.korenet.cloud/error-relay'
+param errorRelayUrl string = 'https://mcp-eventbus-relay.korenet.cloud/error-relay'
 
 @description('AAD resource identifier the APIM managed identity requests a token for when calling the error relay.')
 param errorRelayTokenResource string = 'api://korenet-fleet'

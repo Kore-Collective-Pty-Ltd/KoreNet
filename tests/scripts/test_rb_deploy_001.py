@@ -136,7 +136,7 @@ def test_error_relay_preflight_preserves_correlation_id(monkeypatch) -> None:
 
     monkeypatch.setenv(
         "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL",
-        "https://mcp-eventbus.korenet.cloud/error-relay/readyz",
+        "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz",
     )
     monkeypatch.setattr(RUNBOOK.requests, "get", get)
 
@@ -356,7 +356,7 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
         RUNBOOK.EXPECTED_ARTIFACT_SHA256
     )
     assert config["implementation"]["scriptPath"] == "Scripts/rb_deploy_001.py"
-    relay_url = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+    relay_url = "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz"
     assert "name: ENTRA_JWT_AUDIENCE" in eventbus_deployment
     # Tokens scoped api://korenet-fleet/.default carry aud=<client id>, not the
     # identifier URI — see deploy/k8s/mcp-eventbus/README.md.
