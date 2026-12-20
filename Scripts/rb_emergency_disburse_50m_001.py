@@ -384,12 +384,23 @@ def check_koresafe_wallet_seal() -> Dict[str, Any]:
         result["status"] = "FAIL"
         result["problem"] = problem
         return result
-    # Keygen evidence must exist — declaration is not funding.
-    candidates = sorted(
-        EVIDENCE_DIR.glob(KEYGEN_EVIDENCE_GLOB),
-        key=lambda p: p.stat().st_mtime if p.is_file() else 0,
-        reverse=True,
-    )
+    # Keygen evidence must exist — declaration is not funding. Check the
+    # dedicated small subdir first: a glob over the evidence share root can
+    # take tens of minutes on large shares and exhaust the executor timeout.
+    search_dirs = [EVIDENCE_DIR / "koresafe-keygen", EVIDENCE_DIR]
+    candidates = []
+    seen = set()
+    for search_dir in search_dirs:
+        for path in sorted(
+            search_dir.glob(KEYGEN_EVIDENCE_GLOB),
+            key=lambda p: p.stat().st_mtime if p.is_file() else 0,
+            reverse=True,
+        ):
+            if path not in seen:
+                seen.add(path)
+                candidates.append(path)
+        if candidates:
+            break
     found = None
     for path in candidates:
         try:
