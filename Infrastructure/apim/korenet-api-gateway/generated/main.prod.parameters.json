@@ -67,6 +67,12 @@
     },
     "diagnosticSamplingPercentage": {
       "value": 25
+    },
+    "errorRelayUrl": {
+      "value": "https://mcp-eventbus.korenet.cloud/error-relay"
+    },
+    "errorRelayTokenResource": {
+      "value": "api://korenet-fleet"
     }
   }
 }
