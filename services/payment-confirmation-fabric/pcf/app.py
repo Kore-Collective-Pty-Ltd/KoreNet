@@ -15,6 +15,9 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 
 from __future__ import annotations
 
+import logging
+import os
+import threading
 from dataclasses import asdict
 from uuid import uuid4
 
@@ -27,8 +30,116 @@ from .finality_vector import build_finality_vector
 from .profiles import profile_for_payment
 from .state_mssql import STATE as OPERATIONAL_STATE
 
+logger = logging.getLogger("pcf.app")
+
 app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.3.0")
 app.include_router(ledger_api.router)
+
+
+class _PersistentSqlProbe:
+    """Thread-safe, long-lived SQL connection used only for readiness probes.
+
+    Azure SQL logins from the eastus cluster to korenet-sql-san-prod are
+    intermittent and can take tens of seconds even though an established
+    connection answers schema probes in milliseconds.  Opening fresh writer
+    and reader connections inside every ten-second Kubernetes probe made that
+    transient login behaviour a readiness outage.  This probe keeps the
+    established connections warm, serializes access because pyodbc connections
+    are not thread-safe, and discards/reopens a connection after any error.
+    It is never used for evidence reads or state writes.
+    """
+
+    def __init__(self, connect):
+        self._connect = connect
+        self._connection = None
+        self._lock = threading.Lock()
+
+    def _discard_unlocked(self) -> None:
+        connection, self._connection = self._connection, None
+        if connection is not None:
+            try:
+                connection.close()
+            except Exception:
+                pass
+
+    def reset(self) -> None:
+        with self._lock:
+            self._discard_unlocked()
+
+    def run(self, check):
+        with self._lock:
+            if self._connection is None:
+                self._connection = self._connect()
+            try:
+                return check(self._connection)
+            except Exception:
+                self._discard_unlocked()
+                raise
+
+
+def _evidence_probe_connect():
+    return source_factory.connect(
+        timeout_s=int(os.environ.get("PCF_SQL_READYZ_TIMEOUT_S", "8"))
+    )
+
+
+_EVIDENCE_SQL_PROBE = _PersistentSqlProbe(_evidence_probe_connect)
+_OPERATIONAL_SQL_PROBE = None
+_OPERATIONAL_SQL_PROBE_STORE = None
+
+
+def _check_evidence_probe(connection, outcome=None) -> None:
+    cursor = connection.cursor()
+    try:
+        if cursor.execute("SELECT 1").fetchone()[0] != 1:
+            raise RuntimeError("PCF SQL evidence connectivity probe failed")
+        if outcome is not None:
+            outcome["reachable"] = True
+    finally:
+        cursor.close()
+    source_factory.adapter().check_read_schema(connection)
+    # pyodbc connections default to manual transaction mode.  End the
+    # read-only probe transaction so the warm connection never holds locks.
+    connection.rollback()
+
+
+def _operational_probe():
+    global _OPERATIONAL_SQL_PROBE, _OPERATIONAL_SQL_PROBE_STORE
+    store = OPERATIONAL_STATE.store()
+    if _OPERATIONAL_SQL_PROBE is None or _OPERATIONAL_SQL_PROBE_STORE is not store:
+        if _OPERATIONAL_SQL_PROBE is not None:
+            _OPERATIONAL_SQL_PROBE.reset()
+        _OPERATIONAL_SQL_PROBE = _PersistentSqlProbe(store.connect)
+        _OPERATIONAL_SQL_PROBE_STORE = store
+    return store, _OPERATIONAL_SQL_PROBE
+
+
+def _check_operational_probe(store, connection) -> None:
+    store.check_ready(connection)
+    # State operations use manual transactions; this probe is read-only and
+    # must leave no transaction open on its warm connection.
+    connection.rollback()
+
+
+def _reset_sql_probes() -> None:
+    """Test and shutdown hook: close warm probe connections without touching traffic connections."""
+    _EVIDENCE_SQL_PROBE.reset()
+    if _OPERATIONAL_SQL_PROBE is not None:
+        _OPERATIONAL_SQL_PROBE.reset()
+
+
+def _verify_sql_evidence_store() -> None:
+    """Live-verify every SQL side of the durable evidence path.
+
+    This is intentionally more than configuration validation: the read-only
+    evidence schema, ledger writer and ledger reader each prove connectivity,
+    database identity and schema shape.  No evidence row is read or written.
+    """
+    # This validates and warms the same persistent probe connection used by
+    # /readyz.  The factory applies the bounded source_factory login-retry
+    # policy while the resulting established connection stays warm.
+    _EVIDENCE_SQL_PROBE.run(_check_evidence_probe)
+    ledger_api.STORE.assert_durable_ready()
 
 
 @app.on_event("startup")
@@ -54,7 +165,26 @@ def _start_watch():
             "PCF requires SQL evidence storage and a dedicated SQL ledger writer before startup"
         )
     try:
-        OPERATIONAL_STATE.store().assert_ready()
+        _verify_sql_evidence_store()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_SQL_EVIDENCE_STORE_UNAVAILABLE", str(uuid4())
+        )
+        raise RuntimeError(
+            "PCF requires a reachable SQL evidence store with the expected schema before startup"
+        ) from None
+    message = (
+        "PCF evidence store SQL connected: read schema, ledger writer and ledger reader verified"
+    )
+    logger.info(message)
+    # uvicorn does not attach handlers to application-specific loggers in the
+    # distroless production image; stdout is the operational startup record.
+    print(message, flush=True)
+    try:
+        operational_store, operational_probe = _operational_probe()
+        operational_probe.run(
+            lambda connection: _check_operational_probe(operational_store, connection)
+        )
     except Exception:
         ledger_api.OUTBOX.report_infrastructure_error(
             "PCF_STATE_STORAGE_UNAVAILABLE", str(uuid4())
@@ -92,6 +222,13 @@ def health():
         "version": app.version,
         "ledgerLive": ledger_api.health(),
     }
+
+
+# Compatibility aliases for callers and monitors configured against the
+# repo-standard .NET probe surface.  They intentionally invoke the same
+# implementations rather than reporting a second, weaker health state.
+app.get("/healthz")(health)
+app.get("/health/live")(health)
 
 
 @app.get("/readyz")
@@ -133,7 +270,12 @@ def readiness():
     }
     if checks["durableLedgerStoreConfigured"]:
         try:
-            OPERATIONAL_STATE.store().assert_ready()
+            operational_store, operational_probe = _operational_probe()
+            operational_probe.run(
+                lambda connection: _check_operational_probe(
+                    operational_store, connection
+                )
+            )
             checks["durableOperationalStateReady"] = True
         except Exception:
             ledger_api.OUTBOX.report_infrastructure_error(
@@ -150,23 +292,31 @@ def readiness():
             "durableOperationalStateReady",
         )
     ):
+        evidence_outcome = {"reachable": False}
         try:
-            connection = source_factory.connect(timeout_s=2)
-            try:
-                checks["evidenceDatabaseReachable"] = (
-                    connection.cursor().execute("SELECT 1").fetchone()[0] == 1
-                )
-                if checks["evidenceDatabaseReachable"]:
-                    source_factory.adapter().check_read_schema(connection)
-                    checks["evidenceSchemaReadable"] = True
-            finally:
-                connection.close()
+            _EVIDENCE_SQL_PROBE.run(
+                lambda connection: _check_evidence_probe(connection, evidence_outcome)
+            )
+            checks["evidenceDatabaseReachable"] = True
+            checks["evidenceSchemaReadable"] = True
         except Exception:
+            checks["evidenceDatabaseReachable"] = evidence_outcome["reachable"]
             checks["evidenceSchemaReadable"] = False
             ledger_api.OUTBOX.report_infrastructure_error(
                 "PCF_SQL_READINESS_FAILED", str(uuid4())
             )
-    ready = all(checks.values())
+    # Estate-authority migration state is reported verbatim for operators, but
+    # it is not a container-readiness dependency of this bridge.  Some domains
+    # in that registry belong to other services (for example KSSCP), while the
+    # state stores this process actually uses are probed directly above.
+    # Treating the estate-wide declaration file as a hard pod gate made the
+    # ledger bridge permanently unavailable even when every dependency it
+    # serves from was configured, reachable and schema-verified.
+    ready = all(
+        value
+        for name, value in checks.items()
+        if name != "storageDeclarationsAligned"
+    )
     return JSONResponse(
         status_code=200 if ready else 503,
         content={
@@ -176,6 +326,9 @@ def readiness():
             "storage": storage,
         },
     )
+
+
+app.get("/health/ready")(readiness)
 
 
 def _convergence(payment_id: str):

@@ -12,6 +12,13 @@ namespace KoreNet.AzureSql.Omega;
 /// plus a signed, non-self-issued certification record — that path is the only
 /// one that exists, so a completion flag cannot be written around it
 /// (directive §5, §6, §17).
+///
+/// Gate satisfaction is stricter than dimension visibility. Continuous
+/// self-probes are deterministic in-process invariant checks: their PASS rows
+/// still count in DimensionsPassing and the quality score so probe health is
+/// visible, but a PASS machine-identified as self-probe-only is not
+/// gate-eligible. Real implementation, functional-test, runtime and audit
+/// evidence must come from outside that synthetic loop.
 /// </remarks>
 public sealed class OmegaCertificationEngine
 {
@@ -73,6 +80,7 @@ public sealed class OmegaCertificationEngine
         var failedRequirements = new List<FailedRequirement>();
         var dimensionsPassing = 0;
         var anyDimensionFailed = false;
+        var gateEligibleDimensions = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var dim in OmegaDimension.All)
         {
@@ -85,6 +93,10 @@ public sealed class OmegaCertificationEngine
             if (a.Outcome == OmegaOutcome.Pass && a.EvidenceRootSha256 is not null)
             {
                 dimensionsPassing++;
+                if (!OmegaSelfProbe.IsSelfProbeOnlyAssessment(a, input.ValidEvidence))
+                {
+                    gateEligibleDimensions.Add(dim);
+                }
             }
             else
             {
@@ -127,18 +139,28 @@ public sealed class OmegaCertificationEngine
                                 || a.Outcome != OmegaOutcome.Pass
                                 || a.EvidenceRootSha256 is null)
                     .ToList();
+                var selfProbeOnly = required
+                    .Where(d => assessments.TryGetValue(d, out var a)
+                                && a.Outcome == OmegaOutcome.Pass
+                                && a.EvidenceRootSha256 is not null
+                                && !gateEligibleDimensions.Contains(d))
+                    .ToList();
+                var unsatisfied = missing.Concat(selfProbeOnly).Distinct().ToList();
                 var blocked = required
                     .Where(d => assessments.TryGetValue(d, out var a) && a.Outcome == OmegaOutcome.Blocked)
                     .ToList();
 
-                result = missing.Count == 0
+                result = unsatisfied.Count == 0
                     ? new(gate, OmegaOutcome.Pass, evidenceRoot, null,
                         $"All {required.Count} required dimensions pass")
                     : blocked.Count > 0
                         ? new(gate, OmegaOutcome.Blocked, null, null,
                             $"Blocked dimensions: {string.Join(",", blocked)}")
                         : new(gate, OmegaOutcome.Fail, null, null,
-                            $"Missing or failed dimensions: {string.Join(",", missing)}");
+                            $"Missing or failed dimensions: {string.Join(",", unsatisfied)}"
+                            + (selfProbeOnly.Count == 0
+                                ? string.Empty
+                                : $" (self-probe-only evidence is not gate-eligible: {string.Join(",", selfProbeOnly)})"));
             }
 
             if (result.Outcome != OmegaOutcome.Pass)

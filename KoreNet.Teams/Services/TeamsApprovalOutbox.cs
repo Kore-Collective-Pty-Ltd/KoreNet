@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
@@ -26,16 +27,24 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
-        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"]
-            ?? configuration["MessageBus:Namespace"];
+        // appsettings placeholders ("#{VAR}#", "${VAR}") are not substituted at
+        // runtime — skip them so resolution falls through to real env vars.
+        static string? Real(string? v)
+        {
+            var t = v?.Trim();
+            return string.IsNullOrEmpty(t) || t.StartsWith("#{", StringComparison.Ordinal) ||
+                   t.StartsWith("${", StringComparison.Ordinal) ? null : t;
+        }
+        var connectionString = Real(configuration["Teams:ApprovalNotifications:ConnectionString"])
+            ?? Real(configuration["MessageBus:ServiceBusConnectionString"])
+            ?? Real(configuration["SERVICEBUS_CONNECTION_STRING"]);
+        var namespaceFqdn = Real(configuration["Teams:ApprovalNotifications:ServiceBusNamespace"])
+            ?? Real(configuration["SERVICE_BUS_NAMESPACE_FQDN"])
+            ?? Real(configuration["MessageBus:Namespace"]);
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {
-            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0, TryTimeout = TimeSpan.FromSeconds(10) }
+            RetryOptions = new ServiceBusRetryOptions { MaxRetries = 2, TryTimeout = TimeSpan.FromSeconds(10) }
         };
         if (!string.IsNullOrWhiteSpace(connectionString))
             _bus = new ServiceBusClient(connectionString, options);
@@ -50,6 +59,25 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _http = http;
         _sender = _bus.CreateSender("korenet-infrastructure-events");
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
+    }
+
+    private static string? FirstConfiguredValue(IConfiguration configuration, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !IsUnresolvedPlaceholder(value))
+                return value;
+        }
+
+        return null;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal)
+            || trimmed.StartsWith("#{", StringComparison.Ordinal);
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
@@ -83,7 +111,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     }
 }
 
-public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext database,
+public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
     ITeamsApprovalNotificationSink sink, ILogger<TeamsApprovalOutboxDispatcher> logger)
 {
     public async Task<bool> DispatchOneAsync(CancellationToken cancellationToken)
@@ -94,7 +122,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
         // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) without update
         // locks; only the earliest due row of the two is then claimed with UPDLOCK.
-        var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
+        var entries = await database.TeamsApprovalOutbox.FromSqlRaw(isSqlServer ? """
             WITH pick AS (
                 SELECT TOP 1 id FROM (
                     SELECT * FROM (
@@ -141,9 +169,12 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
-            entry.LastError = $"{destination}:{error.GetType().Name}";
-            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType}",
-                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name);
+            var serviceBusReason = error is ServiceBusException serviceBusError
+                ? $":{serviceBusError.Reason}"
+                : string.Empty;
+            entry.LastError = $"{destination}:{error.GetType().Name}{serviceBusReason}";
+            logger.LogError("Approval notification pending; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} eventId={EventId} destination={Destination} errorType={ErrorType} serviceBusReason={ServiceBusReason}",
+                DateTime.UtcNow, entry.CorrelationId, entry.Id, destination, error.GetType().Name, serviceBusReason);
             return false;
         }
     }
@@ -162,7 +193,7 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
                 // a sync Dispose() throws InvalidOperationException every cycle.
                 await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
-                for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
+                for (var count = 0; count < 100 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {

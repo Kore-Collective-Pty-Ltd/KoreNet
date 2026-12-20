@@ -5,7 +5,7 @@ namespace InternationalReceptors.Module.Config;
 public class InternationalReceptorsConfig
 {
     public string KeyVaultUri { get; set; } = "https://koreconfigsa.vault.azure.net/";
-    public string ServiceBusNamespace { get; set; } = "korenet-servicebus.servicebus.windows.net";
+    public string ServiceBusNamespace { get; set; } = "korenet-sbus-alias.servicebus.windows.net";
     public string ServiceBusConnectionString { get; set; } = string.Empty;
     public string FabricGrpcEndpoint { get; set; } = "fabric-data.korenet.svc.cluster.local:50051";
 

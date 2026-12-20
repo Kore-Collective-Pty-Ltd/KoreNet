@@ -34,7 +34,7 @@ fi
 ALL_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle postgres redis fabric-proxy
+  ull koreoracle sql redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
   memory genesis economic-brain dream coordinator
   knowledge-graph presence intent sovereign-signing simulation
@@ -116,7 +116,7 @@ MCP_HOSTS=(
   mcp-settlement.korenet.cloud
   mcp-ull.korenet.cloud
   mcp-koreoracle.korenet.cloud
-  mcp-postgres.korenet.cloud
+  mcp-sql.korenet.cloud
   mcp-redis.korenet.cloud
   mcp-fabric-proxy.korenet.cloud
   mcp-github.korenet.cloud

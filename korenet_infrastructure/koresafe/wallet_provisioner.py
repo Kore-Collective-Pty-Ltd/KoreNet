@@ -67,6 +67,7 @@ try:
 except Exception:  # pragma: no cover
     _HAVE_CRYPTOGRAPHY = False
 
+from korenet_infrastructure.cosmos_address import derive_cosmos_bech32_address
 from korenet_infrastructure.godmode.godmode_supervisor import (
     GodmodeAuthority,
     GodmodeConfigError,
@@ -92,6 +93,7 @@ __all__ = [
     "KoreSafeWalletProvisioner",
     "ProvisionedWalletSet",
     "derive_btc_bech32_address",
+    "derive_cosmos_bech32_address",
     "derive_tron_address",
 ]
 

@@ -10,9 +10,12 @@ records, seeds the catalogue, or reports certification.
 
 import json
 import os
+import socket
 import struct
 import sys
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 SQL_SERVER = os.environ.get(
     "MQSGA_SQL_SERVER", "tcp:korenet-sql-san-prod.database.windows.net,1433"
@@ -22,6 +25,64 @@ SQL_CONN_STR = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
 SQL_TOKEN = os.environ.get("SQL_ACCESS_TOKEN", "")
 RESULTS_PATH = os.environ.get("MQSGA_RESULTS_PATH", "mqsga-certification-results.json")
 LOG_PATH = os.environ.get("MQSGA_LOG_PATH", "mqsga-certification.log")
+
+_SCRIPT_PATH = Path(__file__).resolve()
+REPO_ROOT = _SCRIPT_PATH.parents[2] if len(_SCRIPT_PATH.parents) > 2 else _SCRIPT_PATH.parent
+PROTO_CANDIDATES = [
+    os.environ.get("PROTO_PATH", ""),
+    str(REPO_ROOT / "src" / "KoreNet.AzureSql" / "Protos" / "korenet_data.proto"),
+]
+
+
+def log(msg):
+    line = f"{datetime.now(timezone.utc).isoformat()} {msg}"
+    print(line, flush=True)
+    with open(LOG_PATH, "a", encoding="utf-8") as fh:
+        fh.write(line + "\n")
+
+
+def load_stubs():
+    try:
+        import korenet_data_pb2 as pb  # noqa: F401
+        import korenet_data_pb2_grpc as pbg  # noqa: F401
+        return pb, pbg
+    except ImportError:
+        pass
+
+    proto = next((p for p in PROTO_CANDIDATES if p and Path(p).is_file()), None)
+    if not proto:
+        raise RuntimeError("korenet_data.proto not found; set PROTO_PATH")
+
+    import grpc_tools.protoc  # noqa: F401  (raises if grpcio-tools missing)
+    import tempfile
+
+    out_dir = Path(tempfile.mkdtemp(prefix="mqsga-pb2-"))
+    rc = grpc_tools.protoc.main(
+        [
+            "protoc",
+            f"-I{Path(proto).parent}",
+            f"--python_out={out_dir}",
+            f"--grpc_python_out={out_dir}",
+            proto,
+        ]
+    )
+    if rc != 0:
+        raise RuntimeError(f"protoc failed with exit code {rc}")
+    sys.path.insert(0, str(out_dir))
+    import korenet_data_pb2 as pb
+    import korenet_data_pb2_grpc as pbg
+    return pb, pbg
+
+
+def wait_for_port(host, port, timeout=120):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with socket.create_connection((host, port), timeout=3):
+                return True
+        except OSError:
+            time.sleep(2)
+    return False
 
 
 def connect_sql():

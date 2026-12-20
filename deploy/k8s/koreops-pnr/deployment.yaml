@@ -2,8 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    korenet.io/approved-replicas: "2"
-    korenet.io/scale-down-requires: "authenticated-human-instruction"
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
   name: koreops-pnr
   namespace: korenet
   labels:
@@ -27,7 +27,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: koreops-pnr
-          image: korenetsacr.azurecr.io/koreops-pnr:77.7.7@sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182
+          image: korenetsacr.azurecr.io/koreops-pnr:20261212-956c0218f2@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -110,9 +110,9 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
-            # Shadow attestation posture — mirrors config/pnr/pnr-control-plane.yaml
-            - name: PnrControlPlane__ShadowAttestation__Completed
-              value: "true"
+            # Shadow attestation posture — measured evidence only; no static completion flag
+            - name: PNR_SHADOW_EVIDENCE_DIR
+              value: /app/state/pnr/evidence
             - name: PnrControlPlane__ShadowAttestation__TeamsVisibilityPercent
               value: "100"
             - name: PnrControlPlane__ShadowAttestation__CrmAnchoringPercent
@@ -149,9 +149,9 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
       volumes:
-        - name: pnr-golive-state
-          persistentVolumeClaim:
-            claimName: pnr-golive-state
+      - name: pnr-golive-state
+        persistentVolumeClaim:
+          claimName: pnr-golive-state
 ---
 apiVersion: v1
 kind: Service
@@ -164,12 +164,11 @@ spec:
   selector:
     app: koreops-pnr
   ports:
-    - port: 80
-      targetPort: 8080
-      protocol: TCP
-      name: http
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http
   type: ClusterIP
-
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -177,7 +176,7 @@ metadata:
   name: koreops-pnr-pdb
   namespace: korenet
   annotations:
-    korenet.io/scale-down-requires: "authenticated-human-instruction"
+    korenet.io/scale-down-requires: authenticated-human-instruction
 spec:
   minAvailable: 1
   selector:

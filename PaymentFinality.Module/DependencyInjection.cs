@@ -1,6 +1,8 @@
 using Fabric.Data;
+using Fabric.Data.Data;
 using Fabric.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -38,6 +40,20 @@ namespace PaymentFinality.Module
             // FabricDbContext (finality schema); AddFabricData resolves the
             // FabricDb connection string and fails closed when it is absent.
             services.AddFabricData(configuration);
+
+            // The PaymentFinalityDbContext shim still resolves as its own
+            // service type (PaymentFinalityService and peers take it by
+            // name). Rebuild its options from the registered FabricDbContext
+            // options so both contexts share the same store and schema.
+            services.AddScoped(sp =>
+            {
+                var builder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
+                foreach (var extension in sp.GetRequiredService<DbContextOptions<FabricDbContext>>().Extensions)
+                {
+                    ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(extension);
+                }
+                return new PaymentFinalityDbContext(builder.Options);
+            });
 
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
             var redisConnectionString = configuration.GetConnectionString("Redis")

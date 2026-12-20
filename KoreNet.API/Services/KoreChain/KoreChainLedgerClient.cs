@@ -178,13 +178,21 @@ namespace KoreNet.API.Services.KoreChain
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(_options.Endpoint))
+                // The ledger API (korechain-api service) is addressed by the dedicated
+                // KoreChain:LedgerEndpoint key; KoreChain:Endpoint may point at the in-process
+                // facade for facade consumers and never serves the /api/v1/* ledger routes.
+                var endpoint = _configuration["KoreChain:LedgerEndpoint"];
+                if (string.IsNullOrWhiteSpace(endpoint))
+                {
+                    endpoint = _options.Endpoint;
+                }
+                if (string.IsNullOrWhiteSpace(endpoint))
                 {
                     throw new KoreChainUnavailableException(
-                        "KoreChain endpoint is not configured (KoreChain:Endpoint is empty).");
+                        "KoreChain endpoint is not configured (KoreChain:LedgerEndpoint / KoreChain:Endpoint is empty).");
                 }
 
-                return _options.Endpoint.TrimEnd('/');
+                return endpoint.TrimEnd('/');
             }
         }
 

@@ -44,16 +44,6 @@ spec:
 
                       key: escrow.timeoutHours
 
-                - name: ConnectionStrings__FabricDb
-
-                  valueFrom:
-
-                    secretKeyRef:
-
-                      name: korenet-secrets
-
-                      key: postgres-connection-string
-
                 - name: Banking__Escrow__AutoReleaseEnabled
 
                   value: "true"
@@ -135,4 +125,3 @@ roleRef:
   name: korenet-jobs-role
 
   apiGroup: rbac.authorization.k8s.io
-

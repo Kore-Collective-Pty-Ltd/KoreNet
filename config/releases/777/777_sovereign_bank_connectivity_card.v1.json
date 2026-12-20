@@ -274,7 +274,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate Sovereign Plane", 
 
@@ -284,13 +284,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "SOVEREIGN_PLANE_VALIDATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Pair Microsoft Cloud", 
 
@@ -300,7 +302,9 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "SOVEREIGN_MICROSOFT_PAIR" 
 
         } 
 
@@ -580,7 +584,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate Microsoft Pairing", 
 
@@ -590,13 +594,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "MS_PAIRING_VALIDATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Pair Key Vault", 
 
@@ -606,13 +612,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "MS_KEYVAULT_PAIR" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Pair APIM", 
 
@@ -622,7 +630,9 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "MS_APIM_PAIR" 
 
         } 
 
@@ -1054,7 +1064,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate Profiles", 
 
@@ -1064,13 +1074,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "CERT_PROFILES_VALIDATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Generate Keys + CSRs", 
 
@@ -1084,13 +1096,15 @@
 
           }, 
 
-          "style": "positive" 
+          "style": "positive", 
+
+          "verb": "CERTIFICATE_FACTORY_GENERATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Build CA Signing Package", 
 
@@ -1102,7 +1116,9 @@
 
             "publicMaterialOnly": true 
 
-          } 
+          }, 
+
+          "verb": "CERT_CA_PACKAGE_BUILD" 
 
         } 
 
@@ -1118,7 +1134,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Submit to CA", 
 
@@ -1130,13 +1146,15 @@
 
             "requiresValidatedCSR": true 
 
-          } 
+          }, 
+
+          "verb": "CERT_CA_SUBMIT" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Import Signed Certificates", 
 
@@ -1146,13 +1164,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "CERT_SIGNED_IMPORT" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate All Certificates", 
 
@@ -1162,7 +1182,9 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "CERT_SIGNED_VALIDATE_ALL" 
 
         } 
 
@@ -1552,7 +1574,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate Bank URLs", 
 
@@ -1562,13 +1584,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "BANK_URL_VALIDATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Provision Gateway", 
 
@@ -1578,13 +1602,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "BANK_GATEWAY_PROVISION" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Configure APIM Routes", 
 
@@ -1596,7 +1622,9 @@
 
             "requiresValidatedEndpoints": true 
 
-          } 
+          }, 
+
+          "verb": "BANK_APIM_ROUTES_CONFIGURE" 
 
         } 
 
@@ -1808,7 +1836,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Bind Bank Certificate", 
 
@@ -1820,13 +1848,15 @@
 
             "requiresSignedCertificate": true 
 
-          } 
+          }, 
+
+          "verb": "MS_APIM_CERT_BIND" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Configure Trust", 
 
@@ -1836,13 +1866,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "BANK_TRUST_CONFIGURE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Test mTLS Endpoints", 
 
@@ -1854,7 +1886,9 @@
 
             "requiresSignedCertificates": true 
 
-          } 
+          }, 
+
+          "verb": "BANK_ENDPOINT_MTLS_TEST" 
 
         } 
 
@@ -2018,7 +2052,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Validate USETTLE", 
 
@@ -2028,13 +2062,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "USETTLE_VALIDATE" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Run UAT", 
 
@@ -2044,13 +2080,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "BANK_UAT_RUN" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Test End-to-End", 
 
@@ -2062,7 +2100,9 @@
 
             "requiresMtls": true 
 
-          } 
+          }, 
+
+          "verb": "SOVEREIGN_E2E_TEST" 
 
         } 
 
@@ -2206,7 +2246,7 @@
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Verify Settlement Evidence", 
 
@@ -2216,13 +2256,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "SETTLEMENT_VERIFY" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Verify Sovereign Evidence", 
 
@@ -2232,13 +2274,15 @@
 
             "schemaVersion": "6.1" 
 
-          } 
+          }, 
+
+          "verb": "SOVEREIGN_EVIDENCE_VERIFY" 
 
         }, 
 
         { 
 
-          "type": "Action.Submit", 
+          "type": "Action.Execute", 
 
           "title": "Production Certification", 
 
@@ -2252,7 +2296,9 @@
 
           }, 
 
-          "style": "positive" 
+          "style": "positive", 
+
+          "verb": "PRODUCTION_CERTIFY" 
 
         } 
 

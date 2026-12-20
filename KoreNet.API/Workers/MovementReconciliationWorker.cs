@@ -100,31 +100,17 @@ public sealed class MovementReconciliationWorker : BackgroundService
         if (dispatched.Count == 0)
         {
             _logger.LogDebug("MovementReconciliationWorker: no dispatched transfers to reconcile.");
-        }
-        else
-        {
-            _logger.LogInformation("MovementReconciliationWorker reconciling {Count} transfer(s).", dispatched.Count);
-
-            var settlementTimeout = TimeSpan.FromHours(_opts.SettlementTimeoutHours);
-
-            foreach (var transfer in dispatched)
-            {
-                if (ct.IsCancellationRequested) break;
-                await ReconcileOneAsync(transfer, transferService, wfService, payShapService, ledgerPostings, settlementTimeout, ct);
-            }
+            return;
         }
 
-        if (_opts.DlqTruthGuardSweepEnabled && !ct.IsCancellationRequested)
+        _logger.LogInformation("MovementReconciliationWorker reconciling {Count} transfer(s).", dispatched.Count);
+
+        var settlementTimeout = TimeSpan.FromHours(_opts.SettlementTimeoutHours);
+
+        foreach (var transfer in dispatched)
         {
-            var sweep = await transferService.SweepTruthGuardConflictsAsync(
-                scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>(),
-                _opts.DlqTruthGuardSweepBatchSize, ct);
-            if (sweep.ReviewCandidates > 0)
-            {
-                _logger.LogWarning(
-                    "DLQ truth-guard sweep flagged {Count} release-review candidate(s): {Ids}",
-                    sweep.ReviewCandidates, string.Join(",", sweep.ReviewCandidateIds));
-            }
+            if (ct.IsCancellationRequested) break;
+            await ReconcileOneAsync(transfer, transferService, wfService, payShapService, ledgerPostings, settlementTimeout, ct);
         }
     }
 

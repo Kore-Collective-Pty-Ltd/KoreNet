@@ -105,7 +105,7 @@ def test_async_adapter_prefers_projected_identity_for_url_credentials(
                 f"{scheme}://test-user:test-password@"
                 "korenet-sql-san-prod.database.windows.net:1433/KoreNetProd"
             )
-        conn = await sync_ledger_schema.asyncpg_connect(dsn)
+        conn = await sync_ledger_schema.sql_connect(dsn)
         await conn.close()
 
     asyncio.run(run())
@@ -141,7 +141,7 @@ def test_async_adapter_keeps_credentials_without_projected_identity(
     monkeypatch.setattr(pyodbc, "connect", connect)
 
     async def run():
-        conn = await sync_ledger_schema.asyncpg_connect(
+        conn = await sync_ledger_schema.sql_connect(
             f"{scheme}://test-user:test-password@"
             "korenet-sql-san-prod.database.windows.net:1433/KoreNetProd"
         )
@@ -179,7 +179,7 @@ def test_projected_identity_token_failure_never_falls_back_to_credentials(
 
     with pytest.raises(RuntimeError, match="Synthetic token acquisition failure"):
         asyncio.run(
-            sync_ledger_schema.asyncpg_connect(
+            sync_ledger_schema.sql_connect(
                 "mssql://test-user:test-password@"
                 "korenet-sql-san-prod.database.windows.net:1433/KoreNetProd"
             )

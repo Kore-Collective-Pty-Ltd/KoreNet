@@ -22,6 +22,8 @@ ARG CACHEBUST=0
 COPY omegaprime/models.py omegaprime/events.py omegaprime/db.py \
      omegaprime/store.py omegaprime/registry.py omegaprime/kernel.py \
      omegaprime/policy.py omegaprime/app.py omegaprime/worker.py \
+     omegaprime/intel_fleet.py \
+     shared/agent_self_heartbeat.py \
      shared/koreone_release_assurance.py omegaprime/release_assessment.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser

@@ -22,11 +22,11 @@ payment:
                                 # Excludes SAMOS_RTGS / PAYSHAP / SWIFT.
   reference: "FNBTREAS-USETTLE-5000-KC-CAPITEC"
   sourceVault: FIRNZAJJ_CORRIDOR
-  sourceTreasuryAccountId: SOV-FIRNZAJJ-62890547123
+  sourceTreasuryAccountId: SOV-FIRNZAJJ-62792142095
   sourcePairingId: PAIR-OMG777-FNB-NOSTRO-001
   sourceBank: "First National Bank Limited"
   sourceBic: FIRNZAJJ
-  sourceAccount: "62890547123"
+  sourceAccount: "62792142095"
 
 beneficiary:
   beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001   # Kore Collective, Capitec 1053597150

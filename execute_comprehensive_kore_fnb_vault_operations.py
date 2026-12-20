@@ -264,17 +264,17 @@ FNB_ACCOUNTS = [
 
 CARDS = [
     {
-        "cardNumber": "4007380665859972",
+        "cardNumber": "400738XXXXXX9972",
         "expiryDate": "11/28",
-        "cvv": "005",
+        "cvv": "***",
         "cardholderName": "BW MAIDEN",
         "cardType": "visa",
         "accountHolder": "BW Maiden",
     },
     {
-        "cardNumber": "0410119223110000",  # From BFJ attachment (partial)
+        "cardNumber": "041011XXXXXX0000",  # From BFJ attachment (partial)
         "expiryDate": "07/30",
-        "cvv": "000",
+        "cvv": "***",
         "cardholderName": "BFJ CONSULTING",
         "cardType": "visa_business_debit",
         "accountHolder": "BFJ CONSULTING",
@@ -282,15 +282,15 @@ CARDS = [
     {
         "cardNumber": "1123581101301357",  # From FNB Gold Business Debit attachment
         "expiryDate": "07/30",
-        "cvv": "000",
+        "cvv": "***",
         "cardholderName": "BFJ CONSULTING",
         "cardType": "fnb_gold_business_debit",
         "accountHolder": "BFJ CONSULTING",
     },
     {
-        "cardNumber": "4707245003275186",  # From E JOUBERT attachment
+        "cardNumber": "470724XXXXXX5186",  # From E JOUBERT attachment
         "expiryDate": "10/25",
-        "cvv": "456",
+        "cvv": "***",
         "cardholderName": "ABD E JOUBERT",
         "cardType": "fnb_private_wealth_debit",
         "accountHolder": "ABD E JOUBERT",
