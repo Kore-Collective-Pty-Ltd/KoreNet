@@ -1,0 +1,53 @@
+{
+ "manifestVersion": "1.0",
+ "revocationState": "Active",
+ "pairingId": "BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+ "bankNodeId": "bank-of-uganda",
+ "edgeNodeId": "agent-bank-of-uganda",
+ "bankTenantId": "UGBAUGKA-TENANT",
+ "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+ "trustAnchorId": "TA-BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+ "mandateId": "MANDATE-BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+ "delegationId": "DEL-BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+ "pairingCertificate": "KSSCP-CERT-BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+ "allowedOperations": [
+  "PAYMENT_INSTRUCTION",
+  "DELIVERY_STATUS",
+  "GPI_TRACK",
+  "LEDGER_SYNC",
+  "RECONCILIATION",
+  "SETTLEMENT_CONFIRM",
+  "INSTRUCTION_INGEST"
+ ],
+ "allowedMessageTypes": [
+  "PAYMENT",
+  "SETTLEMENT",
+  "LEDGER",
+  "RECONCILIATION",
+  "TREASURY",
+  "OPS",
+  "TECHNICAL",
+  "SECURITY",
+  "GOVERNANCE",
+  "COMPLIANCE"
+ ],
+ "allowedLedgerScopes": [
+  "settlement",
+  "reconciliation",
+  "nostro",
+  "vostro"
+ ],
+ "allowedSettlementScopes": [
+  "uniss",
+  "swift-mx",
+  "rtn",
+  "ledger"
+ ],
+ "allowedCommunicationScopes": [
+  "treasury",
+  "ops"
+ ],
+ "jurisdiction": "UG",
+ "issuedAt": "2026-11-24T00:00:00Z",
+ "expiresAt": "2027-11-24T00:00:00Z"
+}
