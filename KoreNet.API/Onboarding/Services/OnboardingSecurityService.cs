@@ -12,6 +12,7 @@ namespace KoreNet.API.Onboarding.Services
         Task<bool> ValidateSignatureAsync(string payload, string signature, string timestamp);
         bool ValidateTimestampWindow(long timestamp, int windowSeconds = 300);
         Task<bool> CheckIdempotencyAsync(string key);
+        Task<string?> GetIdempotentCaseIdAsync(string key);
         Task RecordIdempotencyAsync(string key, string caseId);
         string ComputeAuditHash(string input);
         Task<bool> CheckRateLimitAsync(string clientIp, int maxRequests = 60, int windowSeconds = 60);
@@ -77,6 +78,12 @@ namespace KoreNet.API.Onboarding.Services
         {
             if (string.IsNullOrEmpty(key)) return true;
             return await _cache.GetStringAsync($"onboard:idempotency:{key}") == null;
+        }
+
+        public async Task<string?> GetIdempotentCaseIdAsync(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            return await _cache.GetStringAsync($"onboard:idempotency:{key}");
         }
 
         public async Task RecordIdempotencyAsync(string key, string caseId)
