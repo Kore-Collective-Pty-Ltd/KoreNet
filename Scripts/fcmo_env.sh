@@ -81,7 +81,7 @@ export GBCC_STATE_ENDPOINT="http://127.0.0.1:18080/gbcc/state"
 export GOVERNANCE_STATE_ENDPOINT="http://127.0.0.1:18080/governance/state"
 
 # ---------------------------------------------------------------------------
-# Service Bus + Event Hub (korenet-servicebus)
+# Service Bus + Event Hub (korenet-servicebus-premium)
 # ---------------------------------------------------------------------------
 _kv_optional() {
     local secret_name="$1"
@@ -98,9 +98,9 @@ if [[ -n "${SB_CONN}" ]]; then
     export BOND_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
     export OPS_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
 fi
-export SERVICE_BUS_NAMESPACE_FQDN="korenet-servicebus.servicebus.windows.net"
+export SERVICE_BUS_NAMESPACE_FQDN="korenet-sbus-alias.servicebus.windows.net"
 export SERVICE_BUS_NAMESPACE="korenet-servicebus"
-export AZURE_SERVICEBUS_NAMESPACE="korenet-servicebus.servicebus.windows.net"
+export AZURE_SERVICEBUS_NAMESPACE="korenet-sbus-alias.servicebus.windows.net"
 
 EH_CONN=$(_kv_optional "EVENTHUB-CONNECTION-STRING")
 if [[ -n "${EH_CONN}" ]]; then

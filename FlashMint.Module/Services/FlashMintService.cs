@@ -71,7 +71,7 @@ public class FlashMintService : IFlashMintService, IDisposable
         return new FlashMintConfig(chain, 1000000000m, 0.001m, new List<string> { "USDT", "USDC", "DAI", "KORE" });
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

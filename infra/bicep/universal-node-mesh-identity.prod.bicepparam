@@ -7,6 +7,6 @@ param federatedBindings = []
 param acrResourceGroupName = 'KoreNet'
 param acrName = 'korenetsacr'
 param eventingResourceGroupName = 'korenetprod'
-param serviceBusNamespaceName = 'korenet-servicebus'
+param serviceBusNamespaceName = 'korenet-servicebus-premium'
 param eventHubsNamespaceName = 'korenet-eventhub-ns'
 param eventGridTopicName = 'egt-benjii-prime'

@@ -19,7 +19,7 @@ variable "acr_name" {
 variable "service_bus_namespace_name" {
   description = "Existing Service Bus namespace name."
   type        = string
-  default     = "korenet-servicebus"
+  default     = "korenet-servicebus-premium"
 }
 
 variable "key_vault_name" {

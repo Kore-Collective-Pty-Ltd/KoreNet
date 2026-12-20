@@ -61,15 +61,20 @@ def test_cert_pack_identity_and_manifest_link():
         if key is not None:
             assert cert['adapterId'] == manifest[
                 'southAfricaPaymentInfrastructure'][key]['adapterId']
-        else:
+        elif cert['rail'] == 'DLT':
             # DLT packs are gated by the manifest's dlt section, not
             # southAfricaPaymentInfrastructure.
-            assert cert['rail'] == 'DLT', cert['adapterId']
             assert cert['enablement']['governingGate'] == \
                 'GATE-DLT-NETWORK-ALLOWLIST-FINALITY', rel
             entry = os.path.join(
                 _root(), *cert['networkAllowlistEntry'].split('/'))
             assert os.path.isfile(entry), rel
+        else:
+            # Internal-system packs (e.g. KoreLedger) must reference a
+            # system the manifest declares under paymentNetworks.internal.
+            assert cert['rail'] == 'INTERNAL', cert['adapterId']
+            assert cert['internalSystem'] in manifest[
+                'paymentNetworks']['internal'], rel
         assert cert['country'] == 'ZA'
         assert cert['environment'] == 'PRODUCTION'
         assert cert['governingManifest'] == MANIFEST_REL.replace(os.sep, '/')
@@ -95,7 +100,15 @@ def test_all_manifest_requirements_tracked_pending():
                 'requirements']
             assert set(cert['manifestRequirements']) == set(required), rel
         for req, slot in cert['manifestRequirements'].items():
-            assert slot['status'] == 'PENDING_EVIDENCE', (rel, req)
+            assert slot['status'] in ('PENDING_EVIDENCE', 'EVIDENCED'), \
+                (rel, req)
+            if slot['status'] == 'EVIDENCED':
+                assert slot['evidence'], (rel, req)
+                for ref in slot['evidence']:
+                    path = ref.split('#')[0].strip()
+                    assert os.path.isfile(
+                        os.path.join(_root(), *path.split('/'))), \
+                        (rel, req, ref)
 
 
 def test_referenced_applications_exist_not_submitted():
@@ -115,16 +128,22 @@ def test_no_check_run_without_evidence():
     for rel in _cert_files():
         for check, slot in _load(rel)['checks'].items():
             assert slot['status'] != 'PASSED', (rel, check)
-            if slot['status'] == 'FAILED':
+            if slot['status'] in ('EVIDENCED', 'FAILED'):
                 assert slot['evidence'], (rel, check)
+                for ref in slot['evidence']:
+                    path = ref.split('#')[0].strip()
+                    assert os.path.isfile(
+                        os.path.join(_root(), *path.split('/'))), \
+                        (rel, check, ref)
 
 
 def test_iso20022_gate_pending():
     for rel in _cert_files():
         iso = _load(rel)['iso20022Certification']
         assert iso['gateId'] in ('GATE-PER-RAIL-ISO20022-CERTIFICATION',
-                                 'GATE-DLT-NETWORK-ALLOWLIST-FINALITY'), rel
-        assert iso['status'] == 'PENDING_EVIDENCE', rel
+                                 'GATE-DLT-NETWORK-ALLOWLIST-FINALITY',
+                                 'GATE-IDEMPOTENCY-DOUBLE-ENTRY'), rel
+        assert iso['status'] in ('PENDING_EVIDENCE', 'PENDING_TEST'), rel
 
 
 def test_dlt_allowlist_entry_covers_required_fields():

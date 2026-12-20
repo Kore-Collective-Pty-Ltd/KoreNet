@@ -335,11 +335,41 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Webhook endpoint for receiving ACK from beneficiary systems.
         /// </summary>
+        // Webhook signature contract: shared-secret timestamped HMAC
+        // (X-Webhook-Signature / X-Webhook-Timestamp over the raw body), enforced
+        // whenever BENEFICIARY_ACK_WEBHOOK_SECRET / BeneficiaryAck:WebhookSecret /
+        // Key Vault BENEFICIARY-ACK-WEBHOOK-SECRET is provisioned. The payload's
+        // Signature field is stored as evidence — it does not authenticate the
+        // HTTP caller.
         [HttpPost("webhook/beneficiary-ack")]
+        [EnableRequestBodyBuffering]
         public async Task<ActionResult<BeneficiaryAckResult>> BeneficiaryAckWebhook(
             [FromBody] BeneficiaryAckWebhookPayload payload,
             CancellationToken ct = default)
         {
+            var configuration = HttpContext.RequestServices.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
+            var webhookSecret = configuration is null ? null
+                : await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                    "BENEFICIARY_ACK_WEBHOOK_SECRET", "BeneficiaryAck:WebhookSecret",
+                    "BENEFICIARY-ACK-WEBHOOK-SECRET", configuration, _logger, ct);
+            var (sigOutcome, _) = await KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyAsync(
+                Request, webhookSecret, ct: ct);
+            switch (sigOutcome)
+            {
+                case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.Valid:
+                    break;
+                case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+                    // TODO(owner): unsigned beneficiary-ack webhook — provision
+                    // BENEFICIARY_ACK_WEBHOOK_SECRET to fail closed.
+                    _logger.LogWarning(
+                        "Beneficiary ACK webhook accepted WITHOUT signature verification: no BeneficiaryAck:WebhookSecret configured");
+                    break;
+                default:
+                    _logger.LogWarning(
+                        "Beneficiary ACK webhook rejected: signature verification failed ({Outcome})", sigOutcome);
+                    return Unauthorized(new { error = "invalid_signature", detail = sigOutcome.ToString() });
+            }
+
             _logger.LogInformation(
                 "Received beneficiary ACK webhook for TxId {TxId} from Origin {Origin}",
                 payload.TxId, payload.Origin);

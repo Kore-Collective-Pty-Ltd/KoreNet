@@ -37,7 +37,7 @@ COPY shared/koreid.py \
      shared/staking.py \
      shared/netting.py \
      /app/
-COPY life-os/app.py /app/
+COPY life-os/app.py life-os/life_fleet.py /app/
 
 RUN useradd -m -u 1000 appuser
 USER appuser

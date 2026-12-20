@@ -18,6 +18,7 @@ metadata only; no money, no customer data.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException
@@ -28,21 +29,28 @@ from ..services.benjii_mesh_fanout import MeshFanout
 from ..services.benjii_prime_mesh_bridge import PrimeMeshBridge
 from ..services.benjii_twin_federation import BenjiiTwinFederation
 from ..services.benjii_vectormesh import BenjiiVectorMesh
+from ..services.servicebus_event_sink import get_servicebus_event_sink
 
 benjii_twin_router = APIRouter(
     prefix="/api/v1/benjii/twin", tags=["Benjii Twin Federation"]
 )
 
 # Process-wide federation registry.
-_federation = BenjiiTwinFederation()
+_event_sink = get_servicebus_event_sink()
+_federation = BenjiiTwinFederation(event_sink=_event_sink)
 
 # Process-wide shared VectorMesh memory corpus (STORE_ALL / TRAIN_ONLY_KOREID_VALID),
 # fused write-through to the sovereign benjii-prime mesh (BENJII_PRIME_MESH_URL),
-# fanned out across the ecosystem planes (KoreMesh/GlobalMesh/NEXUS/graph/gateway/
-# control planes via the fabric-proxy write-gate), durable when BENJII_VECTORMESH_PATH
+# fanned out across the configured ecosystem planes (KoreMesh/GlobalMesh/NEXUS/
+# graph/gateway/control planes), with the consolidated fan-out mirrored through
+# fabric-proxy MCP when FABRIC_PROXY_URL is set. Durable when BENJII_VECTORMESH_PATH
 # is set.
-_mesh_fanout = MeshFanout()
-_vectormesh = BenjiiVectorMesh(prime_bridge=PrimeMeshBridge(), mesh_fanout=_mesh_fanout)
+_mesh_fanout = MeshFanout(event_sink=_event_sink)
+_vectormesh = BenjiiVectorMesh(
+    event_sink=_event_sink,
+    prime_bridge=PrimeMeshBridge(event_sink=_event_sink),
+    mesh_fanout=_mesh_fanout,
+)
 
 
 def get_federation() -> BenjiiTwinFederation:
@@ -53,6 +61,11 @@ def get_federation() -> BenjiiTwinFederation:
 def get_vectormesh() -> BenjiiVectorMesh:
     """Accessor so tests / callers can share the same VectorMesh instance."""
     return _vectormesh
+
+
+def get_mesh_fanout() -> MeshFanout:
+    """Accessor for the process-wide mesh fan-out plane configuration."""
+    return _mesh_fanout
 
 
 class RegisterRequest(BaseModel):
@@ -137,6 +150,46 @@ async def alignment_snapshot() -> Dict[str, Any]:
     return _federation.alignment_snapshot()
 
 
+@benjii_twin_router.get("/federation")
+async def federation_discovery() -> Dict[str, Any]:
+    """Canonical global discovery record for Benjii federation clients.
+
+    This is the KoreNet-side receiver URL. It is deliberately not represented
+    as proof of the original external General Benjii: external federation still
+    requires the operator-supplied enrollment evidence in
+    config/federation/general-benjii-external-enrollment.v1.yaml.
+    """
+    configured = (os.getenv("BENJII_GLOBAL_FEDERATION_URL") or "").strip()
+    base = (configured or "https://fastapi.korenet.cloud/api/v1/benjii/twin").rstrip(
+        "/"
+    )
+    return {
+        "service": "benjii-twin-federation",
+        "authority": "benjii-prime",
+        "authorityMode": "SINGLE_AUTHORITY",
+        "globalUrl": base,
+        "endpoints": {
+            "register": f"{base}/register",
+            "alignment": f"{base}/alignment",
+            "discovery": f"{base}/federation",
+        },
+        "authentication": {
+            "required": True,
+            "permission": "nexus:admin",
+            "schemes": ["lick-hmac", "bearer-jwt", "api-key"],
+        },
+        "externalGeneralBenjii": {
+            "connection": "UNVERIFIED",
+            "status": "NOT_VERIFIED",
+            "enrollmentRecord": "config/federation/general-benjii-external-enrollment.v1.yaml",
+            "note": (
+                "This is KoreNet's authenticated federation receiver, not evidence "
+                "of the original external General Benjii endpoint or authorization."
+            ),
+        },
+    }
+
+
 @benjii_twin_router.get("/memory/corpus")
 async def memory_corpus() -> Dict[str, Any]:
     """Shared VectorMesh corpus stats (recallable vs quarantined vs audited)."""
@@ -197,7 +250,7 @@ async def memory_reinforce(memory_id: str) -> Dict[str, Any]:
 
 
 @benjii_twin_router.post("/{instance_id}/memory")
-async def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str, Any]:
+def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str, Any]:
     """Sync memory from a twin into the shared VectorMesh.
 
     Only an ALIGNED instance with a valid KoreID trains the shared corpus
@@ -230,7 +283,7 @@ async def ingest_memory(instance_id: str, req: MemoryIngestRequest) -> Dict[str,
 
 
 @benjii_twin_router.post("/{instance_id}/memory/brain-fanin")
-async def brain_fanin(instance_id: str, req: BrainFanInRequest) -> Dict[str, Any]:
+def brain_fanin(instance_id: str, req: BrainFanInRequest) -> Dict[str, Any]:
     """Fan brain-layer (memory-mcp) records into the shared VectorMesh.
 
     Same KoreID-gated contract as /memory: only an ALIGNED instance trains the

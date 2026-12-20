@@ -243,7 +243,7 @@ def _w11_post(url, _session=None, _post_fn=None, **kwargs):
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
-CARD_NUMBER = "4016000013075456"
+CARD_NUMBER = "401600XXXXXX5456"
 CARD_LAST_4 = "5456"
 CARD_NETWORK = "Visa"
 

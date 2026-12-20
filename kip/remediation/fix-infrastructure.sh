@@ -718,7 +718,7 @@ spec:
         - name: POSTGRES_USER
           value: "ull_user"
         - name: POSTGRES_PASSWORD
-          value: "secure_password"
+          value: "${KIP_POSTGRES_PASSWORD:?KIP_POSTGRES_PASSWORD must be supplied from Key Vault; no default credential}"
         resources:
           requests:
             memory: "256Mi"

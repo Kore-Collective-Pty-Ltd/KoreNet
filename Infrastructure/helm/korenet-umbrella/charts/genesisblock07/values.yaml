@@ -2,7 +2,8 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/genesisblock07
   pullPolicy: Always
-  tag: "20261212-redispatch"
+  tag: "20261213-anchor-health"
+  digest: "sha256:e1552ac2725b85f489e244ddb20ae5560bf03dc4043c5e6d50bfa9a7363b96b9"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
