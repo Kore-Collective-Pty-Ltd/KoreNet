@@ -4,7 +4,6 @@ LABEL version="7.7.7"
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
-    postgresql-client \
     bash \
     wget \
     apt-transport-https \
@@ -31,14 +30,19 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
     && rm /tmp/dotnet-install.sh
 
 # Pre-install the EF Core tool at build time so 'dotnet ef database update' does
-# not depend on a runtime tool install. Version tracks Microsoft.EntityFrameworkCore 10.x.
+# not depend on a runtime tool install. Pin the tool to the EF Core 10 line used
+# by the fleet; leaving it unpinned picks up dotnet-ef 11, which is incompatible
+# with the net10.0 projects this image migrates.
+# pymssql connects to the SQL Server estate for script execution and
+# __EFMigrationsHistory drift reconciliation (SQL 2714 repair).
+# The runtime tool install also resolves a package missing
+# DotnetToolSettings.xml and fails, crashlooping the pod —
+# preinstall with an explicit symlink into PATH.
 ENV PATH="/root/.dotnet/tools:${PATH}"
-RUN dotnet tool install --global dotnet-ef
+RUN dotnet tool install --global dotnet-ef --version 10.0.3 \
+    && ln -s /root/.dotnet/tools/dotnet-ef /usr/local/bin/dotnet-ef
 
-# pymssql connects to the SQL Server estate for __EFMigrationsHistory drift
-# reconciliation (SQL 2714 repair); psycopg2 covers the PostgreSQL contexts.
 RUN pip install --no-cache-dir \
-    psycopg2-binary \
     pymssql \
     prometheus-client \
     pika \
@@ -46,9 +50,16 @@ RUN pip install --no-cache-dir \
     requests \
     azure-storage-blob
 
-# Bake the repository source tree. Build context MUST be the repo root:
+# Bake the repository source tree. Build context MUST be the complete repo
+# root, not a hand-filtered project closure. Runtime 'dotnet ef' builds span
+# transitive project references and Content/None copy items; an incomplete
+# closure surfaces only as generic 'Build failed' errors inside the job.
+# Preferred local-context form:
 #   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \
 #       -t korenet/migration-runner:<tag> .
+# For large local trees use ACR remote source / task build against the pushed
+# commit instead of packing the local checkout, while preserving this same
+# complete-root context contract.
 # The runner executes 'dotnet ef database update' for every project in
 # EF_PROJECTS and applies SQL/Python scripts discovered under SCRIPTS_DIR,
 # which defaults to /app/korenet - the repo root baked here. Without this the

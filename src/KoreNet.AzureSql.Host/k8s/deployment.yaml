@@ -95,6 +95,34 @@ spec:
                 secretKeyRef:
                   name: omega-certification-signers
                   key: MQSGA_SEAL_KEY_B64
+            # F01 caller credential: HMAC key from kip-vault-seal via the same
+            # synced secret; role identities are configuration, not secrets.
+            # Without these, Omega/MQSGA mutations fail closed in Production.
+            - name: KORENET_CERT_CALLER_HMAC_KEY_B64
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: KORENET_CERT_CALLER_HMAC_KEY_B64
+            - name: KORENET_CERT_ASSESSORS
+              value: "mqsga-catalogue-seeder,mqsga-azure-devops"
+            # Role identities provisioned 2026-12-13 (owner instruction). The
+            # independence structure is the control, not the names:
+            #   producers  — pipeline systems that submit evidence and drift;
+            #                never assess what they submit.
+            #   certifiers — the certification authority (owner). Historical
+            #                decisions record bryan-maiden as decider.
+            #   auditors   — the independent human auditor evidenced in the
+            #                2026-10-31 attestation batch. Disjoint from
+            #                certifiers by construction; overlap is invalid
+            #                security configuration and fails closed at startup.
+            # Implementer identities (kore-engineering) appear in NO role —
+            # the party that builds a capability can never grade it.
+            - name: KORENET_CERT_EVIDENCE_PRODUCERS
+              value: "omega-scan-pipeline"
+            - name: KORENET_CERT_CERTIFIERS
+              value: "bryan-maiden"
+            - name: KORENET_CERT_AUDITORS
+              value: "mqsga-guy-vandal"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

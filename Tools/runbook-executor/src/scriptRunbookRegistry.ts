@@ -212,6 +212,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001': 'Scripts/rb_runbook_executor_graph_identity_001.py',
   'RB-SA-BANK-EDGE-IMAGES-BUILD-001': 'Scripts/rb_sa_bank_edge_images_build_001.py',
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001': 'Scripts/rb_sa_bank_edge_observers_rollout_001.py',
+  'RB-SA-BANK-EDGE-ALL-RECONCILE-001': 'Scripts/rb_sa_bank_edge_all_reconcile_001.py',
   'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py',
   'RB-SA-BANK-EDGE-MSSQL-INFRA-001': 'Scripts/rb_sa_bank_edge_mssql_infra_001.py',
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001': 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',

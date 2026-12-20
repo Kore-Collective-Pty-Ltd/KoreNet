@@ -241,10 +241,12 @@
      ],
      "properties": {
       "sarbEnabled": {
-       "const": true
+       "type": "boolean",
+       "description": "true for ZA deployments (dataResidency=ZA); false for non-ZA programs (e.g. JP)"
       },
       "popiaEnabled": {
-       "const": true
+       "type": "boolean",
+       "description": "true for ZA deployments (dataResidency=ZA); false for non-ZA programs (e.g. JP)"
       }
      }
     },
@@ -372,7 +374,7 @@
    ],
    "properties": {
     "enabled": {
-     "type": "boolean"
+     "const": true
     },
     "replicas": {
      "type": "integer",

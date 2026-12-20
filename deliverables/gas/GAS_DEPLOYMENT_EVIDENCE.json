@@ -43,7 +43,7 @@
     "namespace": "default",
     "note": "pods ready, durable MSSQL confirmed, outbox dispatching to Service Bus under workload identity",
     "secretsSource": "koreconfigsa via CSI SecretProviderClass golden-age-system-spc",
-    "serviceBus": "korenet-servicebus.servicebus.windows.net / korenet-gas-events",
+    "serviceBus": "korenet-sbus-alias.servicebus.windows.net / korenet-gas-events",
     "state": "DEPLOYED"
   },
   "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",

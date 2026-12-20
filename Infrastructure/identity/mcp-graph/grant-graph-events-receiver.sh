@@ -10,17 +10,17 @@
 # Target identity : SP objectId de95218f-d896-46d4-b41a-36334ec1fde6
 #                   (the app behind workload identity mcp-graph-sa /
 #                   client-id 9af5cceb-3e55-4f49-9d70-8d5dadfd7e05)
-# Current grants  : "Azure Service Bus Data Sender" on korenet-servicebus
-# Missing grant   : "Azure Service Bus Data Receiver" on korenet-servicebus
+# Current grants  : "Azure Service Bus Data Sender" on korenet-servicebus-premium
+# Missing grant   : "Azure Service Bus Data Receiver" on korenet-servicebus-premium
 #                   (precedent: korenet-deploy 19dc8c12 + mcp-eventbus ae94bf14)
-# Scope           : korenet-servicebus namespace (topic-scoped grant is also
+# Scope           : korenet-servicebus-premium namespace (topic-scoped grant is also
 #                   valid — narrow to the topic if policy requires)
 # Propagation     : ~5-10 min. Grant BEFORE enabling teams-inbound-responder.
 # =============================================================================
 set -euo pipefail
 
 SP_OBJECT_ID="de95218f-d896-46d4-b41a-36334ec1fde6"
-SB_NS="/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus"
+SB_NS="/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-premium"
 TOPIC_SCOPE="${SB_NS}/topics/korenet-graph-events"
 
 echo "== Verify current grants (expect Sender only) =="

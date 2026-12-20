@@ -16,7 +16,7 @@
     { "name": "SDSBSZMB bank-agent-node / bank-edge / rail", "class": "MISSING", "note": "no Swazi/Eswatini connector deployed anywhere in fleet; contractual + technical channel absent" },
     { "name": "settlement.post_settlement_trigger / post_settlement_escalation", "class": "MISCONFIGURED", "note": "tables exist; monitor step returns 200 but arms nothing — missing-ack detector is a no-op" },
     { "name": "invariants.acknowledgement_events", "class": "DEPLOYED_DISCONNECTED", "note": "table exists, entirely empty — ack-event writer never ran" },
-    { "name": "Azure Service Bus korenet-servicebus.servicebus.windows.net", "class": "DEPLOYED_CONNECTED", "note": "BANK_ACK_MISSING published to korenet-settlement-errors" },
+    { "name": "Azure Service Bus korenet-sbus-alias.servicebus.windows.net", "class": "DEPLOYED_CONNECTED", "note": "BANK_ACK_MISSING published to korenet-settlement-errors" },
     { "name": "escrow.EscrowSettlements path", "class": "NOT_APPLICABLE", "note": "zero escrow rows for these legs — direct settlement posts; fleet-wide BankCreditConfirmed conflation on payroll escrows flagged separately (317 rows SETTLED_INTERNAL w/o SWIFT dispatch)" },
     { "name": "fabric.settlement_transactions", "class": "DEPLOYED_CONNECTED", "note": "both legs POSTED / gl_posted=1 / SPENDABLE" },
     { "name": "fabric.kore_id_anchors", "class": "DEPLOYED_CONNECTED", "note": "PAYMENT + ACK_POSTING_ACCEPTED per leg; LOCAL_HASH_CHAIN, externallyAnchored=false" },

@@ -14,7 +14,7 @@
 #   docker run --rm -p 8000:8000 \
 #     korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7
 
-FROM python:3.11-slim AS base
+FROM python:3.11-slim-bookworm AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

@@ -20,7 +20,6 @@ spec:
       labels:
         app: stp-module
         component: stp-service
-        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: korenet-akskoreneet-korenet-api
       securityContext:
@@ -29,7 +28,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: stp-module
-          image: korenetsacr.azurecr.io/stp-module:8.7.0@sha256:94840a26f8791152bf9f8b3d007feffc735f181799ea68f241f721a49f457e7a
+          image: korenetsacr.azurecr.io/stp-module:7.7.7@sha256:f4752452b8a317c64cafd42887826d70c0b99f75fa8e3a1634f4e40c297b4aac
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -58,73 +57,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            # Azure SQL — durable STP persistence (transfers, KoreLedger,
-            # route certification registry). Fail-closed when absent.
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SQL_CONNECTION_STRING
-            - name: ConnectionStrings__FabricSqlDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__FabricSqlDb
-            # LICK HMAC — fleet-internal authentication to the korenet-api
-            # monolith (compliance engine, vault, treasury, payments pipeline)
-            - name: UNIVERSAL_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-            - name: LICK__HmacKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-            # Fleet service JWT — scoped-endpoint auth to the korenet-api
-            # monolith (compliance engine, vault, treasury). HS256 minted
-            # in-pod, 300s lifetime, never persisted.
-            - name: KORENET_JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_JWT_SECRET
-            - name: JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_JWT_SECRET
-            # ─── Bank-side settlement extension (Stp:Fleet) ─────────────────
-            # Core-banking connectors module — executes presettlement and
-            # bank-credit postings on the ACTUAL bank core ledger
-            # (Temenos/Finacle/Flexcube/…). Per-transfer overrides via
-            # RoutingAttributes: coreBankingConnectorId, bankFacilityAccountId,
-            # bankSettlementAccountId. BankSideConnectorId left unset =
-            # connector channel fires only when a transfer names its bank's
-            # core — never guesses a bank.
-            - name: Stp__Fleet__CoreBankingConnectorsUrl
-              value: "http://corebanking-connectors.default.svc.cluster.local:8080"
-            # Bank-ack evidence — inward-confirmation-ingestor captures
-            # pain.002 / camt.054 / MT910 / camt.029 / gpi bank messages.
-            # {externalRef} is substituted with the transfer's UETR.
-            - name: Stp__Fleet__BankAckEvidenceUrl
-              value: "http://inward-confirmation-ingestor.default.svc.cluster.local/api/v1/evidence?uetr={externalRef}"
-            # DLT presettlement failover — korechain-settlement service lives
-            # in the default namespace.
-            - name: Stp__Fleet__KoreChainSettlementUrl
-              value: "http://korechain-settlement.default.svc.cluster.local"
-            # Settlement orchestration — Eternal Dragon Kingdom + Emperor
-            # Satoshi directives to the Benjii Prime orchestrator (shadow-mode
-            # steps). The manifest is always ALSO published on the settlement
-            # event bus — both channels.
-            - name: Stp__Fleet__SettlementOrchestratorUrl
-              value: "http://benjii-prime.default.svc.cluster.local/api/v1/prime/orchestrate"
           readinessProbe:
             httpGet:
               path: /healthz
