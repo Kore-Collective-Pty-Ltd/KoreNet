@@ -360,6 +360,26 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-050042726",
         "accountName": "INDEXA SOUTH AFRICA (PTY) LTD",
         "accountType": "CUSTOMER"
+      },
+      "777-SBZAZAJJ-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+        "accountName": "Standard Bank ZAR vostro mirror - nostro 777-SBZAZAJJ-ZAR hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      },
+      "777-SBZAZAJJ-AED": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
+        "accountName": "Standard Bank AED vostro mirror - nostro 777-SBZAZAJJ-AED hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      },
+      "777-020739273-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-020739273-ZAR",
+        "accountName": "Standard Bank ZAR vostro mirror - nostro 777-020739273-ZAR hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+      },
+      "777-10277185279-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-10277185279-ZAR",
+        "accountName": "Standard Bank ZAR vostro mirror - nostro 777-10277185279-ZAR hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
       }
     }
   },
@@ -845,6 +865,11 @@
         "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Mercantile",
         "accountType": "NOSTRO"
       },
+      "777-SBZAZAJJ-AED": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
+        "accountName": "Standard Bank of South Africa AED nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
       "KORENET-NOSTRO-ZAR": {
         "vaultId": "MERBZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for mercantile",
@@ -874,6 +899,36 @@
         "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-PHP",
         "accountName": "Mercantile Vostro PHP (KoreNet-held) - mirrored to global nostro coverage",
         "accountType": "VOSTRO"
+      },
+      "777-SRESERVE": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SRESERVE",
+        "accountName": "Sovereign Reserve Bank (SRB) nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-AFRAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-ACBAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-RSIKHOMO": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-RSIKHOMO",
+        "accountName": "Royal Sikhomo Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-020739273-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-020739273-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (020739273 INOTRAH)",
+        "accountType": "NOSTRO"
+      },
+      "777-10277185279-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-10277185279-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (10277185279 BW Maiden signature)",
+        "accountType": "NOSTRO"
       }
     }
   },
@@ -1868,22 +1923,22 @@
       },
       "BOJPJPJT-PAIRED-ALLOC-212": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-212",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-212",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "BOJPJPJT-PAIRED-ALLOC-213": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-213",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "BOJPJPJT-PAIRED-ALLOC-214": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-214",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-214 — Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-214 \u2014 Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "CSRB-SOVEREIGN-PERPETUAL-GRANT": {
         "vaultId": "BOJ-ACC-CSRB-SOVEREIGN-PERPETUAL-GRANT",
-        "accountName": "CSRB Sovereign Perpetual Grant — master pool (unallocated backing, owner-declared)",
+        "accountName": "CSRB Sovereign Perpetual Grant \u2014 master pool (unallocated backing, owner-declared)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
       },
       "DEUTDEFF-VOSTRO-USD": {
@@ -2161,17 +2216,17 @@
       },
       "SMBCJPJT-PAIRED-ALLOC-210": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-210",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "SMBCJPJT-PAIRED-ALLOC-211": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
       },
       "4108061": {
         "vaultId": "SMBC-ACC-4108061",
-        "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountName": "Marine Foundation \u00e2\u20ac\u201d SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
       },
       "KORENET-NOSTRO-JPY": {
@@ -2277,7 +2332,7 @@
       },
       "DE76701695980000635022": {
         "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
-        "accountName": "Michael Dürr",
+        "accountName": "Michael D\u00fcrr",
         "accountType": "CUSTOMER"
       }
     }
@@ -2390,7 +2445,7 @@
         "vaultId": "SDSBSZMB-TENANT-ACC-KORENET-NOSTRO-SZL",
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Eswatini Bank / Swazi Bank",
         "accountType": "OPERATING",
-        "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL — canonical SDSBSZMB kept"
+        "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL \u2014 canonical SDSBSZMB kept"
       }
     }
   }
