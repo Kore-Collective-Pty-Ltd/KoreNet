@@ -1,0 +1,77 @@
+# KoreNet tenant + rail declaration
+#
+# STATUS: DECLARED, UNPROVISIONED. Provisioning runs through governed runbook
+# RB-KORENET-TENANT-ONBOARD-001 (confirmation phrase + PNR preflight + approval envelope).
+# Bank admitted to USETTL 2026-12-20; hosted at Mercantile/LISAZAJJ (ZA).
+
+tenantId: korenet
+applicationId: TENANT-KORENET
+legalName: KoreNet
+displayName: KoreNet
+tenantType: BANK
+status: DECLARED_UNPROVISIONED
+createdBy: OWNER
+createdAt: "2026-12-20"
+posture: OMEGA777_QUANTUM_SOVEREIGN
+
+usettl:
+  bankNodeId: korenet
+  pairingId: BAP-KOREZAJJ-KORE-ZA-001
+  membership: ADMITTED
+  hostBankNodeId: mercantile
+  hostBic: LISAZAJJ
+
+provisioning:
+  runbookRef: config/runbooks/RB-KORENET-TENANT-ONBOARD-001.yaml
+  manifestRef: deploy/k8s/korenet-tenant.yaml
+  rbacRef: deploy/k8s/mcp-runbook-executor/rbac-korenet-tenant-onboard.yaml
+  scriptRef: Scripts/rb_korenet_tenant_onboard_001.py
+  state: NOT_EXECUTED
+  requiredParameters:
+    - operatorEmail
+    - workloadIdentityClientId
+    - manifestSha256
+    - executionIntentObject
+
+jurisdictions:
+  - country: ZA
+    regulator: SARB
+    standing: DECLARED
+    rails: [PASA_EFT, RTC, PAYSHAP]
+
+hosts:
+  production:
+    host: korenet.korenet.cloud
+    ingress: default/korenet-gateway
+    tlsSecret: wildcardcloudcert-fullchain
+    mtlsClientCaSecret: default/korenet-mtls-client-ca
+    deployState: pending-onboarding
+  admin:
+    host: korenetadmin.korenet.cloud
+    state: DECLARED
+
+security:
+  mtlsRequired: true
+  minimumTlsVersion: "1.3"
+  workloadIdentityRequired: true
+  unifiedJwtRequired: true
+  lickRequired: true
+  secretsSource: Azure Key Vault
+  keyvaultName: koreconfigsa
+  hardcodedCredentialsAllowed: false
+  identity:
+    serviceAccount: default/korenet-gateway
+    workloadIdentityClientId: PROVISIONED_AT_RUNBOOK
+    mtlsObjects:
+      - korenet-mtls-client-cert
+      - korenet-mtls-client-key
+      - korenet-mtls-client-ca
+
+railsModules:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
