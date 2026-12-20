@@ -111,6 +111,7 @@ def main() -> int:
 
     slugs = list(STACKS.BANKS)
     try:
+        STACKS.ensure_kubeconfig(context)
         plan, temporary = STACKS.prepare_plan(context, slugs, include_secret_preflight=True)
         with temporary:
             if not execute:
