@@ -127,6 +127,26 @@ STORAGE_CONNECTION_STRING = (
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
     {
+        "id": "efcore-aliedbcontext",
+        "rel_path": "ALIE.Module/ALIE.Module.csproj",
+        "context": "AlieDbContext",
+    },
+    {
+        "id": "efcore-block07dbcontext",
+        "rel_path": "Block07.Module/Block07.Module.csproj",
+        "context": "Block07DbContext",
+    },
+    {
+        "id": "efcore-gsscdbcontext",
+        "rel_path": "GSSC.Module/GSSC.Module.csproj",
+        "context": "GSSCDbContext",
+    },
+    {
+        "id": "efcore-postingdbcontext",
+        "rel_path": "src/KoreNet.Posting/KoreNet.Posting.csproj",
+        "context": "PostingDbContext",
+    },
+    {
         "id": "efcore-blockchainmonitordbcontext",
         "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",
         "context": "BlockchainMonitorDbContext",
@@ -299,7 +319,25 @@ EF_PROJECTS_EXEMPT = {
     # bootstrapper already performs the same out-of-band drift reconciliation
     # before calling MigrateAsync; centralising it here would double-apply the
     # same migration ownership. Keep it out of the bulk runner inventory.
+    # Not deployed in the fleet (no running workloads) — migration ownership
+    # without a live estate surface; registering them would create schemas no
+    # service consumes.
+    "CardManagementPortal.Module",
+    "EternalGateway.Module",
+    "FX.Module",
+    # Npgsql/PostgreSQL-era persistence — retired with the PostgreSQL estate.
     "Common.Fabric",
+    # Nested duplicate trees committed at repo root (kapi-ctx/, ubctx/) —
+    # copies of projects already registered or exempt at their canonical
+    # paths; the duplicates own no independent schema.
+    "kapi-ctx/Sentinel.LedgerFinality",
+    "kapi-ctx/Sentinel.Module",
+    "kapi-ctx/Sentinel/KoreNet.Sentinel.Worker",
+    "kapi-ctx/Watchdog.Module",
+    "kapi-ctx/src/KoreNet.AzureSql",
+    "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
+    "kapi-ctx/src/KoreNet.Data",
+    "ubctx/Fabric.Data",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
