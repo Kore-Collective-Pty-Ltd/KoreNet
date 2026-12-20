@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the full korenet-secrets for STAGING and apply it.
 
-Real staging endpoints (SB / Postgres / Storage / Redis) are read from the
+Real staging endpoints (SB / Azure SQL / Storage / Redis) are read from the
 existing staging secrets; everything else is a generated NON-PROD placeholder so
 the korenet-api monolith clears CreateContainerConfigError. Backing services are
-Azure-managed only; there is no in-cluster RabbitMQ, Postgres or Redis.
+Azure-managed only; there is no in-cluster RabbitMQ, SQL Server or Redis.
 """
 
 import base64
@@ -39,7 +39,7 @@ def rand(n=32):
 
 
 # --- pull the real endpoints we already provisioned ---
-pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
+sql = get_secret_value("korenet-sql-secret", "KORENET_SQL_CONNECTION_STRING") or ""
 sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING") or ""
 storage = (
     get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
@@ -53,9 +53,9 @@ if ".redis.cache.windows.net" not in redis_cs:
 redis_pw = ""
 if "password=" in redis_cs:
     redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
-pg_pw = ""
-if "Password=" in pg:
-    pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
+sql_pw = ""
+if "Password=" in sql:
+    sql_pw = sql.split("Password=", 1)[1].split(";", 1)[0]
 
 lick = rand(32)
 jwt = rand(48)
@@ -63,8 +63,9 @@ jwt = rand(48)
 # --- categorised key -> value map (all 87+ referenced keys) ---
 values = {}
 
-# DB connection strings -> real staging Postgres
+# DB connection strings -> real staging Azure SQL
 db_keys = [
+    "ConnectionStrings__Default",
     "ConnectionStrings__DefaultConnection",
     "ConnectionStrings__GenesisDb",
     "ConnectionStrings__LedgerFinalityDb",
@@ -75,20 +76,37 @@ db_keys = [
     "DATABASE_CONNECTION_STRING",
     "GENESIS_DB_CONNECTION_STRING",
     "LEDGER_DB_CONNECTION_STRING",
+    "ConnectionStrings__LedgerDb",
+    "ConnectionStrings__SovereignDb",
+    "database-connection-string",
     "ledger-finality-db-connection",
     "ledger-finality-db-connection-string",
     "SOVEREIGN_DB_CONNECTION_STRING",
     "sql-connection-string",
-    "KORENET_CRM_PG_CONNECTION_STRING",
+    "korenet-sql-connection-string",
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "AZURE_SQL_CONNECTION_STRING",
+    "KORENET_CRM_SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__SqlServerConnection",
+    "DATABASE_URL",
 ]
 for k in db_keys:
-    values[k] = pg
+    values[k] = sql
 
 # Service Bus -> real
 for k in [
     "azure-servicebus-connection-string",
     "azure-servicebus-bond-connection-string",
     "MessageBus__ServiceBusConnectionString",
+    "ConnectionStrings__ServiceBus",
+    "SERVICEBUS_CONNECTION_STRING",
+    "SERVICE_BUS_CONNECTION_STRING",
+    "ServiceBus__ConnectionString",
+    "Events__ServiceBus__ConnectionString",
+    "servicebus-connection-string",
 ]:
     values[k] = sb
 
@@ -105,6 +123,7 @@ for k in [
 ]:
     values[k] = redis_cs
 values["redis-password"] = redis_pw
+values["REDIS_PASSWORD"] = redis_pw
 values["ConnectionStrings__RabbitMQ"] = ""
 values["Cosmos__ConnectionString"] = (
     "AccountEndpoint=https://staging-dev.documents.azure.com:443/;AccountKey="
@@ -132,20 +151,29 @@ for k in [
 values["korevault-jwt-secret"] = jwt
 values["encryption-key"] = rand(32)
 values["KORENET_SERVICE_SECRET"] = rand(32)
-values["postgres-password"] = pg_pw
+values["sql-admin-password"] = sql_pw
+values["SQL_PASSWORD"] = sql_pw
 
-# Azure identity / graph (dev placeholders)
+# Azure identity / graph. The wrapper provisions a staging user-assigned
+# managed identity and passes its client ID through STAGING_WORKLOAD_IDENTITY_CLIENT_ID.
+# Client-secret values stay empty so the workload-identity path is authoritative;
+# the tenant ID is non-secret metadata and reflects the real KoreNet tenant.
+workload_identity_client_id = os.environ.get("STAGING_WORKLOAD_IDENTITY_CLIENT_ID", "")
 for k in [
     "AZURE_CLIENT_ID",
     "azure-client-id",
     "azure-managed-identity-client-id",
     "MicrosoftGraph__ClientId",
 ]:
-    values[k] = "staging-dev-client-id"
+    values[k] = workload_identity_client_id
+for k in [
+    "AZURE_CLIENT_SECRET",
+    "azure-client-secret",
+    "MicrosoftGraph__ClientSecret",
+]:
+    values[k] = ""
 for k in ["AZURE_TENANT_ID", "azure-tenant-id", "MicrosoftGraph__TenantId"]:
-    values[k] = "staging-dev-tenant-id"
-for k in ["azure-client-secret", "MicrosoftGraph__ClientSecret"]:
-    values[k] = "staging-dev-client-secret"
+    values[k] = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 values["azure-managed-hsm-uri"] = "https://mhsm-staging.managedhsm.azure.net/"
 values["azure-vault-uri"] = "https://kv-staging.vault.azure.net/"
 values["appinsights-connection-string"] = (
@@ -211,6 +239,10 @@ values["SNIFFSNIFF_BASE_URL"] = "http://sniff-sniff.default.svc.cluster.local:80
 # --- merge into existing secret (preserve what's already there) ---
 r = kubectl(["get", "secret", "korenet-secrets", "-n", NS, "-o", "json"])
 existing = json.loads(r.stdout.decode()).get("data", {}) if r.returncode == 0 else {}
+
+# Retired PostgreSQL-era aliases must not be re-published through envFrom.
+for retired in ["KORENET_PG_CONNECTION_STRING", "KORENET_CRM_PG_CONNECTION_STRING"]:
+    existing[retired] = None
 
 added = 0
 for k, v in values.items():

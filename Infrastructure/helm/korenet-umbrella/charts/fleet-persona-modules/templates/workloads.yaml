@@ -78,9 +78,10 @@ spec:
             - name: MessageBus__Type
               value: AzureServiceBus
             - name: MessageBus__Namespace
-              value: korenet-servicebus.servicebus.windows.net
+              value: korenet-sbus-alias.servicebus.windows.net
             - name: MessageBus__Port
               value: "5671"
+            {{- if eq $mod.name "emperor-satoshi" }}
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -89,8 +90,25 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: fabric-pg-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: fabric-pg-connection-string
+            {{- else }}
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: {{ ($mod.fabricDbSecret).name | default "korenet-postgres-conn" }}
+                  key: {{ ($mod.fabricDbSecret).key | default "ConnectionStrings__FabricDb" }}
+            {{- end }}
             - name: BRYAN_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pair KCSA vault with Capitec account 1560706447 and card 5284973113047454 (MR C KOTZE)
+Pair KCSA vault with Capitec account 1560706447 and card 528497XXXXXX7454 (MR C KOTZE)
 Configure as primary funding source with STP, ledger sync, unlimited limits, and tight integration
 Load with 2M ZAR and execute comprehensive vault synchronization
 """
@@ -217,9 +217,9 @@ def pair_kcsa_vault_with_capitec():
     }
 
     capitec_card_details = {
-        "cardNumber": "5284973113047454",
+        "cardNumber": "528497XXXXXX7454",
         "expiryDate": "06/27",
-        "cvv": "098",
+        "cvv": "***",
         "cardholderName": "MR C KOTZE",
         "cardType": "mastercard",
         "vaultLinked": True,
@@ -544,7 +544,7 @@ if __name__ == "__main__":
         # HTTP acknowledgement only — pairing/card-load/fund-release/balance
         # states remain UNCONFIRMED until bank/rail evidence exists.
         print(f"\nDISPATCHES ACKNOWLEDGED: KCSA-Capitec Integration Run")
-        print(f"Card 5284973113047454 (MR C KOTZE) load dispatch acknowledged (balance UNCONFIRMED)")
+        print(f"Card 528497XXXXXX7454 (MR C KOTZE) load dispatch acknowledged (balance UNCONFIRMED)")
         print(f"Account 1560706447 pairing dispatch acknowledged (state UNCONFIRMED)")
         print(f"STP / Ledger Sync / Unlimited Limits / Tight Integration: API-requested only, UNCONFIRMED")
         print(f"Master Vault Sync: dispatch acknowledged (effect UNCONFIRMED)")

@@ -1,6 +1,6 @@
 # C# financial write paths not bound to the autonomy latch.
 # Ratchet: this list may shrink, never grow. See the module docstring.
-# 88 entries.
+# 87 entries.
 CardProcessor.Module/Services/CardProcessorService.cs::AuthorizeTransactionAsync#0
 CardProcessor.Module/Services/CardProcessorService.cs::CaptureTransactionAsync#0
 CardProcessor.Module/Services/CardProcessorService.cs::PartialCaptureAsync#0
@@ -61,7 +61,6 @@ KoreNet.API/Controllers/TransferExecutionController.cs::PostSettlementGlAsync#0
 KoreNet.API/Handlers/MorrisonHandler.cs::LoadTymeCardAsync#0
 KoreNet.API/Middleware/VectorZuluFlowCompatibilityMiddleware.cs::InvokeAsync#0
 KoreNet.API/Services/AtomicVaultTransferService.cs::TransferAsync#0
-KoreNet.API/Services/BankOnboarding/BankOnboardingOrchestrationService.cs::ApplySovereignStackOverrideAsync#0
 KoreNet.API/Services/BicDirectoryPopulationService.cs::StartAsync#0
 KoreNet.API/Services/CoreLedger/CoreLedgerDepositService.cs::CreateAsync#0
 KoreNet.API/Services/LimitProfileService.cs::CreateCreditLineAsync#0

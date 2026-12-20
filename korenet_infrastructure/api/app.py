@@ -104,6 +104,7 @@ from ..services.payment_monitor import AlertSeverity, AlertStatus, PaymentMonito
 from ..services.payment_scheduler import PaymentScheduler
 from ..services.persistent_pipeline import PersistentPipeline
 from ..services.pg_round4_persistence import PGRound4Persistence
+from ..services.sql_round4_persistence import SqlRound4Persistence
 from ..services.pipeline_orchestrator import PipelineOrchestrator
 from ..services.rate_limiter import RateLimiter
 from ..services.reconciliation_scheduler import ReconciliationSchedulerManager
@@ -2990,6 +2991,9 @@ def create_app(
 
     # R5-2: PostgreSQL persistence for Round 4 services
     pg_round4 = PGRound4Persistence(database=db)
+
+    # R5-2b: SQL Server persistence for Round 4 services
+    sql_round4 = SqlRound4Persistence()
 
     # R5-3: Webhook retry worker (background retry from dead letter queue)
     webhook_retry = WebhookRetryWorker(delivery_engine=webhook_engine)
@@ -8428,6 +8432,7 @@ def create_app(
             # Round 5 features
             "redis_rate_backend": redis_rate_backend.get_dashboard(),
             "pg_round4": pg_round4.get_dashboard(),
+            "sql_round4": sql_round4.get_dashboard(),
             "webhook_retry": webhook_retry.get_dashboard(),
             "grpc_runtime": grpc_runtime.get_dashboard(),
             "tenant_middleware": tenant_middleware.get_dashboard(),

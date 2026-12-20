@@ -2,7 +2,7 @@
 
 The gate that must be passed before OMEGA FINAL may be declared
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-12-12T19:37:33Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -52,7 +52,7 @@ exists to prevent.
 | 20 | ROLLBACK | Verified | PARTIAL | Practice exists; no rehearsed financial rollback. |
 | 21 | MONITORING | Covers every production workload | **FAIL** | Most spoofed workloads have no probes at all. |
 | 22 | ALERTING | Routed and acknowledged | PARTIAL | EventBus error topics and Teams routing exist and are used. |
-| 23 | NO P0 GAPS | Zero open P0 | **FAIL** | 21 open. |
+| 23 | NO P0 GAPS | Zero open P0 | **FAIL** | 16 open. |
 | 24 | NO UNCONTROLLED PRIVILEGED PATHS | None | **FAIL** | 79 anonymous controllers; a shared identity holds vault-scope write. |
 | 25 | NO SILENT DATA LOSS | None | **FAIL** | G-P0-004 — bank callbacks acknowledged and discarded. |
 | 26 | NO UNVERIFIED EXTERNAL CLAIMS | None | **FAIL** | G-P0-018 — self-generated licences, AP/ASN and BIC attributed to third parties. |

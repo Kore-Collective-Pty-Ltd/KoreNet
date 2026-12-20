@@ -20,6 +20,9 @@ public class KoreNetEvent
     [JsonPropertyName("correlationId")]
     public string? CorrelationId { get; set; }
 
+    [JsonPropertyName("causationId")]
+    public string? CausationId { get; set; }
+
     [JsonPropertyName("timestamp")]
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 

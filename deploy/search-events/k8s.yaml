@@ -45,7 +45,7 @@ spec:
             - containerPort: 8080
           env:
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: SEARCHEVENTS_TOPIC
               value: "search-events"
             - name: SEARCHEVENTS_AUDIT_TOPIC

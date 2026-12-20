@@ -30,7 +30,7 @@ This document defines the migration roadmap from the current Azure sandbox to a 
 | **Compute** | AKS Clusters (5 regions planned) | Azure Public | eastus, eastus2, westeurope, southafricanorth, westus |
 | **Database** | PostgreSQL Flexible Server | Azure Public | `korenetprog.postgres.database.azure.com` |
 | **Cache** | Redis Cache | Azure Public | `korenet-redis.redis.cache.windows.net` |
-| **Messaging** | Service Bus | Azure Public | `korenet-servicebus.servicebus.windows.net` |
+| **Messaging** | Service Bus | Azure Public | `korenet-sbus-alias.servicebus.windows.net` |
 | **Key Management** | Azure Key Vault (Standard) | Azure Public | `koreconfigsa.vault.azure.net` |
 | **HSM** | Azure Managed HSM (config reference) | Azure Public | To be provisioned |
 | **Container Registry** | ACR | Azure Public | `korenetsacr.azurecr.io` |
