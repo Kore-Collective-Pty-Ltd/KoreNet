@@ -27,9 +27,6 @@ contract:
   dualApprovalRequired: true
   approverAuthorityId: bryan-maiden
   failClosed: true
-  observeOnly: false
-  dryRunByDefault: false
-  executionIntentRequired: true
 
 scope:
   sourceVaultId: CITIUS33_CORRIDOR

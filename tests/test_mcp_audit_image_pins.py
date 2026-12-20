@@ -1,8 +1,8 @@
+from pathlib import Path
 import os
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
@@ -14,7 +14,7 @@ TARGETS = [
         "mcp-bob",
         "korenet-copilot",
         "mcp/bob",
-        "1c955fa96afb49b5e2570e7ef58915541b4992ef61c509da8f3f2adae9066ef0",
+        "8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2",
     ),
     (
         "deploy/k8s/mcp-sql/deployment.yaml",

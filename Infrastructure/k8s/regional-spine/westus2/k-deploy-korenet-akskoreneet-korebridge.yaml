@@ -66,7 +66,7 @@ spec:
         - name: Azure__KeyVault__Url
           value: https://koreconfigsa.vault.azure.net/
         - name: MessageBus__ServiceBus__Namespace
-          value: korenet-sbus-alias.servicebus.windows.net
+          value: korenet-servicebus.servicebus.windows.net
         - name: MessageBus__ServiceBus__TopicName
           value: korenet-events
         - name: Redis__ConnectionString

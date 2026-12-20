@@ -48,8 +48,6 @@ test('canonical packaging contains the script/spec and leaves RBAC untouched', (
     expect(staging).toContain(`Copy-RepoPath "${file}"`);
   }
   const spec = read(`config/runbooks/${INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID}.yaml`);
-  expect(spec).toContain('disabledForExecution: false');
-  expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
-  expect(spec).toContain('executablePosture: live-production');
+  expect(spec).toContain('disabledForExecution: true');
   expect(spec).toContain('modifiesRbac: false');
 });

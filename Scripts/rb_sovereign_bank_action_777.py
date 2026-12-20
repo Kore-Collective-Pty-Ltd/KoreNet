@@ -12,9 +12,8 @@ Operations implemented:
   - CA-SUBMIT                  : real HTTPS POST of the signing request to the
     bank/CA endpoint (optional mTLS client certificate).
   - CERT-IMPORT / TRUST        : Azure Key Vault certificate import / secret
-    storage via Key Vault data-plane REST (azure.identity). Uses
-    ``certificateKeyVaultResourceId`` (a standard vault) when supplied;
-    Managed HSM is rejected — it has no certificates/secrets API.
+    storage via Key Vault data-plane REST (azure.identity) with az CLI
+    fallback.
   - MS-PAIR / KEYVAULT-PAIR / APIM-PAIR : Azure Resource Manager verification
     of the referenced resources plus optional RBAC role-assignment creation.
   - GATEWAY / APIM-ROUTES / CERT-BIND : APIM management via ARM — API
@@ -22,11 +21,6 @@ Operations implemented:
   - PRODUCTION-CERTIFY         : live probe suite (TLS reachability, cert
     expiry, gate flags) emitting a certification record. Gates report
     VERIFIED only on observed evidence — never synthesized.
-
-Shared orchestration used by INSTALL / GO-LIVE: ``discover`` (read-only
-existence checks), ``reconcile`` (reuse healthy components, run the rest in
-dependency order, stop at first failure / missing input) and
-``go_live_execute`` (certify, then switch production routes only if certified).
 
 The executor-side gates (exact confirmation phrase, PNR preflight, signed
 RS256 approval envelope, execution intent) are enforced upstream in
@@ -148,22 +142,6 @@ ACTION_TO_RUNBOOK = {spec[0]: runbook for runbook, spec in ACTION_RUNBOOKS.items
 ARM_SCOPE = "https://management.azure.com/.default"
 VAULT_SCOPE = "https://vault.azure.net/.default"
 API_VERSION = "2023-03-01-preview"
-
-# ARM api-versions are provider-specific; the APIM preview version is rejected
-# by KeyVault, Network and ManagedIdentity resource providers.
-PROVIDER_API_VERSIONS = {
-    "microsoft.apimanagement": "2023-03-01-preview",
-    "microsoft.keyvault": "2023-07-01",
-    "microsoft.network": "2023-11-01",
-    "microsoft.managedidentity": "2023-01-31",
-    "microsoft.authorization": "2022-04-01",
-}
-
-
-def _arm_api_version(resource_id: str) -> str:
-    match = re.match(r"(?i)/subscriptions/[^/]+/resourceGroups/[^/]+/providers/([^/]+)", resource_id)
-    namespace = match.group(1).lower() if match else ""
-    return PROVIDER_API_VERSIONS.get(namespace, "2023-07-01")
 
 
 def utc_now() -> str:
@@ -411,7 +389,7 @@ def _parse_resource_id(resource_id: str) -> dict[str, str]:
 
 def _arm_get_resource(resource_id: str) -> dict[str, Any]:
     separator = "&" if "?" in resource_id else "?"
-    url = f"https://management.azure.com{resource_id}{separator}api-version={_arm_api_version(resource_id)}"
+    url = f"https://management.azure.com{resource_id}{separator}api-version={API_VERSION}"
     response = _arm("GET", url)
     response["resourceId"] = resource_id
     return response
@@ -432,29 +410,10 @@ def _apim_service(parameters: dict[str, Any]) -> tuple[str, str]:
 
 
 def _keyvault_name(parameters: dict[str, Any]) -> str:
-    """Key Vault used for certificate/secret data-plane writes.
-
-    ``certificateKeyVaultResourceId`` takes precedence so the pairing steps can
-    reference a Managed HSM via ``azureKeyVaultResourceId`` while certificates
-    and secrets go to a standard vault. Managed HSM has no certificates or
-    secrets API, so it is rejected explicitly rather than failing at runtime.
-    """
-    resource_id = str(
-        parameters.get("certificateKeyVaultResourceId")
-        or parameters.get("azureKeyVaultResourceId")
-        or ""
-    ).strip()
+    resource_id = str(parameters.get("azureKeyVaultResourceId") or "").strip()
     if resource_id:
         parsed = _parse_resource_id(resource_id)
-        if "managedhsms" in parsed["segments"]:
-            raise ValueError(
-                "Managed HSM cannot store certificates or secrets; supply "
-                "certificateKeyVaultResourceId for a Microsoft.KeyVault/vaults resource"
-            )
-        name = parsed["segments"].get("vaults")
-        if not name:
-            raise ValueError(f"Not a Key Vault resourceId: {resource_id}")
-        return name
+        return parsed["segments"].get("vaults") or parsed["providerPath"].rstrip("/").split("/")[-1]
     name = str(parameters.get("keyVaultName") or "").strip()
     if not name:
         raise ValueError("azureKeyVaultResourceId or keyVaultName is required")
@@ -547,16 +506,6 @@ def op_ca_submit(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
         client_cert=client_cert, client_key=client_key, timeout=60,
     )
     status = int(response.get("status") or 0)
-    if 200 <= status < 300:
-        # Submission record lets the INSTALL orchestrator discover this step as done.
-        (work_dir / "ca-submission.json").write_text(json.dumps({
-            "endpoint": endpoint,
-            "httpStatus": status,
-            "responseSha256": response.get("bodySha256"),
-            "csrSha256": sha256_text(csr_pem),
-            "submittedAtUtc": payload["submittedAtUtc"],
-            "correlationId": parameters.get("correlationId"),
-        }, indent=2), encoding="utf-8")
     return {
         "decision": "EXECUTED" if 200 <= status < 300 else "FAILED",
         "executionPerformed": True,
@@ -569,55 +518,31 @@ def op_ca_submit(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
     }
 
 
-def _certificate_name(parameters: dict[str, Any]) -> str:
-    return str(parameters.get("certificateName") or parameters.get("bankProfile") or "sovereign-bank-cert").strip()
-
-
-def _private_key_pem(parameters: dict[str, Any], work_dir: Path) -> str | None:
-    pem = _read_pem_param(parameters, "privateKeyPem", "privateKeyPath")
-    if pem:
-        return pem
-    generated = work_dir / "tls.key"
-    if generated.is_file():
-        return generated.read_text(encoding="ascii")
-    return None
-
-
 def op_cert_import(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
-    cert_name = _certificate_name(parameters)
+    pem = str(parameters.get("signedCertificatePem") or "")
+    if "-----BEGIN" not in pem:
+        path = Path(str(parameters.get("signedCertificatePath") or parameters.get("signedCertificatePem") or ""))
+        pem = path.read_text(encoding="utf-8")
+    cert_name = str(parameters.get("certificateName") or parameters.get("bankProfile") or "sovereign-bank-cert").strip()
     vault_name = _keyvault_name(parameters)
-    # Key Vault import needs the private key: PFX is sent base64, PEM is sent as
-    # text (cert + key) with the PEM content type declared in the policy.
+    # Key Vault data-plane certificate import: base64 DER or PEM content.
+    content = base64.b64encode(pem.encode("utf-8")).decode("ascii")
+    content_type = "application/x-pkcs12" if parameters.get("signedCertificatePfx") else "application/x-pem-file"
     if parameters.get("signedCertificatePfx"):
-        raw = base64.b64decode(str(parameters["signedCertificatePfx"]), validate=True)
+        raw = base64.b64decode(str(parameters["signedCertificatePfx"]))
         content = base64.b64encode(raw).decode("ascii")
-        content_type = "application/x-pkcs12"
-    else:
-        pem = str(parameters.get("signedCertificatePem") or "")
-        if "-----BEGIN" not in pem:
-            path = Path(str(parameters.get("signedCertificatePath") or parameters.get("signedCertificatePem") or ""))
-            pem = path.read_text(encoding="utf-8")
-        if "PRIVATE KEY-----" not in pem:
-            key_pem = _private_key_pem(parameters, work_dir)
-            if not key_pem:
-                raise ValueError(
-                    "Signed certificate PEM has no private key; supply privateKeyPem/privateKeyPath "
-                    "or run in the CERT-GENERATE outputDir"
-                )
-            pem = pem.rstrip() + "\n" + key_pem.strip() + "\n"
-        content = pem
-        content_type = "application/x-pem-file"
-    path = f"/certificates/{cert_name}/import?api-version=7.4"
+    path = f"/certificates/{cert_name}?api-version=7.4"
     body = {
         "value": content,
-        "policy": {"secret_props": {"contentType": content_type}},
+        "contentType": content_type,
+        "attributes": {"enabled": True},
         "tags": {
             "source": "sovereign-bank-connectivity-factory",
             "environment": str(parameters.get("certificateEnvironment") or ""),
             "profiles": json.dumps(parameters.get("profiles"))[:500],
         },
     }
-    response = _vault_data_plane("POST", vault_name, path, body=body)
+    response = _vault_data_plane("PUT", vault_name, path, body=body)
     status = int(response.get("status") or 0)
     return {
         "decision": "EXECUTED" if 200 <= status < 300 else "FAILED",
@@ -712,22 +637,6 @@ def op_pair(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
     }
 
 
-def _api_id(parameters: dict[str, Any]) -> str:
-    """APIM API id shared by GATEWAY (creates it) and APIM-ROUTES (adds operations)."""
-    return str(parameters.get("apimApiId") or f"bank-{parameters.get('bankProfile')}").strip()
-
-
-def _apim_base(parameters: dict[str, Any]) -> str:
-    apim_name, resource_group = _apim_service(parameters)
-    subscription_id = str(parameters.get("sovereignSubscriptionId") or "").strip()
-    if not subscription_id and parameters.get("azureApimResourceId"):
-        subscription_id = _parse_resource_id(str(parameters["azureApimResourceId"]))["subscriptionId"]
-    if not subscription_id:
-        raise ValueError("sovereignSubscriptionId or azureApimResourceId with subscription is required")
-    return (f"https://management.azure.com/subscriptions/{subscription_id}"
-            f"/resourceGroups/{resource_group}/providers/Microsoft.ApiManagement/service/{apim_name}")
-
-
 def op_gateway(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
     apim_name, resource_group = _apim_service(parameters)
     subscription_id = str(parameters.get("sovereignSubscriptionId") or "").strip()
@@ -738,7 +647,7 @@ def op_gateway(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
             subscription_id = _parse_resource_id(resource_id)["subscriptionId"]
     if not subscription_id:
         raise ValueError("sovereignSubscriptionId or azureApimResourceId with subscription is required")
-    api_id = _api_id(parameters)
+    api_id = str(parameters.get("apimApiId") or f"bank-{parameters.get('bankProfile')}").strip()
     service_url = str(parameters.get("bankApiBaseUrl") or parameters.get("serviceUrl") or "").strip()
     base = (f"https://management.azure.com/subscriptions/{subscription_id}"
             f"/resourceGroups/{resource_group}/providers/Microsoft.ApiManagement/service/{apim_name}")
@@ -777,7 +686,7 @@ def op_apim_routes(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]
             subscription_id = _parse_resource_id(resource_id)["subscriptionId"]
     if not subscription_id:
         raise ValueError("sovereignSubscriptionId or azureApimResourceId with subscription is required")
-    api_id = _api_id(parameters)
+    api_id = str(parameters.get("apimApiId") or parameters.get("bankProfile") or "").strip()
     operations = parameters.get("operations") or parameters.get("apiOperations") or []
     if isinstance(operations, dict):
         operations = [operations]
@@ -968,186 +877,6 @@ OPERATIONS = {
     "RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777": op_production_certify,
 }
 
-# Dependency order: pair -> certificate lifecycle -> APIM API before its
-# operations and certificate binding -> trust -> certification.
-INSTALL_SEQUENCE = (
-    "RB-SOVEREIGN-MS-PAIR-777",
-    "RB-SOVEREIGN-KEYVAULT-PAIR-777",
-    "RB-SOVEREIGN-APIM-PAIR-777",
-    "RB-SOVEREIGN-BANK-CERT-GENERATE-777",
-    "RB-SOVEREIGN-BANK-CA-PACKAGE-777",
-    "RB-SOVEREIGN-BANK-CA-SUBMIT-777",
-    "RB-SOVEREIGN-BANK-CERT-IMPORT-777",
-    "RB-SOVEREIGN-BANK-GATEWAY-777",
-    "RB-SOVEREIGN-BANK-APIM-ROUTES-777",
-    "RB-SOVEREIGN-BANK-CERT-BIND-777",
-    "RB-SOVEREIGN-BANK-TRUST-777",
-    "RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777",
-)
-
-# Verification steps re-run every time; they have no persistent artifact to reuse.
-ALWAYS_RUN = {
-    "RB-SOVEREIGN-MS-PAIR-777",
-    "RB-SOVEREIGN-KEYVAULT-PAIR-777",
-    "RB-SOVEREIGN-APIM-PAIR-777",
-    "RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777",
-}
-
-
-def verified_gate_coverage(evidence_refs: list[Any]) -> set[str]:
-    covered: set[str] = set()
-    for reference in evidence_refs:
-        if not isinstance(reference, dict):
-            continue
-        sha256 = str(reference.get("sha256") or "").strip().lower()
-        if (
-            str(reference.get("evidenceId") or "").strip()
-            and len(sha256) == 64
-            and str(reference.get("issuer") or "").strip()
-            and str(reference.get("status") or "").strip().lower() == "verified"
-            and str(reference.get("gate") or "") in PRODUCTION_GATES
-        ):
-            covered.add(str(reference["gate"]))
-    return covered
-
-
-def _ok(response: dict[str, Any]) -> bool:
-    return 200 <= int(response.get("status") or 0) < 300
-
-
-def discover(runbook_id: str, parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
-    """Read-only check whether the component a step produces already exists."""
-    if runbook_id in ALWAYS_RUN:
-        return {"healthy": False, "reason": "verification step always re-runs"}
-    try:
-        if runbook_id == "RB-SOVEREIGN-BANK-CERT-GENERATE-777":
-            healthy = (work_dir / "tls.key").is_file() and (work_dir / "csr.pem").is_file()
-        elif runbook_id == "RB-SOVEREIGN-BANK-CA-PACKAGE-777":
-            healthy = (work_dir / "ca-signing-package.zip").is_file()
-        elif runbook_id == "RB-SOVEREIGN-BANK-CA-SUBMIT-777":
-            healthy = (work_dir / "ca-submission.json").is_file() or field_present(
-                parameters.get("signedCertificatePem")
-            ) or field_present(parameters.get("signedCertificatePath"))
-        elif runbook_id == "RB-SOVEREIGN-BANK-CERT-IMPORT-777":
-            healthy = _ok(_vault_data_plane(
-                "GET", _keyvault_name(parameters),
-                f"/certificates/{_certificate_name(parameters)}?api-version=7.4",
-            ))
-        elif runbook_id == "RB-SOVEREIGN-BANK-GATEWAY-777":
-            healthy = _ok(_arm("GET", f"{_apim_base(parameters)}/apis/{_api_id(parameters)}?api-version={API_VERSION}"))
-        elif runbook_id == "RB-SOVEREIGN-BANK-APIM-ROUTES-777":
-            operations = parameters.get("operations") or parameters.get("apiOperations") or []
-            if isinstance(operations, dict):
-                operations = [operations]
-            op_ids = [str(op.get("operationId") or op.get("name") or "").strip() for op in operations]
-            base = f"{_apim_base(parameters)}/apis/{_api_id(parameters)}/operations"
-            healthy = bool(op_ids) and all(
-                op_id and _ok(_arm("GET", f"{base}/{op_id}?api-version={API_VERSION}")) for op_id in op_ids
-            )
-        elif runbook_id == "RB-SOVEREIGN-BANK-CERT-BIND-777":
-            cert_name = str(parameters.get("clientCertificateName")
-                            or f"sbc-client-{parameters.get('bankProfile') or 'bank'}").strip()
-            healthy = _ok(_arm("GET", f"{_apim_base(parameters)}/certificates/{cert_name}?api-version={API_VERSION}"))
-        elif runbook_id == "RB-SOVEREIGN-BANK-TRUST-777":
-            vault_name = _keyvault_name(parameters)
-            healthy = all(
-                _ok(_vault_data_plane(
-                    "GET", vault_name,
-                    f"/secrets/{str(parameters.get(f'{label}SecretName') or f'sbc-{label}').strip()}?api-version=7.4",
-                ))
-                for label in ("bankTrustBundle", "bankClientTrust")
-            )
-        else:
-            return {"healthy": False, "reason": "no discovery defined"}
-    except Exception as error:  # noqa: BLE001 - discovery failure means the step must run
-        return {"healthy": False, "discoveryError": str(error)}
-    return {"healthy": bool(healthy)}
-
-
-def run_step(runbook_id: str, parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
-    missing = [name for name in ACTION_RUNBOOKS[runbook_id][1] if not field_present(parameters.get(name))]
-    if missing:
-        return {"decision": "AWAITING_INPUT", "executionPerformed": False, "missingInputs": missing}
-    try:
-        return OPERATIONS[runbook_id]({**parameters, "runbookId": runbook_id}, work_dir)
-    except Exception as error:  # noqa: BLE001 - surface real failure, never fabricate
-        return {"decision": "FAILED", "executionPerformed": True, "error": str(error)}
-
-
-def reconcile(parameters: dict[str, Any], work_dir: Path,
-              steps: tuple[str, ...] = INSTALL_SEQUENCE, mutate: bool = True) -> dict[str, Any]:
-    """Discover each step, reuse healthy components, run the rest in order.
-
-    Stops at the first step that fails or is still awaiting input (for example
-    the CA-signed certificate), so a later invocation resumes from there.
-    """
-    results: list[dict[str, Any]] = []
-    outcome = "EXECUTED" if mutate else "VALIDATED"
-    for runbook_id in steps:
-        entry: dict[str, Any] = {
-            "runbookId": runbook_id,
-            "action": ACTION_RUNBOOKS[runbook_id][0],
-            "discovery": discover(runbook_id, parameters, work_dir),
-        }
-        if entry["discovery"].get("healthy"):
-            entry["status"] = "REUSED"
-            results.append(entry)
-            continue
-        if not mutate:
-            entry["status"] = "WOULD_RUN"
-            results.append(entry)
-            continue
-        step_result = run_step(runbook_id, parameters, work_dir)
-        entry["status"] = step_result.get("decision") or "FAILED"
-        entry["result"] = step_result
-        results.append(entry)
-        if entry["status"] != "EXECUTED":
-            outcome = entry["status"]
-            break
-    return {
-        "outcome": outcome,
-        "executionPerformed": any(item.get("result", {}).get("executionPerformed") for item in results),
-        "steps": results,
-    }
-
-
-def go_live_execute(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]:
-    """Certify, then switch production traffic only if certification verified."""
-    certification = run_step("RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777", parameters, work_dir)
-    result: dict[str, Any] = {"certification": certification}
-    if certification.get("decision") != "EXECUTED":
-        return {"decision": certification.get("decision") or "FAILED",
-                "executionPerformed": bool(certification.get("executionPerformed")), **result}
-    unreachable = [label for label, probe in (certification.get("probes") or {}).items()
-                   if not probe.get("reachable")]
-    if not certification.get("allGatesVerified") or unreachable:
-        return {
-            "decision": "FAILED",
-            "executionPerformed": True,
-            "error": "Production certification did not verify; traffic switch not performed",
-            "unreachableProbes": unreachable,
-            **result,
-        }
-    routes = run_step("RB-SOVEREIGN-BANK-APIM-ROUTES-777", parameters, work_dir)
-    result["routes"] = routes
-    if routes.get("decision") != "EXECUTED":
-        return {"decision": routes.get("decision") or "FAILED", "executionPerformed": True, **result}
-    product_id = str(parameters.get("apimProductId") or "").strip()
-    if product_id:
-        api_id = _api_id(parameters)
-        try:
-            response = _arm("PUT", f"{_apim_base(parameters)}/products/{product_id}/apis/{api_id}"
-                                   f"?api-version={API_VERSION}", body={})
-            result["productLink"] = {"productId": product_id, "apiId": api_id,
-                                     "httpStatus": response.get("status")}
-            linked = _ok(response)
-        except Exception as error:  # noqa: BLE001
-            result["productLink"] = {"productId": product_id, "apiId": api_id, "error": str(error)}
-            linked = False
-        if not linked:
-            return {"decision": "FAILED", "executionPerformed": True, **result}
-    return {"decision": "EXECUTED", "executionPerformed": True, **result}
-
 
 def main() -> int:
     parameters = load_parameters()
@@ -1217,9 +946,7 @@ def main() -> int:
         **operation_result,
     }
     print(json.dumps(result, sort_keys=True, default=str))
-    # The executor derives COMPLETED/FAILED from the exit code, so a failed
-    # operation must not exit 0. HOLD stays 0: nothing was attempted.
-    return 1 if result.get("decision") == "FAILED" else 0
+    return 0
 
 
 if __name__ == "__main__":

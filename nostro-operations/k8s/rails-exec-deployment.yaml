@@ -31,16 +31,6 @@ spec:
                 secretKeyRef:
                   name: nostro-secrets
                   key: lick-hmac-key
-            # KoreNetSAConnector (sender BIC KORENETZAXXX) mints a service JWT
-            # for the KoreNet API SA rail surfaces (/rtc/submit,
-            # /payments/initiate). Same secret value the korenet-api
-            # deployment validates against (all korenet-secrets JWT keys are
-            # identical). Without it the connector fails closed.
-            - name: KORENET_JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: jwt-secret
             # Bank-connector credentials are read by RailDispatcher from
             # per-bank env vars (STANDARD_BANK_*, ABSA_*, ...). Connectors
             # without credentials register disconnected — dispatch to those

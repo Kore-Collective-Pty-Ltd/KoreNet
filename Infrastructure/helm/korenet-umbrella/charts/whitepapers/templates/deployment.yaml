@@ -6,7 +6,6 @@ metadata:
     app: whitepapers-site
     component: publications
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:

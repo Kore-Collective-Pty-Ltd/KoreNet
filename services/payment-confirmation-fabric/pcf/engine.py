@@ -157,7 +157,6 @@ def evaluate(
                 MatchState.AMOUNT_BREAK,
                 MatchState.CURRENCY_BREAK,
                 MatchState.VALUE_DATE_BREAK,
-                MatchState.ACCOUNT_BREAK,
                 MatchState.FEE_VARIANCE,
             ):
                 nos.state = NostroState.NOSTRO_BREAK.value
@@ -208,20 +207,10 @@ def evaluate(
 
     # ---- BENEFICIARY ------------------------------------------------------
     ben = DimensionReport(state=BeneficiaryState.UNKNOWN.value)
-    # Beneficiary credit may ONLY be proven by a credit entry landing on the
-    # beneficiary's own account (payee_account). Prior logic treated ANY
-    # credit in the evidence set as beneficiary confirmation — including
-    # treasury hydration credits to KoreNet's own nostro — which fabricated
-    # external finality from internal liquidity movements (defect found
-    # 2026-12-03 on XNG-MX78RP6U-DBBFA1DF). Fail closed: no account match,
-    # no confirmation.
-    payee_acct = "".join(str(payment.get("payee_account") or "").split()) if payment else ""
     cred = [
         e
         for e in ev.get("statement_entries", [])
         if str(e.get("credit_debit", "")).upper() in ("C", "CREDIT", "CRDT")
-        and payee_acct
-        and "".join(str(e.get("account") or "").split()) == payee_acct
     ]
     if cred:
         ben.state = BeneficiaryState.BENEFICIARY_CREDIT_CONFIRMED.value

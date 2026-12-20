@@ -1,11 +1,8 @@
 /**
  * KoreNet MCP Atomic Settlement Server
  *
- * Atomic settlement observability, gated runbook proposals, and the
- * confirmation-gated execution surface (atomic/fednow/ripplenet/cbdc/
- * infinity/batch/pre-payment-test/remediation). Every execution tool is
- * fail-closed behind its exact confirmation phrase and forwards upstream
- * results verbatim, including structured non-2xx failure bodies.
+ * Read-only atomic settlement observability plus gated runbook proposals.
+ * It never calls FedNow/RippleNet/CBDC/atomic execution endpoints.
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -17,7 +14,6 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { getFleetBearerToken } from './fleetTokenProvider.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
@@ -28,43 +24,11 @@ type StatefulMcpSession = {
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-atomic-settlement-server';
-// Cluster-internal base URL is preferred when provisioned: pod-to-cluster-IP
-// traffic stays inside the ZeroTrust trusted CIDRs (10.224.0.0/16 et al), so
-// continuous authentication passes for machine callers. Going out through the
-// public ingress would round-trip SNAT/ingress headers and can fail the
-// zero-trust continuous-auth leg for a JWT-only machine principal.
-const KORENET_API_BASE_URL =
-  process.env['KORENET_USE_CLUSTER_INTERNAL'] === 'true' && process.env['KORENET_API_INTERNAL_URL']
-    ? process.env['KORENET_API_INTERNAL_URL'].replace(/\/+$/, '')
-    : process.env['KORENET_API_BASE_URL'];
+const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
+const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
-
-// Fleet service-to-service authentication. The KoreNet API validates RS256
-// fleet tokens (issuer https://auth.korenet.cloud, audience korenet-fleet)
-// minted by the jwt-issuance-service. Entra workload-identity tokens were
-// never accepted by the API's default bearer scheme — that path is removed.
-// Fail-closed: if no fleet token can be minted, no API call is made.
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-const JWT_ISSUANCE_URL = (process.env['JWT_ISSUANCE_URL'] ?? 'http://jwt-issuance-service.korenet-copilot.svc.cluster.local').replace(/\/+$/, '');
-const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
-const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-atomic-settlement';
-const KORENET_JWT_ROLE = process.env['KORENET_JWT_ROLE'] ?? 'execution_agent';
-const JWT_ISSUANCE_TIMEOUT_MS = parseInt(process.env['JWT_ISSUANCE_TIMEOUT_MS'] ?? '5000', 10);
-const JWT_ISSUANCE_CALLER_TOKEN_FILE = process.env['JWT_ISSUANCE_CALLER_TOKEN_FILE'] ?? '/var/run/secrets/korenet/jwt-issuance/token';
-
-async function getKorenetBearerToken(): Promise<string> {
-  return getFleetBearerToken({
-    explicitBearer: KORENET_API_BEARER,
-    issuanceUrl: JWT_ISSUANCE_URL,
-    subject: KORENET_JWT_SUBJECT,
-    audience: KORENET_JWT_AUDIENCE,
-    role: KORENET_JWT_ROLE,
-    timeoutMs: JWT_ISSUANCE_TIMEOUT_MS,
-    callerTokenFile: JWT_ISSUANCE_CALLER_TOKEN_FILE,
-  });
-}
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -93,10 +57,11 @@ async function routeError(correlationId: string, errorCode: string, message: str
 
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const token = await getKorenetBearerToken();
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
@@ -113,49 +78,6 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   try {
     const data = await korenetGet(path, correlationId);
     log(correlationId, 'LOW', tool, context);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    return createToolFailureResult(tool, correlationId, { context }, err);
-  }
-}
-
-async function korenetPost(path: string, body: unknown, correlationId: string): Promise<unknown> {
-  if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const token = await getKorenetBearerToken();
-  const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const text = await response.text();
-  let parsed: unknown = { raw: text };
-  try { parsed = text.length ? JSON.parse(text) : {}; } catch { /* keep raw */ }
-  // Money-moving endpoints signal partial/soft failure with non-2xx yet carry a
-  // structured result body (207 batch, 422 pre-payment-test, 502 execution).
-  // Surface the body verbatim plus the HTTP status — never swallow it.
-  return { httpStatus: response.status, ok: response.ok, result: parsed };
-}
-
-/**
- * State-change gate. Every execution tool requires the exact confirmation
- * phrase — never paraphrased — binding the caller's intent to the specific
- * settlement reference. This mirrors the fleet confirmation-gate protocol:
- * the phrase is the owner's explicit authorisation for this one operation.
- */
-function requireConfirmation(tool: string, provided: string, expected: string, correlationId: string): void {
-  if (provided !== expected) {
-    const message = `${tool} refused: exact confirmation phrase required. Expected '${expected}'. State-changing settlement execution is fail-closed without it.`;
-    log(correlationId, 'HIGH', message, { providedLength: provided.length });
-    throw new Error(message);
-  }
-}
-
-async function executeTool(tool: string, path: string, body: unknown, correlationId: string, context?: unknown) {
-  try {
-    const data = await korenetPost(path, body, correlationId);
-    log(correlationId, 'MEDIUM', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
@@ -276,216 +198,6 @@ function createMcpServer(): McpServer {
       };
       log(corrId, 'MEDIUM', 'atomicSettlement.proposeRunbook', proposal);
       return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
-    }
-  );
-
-  // ── Write / execution surface ──────────────────────────────────────────
-  // Every tool below moves money or mutates production settlement state.
-  // Each requires its exact confirmation phrase (never paraphrased) binding
-  // the authorisation to the specific settlement reference, and forwards the
-  // upstream result verbatim — including non-2xx structured failure bodies.
-
-  const infinityPaymentSchema = z.object({
-    settlementId: z.string().min(1),
-    amount: z.number().positive(),
-    currency: z.string().default('USD'),
-    sourceBankCode: z.string().min(1),
-    destinationAccount: z.string().min(1),
-    destinationBankSwift: z.string().min(1),
-    beneficiaryName: z.string().min(1),
-    nostroAccountOverride: z.string().optional(),
-    treasuryAccountOverride: z.string().optional(),
-    settlementRail: z.string().default('SAMOS'),
-    actor: z.string().default('SYSTEM'),
-    runPrePaymentTest: z.boolean().default(true),
-  }).passthrough();
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeAtomic',
-    'EXECUTE an atomic settlement via the canonical body contract (obligee/lender amounts, optional chain/address fields). MOVES MONEY. Requires exact confirmationPhrase: CONFIRM ATOMIC SETTLEMENT EXECUTION: <settlementId>',
-    {
-      settlementId: z.string().min(1),
-      obligeeAmount: z.number().positive(),
-      lenderAmount: z.number().positive(),
-      currency: z.string().default('USD'),
-      lickSignature: z.string().optional(),
-      sourceChain: z.string().optional(),
-      destinationChain: z.string().optional(),
-      sourceAddress: z.string().optional(),
-      obligeeAddress: z.string().optional(),
-      lenderAddress: z.string().optional(),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { settlementId: string; obligeeAmount: number; lenderAmount: number; currency: string; lickSignature?: string; sourceChain?: string; destinationChain?: string; sourceAddress?: string; obligeeAddress?: string; lenderAddress?: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executeAtomic', args.confirmationPhrase, `CONFIRM ATOMIC SETTLEMENT EXECUTION: ${args.settlementId}`, args.correlationId);
-      const body: Record<string, unknown> = {
-        settlementId: args.settlementId,
-        obligeeAmount: args.obligeeAmount,
-        lenderAmount: args.lenderAmount,
-        currency: args.currency,
-      };
-      if (args.lickSignature) body['lickSignature'] = args.lickSignature;
-      if (args.sourceChain) body['sourceChain'] = args.sourceChain;
-      if (args.destinationChain) body['destinationChain'] = args.destinationChain;
-      if (args.sourceAddress) body['sourceAddress'] = args.sourceAddress;
-      if (args.obligeeAddress) body['obligeeAddress'] = args.obligeeAddress;
-      if (args.lenderAddress) body['lenderAddress'] = args.lenderAddress;
-      return executeTool('atomicSettlement.executeAtomic', '/api/AtomicSettlement/atomic', body, args.correlationId, { settlementId: args.settlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeFednow',
-    'EXECUTE a FedNow settlement. MOVES MONEY. Requires exact confirmationPhrase: CONFIRM FEDNOW SETTLEMENT EXECUTION: <settlementId>',
-    {
-      settlementId: z.string().min(1),
-      amount: z.number().positive(),
-      fromAccount: z.string().min(1),
-      toAccount: z.string().min(1),
-      currency: z.string().default('USD'),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { settlementId: string; amount: number; fromAccount: string; toAccount: string; currency: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executeFednow', args.confirmationPhrase, `CONFIRM FEDNOW SETTLEMENT EXECUTION: ${args.settlementId}`, args.correlationId);
-      return executeTool('atomicSettlement.executeFednow', '/api/AtomicSettlement/fednow', {
-        settlementId: args.settlementId, amount: args.amount, fromAccount: args.fromAccount, toAccount: args.toAccount, currency: args.currency,
-      }, args.correlationId, { settlementId: args.settlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeRipplenet',
-    'EXECUTE a RippleNet settlement across a corridor. MOVES MONEY. Requires exact confirmationPhrase: CONFIRM RIPPLENET SETTLEMENT EXECUTION: <settlementId>',
-    {
-      settlementId: z.string().min(1),
-      amount: z.number().positive(),
-      sourceCurrency: z.string().min(1),
-      targetCurrency: z.string().min(1),
-      corridorId: z.string().min(1),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { settlementId: string; amount: number; sourceCurrency: string; targetCurrency: string; corridorId: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executeRipplenet', args.confirmationPhrase, `CONFIRM RIPPLENET SETTLEMENT EXECUTION: ${args.settlementId}`, args.correlationId);
-      return executeTool('atomicSettlement.executeRipplenet', '/api/AtomicSettlement/ripplenet', {
-        settlementId: args.settlementId, amount: args.amount, sourceCurrency: args.sourceCurrency, targetCurrency: args.targetCurrency, corridorId: args.corridorId,
-      }, args.correlationId, { settlementId: args.settlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeCbdc',
-    'EXECUTE a CBDC settlement between wallets. MOVES MONEY. Requires exact confirmationPhrase: CONFIRM CBDC SETTLEMENT EXECUTION: <settlementId>',
-    {
-      settlementId: z.string().min(1),
-      amount: z.number().positive(),
-      cbdcType: z.string().min(1),
-      fromWallet: z.string().min(1),
-      toWallet: z.string().min(1),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { settlementId: string; amount: number; cbdcType: string; fromWallet: string; toWallet: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executeCbdc', args.confirmationPhrase, `CONFIRM CBDC SETTLEMENT EXECUTION: ${args.settlementId}`, args.correlationId);
-      return executeTool('atomicSettlement.executeCbdc', '/api/AtomicSettlement/cbdc', {
-        settlementId: args.settlementId, amount: args.amount, cbdcType: args.cbdcType, fromWallet: args.fromWallet, toWallet: args.toWallet,
-      }, args.correlationId, { settlementId: args.settlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeInfinitySettlement',
-    'EXECUTE an Infinity-fund atomic settlement pulling from the nearest active treasury account. Runs the fail-closed 100K pre-payment test first unless runPrePaymentTest is explicitly false. MOVES MONEY. Requires exact confirmationPhrase: CONFIRM INFINITY SETTLEMENT EXECUTION: <settlementId>',
-    {
-      payment: infinityPaymentSchema,
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { payment: Record<string, unknown>; confirmationPhrase: string; correlationId: string }) => {
-      const settlementId = String(args.payment['settlementId']);
-      requireConfirmation('atomicSettlement.executeInfinitySettlement', args.confirmationPhrase, `CONFIRM INFINITY SETTLEMENT EXECUTION: ${settlementId}`, args.correlationId);
-      return executeTool('atomicSettlement.executeInfinitySettlement', '/api/AtomicSettlement/infinity-settlement', args.payment, args.correlationId, { settlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executePrePaymentTest',
-    'EXECUTE the 100K pre-payment test validating the full settlement path end-to-end with a small REAL amount. MOVES MONEY (test amount). Requires exact confirmationPhrase: CONFIRM PRE-PAYMENT TEST: <parentSettlementId>',
-    {
-      parentSettlementId: z.string().min(1),
-      testAmount: z.number().positive().default(100000),
-      currency: z.string().default('USD'),
-      sourceBankCode: z.string().min(1),
-      destinationAccount: z.string().min(1),
-      destinationBankSwift: z.string().min(1),
-      beneficiaryName: z.string().min(1),
-      settlementRail: z.string().default('SAMOS'),
-      actor: z.string().default('SYSTEM'),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { parentSettlementId: string; testAmount: number; currency: string; sourceBankCode: string; destinationAccount: string; destinationBankSwift: string; beneficiaryName: string; settlementRail: string; actor: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executePrePaymentTest', args.confirmationPhrase, `CONFIRM PRE-PAYMENT TEST: ${args.parentSettlementId}`, args.correlationId);
-      return executeTool('atomicSettlement.executePrePaymentTest', '/api/AtomicSettlement/pre-payment-test', {
-        parentSettlementId: args.parentSettlementId, testAmount: args.testAmount, currency: args.currency, sourceBankCode: args.sourceBankCode,
-        destinationAccount: args.destinationAccount, destinationBankSwift: args.destinationBankSwift, beneficiaryName: args.beneficiaryName,
-        settlementRail: args.settlementRail, actor: args.actor,
-      }, args.correlationId, { parentSettlementId: args.parentSettlementId });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_executeBatch',
-    'EXECUTE a batch of Infinity-fund atomic settlements, each preceded by its own pre-payment test. MOVES MONEY (multiple payments). Requires exact confirmationPhrase: CONFIRM BATCH SETTLEMENT EXECUTION: <batchId>',
-    {
-      batchId: z.string().min(1),
-      payments: z.array(infinityPaymentSchema).min(1),
-      abortOnPrePaymentFailure: z.boolean().default(true),
-      actor: z.string().default('SYSTEM'),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { batchId: string; payments: Array<Record<string, unknown>>; abortOnPrePaymentFailure: boolean; actor: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.executeBatch', args.confirmationPhrase, `CONFIRM BATCH SETTLEMENT EXECUTION: ${args.batchId}`, args.correlationId);
-      return executeTool('atomicSettlement.executeBatch', '/api/AtomicSettlement/batch', {
-        batchId: args.batchId, payments: args.payments, abortOnPrePaymentFailure: args.abortOnPrePaymentFailure, actor: args.actor,
-      }, args.correlationId, { batchId: args.batchId, paymentCount: args.payments.length });
-    }
-  );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)(
-    'atomicSettlement_remediatePayments',
-    'REMEDIATE existing payments: convert simulations to production, re-originate from active treasury/operational accounts. REWRITES PAYMENT STATE AND MOVES MONEY. Requires exact confirmationPhrase: CONFIRM PAYMENT REMEDIATION: <paymentCount> PAYMENTS',
-    {
-      paymentIds: z.array(z.string().min(1)).min(1),
-      defaultCurrency: z.string().default('ZAR'),
-      defaultBankCode: z.string().min(1),
-      defaultAmount: z.number().positive().optional(),
-      paymentCurrencies: z.record(z.string(), z.string()).optional(),
-      paymentAmounts: z.record(z.string(), z.number()).optional(),
-      actor: z.string().default('SYSTEM'),
-      confirmationPhrase: z.string(),
-      correlationId: z.string().uuid(),
-    },
-    async (args: { paymentIds: string[]; defaultCurrency: string; defaultBankCode: string; defaultAmount?: number; paymentCurrencies?: Record<string, string>; paymentAmounts?: Record<string, number>; actor: string; confirmationPhrase: string; correlationId: string }) => {
-      requireConfirmation('atomicSettlement.remediatePayments', args.confirmationPhrase, `CONFIRM PAYMENT REMEDIATION: ${args.paymentIds.length} PAYMENTS`, args.correlationId);
-      const body: Record<string, unknown> = {
-        paymentIds: args.paymentIds, defaultCurrency: args.defaultCurrency, defaultBankCode: args.defaultBankCode, actor: args.actor,
-      };
-      if (args.defaultAmount !== undefined) body['defaultAmount'] = args.defaultAmount;
-      if (args.paymentCurrencies) body['paymentCurrencies'] = args.paymentCurrencies;
-      if (args.paymentAmounts) body['paymentAmounts'] = args.paymentAmounts;
-      return executeTool('atomicSettlement.remediatePayments', '/api/AtomicSettlement/remediate', body, args.correlationId, { paymentCount: args.paymentIds.length });
     }
   );
 

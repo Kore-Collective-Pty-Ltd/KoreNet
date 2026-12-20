@@ -161,8 +161,8 @@ def test_execution_gate_rejects_wrong_context(monkeypatch):
 
 
 def test_assignment_id_is_deterministic_and_scope_is_namespace_only():
-    assert MODULE.ASSIGNMENT_ID == "4384098d-85cc-5bff-b14f-d6799aa0ae61"
-    assert MODULE.SCOPE.endswith("/namespaces/korenet-servicebus-premium")
+    assert MODULE.ASSIGNMENT_ID == "2d1c12f6-23db-507e-a1bc-f41927e84d84"
+    assert MODULE.SCOPE.endswith("/namespaces/korenet-servicebus")
     assert "/topics/" not in MODULE.SCOPE
 
 

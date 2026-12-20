@@ -60,9 +60,7 @@ public class ULLIntegrationService : IULLIntegrationService
                     };
 
                     var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
-                    var serviceBusMessage = new ServiceBusMessage(body);
-                    global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(serviceBusMessage, message, "service:kore-orchestrator-module"); // PUB-05
-                    await sender.SendMessageAsync(serviceBusMessage, ct);
+                    await sender.SendMessageAsync(new ServiceBusMessage(body), ct);
 
                     response.SystemAcks[system] = "ACKNOWLEDGED";
                     _logger.LogDebug("Broadcast to {System} successful", system);

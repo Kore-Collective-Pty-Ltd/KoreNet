@@ -46,7 +46,7 @@ sarbOnboarding:
   supernodeRow: bankface.sarb.production.southafricanorth
   railRow: korenet.bank-rail.sarb.production.southafricanorth
   serviceBus:
-    namespace: korenet-servicebus-premium
+    namespace: korenet-servicebus
     topics: [institution.sarb.inbound, institution.sarb.outbound]
     supernodeInboxQueue: sarb-supernode-inbox
     subscriptions: [institution.sarb.inbound/sarb-supernode, institution.sarb.outbound/sarb-supernode]

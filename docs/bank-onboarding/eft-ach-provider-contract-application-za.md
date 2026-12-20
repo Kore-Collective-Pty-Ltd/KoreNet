@@ -38,14 +38,14 @@ authorised signatory before dispatch.
 > `correlationId`; we operate a strict no-blind-retry policy and reconcile unknown
 > outcomes with you before resubmission.
 >
-> **Estimated volumes and values:** R5bn (indicative, per owner declaration 2026-12-02)
-> **Requested go-live window:** ASAP
+> **Estimated volumes and values:** `[REQUIRED — OWNER]`
+> **Requested go-live window:** `[REQUIRED — OWNER]`
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Technical contact:** Bryan Wayne Maiden — bryan@korenet.cloud, +27738555959
+> **Technical contact:** `[REQUIRED — OWNER]`
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
+> Counter-signatory (if required): Millicent Abigail Boseman, Director
 
 ---
 
@@ -57,11 +57,10 @@ authorised signatory before dispatch.
 | Registration number | 2020/118214/07 |
 | Country of incorporation | South Africa |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| VAT number | N/A |
-| Income tax reference | 9043142281 |
-| FICA/RMCP status | Item 12 (money transfers) — registration in preparation |
-| PASA/participant identifiers (if held) | BIC: LISAZAJJ |
-| Sponsoring bank (if indirect) | Standard Bank — or direct participation where eligible |
+| VAT number | `[REQUIRED — OWNER]` |
+| FICA/RMCP status | `[REQUIRED — OWNER]` |
+| PASA/participant identifiers (if held) | `[REQUIRED — OWNER]` |
+| Sponsoring bank (if indirect) | `[REQUIRED — OWNER]` |
 
 ## Annexure B — Technical profile requested
 
@@ -90,7 +89,7 @@ authorised signatory before dispatch.
 |---|---|
 | Prepared | 2026-11-19 |
 | Prepared by | KoreNet engineering (config-level) |
-| Submitted to | `[PENDING — Standard Bank onboarding, via H2H relationship channel (Phemelo) — owner action]` |
+| Submitted to | `[PENDING — provider name and channel]` |
 | Submitted at | `[PENDING]` |
 | Provider reference | `[PENDING]` |
 | Executed contract reference | `[PENDING — closes CONTRACTED_PROVIDER requirement]` |

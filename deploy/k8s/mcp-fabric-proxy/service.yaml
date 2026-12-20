@@ -10,10 +10,6 @@ spec:
   selector:
     app: mcp-fabric-proxy
   type: ClusterIP
-  sessionAffinity: ClientIP
-  sessionAffinityConfig:
-    clientIP:
-      timeoutSeconds: 10800
   ports:
     - name: health
       port: 8080

@@ -76,7 +76,7 @@ function New-KoreNetCertificate {
             PfxPath = $pfxPath
             CerPath = $cerPath
             KeyPath = $keyPath
-            Password = "REDACTED_ROTATE"
+            Password = "KoreNet-SuperAdmin-2025!"
         }
         
     } catch {

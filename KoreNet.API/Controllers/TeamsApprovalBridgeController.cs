@@ -209,27 +209,11 @@ public sealed class TeamsApprovalBridgeController : ControllerBase
             return BridgeError(403, "Delegated token carries no approver identity");
         }
 
-        var serviceKey = _configuration["Teams:ApprovalBridge:ApexServiceKey"];
-        if (string.IsNullOrWhiteSpace(serviceKey))
-        {
-            serviceKey = _configuration["KORENET_SERVICE_SECRET"];
-        }
-        if (string.IsNullOrWhiteSpace(serviceKey))
-        {
-            _logger.LogError("Apex decision endpoint authentication is not configured; requestId={RequestId}", requestId);
-            return BridgeError(502, "Approval decision backend authentication is not configured");
-        }
-
         try
         {
             var client = _clients.CreateClient("TeamsApprovalBridge");
-            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
-            {
-                Content = JsonContent.Create(new { request_id = requestId, action = verb, decided_by = decidedBy }),
-            };
-            request.Headers.TryAddWithoutValidation("X-KoreNet-Service-Key", serviceKey);
-            request.Headers.TryAddWithoutValidation("X-Kore-Service-Key", serviceKey);
-            using var response = await client.SendAsync(request, cancellationToken);
+            using var response = await client.PostAsJsonAsync(endpoint,
+                new { request_id = requestId, action = verb, decided_by = decidedBy }, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Apex decision endpoint rejected; status={Status}; requestId={RequestId}",

@@ -13,15 +13,10 @@ Existing capabilities are updated in place (descriptive fields only,
 status untouched) — the RPC is idempotent.
 """
 
-import base64
-import hashlib
-import hmac
 import json
 import os
 import sys
 import time
-import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,29 +27,6 @@ CORRELATION_ID = os.environ.get(
     "MQSGA_CORRELATION_ID",
     "mqsga-catalogue-seed-" + time.strftime("%Y%m%d%H%M%S", time.gmtime()),
 )
-# Signed-caller credential for the certification boundary (F01). The caller
-# identity must belong to the Assessors role set configured on the host via
-# KORENET_CERT_ROLE_MAP; the proof is HMAC-SHA256 over caller+timestamp+nonce
-# keyed by KORENET_CERT_CALLER_HMAC_KEY_B64.
-CERT_CALLER = os.environ.get("MQSGA_CERT_CALLER", "")
-CERT_HMAC_KEY_B64 = os.environ.get("MQSGA_CERT_HMAC_KEY_B64", "")
-
-
-def signed_metadata():
-    if not CERT_CALLER or not CERT_HMAC_KEY_B64:
-        return None
-    key = base64.b64decode(CERT_HMAC_KEY_B64)
-    timestamp = datetime.now(timezone.utc).isoformat()
-    nonce = uuid.uuid4().hex
-    proof = hmac.new(
-        key, (CERT_CALLER + timestamp + nonce).encode("utf-8"), hashlib.sha256
-    ).hexdigest()
-    return (
-        ("x-kore-caller", CERT_CALLER),
-        ("x-kore-caller-timestamp", timestamp),
-        ("x-kore-caller-nonce", nonce),
-        ("x-kore-caller-proof", proof),
-    )
 
 
 def main():
@@ -75,7 +47,6 @@ def main():
         else grpc.insecure_channel(GRPC_ENDPOINT)
     )
     stub = pbg.OmegaCertificationServiceStub(channel)
-    metadata = signed_metadata()
 
     ok = failed = 0
     for e in entries:
@@ -104,7 +75,7 @@ def main():
             ok += 1
             continue
         try:
-            resp = stub.RegisterOmegaCapability(req, timeout=60, metadata=metadata)
+            resp = stub.RegisterOmegaCapability(req, timeout=60)
             log(f"{e['id']}: {resp.message}")
             ok += 1
         except Exception as exc:

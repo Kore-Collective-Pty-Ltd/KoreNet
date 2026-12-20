@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omniview
   pullPolicy: Always
-  tag: "20261129-31ab4e4b81-fix"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

@@ -1,3 +1,4 @@
+---
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -229,7 +230,7 @@ spec:
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
-          value: "korenet-sbus-alias.servicebus.windows.net"
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: POSTGRESQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -291,6 +292,11 @@ spec:
           value: "Production"
         - name: ANALYTICS_MODE
           value: "REAL_TIME"
+        - name: TIMESERIES_DB_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: korepulse-db-credentials
+              key: connection-string
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
         - name: ENABLE_PREDICTIVE_MODELS
@@ -385,6 +391,15 @@ spec:
             port:
               number: 8080
 ---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korepulse-db-credentials
+  namespace: korepulse
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
+---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -426,6 +441,7 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

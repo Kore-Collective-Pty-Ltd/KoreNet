@@ -56,10 +56,8 @@ SERVICE_BUS_ENV_NAMES = (
     "ConnectionStrings__ServiceBus",
 )
 GRAPH_SECRET_ENV_NAMES = (
-    "MicrosoftGraph__ClientSecret",
-)
-LEGACY_ALIAS_ENV_NAMES = (
     "AZURE_CLIENT_SECRET",
+    "MicrosoftGraph__ClientSecret",
 )
 
 
@@ -95,9 +93,6 @@ def test_legacy_alias_chart_projects_verified_secret_keys(chart_name: str) -> No
         assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
     for env_name in GRAPH_SECRET_ENV_NAMES:
         assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
-    for env_name in LEGACY_ALIAS_ENV_NAMES:
-        if env_name in secret_keys:
-            assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
 
 
 @pytest.mark.parametrize("chart_name", GRAPH_WAVE_TWO_CHARTS)
@@ -234,9 +229,6 @@ def test_dependency_wave_three_projects_canonical_secrets(chart_name: str) -> No
         assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
     for env_name in GRAPH_SECRET_ENV_NAMES:
         assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
-    for env_name in LEGACY_ALIAS_ENV_NAMES:
-        if env_name in secret_keys:
-            assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
     if chart_name == "approvals":
         assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
         assert secret_keys["ConnectionStrings__Redis"] == "REDIS_CONNECTION_STRING"

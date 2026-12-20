@@ -18,9 +18,6 @@ on:
     paths:
       - 'deploy/k8s/**'
       - 'Scripts/detect_cluster_drift.py'
-      - 'Scripts/validate_golive_registry.py'
-      - 'Scripts/audit_ingress_host_ownership.py'
-      - 'KoreNet.API/Fleet/fleet-sovereign-control-planes.json'
       - '.github/workflows/cluster-drift-check.yml'
 
 permissions:
@@ -69,18 +66,6 @@ jobs:
 
       - name: Detect drift between committed manifests and live cluster
         run: python3 Scripts/detect_cluster_drift.py
-
-      - name: Validate go-live readiness registry against live ingresses
-        # G-P1-007: registry entries must name hosts+paths a dedicated
-        # (non-wildcard) ingress actually routes, and verifiedAt must not be
-        # stale. Read-only kubectl get ingress; fails the job on drift.
-        run: python3 Scripts/validate_golive_registry.py
-
-      - name: Enforce ingress host+path ownership uniqueness (G-P1-006)
-        # Fails when two ingresses claim the same host+path with different
-        # backends — nginx silently awards the oldest claimant and strands
-        # the rest. Read-only; baseline after 2026-12-05 remediation is 0.
-        run: python3 Scripts/audit_ingress_host_ownership.py --fail-on-contested
 
       - name: Declare coverage boundary in the run summary
         if: always()

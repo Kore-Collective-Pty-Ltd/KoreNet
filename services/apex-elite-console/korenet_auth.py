@@ -574,11 +574,7 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(
-    app: Flask,
-    service_name: str = "KoreNet Portal",
-    observability_service: str | None = None,
-) -> None:
+def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -818,51 +814,13 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = None
-            _last_exc = None
-            # The token endpoint occasionally returns an empty/non-JSON body
-            # (json.JSONDecodeError "Expecting value" surfaces from inside
-            # acquire_token_by_auth_code_flow). That is transient transport
-            # noise, not a CSRF failure — retry once before reporting it.
-            # Genuine state/nonce validation failures are ValueError raised
-            # by MSAL and are never retried.
-            for _attempt in range(2):
-                try:
-                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-                    break
-                except json.JSONDecodeError as exc:
-                    _last_exc = exc
-                    log.warning(
-                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
-                        _attempt + 1, exc,
-                    )
-                    if _attempt == 0:
-                        time.sleep(1.5)
-            if result is None:
-                raise _last_exc
-        except json.JSONDecodeError as exc:
-            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
-            return redirect(
-                url_for(
-                    "korenet_auth.login_page",
-                    error="Sign-in provider returned an invalid response — please try again",
-                )
-            )
+            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
         except ValueError as exc:
-            _msg = str(exc).lower()
-            if "state" in _msg or "nonce" in _msg:
-                log.warning("OAuth callback validation failed: %s", exc)
-                return redirect(
-                    url_for(
-                        "korenet_auth.login_page",
-                        error="State mismatch — possible CSRF",
-                    )
-                )
-            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            log.warning("OAuth callback validation failed: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="Sign-in failed validation — please try again",
+                    error="State mismatch — possible CSRF",
                 )
             )
         except Exception as exc:
@@ -1073,7 +1031,7 @@ def register_auth(
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        _obs_service = observability_service or (
+        _obs_service = (
             service_name.lower()
             .replace(" ", "-")
             .replace("·", "")

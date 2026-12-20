@@ -1,4 +1,4 @@
-# MorrisonBank Â— Neobank (`morrisonbank.korenet.cloud`)
+# MorrisonBank — Neobank (`morrisonbank.korenet.cloud`)
 
 A complete, self-contained consumer neobank built on the KoreNet sovereign-stack
 service conventions (structured JSON logging, correlation IDs, fail-fast startup,
@@ -6,13 +6,13 @@ hardened headers, shared-core health contract).
 
 ## What it does
 
-- **Onboarding / KYC** Â— open an account in seconds; new customers get an
+- **Onboarding / KYC** — open an account in seconds; new customers get an
   Everyday (current) account, a Savings account, and a virtual Mastercard.
-- **Multi-currency accounts** Â— ZAR, USD, EUR, GBP. Open additional accounts.
-- **Cards** Â— issue virtual/physical cards; freeze / unfreeze / cancel; card spend.
-- **Move money** Â— instant internal transfers and payments to saved payees.
-- **Payees** Â— manage beneficiaries.
-- **Transactions** Â— full statement view backed by a double-entry ledger.
+- **Multi-currency accounts** — ZAR, USD, EUR, GBP. Open additional accounts.
+- **Cards** — issue virtual/physical cards; freeze / unfreeze / cancel; card spend.
+- **Move money** — instant internal transfers and payments to saved payees.
+- **Payees** — manage beneficiaries.
+- **Transactions** — full statement view backed by a double-entry ledger.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ hardened headers, shared-core health contract).
 Every value movement is a balanced posting whose legs net to exactly zero per
 currency. A per-currency treasury account absorbs the contra leg for deposits and
 outbound payments, so `GET /health/ready` reports `ledger_balanced: true` whenever
-the books balance. **No real external money movement is performed** Â— outbound
+the books balance. **No real external money movement is performed** — outbound
 payments settle against the internal treasury and are explicitly simulated.
 
 ## Run locally

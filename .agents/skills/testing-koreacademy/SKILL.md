@@ -1,6 +1,6 @@
 ---
 name: testing-koreacademy
-description: Test the KoreAcademy online academy & certification platform Â— curriculum integrity, generator idempotency, catalogue build, portal module import smoke, unit tests, prospectus render, materials automation, lint, AI-tutor offline fallback, and LICK anchoring determinism.
+description: Test the KoreAcademy online academy & certification platform — curriculum integrity, generator idempotency, catalogue build, portal module import smoke, unit tests, prospectus render, materials automation, lint, AI-tutor offline fallback, and LICK anchoring determinism.
 ---
 
 # Testing KoreAcademy
@@ -8,11 +8,11 @@ description: Test the KoreAcademy online academy & certification platform Â— cur
 ## When to use this skill
 
 Use this skill when verifying changes to the **KoreAcademy** online academy &
-certification platform Â— the service tree under `services/koreacademy/`, the
+certification platform — the service tree under `services/koreacademy/`, the
 canonical curriculum under `docs/whitepapers/build/courses/`, the academy
 materials automation in `Scripts/`, or the `koreacademy-ci.yml` workflow. It
 covers curriculum integrity, catalogue/portal build, module health, the AI
-tutor's offline fallback, and deterministic LICK anchoring Â— the same surfaces
+tutor's offline fallback, and deterministic LICK anchoring — the same surfaces
 exercised by GitHub Actions CI plus a few that CI does not run.
 
 ## Overview
@@ -20,7 +20,7 @@ exercised by GitHub Actions CI plus a few that CI does not run.
 KoreAcademy publishes a sovereign certification curriculum (Kore Academy,
 KoreChain-DLT, and Role-Family orientations) and serves it through a
 zero-env, in-memory-capable FastAPI portal. The canonical matrix is **65 units
-Ã— 6 artefacts = 390 artefacts**. The portal reads a frozen JSON catalogue
+× 6 artefacts = 390 artefacts**. The portal reads a frozen JSON catalogue
 (`services/koreacademy/data/curriculum_catalogue.json`) and never imports the
 build-time curriculum module at runtime.
 
@@ -45,7 +45,7 @@ build-time curriculum module at runtime.
 - For unit tests: `pip install pytest`
 - For lint: `pip install black isort`
 - The PDF prospectus stage additionally needs `playwright` + Chromium and `pypdf`
-  (frequently absent on a fresh checkout Â— use `--skip-pdf`)
+  (frequently absent on a fresh checkout — use `--skip-pdf`)
 
 ## Test cases
 
@@ -131,7 +131,7 @@ Notes on actual callables (do not assume a uniform name):
 - `catalogue_full` exposes `stats()`/`load()` (no `*_status()`); expect
   `stats()["total_units"] == 65`
 - `store` / `metrics` expose a `.health()` method on their store/metrics
-  classes rather than a module-level function Â— instantiate the class (or use
+  classes rather than a module-level function — instantiate the class (or use
   the module's accessor) before calling `.health()`
 
 > Windows PowerShell: the `python - <<'PY'` heredoc is a bash construct. On
@@ -188,7 +188,7 @@ isort --check-only --profile black services/koreacademy
 ```
 
 Mirrors the CI `lint` job. Note CI runs both with `continue-on-error: true`, so
-lint findings are advisory and do not block CI Â— but fix any new findings you
+lint findings are advisory and do not block CI — but fix any new findings you
 introduce. To auto-format before committing:
 
 ```bash
@@ -252,7 +252,7 @@ Pass criteria:
 - Re-signing identical core inputs is byte-identical (timestamps excluded)
 - `keyed=False` and `chain_configured=False` are expected with no env wiring
   (`KORENET_LICK_HMAC_KEY` / `UNIVERSAL_LICK_HMAC_KEY` / `KORENET_SIGNING_KEY`
-  and `KORECHAIN_URL` unset) Â— this is dev posture, not a failure
+  and `KORECHAIN_URL` unset) — this is dev posture, not a failure
 
 ## Deploy posture
 
@@ -300,7 +300,7 @@ Pass criteria:
   (65) and the runtime will diverge.
 - **PDF deps.** Playwright/Chromium and `pypdf` are usually absent on a fresh
   checkout/CI; use `--skip-pdf` for the orchestrator and expect the standalone
-  prospectus PDF command to fail without them Â— that is environmental, not a
+  prospectus PDF command to fail without them — that is environmental, not a
   curriculum defect.
 - **PowerShell heredocs.** `python - <<'PY' ... PY` is bash-only. On Windows
   PowerShell, save snippets to a temp `.py` file or use a bash/WSL shell.

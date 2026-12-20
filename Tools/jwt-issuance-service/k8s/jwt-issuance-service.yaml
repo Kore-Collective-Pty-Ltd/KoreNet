@@ -127,7 +127,7 @@ spec:
             - name: JWT_ISSUANCE_CALLER_AUDIENCE
               value: "jwt-issuance"
             - name: JWT_ISSUANCE_CALLERS
-              value: '{"system:serviceaccount:default:omega10-acm":{"subjects":["mcp-compliance-mesh"],"roles":["assist"],"audiences":["korenet-fleet"]},"system:serviceaccount:korenet-copilot:mcp-korenet-sa":{"subjects":["mcp-atomic-settlement"],"roles":["execution_agent","assist"],"audiences":["korenet-fleet"]}}'
+              value: '{"system:serviceaccount:default:omega10-acm":{"subjects":["mcp-compliance-mesh"],"roles":["assist"],"audiences":["korenet-fleet"]}}'
             - name: SERVICE_BUS_NAMESPACE
               value: "sb-korenet-mcp.servicebus.windows.net"
             - name: JWT_PRIVATE_KEY_PEM

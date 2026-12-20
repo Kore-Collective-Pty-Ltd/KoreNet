@@ -37,6 +37,16 @@ spec:
           {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           {{- end }}
+            - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -69,7 +79,7 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
-            # Critical secret-backed env vars — always injected regardless of
+            # Critical secret-backed env vars â€” always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
             - name: VECTOR_ZULU_JWT_SECRET

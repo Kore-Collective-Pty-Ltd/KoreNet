@@ -13,7 +13,7 @@ namespace KoreNet.API.Services.Fleet
     public sealed class RedisFleetHeartbeatStore : IFleetHeartbeatStore
     {
         private const string KeyPrefix = "korenet:fleet:heartbeat:";
-        private static readonly TimeSpan Ttl = TimeSpan.FromHours(24);
+        private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
 
         private readonly IConnectionMultiplexer _redis;
         private readonly ILogger<RedisFleetHeartbeatStore> _logger;

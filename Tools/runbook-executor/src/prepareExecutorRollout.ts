@@ -118,7 +118,7 @@ export function prepareExecutorRollout(input: unknown, now = new Date()): Record
     image, dryRun: false,
     executionIntentObject: {
       runbookId: RUNBOOK, requestedAction: 'DEPLOY_RECONCILED_SQL_ONLY_EXECUTOR',
-      verificationOnly: false, movesMoney: true, expectedCurrentImage: baseline,
+      verificationOnly: false, movesMoney: false, expectedCurrentImage: baseline,
       evidenceSha256: hashApprovalParameters(evidence),
     },
   };

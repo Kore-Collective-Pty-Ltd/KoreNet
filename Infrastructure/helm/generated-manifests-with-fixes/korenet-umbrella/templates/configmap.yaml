@@ -12,7 +12,7 @@ data:
   database-name: "korenet_fabric"
   # Azure Service Bus - replaces RabbitMQ
   messagebus-type: "azureServiceBus"
-  messagebus-host: "korenet-sbus-alias.servicebus.windows.net"
+  messagebus-host: "korenet-servicebus.servicebus.windows.net"
   messagebus-port: "5671"
   # Azure Cache for Redis
   redis-host: "korenet-redis.redis.cache.windows.net"

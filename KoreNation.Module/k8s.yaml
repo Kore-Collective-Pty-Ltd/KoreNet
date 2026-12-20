@@ -1,4 +1,4 @@
----
+﻿---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -40,7 +40,7 @@ spec:
         azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
-        prometheus.io/port: "8080"
+        prometheus.io/port: "5024"
         prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: korenation-sa
@@ -60,14 +60,11 @@ spec:
               app: korenation
       containers:
         - name: korenation
-          image: korenetsacr.azurecr.io/korenet/korenation-module:latest
+          image: korenetsacr.azurecr.io/korenation:latest
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 8080
-              protocol: TCP
-            - name: grpc
-              containerPort: 50051
+              containerPort: 5024
               protocol: TCP
 
           securityContext:
@@ -83,7 +80,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
-              value: "8080"
+              value: "5024"
           resources:
             requests:
               cpu: "200m"
@@ -94,7 +91,7 @@ spec:
           livenessProbe:
             httpGet:
               path: /health/live
-              port: 8080
+              port: 5024
             initialDelaySeconds: 30
             periodSeconds: 20
             failureThreshold: 3
@@ -102,7 +99,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health/ready
-              port: 8080
+              port: 5024
             initialDelaySeconds: 15
             periodSeconds: 10
             failureThreshold: 3
@@ -110,7 +107,7 @@ spec:
           startupProbe:
             httpGet:
               path: /health/ready
-              port: 8080
+              port: 5024
             initialDelaySeconds: 20
             periodSeconds: 10
             failureThreshold: 18
@@ -136,12 +133,8 @@ spec:
     app: korenation
   ports:
     - name: http
-      port: 80
-      targetPort: 8080
-      protocol: TCP
-    - name: grpc
-      port: 50051
-      targetPort: 50051
+      port: 5024
+      targetPort: 5024
       protocol: TCP
 
   type: ClusterIP
