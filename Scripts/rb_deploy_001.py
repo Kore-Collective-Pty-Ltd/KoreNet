@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import socket
 import ssl
 import sys
@@ -258,9 +259,11 @@ class ArmClient:
         )
         if response.status_code not in allowed_statuses:
             detail = response.text.replace("\n", " ")[:500]
-            raise RuntimeError(
+            error = RuntimeError(
                 f"ARM {method} failed with HTTP {response.status_code}: {detail}"
             )
+            error.status_code = response.status_code  # type: ignore[attr-defined]
+            raise error
         return response
 
     def wait_for_async(self, response: requests.Response) -> dict[str, Any]:
@@ -316,7 +319,8 @@ def validate_apim_scope(body: dict[str, Any]) -> None:
         or tags.get("korenet.deploymentName") != DEPLOYMENT_NAME
     ):
         raise RuntimeError("Existing APIM is not owned by this runbook deployment")
-    if body.get("location", "").lower() != APIM_LOCATION:
+    actual_location = re.sub(r"[^a-z0-9]", "", body.get("location", "").lower())
+    if actual_location != APIM_LOCATION:
         raise RuntimeError("Existing APIM location does not match immutable scope")
     if body.get("sku", {}).get("name") != APIM_SKU:
         raise RuntimeError("Existing APIM SKU does not match immutable scope")
@@ -332,6 +336,7 @@ def apim_exists(client: ArmClient) -> bool:
 
 APIM_READY_POLL_INTERVAL_SECONDS = 15.0
 APIM_READY_TIMEOUT_SECONDS = 1_200.0
+APIM_READY_TRANSIENT_STATUSES = {409, 425, 429, 500, 502, 503, 504}
 APIM_TERMINAL_FAILURE_STATES = {
     "failed",
     "cancelled",
@@ -345,7 +350,15 @@ def wait_for_apim_ready(client: ArmClient) -> dict[str, Any]:
     deadline = time.monotonic() + APIM_READY_TIMEOUT_SECONDS
     last_state = "absent"
     while True:
-        body = apim_resource(client)
+        try:
+            body = apim_resource(client)
+        except RuntimeError as exc:
+            status = getattr(exc, "status_code", None)
+            if status in APIM_READY_TRANSIENT_STATUSES:
+                body = None
+                last_state = f"http-{status}"
+            else:
+                raise
         if body is not None:
             validate_apim_scope(body)
             state = str(
