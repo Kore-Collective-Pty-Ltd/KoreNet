@@ -382,6 +382,10 @@ var partnerPassThroughPolicyXml = '''
     <set-header name="X-Correlation-Id" exists-action="skip">
       <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
+    <rewrite-uri template="@(&quot;/&quot; + context.Api.Path + context.Request.Url.Path)" copy-unmatched-params="true" />
+    <set-header name="Host" exists-action="override">
+      <value>korenet-apim.azure-api.net</value>
+    </set-header>
     <set-header name="X-Forwarded-Proto" exists-action="override">
       <value>https</value>
     </set-header>
