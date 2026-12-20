@@ -23196,6 +23196,10 @@ wise:
       cpu: 250m
       memory: 256Mi
 korenet-api:
+  ingress:
+    apiOrigin:
+      enabled: true
+      host: api-origin.korenet.cloud
   readinessProbe:
     httpGet:
       path: /health/ready
