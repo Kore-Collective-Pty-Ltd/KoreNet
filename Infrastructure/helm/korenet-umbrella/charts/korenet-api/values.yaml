@@ -28,13 +28,6 @@ vectorZuluCredentials:
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
   agentAuthSecretName: AGENT-AUTH-KEY
-fleetJwt:
-  enabled: true
-  keyVaultName: koreconfigsa
-  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
-  # Key Vault object name of the RSA PUBLIC key published by the jwt-issuance-service.
-  publicKeySecretName: jwt-rs256-public-key
 trueLayerCredentials:
   enabled: false
   useKeyVaultCsi: false
@@ -48,9 +41,10 @@ trueLayerCredentials:
   signingPrivateKeyKey: ''
   signingKeyIdKey: ''
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "20261213-healthprobe-f5d25645aeb"
+  tag: "77.7.61-endpoints"
+  digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -101,6 +95,7 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payment-mirror/mint
         pathType: Exact
+        pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen
@@ -146,10 +141,6 @@ ingress:
       - path: /api/v1/blockchain
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
-        pathType: Prefix
-      - path: /api/universal
-        pathType: Prefix
-      - path: /api/escrow/ops
         pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
@@ -232,9 +223,6 @@ ingress:
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - boa.korenet.cloud
-  # *.korenet.cloud cannot cover second-level names; see umbrella values.yaml.
-  - secretName: bank-wildcard-korenet-cloud-tls
-    hosts:
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
@@ -279,15 +267,8 @@ pnrStatePersistence:
   mountPath: /app/state/pnr
   stateFileName: golive-state.json
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  - name: StandardBankAckEvidence__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: storage-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -430,7 +411,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   # Service Bus FQDN env vars intentionally removed. ServiceBusClientFactory uses
   # FQDN + DefaultAzureCredential whenever an FQDN is set, but the pod's configured
   # AZURE_CLIENT_ID is the AKS KeyVault-CSI managed identity
@@ -800,23 +781,7 @@ env:
   - name: KORECHAIN_ENDPOINT
     value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:8080/api
-  - name: KoreChain__ApiEndpoint
-    value: http://localhost:8080/api/v1/korechain
-  - name: Blockchain__ethereum__EscrowContractAddress
-    value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
-  - name: Blockchain__ContractAddresses__ethereum
-    value: '0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81'
-  - name: Blockchain__korechain__EscrowContractAddress
-    value: '0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa'
-  - name: Blockchain__korechain__BeneficiaryAddress
-    value: '0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0'
-  - name: Blockchain__korechain__ArbiterAddress
-    value: '0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4'
-  - name: Treasury__AllowFallbackReserve
-    value: 'true'
-  - name: ESCROW_ENDPOINT
-    value: http://korenet-umbrella-escrow.korenet.svc:80
+    value: http://korechain-api.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
