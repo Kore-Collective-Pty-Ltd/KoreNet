@@ -31,13 +31,22 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
             "ULL-GLOBAL-NETWORK", "KoreChain.Validators", "GBCC"
         };
 
+        /// <summary>
+        /// Topic carrying every successful core-ledger posting. universal-settlement (the oracle)
+        /// and per-bank consumers filter on the debtorBank/creditorBank envelope fields.
+        /// </summary>
+        public const string CoreLedgerEntriesTopic = "core-ledger-entries";
+
+        private readonly IServiceProvider? _serviceProvider;
+
         public LedgerLayerOrchestrator(
             ILogger<LedgerLayerOrchestrator> logger,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             ISLTLedgerLayer sltLayer,
             IDLTLedgerLayer dltLayer,
-            IBELLedgerLayer belLayer)
+            IBELLedgerLayer belLayer,
+            IServiceProvider? serviceProvider = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -45,6 +54,7 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
             _sltLayer = sltLayer;
             _dltLayer = dltLayer;
             _belLayer = belLayer;
+            _serviceProvider = serviceProvider;
             _logger.LogInformation("LEDGER LAYER ORCHESTRATOR: Initialized - SLT/DLT/BEL coordination active");
         }
 
@@ -130,6 +140,9 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
                 _logger.LogInformation(
                     "ORCHESTRATOR: All-layer posting complete. Success={Success}, Reconciled={Reconciled}, Time={Time}ms",
                     result.Success, result.IsFullyReconciled, sw.ElapsedMilliseconds);
+
+                if (result.Success)
+                    await PublishCoreLedgerEntryAsync(request, koreId, orchestrationId, result, ct);
 
                 return result;
             }
@@ -380,6 +393,82 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
                 SyncHash = syncHash,
                 SyncedAt = DateTime.UtcNow
             };
+        }
+
+        /// <summary>
+        /// Fan-out for every accepted core-ledger write: publishes the TRN envelope to the
+        /// core-ledger-entries topic so universal-settlement (oracle) and bank-filtered
+        /// subscribers can act. Publication failure never rolls back the ledger post but is
+        /// always audited and logged — a silent write is the failure mode this prevents.
+        /// </summary>
+        private async Task PublishCoreLedgerEntryAsync(
+            LedgerPostingRequest request, string koreId, string orchestrationId,
+            OrchestratedPostingResult result, CancellationToken ct)
+        {
+            try
+            {
+                var bus = _serviceProvider?.GetService(typeof(Common.Fabric.Messaging.IMessageBus))
+                    as Common.Fabric.Messaging.IMessageBus;
+                if (bus == null)
+                {
+                    _logger.LogWarning(
+                        "ORCHESTRATOR: IMessageBus unavailable — core-ledger entry {KoreId} NOT broadcast. Oracle/bank subscribers cannot pick it up.",
+                        koreId);
+                    await _auditTrail.LogAsync("CoreLedgerEntryBroadcastUnavailable", new { koreId, orchestrationId, request.TransactionId });
+                    return;
+                }
+
+                request.Metadata.TryGetValue("debtorBank", out var db);
+                request.Metadata.TryGetValue("creditorBank", out var cb);
+                request.Metadata.TryGetValue("rail", out var rail);
+                request.Metadata.TryGetValue("settlementRef", out var sref);
+
+                var envelope = new
+                {
+                    eventType = "CoreLedgerEntryPosted",
+                    trn = koreId,
+                    koreId,
+                    orchestrationId,
+                    transactionId = request.TransactionId,
+                    correlationId = request.TransactionId,
+                    causationId = orchestrationId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    debitAccountId = request.DebitAccountId,
+                    creditAccountId = request.CreditAccountId,
+                    vaultId = request.VaultId,
+                    debtorBank = db?.ToString() ?? string.Empty,
+                    creditorBank = cb?.ToString() ?? string.Empty,
+                    rail = rail?.ToString() ?? string.Empty,
+                    settlementRef = sref?.ToString() ?? string.Empty,
+                    requestedBy = request.RequestedBy,
+                    lickSignature = result.LickSignature,
+                    consolidatedHash = result.ConsolidatedHash,
+                    postedAt = result.CompletedAt,
+                    broadcastTargets = BroadcastTargets
+                };
+
+                await bus.PublishAsync(CoreLedgerEntriesTopic, envelope, koreId);
+
+                await _auditTrail.LogAsync("CoreLedgerEntryBroadcast", new
+                {
+                    koreId,
+                    orchestrationId,
+                    request.TransactionId,
+                    topic = CoreLedgerEntriesTopic,
+                    debtorBank = envelope.debtorBank,
+                    creditorBank = envelope.creditorBank
+                });
+
+                _logger.LogInformation(
+                    "ORCHESTRATOR: Core-ledger entry {KoreId} broadcast on {Topic} (debtorBank={DebtorBank}, creditorBank={CreditorBank})",
+                    koreId, CoreLedgerEntriesTopic, envelope.debtorBank, envelope.creditorBank);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ORCHESTRATOR: broadcast of core-ledger entry {KoreId} FAILED — ledger post stands but oracle/bank subscribers will not see it", koreId);
+                await _auditTrail.LogAsync("CoreLedgerEntryBroadcastFailed", new { koreId, orchestrationId, request.TransactionId, error = ex.Message });
+            }
         }
 
         private ILedgerLayer GetLayer(LedgerLayerType layer)
