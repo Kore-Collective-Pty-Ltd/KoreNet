@@ -1085,7 +1085,9 @@ def _unified_case_flow(bank: Dict[str, Any], headers: Dict[str, str]) -> Dict[st
 
     out["createCase"] = r_create
 
-    case_id = (r_create.get("body") or {}).get("caseId") if r_create.get("ok") else None
+    # 409 idempotent replay still returns the existing caseId — reuse it so the
+    # lifecycle steps can proceed against the already-created case.
+    case_id = (r_create.get("body") or {}).get("caseId") if (r_create.get("ok") or r_create.get("status_code") == 409) else None
 
     if not case_id:
 
