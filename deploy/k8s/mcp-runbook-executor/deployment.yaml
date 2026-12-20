@@ -83,7 +83,7 @@ spec:
             - name: SA_BANK_AKS_CLUSTER_NAME
               value: "aks-korenet-banks-southafricanorth"
             - name: KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL
-              value: "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+              value: "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz"
             - name: KORENET_APIM_ERROR_RELAY_AUDIENCE
               value: "api://korenet-fleet/.default"
             - name: GITHUB_APP_ID
