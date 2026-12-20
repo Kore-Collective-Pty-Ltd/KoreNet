@@ -1972,6 +1972,46 @@ def execute_ef_migrations(
 
                     )
                 else:
+                    # Safety gate: never auto-apply a scaffolded migration that
+                    # contains destructive operations. In the current estate the
+                    # model/snapshot divergence can scaffold mass DropTable /
+                    # DropColumn operations (observed: 303 drops in one Fabric
+                    # scaffold) - applying that unreviewed would destroy
+                    # production data. Additive-only migrations proceed.
+                    destructive = False
+                    scaffolded_files = []
+                    try:
+                        scan_dir = os.path.join(proj_path and os.path.dirname(proj_path) or ".", out_dir)
+                        if not os.path.isdir(scan_dir):
+                            scan_dir = os.path.dirname(proj_path)
+                        for fn in os.listdir(scan_dir):
+                            if mig_name in fn and fn.endswith(".cs") and not fn.endswith(".Designer.cs"):
+                                scaffolded_files.append(os.path.join(scan_dir, fn))
+                    except OSError:
+                        pass
+                    for sf in scaffolded_files:
+                        try:
+                            with open(sf, "r", encoding="utf-8", errors="replace") as fh:
+                                mig_src = fh.read()
+                            if ("DropTable(" in mig_src or "DropColumn(" in mig_src
+                                    or ".DropTable" in mig_src or ".DropColumn" in mig_src):
+                                destructive = True
+                        except OSError:
+                            pass
+                    if destructive:
+                        logger.error(
+                            "[EF] FAIL %s (auto-migration %s contains DropTable/DropColumn - refusing to auto-apply destructive scaffold; manual review required)",
+                            context,
+                            mig_name,
+                        )
+                        proj_result["output"] += (
+                            f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
+                        )
+                        summary_lines.append(
+                            f"  FAIL  {context} (destructive auto-migration refused)"
+                        )
+                        aggregate["Projects"].append(proj_result)
+                        continue
                     retry = subprocess.run(
                         cmd, capture_output=True, text=True, timeout=1200, env=env
                     )
