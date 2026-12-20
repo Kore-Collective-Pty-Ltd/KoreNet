@@ -2539,6 +2539,14 @@ builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
 builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddScoped<KoreNet.API.Services.IClaimProcessingWorkflowService, KoreNet.API.Services.ClaimProcessingWorkflowService>();
+builder.Services.AddScoped<KoreNet.API.Services.IClaimImageAnalysisService, KoreNet.API.Services.ClaimImageAnalysisService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreDnaIdentityService, global::Common.Fabric.Services.KoreDnaIdentityService>();
+builder.Services.AddScoped<LICK.Module.Services.IEnhancedQuantumComplianceEngine, LICK.Module.Services.EnhancedQuantumComplianceEngine>();
+builder.Services.AddScoped<KoreNet.API.Services.IInsuranceWrapService, KoreNet.API.Services.InsuranceWrapService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNationGovernanceService, KoreNet.API.Services.KoreNationGovernanceService>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
