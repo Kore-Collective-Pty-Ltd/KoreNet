@@ -1,0 +1,40 @@
+# Fixed-target merge proposal, not a standalone Deployment or an approved release.
+# Apply only through a confirmed, approved rollout after the prerequisites in
+# pki-issuer-review.md pass. Preserves the live image, replicas, service
+# account and unrelated environment/volume settings.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-sovereign-signing
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-sovereign-signing
+          env:
+            - name: PKI_ISSUER_ENABLED
+              value: "true"
+            - name: PKI_ISSUER_CA_CERT_FILE
+              value: /var/run/pki-issuer/ca.crt
+            - name: PKI_ISSUER_CA_KEY_FILE
+              value: /var/run/pki-issuer/ca.key
+            # Subject Key Identifier of the deployed KoreNet mTLS CA G3
+            # (cert-manager/korenet-mtls-ca-g3, sha256 fingerprint
+            # 3C:45:DA:B3:4E:E0:2A:10:C3:22:8B:C7:AB:3B:F8:D2:29:E7:44:A4:E3:EA:1A:E2:EE:CA:D6:95:3B:9E:FE:D4).
+            # The issuer refuses to sign if the mounted CA does not match.
+            - name: PKI_ISSUER_EXPECTED_CA_SKI
+              value: "DD:DD:AD:95:6F:2E:0E:FC:37:94:DB:A7:16:B1:3E:3F:CA:47:AF:C9"
+            - name: PKI_ISSUER_MAX_DAYS
+              value: "825"
+          volumeMounts:
+            - name: pki-issuer-ca
+              mountPath: /var/run/pki-issuer
+              readOnly: true
+      volumes:
+        - name: pki-issuer-ca
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: mcp-sovereign-signing-pki-issuer

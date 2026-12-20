@@ -1,0 +1,719 @@
+{
+  "generated_utc": "2026-12-09T15:32:04Z",
+  "resources": {
+    "count": 2126,
+    "top_types": [
+      [
+        "Microsoft.Compute/virtualMachineScaleSets",
+        291
+      ],
+      [
+        "Microsoft.ManagedIdentity/userAssignedIdentities",
+        242
+      ],
+      [
+        "Microsoft.Compute/disks",
+        151
+      ],
+      [
+        "Microsoft.Network/publicIPAddresses",
+        141
+      ],
+      [
+        "Microsoft.Network/virtualNetworks",
+        139
+      ],
+      [
+        "Microsoft.Network/networkSecurityGroups",
+        100
+      ],
+      [
+        "Microsoft.Storage/storageAccounts",
+        77
+      ],
+      [
+        "Microsoft.Network/loadBalancers",
+        61
+      ],
+      [
+        "Microsoft.Sql/servers/databases",
+        60
+      ],
+      [
+        "Microsoft.ContainerService/managedClusters",
+        59
+      ],
+      [
+        "Microsoft.BotService/botServices",
+        56
+      ],
+      [
+        "Microsoft.OperationalInsights/workspaces",
+        52
+      ],
+      [
+        "Microsoft.Network/networkWatchers",
+        49
+      ],
+      [
+        "Microsoft.Web/serverFarms",
+        44
+      ],
+      [
+        "Microsoft.Network/networkInterfaces",
+        43
+      ],
+      [
+        "microsoft.alertsmanagement/smartDetectorAlertRules",
+        27
+      ],
+      [
+        "Microsoft.KeyVault/vaults",
+        26
+      ],
+      [
+        "Microsoft.Insights/dataCollectionRules",
+        25
+      ],
+      [
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+        25
+      ],
+      [
+        "Microsoft.Communication/EmailServices/Domains",
+        23
+      ]
+    ],
+    "locations": [
+      [
+        "southafricanorth",
+        433
+      ],
+      [
+        "eastus",
+        401
+      ],
+      [
+        "eastus2",
+        241
+      ],
+      [
+        "global",
+        195
+      ],
+      [
+        "westus2",
+        101
+      ],
+      [
+        "westus",
+        45
+      ],
+      [
+        "westeurope",
+        40
+      ],
+      [
+        "australiaeast",
+        39
+      ],
+      [
+        "japanwest",
+        38
+      ],
+      [
+        "japaneast",
+        34
+      ],
+      [
+        "canadacentral",
+        33
+      ],
+      [
+        "northcentralus",
+        30
+      ],
+      [
+        "southcentralus",
+        26
+      ],
+      [
+        "ukwest",
+        25
+      ],
+      [
+        "uaenorth",
+        22
+      ]
+    ]
+  },
+  "aks": {
+    "count": 59,
+    "clusters": [
+      {
+        "name": "akskoreneet-australiacentral",
+        "location": "australiacentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 15
+      },
+      {
+        "name": "akskoreneet-australiaeast",
+        "location": "australiaeast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 49
+      },
+      {
+        "name": "akskoreneet-australiasoutheast",
+        "location": "australiasoutheast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 8
+      },
+      {
+        "name": "aks-korenet-banks-australiasoutheast",
+        "location": "australiasoutheast",
+        "resourceGroup": "rg-korenet-banks-australiasoutheast",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 1
+      },
+      {
+        "name": "akskoreneet-austriaeast",
+        "location": "austriaeast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-belgiumcentral",
+        "location": "belgiumcentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-brazilsouth",
+        "location": "brazilsouth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-canadacentral",
+        "location": "canadacentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 13
+      },
+      {
+        "name": "aks-korenet-banks-canadacentral",
+        "location": "canadacentral",
+        "resourceGroup": "rg-korenet-banks-canadacentral",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 1
+      },
+      {
+        "name": "akskoreneet-canadaeast",
+        "location": "canadaeast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-centralindia",
+        "location": "centralindia",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 10
+      },
+      {
+        "name": "akskoreneet-centralus",
+        "location": "centralus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 17
+      },
+      {
+        "name": "akskoreneet-chilecentral",
+        "location": "chilecentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-denmarkeast",
+        "location": "denmarkeast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-eastasia",
+        "location": "eastasia",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 9
+      },
+      {
+        "name": "aks-korenet-banks-eastasia",
+        "location": "eastasia",
+        "resourceGroup": "rg-korenet-banks-eastasia",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 1
+      },
+      {
+        "name": "akskoreneet",
+        "location": "eastus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 316
+      },
+      {
+        "name": "akskoreneetstage",
+        "location": "eastus",
+        "resourceGroup": "korenet-staging",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 2
+      },
+      {
+        "name": "aks-korenet-banks-eastus",
+        "location": "eastus",
+        "resourceGroup": "rg-korenet-banks-eastus",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 2
+      },
+      {
+        "name": "akskoreneet-eastus2",
+        "location": "eastus2",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 32
+      },
+      {
+        "name": "akskoreneet-francecentral",
+        "location": "francecentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 6
+      },
+      {
+        "name": "akskoreneet-germanywestcentral",
+        "location": "germanywestcentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 20
+      },
+      {
+        "name": "akskoreneet-indiasouthcentral",
+        "location": "indiasouthcentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-indonesiacentral",
+        "location": "indonesiacentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-israelcentral",
+        "location": "israelcentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 15
+      },
+      {
+        "name": "akskoreneet-italynorth",
+        "location": "italynorth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 15
+      },
+      {
+        "name": "akskoreneet-japaneast",
+        "location": "japaneast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 51
+      },
+      {
+        "name": "akskoreneet-japanwest",
+        "location": "japanwest",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 6
+      },
+      {
+        "name": "aks-korenet-banks-japanwest",
+        "location": "japanwest",
+        "resourceGroup": "rg-korenet-banks-japanwest",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 6
+      },
+      {
+        "name": "akskoreneet-koreacentral",
+        "location": "koreacentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 12
+      },
+      {
+        "name": "akskoreneet-koreasouth",
+        "location": "koreasouth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-malaysiawest",
+        "location": "malaysiawest",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-mexicocentral",
+        "location": "mexicocentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-newzealandnorth",
+        "location": "newzealandnorth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-northcentralus",
+        "location": "northcentralus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 36
+      },
+      {
+        "name": "akskoreneet-northeurope",
+        "location": "northeurope",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 3
+      },
+      {
+        "name": "akskoreneet-norwayeast",
+        "location": "norwayeast",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-polandcentral",
+        "location": "polandcentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 5
+      },
+      {
+        "name": "aks-korenet-banks-southafricanorth",
+        "location": "southafricanorth",
+        "resourceGroup": "rg-korenet-banks-southafricanorth",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 53
+      },
+      {
+        "name": "akskoreneet-san-2",
+        "location": "southafricanorth",
+        "resourceGroup": "rg-korenet-banks-southafricanorth",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 3
+      },
+      {
+        "name": "akskoreneet-san-3",
+        "location": "southafricanorth",
+        "resourceGroup": "rg-korenet-banks-southafricanorth",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 6
+      },
+      {
+        "name": "akskoreneet-southcentralus",
+        "location": "southcentralus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 24
+      },
+      {
+        "name": "akskoreneet-southindia",
+        "location": "southindia",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Failed",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 10
+      },
+      {
+        "name": "akskoreneet-southeastasia",
+        "location": "southeastasia",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 7
+      },
+      {
+        "name": "aks-korenet-banks-southeastasia",
+        "location": "southeastasia",
+        "resourceGroup": "rg-korenet-banks-southeastasia",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 1
+      },
+      {
+        "name": "akskoreneet-spaincentral",
+        "location": "spaincentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 3
+      },
+      {
+        "name": "akskoreneet-swedencentral",
+        "location": "swedencentral",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 3
+      },
+      {
+        "name": "akskoreneet-switzerlandnorth",
+        "location": "switzerlandnorth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 5
+      },
+      {
+        "name": "akskoreneet-uaenorth",
+        "location": "uaenorth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 18
+      },
+      {
+        "name": "aks-korenet-banks-uaenorth",
+        "location": "uaenorth",
+        "resourceGroup": "rg-korenet-banks-uaenorth",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.35",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-uksouth",
+        "location": "uksouth",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 3
+      },
+      {
+        "name": "akskoreneet-ukwest",
+        "location": "ukwest",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33.7",
+        "nodeCount": 6
+      },
+      {
+        "name": "aks-korenet-banks-ukwest",
+        "location": "ukwest",
+        "resourceGroup": "rg-korenet-banks-ukwest",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 2
+      },
+      {
+        "name": "akskoreneet-westcentralus",
+        "location": "westcentralus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 28
+      },
+      {
+        "name": "akskoreneet-westeurope",
+        "location": "westeurope",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 11
+      },
+      {
+        "name": "aks-korenet-banks-westeurope",
+        "location": "westeurope",
+        "resourceGroup": "rg-korenet-banks-westeurope",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.34",
+        "nodeCount": 4
+      },
+      {
+        "name": "akskoreneet-westus",
+        "location": "westus",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 14
+      },
+      {
+        "name": "akskoreneet-westus2",
+        "location": "westus2",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.32",
+        "nodeCount": 77
+      },
+      {
+        "name": "akskoreneet-westus3",
+        "location": "westus3",
+        "resourceGroup": "korenetprod",
+        "provisioningState": "Succeeded",
+        "powerState": "Running",
+        "kubernetesVersion": "1.33",
+        "nodeCount": 13
+      }
+    ]
+  },
+  "keyvaults": {
+    "count": 28,
+    "names": [
+      "korehubvault",
+      "kvkore23t7y",
+      "kv-korenet-cjyr25pvnbxgm",
+      "korenet-genesis-hsm",
+      "kv-uksouth-qeyi",
+      "kv-ukwest-43c2",
+      "corneml8713129561",
+      "kv-korenet-bffkoudglinj2",
+      "kv-edge-nedbank",
+      "kv-edge-standard-bank",
+      "kv-edge-investec",
+      "kv-edge-capitec",
+      "kv-edge-fnb",
+      "kv-edge-absa",
+      "kv-southafricanorth-r736",
+      "kv-cattle-prod",
+      "kv-nomfc-sdsbszmb",
+      "kv-nomfc-sbswszmb",
+      "korenet-pgmig-kv2",
+      "kv-westeurope-o99e",
+      "korenet-kv",
+      "koreconfigsa",
+      "kvkipbixd4clvjcoae",
+      "kip-vault-seal",
+      "kore-sovereign-seal",
+      "kv-korenet-approvers",
+      "mhsm-korenet-prod",
+      "mhsm-staging"
+    ]
+  }
+}

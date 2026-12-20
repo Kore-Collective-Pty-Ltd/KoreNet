@@ -1,0 +1,70 @@
+{
+  "evidenceType": "BANK_VAULT_CREATION_ZERO_BALANCE_LOCKED",
+  "capturedAt": "2026-12-19T08:20:02.884995+00:00",
+  "runbookId": "RB-BANK-VAULT-CREATE-001",
+  "correlationId": "228489ae-ac24-451c-814d-61a960edf74f",
+  "executedAt": "2026-12-19T08:19:08.173Z",
+  "gate": "F1 \u2014 RB-BANK-VAULT-CREATE-001 zero-balance locked creation",
+  "gateStatus": "PASSED",
+  "execution": {
+    "status": "COMPLETED",
+    "exitCode": 0,
+    "createdVaults": 1,
+    "vaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+    "swiftBic": "BARCGB22",
+    "currency": "USD",
+    "isLocked": true,
+    "movesMoney": false,
+    "createsNonZeroBalance": false,
+    "approvalAcceptanceReceipt": {
+      "eventType": "APPROVAL_ACCEPTANCE_RECEIPT",
+      "acceptedAt": "2026-12-19T08:18:57.475Z",
+      "authorityId": "bryan-maiden",
+      "nonceSha256": "9fd003e49f9d119f3245713c62612395a7d0a17bd03419fe3fab325a8bf75106",
+      "envelopeSha256": "3e8e8b3b6b39b9be43b16ea1dcccbb0b20a2f000e400df83356821773eed4823",
+      "signerKeyId": "https://koreconfigsa.vault.azure.net/keys/runbook-approval-receipt-signing/f476717c86df4644b00c0eee339805a1",
+      "algorithm": "RS256"
+    },
+    "cascadeCompletionReceipt": {
+      "eventType": "RUNBOOK_COMPLETION_RECEIPT",
+      "receiptSha256": "b4be6e6a63c0767d4f4e8c4c21dc3c84cfdf6ca009821a992ced9968724567de",
+      "completedAt": "2026-12-19T08:19:08.173Z",
+      "algorithm": "RS256",
+      "signerKeyId": "https://koreconfigsa.vault.azure.net/keys/runbook-approval-receipt-signing/f476717c86df4644b00c0eee339805a1"
+    },
+    "executorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:717a9f7ddbc189b976d699273daf3815a02821ce0066763426ff2564d953dbe3",
+    "executorImageTag": "pyodbc-vaultcreate-20261219",
+    "scriptCommit": "0d2c642b"
+  },
+  "independentVerification": {
+    "method": "direct read of canonical store (Azure SQL fabric schema) post-execution, independent of script stdout",
+    "fabricVaults": {
+      "Id": "OMEGA777-BARCGB22-TOKENISATION-USD",
+      "Balance": 0.0,
+      "IsLocked": true,
+      "Currency": "USD",
+      "VaultName": "OMEGA777 Barclays Tokenisation Trading Vault \u2014 USD",
+      "OwnerId": "Kore Collective (Pty) Ltd",
+      "RegulatoryComplianceLevel": "QUARANTINED",
+      "DailyLimit": 0.0,
+      "PerTxLimit": 0.0,
+      "WeeklyLimit": 0.0,
+      "VaultType": 7,
+      "CreatedAt": "2026-12-19 08:19:07.357748"
+    },
+    "fabricVaultBalances": {
+      "VaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+      "Currency": "USD",
+      "AvailableBalance": 0.0,
+      "ReservedBalance": 0.0,
+      "UpdatedAt": "2026-12-19 08:19:07.582815"
+    }
+  },
+  "remediationNote": "First execution attempt (2026-12-19 ~07:4xZ) fail-closed correctly: script used psycopg2/PostgreSQL against public.\"Vaults\" but the fleet canonical store is Azure SQL fabric.Vaults. Remediated in commit 0d2c642b (pyodbc + canonical fabric schema, 15/15 harness tests), executor image rebuilt (ACR dfcs9) and rolled out 6/6 before this successful execution.",
+  "honestBoundaries": [
+    "This evidence certifies zero-balance locked CREATION only \u2014 not funding, not activation, not bank confirmation.",
+    "Gate F2 (funding/seeding approval) remains PENDING and separately gated.",
+    "Gate F3 (Barclays-side confirmation evidence) remains PENDING \u2014 external dependency.",
+    "The vault is locked (IsLocked=true), QUARANTINED compliance, all movement limits zero \u2014 no funds can move through it in this state."
+  ]
+}

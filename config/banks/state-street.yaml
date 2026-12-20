@@ -1,0 +1,16 @@
+bankCode: STT
+bankName: State Street Bank and Trust Company
+swiftCode: SBOSUS33
+institutionClass: CUSTODY_MAJOR
+jurisdiction:
+  country: US
+  regulator: OCC
+  region: AMERICAS
+  timezone: America/New_York
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

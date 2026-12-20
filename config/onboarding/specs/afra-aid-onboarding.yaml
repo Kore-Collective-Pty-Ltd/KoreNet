@@ -1,0 +1,33 @@
+bank:
+  code: AFRAID
+  name: AFRA-AID — owner-named sovereign institution (details pending)
+  swiftCode: AFRAIDZX
+  ledgerModelType: FRACTIONAL_RESERVE
+  baseCurrency: ZAR
+  prefundingRequired: true
+  minimumBalance: PENDING_BANK_TERMS
+entities:
+- profileId: KORE-PROFILE-KORE-COLLECTIVE
+  name: Kore Collective Pty Ltd
+- profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  name: Bryan Wayne Maiden
+- profileId: KORE-PROFILE-KORENATION
+  name: KoreNation
+- profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  name: Kore Society Sovereign DAO Cooperative
+vault:
+  status: REGISTERED
+  omega777: true
+nostro:
+  status: REGISTERED
+  accountNumber: PENDING_BANK_ISSUE
+beneficiary:
+  accountNumber: PENDING_BANK_ISSUE
+  verified: false
+  trusted: false
+rails:
+- INTRA_BANK
+- SWIFT
+- RTN
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Onboarding readiness specification; bank-side values remain pending issue.
