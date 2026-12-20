@@ -68,7 +68,6 @@ EMEA_CORRESPONDENT_BANKS: List[EmeaCorrespondentBankSpec] = [
         base_currency="GBP",
         rtgs="CHAPS",
         azure_region="westeurope",
-        treasury_stub=True,
         bic_source="config/banks/hsbc-uk.yaml",
     ),
     EmeaCorrespondentBankSpec(
@@ -129,7 +128,6 @@ EMEA_CORRESPONDENT_BANKS: List[EmeaCorrespondentBankSpec] = [
         base_currency="EUR",
         rtgs="TARGET2",
         azure_region="westeurope",
-        treasury_stub=True,
         bic_source="config/banks/rabobank.yaml",
     ),
     EmeaCorrespondentBankSpec(
@@ -212,7 +210,6 @@ EMEA_CORRESPONDENT_BANKS: List[EmeaCorrespondentBankSpec] = [
         rtgs="SIC",
         azure_region="switzerlandnorth",
         overdraft_limit=50_000_000,
-        treasury_stub=True,
         bic_source="config/banks/zurich-kantonalbank.yaml",
     ),
 ]
