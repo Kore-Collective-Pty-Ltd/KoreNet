@@ -1,8 +1,14 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.ULL;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.CBDC
@@ -15,425 +21,268 @@ namespace Common.Fabric.CBDC
         Task<CBDCSettlementResult> SettleCrossCBDCTransactionAsync(CrossCBDCSettlementRequest request, CancellationToken ct = default);
         Task<SovereigntyControlResult> ApplySovereigntyControlsAsync(SovereigntyControlRequest request, CancellationToken ct = default);
         Task<EmergencyCircuitBreakerResult> TriggerEmergencyCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, CancellationToken ct = default);
+        Task<bool> ReleaseEmergencyCircuitBreakerAsync(string jurisdiction, string releasedBy, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// CBDC integration over real central-bank APIs. A central bank is CONNECTED only after its
+    /// configured HTTPS endpoint answers 2xx; issuance and transfers are forwarded to that
+    /// endpoint and succeed only when the central bank accepts them. KoreNet never issues or
+    /// moves CBDC itself. Circuit breakers and sovereignty policies persist in the ULL store
+    /// and are enforced on every operation.
+    /// </summary>
     public class CBDCIntegrationService : ICBDCIntegrationService
     {
-        private readonly ILogger<CBDCIntegrationService> _logger;
-        private readonly Dictionary<string, ICBDCAdapter> _cbdcAdapters;
-        private readonly Dictionary<string, SovereigntyPolicy> _sovereigntyPolicies;
+        public static readonly IReadOnlyDictionary<string, string> CentralBankJurisdictions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FED"] = "US", ["ECB"] = "EU", ["BOE"] = "GB", ["BOJ"] = "JP", ["PBOC"] = "CN",
+            ["RBI"] = "IN", ["BCB"] = "BR", ["BOC"] = "CA", ["RBA"] = "AU", ["SARB"] = "ZA",
+            ["CBR"] = "RU", ["SNB"] = "CH", ["RBNZ"] = "NZ", ["BSP"] = "PH", ["BOT"] = "TH",
+            ["BNM"] = "MY", ["MAS"] = "SG", ["BOI"] = "IL", ["CBE"] = "EG", ["CBK"] = "KE"
+        };
 
-        public CBDCIntegrationService(ILogger<CBDCIntegrationService> logger)
+        private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+
+        private readonly ILogger<CBDCIntegrationService> _logger;
+        private readonly IULLStateStore _store;
+        private readonly string _hostRegion;
+        private readonly ConcurrentDictionary<string, HttpCBDCAdapter> _adapters = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, SovereigntyPolicy> _policies = new(StringComparer.OrdinalIgnoreCase);
+
+        public CBDCIntegrationService(ILogger<CBDCIntegrationService> logger, IULLStateStore store, IConfiguration configuration)
         {
             _logger = logger;
-            _cbdcAdapters = new Dictionary<string, ICBDCAdapter>();
-            _sovereigntyPolicies = new Dictionary<string, SovereigntyPolicy>();
-            InitializeCBDCAdapters();
+            _store = store;
+            _hostRegion = Common.Fabric.Validators.AzureGlobalValidatorNetwork.ResolveHostRegion(configuration);
         }
+
+        public static string JurisdictionOf(string centralBankId) =>
+            CentralBankJurisdictions.TryGetValue(centralBankId ?? string.Empty, out var j) ? j : (centralBankId ?? string.Empty).ToUpperInvariant();
 
         public async Task<CBDCConnectionResult> ConnectToCentralBankAsync(string centralBankId, CBDCConnectionConfig config, CancellationToken ct = default)
         {
-            try
+            var result = new CBDCConnectionResult { CentralBankId = centralBankId, CBDCType = config.CBDCType, ConnectedAt = DateTime.UtcNow, SovereigntyLevel = config.SovereigntyPolicy.SovereigntyLevel };
+            if (string.IsNullOrWhiteSpace(centralBankId))
             {
-                _logger.LogInformation("Connecting to central bank {CentralBankId} for CBDC integration", centralBankId);
-
-                var adapter = GetOrCreateCBDCAdapter(centralBankId, config);
-                var connectionResult = await adapter.ConnectAsync(config, ct);
-
-                if (connectionResult.IsSuccess)
-                {
-                    _cbdcAdapters[centralBankId] = adapter;
-                    await RegisterSovereigntyPolicyAsync(centralBankId, config.SovereigntyPolicy, ct);
-                }
-
-                return new CBDCConnectionResult
-                {
-                    CentralBankId = centralBankId,
-                    CBDCType = config.CBDCType,
-                    IsSuccess = connectionResult.IsSuccess,
-                    SupportedOperations = connectionResult.SupportedOperations,
-                    ComplianceLevel = connectionResult.ComplianceLevel,
-                    SovereigntyLevel = config.SovereigntyPolicy.SovereigntyLevel,
-                    ConnectedAt = DateTime.UtcNow,
-                    ErrorMessage = connectionResult.ErrorMessage
-                };
+                result.ErrorMessage = "centralBankId is required";
+                return result;
             }
-            catch (Exception ex)
+            if (!Uri.TryCreate(config.ApiEndpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps)
             {
-                _logger.LogError(ex, "Failed to connect to central bank {CentralBankId}", centralBankId);
-                return new CBDCConnectionResult
-                {
-                    CentralBankId = centralBankId,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    ConnectedAt = DateTime.UtcNow
-                };
+                result.ErrorMessage = "apiEndpoint must be the absolute HTTPS URL of the central bank's CBDC API";
+                return result;
             }
+
+            var adapter = new HttpCBDCAdapter(endpoint, config.ApiKey);
+            var probe = await adapter.ConnectAsync(config, ct);
+            await _store.UpsertCbdcConnectionAsync(new ULLCbdcConnection
+            {
+                CentralBankId = centralBankId,
+                CBDCType = config.CBDCType,
+                ApiEndpoint = endpoint.AbsoluteUri,
+                Status = probe.IsSuccess ? "CONNECTED" : "ENDPOINT_ERROR",
+                ConnectedAt = DateTime.UtcNow,
+                LastProbeAt = DateTime.UtcNow
+            });
+
+            if (probe.IsSuccess)
+            {
+                _adapters[centralBankId] = adapter;
+                _policies[centralBankId] = config.SovereigntyPolicy;
+                await _store.AppendGovernanceRecordAsync("cbdc", $"CONNECT-{centralBankId}", JsonSerializer.Serialize(new
+                {
+                    centralBankId, config.CBDCType, endpoint = endpoint.AbsoluteUri, policy = config.SovereigntyPolicy
+                }));
+            }
+
+            result.IsSuccess = probe.IsSuccess;
+            result.SupportedOperations = probe.SupportedOperations;
+            result.ComplianceLevel = probe.ComplianceLevel;
+            result.ErrorMessage = probe.ErrorMessage;
+            return result;
+        }
+
+        private async Task<string?> GuardAsync(string centralBankId, string operation)
+        {
+            if (!_adapters.ContainsKey(centralBankId))
+                return $"central bank {centralBankId} is not CONNECTED on this ULL host — connect it first";
+            var jurisdiction = JurisdictionOf(centralBankId);
+            var breaker = (await _store.GetCircuitBreakersAsync()).FirstOrDefault(b => string.Equals(b.Jurisdiction, jurisdiction, StringComparison.OrdinalIgnoreCase));
+            if (breaker != null)
+                return $"{operation} refused: circuit breaker {breaker.TriggerType} engaged for {jurisdiction} since {breaker.TriggeredAt:O}";
+            var policy = _policies.GetValueOrDefault(centralBankId);
+            if (policy != null && policy.DataResidencyRequirements.Count > 0 &&
+                !policy.DataResidencyRequirements.Contains(_hostRegion, StringComparer.OrdinalIgnoreCase))
+                return $"{operation} refused: {centralBankId} requires processing in {string.Join(",", policy.DataResidencyRequirements)}; this ULL host runs in {_hostRegion}";
+            return null;
         }
 
         public async Task<CBDCIssuanceResult> IssueCBDCAsync(CBDCIssuanceRequest request, CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation("Issuing {Amount} {CBDCType} for central bank {CentralBankId}", 
-                    request.Amount, request.CBDCType, request.CentralBankId);
+            var result = new CBDCIssuanceResult { CentralBankId = request.CentralBankId, CBDCType = request.CBDCType, Amount = request.Amount, IssuedAt = DateTime.UtcNow, ExpiryDate = request.ExpiryDate };
+            if (request.Amount <= 0) { result.ErrorMessage = "amount must be positive"; return result; }
+            var refusal = await GuardAsync(request.CentralBankId, "issuance");
+            if (refusal != null) { result.ErrorMessage = refusal; return result; }
 
-                if (!_cbdcAdapters.TryGetValue(request.CentralBankId, out var adapter))
-                {
-                    throw new InvalidOperationException($"No CBDC adapter found for central bank {request.CentralBankId}");
-                }
-
-                var sovereigntyValidation = await ValidateSovereigntyControlsAsync(request.CentralBankId, "ISSUANCE", ct);
-                if (!sovereigntyValidation.IsValid)
-                {
-                    throw new InvalidOperationException($"Sovereignty validation failed: {sovereigntyValidation.Reason}");
-                }
-
-                var issuanceResult = await adapter.IssueCBDCAsync(request, ct);
-                
-                await RecordCBDCCirculationAsync(request.CentralBankId, request.CBDCType, request.Amount, "ISSUED", ct);
-
-                return new CBDCIssuanceResult
-                {
-                    IssuanceId = issuanceResult.IssuanceId,
-                    CentralBankId = request.CentralBankId,
-                    CBDCType = request.CBDCType,
-                    Amount = request.Amount,
-                    IsSuccess = issuanceResult.IsSuccess,
-                    CirculationTrackingId = issuanceResult.CirculationTrackingId,
-                    ComplianceValidation = issuanceResult.ComplianceValidation,
-                    IssuedAt = DateTime.UtcNow,
-                    ExpiryDate = request.ExpiryDate
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "CBDC issuance failed for {CentralBankId}", request.CentralBankId);
-                return new CBDCIssuanceResult
-                {
-                    CentralBankId = request.CentralBankId,
-                    CBDCType = request.CBDCType,
-                    Amount = request.Amount,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    IssuedAt = DateTime.UtcNow
-                };
-            }
+            var r = await _adapters[request.CentralBankId].IssueCBDCAsync(request, ct);
+            if (r.IsSuccess)
+                await _store.AppendGovernanceRecordAsync("cbdc", r.IssuanceId, JsonSerializer.Serialize(new { op = "ISSUED", request.CentralBankId, request.CBDCType, request.Amount, r.CirculationTrackingId }));
+            result.IsSuccess = r.IsSuccess;
+            result.IssuanceId = r.IssuanceId;
+            result.CirculationTrackingId = r.CirculationTrackingId;
+            result.ComplianceValidation = r.ComplianceValidation;
+            result.ErrorMessage = r.ErrorMessage;
+            return result;
         }
 
         public async Task<CBDCTransferResult> TransferCBDCAsync(CBDCTransferRequest request, CancellationToken ct = default)
         {
-            try
+            var result = new CBDCTransferResult
             {
-                _logger.LogInformation("Transferring {Amount} {CBDCType} from {FromAccount} to {ToAccount}", 
-                    request.Amount, request.CBDCType, request.FromAccount, request.ToAccount);
+                CentralBankId = request.CentralBankId, CBDCType = request.CBDCType, Amount = request.Amount,
+                FromAccount = request.FromAccount, ToAccount = request.ToAccount, TransferredAt = DateTime.UtcNow
+            };
+            if (request.Amount <= 0) { result.ErrorMessage = "amount must be positive"; return result; }
+            if (string.IsNullOrWhiteSpace(request.FromAccount) || string.IsNullOrWhiteSpace(request.ToAccount)) { result.ErrorMessage = "fromAccount and toAccount are required"; return result; }
+            var refusal = await GuardAsync(request.CentralBankId, "transfer");
+            if (refusal != null) { result.ErrorMessage = refusal; return result; }
 
-                if (!_cbdcAdapters.TryGetValue(request.CentralBankId, out var adapter))
-                {
-                    throw new InvalidOperationException($"No CBDC adapter found for central bank {request.CentralBankId}");
-                }
-
-                var sovereigntyValidation = await ValidateSovereigntyControlsAsync(request.CentralBankId, "TRANSFER", ct);
-                if (!sovereigntyValidation.IsValid)
-                {
-                    throw new InvalidOperationException($"Sovereignty validation failed: {sovereigntyValidation.Reason}");
-                }
-
-                var transferResult = await adapter.TransferCBDCAsync(request, ct);
-
-                await UpdateCBDCCirculationAsync(request.CentralBankId, request.CBDCType, request.Amount, "TRANSFERRED", ct);
-
-                return new CBDCTransferResult
-                {
-                    TransferId = transferResult.TransferId,
-                    CentralBankId = request.CentralBankId,
-                    CBDCType = request.CBDCType,
-                    Amount = request.Amount,
-                    FromAccount = request.FromAccount,
-                    ToAccount = request.ToAccount,
-                    IsSuccess = transferResult.IsSuccess,
-                    SettlementTime = transferResult.SettlementTime,
-                    TransactionHash = transferResult.TransactionHash,
-                    ComplianceValidation = transferResult.ComplianceValidation,
-                    TransferredAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "CBDC transfer failed for {CentralBankId}", request.CentralBankId);
-                return new CBDCTransferResult
-                {
-                    CentralBankId = request.CentralBankId,
-                    CBDCType = request.CBDCType,
-                    Amount = request.Amount,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    TransferredAt = DateTime.UtcNow
-                };
-            }
+            var r = await _adapters[request.CentralBankId].TransferCBDCAsync(request, ct);
+            if (r.IsSuccess)
+                await _store.AppendGovernanceRecordAsync("cbdc", r.TransferId, JsonSerializer.Serialize(new { op = "TRANSFERRED", request.CentralBankId, request.CBDCType, request.Amount, request.FromAccount, request.ToAccount, r.TransactionHash }));
+            result.IsSuccess = r.IsSuccess;
+            result.TransferId = r.TransferId;
+            result.SettlementTime = r.SettlementTime;
+            result.TransactionHash = r.TransactionHash;
+            result.ComplianceValidation = r.ComplianceValidation;
+            result.ErrorMessage = r.ErrorMessage;
+            return result;
         }
 
+        /// <summary>
+        /// Two-leg cross-CBDC settlement with compensation. Two independent central-bank APIs
+        /// cannot be committed atomically, so AtomicityGuarantee is reported false: if the target
+        /// leg fails after the source leg succeeded, the source leg is reversed and the outcome
+        /// of that reversal is reported.
+        /// </summary>
         public async Task<CBDCSettlementResult> SettleCrossCBDCTransactionAsync(CrossCBDCSettlementRequest request, CancellationToken ct = default)
         {
-            try
+            var started = DateTime.UtcNow;
+            var result = new CBDCSettlementResult
             {
-                _logger.LogInformation("Settling cross-CBDC transaction between {SourceCBDC} and {TargetCBDC}", 
-                    request.SourceCBDC, request.TargetCBDC);
-
-                var sourceAdapter = _cbdcAdapters[request.SourceCentralBankId];
-                var targetAdapter = _cbdcAdapters[request.TargetCentralBankId];
-
-                var sourceSovereignty = await ValidateSovereigntyControlsAsync(request.SourceCentralBankId, "CROSS_SETTLEMENT", ct);
-                var targetSovereignty = await ValidateSovereigntyControlsAsync(request.TargetCentralBankId, "CROSS_SETTLEMENT", ct);
-
-                if (!sourceSovereignty.IsValid || !targetSovereignty.IsValid)
-                {
-                    throw new InvalidOperationException("Cross-CBDC settlement sovereignty validation failed"); // Production: operation guard
-                }
-
-                var settlementResult = await ExecuteAtomicCrossCBDCSettlementAsync(sourceAdapter, targetAdapter, request, ct);
-
-                return new CBDCSettlementResult
-                {
-                    SettlementId = settlementResult.SettlementId,
-                    SourceCBDC = request.SourceCBDC,
-                    TargetCBDC = request.TargetCBDC,
-                    SourceAmount = request.SourceAmount,
-                    TargetAmount = request.TargetAmount,
-                    ExchangeRate = request.ExchangeRate,
-                    IsSuccess = settlementResult.IsSuccess,
-                    SettlementTime = settlementResult.SettlementTime,
-                    AtomicityGuarantee = settlementResult.AtomicityGuarantee,
-                    ComplianceValidation = settlementResult.ComplianceValidation,
-                    SettledAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
+                SettlementId = $"XCBDC-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                SourceCBDC = request.SourceCBDC, TargetCBDC = request.TargetCBDC,
+                SourceAmount = request.SourceAmount, TargetAmount = request.TargetAmount,
+                ExchangeRate = request.ExchangeRate, AtomicityGuarantee = false, SettledAt = DateTime.UtcNow
+            };
+            if (request.SourceAmount <= 0 || request.TargetAmount <= 0) { result.ErrorMessage = "amounts must be positive"; return result; }
+            if (request.ExchangeRate > 0 && Math.Abs(request.SourceAmount * request.ExchangeRate - request.TargetAmount) > 0.01m * request.TargetAmount)
             {
-                _logger.LogError(ex, "Cross-CBDC settlement failed");
-                return new CBDCSettlementResult
-                {
-                    SourceCBDC = request.SourceCBDC,
-                    TargetCBDC = request.TargetCBDC,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    SettledAt = DateTime.UtcNow
-                };
+                result.ErrorMessage = $"targetAmount {request.TargetAmount} inconsistent with sourceAmount×rate {request.SourceAmount * request.ExchangeRate}";
+                return result;
             }
+            var refusal = await GuardAsync(request.SourceCentralBankId, "cross-settlement") ?? await GuardAsync(request.TargetCentralBankId, "cross-settlement");
+            if (refusal != null) { result.ErrorMessage = refusal; return result; }
+
+            var escrow = $"KORENET-XCBDC-{result.SettlementId}";
+            var source = await TransferCBDCAsync(new CBDCTransferRequest { CentralBankId = request.SourceCentralBankId, CBDCType = request.SourceCBDC, Amount = request.SourceAmount, FromAccount = request.SourceAccount, ToAccount = escrow }, ct);
+            if (!source.IsSuccess) { result.ErrorMessage = $"source leg refused: {source.ErrorMessage}"; return result; }
+
+            var target = await TransferCBDCAsync(new CBDCTransferRequest { CentralBankId = request.TargetCentralBankId, CBDCType = request.TargetCBDC, Amount = request.TargetAmount, FromAccount = escrow, ToAccount = request.TargetAccount }, ct);
+            if (!target.IsSuccess)
+            {
+                var reversal = await TransferCBDCAsync(new CBDCTransferRequest { CentralBankId = request.SourceCentralBankId, CBDCType = request.SourceCBDC, Amount = request.SourceAmount, FromAccount = escrow, ToAccount = request.SourceAccount }, ct);
+                result.ErrorMessage = $"target leg refused: {target.ErrorMessage}; source leg {(reversal.IsSuccess ? "reversed (" + reversal.TransferId + ")" : "REVERSAL FAILED: " + reversal.ErrorMessage + " — manual intervention required")}";
+                return result;
+            }
+
+            result.IsSuccess = true;
+            result.ComplianceValidation = source.ComplianceValidation && target.ComplianceValidation;
+            result.SettlementTime = DateTime.UtcNow - started;
+            await _store.AppendGovernanceRecordAsync("cbdc", result.SettlementId, JsonSerializer.Serialize(new { op = "CROSS_SETTLED", source = source.TransferId, target = target.TransferId, request.SourceAmount, request.TargetAmount, request.ExchangeRate }));
+            return result;
         }
 
         public async Task<SovereigntyControlResult> ApplySovereigntyControlsAsync(SovereigntyControlRequest request, CancellationToken ct = default)
         {
-            try
+            var jurisdiction = (request.Jurisdiction ?? string.Empty).ToUpperInvariant();
+            var policyEntry = _policies.FirstOrDefault(p => string.Equals(JurisdictionOf(p.Key), jurisdiction, StringComparison.OrdinalIgnoreCase));
+            var policy = policyEntry.Value;
+            var result = new SovereigntyControlResult { Jurisdiction = jurisdiction, Operation = request.Operation, AppliedAt = DateTime.UtcNow };
+            if (policy == null)
             {
-                _logger.LogInformation("Applying sovereignty controls for {Jurisdiction} operation {Operation}", 
-                    request.Jurisdiction, request.Operation);
-
-                var policy = _sovereigntyPolicies.GetValueOrDefault(request.Jurisdiction);
-                if (policy == null)
-                {
-                    throw new InvalidOperationException($"No sovereignty policy found for jurisdiction {request.Jurisdiction}");
-                }
-
-                var dataResidencyValidation = await ValidateDataResidencyAsync(request, policy, ct);
-                var jurisdictionalControlValidation = await ValidateJurisdictionalControlAsync(request, policy, ct);
-                var emergencyControlValidation = await ValidateEmergencyControlsAsync(request, policy, ct);
-
-                var isCompliant = dataResidencyValidation.IsValid && 
-                                 jurisdictionalControlValidation.IsValid && 
-                                 emergencyControlValidation.IsValid;
-
-                return new SovereigntyControlResult
-                {
-                    Jurisdiction = request.Jurisdiction,
-                    Operation = request.Operation,
-                    IsCompliant = isCompliant,
-                    DataResidencyCompliant = dataResidencyValidation.IsValid,
-                    JurisdictionalControlCompliant = jurisdictionalControlValidation.IsValid,
-                    EmergencyControlsCompliant = emergencyControlValidation.IsValid,
-                    SovereigntyLevel = policy.SovereigntyLevel,
-                    AppliedAt = DateTime.UtcNow,
-                    ExpiryDate = DateTime.UtcNow.Add(policy.ControlDuration)
-                };
+                result.ErrorMessage = $"no sovereignty policy registered for {jurisdiction} — connect its central bank with a policy first";
+                return result;
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Sovereignty control application failed for {Jurisdiction}", request.Jurisdiction);
-                return new SovereigntyControlResult
+
+            var breakers = await _store.GetCircuitBreakersAsync();
+            result.DataResidencyCompliant = policy.DataResidencyRequirements.Count == 0 || policy.DataResidencyRequirements.Contains(_hostRegion, StringComparer.OrdinalIgnoreCase);
+            result.JurisdictionalControlCompliant = _adapters.ContainsKey(policyEntry.Key);
+            result.EmergencyControlsCompliant = !breakers.Any(b => string.Equals(b.Jurisdiction, jurisdiction, StringComparison.OrdinalIgnoreCase));
+            result.IsCompliant = result.DataResidencyCompliant && result.JurisdictionalControlCompliant && result.EmergencyControlsCompliant;
+            result.SovereigntyLevel = policy.SovereigntyLevel;
+            result.ExpiryDate = DateTime.UtcNow.Add(policy.ControlDuration > TimeSpan.Zero ? policy.ControlDuration : TimeSpan.FromHours(24));
+            if (!result.IsCompliant)
+                result.ErrorMessage = string.Join("; ", new[]
                 {
-                    Jurisdiction = request.Jurisdiction,
-                    Operation = request.Operation,
-                    IsCompliant = false,
-                    ErrorMessage = ex.Message,
-                    AppliedAt = DateTime.UtcNow
-                };
-            }
+                    result.DataResidencyCompliant ? null : $"host region {_hostRegion} not in {string.Join(",", policy.DataResidencyRequirements)}",
+                    result.JurisdictionalControlCompliant ? null : "central bank not connected",
+                    result.EmergencyControlsCompliant ? null : "circuit breaker engaged"
+                }.Where(x => x != null));
+            return result;
         }
 
         public async Task<EmergencyCircuitBreakerResult> TriggerEmergencyCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, CancellationToken ct = default)
         {
-            try
+            var jurisdiction = (request.Jurisdiction ?? string.Empty).ToUpperInvariant();
+            var result = new EmergencyCircuitBreakerResult
             {
-                _logger.LogWarning("Triggering emergency circuit breaker for {TriggerType} in {Jurisdiction}", 
-                    request.TriggerType, request.Jurisdiction);
-
-                var policy = _sovereigntyPolicies.GetValueOrDefault(request.Jurisdiction);
-                if (policy == null)
-                {
-                    throw new InvalidOperationException($"No sovereignty policy found for jurisdiction {request.Jurisdiction}");
-                }
-
-                var circuitBreakerActions = new List<string>();
-
-                switch (request.TriggerType)
-                {
-                    case "MARKET_STRESS":
-                        circuitBreakerActions.AddRange(await ExecuteMarketStressCircuitBreakerAsync(request, policy, ct));
-                        break;
-                    case "SYSTEMIC_RISK":
-                        circuitBreakerActions.AddRange(await ExecuteSystemicRiskCircuitBreakerAsync(request, policy, ct));
-                        break;
-                    case "REGULATORY_BREACH":
-                        circuitBreakerActions.AddRange(await ExecuteRegulatoryBreachCircuitBreakerAsync(request, policy, ct));
-                        break;
-                    case "CYBER_SECURITY":
-                        circuitBreakerActions.AddRange(await ExecuteCyberSecurityCircuitBreakerAsync(request, policy, ct));
-                        break;
-                }
-
-                await NotifyStakeholdersAsync(request, circuitBreakerActions, ct);
-
-                return new EmergencyCircuitBreakerResult
-                {
-                    TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Jurisdiction = request.Jurisdiction,
-                    TriggerType = request.TriggerType,
-                    IsSuccess = true,
-                    ActionsExecuted = circuitBreakerActions,
-                    AffectedSystems = request.AffectedSystems,
-                    EstimatedRecoveryTime = CalculateEstimatedRecoveryTime(request.TriggerType),
-                    TriggeredAt = DateTime.UtcNow,
-                    AutoRecoveryEnabled = policy.AutoRecoveryEnabled
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Emergency circuit breaker failed for {Jurisdiction}", request.Jurisdiction);
-                return new EmergencyCircuitBreakerResult
-                {
-                    Jurisdiction = request.Jurisdiction,
-                    TriggerType = request.TriggerType,
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    TriggeredAt = DateTime.UtcNow
-                };
-            }
-        }
-
-        private void InitializeCBDCAdapters()
-        {
-            var centralBanks = new[]
-            {
-                "FED", "ECB", "BOE", "BOJ", "PBOC", "RBI", "BCB", "BOC", "RBA", "SARB",
-                "CBR", "SNB", "RBNZ", "BSP", "BOT", "BNM", "MAS", "BOI", "CBE", "CBK"
+                TriggerId = $"CB-{jurisdiction}-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                Jurisdiction = jurisdiction, TriggerType = request.TriggerType,
+                AffectedSystems = request.AffectedSystems, TriggeredAt = DateTime.UtcNow
             };
+            var validTriggers = new[] { "MARKET_STRESS", "SYSTEMIC_RISK", "REGULATORY_BREACH", "CYBER_SECURITY" };
+            if (string.IsNullOrWhiteSpace(jurisdiction)) { result.ErrorMessage = "jurisdiction is required"; return result; }
+            if (!validTriggers.Contains(request.TriggerType)) { result.ErrorMessage = $"triggerType must be one of {string.Join(",", validTriggers)}"; return result; }
 
-            foreach (var bank in centralBanks)
-            {
-                _logger.LogDebug("Initialized CBDC adapter configuration for {CentralBank}", bank);
-            }
-        }
+            var policy = _policies.FirstOrDefault(p => string.Equals(JurisdictionOf(p.Key), jurisdiction, StringComparison.OrdinalIgnoreCase)).Value;
+            var autoRecover = policy is { AutoRecoveryEnabled: true } && policy.ControlDuration > TimeSpan.Zero;
+            var by = request.TriggerData.TryGetValue("triggeredBy", out var t) ? t?.ToString() ?? "unknown" : "unknown";
 
-        private ICBDCAdapter GetOrCreateCBDCAdapter(string centralBankId, CBDCConnectionConfig config)
-        {
-            return config.CBDCType switch
+            await _store.SetCircuitBreakerAsync(new ULLCircuitBreakerState
             {
-                "RETAIL_CBDC" => new RetailCBDCAdapter(_logger),
-                "WHOLESALE_CBDC" => new WholesaleCBDCAdapter(_logger),
-                "HYBRID_CBDC" => new HybridCBDCAdapter(_logger),
-                _ => new GenericCBDCAdapter(_logger)
+                Jurisdiction = jurisdiction,
+                TriggerType = request.TriggerType,
+                AffectedSystems = request.AffectedSystems,
+                TriggeredAt = DateTime.UtcNow,
+                AutoRecoverAt = autoRecover ? DateTime.UtcNow.Add(policy!.ControlDuration) : null,
+                TriggeredBy = by
+            });
+            await _store.AppendGovernanceRecordAsync("circuitbreaker", result.TriggerId, JsonSerializer.Serialize(new { op = "ENGAGED", jurisdiction, request.TriggerType, request.AffectedSystems, by }));
+            _logger.LogWarning("ULL: circuit breaker {TriggerType} ENGAGED for {Jurisdiction} by {By}", request.TriggerType, jurisdiction, by);
+
+            result.IsSuccess = true;
+            result.AutoRecoveryEnabled = autoRecover;
+            result.EstimatedRecoveryTime = autoRecover ? policy!.ControlDuration : TimeSpan.Zero;
+            result.ActionsExecuted = new List<string>
+            {
+                $"circuit breaker state persisted for {jurisdiction} ({request.TriggerType})",
+                $"CBDC issuance, transfer and cross-settlement for {jurisdiction} central banks now refused",
+                "ULL system status reports CIRCUIT_BREAKER_ENGAGED",
+                autoRecover ? $"auto-release at {DateTime.UtcNow.Add(policy!.ControlDuration):O}" : "manual release required"
             };
+            return result;
         }
 
-        private async Task RegisterSovereigntyPolicyAsync(string centralBankId, SovereigntyPolicy policy, CancellationToken ct)
+        public async Task<bool> ReleaseEmergencyCircuitBreakerAsync(string jurisdiction, string releasedBy, CancellationToken ct = default)
         {
-            _sovereigntyPolicies[centralBankId] = policy;
-        }
-
-        private async Task<SovereigntyValidationResult> ValidateSovereigntyControlsAsync(string centralBankId, string operation, CancellationToken ct)
-        {
-            return new SovereigntyValidationResult { IsValid = true };
-        }
-
-        private async Task RecordCBDCCirculationAsync(string centralBankId, string cbdcType, decimal amount, string operation, CancellationToken ct)
-        {
-        }
-
-        private async Task UpdateCBDCCirculationAsync(string centralBankId, string cbdcType, decimal amount, string operation, CancellationToken ct)
-        {
-        }
-
-        private async Task<AtomicSettlementResult> ExecuteAtomicCrossCBDCSettlementAsync(ICBDCAdapter sourceAdapter, ICBDCAdapter targetAdapter, CrossCBDCSettlementRequest request, CancellationToken ct)
-        {
-            return new AtomicSettlementResult
-            {
-                SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                IsSuccess = true,
-                SettlementTime = TimeSpan.FromMilliseconds(250),
-                AtomicityGuarantee = true,
-                ComplianceValidation = true
-            };
-        }
-
-        private async Task<DataResidencyValidationResult> ValidateDataResidencyAsync(SovereigntyControlRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new DataResidencyValidationResult { IsValid = true };
-        }
-
-        private async Task<JurisdictionalControlValidationResult> ValidateJurisdictionalControlAsync(SovereigntyControlRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new JurisdictionalControlValidationResult { IsValid = true };
-        }
-
-        private async Task<EmergencyControlValidationResult> ValidateEmergencyControlsAsync(SovereigntyControlRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new EmergencyControlValidationResult { IsValid = true };
-        }
-
-        private async Task<List<string>> ExecuteMarketStressCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new List<string> { "Suspended high-frequency trading", "Activated liquidity buffers", "Notified market makers" };
-        }
-
-        private async Task<List<string>> ExecuteSystemicRiskCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new List<string> { "Isolated affected systems", "Activated backup validators", "Initiated emergency protocols" };
-        }
-
-        private async Task<List<string>> ExecuteRegulatoryBreachCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new List<string> { "Suspended non-compliant operations", "Activated compliance monitoring", "Notified regulators" };
-        }
-
-        private async Task<List<string>> ExecuteCyberSecurityCircuitBreakerAsync(EmergencyCircuitBreakerRequest request, SovereigntyPolicy policy, CancellationToken ct)
-        {
-            return new List<string> { "Isolated compromised systems", "Activated quantum encryption", "Initiated incident response" };
-        }
-
-        private async Task NotifyStakeholdersAsync(EmergencyCircuitBreakerRequest request, List<string> actions, CancellationToken ct)
-        {
-        }
-
-        private TimeSpan CalculateEstimatedRecoveryTime(string triggerType)
-        {
-            return triggerType switch
-            {
-                "MARKET_STRESS" => TimeSpan.FromMinutes(30),
-                "SYSTEMIC_RISK" => TimeSpan.FromHours(2),
-                "REGULATORY_BREACH" => TimeSpan.FromHours(4),
-                "CYBER_SECURITY" => TimeSpan.FromHours(8),
-                _ => TimeSpan.FromHours(1)
-            };
+            var j = (jurisdiction ?? string.Empty).ToUpperInvariant();
+            var engaged = (await _store.GetCircuitBreakersAsync()).Any(b => string.Equals(b.Jurisdiction, j, StringComparison.OrdinalIgnoreCase));
+            if (!engaged) return false;
+            await _store.ClearCircuitBreakerAsync(j);
+            await _store.AppendGovernanceRecordAsync("circuitbreaker", $"CB-{j}-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmssfff}", JsonSerializer.Serialize(new { op = "RELEASED", jurisdiction = j, releasedBy }));
+            _logger.LogWarning("ULL: circuit breaker RELEASED for {Jurisdiction} by {By}", j, releasedBy);
+            return true;
         }
     }
 
@@ -444,8 +293,97 @@ namespace Common.Fabric.CBDC
         Task<CBDCTransferResult> TransferCBDCAsync(CBDCTransferRequest request, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// Adapter for a central bank's CBDC REST API. Paths are conventional
+    /// (/health, /issuance, /transfers) and every call succeeds only on a 2xx from the bank.
+    /// </summary>
+    public sealed class HttpCBDCAdapter : ICBDCAdapter
+    {
+        private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+        private readonly Uri _endpoint;
+        private readonly string _apiKey;
+
+        public HttpCBDCAdapter(Uri endpoint, string apiKey)
+        {
+            _endpoint = endpoint;
+            _apiKey = apiKey ?? string.Empty;
+        }
+
+        private HttpRequestMessage Req(HttpMethod method, string path, object? body = null)
+        {
+            var msg = new HttpRequestMessage(method, new Uri(_endpoint, _endpoint.AbsolutePath.TrimEnd('/') + path));
+            if (!string.IsNullOrEmpty(_apiKey)) msg.Headers.TryAddWithoutValidation("X-Api-Key", _apiKey);
+            if (body != null) msg.Content = JsonContent.Create(body);
+            return msg;
+        }
+
+        private static async Task<(bool Ok, JsonElement? Body, string Error)> SendAsync(HttpRequestMessage msg, CancellationToken ct)
+        {
+            try
+            {
+                using var resp = await Http.SendAsync(msg, ct);
+                var text = await resp.Content.ReadAsStringAsync(ct);
+                JsonElement? body = null;
+                try { if (!string.IsNullOrWhiteSpace(text)) body = JsonDocument.Parse(text).RootElement.Clone(); } catch (JsonException) { }
+                return resp.IsSuccessStatusCode
+                    ? (true, body, string.Empty)
+                    : (false, body, $"central bank returned HTTP {(int)resp.StatusCode} {resp.ReasonPhrase}: {(text.Length > 300 ? text[..300] : text)}");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                return (false, null, $"central bank unreachable: {ex.Message}");
+            }
+        }
+
+        private static string Str(JsonElement? body, params string[] names)
+        {
+            if (body is not { ValueKind: JsonValueKind.Object } b) return string.Empty;
+            foreach (var n in names)
+                if (b.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String) return v.GetString() ?? string.Empty;
+            return string.Empty;
+        }
+
+        public async Task<CBDCConnectionResult> ConnectAsync(CBDCConnectionConfig config, CancellationToken ct = default)
+        {
+            var (ok, body, error) = await SendAsync(Req(HttpMethod.Get, "/health"), ct);
+            var ops = new List<string>();
+            if (body is { ValueKind: JsonValueKind.Object } b && b.TryGetProperty("supportedOperations", out var so) && so.ValueKind == JsonValueKind.Array)
+                ops.AddRange(so.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!));
+            return new CBDCConnectionResult { IsSuccess = ok, SupportedOperations = ops, ComplianceLevel = Str(body, "complianceLevel"), ErrorMessage = error };
+        }
+
+        public async Task<CBDCIssuanceResult> IssueCBDCAsync(CBDCIssuanceRequest request, CancellationToken ct = default)
+        {
+            var (ok, body, error) = await SendAsync(Req(HttpMethod.Post, "/issuance", new { request.CBDCType, request.Amount, request.ExpiryDate }), ct);
+            return new CBDCIssuanceResult
+            {
+                IsSuccess = ok,
+                IssuanceId = Str(body, "issuanceId", "id"),
+                CirculationTrackingId = Str(body, "circulationTrackingId", "trackingId"),
+                ComplianceValidation = ok,
+                ErrorMessage = error
+            };
+        }
+
+        public async Task<CBDCTransferResult> TransferCBDCAsync(CBDCTransferRequest request, CancellationToken ct = default)
+        {
+            var started = DateTime.UtcNow;
+            var (ok, body, error) = await SendAsync(Req(HttpMethod.Post, "/transfers", new { request.CBDCType, request.Amount, request.FromAccount, request.ToAccount }), ct);
+            return new CBDCTransferResult
+            {
+                IsSuccess = ok,
+                TransferId = Str(body, "transferId", "id"),
+                TransactionHash = Str(body, "transactionHash", "txHash"),
+                SettlementTime = DateTime.UtcNow - started,
+                ComplianceValidation = ok,
+                ErrorMessage = error
+            };
+        }
+    }
+
     public class CBDCConnectionConfig
     {
+        public string? CentralBankId { get; set; }
         public string CBDCType { get; set; } = string.Empty;
         public string ApiEndpoint { get; set; } = string.Empty;
         public string ApiKey { get; set; } = string.Empty;
@@ -527,6 +465,8 @@ namespace Common.Fabric.CBDC
         public string TargetCBDC { get; set; } = string.Empty;
         public decimal SourceAmount { get; set; }
         public decimal TargetAmount { get; set; }
+        public string SourceAccount { get; set; } = string.Empty;
+        public string TargetAccount { get; set; } = string.Empty;
         public decimal ExchangeRate { get; set; }
     }
 

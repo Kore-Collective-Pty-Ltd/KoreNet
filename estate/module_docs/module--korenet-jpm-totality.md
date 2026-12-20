@@ -1,19 +1,19 @@
 # KoreNet.JPM.Totality
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00484 |
+| Module ID | KORE-MOD-00492 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
 | Path | `KoreNet.JPM.Totality` |
-| Files / size | 154 / 1163558 B |
+| Files / size | 154 / 1161167 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
-| Dependencies | common.fabric, kore-jpm-gateway-v2, korenet.common |
+| Dependencies | common.fabric, fabric.data, kore-jpm-gateway-v2, korenet.common |
 | Academy families | core-platform |
 | OmegaFinal mechanism | deployable — image/helm path present |
 | Completion | 93.8% |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.JPM.Totality`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00484` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00492` for the full
 evidence map backing every truth state above.

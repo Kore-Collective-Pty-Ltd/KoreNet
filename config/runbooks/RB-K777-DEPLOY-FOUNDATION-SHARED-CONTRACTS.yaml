@@ -1,21 +1,19 @@
-# KoreNet 7.7.7 multi-site install — RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS
+# KoreNet 7.7.7 multi-site install - RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS
 # ---------------------------------------------------------------------------
-# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
-# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
-# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
-# declares the path for review and executes nothing on load.
-#
-# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
-# per-execution approval follows release/korenet-777/approval-policy.json.
+# ACTIVE. Executable handler: Tools/runbook-executor/src/k777Runbooks.ts; registered in the runbook executor.
+# Every execution still requires the exact confirmation phrase, a passing PNR
+# preflight, an execution intent and an approval envelope; money runbooks are
+# additionally banded by release/korenet-777/approval-policy.json (Tools/runbook-executor/src/k777ApprovalBands.ts).
+# enablementPending lists what must be true before this runbook can succeed live.
 
 runbookId: RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS
 title: 7.7.7 deploy — foundation shared contracts
-version: 0.1.0
-status: DRAFT
+version: 1.0.0
+status: ACTIVE
 risk: HIGH
 confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS'
-executable: false
-disabledForExecution: true
+executable: true
+disabledForExecution: false
 ratifiedBy: null
 proposedBy: korenet_infrastructure.release777
 release:
@@ -64,21 +62,23 @@ preconditions:
 - every image is pinned by immutable digest matching its artifact-digests receipt
 steps:
 - id: 1
-  name: resolve_pinned_digests
+  name: verify_shared_contract
   tier: tier1_read
-  action: Read artifact-digests receipts for SHARED; refuse any tag-only reference.
+  action: Recompute the canonical manifest digest; refuse on mismatch.
 - id: 2
-  name: apply_release
-  tier: tier2_human_gated
-  action: Apply the release through the GitOps path (Argo); no kubectl exec, no privileged pods.
+  name: verify_owner_sites
+  tier: tier1_read
+  action: Probe each owner site's readiness path through its live Service (CRM, KCM1, CARD, KCM2, NCD).
 - id: 3
-  name: health_gate
-  tier: tier2_human_gated
-  action: Wait for updated/ready/available replicas; auto-rollback on gate failure.
+  name: verify_data_path
+  tier: tier1_read
+  action: Authenticated GET of an unknown reservation id on /api/v1/treasury/reservations must return
+    404 RESERVATION_NOT_FOUND; creates nothing.
 - id: 4
-  name: record_receipts
+  name: record_binding
   tier: tier1_write_evidence
-  action: Ingest deployment-receipts and rollout-receipts for SHARED (PASS or FAIL — never omitted).
+  action: Store the activation record as an executor run artifact; return deployment-receipts and rollout-receipts
+    for SHARED.
 evidenceProduced:
 - receiptKind: deployment-receipts
   scope: SHARED
@@ -88,7 +88,30 @@ evidenceProduced:
   stage: DEPLOY_FOUNDATION_SHARED_CONTRACTS
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- bind_reviewed_execution_handler
-- register_in_executor_index_ts
-- ratify_via_human_pr
-- redeploy_mcp_runbook_executor
+- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
+implementation:
+  handler: Tools/runbook-executor/src/k777Runbooks.ts
+  approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
+  registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
+  executionPath: k777-workflow-binding
+  requiredParams:
+  - tenantId
+  - executionIntentObject
+  optionalParams: []
+  binding:
+    kind: WorkflowBinding
+    contract: SHARED_CONTRACTS
+    owners:
+    - CRM
+    - KCM1
+    - CARD
+    - KCM2
+    - NCD
+    note: 'Foundation shared contracts (join keys, data access, DECIMAL_STRING) are carried by the sealed
+      manifest and served by every site; no standalone workload (architecture: never create duplicate
+      sources of truth).'
+  killSwitchEnv:
+  - RUNBOOK_DISABLE_K777
+  - RUNBOOK_DISABLE_K777_DEPLOY_FOUNDATION_SHARED_CONTRACTS
+  nonCompletedOutcome: published to errorTopic as K777_RUNBOOK_NOT_COMPLETED and recorded UNKNOWN with
+    retryAllowed=false

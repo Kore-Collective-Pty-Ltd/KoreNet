@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
+using Microsoft.IdentityModel.Tokens;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace KoreNet.API.Services
 {
@@ -23,6 +28,8 @@ namespace KoreNet.API.Services
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
         private const string ClusterBaseUrl = "http://korenet-orchestrator.korenet.svc.cluster.local:8080";
+        private string? _cachedServiceToken;
+        private DateTime _serviceTokenExpiresAt = DateTime.MinValue;
 
         public OrchestratorService(ILogger<OrchestratorService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
@@ -31,12 +38,46 @@ namespace KoreNet.API.Services
             _configuration = configuration;
         }
 
+        private void Authorize(HttpClient client)
+        {
+            var secret = _configuration["JWT:SecretKey"];
+            if (string.IsNullOrWhiteSpace(secret))
+                return;
+            if (_cachedServiceToken == null || DateTime.UtcNow >= _serviceTokenExpiresAt.AddMinutes(-2))
+            {
+                var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
+                var audience = _configuration["JWT:Audience"] ?? "korenet-fleet";
+                var now = DateTime.UtcNow;
+                var descriptor = new SecurityTokenDescriptor
+                {
+                    Issuer = issuer,
+                    Audience = audience,
+                    IssuedAt = now,
+                    NotBefore = now.AddMinutes(-1),
+                    Expires = now.AddMinutes(15),
+                    Subject = new ClaimsIdentity(new[]
+                    {
+                        new Claim("sub", "orchestrator-service"),
+                        new Claim("role", "superadmin")
+                    }),
+                    SigningCredentials = new SigningCredentials(
+                        new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+                        SecurityAlgorithms.HmacSha256)
+                };
+                _cachedServiceToken = new JsonWebTokenHandler().CreateToken(descriptor);
+                _serviceTokenExpiresAt = now.AddMinutes(15);
+            }
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _cachedServiceToken);
+        }
+
         public async Task<object> ExecuteAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
             _logger.LogInformation("Orchestrator executing operation {Operation}", operation);
             try
             {
                 using var client = _httpClientFactory.CreateClient();
+                Authorize(client);
                 client.Timeout = TimeSpan.FromSeconds(30);
                 var payload = new { operation, parameters, requestedAt = DateTime.UtcNow };
                 var response = await client.PostAsJsonAsync($"{ClusterBaseUrl}/api/orchestrator/execute", payload, ct);
@@ -69,6 +110,7 @@ namespace KoreNet.API.Services
             try
             {
                 using var client = _httpClientFactory.CreateClient();
+                Authorize(client);
                 client.Timeout = TimeSpan.FromSeconds(15);
                 var response = await client.GetAsync($"{ClusterBaseUrl}/api/orchestrator/status/{id}", ct);
                 if (response.IsSuccessStatusCode)
@@ -99,6 +141,7 @@ namespace KoreNet.API.Services
             try
             {
                 using var client = _httpClientFactory.CreateClient();
+                Authorize(client);
                 client.Timeout = TimeSpan.FromSeconds(15);
                 var response = await client.GetAsync($"{ClusterBaseUrl}/api/orchestrator/validate/{id}", ct);
                 if (response.IsSuccessStatusCode)
@@ -129,6 +172,7 @@ namespace KoreNet.API.Services
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
             using var client = _httpClientFactory.CreateClient();
+                Authorize(client);
             client.Timeout = TimeSpan.FromSeconds(10);
             try
             {

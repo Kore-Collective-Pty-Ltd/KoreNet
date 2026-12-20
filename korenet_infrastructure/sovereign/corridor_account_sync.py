@@ -203,12 +203,6 @@ def load_nostro_stub_index(repo_root: Path) -> Dict[str, Dict[str, str]]:
             "currency": "ZAR",
         },
         {
-            "swift": "SBZAZAJJ",
-            "bank": "Standard Bank",
-            "account": "421058796",
-            "currency": "ZAR",
-        },
-        {
             "swift": "CABLZAJJ",
             "bank": "Capitec Bank",
             "account": "1234567890",
@@ -217,7 +211,7 @@ def load_nostro_stub_index(repo_root: Path) -> Dict[str, Dict[str, str]]:
         {
             "swift": "FIRNZAJJ",
             "bank": "FNB",
-            "account": "62890547123",
+            "account": "62792142095",
             "currency": "ZAR",
         },
         {

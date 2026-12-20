@@ -323,6 +323,9 @@ def main() -> int:
                 "closedGaps": fam_scores[fid]["closedGapIds"],
                 "severityCounts": {k: fam_scores[fid][k] for k in ("p0", "p1", "p2", "p3", "p4")},
                 "discoveryKeywords": probe["keywordsByFamily"][fid],
+                # Curated G-P2-001 decision for families the path-keyword rule
+                # cannot see; absent for families with no recorded decision.
+                "ownershipDecision": disc["families"][fid].get("ownershipDecision"),
             }
             for fid, name, _ in FAMILIES
         ],

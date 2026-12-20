@@ -29,7 +29,9 @@ import { KeyVaultSecretProvider, CachingSecretProvider } from "../infrastructure
 import { JwksKeyResolver } from "../infrastructure/auth/jwksKeyResolver";
 import { LickSigner } from "../security/lickSigner";
 import { JwtVerifier } from "../security/jwtVerifier";
+import { MultiIssuerJwtVerifier } from "../security/multiIssuerJwtVerifier";
 import type { IntentResolver } from "../interfaces/controlPlaneRouter";
+import type { JwtVerifierPort } from "../core/ports";
 import type {
   Region,
   ResidencyRule,
@@ -130,6 +132,35 @@ export function bootstrap(): void {
     ...(hmacKeyResolver ? { hmacKeyResolver } : {}),
   });
 
+  // Optional second issuer: Entra ID (RS256 via JWKS, no secret material).
+  // When JWT_ENTRA_ISSUER is set, interactive users signed in through the
+  // connected M365/Entra login can call the control plane with their own
+  // token — the Entra `scp`/`roles` claims carry the access level. The
+  // legacy KoreNet issuer stays accepted for service-to-service callers.
+  // Set JWT_ENTRA_DISABLED=true to turn the Entra leg off.
+  const entraIssuer = (process.env["JWT_ENTRA_ISSUER"] ?? "").trim();
+  const entraDisabled = (process.env["JWT_ENTRA_DISABLED"] ?? "")
+    .trim()
+    .toLowerCase() === "true";
+  let effectiveJwt: JwtVerifierPort = jwt;
+  if (entraIssuer && !entraDisabled) {
+    const entraAudience = required("JWT_ENTRA_AUDIENCE");
+    const entraJwks = new JwksKeyResolver({
+      issuer: entraIssuer,
+      jwksUri: process.env["JWT_ENTRA_JWKS_URI"]?.trim() || undefined,
+    });
+    const entraJwt = new JwtVerifier(clock, {
+      issuer: entraIssuer,
+      audience: entraAudience,
+      keyResolver: (kid) => entraJwks.resolve(kid),
+      algorithms: ["RS256"],
+    });
+    effectiveJwt = new MultiIssuerJwtVerifier([entraJwt, jwt]);
+    logger.info("benjii control-plane: Entra JWT issuer enabled", {
+      issuer: entraIssuer,
+    });
+  }
+
   const status = new AgentStatusService(
     new HttpHeartbeatSource({ baseUrl: heartbeatBaseUrl, tokenProvider: jwtToken }),
     clock,
@@ -203,7 +234,7 @@ export function bootstrap(): void {
     audit,
     clock,
     logger,
-    jwt,
+    jwt: effectiveJwt,
     enforceAuth,
     source: "benjii-controlplane",
     ...(read ? { read } : {}),

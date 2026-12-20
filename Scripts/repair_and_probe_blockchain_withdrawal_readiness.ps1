@@ -22,7 +22,7 @@ check() { url="$1"; label="$2"; code=$(curl -sS -m 15 -o /tmp/body -w "%{http_co
 check "http://fabric-data.default.svc.cluster.local:8080/health" "fabric-data"
 check "http://korechain-api.korenet.svc:80/health" "korechain-api"
 check "http://blockchainmonitor.default.svc.cluster.local:80/health" "blockchainmonitor"
-check "http://korenet-akskoreneet-ull.korenet.svc:80/health/ready" "ull"
+check "http://ull.korenet.svc:80/health/ready" "ull"
 curl -sS -m 15 -X POST http://korechain-besu.korenet.svc:8545 -H "Content-Type: application/json" --data-raw "{\"jsonrpc\":\"2.0\",\"method\":\"eth_blockNumber\",\"params\":[],\"id\":1}" || true
 echo
 check "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/universal-ledger/blockchain-bridge/readiness" "blockchain-bridge-readiness"

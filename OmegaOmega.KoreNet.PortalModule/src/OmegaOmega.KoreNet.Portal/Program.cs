@@ -189,6 +189,22 @@ app.MapGet("/omega/capabilities/{id}/probe", async (string id, IEnumerable<KoreN
 });
 app.MapGet("/omega/endstate", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetConvergenceAsync(ct)));
+
+// Optional spec surface: per-capability certification dossier — the evaluated
+// report entry joined with its stored evidence record (verification posture,
+// provenance source, MQSGA audit binding). Literal /omega/endstate/meta keeps
+// precedence over this parameterised route.
+app.MapGet("/omega/endstate/{id}", async (string id, IEndStateService svc, CancellationToken ct) =>
+{
+    var report = await svc.GetConvergenceAsync(ct);
+    var entry = report.Entries.FirstOrDefault(e =>
+        string.Equals(e.CatalogueId, id, StringComparison.OrdinalIgnoreCase));
+    if (entry is null)
+        return Results.NotFound(new { error = $"unknown catalogue entry '{id}'" });
+    var evidence = (await svc.GetEvidenceRecordsAsync(ct)).FirstOrDefault(e =>
+        string.Equals(e.CatalogueId, id, StringComparison.OrdinalIgnoreCase));
+    return Results.Ok(new OmegaEntryDossier(entry, evidence));
+});
 app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
     Results.Ok(new
     {
@@ -198,8 +214,28 @@ app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
     }));
 app.MapGet("/omega/remediation", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetRemediationQueueAsync(ct)));
-app.MapGet("/omega/evidence", async (IEndStateService svc, CancellationToken ct) =>
-    Results.Ok(await svc.GetEvidenceRecordsAsync(ct)));
+app.MapGet("/omega/evidence", async (string? catalogueId, string? verification, IEndStateService svc, CancellationToken ct) =>
+{
+    var records = await svc.GetEvidenceRecordsAsync(ct);
+    if (!string.IsNullOrWhiteSpace(catalogueId))
+        records = records.Where(r => string.Equals(
+            r.CatalogueId, catalogueId, StringComparison.OrdinalIgnoreCase)).ToList();
+    if (!string.IsNullOrWhiteSpace(verification) &&
+        Enum.TryParse<OmegaEvidenceVerification>(verification, ignoreCase: true, out var v))
+        records = records.Where(r => r.Verification == v).ToList();
+    return Results.Ok(records);
+});
+
+// Optional spec surface: the integration/dependency graph — catalogue edges
+// joined with evaluated states. Read-only projection; feeds nothing.
+app.MapGet("/omega/graph", async (IEndStateService svc, CancellationToken ct) =>
+    Results.Ok(OmegaGraphProjection.Build(
+        svc.GetCatalogue(), await svc.GetConvergenceAsync(ct))));
+
+// Optional spec surface: external dependency tracking — deduplicated blockers
+// attributed to every entry they hold back (/omega/lights lists them flat).
+app.MapGet("/omega/blockers", async (IEndStateService svc, CancellationToken ct) =>
+    Results.Ok(OmegaGraphProjection.BuildBlockers(await svc.GetConvergenceAsync(ct))));
 
 // §7 Lights-On: a green indicator means verified readiness — every count here
 // derives from evaluated evidence, never from "the container is running".
@@ -317,6 +353,7 @@ internal sealed record EndStateEvidenceRequest(OmegaEndStateEvidence Evidence);
 internal sealed record EndStateVerifyRequest(string CatalogueId, bool Approve, string? Reason);
 internal sealed record RemediationActionRequest(
     string CatalogueId, string Action, string Outcome, string? Detail);
+internal sealed record OmegaEntryDossier(OmegaEndStateReport Report, OmegaEndStateEvidence? Evidence);
 
 /// <summary>
 /// Operator identity resolution for write endpoints. Authenticated principals

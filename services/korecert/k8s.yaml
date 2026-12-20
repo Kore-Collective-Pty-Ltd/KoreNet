@@ -8,7 +8,7 @@
 # Durability: certificate records persist to a JSON file on a PVC
 # (KORECERT_STORE_FILE=/data/certs.json). Root filesystem stays read-only; only
 # /data is writable. Single replica (RWO PVC + file store) — for HA, swap the
-# store for the Postgres-backed store and raise replicas.
+# store for the Azure SQL-backed store and raise replicas.
 #
 # Signing key: sourced from Key Vault via the CSI SecretProviderClass below and
 # projected into env as KORECERT_SIGNING_KEY. It is NEVER hardcoded here.
@@ -65,7 +65,7 @@ spec:
             - name: KORECERT_VERIFY_BASE_URL
               value: "https://verify.korenet.cloud"
             # - name: SERVICE_BUS_NAMESPACE_FQDN
-            #   value: "korenet-servicebus.servicebus.windows.net"
+            #   value: "korenet-sbus-alias.servicebus.windows.net"
             - name: KORECERT_EVENT_TOPIC
               value: "korenet-certification-events"
           securityContext:

@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   1. sync_eventbus_channel_catalog.py [byte 0x9d] merge TOPIC_CHANNEL_MAP into eventbus-channels.json
-  2. provision_teams_eventbus_topics.py [byte 0x9d] create all topics + teams-dispatcher on korenet-servicebus
+  2. provision_teams_eventbus_topics.py [byte 0x9d] create all topics + teams-dispatcher on korenet-servicebus-premium
   3. provision_mcp_bus_wireup.py [byte 0x9d] MCP module subscriptions (optional)
   4. Provision-EventBusTeamsChannels.ps1 [byte 0x9d] create missing Teams channels via Graph
   5. Sync-EventBusTeamsChannelWiring.ps1 [byte 0x9d] regenerate ConfigMaps + optional kubectl apply

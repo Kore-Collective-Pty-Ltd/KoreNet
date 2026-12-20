@@ -74,8 +74,8 @@ public sealed class OmegaCausalityService : IOmegaCapabilityService
         while (frontier.Count > 0)
         {
             var node = frontier.Dequeue();
-            if (!seen.Add(node) || !unhealthy.Contains(node)) continue;
-            deepest = node;
+            if (!seen.Add(node)) continue;
+            if (unhealthy.Contains(node)) deepest = node;
             if (dependsOn.TryGetValue(node, out var next))
                 foreach (var n in next) frontier.Enqueue(n);
         }
@@ -117,6 +117,7 @@ public sealed class OmegaPredictService : IOmegaCapabilityService
 
     public bool EarlyWarning(IReadOnlyList<double> series, double threshold, int sustained)
     {
+        if (sustained < 1 || series.Count == 0 || double.IsNaN(threshold)) return false;
         var streak = 0;
         foreach (var v in series)
         {
@@ -130,7 +131,8 @@ public sealed class OmegaPredictService : IOmegaCapabilityService
     {
         var warned = EarlyWarning([1, 2, 3, 9, 9, 9], 5, 3);
         var spikeIgnored = !EarlyWarning([1, 9, 1, 1, 1], 5, 3);
-        var operational = warned && spikeIgnored;
+        var invalidWindowClosed = !EarlyWarning([9, 9, 9], 5, 0);
+        var operational = warned && spikeIgnored && invalidWindowClosed;
         return Task.FromResult(new OmegaCapabilityProbe(
             Descriptor.CapabilityId, operational,
             new Dictionary<string, string> { ["sustained"] = "3" },
@@ -207,7 +209,11 @@ public sealed class OmegaRecoveryService : IOmegaCapabilityService
         {
             var ready = remaining.Where(f =>
                 dependsOn.GetValueOrDefault(f, []).All(d => !remaining.Contains(d) || done.Contains(d))).ToList();
-            if (ready.Count == 0) break;
+            if (ready.Count == 0)
+            {
+                ordered.AddRange(remaining.Order(StringComparer.Ordinal).Select(f => $"blocked:{f}"));
+                break;
+            }
             foreach (var f in ready)
             {
                 ordered.Add(repairable.Contains(f) ? $"repair:{f}" : $"manual:{f}");
@@ -246,19 +252,20 @@ public sealed class OmegaCommerceService : IOmegaCapabilityService
             ["commerce.v1"] = "listing-verdict",
         });
 
-    public sealed record Listing(string Id, bool Published, IReadOnlyList<string> Metadata);
+    public sealed record Listing(string Id, bool Published, IReadOnlyList<string> Metadata, bool PublisherEntitled);
 
     private static readonly IReadOnlyList<string> RequiredMetadata = ["name", "version", "owner"];
 
     public bool Publishable(Listing l) =>
-        !l.Published && RequiredMetadata.All(m => l.Metadata.Contains(m));
+        !l.Published && l.PublisherEntitled && RequiredMetadata.All(m => l.Metadata.Contains(m));
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
-        var publishable = Publishable(new("l1", false, ["name", "version", "owner"]));
-        var draftBlocked = !Publishable(new("l2", false, ["name"]));
-        var publishedBlocked = !Publishable(new("l3", true, ["name", "version", "owner"]));
-        var operational = publishable && draftBlocked && publishedBlocked;
+        var publishable = Publishable(new("l1", false, ["name", "version", "owner"], true));
+        var draftBlocked = !Publishable(new("l2", false, ["name"], true));
+        var unentitledBlocked = !Publishable(new("l3", false, ["name", "version", "owner"], false));
+        var publishedBlocked = !Publishable(new("l4", true, ["name", "version", "owner"], true));
+        var operational = publishable && draftBlocked && unentitledBlocked && publishedBlocked;
         return Task.FromResult(new OmegaCapabilityProbe(
             Descriptor.CapabilityId, operational,
             new Dictionary<string, string> { ["required"] = RequiredMetadata.Count.ToString() },
@@ -327,7 +334,7 @@ public sealed class OmegaAuditService : IOmegaCapabilityService
 
     public IReadOnlyList<string> Findings(
         IReadOnlyList<string> actions, IReadOnlyList<TrailEntry> trail) =>
-        actions.Where(a => !trail.Any(t => t.ActionId == a && t.Actor is not null))
+        actions.Where(a => !trail.Any(t => t.ActionId == a && !string.IsNullOrWhiteSpace(t.Actor)))
             .Select(a => $"{a}: no attributed audit entry").ToList();
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
@@ -366,8 +373,13 @@ public sealed class OmegaSynchronyService : IOmegaCapabilityService
         IReadOnlyDictionary<string, string> domainA,
         IReadOnlyDictionary<string, string> domainB) =>
         domainA.Keys.Union(domainB.Keys, StringComparer.Ordinal)
-            .Where(k => domainA.GetValueOrDefault(k) != domainB.GetValueOrDefault(k))
-            .Select(k => $"{k}: a={domainA.GetValueOrDefault(k) ?? "∅"} b={domainB.GetValueOrDefault(k) ?? "∅"}")
+            .Where(k =>
+            {
+                var hasA = domainA.TryGetValue(k, out var a);
+                var hasB = domainB.TryGetValue(k, out var b);
+                return hasA != hasB || a != b;
+            })
+            .Select(k => $"{k}: a={(domainA.TryGetValue(k, out var av) ? av : "∅")} b={(domainB.TryGetValue(k, out var bv) ? bv : "∅")}")
             .Order(StringComparer.Ordinal).ToList();
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)

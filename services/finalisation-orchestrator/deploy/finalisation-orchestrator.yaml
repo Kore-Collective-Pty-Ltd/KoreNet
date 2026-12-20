@@ -89,7 +89,7 @@ spec:
             - name: RUNBOOK_MCP_ENDPOINT
               value: "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: FIN_EVENT_TOPIC
               value: "korenet-infrastructure-events"
             - name: FIN_KV_VAULT_URL

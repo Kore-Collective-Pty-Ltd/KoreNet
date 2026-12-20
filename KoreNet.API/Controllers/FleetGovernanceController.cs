@@ -106,6 +106,7 @@ namespace KoreNet.API.Controllers
                     lastHeartbeat = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
                     errorCount = hasHb ? hb!.ErrorCount : 0,
                     heartbeatSource = hasHb ? hb!.Source : null,
+                    livenessClass = FleetHeartbeatLiveness.Classify(hasHb ? hb!.Source : null),
                     routable = !stale && a.DomainTopics.Length > 0
                 };
             }).ToList();
@@ -183,6 +184,8 @@ namespace KoreNet.API.Controllers
                     a.ShortName,
                     status = stale ? "inactive" : a.Status,
                     lastHeartbeat = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
+                    heartbeatSource = hasHb ? hb!.Source : null,
+                    livenessClass = FleetHeartbeatLiveness.Classify(hasHb ? hb!.Source : null),
                     routable = !stale && a.DomainTopics.Length > 0
                 };
             }).ToList();
@@ -245,7 +248,7 @@ namespace KoreNet.API.Controllers
                 failClosed,
                 auditTopic = "quest-decision-log",
                 auditSubscription = "audit-consumer",
-                serviceBusNamespace = "korenet-servicebus",
+                serviceBusNamespace = "korenet-servicebus-premium",
                 health = healthReport,
                 agentSummary = agents,
                 timestamp = DateTime.UtcNow

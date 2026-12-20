@@ -420,7 +420,7 @@ koretradex:
   serviceAccount:
     clientId: "806affba-91cf-427b-b5bd-2442e24b4961"
   serviceBus:
-    namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+    namespaceFqdn: "korenet-servicebus-premium.servicebus.windows.net"
 
 # serviceaccount.yaml uses `required` on this, so an empty default fails the
 # umbrella render outright. Value is the client id already annotated on the
@@ -530,7 +530,7 @@ flashloan-service:
 flashmint:
   enabled: false
 fleet-persona-modules:
-  enabled: false
+  enabled: true
 form-43-101:
   enabled: false
 frontliners:
@@ -676,3 +676,32 @@ ethereum-beacon:
 
 whitepapers:
   enabled: true
+
+# Watchdog runs SQL monitoring under Azure Workload Identity. The federated service
+# account annotation alone is not sufficient: the pod must carry the WI admission
+# label or the webhook never injects AZURE_CLIENT_ID / AZURE_FEDERATED_TOKEN_FILE,
+# which surfaces as WorkloadIdentityCredential authentication unavailable.
+watchdog:
+  enabled: true
+  podLabels:
+    azure.workload.identity/use: "true"
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873
+      azure.workload.identity/use: "true"
+
+# G-P1-006 ingress ownership: these subcharts rendered ingresses for hosts an
+# older, separately deployed ingress owns (nginx serves the oldest claimant, so
+# they never received traffic). Owner decision 2026-12-19: keep the live owners.
+onekore:
+  ingress:
+    enabled: false
+monetary-v2-evidence:
+  ingress:
+    enabled: false
+quantum-handshake:
+  ingress:
+    enabled: false
+quest-dashboard:
+  ingress:
+    enabled: false

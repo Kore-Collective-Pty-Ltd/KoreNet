@@ -23,7 +23,7 @@ DEPLOYMENT = "search-events"
 SERVICE = "search-events"
 SERVICE_ACCOUNT = "search-events"
 CONTAINER = "search-events"
-SERVICE_BUS_NAMESPACE_FQDN = "korenet-servicebus.servicebus.windows.net"
+SERVICE_BUS_NAMESPACE_FQDN = "korenet-sbus-alias.servicebus.windows.net"
 CATALOG = Path(
     "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 )

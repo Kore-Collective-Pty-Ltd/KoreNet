@@ -698,4 +698,4 @@ All appeal outcomes are final and binding. The appeal panel's written decision i
 
 *End of mock examination.*
 
-*Kore Academy DAP Engineer Mock Examination — approved by the Board of Examiners.*
+*Kore Academy DAP Engineer Mock Examination Â— approved by the Board of Examiners.*

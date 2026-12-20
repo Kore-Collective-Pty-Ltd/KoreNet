@@ -3,6 +3,7 @@ using System.Text.Json;
 using Grpc.Core;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.AzureSql.Omega;
+using KoreNet.AzureSql.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Ev = KoreNet.AzureSql.Entities.Evidence;
@@ -27,15 +28,18 @@ public sealed class OmegaCertificationGrpcService
     private readonly KoreNetSqlDbContext _db;
     private readonly IOmegaSealSigner _signer;
     private readonly ILogger<OmegaCertificationGrpcService> _logger;
+    private readonly CertificationBoundarySecurity _security;
 
     public OmegaCertificationGrpcService(
         KoreNetSqlDbContext db,
         IOmegaSealSigner signer,
-        ILogger<OmegaCertificationGrpcService> logger)
+        ILogger<OmegaCertificationGrpcService> logger,
+        CertificationBoundarySecurity security)
     {
         _db = db;
         _signer = signer;
         _logger = logger;
+        _security = security;
     }
 
     // ---------- registry ----------
@@ -43,6 +47,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<OmegaCapabilityResponse> RegisterOmegaCapability(
         RegisterOmegaCapabilityRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.Assessor);
         var id = Required(request.CapabilityId, "capability_id");
         var name = Required(request.Name, "name");
         var scope = Required(request.Scope, "scope");
@@ -171,6 +176,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<StatusResponse> SubmitOmegaEvidence(
         SubmitOmegaEvidenceRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.EvidenceProducer);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
 
         var type = Required(request.EvidenceType, "evidence_type");
@@ -199,6 +205,29 @@ public sealed class OmegaCertificationGrpcService
             throw Invalid("evidence must locate something: artefact_pk or uri is required");
         }
 
+        if (artefactPk is not null)
+        {
+            // F04: when evidence claims to be backed by a stored artefact, the
+            // artefact must actually exist and its recorded source hash must be
+            // the digest the caller asserts. Anything else is an evidence item
+            // pointing at nothing — or worse, at different bytes.
+            var artefact = await _db.EvidenceArtefacts
+                .FirstOrDefaultAsync(a => a.ArtefactPk == artefactPk.Value, context.CancellationToken);
+            if (artefact is null)
+            {
+                throw Invalid(
+                    $"artefact_pk {artefactPk} does not exist in the evidence store — " +
+                    "evidence cannot commit to an artefact that was never ingested");
+            }
+            if (!string.Equals(artefact.SourceSha256, sha256, StringComparison.OrdinalIgnoreCase))
+            {
+                throw Invalid(
+                    $"sha256 does not match artefact {artefactPk}'s recorded source hash " +
+                    $"(artefact commits to {artefact.SourceSha256}) — the evidence must " +
+                    "digest the same bytes as the artefact it cites");
+            }
+        }
+
         var issuedAt = RequireInstant(request.IssuedAt, "issued_at");
 
         if (cap.Scope == Om.OmegaScope.Abif)
@@ -211,6 +240,9 @@ public sealed class OmegaCertificationGrpcService
             }
         }
 
+        var scope = Required(request.Scope, "scope");
+        var producer = Required(request.Producer, "producer");
+
         _db.OmegaEvidenceItems.Add(new Om.OmegaEvidenceItem
         {
             CapabilityPk = cap.CapabilityPk,
@@ -220,12 +252,17 @@ public sealed class OmegaCertificationGrpcService
             Sha256 = sha256,
             ArtefactPk = artefactPk,
             Uri = uri,
-            Scope = Required(request.Scope, "scope"),
-            Producer = Required(request.Producer, "producer"),
+            Scope = scope,
+            Producer = producer,
             Valid = true,
             RetentionPolicy = Required(request.RetentionPolicy, "retention_policy"),
             IssuedAt = issuedAt,
-            ExpiresAt = Instant(request.ExpiresAt, "expires_at"),
+            // Evidence without a declared expiry can never decay — certification
+            // would stand on it forever (directive §8). A producer that declares
+            // nothing gets the retention class of its evidence, measured from
+            // when the observation was made.
+            ExpiresAt = OmegaEvidenceRetention.Resolve(
+                type, scope, provenance, issuedAt, Instant(request.ExpiresAt, "expires_at")),
             RecordedAt = DateTimeOffset.UtcNow,
             CorrelationId = CorrelationId(request, context),
             Detail = Nullable(request.Detail),
@@ -238,6 +275,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<StatusResponse> RecordOmegaAssessment(
         RecordOmegaAssessmentRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.Assessor);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
 
         var dimension = Required(request.Dimension, "dimension");
@@ -269,6 +307,37 @@ public sealed class OmegaCertificationGrpcService
             // block. The table constraint would also reject it; reject it here so
             // the caller gets a named error, not a database exception.
             evidenceRoot = RequireSha256(request.EvidenceRootSha256, "evidence_root_sha256");
+
+            // F04: the committed root must be the root over the evidence that
+            // actually exists — not any well-formed digest the caller asserts.
+            // Recompute over the valid, unexpired evidence tagged to this
+            // dimension. Capability-wide (dimension-null) evidence counts toward
+            // every dimension: it makes no claim about one dimension specifically,
+            // so it is evidence for all of them. Dimension-tagged evidence for a
+            // DIFFERENT dimension never counts — a functional test result cannot
+            // verify the security posture.
+            var asAt = DateTimeOffset.UtcNow;
+            var dimensionDigests = await _db.OmegaEvidenceItems
+                .Where(e => e.CapabilityPk == cap.CapabilityPk && e.Valid
+                            && (e.ExpiresAt == null || e.ExpiresAt > asAt)
+                            && (e.Dimension == dimension || e.Dimension == null))
+                .Select(e => e.Sha256)
+                .ToListAsync(context.CancellationToken);
+            var recomputed = OmegaEvidenceRoot.Compute(dimensionDigests);
+            if (recomputed is null)
+            {
+                throw Invalid(
+                    $"PASS on {dimension} has no valid, unexpired evidence tagged to that " +
+                    "dimension (or capability-wide) — an asserted pass over nothing is " +
+                    "exactly what this store exists to block");
+            }
+            if (!string.Equals(recomputed, evidenceRoot, StringComparison.Ordinal))
+            {
+                throw Invalid(
+                    $"evidence_root_sha256 does not match the recomputed root over " +
+                    $"{dimension}'s valid evidence (expected {recomputed}) — a PASS must " +
+                    "commit to the evidence that exists, not to an arbitrary digest");
+            }
         }
         else if (!string.IsNullOrWhiteSpace(request.EvidenceRootSha256))
         {
@@ -332,6 +401,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<OmegaEvaluationResponse> EvaluateOmegaCapability(
         EvaluateOmegaRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.Assessor);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
         var actor = !string.IsNullOrWhiteSpace(request.EvaluatedBy)
             ? request.EvaluatedBy
@@ -348,6 +418,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<OmegaEvaluationResponse> SubmitOmegaProbe(
         SubmitOmegaProbeRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.EvidenceProducer);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
         var digest = RequireSha256(request.EvidenceDigest, "evidence_digest");
         var issuedAt = RequireInstant(request.IssuedAt, "issued_at");
@@ -404,6 +475,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<OmegaDecisionResponse> RecordOmegaDecision(
         RecordOmegaDecisionRequest request, ServerCallContext context)
     {
+        var authenticatedCaller = _security.RequireRole(context, CertificationBoundaryRole.Certifier);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
         var decision = Required(request.Decision, "decision");
         if (!Om.OmegaDecision.All.Contains(decision))
@@ -412,6 +484,14 @@ public sealed class OmegaCertificationGrpcService
         }
 
         var decidedBy = Required(request.DecidedBy, "decided_by");
+        _security.RequireIdentityInRole(
+            decidedBy, CertificationBoundaryRole.Certifier, "decided_by");
+        if (authenticatedCaller.IsAuthenticated
+            && !string.Equals(decidedBy, authenticatedCaller.Identity, StringComparison.Ordinal))
+        {
+            throw new RpcException(new Status(StatusCode.PermissionDenied,
+                "decided_by must be the authenticated certifier caller"));
+        }
         if (string.Equals(decidedBy, cap.ImplementedBy, StringComparison.Ordinal))
         {
             // §17: certification cannot be self-approved by the implementing
@@ -423,7 +503,7 @@ public sealed class OmegaCertificationGrpcService
 
         var now = DateTimeOffset.UtcNow;
         var correlationId = CorrelationId(request, context);
-        var caller = ResolveCaller(context);
+        var caller = authenticatedCaller.Identity;
 
         long? sealPk = null;
         string? evidenceRoot;
@@ -569,6 +649,7 @@ public sealed class OmegaCertificationGrpcService
     public override async Task<StatusResponse> ReportOmegaDrift(
         ReportOmegaDriftRequest request, ServerCallContext context)
     {
+        _security.RequireRole(context, CertificationBoundaryRole.EvidenceProducer);
         var cap = await FindCapabilityAsync(request.CapabilityId, context);
 
         var type = Required(request.SignalType, "signal_type");
@@ -585,12 +666,43 @@ public sealed class OmegaCertificationGrpcService
 
         var now = DateTimeOffset.UtcNow;
         var correlationId = CorrelationId(request, context);
+        var source = Required(request.Source, "source");
+
+        // Drift intake is idempotent per open signal: a producer that re-reports
+        // the same condition (a scan re-run, a watcher re-firing) must not stack
+        // duplicate rows — the open signal already says the condition holds. The
+        // detail is refreshed so the row reflects the latest observation.
+        var existing = await _db.OmegaDriftSignals
+            .FirstOrDefaultAsync(d => d.CapabilityPk == cap.CapabilityPk
+                && d.SignalType == type && d.Source == source && d.ResolvedAt == null,
+                context.CancellationToken);
+        if (existing is not null)
+        {
+            var changed = false;
+            if (existing.Severity != severity)
+            {
+                existing.Severity = severity;
+                changed = true;
+            }
+            var detail = Nullable(request.Detail);
+            if (detail is not null && detail != existing.Detail)
+            {
+                existing.Detail = detail;
+                changed = true;
+            }
+            if (changed)
+            {
+                await _db.SaveChangesAsync(context.CancellationToken);
+            }
+            return Ok($"drift {type}/{severity} already open from {source}; refreshed, not duplicated");
+        }
+
         _db.OmegaDriftSignals.Add(new Om.OmegaDriftSignal
         {
             CapabilityPk = cap.CapabilityPk,
             SignalType = type,
             Severity = severity,
-            Source = Required(request.Source, "source"),
+            Source = source,
             DetectedAt = now,
             CorrelationId = correlationId,
             Detail = Nullable(request.Detail),
@@ -604,6 +716,54 @@ public sealed class OmegaCertificationGrpcService
             context.CancellationToken, nextEvaluationIn: RecertificationPeriod());
 
         return Ok($"drift {type}/{severity} recorded; derived status {result.DerivedStatus}");
+    }
+
+    public override async Task<StatusResponse> ResolveOmegaDrift(
+        ResolveOmegaDriftRequest request, ServerCallContext context)
+    {
+        _security.RequireRole(context, CertificationBoundaryRole.EvidenceProducer);
+        var cap = await FindCapabilityAsync(request.CapabilityId, context);
+        var source = Required(request.Source, "source");
+        var resolution = Required(request.Resolution, "resolution");
+
+        // Only the producer that opened a signal may close it: the source is
+        // the identity of the observing system, and another party resolving its
+        // observations would be silent dismissal of drift nobody re-verified.
+        // Self-probe and worker signals resolve through their own loops.
+        var query = _db.OmegaDriftSignals
+            .Where(d => d.CapabilityPk == cap.CapabilityPk
+                        && d.Source == source
+                        && d.ResolvedAt == null);
+        if (!string.IsNullOrWhiteSpace(request.SignalType))
+        {
+            if (!Om.OmegaDriftType.All.Contains(request.SignalType))
+            {
+                throw Invalid($"signal_type must be one of {string.Join(",", Om.OmegaDriftType.All)}");
+            }
+            query = query.Where(d => d.SignalType == request.SignalType);
+        }
+
+        var open = await query.ToListAsync(context.CancellationToken);
+        if (open.Count == 0)
+        {
+            return Ok($"no open drift from {source} on {cap.CapabilityId}");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        foreach (var drift in open)
+        {
+            drift.ResolvedAt = now;
+            drift.Resolution = resolution;
+        }
+        await _db.SaveChangesAsync(context.CancellationToken);
+
+        // Resolution is evaluated too: closing the last blocking signal can
+        // lift a suspension in the same call rather than at the next sweep.
+        var result = await new OmegaEvaluationRunner(_db).EvaluateAsync(
+            cap, ResolveCaller(context), CorrelationId(request, context), now,
+            context.CancellationToken, nextEvaluationIn: RecertificationPeriod());
+
+        return Ok($"resolved {open.Count} drift signal(s) from {source}; derived status {result.DerivedStatus}");
     }
 
     public override async Task<OmegaWorkItemListResponse> ListOmegaWorkItems(
@@ -794,11 +954,8 @@ public sealed class OmegaCertificationGrpcService
                ?? Guid.NewGuid().ToString("N");
     }
 
-    private static string ResolveCaller(ServerCallContext context) =>
-        context.RequestHeaders?
-            .FirstOrDefault(h => string.Equals(h.Key, "x-kore-caller",
-                StringComparison.OrdinalIgnoreCase))?.Value
-        is { Length: > 0 } caller ? caller : "korenet-certification-service";
+    private string ResolveCaller(ServerCallContext context) =>
+        _security.ResolveCaller(context).Identity;
 
     private static StatusResponse Ok(string message) =>
         new() { Success = true, Message = message };

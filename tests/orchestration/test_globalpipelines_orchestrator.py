@@ -589,7 +589,7 @@ def test_production_service_accepts_complete_runtime_config(monkeypatch):
     monkeypatch.setenv("KORENET_ENVIRONMENT", "Production")
     monkeypatch.setenv("LICK_HMAC_KEY", "test-only-nonempty-key")
     monkeypatch.setenv(
-        "SERVICE_BUS_NAMESPACE_FQDN", "korenet-servicebus.servicebus.windows.net"
+        "SERVICE_BUS_NAMESPACE_FQDN", "korenet-sbus-alias.servicebus.windows.net"
     )
     monkeypatch.setenv("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
     monkeypatch.setenv(
