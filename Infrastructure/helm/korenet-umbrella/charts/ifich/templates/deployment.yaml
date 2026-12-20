@@ -4,7 +4,6 @@ metadata:
   name: {{ include "ifich.fullname" . }}
   labels: {{ include "ifich.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
