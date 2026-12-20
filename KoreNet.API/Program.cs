@@ -582,6 +582,29 @@ builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankApplicationV
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.ISecureDocumentUploadService, KoreNet.API.Services.BankOnboarding.SecureDocumentUploadService>();
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingStateMachine, KoreNet.API.Onboarding.Services.OnboardingStateMachine>();
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingCaseService, KoreNet.API.Onboarding.Services.OnboardingCaseService>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IStepEngine, KoreNet.API.Onboarding.Engine.StepEngine>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePluginResolver, KoreNet.API.Onboarding.Plugins.EntityTypePluginResolver>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.BankPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.PartnerPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.CountryPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.KingdomPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.EntityPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ValidatePayloadStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.VerifyIdentityAndDomainStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.RiskScoringStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.DuplicateDetectionStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ApprovalRoutingStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.CapabilityNegotiationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionDomainsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.IssueCredentialsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.CreateAdminUserStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionConfigMapsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.EnableMonitoringStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionReportingAndSubscriptionsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.IntegrateRailsOrIntegrationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.GoLiveGateVerificationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ActivateTenantStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.GenerateArtifactsStep>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
@@ -3674,6 +3697,13 @@ app.Use(async (context, next) =>
         }
         catch (Exception ex)
         {
+            // LICKAuthenticated is only set after signature validation succeeds and
+            // before next() runs — an exception past that point is a downstream
+            // failure, not an auth failure, and must not be reported as one.
+            if (context.Items.ContainsKey("LICKAuthenticated"))
+            {
+                throw;
+            }
             var logger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
             context.Response.StatusCode = 401;
