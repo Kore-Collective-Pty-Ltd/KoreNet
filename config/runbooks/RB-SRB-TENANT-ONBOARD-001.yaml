@@ -1,0 +1,94 @@
+runbookId: RB-SRB-TENANT-ONBOARD-001
+version: "1.1.0"
+status: ACTIVE
+title: Sovereign Reserve Bank Tenant and Rails Onboarding
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SRB-TENANT-ONBOARD-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  failClosed: true
+  autoRollbackOnFailure: true
+
+target:
+  applicationId: TENANT-SRB
+  institutionName: Sovereign Reserve Bank
+  bankSlug: srb
+  primaryDomain: srb.korenet.cloud
+  adminDomain: srbadmin.korenet.cloud
+  namespace: default
+  deployment: srb-gateway
+
+requiredParameters:
+  - applicationId
+  - institutionName
+  - bankSlug
+  - operatorEmail
+  - workloadIdentityClientId
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - apiBaseUrl
+  - execute
+
+authentication:
+  source: Azure Workload Identity
+  tokenScope: api://korenet-production/.default
+  tokenAlgorithm: RS256
+  tokenPersistence: none
+  tokenLogging: forbidden
+  mtlsMaterialSource: koreconfigsa
+  mtlsObjects:
+    - srb-mtls-client-cert
+    - srb-mtls-client-key
+    - srb-mtls-client-ca
+
+rails:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
+
+verification:
+  - tenantApiSuccessTrue
+  - tenantIdPresent
+  - persistedApplicationIdExact
+  - persistedInstitutionNameExact
+  - persistedBankSlugExact
+  - persistedOperatorEmailExact
+  - persistedDomainsExact
+  - manifestSha256Exact
+  - workloadIdentityClientIdUuid
+  - rs256TokenHeaderExact
+  - gatewayImageDigestExact
+  - gatewayServiceAccountExact
+  - gatewayReadyReplicasTwo
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_srb_tenant_onboard_001.py
+  manifestPath: deploy/k8s/srb-tenant.yaml
+
+outOfScope:
+  - legalEntityAssertion
+  - bicAssignment
+  - accountCreation
+  - corridorActivation
+  - currencyOrLimitAssignment
+  - keyVaultSecretMutation
+  - certificateIssuance
+  - paymentExecution
+  - settlementExecution
+  - ledgerMutation
