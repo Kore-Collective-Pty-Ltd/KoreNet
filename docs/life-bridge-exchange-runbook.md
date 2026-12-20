@@ -1,4 +1,4 @@
-# L.I.F.E. Bridge — Vale Exchange Lane Runbook
+# L.I.F.E. Bridge Â— Vale Exchange Lane Runbook
 
 ## Overview
 

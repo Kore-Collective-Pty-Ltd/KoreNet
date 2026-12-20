@@ -299,6 +299,7 @@ public sealed class PnrExecutionAgentConsumerService : BackgroundService
                 MessageId = $"ID-{Guid.NewGuid():N}",
                 CorrelationId = correlationId,
             };
+            EventEnvelopeStamping.Apply(sbMessage, envelope, "service:koreops-pnr-module"); // PUB-05
             await _errorSender.SendMessageAsync(sbMessage);
             await LogAuditAsync("PnrExecutionAgentErrorRouted", new
             {
@@ -340,6 +341,7 @@ public sealed class PnrExecutionAgentConsumerService : BackgroundService
                 MessageId = $"ID-{Guid.NewGuid():N}",
                 CorrelationId = correlationId,
             };
+            EventEnvelopeStamping.Apply(sbMessage, card, "service:koreops-pnr-module"); // PUB-05
             await _teamsSender.SendMessageAsync(sbMessage);
         }
         catch (Exception ex)

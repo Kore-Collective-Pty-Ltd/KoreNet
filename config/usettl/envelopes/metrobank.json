@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "2fe3af6213587f2ecc6604b1ad77836e5077b0f373fefd1d8a6a0f3fe83434b1",
+      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=metrobank-agent-node]"
     }
@@ -84,15 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "metrobank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "12882a20-5e6b-5fa2-bc02-e3c0bd535631",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "f2fa03c7bcb6596ea673f3ac8533d4474f0d92625ed59d1c60c2f70f2491cd32"
+  "eventId": "ef621e54-af8a-5db0-b6a7-542a9da32acb",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "a559837062ef3aded2e525acb071f75d4f344adce3dfc7f254732f652c2ffd58"
 }

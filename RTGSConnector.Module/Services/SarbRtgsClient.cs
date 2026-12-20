@@ -116,10 +116,11 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         catch (Exception ex)
         {
             _log.LogError(ex, "SARB RTGS transport error for UETR {uetr}", req.Uetr);
-            await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
+            // A transport failure may occur after remote acceptance. Never infer rejection.
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
             // Ambiguous submission outcome — block automatic resubmission until resolved with evidence.
             await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
-            throw new InvalidOperationException($"SARB RTGS transport failure (fail-closed): {ex.Message}", ex);
+            throw new InvalidOperationException("SARB RTGS transport outcome UNKNOWN; reconcile; do not redispatch.", ex);
         }
 
         var body = await resp.Content.ReadAsStringAsync(ct);

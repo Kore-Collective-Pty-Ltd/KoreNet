@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Common.Fabric.Messaging;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Governance.Contracts;
 using Microsoft.Extensions.Logging;
@@ -120,6 +121,7 @@ public sealed class AzureServiceBusSystemIntervention : ISystemIntervention, IAs
         };
         message.ApplicationProperties["Action"] = action;
         message.ApplicationProperties["Source"] = "KoreNet.OmegaEngine";
+        EventEnvelopeStamping.Apply(message, payload, "service:korenet-omegaengine"); // PUB-05
         return message;
     }
 

@@ -4,7 +4,7 @@ image:
   pullPolicy: Always
   # 7.7.7 is a stale/broken korenet-api build; 20260429-live1 is the verified-good
   # tag the healthy korenet-api siblings (treasury-sa) run.
-  tag: "77.7.7"
+  tag: "20261201-282d5a977e"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -30,6 +30,8 @@ service:
     port: 50051
     targetPort: 50051
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

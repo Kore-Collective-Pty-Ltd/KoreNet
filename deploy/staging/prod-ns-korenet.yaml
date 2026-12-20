@@ -4990,7 +4990,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -7872,7 +7872,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -25128,7 +25128,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -25318,7 +25318,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -26100,7 +26100,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -32418,7 +32418,7 @@ items:
           - name: Azure__KeyVault__VaultUri
             value: https://koreconfigsa.vault.azure.net/
           - name: AzureServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AzureServiceBus__Port
             value: "5671"
           - name: Redis__ConnectionString
@@ -39806,7 +39806,7 @@ items:
           - name: Azure__KeyVault__Url
             value: https://koreconfigsa.vault.azure.net/
           - name: MessageBus__ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ServiceBus__TopicName
             value: korenet-events
           - name: Redis__ConnectionString
@@ -44091,7 +44091,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__AzureServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: GrpcServices__FabricData
             value: fabric-data.korenet.svc.cluster.local:50051
           - name: BLOCKCHAIN_MODE
@@ -72486,7 +72486,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: Redis__Host
@@ -86696,7 +86696,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: Redis__Host
@@ -87871,7 +87871,7 @@ items:
           - name: Azure__KeyVault__Url
             value: https://koreconfigsa.vault.azure.net/
           - name: MessageBus__ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ServiceBus__TopicName
             value: korenet-events
           - name: Redis__ConnectionString
@@ -95114,15 +95114,15 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AZURE_SERVICEBUS_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: PolicyEngine__Enabled
@@ -96514,7 +96514,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: TEAMS_WEBHOOK_GBCC_COMMAND
             value: 19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2
           - name: TEAMS_WEBHOOK_ACCREDITATION_EVENTS
@@ -96854,7 +96854,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: SERVICE_BUS_BOND_NAMESPACE
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:
@@ -97458,7 +97458,7 @@ items:
                 key: redis-connection-string
                 name: korenet-secrets
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: korenet-events
           - name: ServiceBus__SubscriptionName
@@ -106233,7 +106233,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: Redis__Host
@@ -106747,7 +106747,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__ConnectionString
             valueFrom:
               secretKeyRef:
@@ -122183,7 +122183,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: Redis__Host
@@ -129692,7 +129692,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: ledger-finality-events
           - name: ServiceBus__SubscriptionName
@@ -130846,7 +130846,7 @@ items:
           - name: DOTNET_ENVIRONMENT
             value: Production
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: korenet-events
           - name: ServiceBus__SubscriptionName
@@ -135061,7 +135061,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: Redis__Host
@@ -138326,7 +138326,7 @@ items:
           - name: Fleet__HeartbeatReporterEnabled
             value: "true"
           - name: SERVICE_BUS_NAMESPACE_FQDN
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: REDIS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -150102,7 +150102,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"},"name":"korenet-portal","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"korenet-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-portal","korenet.cloud/component":"tenant-portal"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"korenet-portal"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"KORENET_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SESSION_SECRET","name":"korenet-portal-session"}}},{"name":"KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD","valueFrom":{"secretKeyRef":{"key":"PHILIP_PASSWORD","name":"korenet-portal-operators","optional":true}}}],"image":"korenetsacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":15,"timeoutSeconds":3},"name":"portal","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":3,"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsNonRoot":true,"runAsUser":10001}}],"imagePullSecrets":[{"name":"acr-pull-secret"}]}}}}
     creationTimestamp: "2026-05-02T04:53:45Z"
     generation: 21
     labels:
@@ -153474,7 +153474,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: MessageBus__Exchange
@@ -156192,7 +156192,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -157918,7 +157918,7 @@ items:
           - name: MessageBus__Type
             value: AzureServiceBus
           - name: MessageBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: MessageBus__Port
             value: "5671"
           - name: DATABASE_CONNECTION_STRING
@@ -168244,7 +168244,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-servicebus.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-sbus-alias.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}
     creationTimestamp: "2026-06-18T19:36:07Z"
     generation: 3
     labels:
@@ -168279,7 +168279,7 @@ items:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: SERVICE_BUS_NAMESPACE
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -169814,7 +169814,7 @@ items:
                 name: korenet-secrets
                 optional: true
           - name: ServiceBus__Namespace
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: ServiceBus__TopicName
             value: ledger-finality-events
           - name: ServiceBus__SubscriptionName
@@ -170319,7 +170319,7 @@ items:
           - name: FABRIC_DATA_GRPC_URL
             value: http://fabric-data:50051
           - name: AZURE_SERVICEBUS_NAMESPACE
-            value: korenet-servicebus.servicebus.windows.net
+            value: korenet-sbus-alias.servicebus.windows.net
           - name: AZURE_SERVICEBUS_PORT
             value: "5671"
           - name: REDIS_HOST
@@ -209929,7 +209929,7 @@ items:
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
-    SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+    SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
     SERVICEBUS_QUEUE_AUDIT: audit
     SERVICEBUS_QUEUE_DLQ: dlq
     SERVICEBUS_QUEUE_LICK_RECOVERY: lick-recovery
@@ -209940,7 +209940,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}
+        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}
     creationTimestamp: "2026-06-19T18:36:42Z"
     name: azure-servicebus-config
     namespace: korenet
@@ -212600,7 +212600,7 @@ items:
   data:
     ACB_ENABLED: "true"
     AFRA_ENABLED: "true"
-    AZURE_SERVICEBUS_FQDN: korenet-servicebus.servicebus.windows.net
+    AZURE_SERVICEBUS_FQDN: korenet-sbus-alias.servicebus.windows.net
     BINDER_ENABLED: "true"
     BINDER_FORMAT: CINEMATIC_PDF
     BINDER_STYLE: SOVEREIGN_GENESIS
@@ -215301,8 +215301,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
@@ -215388,8 +215388,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
@@ -216048,8 +216048,8 @@ items:
           bank: First National Bank
           vault_id: FIRNZAJJ_CORRIDOR
           currency: ZAR
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
@@ -216223,7 +216223,7 @@ items:
         - swift: FIRNZAJJ
           vault_id: FIRNZAJJ_CORRIDOR
           currency: ZAR
-          account_ref: "62890547123"
+          account_ref: "62792142095"
           kore_id: KORE-NOSTRO-FIRNZAJJ-ZAR
           nostro_ref: NOSTRO-FNB-ZAR-001
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
@@ -216735,8 +216735,8 @@ items:
           ssi_ref: KORE-FNB-TREASURY-ZAR-001
           swift_bic: FIRNZAJJ
           bank_name: First National Bank
-          account_ref: "62890547123"
-          treasury_account_id: SOV-FIRNZAJJ-62890547123
+          account_ref: "62792142095"
+          treasury_account_id: SOV-FIRNZAJJ-62792142095
           nostro_ref: NOSTRO-FNB-ZAR-001
           liquidity_pool_id: POOL-FIRNZAJJ
 
@@ -218554,7 +218554,7 @@ items:
        "required_metrics":["groundedness","relevance","coherence"],
        "min_record_count":30}
     FEEDBACK_RECEIVE_TIMEOUT_S: "30"
-    FEEDBACK_SERVICEBUS_NAMESPACE: korenet-servicebus.servicebus.windows.net
+    FEEDBACK_SERVICEBUS_NAMESPACE: korenet-sbus-alias.servicebus.windows.net
     FEEDBACK_STAGING_DIR: /tmp/feedback_staging
     FEEDBACK_SUBSCRIPTION: ml-feedback-loop
     FEEDBACK_TOPIC: korenet-ai-feedback
@@ -218568,7 +218568,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"FEEDBACK_EVAL_DEPLOYMENT":"gpt-5.4-pro","FEEDBACK_EVAL_MODEL":"gpt-5.4-pro","FEEDBACK_MAX_MESSAGES":"500","FEEDBACK_PROMOTION_THRESHOLDS":"{\"minimums\":{\"groundedness\":4.0,\"relevance\":4.0,\"coherence\":4.0},\n \"maximums\":{\"hallucination_rate\":0.05},\n \"required_metrics\":[\"groundedness\",\"relevance\",\"coherence\"],\n \"min_record_count\":30}\n","FEEDBACK_RECEIVE_TIMEOUT_S":"30","FEEDBACK_SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","FEEDBACK_STAGING_DIR":"/tmp/feedback_staging","FEEDBACK_SUBSCRIPTION":"ml-feedback-loop","FEEDBACK_TOPIC":"korenet-ai-feedback","FEEDBACK_VERDICT_TOPIC":"korenet-ai-feedback-verdicts","FOUNDRY_ACCOUNT_RESOURCE_ID":"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.CognitiveServices/accounts/korehubservices","FOUNDRY_PROJECT_ENDPOINT":"https://ai.azure.com/api/eastus2/agents/v1.0/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.MachineLearningServices/workspaces/korehubproject","ONELAKE_ACCOUNT_URL":"https://onelake.dfs.fabric.microsoft.com","ONELAKE_DATASET_PATH":"Files/ml_feedback","ONELAKE_FILESYSTEM":"7e95cf27-0904-4433-a8a7-97993d9b1c00"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"ml-ops","app.kubernetes.io/name":"ml-feedback-loop"},"name":"ml-feedback-loop-config","namespace":"korenet"}}
+        {"apiVersion":"v1","data":{"FEEDBACK_EVAL_DEPLOYMENT":"gpt-5.4-pro","FEEDBACK_EVAL_MODEL":"gpt-5.4-pro","FEEDBACK_MAX_MESSAGES":"500","FEEDBACK_PROMOTION_THRESHOLDS":"{\"minimums\":{\"groundedness\":4.0,\"relevance\":4.0,\"coherence\":4.0},\n \"maximums\":{\"hallucination_rate\":0.05},\n \"required_metrics\":[\"groundedness\",\"relevance\",\"coherence\"],\n \"min_record_count\":30}\n","FEEDBACK_RECEIVE_TIMEOUT_S":"30","FEEDBACK_SERVICEBUS_NAMESPACE":"korenet-sbus-alias.servicebus.windows.net","FEEDBACK_STAGING_DIR":"/tmp/feedback_staging","FEEDBACK_SUBSCRIPTION":"ml-feedback-loop","FEEDBACK_TOPIC":"korenet-ai-feedback","FEEDBACK_VERDICT_TOPIC":"korenet-ai-feedback-verdicts","FOUNDRY_ACCOUNT_RESOURCE_ID":"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.CognitiveServices/accounts/korehubservices","FOUNDRY_PROJECT_ENDPOINT":"https://ai.azure.com/api/eastus2/agents/v1.0/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.MachineLearningServices/workspaces/korehubproject","ONELAKE_ACCOUNT_URL":"https://onelake.dfs.fabric.microsoft.com","ONELAKE_DATASET_PATH":"Files/ml_feedback","ONELAKE_FILESYSTEM":"7e95cf27-0904-4433-a8a7-97993d9b1c00"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"ml-ops","app.kubernetes.io/name":"ml-feedback-loop"},"name":"ml-feedback-loop-config","namespace":"korenet"}}
     creationTimestamp: "2026-06-21T20:15:24Z"
     labels:
       app.kubernetes.io/component: ml-ops

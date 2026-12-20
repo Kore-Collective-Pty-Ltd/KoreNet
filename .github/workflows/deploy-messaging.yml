@@ -27,7 +27,7 @@ permissions:
 
 env:
   RESOURCE_GROUP: korenetprod
-  # korenet-servicebus lives in canadacentral; a different region fails the deploy.
+  # korenet-servicebus-premium lives in canadacentral; a different region fails the deploy.
   LOCATION: canadacentral
   EVENTGRID_TOPIC_NAME: korenet-events
 
@@ -102,9 +102,9 @@ jobs:
       - name: Summary
         run: |
           echo "### Messaging control plane deployed" >> $GITHUB_STEP_SUMMARY
-          echo "- Wise topics on korenet-servicebus (duplicate detection, PT1H)" >> $GITHUB_STEP_SUMMARY
+          echo "- Wise topics on korenet-servicebus-premium (duplicate detection, PT1H)" >> $GITHUB_STEP_SUMMARY
           if [ "${{ github.event.inputs.deploy_full_stack }}" != "true" ]; then exit 0; fi
-          echo "- Service Bus: korenet-servicebus (topics + 'korenet' subscriptions)" >> $GITHUB_STEP_SUMMARY
+          echo "- Service Bus: korenet-servicebus-premium (topics + 'korenet' subscriptions)" >> $GITHUB_STEP_SUMMARY
           echo "- Event Hubs: korenet-eventhubs (hubs + 'korenet' consumer groups)" >> $GITHUB_STEP_SUMMARY
           echo "- Event Grid topic: korenet-events" >> $GITHUB_STEP_SUMMARY
           echo "- Azure SignalR: korenet-signalr" >> $GITHUB_STEP_SUMMARY

@@ -216,6 +216,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python Scripts/check_runbook_handlers_present.py
 
+      - name: Every registered runbook resolves to a reachable handler (G-P1-004)
+        working-directory: ${{ github.workspace }}
+        run: python Scripts/check_runbook_dispatch_coverage.py
+
       - name: Test split-brain convergence and payroll recovery
         working-directory: ${{ github.workspace }}
         run: python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q

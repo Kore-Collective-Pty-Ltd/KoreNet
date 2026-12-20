@@ -10,9 +10,9 @@ Remove in-cluster `postgres-primary`, `pgbouncer`, and PoC postgres sidecars fro
 
 | Source (legacy) | Target on korenetprog |
 |-----------------|------------------------|
-| `kip-system` / DB `korenet` (in-cluster) | DB **`korenet`** (merge) or **`korenet_fabric`** (if ULL uses fabric — default for fleet) |
+| `kip-system` / DB `korenet` (in-cluster) | DB **`korenet`** (merge) or **`korenet_fabric`** (if ULL uses fabric Â— default for fleet) |
 | `kip-ull` / DB `ull` (PoC sidecar) | **`korenet_fabric`** or retire if empty |
-| `kip-korechain` / DB `korechain` (PoC sidecar) | **`korenet_fabric`** — production KoreChain already uses `ConnectionStrings__FabricDb` |
+| `kip-korechain` / DB `korechain` (PoC sidecar) | **`korenet_fabric`** Â— production KoreChain already uses `ConnectionStrings__FabricDb` |
 
 `korenetprog` already hosts `korenet`, `korenet_fabric`, `korenet_persistence`, and 40+ module databases.
 
@@ -48,7 +48,7 @@ Remove in-cluster `postgres-primary`, `pgbouncer`, and PoC postgres sidecars fro
 
 `Infrastructure/helm/KoreNet-umbrella/values.yaml` already has `postgresql.enabled: false`. No umbrella subchart deploys in-cluster Postgres for KoreNet prod.
 
-KIP Helm chart (`charts/kip`) uses `korenet-secrets` ? `postgres-connection-string` / `ConnectionStrings__FabricDb` — **no change required** beyond cluster secret hygiene.
+KIP Helm chart (`charts/kip`) uses `korenet-secrets` ? `postgres-connection-string` / `ConnectionStrings__FabricDb` Â— **no change required** beyond cluster secret hygiene.
 
 ## Rollback
 

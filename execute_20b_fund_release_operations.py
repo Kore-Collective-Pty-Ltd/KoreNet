@@ -313,7 +313,7 @@ MASTER_VAULT_CONFIG = {
 
 WISE_CARD_EXCLUSION = {
     "cardholderName": "SARAH BETH THOMPSON",
-    "cardNumber": "4532015112830366",
+    "cardNumber": "453201XXXXXX0366",
     "reason": "Wise card pairing preserved as per operational requirements",
 }
 

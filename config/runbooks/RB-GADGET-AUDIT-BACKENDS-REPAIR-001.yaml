@@ -25,7 +25,7 @@ target:
   omegaServiceAccount: azuresql-host-sa
   keyVaultProjection: korenet-prime-runtime-keyvault
   existingKeyVaultObject: fleet-copilot-prime-lick-hmac-key
-  serviceBusNamespace: korenet-servicebus
+  serviceBusNamespace: korenet-servicebus-premium
   auditTopic: korenet-audit-events
 optionalPermissionRepair:
   requiresExplicitSignedFlag: allowAuditSenderGrant

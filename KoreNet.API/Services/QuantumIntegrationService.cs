@@ -14,257 +14,101 @@ public interface IQuantumIntegrationService
     Task<bool> ValidateQuantumSecurityAsync(string moduleId);
 }
 
+/// <summary>
+/// Fail-closed quantum integration surface. No quantum key distribution,
+/// post-quantum, signature, entanglement, or quantum-audit backend is wired
+/// in this service, so every layer reports NOT_WIRED instead of fabricating
+/// quantum security properties.
+/// </summary>
 public class QuantumIntegrationService : IQuantumIntegrationService
 {
     private readonly ILogger<QuantumIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IKoreIdService _koreIdService;
-    private readonly IMilitaryGradeSecurity _militarySecurity;
-    private readonly ILickKeyService _lickKeyService;
-    private readonly IEncryptionService _encryptionService;
+
+    private const string NotWiredMessage = "No quantum backend is wired for this layer; fail closed";
 
     public QuantumIntegrationService(
         ILogger<QuantumIntegrationService> logger,
         IAuditTrail auditTrail,
         IKoreIdService koreIdService,
         IMilitaryGradeSecurity militarySecurity,
-        ILickKeyService _lickKeyService,
+        ILickKeyService lickKeyService,
         IEncryptionService encryptionService)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _koreIdService = koreIdService;
-        _militarySecurity = militarySecurity;
-        this._lickKeyService = _lickKeyService;
-        _encryptionService = encryptionService;
     }
 
     public async Task<QuantumModuleIntegrationResult> IntegrateModuleAsync(string moduleId, QuantumIntegrationConfig config)
     {
         var integrationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-        
-        _logger.LogInformation("Integrating quantum layers for module {ModuleId} with integration {IntegrationId}", 
-            moduleId, integrationId);
 
-        try
+        _logger.LogWarning("Quantum integration requested for module {ModuleId} but no quantum backend is wired", moduleId);
+
+        var layerNames = new[]
         {
-            var result = new QuantumModuleIntegrationResult
+            "Quantum Key Distribution",
+            "Post-Quantum Encryption",
+            "Quantum-Resistant Signatures",
+            "Quantum Entanglement Verification",
+            "Quantum Audit Trail"
+        };
+
+        var result = new QuantumModuleIntegrationResult
+        {
+            IntegrationId = integrationId,
+            ModuleId = moduleId,
+            Success = false,
+            ErrorMessage = NotWiredMessage,
+            Timestamp = DateTime.UtcNow
+        };
+
+        for (var i = 0; i < layerNames.Length; i++)
+        {
+            result.Layers.Add(new QuantumLayerResult
             {
-                IntegrationId = integrationId,
-                ModuleId = moduleId,
-                Success = true,
-                Timestamp = DateTime.UtcNow
-            };
-
-            result.Layers.Add(await IntegrateQuantumKeyDistributionAsync(moduleId, config));
-
-            result.Layers.Add(await IntegratePostQuantumEncryptionAsync(moduleId, config));
-
-            result.Layers.Add(await IntegrateQuantumResistantSignaturesAsync(moduleId, config));
-
-            result.Layers.Add(await IntegrateQuantumEntanglementAsync(moduleId, config));
-
-            result.Layers.Add(await IntegrateQuantumAuditTrailAsync(moduleId, config));
-
-            result.AllLayersIntegrated = result.Layers.All(l => l.Success);
-
-            await _auditTrail.LogAsync("QuantumIntegrationCompleted", new
-            {
-                IntegrationId = integrationId,
-                ModuleId = moduleId,
-                LayersIntegrated = result.Layers.Count,
-                Success = result.AllLayersIntegrated,
-                Timestamp = DateTime.UtcNow
+                LayerName = layerNames[i],
+                LayerLevel = i + 1,
+                Success = false,
+                ErrorMessage = NotWiredMessage
             });
+        }
 
-            return result;
-        }
-        catch (Exception ex)
+        result.AllLayersIntegrated = false;
+
+        await _auditTrail.LogAsync("QuantumIntegrationFailedClosed", new
         {
-            _logger.LogError(ex, "Error integrating quantum layers for module {ModuleId}", moduleId);
-            throw;
-        }
+            IntegrationId = integrationId,
+            ModuleId = moduleId,
+            Reason = NotWiredMessage,
+            Timestamp = DateTime.UtcNow
+        });
+
+        return result;
     }
 
-    private async Task<QuantumLayerResult> IntegrateQuantumKeyDistributionAsync(string moduleId, QuantumIntegrationConfig config)
+    public Task<QuantumHealthStatus> GetQuantumHealthAsync()
     {
-        try
+        return Task.FromResult(new QuantumHealthStatus
         {
-            
-            var keyId = $"QKD-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Key Distribution",
-                LayerLevel = 1,
-                Success = true,
-                Details = new Dictionary<string, object>
-                {
-                    ["keyId"] = keyId,
-                    ["algorithm"] = "LICK-HMAC-SHA256",
-                    ["keyLength"] = 256,
-                    ["rotationPolicy"] = "24h"
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in quantum key distribution for module {ModuleId}", moduleId);
-            throw;
-        }
-    }
-
-    private async Task<QuantumLayerResult> IntegratePostQuantumEncryptionAsync(string moduleId, QuantumIntegrationConfig config)
-    {
-        try
-        {
-            
-            return new QuantumLayerResult
-            {
-                LayerName = "Post-Quantum Encryption",
-                LayerLevel = 2,
-                Success = true,
-                Details = new Dictionary<string, object>
-                {
-                    ["algorithm"] = "AES-256-GCM",
-                    ["mode"] = "Military-Grade",
-                    ["keyDerivation"] = "PBKDF2-HMAC-SHA512",
-                    ["iterations"] = 100000
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in post-quantum encryption for module {ModuleId}", moduleId);
-            throw;
-        }
-    }
-
-    private async Task<QuantumLayerResult> IntegrateQuantumResistantSignaturesAsync(string moduleId, QuantumIntegrationConfig config)
-    {
-        try
-        {
-            
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum-Resistant Signatures",
-                LayerLevel = 3,
-                Success = true,
-                Details = new Dictionary<string, object>
-                {
-                    ["algorithm"] = "LICK-HMAC",
-                    ["hashFunction"] = "SHA3-512",
-                    ["signatureLength"] = 512,
-                    ["quantumResistant"] = true
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in quantum-resistant signatures for module {ModuleId}", moduleId);
-            throw;
-        }
-    }
-
-    private async Task<QuantumLayerResult> IntegrateQuantumEntanglementAsync(string moduleId, QuantumIntegrationConfig config)
-    {
-        try
-        {
-            
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Entanglement Verification",
-                LayerLevel = 4,
-                Success = true,
-                Details = new Dictionary<string, object>
-                {
-                    ["entanglementType"] = "Cryptographic",
-                    ["verificationMethod"] = "Cross-Module-Hash",
-                    ["entangledModules"] = new[] { moduleId, "core", "fabric" },
-                    ["coherenceTime"] = "Persistent"
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in quantum entanglement for module {ModuleId}", moduleId);
-            throw;
-        }
-    }
-
-    private async Task<QuantumLayerResult> IntegrateQuantumAuditTrailAsync(string moduleId, QuantumIntegrationConfig config)
-    {
-        try
-        {
-            await _auditTrail.LogAsync("QuantumAuditTrailInitialized", new
-            {
-                ModuleId = moduleId,
-                Timestamp = DateTime.UtcNow,
-                QuantumSecure = true
-            });
-            
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Audit Trail",
-                LayerLevel = 5,
-                Success = true,
-                Details = new Dictionary<string, object>
-                {
-                    ["storageType"] = "Immutable",
-                    ["hashChain"] = "SHA3-512",
-                    ["tamperProof"] = true,
-                    ["quantumVerified"] = true
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in quantum audit trail for module {ModuleId}", moduleId);
-            throw;
-        }
-    }
-
-    public async Task<QuantumHealthStatus> GetQuantumHealthAsync()
-    {
-        try
-        {
-            return new QuantumHealthStatus
-            {
-                Healthy = true,
-                QuantumKeyDistribution = "Operational",
-                PostQuantumEncryption = "Operational",
-                QuantumSignatures = "Operational",
-                QuantumEntanglement = "Operational",
-                QuantumAuditTrail = "Operational",
-                LastHealthCheck = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error checking quantum health");
-            return new QuantumHealthStatus
-            {
-                Healthy = false,
-                ErrorMessage = ex.Message,
-                LastHealthCheck = DateTime.UtcNow
-            };
-        }
+            Healthy = false,
+            QuantumKeyDistribution = "NOT_WIRED",
+            PostQuantumEncryption = "NOT_WIRED",
+            QuantumSignatures = "NOT_WIRED",
+            QuantumEntanglement = "NOT_WIRED",
+            QuantumAuditTrail = "NOT_WIRED",
+            ErrorMessage = NotWiredMessage,
+            LastHealthCheck = DateTime.UtcNow
+        });
     }
 
     public async Task<bool> ValidateQuantumSecurityAsync(string moduleId)
     {
-        try
-        {
-            _logger.LogInformation("Validating quantum security for module {ModuleId}", moduleId);
-            
-            var health = await GetQuantumHealthAsync();
-            
-            return health.Healthy;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error validating quantum security for module {ModuleId}", moduleId);
-            return false;
-        }
+        _logger.LogWarning("Quantum security validation requested for module {ModuleId}; no quantum backend is wired", moduleId);
+        var health = await GetQuantumHealthAsync();
+        return health.Healthy;
     }
 }
 

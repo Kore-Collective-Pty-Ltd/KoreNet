@@ -71,7 +71,7 @@
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=de-nederlandse-bank-agent-node]"
     }
@@ -86,15 +86,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "de-nederlandse-bank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4ca56f6b-d23b-5b40-b02b-63851449c71e",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "5e1d4215fcd8d20da3748dd535560018a020e2d88f3039a99ed8ac32d4e4f023"
+  "eventId": "7fe28cec-e8ae-5f93-9dea-29d628f9e228",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "af6c0c742fcb7f664b9b7b2fb3dd8db164a8ef6c7fcda927162b90db1190f238"
 }

@@ -2,13 +2,13 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
 nameOverride: ""
 fullnameOverride: ""
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: ""
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -57,6 +57,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BANKS_ENABLED

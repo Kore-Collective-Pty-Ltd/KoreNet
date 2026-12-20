@@ -42,17 +42,17 @@ an authorised signatory before dispatch.
 > transaction monitoring before submission and maintain zero-tolerance
 > reconciliation of external settlement evidence against internal records.
 >
-> **Sponsoring authorised-dealer bank (if ADLA):** `[REQUIRED — OWNER]`
-> **Flow categories requested:** `[REQUIRED — OWNER: e.g. trade settlement, treasury, remittances]`
-> **Currencies/corridors requested:** `[REQUIRED — OWNER: e.g. SADC corridors, ZAR/USD, ZAR/EUR]`
-> **Estimated volumes / values:** `[REQUIRED — OWNER]`
-> **Requested effective window:** `[REQUIRED — OWNER]`
+> **Sponsoring authorised-dealer bank (if ADLA):** Standard Bank
+> **Flow categories requested:** treasury settlement
+> **Currencies/corridors requested:** ZAR/USD, ZAR/EUR, ZAR/CAD, ZAR/GBP, SADC corridors
+> **Estimated volumes / values:** R5bn EFT + R2.5bn RTC/SAMOS + R1bn PayShap indicative domestic; cross-border R5T (owner-declared, indicative)
+> **Requested effective window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Compliance officer contact:** Thabiso Morrison Mokoena — `[REQUIRED — OWNER: contact details]`
+> **Compliance officer contact:** Thabiso Morrison Mokoena — thabiso@korenet.cloud
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory (if required): Millicent Abigail Boseman, Director
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ---
 
@@ -62,11 +62,11 @@ an authorised signatory before dispatch.
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| Licence status (bank / non-bank) | `[REQUIRED — OWNER — determines AD vs ADLA]` |
+| Licence status (bank / non-bank) | Sovereign Central Bank / PSP (owner-declared) — AD vs ADLA determination rests with FinSurv |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| FICA/RMCP status | `[REQUIRED — OWNER]` |
+| FICA/RMCP status | Item 12 (money transfers) — registration in preparation |
 | FIC accountable-institution registration | `[PENDING — see fic-accountable-institution-registration-za.md]` |
-| Sponsoring authorised dealer (if ADLA) | `[REQUIRED — OWNER]` |
+| Sponsoring authorised dealer (if ADLA) | Standard Bank |
 
 ## Annexure B — Controls submitted for assessment
 
