@@ -1,0 +1,21 @@
+parameters:
+  - name: serviceName
+    type: string
+  - name: dockerfilePath
+    type: string
+  - name: buildContext
+    type: string
+    default: 'ESSL'
+
+steps:
+  - task: Docker@2
+    displayName: 'Build ${{ parameters.serviceName }}'
+    inputs:
+      containerRegistry: 'korenetsacr'
+      repository: 'essl/${{ parameters.serviceName }}'
+      command: buildAndPush
+      Dockerfile: '${{ parameters.dockerfilePath }}'
+      buildContext: '${{ parameters.buildContext }}'
+      tags: |
+        $(Build.BuildId)
+        latest

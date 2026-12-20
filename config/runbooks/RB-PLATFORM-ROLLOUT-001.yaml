@@ -1,0 +1,54 @@
+runbookId: RB-PLATFORM-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreNet Platform and Watchdog Control-Plane Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PLATFORM-ROLLOUT-001"
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  context: akskoreneet
+  platform:
+    namespace: korenet-copilot
+    deployment: korenet-platform
+    imageRepository: korenetsacr.azurecr.io/platform/korenet-platform
+  watchdog:
+    namespace: korenet
+    deployment: korenet-akskoreneet-watchdog
+    imageRepository: korenetsacr.azurecr.io/watchdog
+
+requiredParameters:
+  - platformImage
+  - watchdogImage
+  - executionIntentObject
+
+executionIntent:
+  requestedAction: COMPLETE_CONTROL_PLANES
+  verificationOnly: false
+  movesMoney: true
+
+verification:
+  - immutableDigestFormat
+  - serverSideDryRun
+  - rolloutStatus
+  - platformHealth
+  - watchdogHealth
+  - rollbackOnFailure
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_control_planes_rollout_001.py
+  dispatcher: Tools/runbook-executor/src/platformRolloutRunbook.ts
+  watchdogHelmChart: Infrastructure/helm/korenet-umbrella/charts/watchdog
+  watchdogReleaseValues: Infrastructure/helm/releases/watchdog.yaml
+  detailedSpecification: docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml

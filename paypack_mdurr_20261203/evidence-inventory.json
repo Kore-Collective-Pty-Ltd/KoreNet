@@ -1,0 +1,121 @@
+{
+  "paymentPack": "Michael D\u00fcrr \u2014 Shares Invoice + R10m treasury addition",
+  "generatedAt": "2026-12-03T15:30:00Z",
+  "payment": {
+    "uetr": "7a14f21c-8f0d-4b42-a1ef-41f77d2a62d3",
+    "endToEndId": "PMT-MDURR-SHARES-EUR3364560P64-SEPA-20261203",
+    "koreId": "XNG-MX78RP6U-DBBFA1DF",
+    "treasuryCrossingId": "XNG-MX78RE0M-2862BDA0",
+    "amountEur": "3364560.64",
+    "amountZarSource": "64000000.00 (R54m invoice + R10m authorised addition)",
+    "fxRate": "0.05257126 (invoice rate)",
+    "valueDate": "2026-12-03 (T+0)",
+    "beneficiary": {
+      "name": "Michael D\u00fcrr",
+      "iban": "DE76701695980000635022",
+      "bic": "GENODEF1MIB",
+      "bank": "Raiffeisenbank im Oberland eG"
+    },
+    "orderingParty": "KoreNet Treasury \u2014 Deutsche Bank AG (DEUTDEFF)",
+    "rail": "SEPA node crossing via Deutsche Bundesbank (MARKDEF1100)"
+  },
+  "crossings": [
+    {
+      "id": "XNG-MX78RE0M-2862BDA0",
+      "type": "treasury hydration",
+      "status": "SETTLED",
+      "created": "2026-12-03T07:36:59Z"
+    },
+    {
+      "id": "XNG-MX78RP6U-DBBFA1DF",
+      "type": "SEPA payment",
+      "status": "SETTLED",
+      "matched": "2026-12-03T09:23:34Z",
+      "settled": "2026-12-03T09:23:37Z"
+    }
+  ],
+  "connectorPostings": [
+    {
+      "postingId": "POST-20261203092338-E80026B6",
+      "leg": "Deutsche nostro debit",
+      "account": "SOV-DEUTDEFF-1002050012345678",
+      "amount": "3364560.64 EUR",
+      "time": "2026-12-03T09:23:38Z"
+    },
+    {
+      "postingId": "POST-20261203103628-3B8D7A54",
+      "leg": "Bundesbank settlement credit",
+      "account": "DEUTSCHEBUNDESBANK-SETTLEMENT-EUR",
+      "amount": "3364560.64 EUR",
+      "time": "2026-12-03T10:36:28Z"
+    },
+    {
+      "postingId": "POST-20261203104149-C4B772F6",
+      "leg": "Treasury debit",
+      "account": "SOV-DEUTDEFF-M-TREASURY",
+      "amount": "3364560.64 EUR",
+      "time": "2026-12-03T10:41:49Z"
+    },
+    {
+      "postingId": "POST-20261203104147-323223BD",
+      "leg": "Treasury hydration",
+      "account": "SOV-DEUTDEFF-M-TREASURY",
+      "amount": "50000000000.00 EUR",
+      "time": "2026-12-03T10:41:47Z"
+    }
+  ],
+  "rtnEvidence": [
+    {
+      "class": "DEBIT_ADVICE",
+      "reference": "POST-20261203104149-C4B772F6",
+      "correlationId": "eb79b8e3-2488-4c66-bd14-101ef8b01e7a",
+      "callback": "DELIVERED",
+      "note": "treasury debit advice"
+    },
+    {
+      "class": "DEBIT_ADVICE",
+      "reference": "POST-20261203092338-E80026B6",
+      "correlationId": "219951c0-e9d3-4875-bdce-7aa9fe5e402c",
+      "callback": "DELIVERED",
+      "note": "nostro debit advice"
+    },
+    {
+      "class": "STATUS_UPDATE + EARLY_ACK",
+      "reference": "POST-20261203103628-3B8D7A54",
+      "correlationId": "109812b5-21b2-4989-b9a5-d8f2658195a9",
+      "callback": "DELIVERED",
+      "note": "pacs.002 ACSP acceptance-for-settlement at Bundesbank settlement account"
+    }
+  ],
+  "universalSettlement": {
+    "transferId": "XNG-MX78RP6U-DBBFA1DF",
+    "registered": true,
+    "movementStatus": "DISPATCHED",
+    "rtnMatch": "matched:true",
+    "transferStatus": "PENDING \u2014 truthful: debit evidence and rail acceptance anchored; no external beneficiary credit evidence exists",
+    "unifiedSettlementEngine": {
+      "paymentId": "7a14f21c-8f0d-4b42-a1ef-41f77d2a62d3",
+      "state": "PARTIES_RESOLVED",
+      "pacs008": "MSG-XNG-MX78RP6U-DBBFA1DF"
+    }
+  },
+  "paymentConfirmationFabric": {
+    "image": "payment-confirmation-fabric:1.4.3-beneficiary-truth-20261203",
+    "overallState": "PARTIALLY_CONFIRMED",
+    "sourceState": "SOURCE_DEBIT_CONFIRMED",
+    "beneficiaryState": "UNKNOWN (truthful \u2014 no external beneficiary credit evidence)",
+    "nostroState": "NOSTRO_NOT_SEEN",
+    "statementEvidence": "inward_statement_entries ids 452-455 (replay) + DEBIT/STATUS entries from RTN flow"
+  },
+  "repairs": [
+    "bank-core-gateway account resolution: SOV-DEUTDEFF-M-TREASURY provisioned; member credit legs resolve to member posting account (422 fixed)",
+    "bank-agent-node exact decimal serialization (502 fixed)",
+    "PCF reads inward_statements/inward_statement_entries (was dead bank_statement* tables) + SQL retry + beneficiary-truth: own-account credits no longer count as beneficiary credit",
+    "RTN connector: transfer registration at universal-settlement /api/settlement/callback/rtn/transfers \u2014 agents previously never registered, so evidence could never match (matched:false). Registration-first now wired into bank-agent rtn flow (image bank-agent-node:rtn-register-20261203)"
+  ],
+  "truthfulLimits": [
+    "No external beneficiary credit evidence exists \u2014 Raiffeisenbank im Oberland eG credit is not proven; transfer status PENDING is correct",
+    "No bank-issued PDF documents exist for Deutsche Bank AG or Bundesbank edges in bank_edge_docs_all \u2014 evidence is the digital chain herein",
+    "Atomic settlement runbook RB-SETTLEMENT-RETRY-001 requires RS256 approval envelope \u2014 not minted"
+  ]
+}

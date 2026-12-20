@@ -1,0 +1,32 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bob-executor-keyvault-mount-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet
+    korenet.cloud/runbook-id: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames: ["mcp-korenet-sa"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bob-executor-keyvault-mount-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet
+    korenet.cloud/runbook-id: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bob-executor-keyvault-mount-executor

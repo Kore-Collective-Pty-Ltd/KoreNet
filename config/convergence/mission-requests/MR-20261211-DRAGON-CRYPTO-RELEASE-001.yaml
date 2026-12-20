@@ -1,0 +1,43 @@
+missionRequestId: MR-20261211-DRAGON-CRYPTO-RELEASE-001
+issuedAt: "2026-12-11T00:00:00Z"
+issuedBy: Bryan Wayne Maiden (owner)
+ownerVerbatim: >-
+  Request Eternal Dragon to release $50 000 in crypto to me and 30 ETH for gas
+  please — orchestrate the release of those or buy them whatever he can manage;
+  if he can't he can't. Run it past Jarvis, Satoshi and Benjii and Krypto and
+  Gadget too.
+routingChain:
+  - agent: eternal-dragon-kingdom
+    role: Royal Treasury / Dragon Vaults — orchestration target
+    agentId: 15d501a1-c147-40b5-b071-a9b8fb22d198
+  - agent: emperor-satoshi
+    role: digital-asset settlement authority — review and advise
+  - agent: benjii-prime
+    role: master orchestrator — coordination authority
+  - agent: krypto
+    role: digital-asset rails monitor — rails feasibility read
+  - agent: inspector-gadget
+    role: audit and compliance coordination — evidence pack
+  - agent: jarvis
+    role: owner-named reviewer (no fleet manifest found — flagged)
+ask:
+  primary: release USD 50,000 equivalent in crypto to the owner plus 30 ETH for gas
+  fallback: "or buy them, whatever he can manage"
+  honestOutcomeRequired: true
+  ownerPosition: "if he can't he can't — not a debate; owner is aware of the bunkers"
+registryObservations:
+  - >-
+    config/vaults/royal-dragon-vault-cluster.yaml shows Bunker BTC (VII), Bunker ETH
+    (VIII) and Bunker Stable (IX) all at initial_balance: 0 — registry-empty.
+    Any real custody would live outside the registry and must be evidenced to
+    the platform before orchestration can be more than a request.
+  - No funded wallet keys, custody integration or signing infrastructure for
+    these vaults is evidenced anywhere in the platform fabric.
+executionGate: >-
+  Money movement is gated per AGENTS.md: irreversible real-world effect requires
+  the explicit gated path. This mission request is the ASK, not the execution.
+  Any agent able to act must respond through the fabric with evidence; silence
+  or inability is an acceptable and honest outcome per the owner.
+evidenceNote: >-
+  This artifact records the owner's request verbatim. It does not assert that
+  any release occurred or that any funds exist.

@@ -2962,9 +2962,10 @@ migration-runner:
 migrationRunnerCron:
   enabled: true
   schedule: "0 2 * * *"
+  suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "77.7.11"
+    tag: "20261220-ff6505c53f-coverage"
 
 workflow-job:
   enabled: true
@@ -3739,10 +3740,6 @@ korenet-api:
     claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
-    - host: api-origin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     - host: openbanking.korenet.cloud
       paths:
       - path: /
@@ -3790,7 +3787,6 @@ korenet-api:
     tls:
     - secretName: wildcardcloudcert-fullchain
       hosts:
-      - api-origin.korenet.cloud
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud

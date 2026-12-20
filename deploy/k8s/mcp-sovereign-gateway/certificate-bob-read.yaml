@@ -1,0 +1,29 @@
+# Dedicated G3-issued mTLS client certificate for the sovereign gateway's
+# read-only Bob executor readiness binding. This identity is gateway-owned;
+# it is never Bob's downstream executor identity or a borrowed CI credential.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mcp-sovereign-gateway-bob-read
+  namespace: korenet-copilot
+  labels:
+    korenet.cloud/repair: bob-readiness-mtls-g3-binding-20261218
+spec:
+  commonName: mcp-sovereign-gateway-bob-read.korenet-copilot.svc.cluster.local
+  dnsNames:
+    - mcp-sovereign-gateway-bob-read.korenet-copilot.svc.cluster.local
+  duration: 2160h0m0s
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: korenet-mtls-ca-g3
+  privateKey:
+    algorithm: RSA
+    rotationPolicy: Always
+    size: 3072
+  renewBefore: 360h0m0s
+  secretName: mcp-sovereign-gateway-bob-read-mtls
+  usages:
+    - digital signature
+    - key encipherment
+    - client auth
