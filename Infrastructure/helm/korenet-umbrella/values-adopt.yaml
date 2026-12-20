@@ -23916,7 +23916,7 @@ sentinel-worker:
     digest: sha256:0e8ca9d0a595721c2bfade369b0b4ad60fa5d8d5ed743f85f1fbb35d96c90400
 sentinel:
   image:
-    digest: sha256:bcd92795efbb978154fd32ef442f8a1a81b57e715a94cddb133ac10d4d518a4d
+    digest: sha256:9e35c87f6e5a8c1a0f7d1dd33650ad5ec9fefba0644fccdda21905984520291c
 sentinelcli:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
