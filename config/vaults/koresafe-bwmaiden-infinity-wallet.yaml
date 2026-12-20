@@ -13,39 +13,43 @@ wallet:
   custody:
     model: "Key Vault secrets - same policy as genesis signers"
     keygenRunbook: "RB-KORESAFE-MULTICHAIN-KEYGEN-001"
-    keygenExecutedUtc: null
+    keygenExecutedUtc: "2026-12-20T14:36:40Z"
     kvSecrets:
       evm: "KORESAFE-BWMAIDEN-INF-20261219-evm"
       tron: "KORESAFE-BWMAIDEN-INF-20261219-tron"
       btc: "KORESAFE-BWMAIDEN-INF-20261219-btc"
-    keygenEvidence: null
+    keygenEvidence: >-
+      runbooks_execute correlationId 1b1f3ddf-64e4-496a-8857-42c2902d7f30
+      COMPLETED 2026-12-20T14:36:40Z; receipt
+      koresafe-multichain-keygen-exec-20261220T143640Z.json on
+      runbook-executor-evidence; KV secrets verified present in koreconfigsa
   addresses:
     ethereum:
       chain: "ethereum-mainnet"
       standard: "ERC20"
       asset: "USDT"
-      deposit: "PENDING_KEYGEN"
+      deposit: "0x55fe261306F50688D172654b0f0d077Ea934ea18"
     tron:
       chain: "tron-mainnet"
       standard: "TRC20"
       asset: "USDT"
-      deposit: "PENDING_KEYGEN"
+      deposit: "TLCHJQaVH3dD1jHq88qNctPfdAZ7ayMM6W"
     bitcoin:
       chain: "bitcoin-mainnet"
       asset: "BTC"
-      deposit: "PENDING_KEYGEN"          # P2WPKH native segwit
-      depositLegacy: "PENDING_KEYGEN"    # P2PKH
+      deposit: "bc1qqp3yua6w3klnpdc76e0uvpyar5cjxkhnzhp20e"          # P2WPKH native segwit
+      depositLegacy: "1132mTSiWi2tzmeCM5eo5BK55QXuPB7QxV"            # P2PKH
   balances:
     # Zero until on-chain deposits are observed — never pre-credited.
     USDT_ERC20: 0
     USDT_TRC20: 0
     BTC: 0
-  status: "PENDING_KEYGEN - awaiting CONFIRM RUNBOOK EXECUTION: RB-KORESAFE-MULTICHAIN-KEYGEN-001"
+  status: "SEALED - owner-sealed 2026-12-20 after RB-KORESAFE-MULTICHAIN-KEYGEN-001 EXECUTE (keyPush evm/tron/btc PUSHED to koreconfigsa)"
 
 pairing:
   vaultId: "KORE-VLT-INFINITY-F41C8DB1"     # "Bryan Maiden Infinity Account" (KoreVaults, ZAR)
-  state: "PAIRING-PROPOSED"
-  sealRequired: "owner seal after keygen binding"
+  state: "SEALED"
+  sealRequired: "owner seal after keygen binding - sealed by owner 2026-12-20"
   notes: >-
     Pairing links custody records only; it grants no balance and moves no funds.
     The Infinity vault is ZAR (Standard Bank SBZAZAJJ, NOSTRO-STD-ZAR-002) and on

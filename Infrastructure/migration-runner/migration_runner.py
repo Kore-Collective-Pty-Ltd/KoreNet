@@ -127,16 +127,6 @@ STORAGE_CONNECTION_STRING = (
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
     {
-        "id": "efcore-aliedbcontext",
-        "rel_path": "ALIE.Module/ALIE.Module.csproj",
-        "context": "AlieDbContext",
-    },
-    {
-        "id": "efcore-block07dbcontext",
-        "rel_path": "Block07.Module/Block07.Module.csproj",
-        "context": "Block07DbContext",
-    },
-    {
         "id": "efcore-gsscdbcontext",
         "rel_path": "GSSC.Module/GSSC.Module.csproj",
         "context": "GSSCDbContext",
@@ -338,6 +328,16 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
+    # Compile-rotted modules (verified in-cluster 2026-12-20): they reference
+    # types absent from the current tree after the tree-restoration damage -
+    # ALIE.Module misses its protobuf-generated contract types (CS0246 on
+    # SignalType/StrategyType/DecisionStatus/...), Block07.Module references
+    # ExtinguishmentRecord which no longer exists in its stub-clobbered
+    # Block07Models.cs. Their failing builds also poison shared obj state and
+    # cascade phantom build failures into healthy projects. Exempt until the
+    # modules are repaired.
+    "ALIE.Module",
+    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
@@ -1847,6 +1847,29 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
+            # Build explicitly first: surfaces real compiler errors in the log
+            # (dotnet ef builds at quiet verbosity and hides them), then ef runs
+            # with --no-build so its internal rebuild quirks cannot bite.
+            build_proc = subprocess.run(
+                ["dotnet", "build", proj_path, "--no-restore", "--nologo", "-v", "m", "/p:PublishAot=false"],
+                capture_output=True, text=True, timeout=1200, env=env,
+            )
+            build_output = ((build_proc.stdout or "") + (build_proc.stderr or "")).strip()
+            if build_proc.returncode != 0:
+                err_lines = [l for l in build_output.splitlines() if "error CS" in l or "error MSB" in l or "error NETSDK" in l or " error " in l]
+                first_errors = "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
+                proj_result["error"] = f"dotnet build failed (exit {build_proc.returncode})"
+                proj_result["output"] = build_output[-3000:]
+                logger.error(
+                    "[EF] FAIL %s (build exit %s): %s",
+                    context,
+                    build_proc.returncode,
+                    first_errors[-500:],
+                )
+                summary_lines.append(f"  FAIL  {context}: build exit {build_proc.returncode}")
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
@@ -1860,6 +1883,7 @@ def execute_ef_migrations(
                 context,
                 "--connection",
                 conn,
+                "--no-build",
             ]
             proc = subprocess.run(
                 cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1962,6 +1986,46 @@ def execute_ef_migrations(
 
                     )
                 else:
+                    # Safety gate: never auto-apply a scaffolded migration that
+                    # contains destructive operations. In the current estate the
+                    # model/snapshot divergence can scaffold mass DropTable /
+                    # DropColumn operations (observed: 303 drops in one Fabric
+                    # scaffold) - applying that unreviewed would destroy
+                    # production data. Additive-only migrations proceed.
+                    destructive = False
+                    scaffolded_files = []
+                    try:
+                        scan_dir = os.path.join(proj_path and os.path.dirname(proj_path) or ".", out_dir)
+                        if not os.path.isdir(scan_dir):
+                            scan_dir = os.path.dirname(proj_path)
+                        for fn in os.listdir(scan_dir):
+                            if mig_name in fn and fn.endswith(".cs") and not fn.endswith(".Designer.cs"):
+                                scaffolded_files.append(os.path.join(scan_dir, fn))
+                    except OSError:
+                        pass
+                    for sf in scaffolded_files:
+                        try:
+                            with open(sf, "r", encoding="utf-8", errors="replace") as fh:
+                                mig_src = fh.read()
+                            if ("DropTable(" in mig_src or "DropColumn(" in mig_src
+                                    or ".DropTable" in mig_src or ".DropColumn" in mig_src):
+                                destructive = True
+                        except OSError:
+                            pass
+                    if destructive:
+                        logger.error(
+                            "[EF] FAIL %s (auto-migration %s contains DropTable/DropColumn - refusing to auto-apply destructive scaffold; manual review required)",
+                            context,
+                            mig_name,
+                        )
+                        proj_result["output"] += (
+                            f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
+                        )
+                        summary_lines.append(
+                            f"  FAIL  {context} (destructive auto-migration refused)"
+                        )
+                        aggregate["Projects"].append(proj_result)
+                        continue
                     retry = subprocess.run(
                         cmd, capture_output=True, text=True, timeout=1200, env=env
                     )
