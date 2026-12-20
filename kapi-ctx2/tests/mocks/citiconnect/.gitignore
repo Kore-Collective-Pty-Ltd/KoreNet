@@ -1,9 +1,0 @@
-# Belt-and-braces: nothing in this subtree should ever produce committed
-# crypto material. certs.py writes only to caller-provided tmp paths,
-# but this protects against accidents.
-*.pem
-*.key
-*.crt
-*.cer
-*.pfx
-*.p12

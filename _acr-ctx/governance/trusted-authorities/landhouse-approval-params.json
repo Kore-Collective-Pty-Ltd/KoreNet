@@ -1,9 +1,0 @@
-{
-  "sourceVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
-  "sourceNostroAccount": "62890547123",
-  "amount": "50000.00",
-  "currency": "ZAR",
-  "beneficiaryAccount": "62907062442",
-  "beneficiaryBic": "FIRNZAJJ",
-  "rail": "INTRA_BANK_BOOK_TRANSFER"
-}

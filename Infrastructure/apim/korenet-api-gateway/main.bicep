@@ -59,6 +59,12 @@ param dotnetRuntimeVersion string = '10.0'
 @description('Pinned Python runtime version exposed as gateway metadata.')
 param pythonRuntimeVersion string = '3.11'
 
+@description('HTTPS URL of the KoreNet.API gateway error-relay endpoint that receives APIM on-error events.')
+param errorRelayUrl string = 'https://mcp-eventbus-relay.korenet.cloud/error-relay'
+
+@description('AAD resource identifier the APIM managed identity requests a token for when calling the error relay.')
+param errorRelayTokenResource string = 'api://korenet-fleet'
+
 @description('Subscription containing the existing Application Insights resource.')
 param appInsightsSubscriptionId string = subscription().subscriptionId
 
@@ -182,6 +188,38 @@ var apiPolicyXml = '''
     <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
       <value>true</value>
     </set-header>
+    <send-request response-variable-name="gatewayErrorRelayResponse">
+      <set-url>{{korenet-error-relay-url}}</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-header name="Accept" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
+      <set-body>@{
+        var lastError = context.LastError;
+        var relayPayload = new Newtonsoft.Json.Linq.JObject();
+        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
+        relayPayload["source"] = "apim";
+        relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
+        relayPayload["operationId"] = context.Operation != null ? context.Operation.Id : null;
+        relayPayload["productId"] = context.Product != null ? context.Product.Id : null;
+        relayPayload["statusCode"] = context.Response != null ? context.Response.StatusCode.ToString() : null;
+        if (lastError != null)
+        {
+          var errorDetail = new Newtonsoft.Json.Linq.JObject();
+          errorDetail["source"] = lastError.Source;
+          errorDetail["reason"] = lastError.Reason;
+          errorDetail["message"] = lastError.Message;
+          errorDetail["scope"] = lastError.Scope;
+          relayPayload["lastError"] = errorDetail;
+        }
+        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
+      }</set-body>
+    </send-request>
   </on-error>
 </policies>
 '''
@@ -228,6 +266,38 @@ var v13ApiPolicyXml = '''
     <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
       <value>true</value>
     </set-header>
+    <send-request response-variable-name="gatewayErrorRelayResponse">
+      <set-url>{{korenet-error-relay-url}}</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-header name="Accept" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
+      <set-body>@{
+        var lastError = context.LastError;
+        var relayPayload = new Newtonsoft.Json.Linq.JObject();
+        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
+        relayPayload["source"] = "apim";
+        relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
+        relayPayload["operationId"] = context.Operation != null ? context.Operation.Id : null;
+        relayPayload["productId"] = context.Product != null ? context.Product.Id : null;
+        relayPayload["statusCode"] = context.Response != null ? context.Response.StatusCode.ToString() : null;
+        if (lastError != null)
+        {
+          var errorDetail = new Newtonsoft.Json.Linq.JObject();
+          errorDetail["source"] = lastError.Source;
+          errorDetail["reason"] = lastError.Reason;
+          errorDetail["message"] = lastError.Message;
+          errorDetail["scope"] = lastError.Scope;
+          relayPayload["lastError"] = errorDetail;
+        }
+        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
+      }</set-body>
+    </send-request>
   </on-error>
 </policies>
 '''
@@ -269,6 +339,38 @@ var ecosystemApiPolicyXml = '''
     <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
       <value>true</value>
     </set-header>
+    <send-request response-variable-name="gatewayErrorRelayResponse">
+      <set-url>{{korenet-error-relay-url}}</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-header name="Accept" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
+      <set-body>@{
+        var lastError = context.LastError;
+        var relayPayload = new Newtonsoft.Json.Linq.JObject();
+        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
+        relayPayload["source"] = "apim";
+        relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
+        relayPayload["operationId"] = context.Operation != null ? context.Operation.Id : null;
+        relayPayload["productId"] = context.Product != null ? context.Product.Id : null;
+        relayPayload["statusCode"] = context.Response != null ? context.Response.StatusCode.ToString() : null;
+        if (lastError != null)
+        {
+          var errorDetail = new Newtonsoft.Json.Linq.JObject();
+          errorDetail["source"] = lastError.Source;
+          errorDetail["reason"] = lastError.Reason;
+          errorDetail["message"] = lastError.Message;
+          errorDetail["scope"] = lastError.Scope;
+          relayPayload["lastError"] = errorDetail;
+        }
+        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
+      }</set-body>
+    </send-request>
   </on-error>
 </policies>
 '''
@@ -436,6 +538,34 @@ resource rateLimitPeriod 'Microsoft.ApiManagement/service/namedValues@2024-05-01
   }
 }
 
+resource errorRelayUrlValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-error-relay-url'
+  properties: {
+    displayName: 'korenet-error-relay-url'
+    secret: false
+    tags: [
+      'observability'
+      'korenet'
+    ]
+    value: errorRelayUrl
+  }
+}
+
+resource errorRelayTokenResourceValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-error-relay-token-resource'
+  properties: {
+    displayName: 'korenet-error-relay-token-resource'
+    secret: false
+    tags: [
+      'authentication'
+      'observability'
+    ]
+    value: errorRelayTokenResource
+  }
+}
+
 resource versionSet 'Microsoft.ApiManagement/service/apiVersionSets@2024-05-01' = {
   parent: apiManagement
   name: 'korenet-unified-api'
@@ -494,6 +624,8 @@ resource apiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = 
     issuer
     rateLimitCallCount
     rateLimitPeriod
+    errorRelayUrlValue
+    errorRelayTokenResourceValue
     wildcardOperations
   ]
 }
@@ -588,6 +720,8 @@ resource v13ApiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-05-01'
     issuer
     rateLimitCallCount
     rateLimitPeriod
+    errorRelayUrlValue
+    errorRelayTokenResourceValue
     v13WildcardOperations
   ]
 }
@@ -679,6 +813,8 @@ resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-
     issuer
     rateLimitCallCount
     rateLimitPeriod
+    errorRelayUrlValue
+    errorRelayTokenResourceValue
     catalogOperations
   ]
 }]
