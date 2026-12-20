@@ -40,7 +40,15 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CHART = REPO_ROOT / "Infrastructure" / "edge-nodes" / "helm" / "korenet-edge"
 CONFIG_DIR = REPO_ROOT / "Infrastructure" / "edge-nodes" / "configs"
-EVIDENCE_DIR = REPO_ROOT / "deployments" / "sovereign_evidence" / "sa_bank_edge_stacks"
+EVIDENCE_DIR = (
+    Path(
+        os.environ.get(
+            "KORENET_SOVEREIGN_EVIDENCE_DIR",
+            str(REPO_ROOT / "deployments" / "sovereign_evidence"),
+        )
+    )
+    / "sa_bank_edge_stacks"
+)
 RELEASE = "korenet-edge"
 DEFAULT_CONTEXT = "aks-korenet-banks-southafricanorth"
 DIGEST_RE = re.compile(r"^sha256:[a-f0-9]{64}$")
@@ -170,12 +178,21 @@ def helm(
     )
 
 
-def kubectl(context: str, *args: str, input_text: str | None = None, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+def kubectl(
+    context: str, *args: str, input_text: str | None = None, timeout: int = 300
+) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
     if KUBECONFIG_PATH:
         env["KUBECONFIG"] = str(KUBECONFIG_PATH)
     return run_cmd(
-        ["kubectl", *kubeconfig_prefix(), "--context", context, "--request-timeout=60s", *args],
+        [
+            "kubectl",
+            *kubeconfig_prefix(),
+            "--context",
+            context,
+            "--request-timeout=60s",
+            *args,
+        ],
         input_text=input_text,
         timeout=timeout,
         env=env,
@@ -188,8 +205,12 @@ def kubectl_json(context: str, *args: str) -> Any:
 
 
 def _aks_user_credential_url() -> str:
-    subscription_id = os.environ.get("SA_BANK_AKS_SUBSCRIPTION_ID", DEFAULT_SUBSCRIPTION_ID)
-    resource_group = os.environ.get("SA_BANK_AKS_RESOURCE_GROUP", DEFAULT_RESOURCE_GROUP)
+    subscription_id = os.environ.get(
+        "SA_BANK_AKS_SUBSCRIPTION_ID", DEFAULT_SUBSCRIPTION_ID
+    )
+    resource_group = os.environ.get(
+        "SA_BANK_AKS_RESOURCE_GROUP", DEFAULT_RESOURCE_GROUP
+    )
     cluster_name = os.environ.get("SA_BANK_AKS_CLUSTER_NAME", DEFAULT_CLUSTER_NAME)
     for name, value in (
         ("SA_BANK_AKS_SUBSCRIPTION_ID", subscription_id),
@@ -220,10 +241,16 @@ def _validate_user_kubeconfig(kubeconfig: Path) -> None:
         if not isinstance(user, dict) or not isinstance(user.get("name"), str):
             raise DeploymentError("AKS user kubeconfig contains an invalid user")
         user_entry = user.get("user") or {}
-        if user_entry.get("client-certificate-data") or user_entry.get("client-key-data"):
-            raise DeploymentError("AKS user kubeconfig contains embedded privileged credentials")
+        if user_entry.get("client-certificate-data") or user_entry.get(
+            "client-key-data"
+        ):
+            raise DeploymentError(
+                "AKS user kubeconfig contains embedded privileged credentials"
+            )
         if not (user_entry.get("exec") or user_entry.get("auth-provider")):
-            raise DeploymentError("AKS user kubeconfig has no executable authentication configuration")
+            raise DeploymentError(
+                "AKS user kubeconfig has no executable authentication configuration"
+            )
 
 
 def acquire_aks_user_kubeconfig(destination: Path) -> Path:
@@ -282,7 +309,9 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
         timeout=60,
     )
     if conversion.returncode != 0:
-        raise DeploymentError(f"kubelogin conversion failed: {conversion.stderr[-1000:]}")
+        raise DeploymentError(
+            f"kubelogin conversion failed: {conversion.stderr[-1000:]}"
+        )
     destination.chmod(0o600)
     _validate_user_kubeconfig(destination)
     return destination
@@ -301,7 +330,9 @@ def ensure_kubeconfig(context: str) -> None:
     KUBECONFIG_PATH = acquire_aks_user_kubeconfig(temp_dir / "kubeconfig")
 
 
-def deep_get(document: dict[str, Any], path: tuple[str, ...], default: Any = None) -> Any:
+def deep_get(
+    document: dict[str, Any], path: tuple[str, ...], default: Any = None
+) -> Any:
     current: Any = document
     for part in path:
         if not isinstance(current, dict) or part not in current:
@@ -344,10 +375,22 @@ def release_values(context: str, namespace: str) -> tuple[dict[str, Any], str]:
     proc = helm(context, "get", "values", RELEASE, "-n", namespace, "-o", "yaml")
     source_driver = "configmap"
     if proc.returncode != 0:
-        proc = helm(context, "get", "values", RELEASE, "-n", namespace, "-o", "yaml", driver="secret")
+        proc = helm(
+            context,
+            "get",
+            "values",
+            RELEASE,
+            "-n",
+            namespace,
+            "-o",
+            "yaml",
+            driver="secret",
+        )
         source_driver = "secret"
     if proc.returncode != 0:
-        raise DeploymentError(f"{namespace}: cannot read Helm release values: {proc.stderr[-1000:]}")
+        raise DeploymentError(
+            f"{namespace}: cannot read Helm release values: {proc.stderr[-1000:]}"
+        )
     values = yaml.safe_load(proc.stdout) or {}
     if not isinstance(values, dict):
         raise DeploymentError(f"{namespace}: Helm release values are not a YAML object")
@@ -387,16 +430,28 @@ def live_pod_digests(pods: dict[str, Any], repository: str, image: str) -> list[
     return digests
 
 
-def workload_state(namespace: str, deployments: dict[str, Any], pods: dict[str, Any]) -> dict[str, Any]:
+def workload_state(
+    namespace: str, deployments: dict[str, Any], pods: dict[str, Any]
+) -> dict[str, Any]:
     state: dict[str, Any] = {}
-    by_name = {item.get("metadata", {}).get("name"): item for item in deployments.get("items", [])}
+    by_name = {
+        item.get("metadata", {}).get("name"): item
+        for item in deployments.get("items", [])
+    }
     for component, deployment_name in WORKLOADS.items():
         deployment = by_name.get(deployment_name)
         if not deployment:
             raise DeploymentError(f"{namespace}: missing deployment {deployment_name}")
-        containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+        containers = (
+            deployment.get("spec", {})
+            .get("template", {})
+            .get("spec", {})
+            .get("containers", [])
+        )
         if not containers:
-            raise DeploymentError(f"{namespace}/{deployment_name}: deployment has no containers")
+            raise DeploymentError(
+                f"{namespace}/{deployment_name}: deployment has no containers"
+            )
         container = containers[0]
         image = str(container.get("image", ""))
         repository, embedded_digest, tag = image_parts(image)
@@ -410,11 +465,15 @@ def workload_state(namespace: str, deployments: dict[str, Any], pods: dict[str, 
                 )
             digest = candidates[0]
         if not DIGEST_RE.fullmatch(digest):
-            raise DeploymentError(f"{namespace}/{deployment_name}: invalid image digest {digest}")
+            raise DeploymentError(
+                f"{namespace}/{deployment_name}: invalid image digest {digest}"
+            )
         env = {
             str(item.get("name")): str(item.get("value"))
             for item in container.get("env", [])
-            if isinstance(item, dict) and item.get("name") and item.get("value") is not None
+            if isinstance(item, dict)
+            and item.get("name")
+            and item.get("value") is not None
         }
         secret_refs = {}
         for item in container.get("env", []):
@@ -440,7 +499,9 @@ def workload_state(namespace: str, deployments: dict[str, Any], pods: dict[str, 
     return state
 
 
-def normalize_values(values: dict[str, Any], state: dict[str, Any], namespace: str) -> dict[str, Any]:
+def normalize_values(
+    values: dict[str, Any], state: dict[str, Any], namespace: str
+) -> dict[str, Any]:
     normalized = copy.deepcopy(values)
     for component, path in VALUE_DIGEST_PATHS.items():
         deep_set(normalized, path, state[component]["digest"])
@@ -449,8 +510,12 @@ def normalize_values(values: dict[str, Any], state: dict[str, Any], namespace: s
     subscription = agent_env.get("BANK_SERVICE_BUS_SUBSCRIPTION", "").strip()
     settlement_url = agent_env.get("UNIVERSAL_SETTLEMENT_URL", "").strip()
     if not subscription:
-        raise DeploymentError(f"{namespace}: live bank-agent rail subscription is empty")
-    if not settlement_url.startswith("http://") and not settlement_url.startswith("https://"):
+        raise DeploymentError(
+            f"{namespace}: live bank-agent rail subscription is empty"
+        )
+    if not settlement_url.startswith("http://") and not settlement_url.startswith(
+        "https://"
+    ):
         raise DeploymentError(f"{namespace}: live bank-agent settlement URL is invalid")
     deep_set(normalized, ("bankAgent", "serviceBusSubscription"), subscription)
     deep_set(normalized, ("bankAgent", "universalSettlementUrl"), settlement_url)
@@ -462,8 +527,12 @@ def normalize_values(values: dict[str, Any], state: dict[str, Any], namespace: s
         deep_set(normalized, ("bankAgent", "ingestorSecretKey"), ingestor_ref["key"])
     bus_ref = agent_secret_refs.get("EDGE_INSTRUCTION_BUS_URL")
     if bus_ref:
-        deep_set(normalized, ("bankAgent", "serviceBusConnectionSecret"), bus_ref["name"])
-        deep_set(normalized, ("bankAgent", "serviceBusConnectionSecretKey"), bus_ref["key"])
+        deep_set(
+            normalized, ("bankAgent", "serviceBusConnectionSecret"), bus_ref["name"]
+        )
+        deep_set(
+            normalized, ("bankAgent", "serviceBusConnectionSecretKey"), bus_ref["key"]
+        )
     token_ref = state["bankServer"]["secretRefs"].get("API_TOKEN")
     if token_ref:
         deep_set(normalized, ("bankServer", "apiTokenSecret"), token_ref["name"])
@@ -477,7 +546,9 @@ def validate_values(values: dict[str, Any], namespace: str) -> None:
     for component, path in VALUE_DIGEST_PATHS.items():
         digest = deep_get(values, path, "")
         if not isinstance(digest, str) or not DIGEST_RE.fullmatch(digest):
-            raise DeploymentError(f"{namespace}: {component} image is not immutable digest-pinned")
+            raise DeploymentError(
+                f"{namespace}: {component} image is not immutable digest-pinned"
+            )
     bank = values.get("bank")
     if not isinstance(bank, dict):
         raise DeploymentError(f"{namespace}: bank metadata missing")
@@ -500,7 +571,11 @@ def validate_values(values: dict[str, Any], namespace: str) -> None:
         if not str(deep_get(values, path, "")).strip():
             raise DeploymentError(f"{namespace}: {'/'.join(path)} missing")
     tls = deep_get(values, ("ingress", "tls"), [])
-    if not isinstance(tls, list) or not tls or not str((tls[0] or {}).get("secretName", "")).strip():
+    if (
+        not isinstance(tls, list)
+        or not tls
+        or not str((tls[0] or {}).get("secretName", "")).strip()
+    ):
         raise DeploymentError(f"{namespace}: ingress TLS secret missing")
 
 
@@ -541,9 +616,16 @@ def sync_values(context: str, slugs: list[str], write: bool) -> dict[str, Any]:
             "releaseSourceDriver": source_driver,
             "changed": changed,
             "written": bool(write and changed),
-            "digests": {component: state[component]["digest"] for component in VALUE_DIGEST_PATHS},
-            "railSubscription": deep_get(normalized, ("bankAgent", "serviceBusSubscription")),
-            "universalSettlementUrl": deep_get(normalized, ("bankAgent", "universalSettlementUrl")),
+            "digests": {
+                component: state[component]["digest"]
+                for component in VALUE_DIGEST_PATHS
+            },
+            "railSubscription": deep_get(
+                normalized, ("bankAgent", "serviceBusSubscription")
+            ),
+            "universalSettlementUrl": deep_get(
+                normalized, ("bankAgent", "universalSettlementUrl")
+            ),
         }
 
     unordered: dict[str, Any] = {}
@@ -568,7 +650,9 @@ def render_manifest(context: str, slug: str, values_path: Path) -> str:
         namespace,
     )
     rendered = require_success(proc, f"{slug} helm template")
-    forbidden = [token for token in (":latest", "NET_ADMIN", "replicas: 0") if token in rendered]
+    forbidden = [
+        token for token in (":latest", "NET_ADMIN", "replicas: 0") if token in rendered
+    ]
     if forbidden:
         raise DeploymentError(f"{slug}: forbidden manifest content {forbidden}")
     return rendered
@@ -582,9 +666,22 @@ def secret_requirements(values: dict[str, Any]) -> dict[str, set[str]]:
             return
         requirements.setdefault(str(secret_name), set()).add(str(key))
 
-    add(deep_get(values, ("bankServer", "apiTokenSecret")), deep_get(values, ("bankServer", "apiTokenSecretKey"), "api-token"))
-    add(deep_get(values, ("bankAgent", "ingestorSecret")), deep_get(values, ("bankAgent", "ingestorSecretKey"), "iciWebhookSecret"))
-    add(deep_get(values, ("bankAgent", "serviceBusConnectionSecret")), deep_get(values, ("bankAgent", "serviceBusConnectionSecretKey"), "serviceBusConnection"))
+    add(
+        deep_get(values, ("bankServer", "apiTokenSecret")),
+        deep_get(values, ("bankServer", "apiTokenSecretKey"), "api-token"),
+    )
+    add(
+        deep_get(values, ("bankAgent", "ingestorSecret")),
+        deep_get(values, ("bankAgent", "ingestorSecretKey"), "iciWebhookSecret"),
+    )
+    add(
+        deep_get(values, ("bankAgent", "serviceBusConnectionSecret")),
+        deep_get(
+            values,
+            ("bankAgent", "serviceBusConnectionSecretKey"),
+            "serviceBusConnection",
+        ),
+    )
     add(deep_get(values, ("ingress", "mtls", "clientCaSecret")), "ca.crt")
     tls = deep_get(values, ("ingress", "tls"), [])
     if isinstance(tls, list) and tls:
@@ -592,21 +689,32 @@ def secret_requirements(values: dict[str, Any]) -> dict[str, set[str]]:
         add((tls[0] or {}).get("secretName"), "tls.key")
     pairing_secret = deep_get(values, ("bankAgent", "pairingManifestSecret"))
     if pairing_secret:
-        add(pairing_secret, deep_get(values, ("bankAgent", "pairingManifestSecretKey"), "pairing.json"))
+        add(
+            pairing_secret,
+            deep_get(values, ("bankAgent", "pairingManifestSecretKey"), "pairing.json"),
+        )
     return requirements
 
 
-def verify_secret_prerequisites(context: str, slug: str, values: dict[str, Any]) -> list[dict[str, Any]]:
+def verify_secret_prerequisites(
+    context: str, slug: str, values: dict[str, Any]
+) -> list[dict[str, Any]]:
     namespace = BANKS[slug]
     evidence: list[dict[str, Any]] = []
     for secret_name, keys in sorted(secret_requirements(values).items()):
-        proc = kubectl(context, "get", "secret", secret_name, "-n", namespace, "-o", "json")
+        proc = kubectl(
+            context, "get", "secret", secret_name, "-n", namespace, "-o", "json"
+        )
         if proc.returncode != 0:
-            raise DeploymentError(f"{namespace}/{secret_name}: missing or unreadable prerequisite secret")
+            raise DeploymentError(
+                f"{namespace}/{secret_name}: missing or unreadable prerequisite secret"
+            )
         try:
             document = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            raise DeploymentError(f"{namespace}/{secret_name}: unreadable secret metadata") from exc
+            raise DeploymentError(
+                f"{namespace}/{secret_name}: unreadable secret metadata"
+            ) from exc
         present = set((document.get("data") or {}).keys())
         missing = sorted(keys - present)
         if missing:
@@ -630,10 +738,16 @@ def server_side_dry_run(context: str, namespace: str, manifest_path: Path) -> No
     require_success(proc, f"{namespace} server-side dry-run")
 
 
-def manifest_diff_evidence(context: str, namespace: str, manifest_path: Path) -> dict[str, Any]:
-    proc = kubectl(context, "diff", "-f", str(manifest_path), "-n", namespace, timeout=180)
+def manifest_diff_evidence(
+    context: str, namespace: str, manifest_path: Path
+) -> dict[str, Any]:
+    proc = kubectl(
+        context, "diff", "-f", str(manifest_path), "-n", namespace, timeout=180
+    )
     if proc.returncode not in (0, 1):
-        raise DeploymentError(f"{namespace} manifest diff failed: {(proc.stderr or proc.stdout)[-2000:]}")
+        raise DeploymentError(
+            f"{namespace} manifest diff failed: {(proc.stderr or proc.stdout)[-2000:]}"
+        )
     objects = []
     for line in proc.stdout.splitlines():
         if not line.startswith("diff -u -N "):
@@ -656,12 +770,20 @@ def helm_major_version() -> int:
     try:
         return int(version.split(".", 1)[0])
     except ValueError as exc:
-        raise DeploymentError(f"cannot determine Helm major version from {version!r}") from exc
+        raise DeploymentError(
+            f"cannot determine Helm major version from {version!r}"
+        ) from exc
 
 
-def helm_upgrade(context: str, slug: str, values_path: Path, *, take_ownership: bool = False) -> None:
+def helm_upgrade(
+    context: str, slug: str, values_path: Path, *, take_ownership: bool = False
+) -> None:
     namespace = BANKS[slug]
-    rollback_flags = ["--rollback-on-failure", "--wait"] if helm_major_version() >= 4 else ["--atomic", "--wait"]
+    rollback_flags = (
+        ["--rollback-on-failure", "--wait"]
+        if helm_major_version() >= 4
+        else ["--atomic", "--wait"]
+    )
     ownership_flags = ["--take-ownership"] if take_ownership else []
     proc = helm(
         context,
@@ -685,9 +807,21 @@ def helm_upgrade(context: str, slug: str, values_path: Path, *, take_ownership: 
     require_success(proc, f"{namespace} helm upgrade")
 
 
-def helm_release_state(context: str, namespace: str, *, required: bool = True) -> dict[str, Any]:
+def helm_release_state(
+    context: str, namespace: str, *, required: bool = True
+) -> dict[str, Any]:
     for driver in ("configmap", "secret"):
-        proc = helm(context, "list", "-n", namespace, "--filter", f"^{RELEASE}$", "-o", "json", driver=driver)
+        proc = helm(
+            context,
+            "list",
+            "-n",
+            namespace,
+            "--filter",
+            f"^{RELEASE}$",
+            "-o",
+            "json",
+            driver=driver,
+        )
         rows = json.loads(require_success(proc, f"{namespace} helm list") or "[]")
         if rows:
             row = rows[0]
@@ -695,18 +829,29 @@ def helm_release_state(context: str, namespace: str, *, required: bool = True) -
             return row
     if required:
         raise DeploymentError(f"{namespace}: Helm release absent")
-    return {"name": RELEASE, "namespace": namespace, "revision": "0", "status": "absent", "storageDriver": "none"}
+    return {
+        "name": RELEASE,
+        "namespace": namespace,
+        "revision": "0",
+        "status": "absent",
+        "storageDriver": "none",
+    }
 
 
 def verify_bank(context: str, slug: str, values: dict[str, Any]) -> dict[str, Any]:
     namespace = BANKS[slug]
     deployments = kubectl_json(context, "get", "deployments", "-n", namespace)
-    by_name = {item.get("metadata", {}).get("name"): item for item in deployments.get("items", [])}
+    by_name = {
+        item.get("metadata", {}).get("name"): item
+        for item in deployments.get("items", [])
+    }
     workload_evidence: dict[str, Any] = {}
     for component, deployment_name in WORKLOADS.items():
         deployment = by_name.get(deployment_name)
         if not deployment:
-            raise DeploymentError(f"{namespace}: verification missing {deployment_name}")
+            raise DeploymentError(
+                f"{namespace}: verification missing {deployment_name}"
+            )
         desired = int(deployment.get("spec", {}).get("replicas", 0))
         ready = int(deployment.get("status", {}).get("readyReplicas", 0))
         available = int(deployment.get("status", {}).get("availableReplicas", 0))
@@ -715,7 +860,11 @@ def verify_bank(context: str, slug: str, values: dict[str, Any]) -> dict[str, An
                 f"{namespace}/{deployment_name}: desired={desired} ready={ready} available={available}"
             )
         container = deployment["spec"]["template"]["spec"]["containers"][0]
-        repository = str(deep_get(values, tuple(VALUE_DIGEST_PATHS[component][:-1]) + ("repository",), ""))
+        repository = str(
+            deep_get(
+                values, tuple(VALUE_DIGEST_PATHS[component][:-1]) + ("repository",), ""
+            )
+        )
         if not repository:
             defaults = {
                 "edge": "korenetsacr.azurecr.io/korenet-edge",
@@ -727,7 +876,9 @@ def verify_bank(context: str, slug: str, values: dict[str, Any]) -> dict[str, An
         expected = f"{repository}@{deep_get(values, VALUE_DIGEST_PATHS[component])}"
         actual = str(container.get("image", ""))
         if actual != expected:
-            raise DeploymentError(f"{namespace}/{deployment_name}: image mismatch actual={actual} expected={expected}")
+            raise DeploymentError(
+                f"{namespace}/{deployment_name}: image mismatch actual={actual} expected={expected}"
+            )
         workload_evidence[component] = {
             "deployment": deployment_name,
             "desiredReplicas": desired,
@@ -759,12 +910,16 @@ def verify_bank(context: str, slug: str, values: dict[str, Any]) -> dict[str, An
             if endpoint.get("conditions", {}).get("ready") is not False
         )
         if count < 2:
-            raise DeploymentError(f"{namespace}/{service_name}: only {count} ready endpoint addresses")
+            raise DeploymentError(
+                f"{namespace}/{service_name}: only {count} ready endpoint addresses"
+            )
         endpoint_evidence[component] = count
 
     release = helm_release_state(context, namespace)
     if release.get("status") != "deployed":
-        raise DeploymentError(f"{namespace}: Helm release status is {release.get('status')}")
+        raise DeploymentError(
+            f"{namespace}: Helm release status is {release.get('status')}"
+        )
     return {
         "namespace": namespace,
         "helmRevision": release.get("revision"),
@@ -817,7 +972,9 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
-def prepare_plan(context: str, slugs: list[str], include_secret_preflight: bool) -> tuple[dict[str, Any], tempfile.TemporaryDirectory[str]]:
+def prepare_plan(
+    context: str, slugs: list[str], include_secret_preflight: bool
+) -> tuple[dict[str, Any], tempfile.TemporaryDirectory[str]]:
     temporary = tempfile.TemporaryDirectory(prefix="sa-bank-edge-stacks-")
     temp_root = Path(temporary.name)
 
@@ -831,7 +988,11 @@ def prepare_plan(context: str, slugs: list[str], include_secret_preflight: bool)
         rendered = render_manifest(context, slug, path)
         manifest_path = temp_root / f"{slug}.yaml"
         manifest_path.write_text(rendered, encoding="utf-8")
-        secrets = verify_secret_prerequisites(context, slug, values) if include_secret_preflight else []
+        secrets = (
+            verify_secret_prerequisites(context, slug, values)
+            if include_secret_preflight
+            else []
+        )
         server_side_dry_run(context, namespace, manifest_path)
         diff = manifest_diff_evidence(context, namespace, manifest_path)
         return slug, {
@@ -862,7 +1023,9 @@ def cmd_plan(args: argparse.Namespace) -> int:
     slugs = choose_banks(args.only)
     plan, temporary = prepare_plan(args.context, slugs, include_secret_preflight=True)
     with temporary:
-        evidence = write_evidence("plan", {"context": args.context, "banks": plan}, correlation_id)
+        evidence = write_evidence(
+            "plan", {"context": args.context, "banks": plan}, correlation_id
+        )
     summary = {
         slug: {
             "namespace": item["namespace"],
@@ -919,7 +1082,9 @@ def cmd_execute(args: argparse.Namespace) -> int:
                     ),
                     flush=True,
                 )
-            except Exception as exc:  # noqa: BLE001 - must capture complete rollout evidence
+            except (
+                Exception
+            ) as exc:  # noqa: BLE001 - must capture complete rollout evidence
                 current: dict[str, Any] = {}
                 try:
                     current = helm_release_state(args.context, namespace)
@@ -938,14 +1103,18 @@ def cmd_execute(args: argparse.Namespace) -> int:
     payload: dict[str, Any] = {"context": args.context, "banks": results}
     if failed:
         payload["failure"] = failed
-    evidence = write_evidence("execute" if not failed else "execute-failed", payload, correlation_id)
+    evidence = write_evidence(
+        "execute" if not failed else "execute-failed", payload, correlation_id
+    )
     output = {
         "evidence": str(evidence),
         "completedBanks": sorted(results),
     }
     if failed:
         output["failure"] = failed
-    emit_event("VERIFIED" if not failed else "TECHNICALLY BLOCKED", correlation_id, **output)
+    emit_event(
+        "VERIFIED" if not failed else "TECHNICALLY BLOCKED", correlation_id, **output
+    )
     return 0 if not failed else 10
 
 
@@ -957,31 +1126,50 @@ def cmd_verify(args: argparse.Namespace) -> int:
     for slug in slugs:
         values = read_yaml_file(config_path(slug))
         validate_values(values, BANKS[slug])
-        results[slug] = {"status": "VERIFIED", **verify_bank(args.context, slug, values)}
-    evidence = write_evidence("verify", {"context": args.context, "banks": results}, correlation_id)
+        results[slug] = {
+            "status": "VERIFIED",
+            **verify_bank(args.context, slug, values),
+        }
+    evidence = write_evidence(
+        "verify", {"context": args.context, "banks": results}, correlation_id
+    )
     emit_event("VERIFIED", correlation_id, evidence=str(evidence), banks=results)
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--context", default=DEFAULT_CONTEXT, help="kubectl context for the SA bank cluster")
+    parser.add_argument(
+        "--context",
+        default=DEFAULT_CONTEXT,
+        help="kubectl context for the SA bank cluster",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    sync = subparsers.add_parser("sync-values", help="reconcile repository values from live posture")
-    sync.add_argument("--write", action="store_true", help="write normalized values files")
+    sync = subparsers.add_parser(
+        "sync-values", help="reconcile repository values from live posture"
+    )
+    sync.add_argument(
+        "--write", action="store_true", help="write normalized values files"
+    )
     sync.add_argument("--only", nargs="*", help="restrict to bank slugs")
     sync.set_defaults(handler=cmd_sync)
 
-    plan = subparsers.add_parser("plan", help="validate, render, preflight and server-dry-run")
+    plan = subparsers.add_parser(
+        "plan", help="validate, render, preflight and server-dry-run"
+    )
     plan.add_argument("--only", nargs="*", help="restrict to bank slugs")
     plan.set_defaults(handler=cmd_plan)
 
-    execute = subparsers.add_parser("execute", help="perform atomic per-bank Helm rollouts")
+    execute = subparsers.add_parser(
+        "execute", help="perform atomic per-bank Helm rollouts"
+    )
     execute.add_argument("--only", nargs="*", help="restrict to bank slugs")
     execute.set_defaults(handler=cmd_execute)
 
-    verify = subparsers.add_parser("verify", help="verify current rollout health without changing state")
+    verify = subparsers.add_parser(
+        "verify", help="verify current rollout health without changing state"
+    )
     verify.add_argument("--only", nargs="*", help="restrict to bank slugs")
     verify.set_defaults(handler=cmd_verify)
     return parser
@@ -992,7 +1180,12 @@ def main() -> int:
     args = parser.parse_args()
     try:
         return int(args.handler(args))
-    except (DeploymentError, subprocess.TimeoutExpired, json.JSONDecodeError, yaml.YAMLError) as exc:
+    except (
+        DeploymentError,
+        subprocess.TimeoutExpired,
+        json.JSONDecodeError,
+        yaml.YAMLError,
+    ) as exc:
         correlation_id = str(uuid.uuid4())
         print(
             json.dumps(
