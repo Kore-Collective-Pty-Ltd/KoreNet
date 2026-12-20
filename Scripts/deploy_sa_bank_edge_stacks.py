@@ -18,6 +18,7 @@ secret material. It is a shadow-mode deployment reconciliation utility.
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -31,6 +32,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 import yaml
 
@@ -41,6 +44,18 @@ EVIDENCE_DIR = REPO_ROOT / "deployments" / "sovereign_evidence" / "sa_bank_edge_
 RELEASE = "korenet-edge"
 DEFAULT_CONTEXT = "aks-korenet-banks-southafricanorth"
 DIGEST_RE = re.compile(r"^sha256:[a-f0-9]{64}$")
+
+AZURE_MANAGEMENT_SCOPE = "https://management.azure.com/.default"
+AZURE_MANAGEMENT_ENDPOINT = "https://management.azure.com"
+AKS_API_VERSION = "2024-10-01"
+DEFAULT_SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+DEFAULT_RESOURCE_GROUP = "rg-korenet-banks-southafricanorth"
+DEFAULT_CLUSTER_NAME = "aks-korenet-banks-southafricanorth"
+
+# Set by ensure_kubeconfig() when the ambient kubeconfig lacks the target
+# context (for example inside the runbook-executor pod, which reaches the SA
+# bank cluster through a short-lived AKS user credential instead).
+KUBECONFIG_PATH: Path | None = None
 
 # slug, namespace. These are the twenty-one South African bank edge stacks
 # present in the southafricanorth bank cluster. Uganda and Eswatini desks are
@@ -135,30 +150,155 @@ def require_success(proc: subprocess.CompletedProcess[str], action: str) -> str:
     return proc.stdout
 
 
+def kubeconfig_prefix() -> list[str]:
+    return ["--kubeconfig", str(KUBECONFIG_PATH)] if KUBECONFIG_PATH else []
+
+
 def helm(
     context: str,
     *args: str,
     timeout: int = 300,
     driver: str = "configmap",
 ) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "HELM_DRIVER": driver}
+    if KUBECONFIG_PATH:
+        env["KUBECONFIG"] = str(KUBECONFIG_PATH)
     return run_cmd(
-        ["helm", "--kube-context", context, *args],
+        ["helm", *kubeconfig_prefix(), "--kube-context", context, *args],
         timeout=timeout,
-        env={**os.environ, "HELM_DRIVER": driver},
+        env=env,
     )
 
 
 def kubectl(context: str, *args: str, input_text: str | None = None, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    if KUBECONFIG_PATH:
+        env["KUBECONFIG"] = str(KUBECONFIG_PATH)
     return run_cmd(
-        ["kubectl", "--context", context, "--request-timeout=60s", *args],
+        ["kubectl", *kubeconfig_prefix(), "--context", context, "--request-timeout=60s", *args],
         input_text=input_text,
         timeout=timeout,
+        env=env,
     )
 
 
 def kubectl_json(context: str, *args: str) -> Any:
     proc = kubectl(context, *args, "-o", "json")
     return json.loads(require_success(proc, "kubectl " + " ".join(args)))
+
+
+def _aks_user_credential_url() -> str:
+    subscription_id = os.environ.get("SA_BANK_AKS_SUBSCRIPTION_ID", DEFAULT_SUBSCRIPTION_ID)
+    resource_group = os.environ.get("SA_BANK_AKS_RESOURCE_GROUP", DEFAULT_RESOURCE_GROUP)
+    cluster_name = os.environ.get("SA_BANK_AKS_CLUSTER_NAME", DEFAULT_CLUSTER_NAME)
+    for name, value in (
+        ("SA_BANK_AKS_SUBSCRIPTION_ID", subscription_id),
+        ("SA_BANK_AKS_RESOURCE_GROUP", resource_group),
+        ("SA_BANK_AKS_CLUSTER_NAME", cluster_name),
+    ):
+        if not value or not re.fullmatch(r"[A-Za-z0-9._()-]+", value):
+            raise DeploymentError(f"{name} contains invalid characters")
+    return (
+        f"{AZURE_MANAGEMENT_ENDPOINT}/subscriptions/{subscription_id}"
+        f"/resourceGroups/{resource_group}"
+        "/providers/Microsoft.ContainerService/managedClusters/"
+        f"{cluster_name}/listClusterUserCredential?api-version={AKS_API_VERSION}"
+    )
+
+
+def _validate_user_kubeconfig(kubeconfig: Path) -> None:
+    try:
+        document = yaml.safe_load(kubeconfig.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise DeploymentError("AKS returned an unreadable kubeconfig") from exc
+    if not isinstance(document, dict):
+        raise DeploymentError("AKS returned an invalid kubeconfig document")
+    users = document.get("users")
+    if not isinstance(users, list) or not users:
+        raise DeploymentError("AKS user kubeconfig contains no users")
+    for user in users:
+        if not isinstance(user, dict) or not isinstance(user.get("name"), str):
+            raise DeploymentError("AKS user kubeconfig contains an invalid user")
+        user_entry = user.get("user") or {}
+        if user_entry.get("client-certificate-data") or user_entry.get("client-key-data"):
+            raise DeploymentError("AKS user kubeconfig contains embedded privileged credentials")
+        if not (user_entry.get("exec") or user_entry.get("auth-provider")):
+            raise DeploymentError("AKS user kubeconfig has no executable authentication configuration")
+
+
+def acquire_aks_user_kubeconfig(destination: Path) -> Path:
+    """Fetch a short-lived AKS user kubeconfig via Workload Identity.
+
+    Mirrors the governed observers rollout: the executor pod holds no cluster
+    credential for the SA bank cluster, so it requests a user credential from
+    ARM and converts it to a kubelogin exec plugin.
+    """
+    try:
+        from azure.identity import DefaultAzureCredential
+    except ImportError as exc:
+        raise DeploymentError(
+            "azure-identity is required for AKS Workload Identity"
+        ) from exc
+
+    credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
+    try:
+        token = credential.get_token(AZURE_MANAGEMENT_SCOPE).token
+        request = Request(
+            _aks_user_credential_url(),
+            data=b"{}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise DeploymentError("AKS user credential acquisition failed") from exc
+    finally:
+        credential.close()
+
+    kubeconfigs = payload.get("kubeconfigs") if isinstance(payload, dict) else None
+    if not isinstance(kubeconfigs, list) or len(kubeconfigs) != 1:
+        raise DeploymentError("AKS returned an unexpected user credential response")
+    encoded = kubeconfigs[0].get("value")
+    if not isinstance(encoded, str) or not encoded:
+        raise DeploymentError("AKS user credential response contains no kubeconfig")
+    try:
+        destination.write_bytes(base64.b64decode(encoded, validate=True))
+    except (OSError, ValueError) as exc:
+        raise DeploymentError("AKS returned an invalid encoded kubeconfig") from exc
+
+    conversion = run_cmd(
+        [
+            "kubelogin",
+            "convert-kubeconfig",
+            "--login",
+            "workloadidentity",
+            "--kubeconfig",
+            str(destination),
+        ],
+        timeout=60,
+    )
+    if conversion.returncode != 0:
+        raise DeploymentError(f"kubelogin conversion failed: {conversion.stderr[-1000:]}")
+    destination.chmod(0o600)
+    _validate_user_kubeconfig(destination)
+    return destination
+
+
+def ensure_kubeconfig(context: str) -> None:
+    """Use the ambient kubeconfig when it already has the context; otherwise
+    acquire a short-lived AKS user kubeconfig for the SA bank cluster."""
+    global KUBECONFIG_PATH
+    if KUBECONFIG_PATH:
+        return
+    probe = run_cmd(["kubectl", "config", "get-contexts", "-o", "name"], timeout=30)
+    if probe.returncode == 0 and context in probe.stdout.split():
+        return
+    temp_dir = Path(tempfile.mkdtemp(prefix="sa-bank-kubeconfig-"))
+    KUBECONFIG_PATH = acquire_aks_user_kubeconfig(temp_dir / "kubeconfig")
 
 
 def deep_get(document: dict[str, Any], path: tuple[str, ...], default: Any = None) -> Any:
@@ -665,6 +805,7 @@ def write_evidence(mode: str, payload: dict[str, Any], correlation_id: str) -> P
 
 def cmd_sync(args: argparse.Namespace) -> int:
     correlation_id = str(uuid.uuid4())
+    ensure_kubeconfig(args.context)
     slugs = choose_banks(args.only)
     results = sync_values(args.context, slugs, write=args.write)
     evidence = write_evidence(
@@ -717,6 +858,7 @@ def prepare_plan(context: str, slugs: list[str], include_secret_preflight: bool)
 
 def cmd_plan(args: argparse.Namespace) -> int:
     correlation_id = str(uuid.uuid4())
+    ensure_kubeconfig(args.context)
     slugs = choose_banks(args.only)
     plan, temporary = prepare_plan(args.context, slugs, include_secret_preflight=True)
     with temporary:
@@ -737,6 +879,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_execute(args: argparse.Namespace) -> int:
     correlation_id = str(uuid.uuid4())
+    ensure_kubeconfig(args.context)
     slugs = choose_banks(args.only)
     plan, temporary = prepare_plan(args.context, slugs, include_secret_preflight=True)
     results: dict[str, Any] = {}
@@ -808,6 +951,7 @@ def cmd_execute(args: argparse.Namespace) -> int:
 
 def cmd_verify(args: argparse.Namespace) -> int:
     correlation_id = str(uuid.uuid4())
+    ensure_kubeconfig(args.context)
     slugs = choose_banks(args.only)
     results: dict[str, Any] = {}
     for slug in slugs:
