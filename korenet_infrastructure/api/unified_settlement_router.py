@@ -30,7 +30,7 @@ if str(_REPO_ROOT) not in sys.path:
 from unified_settlement.engine import (  # noqa: E402
     SettlementInstruction, UnifiedSettlementEngine)
 from unified_settlement.korenet_wiring import (  # noqa: E402
-    PostgresSettlementStore, build_engine)
+    SqlSettlementStore, build_engine)
 from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
 from unified_settlement.spec import load_spec  # noqa: E402
 
@@ -41,7 +41,7 @@ unified_settlement_router = APIRouter(
 
 _engine: Optional[UnifiedSettlementEngine] = None
 _bank_gateway: Any = None
-_store: Optional[PostgresSettlementStore] = None
+_store: Optional[SqlSettlementStore] = None
 
 
 def _spec():
@@ -60,10 +60,10 @@ def _gateway():
     return _bank_gateway
 
 
-def _state_store() -> PostgresSettlementStore:
+def _state_store() -> SqlSettlementStore:
     global _store
     if _store is None:
-        _store = PostgresSettlementStore()
+        _store = SqlSettlementStore()
     return _store
 
 
