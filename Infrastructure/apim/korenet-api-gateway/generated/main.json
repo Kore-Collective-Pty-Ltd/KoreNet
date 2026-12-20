@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "14665792223644740851"
+      "templateHash": "15507290777017874859"
     }
   },
   "definitions": {
@@ -246,6 +246,14 @@
         "input": {
           "apiIndex": "[copyIndex('ecosystemHeadOperations')]",
           "method": "HEAD"
+        }
+      },
+      {
+        "name": "partnerOperationMatrix",
+        "count": "[length(range(0, mul(length(variables('partnerPassThroughApis')), length(variables('operationMethods')))))]",
+        "input": {
+          "apiIndex": "[div(range(0, mul(length(variables('partnerPassThroughApis')), length(variables('operationMethods'))))[copyIndex('partnerOperationMatrix')], length(variables('operationMethods')))]",
+          "method": "[variables('operationMethods')[mod(range(0, mul(length(variables('partnerPassThroughApis')), length(variables('operationMethods'))))[copyIndex('partnerOperationMatrix')], length(variables('operationMethods')))]]"
         }
       }
     ],
@@ -1892,7 +1900,26 @@
     "ecosystemOperationMatrix": "[concat(variables('ecosystemGetOperations'), variables('ecosystemPostOperations'), variables('ecosystemPutOperations'), variables('ecosystemPatchOperations'), variables('ecosystemDeleteOperations'), variables('ecosystemOptionsOperations'), variables('ecosystemHeadOperations'))]",
     "apiPolicyXml": "<policies>\n  <inbound>\n    <base />\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <choose>\n      <when condition=\"@(context.Request.Method == &quot;GET&quot; &amp;&amp; (context.Request.Url.Path.EndsWith(&quot;/health&quot;) || context.Request.Url.Path.EndsWith(&quot;/healthz&quot;) || context.Request.Url.Path.EndsWith(&quot;/readyz&quot;)))\">\n        <rate-limit-by-key calls=\"{{korenet-rate-limit-calls}}\" renewal-period=\"{{korenet-rate-limit-renewal-period}}\" counter-key=\"@(context.Request.IpAddress)\" />\n      </when>\n      <otherwise>\n        <validate-jwt header-name=\"Authorization\" failed-validation-httpcode=\"401\" failed-validation-error-message=\"Unauthorized\" require-expiration-time=\"true\" require-scheme=\"Bearer\" require-signed-tokens=\"true\" output-token-variable-name=\"jwt\">\n          <issuer-signing-keys><key id=\"korenet-jwt-rs256\" n=\"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ\" e=\"AQAB\"/></issuer-signing-keys>\n          <audiences>\n            <audience>{{korenet-jwt-audience}}</audience>\n          </audiences>\n          <issuers>\n            <issuer>{{korenet-jwt-issuer}}</issuer>\n          </issuers>\n        </validate-jwt>\n        <rate-limit-by-key calls=\"{{korenet-rate-limit-calls}}\" renewal-period=\"{{korenet-rate-limit-renewal-period}}\" counter-key=\"@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)\" />\n      </otherwise>\n    </choose>\n    <set-backend-service base-url=\"{{korenet-unified-backend-url}}\" />\n    <set-header name=\"X-Forwarded-Proto\" exists-action=\"override\">\n      <value>https</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <forward-request timeout=\"120\" />\n  </backend>\n  <outbound>\n    <base />\n    <set-header name=\"X-KoreNet-API-Version\" exists-action=\"override\">\n      <value>v1</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-DotNet-Runtime\" exists-action=\"override\">\n      <value>{{korenet-dotnet-runtime-version}}</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Python-Runtime\" exists-action=\"override\">\n      <value>{{korenet-python-runtime-version}}</value>\n    </set-header>\n  </outbound>\n  <on-error>\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Gateway-Error\" exists-action=\"override\">\n      <value>true</value>\n    </set-header>\n    <send-request response-variable-name=\"gatewayErrorRelayResponse\">\n      <set-url>{{korenet-error-relay-url}}</set-url>\n      <set-method>POST</set-method>\n      <set-header name=\"Content-Type\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-header name=\"Accept\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-body>@{\n        var lastError = context.LastError;\n        var relayPayload = new Newtonsoft.Json.Linq.JObject();\n        relayPayload[\"correlationId\"] = context.RequestId.ToString();\n        relayPayload[\"timestampUtc\"] = DateTime.UtcNow.ToString(\"o\");\n        relayPayload[\"source\"] = \"apim\";\n        relayPayload[\"apiId\"] = context.Api != null ? context.Api.Id : null;\n        relayPayload[\"operationId\"] = context.Operation != null ? context.Operation.Id : null;\n        relayPayload[\"productId\"] = context.Product != null ? context.Product.Id : null;\n        relayPayload[\"statusCode\"] = context.Response != null ? context.Response.StatusCode.ToString() : null;\n        if (lastError != null)\n        {\n          var errorDetail = new Newtonsoft.Json.Linq.JObject();\n          errorDetail[\"source\"] = lastError.Source;\n          errorDetail[\"reason\"] = lastError.Reason;\n          errorDetail[\"message\"] = lastError.Message;\n          errorDetail[\"scope\"] = lastError.Scope;\n          relayPayload[\"lastError\"] = errorDetail;\n        }\n        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);\n      }</set-body>\n      <authentication-managed-identity resource=\"{{korenet-error-relay-token-resource}}\" />\n    </send-request>\n  </on-error>\n</policies>\n",
     "v13ApiPolicyXml": "<policies>\n  <inbound>\n    <base />\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <validate-jwt header-name=\"Authorization\" failed-validation-httpcode=\"401\" failed-validation-error-message=\"Unauthorized\" require-expiration-time=\"true\" require-scheme=\"Bearer\" require-signed-tokens=\"true\" output-token-variable-name=\"jwt\">\n      <issuer-signing-keys><key id=\"korenet-jwt-rs256\" n=\"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ\" e=\"AQAB\"/></issuer-signing-keys>\n      <audiences>\n        <audience>{{korenet-jwt-audience}}</audience>\n      </audiences>\n      <issuers>\n        <issuer>{{korenet-jwt-issuer}}</issuer>\n      </issuers>\n    </validate-jwt>\n    <rate-limit-by-key calls=\"{{korenet-rate-limit-calls}}\" renewal-period=\"{{korenet-rate-limit-renewal-period}}\" counter-key=\"@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)\" />\n    <set-backend-service base-url=\"{{korenet-v13-backend-url}}\" />\n    <rewrite-uri template=\"@(&quot;/api/v13&quot; + context.Request.Url.Path.Substring(context.Api.Path.Length + 1))\" copy-unmatched-params=\"true\" />\n    <set-header name=\"X-Forwarded-Proto\" exists-action=\"override\">\n      <value>https</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <forward-request timeout=\"120\" />\n  </backend>\n  <outbound>\n    <base />\n    <set-header name=\"X-KoreNet-API-Version\" exists-action=\"override\">\n      <value>v13</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Python-Runtime\" exists-action=\"override\">\n      <value>{{korenet-python-runtime-version}}</value>\n    </set-header>\n  </outbound>\n  <on-error>\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Gateway-Error\" exists-action=\"override\">\n      <value>true</value>\n    </set-header>\n    <send-request response-variable-name=\"gatewayErrorRelayResponse\">\n      <set-url>{{korenet-error-relay-url}}</set-url>\n      <set-method>POST</set-method>\n      <set-header name=\"Content-Type\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-header name=\"Accept\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-body>@{\n        var lastError = context.LastError;\n        var relayPayload = new Newtonsoft.Json.Linq.JObject();\n        relayPayload[\"correlationId\"] = context.RequestId.ToString();\n        relayPayload[\"timestampUtc\"] = DateTime.UtcNow.ToString(\"o\");\n        relayPayload[\"source\"] = \"apim\";\n        relayPayload[\"apiId\"] = context.Api != null ? context.Api.Id : null;\n        relayPayload[\"operationId\"] = context.Operation != null ? context.Operation.Id : null;\n        relayPayload[\"productId\"] = context.Product != null ? context.Product.Id : null;\n        relayPayload[\"statusCode\"] = context.Response != null ? context.Response.StatusCode.ToString() : null;\n        if (lastError != null)\n        {\n          var errorDetail = new Newtonsoft.Json.Linq.JObject();\n          errorDetail[\"source\"] = lastError.Source;\n          errorDetail[\"reason\"] = lastError.Reason;\n          errorDetail[\"message\"] = lastError.Message;\n          errorDetail[\"scope\"] = lastError.Scope;\n          relayPayload[\"lastError\"] = errorDetail;\n        }\n        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);\n      }</set-body>\n      <authentication-managed-identity resource=\"{{korenet-error-relay-token-resource}}\" />\n    </send-request>\n  </on-error>\n</policies>\n",
-    "ecosystemApiPolicyXml": "<policies>\n  <inbound>\n    <base />\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <validate-jwt header-name=\"Authorization\" failed-validation-httpcode=\"401\" failed-validation-error-message=\"Unauthorized\" require-expiration-time=\"true\" require-scheme=\"Bearer\" require-signed-tokens=\"true\" output-token-variable-name=\"jwt\">\n      <issuer-signing-keys><key id=\"korenet-jwt-rs256\" n=\"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ\" e=\"AQAB\"/></issuer-signing-keys>\n      <audiences>\n        <audience>{{korenet-jwt-audience}}</audience>\n      </audiences>\n      <issuers>\n        <issuer>{{korenet-jwt-issuer}}</issuer>\n      </issuers>\n    </validate-jwt>\n    <rate-limit-by-key calls=\"{{korenet-rate-limit-calls}}\" renewal-period=\"{{korenet-rate-limit-renewal-period}}\" counter-key=\"@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)\" />\n    <set-header name=\"X-Forwarded-Proto\" exists-action=\"override\">\n      <value>https</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <forward-request timeout=\"120\" />\n  </backend>\n  <outbound>\n    <base />\n    <set-header name=\"X-KoreNet-API-Version\" exists-action=\"override\">\n      <value>catalog-v1</value>\n    </set-header>\n  </outbound>\n  <on-error>\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Gateway-Error\" exists-action=\"override\">\n      <value>true</value>\n    </set-header>\n    <send-request response-variable-name=\"gatewayErrorRelayResponse\">\n      <set-url>{{korenet-error-relay-url}}</set-url>\n      <set-method>POST</set-method>\n      <set-header name=\"Content-Type\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-header name=\"Accept\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-body>@{\n        var lastError = context.LastError;\n        var relayPayload = new Newtonsoft.Json.Linq.JObject();\n        relayPayload[\"correlationId\"] = context.RequestId.ToString();\n        relayPayload[\"timestampUtc\"] = DateTime.UtcNow.ToString(\"o\");\n        relayPayload[\"source\"] = \"apim\";\n        relayPayload[\"apiId\"] = context.Api != null ? context.Api.Id : null;\n        relayPayload[\"operationId\"] = context.Operation != null ? context.Operation.Id : null;\n        relayPayload[\"productId\"] = context.Product != null ? context.Product.Id : null;\n        relayPayload[\"statusCode\"] = context.Response != null ? context.Response.StatusCode.ToString() : null;\n        if (lastError != null)\n        {\n          var errorDetail = new Newtonsoft.Json.Linq.JObject();\n          errorDetail[\"source\"] = lastError.Source;\n          errorDetail[\"reason\"] = lastError.Reason;\n          errorDetail[\"message\"] = lastError.Message;\n          errorDetail[\"scope\"] = lastError.Scope;\n          relayPayload[\"lastError\"] = errorDetail;\n        }\n        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);\n      }</set-body>\n      <authentication-managed-identity resource=\"{{korenet-error-relay-token-resource}}\" />\n    </send-request>\n  </on-error>\n</policies>\n"
+    "ecosystemApiPolicyXml": "<policies>\n  <inbound>\n    <base />\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <validate-jwt header-name=\"Authorization\" failed-validation-httpcode=\"401\" failed-validation-error-message=\"Unauthorized\" require-expiration-time=\"true\" require-scheme=\"Bearer\" require-signed-tokens=\"true\" output-token-variable-name=\"jwt\">\n      <issuer-signing-keys><key id=\"korenet-jwt-rs256\" n=\"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ\" e=\"AQAB\"/></issuer-signing-keys>\n      <audiences>\n        <audience>{{korenet-jwt-audience}}</audience>\n      </audiences>\n      <issuers>\n        <issuer>{{korenet-jwt-issuer}}</issuer>\n      </issuers>\n    </validate-jwt>\n    <rate-limit-by-key calls=\"{{korenet-rate-limit-calls}}\" renewal-period=\"{{korenet-rate-limit-renewal-period}}\" counter-key=\"@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)\" />\n    <set-header name=\"X-Forwarded-Proto\" exists-action=\"override\">\n      <value>https</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <forward-request timeout=\"120\" />\n  </backend>\n  <outbound>\n    <base />\n    <set-header name=\"X-KoreNet-API-Version\" exists-action=\"override\">\n      <value>catalog-v1</value>\n    </set-header>\n  </outbound>\n  <on-error>\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Gateway-Error\" exists-action=\"override\">\n      <value>true</value>\n    </set-header>\n    <send-request response-variable-name=\"gatewayErrorRelayResponse\">\n      <set-url>{{korenet-error-relay-url}}</set-url>\n      <set-method>POST</set-method>\n      <set-header name=\"Content-Type\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-header name=\"Accept\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-body>@{\n        var lastError = context.LastError;\n        var relayPayload = new Newtonsoft.Json.Linq.JObject();\n        relayPayload[\"correlationId\"] = context.RequestId.ToString();\n        relayPayload[\"timestampUtc\"] = DateTime.UtcNow.ToString(\"o\");\n        relayPayload[\"source\"] = \"apim\";\n        relayPayload[\"apiId\"] = context.Api != null ? context.Api.Id : null;\n        relayPayload[\"operationId\"] = context.Operation != null ? context.Operation.Id : null;\n        relayPayload[\"productId\"] = context.Product != null ? context.Product.Id : null;\n        relayPayload[\"statusCode\"] = context.Response != null ? context.Response.StatusCode.ToString() : null;\n        if (lastError != null)\n        {\n          var errorDetail = new Newtonsoft.Json.Linq.JObject();\n          errorDetail[\"source\"] = lastError.Source;\n          errorDetail[\"reason\"] = lastError.Reason;\n          errorDetail[\"message\"] = lastError.Message;\n          errorDetail[\"scope\"] = lastError.Scope;\n          relayPayload[\"lastError\"] = errorDetail;\n        }\n        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);\n      }</set-body>\n      <authentication-managed-identity resource=\"{{korenet-error-relay-token-resource}}\" />\n    </send-request>\n  </on-error>\n</policies>\n",
+    "partnerPassThroughPolicyXml": "<policies>\n  <inbound>\n    <base />\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <rewrite-uri template=\"@(&quot;/&quot; + context.Api.Path + context.Request.Url.Path)\" copy-unmatched-params=\"true\" />\n    <set-header name=\"Host\" exists-action=\"override\">\n      <value>korenet-apim.azure-api.net</value>\n    </set-header>\n    <set-header name=\"X-Forwarded-Proto\" exists-action=\"override\">\n      <value>https</value>\n    </set-header>\n  </inbound>\n  <backend>\n    <forward-request timeout=\"120\" />\n  </backend>\n  <outbound>\n    <base />\n    <set-header name=\"X-KoreNet-API-Version\" exists-action=\"override\">\n      <value>partner-passthrough</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Python-Runtime\" exists-action=\"override\">\n      <value>{{korenet-python-runtime-version}}</value>\n    </set-header>\n  </outbound>\n  <on-error>\n    <set-header name=\"X-Correlation-Id\" exists-action=\"skip\">\n      <value>@(Guid.NewGuid().ToString())</value>\n    </set-header>\n    <set-header name=\"X-KoreNet-Gateway-Error\" exists-action=\"override\">\n      <value>true</value>\n    </set-header>\n    <send-request response-variable-name=\"gatewayErrorRelayResponse\">\n      <set-url>{{korenet-error-relay-url}}</set-url>\n      <set-method>POST</set-method>\n      <set-header name=\"Content-Type\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-header name=\"Accept\" exists-action=\"override\">\n        <value>application/json</value>\n      </set-header>\n      <set-body>@{\n        var lastError = context.LastError;\n        var relayPayload = new Newtonsoft.Json.Linq.JObject();\n        relayPayload[\"correlationId\"] = context.RequestId.ToString();\n        relayPayload[\"timestampUtc\"] = DateTime.UtcNow.ToString(\"o\");\n        relayPayload[\"source\"] = \"apim\";\n        relayPayload[\"apiId\"] = context.Api != null ? context.Api.Id : null;\n        relayPayload[\"operationId\"] = context.Operation != null ? context.Operation.Id : null;\n        relayPayload[\"productId\"] = context.Product != null ? context.Product.Id : null;\n        relayPayload[\"statusCode\"] = context.Response != null ? context.Response.StatusCode.ToString() : null;\n        if (lastError != null)\n        {\n          var errorDetail = new Newtonsoft.Json.Linq.JObject();\n          errorDetail[\"source\"] = lastError.Source;\n          errorDetail[\"reason\"] = lastError.Reason;\n          errorDetail[\"message\"] = lastError.Message;\n          errorDetail[\"scope\"] = lastError.Scope;\n          relayPayload[\"lastError\"] = errorDetail;\n        }\n        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);\n      }</set-body>\n      <authentication-managed-identity resource=\"{{korenet-error-relay-token-resource}}\" />\n    </send-request>\n  </on-error>\n</policies>\n",
+    "partnerPassThroughBackendUrl": "https://korenet-apim.azure-api.net",
+    "partnerPassThroughApis": [
+      {
+        "id": "partner-settlement-boundary",
+        "path": "settlement",
+        "displayName": "Settlement Boundary (partner pass-through to korenet-apim)"
+      },
+      {
+        "id": "partner-sbc-connectivity",
+        "path": "sbc-connectivity",
+        "displayName": "Bank Gateway — KoreNet-Sovereign-Bank-Connectivity (partner pass-through to korenet-apim)"
+      },
+      {
+        "id": "partner-echo",
+        "path": "echo",
+        "displayName": "Echo API (partner pass-through to korenet-apim)"
+      }
+    ]
   },
   "resources": {
     "apiManagement": {
@@ -2484,6 +2511,121 @@
         "appInsightsLogger",
         "[format('catalogApis[{0}]', copyIndex())]"
       ]
+    },
+    "partnerApis": {
+      "copy": {
+        "name": "partnerApis",
+        "count": "[length(variables('partnerPassThroughApis'))]"
+      },
+      "type": "Microsoft.ApiManagement/service/apis",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}', parameters('apiManagementName'), variables('partnerPassThroughApis')[copyIndex()].id)]",
+      "properties": {
+        "apiRevision": "1",
+        "apiRevisionDescription": "M02 Phase 4 partner pass-through: proxies to korenet-apim so partner Ocp-Apim-Subscription-Key values, fleet JWT and LICK enforcement remain unchanged until native partner re-keying.",
+        "apiType": "http",
+        "description": "Partner-facing pass-through to korenet-apim during the M02 gateway.korenet.cloud cutover.",
+        "displayName": "[variables('partnerPassThroughApis')[copyIndex()].displayName]",
+        "path": "[variables('partnerPassThroughApis')[copyIndex()].path]",
+        "protocols": [
+          "https"
+        ],
+        "serviceUrl": "[variables('partnerPassThroughBackendUrl')]",
+        "subscriptionRequired": false
+      },
+      "dependsOn": [
+        "apiManagement"
+      ]
+    },
+    "partnerOperations": {
+      "copy": {
+        "name": "partnerOperations",
+        "count": "[length(variables('partnerOperationMatrix'))]"
+      },
+      "type": "Microsoft.ApiManagement/service/apis/operations",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}/{2}', parameters('apiManagementName'), variables('partnerPassThroughApis')[variables('partnerOperationMatrix')[copyIndex()].apiIndex].id, format('wildcard-{0}', toLower(variables('partnerOperationMatrix')[copyIndex()].method)))]",
+      "properties": {
+        "displayName": "[format('Wildcard {0}', variables('partnerOperationMatrix')[copyIndex()].method)]",
+        "description": "[format('Partner pass-through {0} operation.', variables('partnerOperationMatrix')[copyIndex()].method)]",
+        "method": "[variables('partnerOperationMatrix')[copyIndex()].method]",
+        "urlTemplate": "/*"
+      },
+      "dependsOn": [
+        "[format('partnerApis[{0}]', variables('partnerOperationMatrix')[copyIndex()].apiIndex)]"
+      ]
+    },
+    "partnerPolicies": {
+      "copy": {
+        "name": "partnerPolicies",
+        "count": "[length(variables('partnerPassThroughApis'))]"
+      },
+      "type": "Microsoft.ApiManagement/service/apis/policies",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}/{2}', parameters('apiManagementName'), variables('partnerPassThroughApis')[copyIndex()].id, 'policy')]",
+      "properties": {
+        "format": "rawxml",
+        "value": "[variables('partnerPassThroughPolicyXml')]"
+      },
+      "dependsOn": [
+        "errorRelayTokenResourceValue",
+        "errorRelayUrlValue",
+        "[format('partnerApis[{0}]', copyIndex())]",
+        "partnerOperations",
+        "pythonVersion"
+      ]
+    },
+    "partnerDiagnostics": {
+      "copy": {
+        "name": "partnerDiagnostics",
+        "count": "[length(variables('partnerPassThroughApis'))]"
+      },
+      "type": "Microsoft.ApiManagement/service/apis/diagnostics",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}/{2}', parameters('apiManagementName'), variables('partnerPassThroughApis')[copyIndex()].id, 'applicationinsights')]",
+      "properties": {
+        "alwaysLog": "allErrors",
+        "backend": {
+          "request": {
+            "headers": [
+              "X-Correlation-Id"
+            ]
+          },
+          "response": {
+            "headers": [
+              "X-Correlation-Id",
+              "X-KoreNet-Gateway-Error"
+            ]
+          }
+        },
+        "frontend": {
+          "request": {
+            "headers": [
+              "X-Correlation-Id"
+            ]
+          },
+          "response": {
+            "headers": [
+              "X-Correlation-Id",
+              "X-KoreNet-API-Version"
+            ]
+          }
+        },
+        "httpCorrelationProtocol": "W3C",
+        "logClientIp": false,
+        "loggerId": "[resourceId('Microsoft.ApiManagement/service/loggers', parameters('apiManagementName'), 'korenet-application-insights')]",
+        "metrics": true,
+        "operationNameFormat": "Name",
+        "sampling": {
+          "percentage": "[parameters('diagnosticSamplingPercentage')]",
+          "samplingType": "fixed"
+        },
+        "verbosity": "information"
+      },
+      "dependsOn": [
+        "appInsightsLogger",
+        "[format('partnerApis[{0}]', copyIndex())]"
+      ]
     }
   },
   "outputs": {
@@ -2494,6 +2636,10 @@
     "gatewayUrl": {
       "type": "string",
       "value": "[reference('apiManagement').gatewayUrl]"
+    },
+    "partnerPassThroughApiCount": {
+      "type": "int",
+      "value": "[length(variables('partnerPassThroughApis'))]"
     },
     "versionedApiPath": {
       "type": "string",
