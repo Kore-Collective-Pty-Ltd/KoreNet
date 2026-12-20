@@ -207,7 +207,7 @@ def test_certification_claims_are_never_set_true(monkeypatch):
 
 def test_identifier_columns_are_never_written():
     source = Path(tool.__file__).read_text(encoding="utf-8")
-    update_lines = [ln for ln in source.splitlines() if "UPDATE public." in ln]
+    update_lines = [ln for ln in source.splitlines() if "UPDATE fabric." in ln]
     assert update_lines, "expected an UPDATE statement"
     for line in update_lines:
         assert "isin =" not in line and "cusip =" not in line

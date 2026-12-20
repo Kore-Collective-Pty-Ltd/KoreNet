@@ -287,7 +287,7 @@ LOCAL_URL = "https://api.korenet.cloud/api"
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
-    login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
+    login_data = {"email": "eddy@korenet.vip", "password": "REDACTED_ROTATE"}
 
     # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = _w12_post(

@@ -6,7 +6,7 @@ namespace KoreNet.API.Tests;
 
 /// <summary>
 /// rail-events must be published to the Service Bus TOPIC "rail-events" on the signal
-/// namespace (korenet-servicebus) with no bond fallback; every other name routes as before.
+/// namespace (korenet-servicebus-premium) with no bond fallback; every other name routes as before.
 /// </summary>
 public sealed class ServiceBusEventPublisherRoutingTests
 {

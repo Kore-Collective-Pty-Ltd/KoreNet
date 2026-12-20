@@ -20,7 +20,7 @@ EncryptionService: Found key in config, length: 18
 EncryptionService: Key is not valid Base64, generating new key
 EncryptionService: Final key size: 32 bytes
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-sbus-alias.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]
       MessageBus: Connected to Azure Service Bus
 info: KoreNet.API.Services.Fleet.JsonFleetRegistry[0]
@@ -76,5 +76,5 @@ info: KoreOps.PNR.Module.Services.PnrErrorBusConsumerService[0]
 info: KoreOps.PNR.Module.Services.PnrErrorBusConsumerService[0]
       PnrErrorBusConsumerService subscribed to korenet-settlement-errors/pnr-error-consumer
 info: Common.Fabric.Messaging.MessageBus[0]
-      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-sbus-alias.servicebus.windows.net)
 info: Common.Fabric.Messaging.MessageBus[0]

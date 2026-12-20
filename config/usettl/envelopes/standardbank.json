@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/standardbank.json",
-      "sha256": "1fda6aa6a76421fcebf65abc10ddbab1c30195e3e57043c843f9e5e6fdb2d50c",
+      "sha256": "990829cc1cabc5d292302691715508deaf088e90bc27e4e50ab8a9a976064086",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "standardbank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "9751cc15-46de-5162-b46c-37272791733d",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "d363117c282a425ac194f01489ad47e21d6a7e7fc5b0142e43bb6981941cdcb7"
+  "eventId": "506b4896-cee5-540b-b273-ff3bfac9c8bc",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "92db375c96f357b1173da5cfb81888bcc27d133dee537a83e34af3cc86d63f1a"
 }

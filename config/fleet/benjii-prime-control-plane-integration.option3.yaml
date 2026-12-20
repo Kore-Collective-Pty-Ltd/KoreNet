@@ -462,7 +462,7 @@ executionPlan:
 
 successCriteria:
   - benjii_prime_control_plane_bound
-  - postgres_reads_only_via_mcp
+  - sql_reads_only_via_mcp
   - writes_only_via_fabric_gateway
   - self_hosted_github_actions_only
   - fleet_discoverable_and_routable

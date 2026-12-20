@@ -25,6 +25,9 @@ def _certified_live(entry):
         "tier": entry["tier"],
         "state": "Certified",
         "verification": "Verified",
+        "evidenceSource": "operator:fixture-submitter",
+        "mqsgaAuditId": "fixture-audit",
+        "independentVerifierRecorded": True,
         "unmetCriteria": [],
         "externalBlockers": [],
         "complianceFindings": [],
@@ -41,6 +44,13 @@ class OmegaCertificationTests(TestCase):
     def test_catalogue_ids_are_unique(self):
         ids = [e["catalogueId"] for e in CATALOGUE]
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 94)
+        new = [e for e in CATALOGUE if e.get("registeredService", True) is None]
+        self.assertEqual(new, [])
+        for entry in CATALOGUE[-3:]:
+            self.assertEqual(
+                gen.certify(entry, None)["certification"], gen.NOT_CERTIFIED
+            )
 
     def test_bindings_are_valid(self):
         self.assertEqual(gen.validate_bindings(BINDINGS, CATALOGUE, REGISTRY), [])
@@ -60,6 +70,54 @@ class OmegaCertificationTests(TestCase):
         self.assertEqual(
             gen.certify(entry, _certified_live(entry))["certification"], gen.CERTIFIED
         )
+
+    def test_probe_or_missing_provenance_never_certifies(self):
+        entry = CATALOGUE[0]
+        for source in (
+            "probe:fixture:digest",
+            "health-probe:fixture",
+            "operator:",
+            "operator:unknown",
+            "untrusted:fixture",
+            None,
+        ):
+            live = _certified_live(entry) | {"evidenceSource": source}
+            self.assertEqual(
+                gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED, source
+            )
+
+    def test_missing_audit_or_independent_verifier_never_certifies(self):
+        entry = CATALOGUE[0]
+        for missing in (
+            {"mqsgaAuditId": None},
+            {"mqsgaAuditId": "  "},
+            {"independentVerifierRecorded": None},
+            {"independentVerifierRecorded": False},
+            {"independentVerifierRecorded": "true"},
+        ):
+            live = _certified_live(entry) | missing
+            self.assertEqual(
+                gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED, missing
+            )
+
+    def test_capture_provenance_requires_distinct_known_identities(self):
+        evidence = {
+            "source": "operator:fixture-submitter",
+            "submittedBy": "fixture-submitter",
+            "verifiedBy": "fixture-verifier",
+        }
+        self.assertTrue(gen.independent_verifier_recorded(evidence))
+        for invalid in (
+            {"verifiedBy": "FIXTURE-SUBMITTER"},
+            {"verifiedBy": "unknown"},
+            {"verifiedBy": None},
+            {"submittedBy": None},
+            {"source": "probe:fixture:digest"},
+            {"source": "operator:another-submitter"},
+        ):
+            self.assertFalse(
+                gen.independent_verifier_recorded(evidence | invalid), invalid
+            )
 
     def test_asserted_evidence_never_certifies(self):
         entry = CATALOGUE[0]

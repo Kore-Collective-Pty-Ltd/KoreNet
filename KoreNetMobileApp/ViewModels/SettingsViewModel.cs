@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KoreNetMobileApp.Services;
@@ -7,6 +8,10 @@ namespace KoreNetMobileApp.ViewModels;
 public partial class SettingsViewModel : ObservableObject
 {
     private readonly IAuthenticationService _authService;
+    private readonly IServiceProvider _services;
+    private readonly IActingEntityService _entity;
+    private readonly IDeviceIntegrityService _deviceIntegrity;
+    private readonly Configuration.MobileEnvironmentConfig _env;
 
     [ObservableProperty]
     private bool _isBusy;
@@ -21,16 +26,71 @@ public partial class SettingsViewModel : ObservableObject
     private string _userRole = string.Empty;
 
     [ObservableProperty]
-    private string _appVersion = "7.7.7";
+    private string _appVersion = AppInfo.VersionString;
 
     [ObservableProperty]
     private string _buildVariant = "Release";
 
-    public SettingsViewModel(IAuthenticationService authService)
+    [ObservableProperty]
+    private string _environment = string.Empty;
+
+    [ObservableProperty]
+    private string _activeEntity = "None";
+
+    public ObservableCollection<Models.OrganisationContext> Organisations { get; } = new();
+
+    [ObservableProperty]
+    private Models.OrganisationContext? _selectedOrganisation;
+
+    [ObservableProperty]
+    private string _deviceIntegrityText = "Checking…";
+
+    public SettingsViewModel(IAuthenticationService authService, IServiceProvider services,
+        IActingEntityService entity, IDeviceIntegrityService deviceIntegrity,
+        Configuration.MobileEnvironmentConfig env)
     {
         _authService = authService;
+        _services = services;
+        _entity = entity;
+        _deviceIntegrity = deviceIntegrity;
+        _env = env;
+        _environment = env.Environment.ToString();
+        var signals = _deviceIntegrity.DetectSignals();
+        DeviceIntegrityText = signals.Count == 0
+            ? "No risk signals detected"
+            : $"Risk signals: {string.Join(", ", signals)}";
+        _entity.EntityChanged += (_, _) => RefreshEntityState();
         LoadUserInfo();
         LoadBuildVariant();
+        _ = LoadOrganisationsAsync();
+    }
+
+    private void RefreshEntityState()
+    {
+        Organisations.Clear();
+        foreach (var o in _entity.Organisations) Organisations.Add(o);
+        ActiveEntity = _entity.Current?.LegalName ?? "None";
+        SelectedOrganisation = _entity.Current;
+    }
+
+    private async Task LoadOrganisationsAsync()
+    {
+        var error = await _entity.LoadOrganisationsAsync();
+        RefreshEntityState();
+        if (error is not null)
+            ActiveEntity = "Unavailable";
+    }
+
+    partial void OnSelectedOrganisationChanged(Models.OrganisationContext? value)
+    {
+        if (value is null || value.Id == _entity.CurrentEntityId) return;
+        _ = SwitchEntityAsync(value);
+    }
+
+    private async Task SwitchEntityAsync(Models.OrganisationContext org)
+    {
+        var ok = await _entity.SelectAsync(org.Id);
+        if (!ok) await ShowAlert($"You are not entitled to act as {org.LegalName}.");
     }
 
     private async void LoadUserInfo()
@@ -66,8 +126,13 @@ public partial class SettingsViewModel : ObservableObject
             var success = await _authService.LogoutAsync();
             if (success)
             {
-                await ShowAlert("Logged out successfully");
-                await Shell.Current.GoToAsync("//login");
+                // Swap the root window back to the login screen.
+                if (Application.Current?.Windows.Count > 0)
+                    Application.Current.Windows[0].Page = _services.GetRequiredService<Views.LoginPage>();
+            }
+            else
+            {
+                await ShowAlert("Logout did not complete — your session may still be active on the server.");
             }
         }
         catch (Exception ex)
@@ -112,11 +177,9 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private async Task ShowAlert(string message)
+    private static Task ShowAlert(string message)
     {
-        if (Application.Current?.MainPage != null)
-        {
-            await Application.Current.MainPage.DisplayAlert("Settings", message, "OK");
-        }
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Settings", message, "OK");
     }
 }

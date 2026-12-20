@@ -18,6 +18,8 @@ import os
 import threading
 from typing import Any, Callable, Dict, List, Optional
 
+from factory import agent_certification as _acert
+from factory import competency as _competency
 from factory import credentials as _creds
 from factory.assessments import (
     AssessmentError,
@@ -40,6 +42,10 @@ from flask import Blueprint, abort, jsonify, request
 
 _LOG = logging.getLogger("koreacademy.factory_api")
 _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+_DEFAULT_AGENTS_DIR = os.path.join(_REPO_ROOT, ".github", "agents")
 PUBLIC_PATHS = ("/verify", "/api/academy/badges", "/api/academy/factory/status")
 
 _FILES = {
@@ -162,6 +168,7 @@ def create_blueprint(
     data_dir: str = _DATA_DIR,
     attempt_store=None,
     assessment_store=None,
+    agents_dir: Optional[str] = None,
 ) -> Blueprint:
     bp = Blueprint("factory_api", __name__)
     art = _Artefacts(data_dir)
@@ -170,6 +177,16 @@ def create_blueprint(
     _assess_store = assessment_store or MemoryAssessmentStore()
     proctor = ProctorService(_assess_store)
     viva = VivaService(_assess_store)
+    _competency_dir = agents_dir if agents_dir is not None else _DEFAULT_AGENTS_DIR
+    _competency_cache: Dict[str, Any] = {}
+    _competency_lock = threading.Lock()
+    _cert_backing = attempt_store if hasattr(attempt_store, "cert_all") else None
+    cert_authority = _acert.CertificationAuthority(
+        _acert.MssqlCertificationStore(_cert_backing)
+        if _cert_backing is not None
+        else _acert.CertificationStore(data_dir),
+        lick_key,
+    )
 
     def _courses_by_code() -> Dict[str, Dict]:
         return {c["course_code"]: c for c in art.courses()}
@@ -241,6 +258,27 @@ def create_blueprint(
         return {
             c["course_code"]: c.get("competency_outcomes", []) for c in art.courses()
         }
+
+    def _competency_report() -> Dict:
+        """Fleet agent competency evaluation (read-only, propose-only).
+
+        Built lazily from the frozen artefacts plus the on-disk agent
+        manifests; cached because the inputs are frozen per deployment.
+        """
+        with _competency_lock:
+            if "report" in _competency_cache:
+                return _competency_cache["report"]
+            manifests = _competency.scan_agent_manifests(_competency_dir)
+            report = _competency.build_competency_report(
+                registry_modules=art.get("registry").get("modules", []),
+                coverage_relations=art.get("coverage").get("relations", []),
+                manifests=manifests,
+                curriculum_version=art.get("curriculum")
+                .get("meta", {})
+                .get("curriculum_version"),
+            )
+            _competency_cache["report"] = report
+            return report
 
     # ------------------------------------------------------------- status
     @bp.route("/api/academy/factory/status")
@@ -515,6 +553,118 @@ def create_blueprint(
     @bp.route("/api/academy/factory/qa")
     def qa_get():
         return jsonify(art.get("qa"))
+
+    # ------------------------------------------------------ competency eval
+    @bp.route("/api/academy/competency")
+    def competency_fleet():
+        """Fleet-wide agent competency evaluation + gap report.
+
+        Read-only and propose-only: scores reflect curriculum coverage
+        evidence; recommendations never assign training or certify anyone.
+        """
+        return jsonify(_competency_report())
+
+    @bp.route("/api/academy/competency/<agent>")
+    def competency_agent(agent: str):
+        report = _competency_report()
+        wanted = agent.strip().lower()
+        for entry in report["agents"]:
+            if entry.get("agent") == wanted or (
+                entry.get("name") and entry["name"].lower() == wanted
+            ):
+                return jsonify(entry)
+        abort(404)
+
+    # ------------------------------------------- agent certification (W014)
+    def _cert_error(exc: _acert.CertificationError):
+        return jsonify({"error": exc.code, "detail": exc.message}), exc.http_status
+
+    def _agent_score(agent: str) -> Optional[float]:
+        """Look up the W013 competency score for an agent (slug or name)."""
+        wanted = agent.strip().lower()
+        for entry in _competency_report().get("agents", []):
+            if entry.get("agent") == wanted or (
+                entry.get("name") and entry["name"].lower() == wanted
+            ):
+                score = entry.get("score")
+                return float(score) if score is not None else None
+        return None
+
+    @bp.route("/api/academy/agent-certifications")
+    def agent_certs_list():
+        """Sovereign Agent Certification Authority records (read-only)."""
+        agent = request.args.get("agent")
+        return jsonify({"certifications": cert_authority.list(agent=agent)})
+
+    @bp.route("/api/academy/agent-certifications/<cert_id>")
+    def agent_cert_get(cert_id: str):
+        record = cert_authority.get(cert_id)
+        if record is None:
+            abort(404)
+        return jsonify(record)
+
+    @bp.route("/api/academy/agent-certifications/agent/<agent>")
+    def agent_certs_for(agent: str):
+        return jsonify({"agent": agent, "certifications": cert_authority.for_agent(agent)})
+
+    @bp.route("/api/academy/agent-certifications", methods=["POST"])
+    def agent_cert_issue():
+        """Issue an agent certification. Admin-only; certifier is the
+        authenticated caller (never the agent itself)."""
+        if not is_admin():
+            abort(403)
+        body = _body()
+        score = body.get("competencyScore")
+        if score is None and body.get("agent"):
+            score = _agent_score(str(body["agent"]))
+        try:
+            record = cert_authority.issue(
+                agent=str(body.get("agent", "")),
+                level=str(body.get("level", "")),
+                certifier=current_email(),
+                competency_score=score,
+                evidence_refs=list(body.get("evidenceRefs") or []),
+                authority_reference=str(body.get("authorityReference", "")),
+                curriculum_version=body.get("curriculumVersion"),
+            )
+        except _acert.CertificationError as exc:
+            return _cert_error(exc)
+        _emit(
+            "academy.agent_certification.issued",
+            {
+                "certificationId": record["certificationId"],
+                "agent": record["agent"],
+                "level": record["level"],
+                "certifier": record["certifier"],
+            },
+        )
+        return jsonify(record), 201
+
+    @bp.route(
+        "/api/academy/agent-certifications/<cert_id>/transition", methods=["POST"]
+    )
+    def agent_cert_transition(cert_id: str):
+        if not is_admin():
+            abort(403)
+        body = _body()
+        try:
+            record = cert_authority.transition(
+                cert_id,
+                to_status=str(body.get("toStatus", "")),
+                actor=current_email(),
+                reason=body.get("reason"),
+            )
+        except _acert.CertificationError as exc:
+            return _cert_error(exc)
+        _emit(
+            "academy.agent_certification.transition",
+            {
+                "certificationId": cert_id,
+                "status": record["status"],
+                "actor": current_email(),
+            },
+        )
+        return jsonify(record)
 
     @bp.route("/api/academy/factory/drift")
     def drift_get():
