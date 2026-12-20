@@ -647,6 +647,8 @@ smartcontract:
   enabled: true
 treasury:
   enabled: true
+nodedesk:
+  enabled: true
 sentinel:
   enabled: true
   replicaCount: 1
