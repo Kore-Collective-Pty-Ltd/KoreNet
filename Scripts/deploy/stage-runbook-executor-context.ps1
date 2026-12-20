@@ -140,11 +140,11 @@ Copy-RepoPath "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
 Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
 Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
 Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
-Copy-RepoPath "Scripts/rb_bank_pairing_nostro_classify_001.py"
-Copy-RepoPath "Scripts/rb_bank_vault_create_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_bank_vault_create_001.py"
 Copy-RepoPath "Scripts/rb_fnb_account_onboard_001.py"
-Copy-RepoPath "Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
-Copy-RepoPath "Scripts/rb_fnb_duplicate_pairing_retire_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py"
 Copy-RepoPath "Scripts/rb_fnb_kore_collective_account_pair_sync_001.py"
 Copy-RepoPath "Scripts/rb_health_restart_001.py"
 Copy-RepoPath "Scripts/rb_korepulse_rbac_apply_001.py"
@@ -204,10 +204,10 @@ $scriptFiles = @(
     "Scripts/execute_ingress_wave_runbook.py",
     "Scripts/rb_corridor_rescore_001.py",
     "Scripts/rb_golive_remediation_validate_001.py",
-    "Scripts/rb_koreid_registry_migrate_001.py",
+    "retired/pg-scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
     "Scripts/rb_force_settlement_m365_deploy_001.py",
-    "Scripts/rb_onboarding_backfill_purge_001.py",
+    "retired/pg-scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/governed_workflow_dispatch.py",
     "Scripts/rb_mcp_bob_first_deploy_001.py",
