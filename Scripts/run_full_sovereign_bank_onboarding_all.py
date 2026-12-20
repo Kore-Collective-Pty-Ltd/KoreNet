@@ -935,17 +935,11 @@ def _institutional_body(bank: Dict[str, Any]) -> Dict[str, Any]:
 
     }
 
-    # Signature interop note: the server-side contract for POST /api/onboard
-    # validates HMAC-SHA256-base64 over its own System.Text.Json re-serialization
-    # of the bound request object — a byte layout no off-platform client can
-    # reproduce (and hex-vs-base64 encoding diverges regardless). The server
-    # explicitly accepts an empty signature (ValidateSignatureAsync returns true
-    # for null/empty) with Bearer JWT authentication still enforced; that is the
-    # designed interop path and the one this script uses. Signing our own
-    # serialization instead guarantees a 401, as evidenced by the failed
-    # SOV-REVERIFY-20261219-DEUTSCHE run (institutionalSubmit: "Invalid payload
-    # signature").
-    body["signature"] = ""
+    # Signature contract (fixed server-side in PR #9390): the server validates
+    # HMAC-SHA256 hex over canonicalize(wire-body-minus-signature) + "\n" +
+    # timestamp, using the LICK HMAC key. _sign_body produces exactly that
+    # signature and _req transmits the canonical bytes it covers.
+    body["signature"] = _sign_body(body, ts)
 
     return body
 
