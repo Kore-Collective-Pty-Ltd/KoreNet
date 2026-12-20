@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
@@ -41,7 +43,11 @@ namespace KoreNet.API.Services.BankOnboarding
         {
             try
             {
-                var secret = _configuration["Onboarding:SigningSecret"] ?? _configuration["LICK:HmacSecret"] ?? "";
+                var secret = _configuration["Onboarding:SigningSecret"]
+                    ?? _configuration["LICK:HmacSecret"]
+                    ?? _configuration["LICK:HmacKey"]
+                    ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? "";
                 if (string.IsNullOrWhiteSpace(secret))
                 {
                     _logger.LogWarning("No signing secret configured, rejecting signature validation");
@@ -49,7 +55,7 @@ namespace KoreNet.API.Services.BankOnboarding
                 }
 
                 var dataToSign = $"{payload}\n{timestamp}";
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+                using var hmac = new HMACSHA256(DecodeKeyMaterial(secret));
                 var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
                 if (string.IsNullOrEmpty(signature) || signature.Length != computedHash.Length * 2)
                     return Task.FromResult(false);
@@ -66,6 +72,63 @@ namespace KoreNet.API.Services.BankOnboarding
             {
                 _logger.LogError(ex, "Signature validation error");
                 return Task.FromResult(false);
+            }
+        }
+
+        // Key material interop: the platform's off-platform signers (korenet_lick_client)
+        // base64-decode the secret when it is valid base64 and use raw UTF-8 otherwise.
+        // Both sides must derive identical bytes or every signature rejects.
+        internal static byte[] DecodeKeyMaterial(string secret)
+        {
+            var trimmed = secret.Trim();
+            try
+            {
+                return Convert.FromBase64String(trimmed);
+            }
+            catch (FormatException)
+            {
+                return Encoding.UTF8.GetBytes(trimmed);
+            }
+        }
+
+        // Canonical signing contract: parse the exact request bytes, excise the
+        // signature property (a payload cannot sign itself), and re-serialize the
+        // remaining properties compactly in document order — matching the platform
+        // LICK canonicalization (Common.Fabric.Security.LickHmac) and the off-platform
+        // Python canonicalize(). The HMAC then covers a layout both sides can actually
+        // reproduce, instead of System.Text.Json binding internals.
+        internal static string CanonicalizeForSigning(string rawBody)
+        {
+            if (string.IsNullOrWhiteSpace(rawBody))
+                return string.Empty;
+            try
+            {
+                using var doc = JsonDocument.Parse(rawBody);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                    return JsonSerializer.Serialize(doc.RootElement);
+                using var output = new MemoryStream();
+                using (var writer = new Utf8JsonWriter(output, new JsonWriterOptions
+                {
+                    // Python json.dumps(ensure_ascii=False) does not escape HTML-sensitive
+                    // or non-ASCII characters; the relaxed encoder keeps byte-identity
+                    // with the off-platform signer for payloads containing them.
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                }))
+                {
+                    writer.WriteStartObject();
+                    foreach (var prop in doc.RootElement.EnumerateObject())
+                    {
+                        if (string.Equals(prop.Name, "signature", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        prop.WriteTo(writer);
+                    }
+                    writer.WriteEndObject();
+                }
+                return Encoding.UTF8.GetString(output.ToArray());
+            }
+            catch (JsonException)
+            {
+                return rawBody.Trim();
             }
         }
 
