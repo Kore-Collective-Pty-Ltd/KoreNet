@@ -1288,7 +1288,19 @@ def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -
 
 def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                             correlation_id: str) -> dict[str, object]:
-    """Insert railsync.bank_agent_node rows via rails-provisioning service only."""
+    """Insert railsync.bank_agent_node rows via rails-provisioning service only.
+
+    Authenticates with the ServiceAuth scheme (X-Service-Name/X-Service-Key);
+    the key is read from the executor environment and never logged. Fails
+    closed when the credential is absent — registry writes never go out
+    unauthenticated.
+    """
+    service_name = os.environ.get("RAILS_PROVISIONING_SERVICE_NAME", "runbook-executor")
+    service_key = os.environ.get("RAILS_PROVISIONING_SERVICE_KEY", "")
+    if not service_key:
+        raise RuntimeError(
+            "RAILS_PROVISIONING_SERVICE_KEY is not configured on the executor — "
+            "registry provisioning refuses to call rails-provisioning unauthenticated")
     body = {
         "runbookId": next(k for k, v in BANKS.items() if v is bank),
         "correlationId": correlation_id,
@@ -1305,11 +1317,16 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                 "bank_id": bank.get("agentBankKey", bank["bankCode"].split("_")[0]),
                 "bank_name": bank["legalName"],
                 "bank_swift": bank["bic"],
+                "environment": "production",
+                "region": "southafricanorth",
+                "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+                "cluster": os.environ.get("SA_BANK_AKS_CLUSTER_NAME", DEFAULT_CLUSTER_NAME),
                 "namespace": bank["namespace"],
                 "capabilities": [
                     "OBSERVE_TRANSACTION", "RETRIEVE_STATEMENT",
                     "RETRIEVE_BALANCE", "ACKNOWLEDGE_EVENT", "RECONCILE",
                 ],
+                "schema_versions": ["rail.v1"],
                 "credential_reference": None,
                 "certificate_reference": None,
             }
@@ -1317,9 +1334,13 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
         ],
     }
     request = Request(
-        f"{endpoint.rstrip('/')}/rails/bank-agent-nodes",
+        f"{endpoint.rstrip('/')}/api/rails/bank-agent-nodes",
         data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "X-Service-Name": service_name,
+            "X-Service-Key": service_key,
+        },
         method="POST",
     )
     try:
