@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "16032486005693794428"
+      "templateHash": "14110529743150906016"
     }
   },
   "definitions": {
@@ -347,6 +347,19 @@
           "aliases": [
             "adminportal",
             "admin-backend"
+          ]
+        },
+        {
+          "id": "service-apex-elite",
+          "displayName": "KoreNet apex-elite API",
+          "path": "ecosystem/apex-elite",
+          "backendUrl": "https://apex.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "apex-elite",
+          "aliases": [
+            "apex-elite-console"
           ]
         },
         {
@@ -1128,6 +1141,19 @@
           ]
         },
         {
+          "id": "service-apex-elite",
+          "displayName": "KoreNet apex-elite API",
+          "path": "ecosystem/apex-elite",
+          "backendUrl": "https://apex.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "apex-elite",
+          "aliases": [
+            "apex-elite-console"
+          ]
+        },
+        {
           "id": "service-atomic-settlement",
           "displayName": "KoreNet atomic-settlement API",
           "path": "ecosystem/atomic-settlement",
@@ -1838,8 +1864,8 @@
       ],
       "coverage": {
         "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-        "publicServiceCount": 56,
-        "apiCount": 61,
+        "publicServiceCount": 57,
+        "apiCount": 62,
         "requiredClasses": [
           "unified",
           "fastapi",
