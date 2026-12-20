@@ -200,7 +200,7 @@ var apiPolicyXml = '''
       <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
-        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["correlationId"] = context.RequestId.ToString();
         relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
         relayPayload["source"] = "apim";
         relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
@@ -278,7 +278,7 @@ var v13ApiPolicyXml = '''
       <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
-        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["correlationId"] = context.RequestId.ToString();
         relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
         relayPayload["source"] = "apim";
         relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
@@ -351,7 +351,7 @@ var ecosystemApiPolicyXml = '''
       <set-body>@{
         var lastError = context.LastError;
         var relayPayload = new Newtonsoft.Json.Linq.JObject();
-        relayPayload["correlationId"] = context.CorrelationId;
+        relayPayload["correlationId"] = context.RequestId.ToString();
         relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
         relayPayload["source"] = "apim";
         relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
