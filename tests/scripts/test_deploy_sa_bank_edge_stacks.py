@@ -43,13 +43,18 @@ def valid_values():
             "universalSettlementUrl": "http://universal-settlement.korenet.svc.cluster.local:8080",
         },
         "gateway": {"image": {"digest": digest("c")}},
-        "database": {"host": "sql.example.database.windows.net", "username": "edge-absa"},
+        "database": {
+            "host": "sql.example.database.windows.net",
+            "username": "edge-absa",
+        },
         "ingress": {
             "mtls": {"clientCaSecret": "absa-client-ca"},
             "tls": [{"secretName": "absa-edge-tls"}],
         },
         "serviceAccount": {
-            "annotations": {"azure.workload.identity/client-id": "00000000-0000-4000-8000-000000000002"}
+            "annotations": {
+                "azure.workload.identity/client-id": "00000000-0000-4000-8000-000000000002"
+            }
         },
     }
 
@@ -65,7 +70,10 @@ def deployment(name, image, env=None, replicas=2, ready=2):
                         {
                             "name": name,
                             "image": image,
-                            "env": [{"name": key, "value": value} for key, value in (env or {}).items()],
+                            "env": [
+                                {"name": key, "value": value}
+                                for key, value in (env or {}).items()
+                            ],
                         }
                     ]
                 }
@@ -79,7 +87,9 @@ def workload_documents():
     deployments = {
         "items": [
             deployment("korenet-edge", "korenetsacr.azurecr.io/korenet-edge:7.7.8"),
-            deployment("korenet-edge-bank-server", "korenetsacr.azurecr.io/mcp/bank:7.7.8"),
+            deployment(
+                "korenet-edge-bank-server", "korenetsacr.azurecr.io/mcp/bank:7.7.8"
+            ),
             deployment(
                 "korenet-edge-bank-agent",
                 "korenetsacr.azurecr.io/bank-agent-node:7.7.7",
@@ -88,7 +98,10 @@ def workload_documents():
                     "UNIVERSAL_SETTLEMENT_URL": "http://universal-settlement.korenet.svc.cluster.local:8080",
                 },
             ),
-            deployment("korenet-edge-gateway", "korenetsacr.azurecr.io/korenet-edge-gateway:7.7.8"),
+            deployment(
+                "korenet-edge-gateway",
+                "korenetsacr.azurecr.io/korenet-edge-gateway:7.7.8",
+            ),
         ]
     }
     image_ids = {
@@ -187,7 +200,10 @@ def test_normalize_rejects_empty_live_subscription():
 def test_secret_requirements_cover_runtime_secret_keys_without_values():
     requirements = MODULE.secret_requirements(valid_values())
     assert requirements["absa-bank-api-token"] == {"api-token"}
-    assert requirements["edge-gateway-secrets"] == {"webhook-secret", "serviceBusConnection"}
+    assert requirements["edge-gateway-secrets"] == {
+        "webhook-secret",
+        "serviceBusConnection",
+    }
     assert requirements["absa-client-ca"] == {"ca.crt"}
     assert requirements["absa-edge-tls"] == {"tls.crt", "tls.key"}
 
@@ -205,7 +221,9 @@ def test_helm_commands_force_configmap_release_driver(monkeypatch):
     assert captured["env"]["HELM_DRIVER"] == "configmap"
 
 
-def test_helm_v4_upgrade_uses_rollback_wait_server_side_and_force(monkeypatch, tmp_path):
+def test_helm_v4_upgrade_uses_rollback_wait_server_side_and_force(
+    monkeypatch, tmp_path
+):
     captured = {}
 
     def fake_run(args, **kwargs):
@@ -230,7 +248,13 @@ def test_release_state_prefers_configmap_and_falls_back_to_secret(monkeypatch):
 
     def fake_helm(context, *args, **kwargs):
         calls.append(kwargs.get("driver", "configmap"))
-        stdout = "[]" if len(calls) == 1 else json.dumps([{"name": "korenet-edge", "revision": "6", "status": "deployed"}])
+        stdout = (
+            "[]"
+            if len(calls) == 1
+            else json.dumps(
+                [{"name": "korenet-edge", "revision": "6", "status": "deployed"}]
+            )
+        )
         return type("Result", (), {"returncode": 0, "stdout": stdout, "stderr": ""})()
 
     monkeypatch.setattr(MODULE, "helm", fake_helm)
@@ -243,7 +267,9 @@ def test_absent_release_can_bootstrap_when_not_required(monkeypatch):
     monkeypatch.setattr(
         MODULE,
         "helm",
-        lambda *args, **kwargs: type("Result", (), {"returncode": 0, "stdout": "[]", "stderr": ""})(),
+        lambda *args, **kwargs: type(
+            "Result", (), {"returncode": 0, "stdout": "[]", "stderr": ""}
+        )(),
     )
     state = MODULE.helm_release_state("ctx", "bank-new", required=False)
     assert state["storageDriver"] == "none"
@@ -255,7 +281,9 @@ def test_render_rejects_forbidden_manifest_content(monkeypatch, tmp_path):
         MODULE,
         "helm",
         lambda *args, **kwargs: type(
-            "Result", (), {"returncode": 0, "stdout": "image: repo:latest", "stderr": ""}
+            "Result",
+            (),
+            {"returncode": 0, "stdout": "image: repo:latest", "stderr": ""},
         )(),
     )
     values_path = tmp_path / "values.yaml"
