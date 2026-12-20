@@ -150,7 +150,7 @@ var apiPolicyXml = '''
       </when>
       <otherwise>
         <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
-          <openid-config url="{{korenet-openid-configuration-url}}" />
+          <issuer-signing-keys>{"keys":[{"kty":"RSA","n":"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ","e":"AQAB","kid":"korenet-jwt-rs256","alg":"RS256","use":"sig"}]}</issuer-signing-keys>
           <audiences>
             <audience>{{korenet-jwt-audience}}</audience>
           </audiences>
@@ -232,7 +232,7 @@ var v13ApiPolicyXml = '''
       <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
     <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
-      <openid-config url="{{korenet-openid-configuration-url}}" />
+      <issuer-signing-keys>{"keys":[{"kty":"RSA","n":"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ","e":"AQAB","kid":"korenet-jwt-rs256","alg":"RS256","use":"sig"}]}</issuer-signing-keys>
       <audiences>
         <audience>{{korenet-jwt-audience}}</audience>
       </audiences>
@@ -310,7 +310,7 @@ var ecosystemApiPolicyXml = '''
       <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
     <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
-      <openid-config url="{{korenet-openid-configuration-url}}" />
+      <issuer-signing-keys>{"keys":[{"kty":"RSA","n":"qhK5T_5t40y3cB6X9Mm8nQ6TGGDwEB4yVt6bTQRff7GuZVIwZ_wxVmIKTLNfKUXxJktldyLsVDRl4NDVS5wg5-l8veAsKj6AJFZR6_krKbRM0eFfN-MHQ_jHac74rzgwyRR5atg48iEU-uxttj1BulYhvkv_8YRhwSTUn94CdytSCsj9PsItvvGoUNn2M120_yJEzHj7MvHUVZSmCQApJnCBgTOvbBEtWSYpHL0A1U7khZlJdyJojOQ_C61o5GSlxEaoyMyO2QNk-FWx0Vbuo4YhY496A8YfmyweL_js8WmODwTtM6VsUAsVXQKpRbf16LS7bNwAUDuA83gaQp9VWQ","e":"AQAB","kid":"korenet-jwt-rs256","alg":"RS256","use":"sig"}]}</issuer-signing-keys>
       <audiences>
         <audience>{{korenet-jwt-audience}}</audience>
       </audiences>
