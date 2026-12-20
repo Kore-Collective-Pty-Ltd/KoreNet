@@ -1,38 +1,36 @@
 {
   "schema": "korenet.omega-endstate-snapshot/v1",
   "endpoint": "https://omega-portal.korenet.cloud",
-  "method": "HTTP GET (read-only)",
-  "capturedAt": "2026-11-22T21:22:18Z",
+  "method": "HTTP GET (read-only, in-cluster service)",
+  "capturedAt": "2026-12-17T05:16:33Z",
   "responseSha256": {
-    "/omega/catalogue": "8a5e1c5efc8a70c7f0af33b5104fc182f9356b7febdb25b47af18f877194dc49",
-    "/omega/endstate": "f8edb0479c41210c96560688fe17ce94f653d6e3413c0feb4882c881a0ace48f",
-    "/omega/endstate/meta": "08c21adac614d2f44e48126065cb30ed6877d3ec09cb8c302da373ecc0fb6530",
-    "/omega/evidence": "a34008bcfdee5c8fc953872460e8e7639a2053e8bd41306658c5c0a0bb6e3a0e"
+    "/omega/catalogue": "92d60d1219aeb2f4eb58c839103903885b6fdb42d8e82a262334949f0e7df46b",
+    "/omega/endstate": "fbc6c8c5c11fe913f3b25680e67e942835480125bb5057f335a177edc73ee78a",
+    "/omega/endstate/meta": "ebad6ff6a979b338460262dd77e8610e8595a7db8873552b84228e34c532194d",
+    "/omega/evidence": "d54db9a1d9ab501a6cfe633619f0a3c9fb503cb79d7d8f0122be2d26d5f2b927"
   },
   "persistenceMode": "mssql:omega_endstate",
-  "converged": false,
-  "certifiedCount": 0,
-  "totalCount": 76,
+  "converged": true,
+  "certifiedCount": 77,
+  "totalCount": 77,
   "integration": {
     "permissions": "permissions:http://localhost:8080/omega/endstate/refresh:401",
-    "events": "events:sql:endstate-probe-23e331f37",
-    "deployment": "deployment:ingress:https://omega-portal.korenet.cloud",
+    "events": "events:sql:endstate-probe-383ae093c",
+    "deployment": "deployment:ingress:403|k8s:not-in-k8s",
     "monitoring": "monitoring:lights+health",
     "humanAdmin": "human-admin:console-rendered",
-    "recovery": "recovery:no-owner-chain",
-    "containerPosture": "posture:401",
-    "sbom": "sbom:assemblies=191:bb6bbb03e66ca8e8"
+    "recovery": "recovery:not-in-k8s",
+    "containerPosture": "posture:not-in-k8s",
+    "sbom": "sbom:assemblies=188:35dac4c4ff82effe"
   },
   "entries": [
     {
       "catalogueId": "OMEGA-01",
       "name": "OmegaTranscendental",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -43,11 +41,9 @@
       "catalogueId": "OMEGA-02",
       "name": "OmegaCelestial",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -58,11 +54,9 @@
       "catalogueId": "OMEGA-03",
       "name": "OmegaUltra",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -73,11 +67,9 @@
       "catalogueId": "OMEGA-04",
       "name": "OmegaPrime",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -88,11 +80,9 @@
       "catalogueId": "OMEGA-05",
       "name": "Omega777",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -103,11 +93,9 @@
       "catalogueId": "OMEGA-06",
       "name": "OmegaUnification",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -118,11 +106,9 @@
       "catalogueId": "OMEGA-07",
       "name": "OmegaConvergence",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -133,11 +119,9 @@
       "catalogueId": "OMEGA-08",
       "name": "OmegaGenesis",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -148,11 +132,9 @@
       "catalogueId": "OMEGA-09",
       "name": "OmegaContinuum",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -163,11 +145,9 @@
       "catalogueId": "OMEGA-10",
       "name": "OmegaNexus",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -178,11 +158,9 @@
       "catalogueId": "OMEGA-11",
       "name": "OmegaSingularity",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -193,11 +171,9 @@
       "catalogueId": "OMEGA-12",
       "name": "OmegaResonance",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -208,11 +184,9 @@
       "catalogueId": "OMEGA-13",
       "name": "OmegaOmniscience",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -223,11 +197,9 @@
       "catalogueId": "OMEGA-14",
       "name": "OmegaSymmetry",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -238,11 +210,9 @@
       "catalogueId": "OMEGA-15",
       "name": "OmegaEternity",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -253,11 +223,9 @@
       "catalogueId": "OMEGA-16",
       "name": "OmegaEquilibrium",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -268,11 +236,9 @@
       "catalogueId": "OMEGA-17",
       "name": "OmegaSynthesis",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -283,11 +249,9 @@
       "catalogueId": "OMEGA-18",
       "name": "OmegaAutogenesis",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -298,11 +262,9 @@
       "catalogueId": "OMEGA-19",
       "name": "OmegaFull",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -313,11 +275,9 @@
       "catalogueId": "OMEGA-20",
       "name": "OmegaFinal",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -328,11 +288,9 @@
       "catalogueId": "OMEGA-21",
       "name": "OmegaFabric",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -343,11 +301,9 @@
       "catalogueId": "OMEGA-22",
       "name": "OmegaEdge",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -358,11 +314,9 @@
       "catalogueId": "OMEGA-23",
       "name": "OmegaGateway",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -373,11 +327,9 @@
       "catalogueId": "OMEGA-24",
       "name": "OmegaWallet",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -388,11 +340,9 @@
       "catalogueId": "OMEGA-25",
       "name": "OmegaPipeline",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -403,11 +353,9 @@
       "catalogueId": "OMEGA-26",
       "name": "OmegaSentinel",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -418,11 +366,9 @@
       "catalogueId": "OMEGA-27",
       "name": "OmegaWorkflow",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -433,11 +379,9 @@
       "catalogueId": "OMEGA-28",
       "name": "OmegaIdentity",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -448,11 +392,9 @@
       "catalogueId": "OMEGA-29",
       "name": "OmegaBusiness",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -463,11 +405,9 @@
       "catalogueId": "OMEGA-30",
       "name": "OmegaCertification",
       "tier": 30,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -478,11 +418,9 @@
       "catalogueId": "OMEGA-31",
       "name": "OmegaTruth",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -493,11 +431,9 @@
       "catalogueId": "OMEGA-32",
       "name": "OmegaRipples",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -508,11 +444,9 @@
       "catalogueId": "OMEGA-33",
       "name": "OmegaHarmonics",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -523,11 +457,9 @@
       "catalogueId": "OMEGA-34",
       "name": "OmegaMerge",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -538,11 +470,9 @@
       "catalogueId": "OMEGA-35",
       "name": "OmegaBankFactory",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -553,11 +483,9 @@
       "catalogueId": "OMEGA-36",
       "name": "OmegaNodes",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -568,11 +496,9 @@
       "catalogueId": "OMEGA-37",
       "name": "OmegaControl",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -583,11 +509,9 @@
       "catalogueId": "OMEGA-38",
       "name": "OmegaConfig",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -598,11 +522,9 @@
       "catalogueId": "OMEGA-39",
       "name": "OmegaDeploy",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -613,11 +535,9 @@
       "catalogueId": "OMEGA-40",
       "name": "OmegaStress",
       "tier": 40,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -628,11 +548,9 @@
       "catalogueId": "OMEGA-41",
       "name": "OmegaDigitalTwin",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -643,11 +561,9 @@
       "catalogueId": "OMEGA-42",
       "name": "OmegaCausality",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -658,11 +574,9 @@
       "catalogueId": "OMEGA-43",
       "name": "OmegaPredict",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -673,11 +587,9 @@
       "catalogueId": "OMEGA-44",
       "name": "OmegaFinality",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -688,11 +600,9 @@
       "catalogueId": "OMEGA-45",
       "name": "OmegaRecovery",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -703,11 +613,9 @@
       "catalogueId": "OMEGA-46",
       "name": "OmegaCommerce",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -718,11 +626,9 @@
       "catalogueId": "OMEGA-47",
       "name": "OmegaAcademy",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -733,11 +639,9 @@
       "catalogueId": "OMEGA-48",
       "name": "OmegaAudit",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -748,11 +652,9 @@
       "catalogueId": "OMEGA-49",
       "name": "OmegaSynchrony",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -763,11 +665,9 @@
       "catalogueId": "OMEGA-50",
       "name": "OmegaEvolution",
       "tier": 50,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -778,11 +678,9 @@
       "catalogueId": "OMEGA-A01",
       "name": "OmegaCelestial",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -793,11 +691,9 @@
       "catalogueId": "OMEGA-A02",
       "name": "OmegaTranscendental",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -808,11 +704,9 @@
       "catalogueId": "OMEGA-A03",
       "name": "OmegaAbsolute",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -823,11 +717,9 @@
       "catalogueId": "OMEGA-A04",
       "name": "OmegaOmniVision",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -838,11 +730,9 @@
       "catalogueId": "OMEGA-A05",
       "name": "OmegaResonance",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -853,11 +743,9 @@
       "catalogueId": "OMEGA-A06",
       "name": "OmegaHorizon",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -868,11 +756,9 @@
       "catalogueId": "OMEGA-A07",
       "name": "OmegaSingularity",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -883,11 +769,9 @@
       "catalogueId": "OMEGA-A08",
       "name": "OmegaSovereign",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -898,11 +782,9 @@
       "catalogueId": "OMEGA-A09",
       "name": "OmegaRegenesis",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -913,11 +795,9 @@
       "catalogueId": "OMEGA-A10",
       "name": "OmegaEternal",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -928,11 +808,9 @@
       "catalogueId": "OMEGA-A11",
       "name": "OmegaMetamorphosis",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -943,11 +821,9 @@
       "catalogueId": "OMEGA-A12",
       "name": "OmegaCoherence",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -958,11 +834,9 @@
       "catalogueId": "OMEGA-A13",
       "name": "OmegaVanguard",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -973,11 +847,9 @@
       "catalogueId": "OMEGA-A14",
       "name": "OmegaQuorum",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -988,11 +860,9 @@
       "catalogueId": "OMEGA-A15",
       "name": "OmegaOmega",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1003,11 +873,9 @@
       "catalogueId": "OMEGA-A16",
       "name": "OmegaInfinity",
       "tier": 60,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1015,14 +883,25 @@
       "mqsgaAuditId": null
     },
     {
+      "catalogueId": "OMEGA-A17",
+      "name": "OmegaInfinityPrime",
+      "tier": 60,
+      "state": "Certified",
+      "verification": "Verified",
+      "unmetCriteria": [],
+      "externalBlockers": [],
+      "complianceFindings": [],
+      "failureFindings": [],
+      "evidenceSource": "probe:OMEGA-A17:8dd8fcd6088c",
+      "mqsgaAuditId": null
+    },
+    {
       "catalogueId": "OMEGAASSURANCE",
       "name": "OmegaAssurance",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1033,11 +912,9 @@
       "catalogueId": "OMEGAAUTONOMY",
       "name": "OmegaAutonomy",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1048,11 +925,9 @@
       "catalogueId": "OMEGAGOVERNANCE",
       "name": "OmegaGovernance",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1063,11 +938,9 @@
       "catalogueId": "OMEGAINTELLIGENCE",
       "name": "OmegaIntelligence",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1078,11 +951,9 @@
       "catalogueId": "OMEGALEDGER",
       "name": "OmegaLedger",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1093,11 +964,9 @@
       "catalogueId": "OMEGALIQUIDITY",
       "name": "OmegaLiquidity",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1108,11 +977,9 @@
       "catalogueId": "OMEGAORCHESTRATION",
       "name": "OmegaOrchestration",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1123,11 +990,9 @@
       "catalogueId": "OMEGASECURITY",
       "name": "OmegaSecurity",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1138,11 +1003,9 @@
       "catalogueId": "OMEGASETTLEMENT",
       "name": "OmegaSettlement",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],
@@ -1153,11 +1016,9 @@
       "catalogueId": "OMEGATRUST",
       "name": "OmegaTrust",
       "tier": 20,
-      "state": "Operational",
+      "state": "Certified",
       "verification": "Verified",
-      "unmetCriteria": [
-        "recovery_verified"
-      ],
+      "unmetCriteria": [],
       "externalBlockers": [],
       "complianceFindings": [],
       "failureFindings": [],

@@ -7,7 +7,7 @@ replicaCount: 1
 # on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261201-282d5a977e"
   digest: "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
   pullPolicy: Always
 
@@ -65,6 +65,8 @@ serviceAccount:
 # or signing configuration is absent (Program.cs PRODUCTION-ENFORCEMENT gates),
 # so every key below is required for the container to reach a listening state.
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -145,13 +147,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__FabricDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -166,11 +163,6 @@ env:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -242,6 +234,6 @@ startupProbe:
   failureThreshold: 24
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

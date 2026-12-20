@@ -22,7 +22,7 @@ contract:
 
 fixedScope:
   resourceGroup: korenetprod
-  serviceBusNamespace: korenet-servicebus
+  serviceBusNamespace: korenet-servicebus-premium
   topic: search-events
   identity: uami-korenet-default-sb
   federatedCredential: fc-default-search-events

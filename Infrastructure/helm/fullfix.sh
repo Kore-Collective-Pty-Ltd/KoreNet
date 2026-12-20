@@ -14,7 +14,7 @@ SERVICE_ENDPOINT="${SERVICE_ENDPOINT:-https://api.korenet.cloud}"
 # resolved at runtime from Azure Key Vault `koreconfigsa`.
 DB_ENDPOINT="${DB_ENDPOINT:-Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=korenet_admin;Encrypt=True;TrustServerCertificate=False}"
 REDIS_ENDPOINT="${REDIS_ENDPOINT:-korenet-redis.redis.cache.windows.net:6380}"
-SERVICEBUS_ENDPOINT="${SERVICEBUS_ENDPOINT:-korenet-servicebus.servicebus.windows.net}"
+SERVICEBUS_ENDPOINT="${SERVICEBUS_ENDPOINT:-korenet-sbus-alias.servicebus.windows.net}"
 # Legacy RabbitMQ endpoint retained only so older callers don't break; the
 # secret/connection strings now always come from Azure Service Bus.
 RABBITMQ_ENDPOINT="${RABBITMQ_ENDPOINT:-${SERVICEBUS_ENDPOINT}:5671}"

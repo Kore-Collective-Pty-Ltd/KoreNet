@@ -3,7 +3,7 @@ KoreNet Full Service Bus + EventHub + Graph Wireup Provisioner
 ==============================================================
 
 Provisions:
-1. All missing topics on korenet-servicebus (primary MCP bus)
+1. All missing topics on korenet-servicebus-premium (primary MCP bus)
 2. All required subscriptions per topic per MCP module
 3. EventHub consumer groups for each MCP module per hub
 4. Validates Graph notification URL is reachable
@@ -13,9 +13,9 @@ Run as a k8s Job or locally with:
     python provision_mcp_bus_wireup.py
 
 Required env vars:
-    BOND_SERVICEBUS_CONNECTION_STRING  - korenet-servicebus connection string
+    BOND_SERVICEBUS_CONNECTION_STRING  - korenet-servicebus-premium connection string
     EVENTHUB_CONNECTION_STRING         - korenet-eventhub-ns connection string
-    OPS_SERVICEBUS_CONNECTION_STRING   - korenet-servicebus connection string (optional)
+    OPS_SERVICEBUS_CONNECTION_STRING   - korenet-servicebus-premium connection string (optional)
 """
 
 from __future__ import annotations

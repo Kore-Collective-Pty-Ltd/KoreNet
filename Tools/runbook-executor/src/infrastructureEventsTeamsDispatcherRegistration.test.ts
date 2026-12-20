@@ -5,7 +5,7 @@ const root = resolve(__dirname, '..', '..', '..');
 const runbookId = 'RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001';
 
 it('registers and packages the future-only infrastructure Teams dispatcher rollout', () => {
-  const source = readFileSync(resolve(root, 'Tools/runbook-executor/src/index.ts'), 'utf8');
+  const source = readFileSync(resolve(root, 'Tools/runbook-executor/src/index.ts'), 'utf8').replace(/\r\n/g, '\n');
   const dockerfile = readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
   const workflow = readFileSync(
     resolve(root, '.github/workflows/runbook-executor-bootstrap-rollout.yml'),

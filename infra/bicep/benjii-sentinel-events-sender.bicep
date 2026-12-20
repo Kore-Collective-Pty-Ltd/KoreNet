@@ -2,7 +2,7 @@ targetScope = 'resourceGroup'
 
 @description('Existing Service Bus namespace authorized for this repair.')
 @allowed([
-  'korenet-servicebus'
+  'korenet-servicebus-premium'
 ])
 param serviceBusNamespaceName string
 

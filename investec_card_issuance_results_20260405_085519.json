@@ -50,7 +50,7 @@
           "cardNetwork": "Mastercard",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:22.4326718Z",
-          "trackingNumber": "TRACK-202604050855224314",
+          "trackingNumber": "TRACK-202604XXXXXXXX4314",
           "error": null,
           "_issued": true,
           "_productCode": "MC-WLBK"
@@ -122,7 +122,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:21.1704247Z",
-          "trackingNumber": "TRACK-202604050855211691",
+          "trackingNumber": "TRACK-202604XXXXXXXX1691",
           "error": null,
           "_issued": true,
           "_productCode": "PREMIER"
@@ -134,7 +134,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:22.2948689Z",
-          "trackingNumber": "TRACK-202604050855222938",
+          "trackingNumber": "TRACK-202604XXXXXXXX2938",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -194,7 +194,7 @@
           "cardNetwork": "Mastercard",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:23.5253107Z",
-          "trackingNumber": "TRACK-202604050855235252",
+          "trackingNumber": "TRACK-202604XXXXXXXX5252",
           "error": null,
           "_issued": true,
           "_productCode": "MC-WLBK"
@@ -326,7 +326,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:24.3797085Z",
-          "trackingNumber": "TRACK-202604050855243793",
+          "trackingNumber": "TRACK-202604XXXXXXXX3793",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -422,7 +422,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:24.6832525Z",
-          "trackingNumber": "TRACK-202604050855246820",
+          "trackingNumber": "TRACK-202604XXXXXXXX6820",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -566,7 +566,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:26.2906662Z",
-          "trackingNumber": "TRACK-202604050855262892",
+          "trackingNumber": "TRACK-202604XXXXXXXX2892",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -650,7 +650,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:26.6542843Z",
-          "trackingNumber": "TRACK-202604050855266539",
+          "trackingNumber": "TRACK-202604XXXXXXXX6539",
           "error": null,
           "_issued": true,
           "_productCode": "PREMIER"
@@ -746,7 +746,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:27.525942Z",
-          "trackingNumber": "TRACK-202604050855275258",
+          "trackingNumber": "TRACK-202604XXXXXXXX5258",
           "error": null,
           "_issued": true,
           "_productCode": "PREMIER"
@@ -890,7 +890,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:28.1128894Z",
-          "trackingNumber": "TRACK-202604050855281124",
+          "trackingNumber": "TRACK-202604XXXXXXXX1124",
           "error": null,
           "_issued": true,
           "_productCode": "PREMIER"
@@ -1082,7 +1082,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:29.8626691Z",
-          "trackingNumber": "TRACK-202604050855298623",
+          "trackingNumber": "TRACK-202604XXXXXXXX8623",
           "error": null,
           "_issued": true,
           "_productCode": "PREMIER"
@@ -1094,7 +1094,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:30.6509986Z",
-          "trackingNumber": "TRACK-202604050855306509",
+          "trackingNumber": "TRACK-202604XXXXXXXX6509",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -1142,7 +1142,7 @@
           "cardNetwork": "Visa",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:30.9424743Z",
-          "trackingNumber": "TRACK-202604050855309420",
+          "trackingNumber": "TRACK-202604XXXXXXXX9420",
           "error": null,
           "_issued": true,
           "_productCode": "VISA-INF"
@@ -1298,7 +1298,7 @@
           "cardNetwork": "Mastercard",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:33.200137Z",
-          "trackingNumber": "TRACK-202604050855331994",
+          "trackingNumber": "TRACK-202604XXXXXXXX1994",
           "error": null,
           "_issued": true,
           "_productCode": "MC-WLBK"
@@ -1538,7 +1538,7 @@
           "cardNetwork": "Mastercard",
           "status": "ISSUED",
           "estimatedDeliveryDate": "2026-04-15T08:55:34.9942367Z",
-          "trackingNumber": "TRACK-202604050855349939",
+          "trackingNumber": "TRACK-202604XXXXXXXX9939",
           "error": null,
           "_issued": true,
           "_productCode": "MC-WLBK"

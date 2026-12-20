@@ -2,7 +2,7 @@
 # Idempotent: skips entities that already exist.
 # Uses Service Bus Administration SDK (SAS) — avoids Azure ARM MFA policy on az cli.
 param(
-    [string]$Namespace = "korenet-servicebus",
+    [string]$Namespace = "korenet-servicebus-premium",
     [string]$ResourceGroup = "korenetprod",
     [switch]$UseAzCli
 )
