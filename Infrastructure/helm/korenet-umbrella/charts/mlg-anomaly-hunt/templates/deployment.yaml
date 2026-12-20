@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "mlg-anomaly-hunt.fullname" . }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
   labels: {{ include "mlg-anomaly-hunt.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
