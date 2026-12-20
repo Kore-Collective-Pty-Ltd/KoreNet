@@ -1,1 +1,49 @@
-{"image": "korenetsacr.azurecr.io/bank-agent-node@sha256:c3c34e49cb687761d966238ab3454606be54bb6596b97c126647051a15225317", "edgeGatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af", "serviceBusNamespaceFqdn": "korenet-servicebus-premium.servicebus.windows.net", "dnsZoneResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Network/dnszones/korenet.cloud", "railsProvisioningEndpoint": "http://rails-provisioning.korenet.svc:8080", "bindings": {"agent": {"secret": "edge-gateway-secrets"}, "apiToken": {"secret": "baghghac-bank-api-token", "keys": ["api-token"]}, "clientCa": {"secret": "baghghac-client-cert", "keys": ["ca.crt"]}, "signing": {"secret": "bank-baghghac-signing-key"}, "sql": {"secret": "korenet-sql-connection", "keys": ["ConnectionStrings__FabricSqlDb", "KORENET_SQL_CONNECTION_STRING"]}, "tls": {"secret": "baghghac-client-cert", "keys": ["tls.crt", "tls.key"]}}, "executionIntentObject": {"requestedAction": "ONBOARD_BAGHGHAC_SHADOW", "movesMoney": false, "financialExecution": false, "enablesPaymentRails": false, "linksVaults": false}, "execute": true}
+{
+  "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:c3c34e49cb687761d966238ab3454606be54bb6596b97c126647051a15225317",
+  "edgeGatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af",
+  "serviceBusNamespaceFqdn": "korenet-servicebus-premium.servicebus.windows.net",
+  "dnsZoneResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Network/dnszones/korenet.cloud",
+  "railsProvisioningEndpoint": "http://rails-provisioning.korenet.svc:8080",
+  "bindings": {
+    "agent": {
+      "secret": "edge-gateway-secrets"
+    },
+    "apiToken": {
+      "secret": "baghghac-bank-api-token",
+      "keys": [
+        "api-token"
+      ]
+    },
+    "clientCa": {
+      "secret": "baghghac-client-cert",
+      "keys": [
+        "ca.crt"
+      ]
+    },
+    "signing": {
+      "secret": "bank-baghghac-signing-key"
+    },
+    "sql": {
+      "secret": "korenet-sql-connection",
+      "keys": [
+        "ConnectionStrings__FabricSqlDb",
+        "KORENET_SQL_CONNECTION_STRING"
+      ]
+    },
+    "tls": {
+      "secret": "baghghac-client-cert",
+      "keys": [
+        "tls.crt",
+        "tls.key"
+      ]
+    }
+  },
+  "executionIntentObject": {
+    "requestedAction": "ONBOARD_BAGHGHAC_SHADOW",
+    "movesMoney": false,
+    "financialExecution": false,
+    "enablesPaymentRails": false,
+    "linksVaults": false
+  },
+  "execute": true
+}

@@ -36,7 +36,7 @@ describe('kubectl runtime authentication', () => {
   });
 });
 const parameters = {
-  expectedArgoRevision: 'c'.repeat(40), expectedServiceBusNamespace: 'korenet-servicebus.servicebus.windows.net',
+  expectedArgoRevision: 'c'.repeat(40), expectedServiceBusNamespace: 'korenet-sbus-alias.servicebus.windows.net',
   acknowledgeSharedSecretConsumers: true,
   executionIntentObject: { runbookId, requestedAction: 'REPAIR_FOUR_KORS_PREREQUISITES', movesMoney: false, financialExecution: false, verificationOnly: false },
 };

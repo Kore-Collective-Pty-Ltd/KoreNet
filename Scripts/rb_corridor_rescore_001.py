@@ -8,7 +8,7 @@
 
 Recomputes a deterministic liquidity-coverage score for each payment corridor
 and publishes one ``corridor.scored`` event per corridor to the Service Bus
-topic ``corridor.scored`` (namespace ``korenet-servicebus``).
+topic ``corridor.scored`` (namespace ``korenet-servicebus-premium``).
 
 Doctrine:
 - READ + PUBLISH only. This runbook NEVER moves money and NEVER sets
@@ -33,7 +33,7 @@ Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
     dryRun             : optional bool (default false) — compute + write evidence,
                          do NOT publish to Service Bus.
     approvedExecution  : required true for a non-dry-run publish.
-    namespace          : optional Service Bus namespace (default korenet-servicebus).
+    namespace          : optional Service Bus namespace (default korenet-servicebus-premium).
     topic              : optional topic name (default corridor.scored).
 """
 
@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any
 
 RUNBOOK_ID = "RB-CORRIDOR-RESCORE-001"
-DEFAULT_NAMESPACE = "korenet-servicebus"
+DEFAULT_NAMESPACE = "korenet-servicebus-premium"
 DEFAULT_TOPIC = "corridor.scored"
 
 

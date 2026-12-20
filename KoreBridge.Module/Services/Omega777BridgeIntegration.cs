@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Messaging;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -168,6 +169,7 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
     private readonly IAuditTrail _auditTrail;
     private readonly IMilitaryGradeSecurity _security;
     private readonly IConfiguration _config;
+    private readonly IMessageBus _messageBus;
     private readonly HttpClient _omega777Client;
 
     private string _omega777BaseUrl;
@@ -178,6 +180,7 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         IAuditTrail auditTrail,
         IMilitaryGradeSecurity security,
         IConfiguration config,
+        IMessageBus messageBus,
         IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
@@ -185,6 +188,7 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         _auditTrail = auditTrail;
         _security = security;
         _config = config;
+        _messageBus = messageBus;
         _omega777Client = httpClientFactory.CreateClient("Omega777");
         _omega777BaseUrl = config["Omega777:BaseUrl"] ?? "http://omega777-api:8777";
     }
@@ -208,9 +212,14 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         var riskCheck = await CheckRiskGateAsync(request.Amount, 0, ct);
         if (!riskCheck.Permitted)
         {
-            return new Omega777TransferResult(
-                false, "", correlationId, 0, null, null, null, null,
+            return await TransferFailureAsync(
+                request,
+                "",
+                correlationId,
+                0,
+                null,
                 "Omega777 risk gate",
+                "RISK_GATE_BLOCKED",
                 $"Risk gate blocked: {riskCheck.BlockReason}");
         }
 
@@ -218,9 +227,14 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         var nav = await GetCurrentNavAsync(ct);
         if (nav.IsStale && request.EnforceNavPricing)
         {
-            return new Omega777TransferResult(
-                false, "", correlationId, 0, null, null, null, null,
+            return await TransferFailureAsync(
+                request,
+                "",
+                correlationId,
+                0,
+                null,
                 "Omega777 NAV oracle",
+                "NAV_STALE",
                 "NAV is stale — cannot execute with NAV pricing enforced");
         }
 
@@ -255,9 +269,14 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
             if (!execResponse.IsSuccessStatusCode)
             {
                 var body = await execResponse.Content.ReadAsStringAsync(ct);
-                return new Omega777TransferResult(
-                    false, transferId, correlationId, nav.Nav, null, null, route, null,
+                return await TransferFailureAsync(
+                    request,
+                    transferId,
+                    correlationId,
+                    nav.Nav,
+                    route,
                     "none — Omega777 execution engine returned non-success",
+                    "EXECUTION_REJECTED",
                     $"Omega777 execution failed: {body}");
             }
 
@@ -288,11 +307,16 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Omega777 execution engine call failed for {CorrelationId}", correlationId);
-            return new Omega777TransferResult(
-                false, transferId, correlationId, nav.Nav, null, null, route, null,
+            return await TransferFailureAsync(
+                request,
+                transferId,
+                correlationId,
+                nav.Nav,
+                route,
                 "none — Omega777 execution engine unreachable",
-                $"Omega777 execution engine unreachable: {ex.Message}");
+                "EXECUTION_UNREACHABLE",
+                $"Omega777 execution engine unreachable: {ex.Message}",
+                ex);
         }
 
         // 5. Record fee for capital recycling
@@ -502,7 +526,8 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
     public async Task<RebalanceResult> RebalanceBridgeLiquidityAsync(
         string bridgeId, CancellationToken ct = default)
     {
-        await _structuredLogger.LogInformationAsync("bridge_rebalance_initiated", new { bridgeId });
+        var correlationId = Guid.NewGuid().ToString("N")[..16];
+        await _structuredLogger.LogInformationAsync("bridge_rebalance_initiated", new { bridgeId, correlationId });
 
         try
         {
@@ -545,7 +570,13 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Bridge rebalance failed");
+            await PublishBridgeFailureAsync(
+                "bridge_rebalance",
+                "REBALANCE_FAILED",
+                correlationId,
+                ex.Message,
+                ex,
+                new { bridgeId });
             return new RebalanceResult(false, null, null,
                 "none — Omega777 treasury/arbitrage call failed", ex.Message);
         }
@@ -610,6 +641,128 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
                 "none — Omega777 unreachable; halted=true is a fail-closed default, not a read value");
         }
     }
+
+    private async Task<Omega777TransferResult> TransferFailureAsync(
+        Omega777TransferRequest request,
+        string transferId,
+        string correlationId,
+        decimal navAtExecution,
+        SmartRouteResult? route,
+        string evidenceBasis,
+        string failureCode,
+        string error,
+        Exception? exception = null)
+    {
+        await PublishBridgeFailureAsync(
+            "omega777_transfer",
+            failureCode,
+            correlationId,
+            error,
+            exception,
+            new
+            {
+                transferId,
+                sourceChain = request.SourceChain,
+                destinationChain = request.DestinationChain,
+                asset = request.Asset,
+                amount = request.Amount,
+                corridor = request.Corridor ?? "direct",
+                evidenceBasis
+            });
+
+        return new Omega777TransferResult(
+            false, transferId, correlationId, navAtExecution, null, null, route, null,
+            evidenceBasis, error);
+    }
+
+    private async Task PublishBridgeFailureAsync(
+        string operation,
+        string failureCode,
+        string correlationId,
+        string error,
+        Exception? exception,
+        object context)
+    {
+        if (exception is null)
+        {
+            _logger.LogWarning(
+                "Bridge operation {Operation} failed with {FailureCode} for correlation {CorrelationId}: {Error}",
+                operation, failureCode, correlationId, error);
+        }
+        else
+        {
+            _logger.LogError(exception,
+                "Bridge operation {Operation} failed with {FailureCode} for correlation {CorrelationId}: {Error}",
+                operation, failureCode, correlationId, error);
+        }
+
+        var eventPayload = new
+        {
+            correlationId,
+            causationId = correlationId,
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "infra-bridge-operation-failed",
+            severity = "HIGH",
+            source = "KoreBridge",
+            operation,
+            error = new
+            {
+                code = failureCode,
+                message = TrimErrorForEvent(error),
+                exceptionType = exception?.GetType().Name
+            },
+            context
+        };
+
+        try
+        {
+            var accepted = await _messageBus.TryPublishAsync(
+                "korenet-infrastructure-errors",
+                eventPayload,
+                $"korebridge-{operation}-{correlationId}");
+            if (!accepted)
+            {
+                _logger.LogError(
+                    "Service Bus skipped bridge failure {FailureCode} for correlation {CorrelationId}",
+                    failureCode, correlationId);
+            }
+        }
+        catch (Exception publishEx)
+        {
+            _logger.LogError(publishEx,
+                "Failed to publish bridge failure {FailureCode} for correlation {CorrelationId} to Service Bus",
+                failureCode, correlationId);
+        }
+
+        try
+        {
+            await _structuredLogger.LogErrorAsync("bridge_operation_failed", exception, new
+            {
+                correlationId,
+                operation,
+                failureCode,
+                error = TrimErrorForEvent(error),
+                context
+            });
+            await _auditTrail.LogAsync("bridge_operation_failed", new Dictionary<string, object>
+            {
+                ["correlationId"] = correlationId,
+                ["operation"] = operation,
+                ["failureCode"] = failureCode,
+                ["error"] = TrimErrorForEvent(error),
+                ["context"] = context,
+            });
+        }
+        catch (Exception logEx)
+        {
+            _logger.LogError(logEx,
+                "Failed to write structured bridge failure log for correlation {CorrelationId}",
+                correlationId);
+        }
+    }
+
+    private static string TrimErrorForEvent(string error) =>
+        error.Length <= 512 ? error : error[..512];
 
     private static string? TryReadString(JsonElement root, string snakeName)
     {

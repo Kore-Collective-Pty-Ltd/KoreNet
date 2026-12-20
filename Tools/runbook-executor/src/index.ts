@@ -493,6 +493,8 @@ const UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID =
   'RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001';
 const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
+const SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID =
+  'RB-SA-BANK-EDGE-ALL-RECONCILE-001';
 const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
@@ -8027,6 +8029,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Rolls out seven shadow-only EdgeNode observers, seven BIC-scoped read-only bank MCP servers, and seven namespace-local mTLS gateways from immutable ACR digests. Verifies all 21 workloads before transactionally publishing seven A records; DNS and Helm updates roll back on failure.',
   },
   {
+    runbookId: SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID,
+    title: 'Reconcile and Deploy All Twenty-One South African Bank Edge Stacks',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SA_BANK_EDGE_ALL_RECONCILE',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['bindings', 'executionIntentObject'],
+    optionalParams: ['execute', 'context'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-BANK-EDGE-ALL-RECONCILE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Reconciles all 21 South African bank edge stacks in aks-korenet-banks-southafricanorth: validates digest-pinned values files, renders and server-side dry-runs each release, then upgrades per bank with server-side apply and conflict adoption, verifying workloads, images, endpoints and Helm state. Bindings are SHA-256 bound to the packaged values files. No money movement, bank instructions, or public DNS.',
+  },
+  {
     runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
     title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
     registered: true,
@@ -12194,6 +12219,27 @@ function createMcpServer(): McpServer {
               workloadsPerBank: 3,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Requires exact bindings for ABSA, Standard Bank, FNB, Capitec, Investec, Nedbank, and Bidvest plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer addresses, and transactional korenet.cloud A-record publication for all 21 workloads; any partial update is rolled back.',
+            },
+            {
+              runbookId: SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID,
+              title: 'Reconcile and Deploy All Twenty-One South African Bank Edge Stacks',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_sa_bank_edge_all_reconcile_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-ALL-RECONCILE-001',
+              requiredParams: ['bindings', 'executionIntentObject'],
+              optionalParams: ['execute', 'context'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              shadowModeOnly: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              minimumReplicasPerBank: 2,
+              workloadsPerBank: 4,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Reconciles all 21 SA bank edge stacks against digest-pinned values files bound by SHA-256; live execution performs atomic per-bank Helm upgrades with server-side apply and verifies workloads, images, endpoints and release state. No money movement, bank instructions, or public DNS.',
             },
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
@@ -17420,6 +17466,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review seven-bank edge/bank-server rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_sa_bank_edge_all_reconcile_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review all-bank SA edge-stack reconciliation diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

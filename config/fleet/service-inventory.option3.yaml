@@ -1,7 +1,7 @@
 version: 1
 mode: option3
 strategy: hybrid
-updatedAt: 2026-11-28T00:00:00Z
+updatedAt: 2026-12-10T03:19:10Z
 description: >-
   Canonical service and fleet inventory for option 3 rollout: all fleet agents plus
   service apps, implemented as a shared core with service-specific adapters.
@@ -45,7 +45,7 @@ serviceDomains:
   - name: identity-admin-tenant
     services: [superadmin, admin, koreid, tenant]
   - name: portals
-    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, wise, benjii, kcm1, academy, suite, omniview, signing]
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, wise, benjii, kcm1, academy, suite, omniview, signing, apex-elite]
   - name: payments-settlement
     services: [payments, korebank-ledger, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
@@ -178,6 +178,16 @@ services:
       root: 200
       health: 200
     adapterHints: [auth-entrypoint, crm-contacts, ncd-sync]
+
+  - key: apex-elite
+    aliases: [apex-elite-console]
+    host: apex.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, apex-elite-control-plane, read-only-console]
 
   - key: wise
     aliases: [wise-portal]
@@ -614,9 +624,9 @@ services:
 
   # ─── MCP Server Fleet (new implementations) ───────────────────────────────
 
-  - key: mcp-postgres
-    aliases: [postgres-mcp]
-    host: mcp-postgres.korenet.cloud
+  - key: mcp-sql
+    aliases: [sql-mcp]
+    host: mcp-sql.korenet.cloud
     namespace: korenet-copilot
     domain: mcp-fleet
     expected:

@@ -27,35 +27,25 @@ CORS(
 
 register_auth(app, service_name="Wise Payments Portal - wise.korenet.cloud")
 
-# ─────────────── Apex Elite Master Control Plane ────────────────────────────
-try:
-    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+# These modules are mandatory runtime dependencies. If one cannot initialise,
+# the service must fail closed rather than present an incomplete portal while
+# appearing healthy.
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
-    _apex_cp = register_apex_elite(app, "wise")
-except Exception:  # pragma: no cover
-    pass
+_apex_cp = register_apex_elite(app, "wise")
 
 # ─────────────── Omega-777 site surface ─────────────────────────────────────
-try:
-    from omega777_site import register_omega777_site, render_shell  # noqa: E402
+from omega777_site import register_omega777_site, render_shell  # noqa: E402
 
-    register_omega777_site(app)
-except Exception:  # pragma: no cover
-    render_shell = None
+register_omega777_site(app)
 
-try:
-    from currency_controls import register_currency_controls  # noqa: E402
+from currency_controls import register_currency_controls  # noqa: E402
 
-    register_currency_controls(app)
-except Exception:  # pragma: no cover
-    pass
+register_currency_controls(app)
 
-try:
-    from uk_modulus import register_uk_modulus  # noqa: E402
+from uk_modulus import register_uk_modulus  # noqa: E402
 
-    register_uk_modulus(app)
-except Exception:  # pragma: no cover
-    pass
+register_uk_modulus(app)
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 
@@ -114,10 +104,11 @@ a{color:#58a6ff}
   <div class="card">
     <h2>API surface</h2>
     <p style="font-size:13px;color:#8b949e;margin-bottom:8px">REST base: <code>{{ api_base }}/api/wise/portal</code></p>
-    <span class="tag">GET /info</span>
-    <span class="tag">POST /quote</span>
-    <span class="tag">POST /transfer</span>
-    <span class="tag">GET /balances</span>
+    <span class="tag">GET /omega777/capabilities</span>
+    <span class="tag">POST /transfer/preflight</span>
+    <span class="tag">GET /currency/spec</span>
+    <span class="tag">POST /repair/classify</span>
+    <span class="tag">GET /api/apex-elite/master-dashboard</span>
   </div>
   <div class="card">
     <h2>Health</h2>
@@ -130,13 +121,7 @@ a{color:#58a6ff}
 
 @app.route("/")
 def home():
-    if render_shell is not None:
-        return render_shell(info=_fetch_wise_info(), api_base=API_BASE)
-    return render_template_string(
-        _PORTAL_HTML,
-        info=_fetch_wise_info(),
-        api_base=API_BASE,
-    )
+    return render_shell()
 
 
 @app.route("/classic")
