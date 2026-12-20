@@ -1,5 +1,0 @@
-{
-  "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:0313a80b580b3b5fbc01d191e0d5338e7f79d819020033c75729982f08de46ef",
-  "manifestSha256": "0d45628dd9d9cb271c5b42428bada03c112b8ba90548ba9552c2f264830d6189",
-  "execute": true
-}
