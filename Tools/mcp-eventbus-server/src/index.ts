@@ -42,6 +42,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { ReceiverRegistry, serializeMessage } from './receivers.js';
 import {
+  authorizeRelayIngest,
   createEntraTokenVerifier,
   evaluateRelayReadiness,
   INFRASTRUCTURE_ERROR_TOPIC,
@@ -172,7 +173,14 @@ const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential, {
 
 const ENTRA_TENANT_ID = process.env['AZURE_TENANT_ID'] ?? '';
 const ENTRA_JWT_AUDIENCE = process.env['ENTRA_JWT_AUDIENCE'] ?? 'api://korenet-fleet';
-let relayTokenVerifier: ((token: string) => Promise<void>) | undefined;
+// Optional caller allowlist for POST /error-relay (AAD client ids / appids of
+// permitted senders, e.g. the APIM managed identity). Empty = any verified
+// korenet-fleet token may ingest error telemetry.
+const APIM_ERROR_RELAY_CLIENT_IDS = (process.env['APIM_ERROR_RELAY_CLIENT_IDS'] ?? '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter((value) => value.length > 0);
+let relayTokenVerifier: ((token: string) => Promise<unknown>) | undefined;
 try {
   relayTokenVerifier = createEntraTokenVerifier(ENTRA_TENANT_ID, ENTRA_JWT_AUDIENCE);
 } catch (error: unknown) {
@@ -227,8 +235,65 @@ function recordRelayFailure(
   log({
     correlationId,
     severity: kind === 'authentication' ? 'HIGH' : 'CRITICAL',
-    message: `APIM error-relay readiness failed (${kind}): ${describeError(error)}`,
+    message: `APIM error-relay failure (${kind}): ${describeError(error)}`,
   });
+}
+
+function stringField(source: Record<string, unknown>, name: string): string | undefined {
+  const value = source[name];
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+async function publishGatewayErrorEvent(
+  correlationId: string,
+  detail: Record<string, unknown>,
+  callerId: string | undefined
+): Promise<void> {
+  const sender = sbClient.createSender(INFRASTRUCTURE_ERROR_TOPIC);
+  try {
+    const timestamp = new Date().toISOString();
+    const lastError = detail['lastError'];
+    const body = {
+      eventType: 'apim.gateway.error',
+      correlationId,
+      causationId: correlationId,
+      tenantId: ENTRA_TENANT_ID,
+      severity: 'HIGH',
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      source: 'apim',
+      callerId: callerId ?? null,
+      apiId: stringField(detail, 'apiId') ?? null,
+      operationId: stringField(detail, 'operationId') ?? null,
+      productId: stringField(detail, 'productId') ?? null,
+      statusCode: stringField(detail, 'statusCode') ?? null,
+      lastError: typeof lastError === 'string' ? lastError : (lastError ?? null),
+      timestamp,
+      diagnosticOnly: false,
+      movesMoney: false,
+      detail,
+    };
+    const applicationProperties: Record<string, string> = {
+      correlationId,
+      causationId: correlationId,
+      tenantId: ENTRA_TENANT_ID,
+      severity: 'HIGH',
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      source: 'apim',
+      eventType: 'apim.gateway.error',
+    };
+    const apiId = stringField(detail, 'apiId');
+    if (apiId) applicationProperties['apiId'] = apiId;
+    await sender.sendMessages({
+      body,
+      contentType: 'application/json',
+      correlationId,
+      messageId: uuidv4(),
+      subject: 'apim.gateway.error',
+      applicationProperties,
+    });
+  } finally {
+    await sender.close();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -822,6 +887,58 @@ app.get('/error-relay/readyz', async (req, res) => {
   );
   res.setHeader('x-correlation-id', correlationId);
   return res.status(result.status).json(result.body);
+});
+
+const RelayEventBodySchema = z.record(z.string(), z.unknown());
+
+app.post('/error-relay', express.json({ limit: '64kb' }), async (req, res) => {
+  const inboundCorrelationId = req.header('x-correlation-id');
+  const correlationId = z.string().uuid().safeParse(inboundCorrelationId).success
+    ? inboundCorrelationId as string
+    : uuidv4();
+  res.setHeader('x-correlation-id', correlationId);
+
+  const decision = await authorizeRelayIngest(
+    req.header('authorization'),
+    correlationId,
+    {
+      configured: relayTokenVerifier !== undefined,
+      verifyToken: relayTokenVerifier ?? (async () => { throw new Error('Relay token verifier unavailable'); }),
+      allowedClientIds: APIM_ERROR_RELAY_CLIENT_IDS,
+      recordFailure: recordRelayFailure,
+    }
+  );
+  if (decision.status !== 200) {
+    return res.status(decision.status).json(decision.body);
+  }
+
+  const parsed = RelayEventBodySchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      accepted: false,
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      correlationId,
+      reason: 'invalid-body',
+    });
+  }
+
+  try {
+    await publishGatewayErrorEvent(correlationId, parsed.data, decision.callerId);
+  } catch (error: unknown) {
+    recordRelayFailure('infrastructure', correlationId, error);
+    return res.status(503).json({
+      accepted: false,
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      correlationId,
+      reason: 'topic-unavailable',
+    });
+  }
+
+  return res.status(202).json({
+    accepted: true,
+    topic: INFRASTRUCTURE_ERROR_TOPIC,
+    correlationId,
+  });
 });
 
 // ---------------------------------------------------------------------------

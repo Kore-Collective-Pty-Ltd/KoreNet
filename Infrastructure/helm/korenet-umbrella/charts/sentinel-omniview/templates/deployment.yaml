@@ -4,7 +4,6 @@ metadata:
   name: {{ include "sentinel-omniview.fullname" . }}
   labels: {{ include "sentinel-omniview.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
