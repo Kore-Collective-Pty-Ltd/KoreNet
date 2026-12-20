@@ -23196,6 +23196,10 @@ wise:
       cpu: 250m
       memory: 256Mi
 korenet-api:
+  ingress:
+    apiOrigin:
+      enabled: true
+      host: api-origin.korenet.cloud
   readinessProbe:
     httpGet:
       path: /health/ready
@@ -23672,6 +23676,9 @@ ledger-dashboard:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 ledger-layers:
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 ledger-truth:
@@ -23869,6 +23876,9 @@ security-enforcement:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 security:
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 sentinel-chat:
@@ -23932,6 +23942,9 @@ smart-contracts:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 smartcontract:
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 smartcontracts:
