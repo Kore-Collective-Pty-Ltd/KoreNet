@@ -1,9 +1,20 @@
 import { createHash } from 'node:crypto';
-import type { Pool } from 'pg';
+interface PgQueryResult {
+  rows: Record<string, unknown>[];
+}
+
+interface PgClient {
+  query(sql: string, params?: unknown[]): Promise<PgQueryResult>;
+  release(): void;
+}
+
+interface PgPool {
+  connect(): Promise<PgClient>;
+}
 
 export const EXECUTOR_SCHEMA_MIGRATION = 'executor-persistence-v1';
 
-export async function migrateExecutorSchema(pool: Pool, expectedDatabase: string, schema: string) {
+export async function migrateExecutorSchema(pool: PgPool, expectedDatabase: string, schema: string) {
   if (!expectedDatabase) throw new Error('Expected database is required');
   const normalized = schema.replace(/\r\n/g, '\n').trim();
   if (!normalized.startsWith('BEGIN;\n') || !normalized.endsWith('\nCOMMIT;')) {
