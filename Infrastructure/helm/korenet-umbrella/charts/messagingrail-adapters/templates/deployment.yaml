@@ -4,7 +4,6 @@ metadata:
   name: {{ include "messagingrail-adapters.fullname" . }}
   labels: {{ include "messagingrail-adapters.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
