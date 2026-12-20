@@ -1,0 +1,70 @@
+{
+  "schema": "korenet.adapter-certification-evidence/v1",
+  "adapterId": "koreledger-v1",
+  "rail": "INTERNAL",
+  "railAlias": ["KORELEDGER"],
+  "country": "ZA",
+  "region": "SOUTHERN_AFRICA",
+  "environment": "PRODUCTION",
+  "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
+  "internalSystem": "KORELEDGER",
+  "certificationState": "CERTIFICATION_OPEN",
+  "certified": false,
+  "certifiedBy": null,
+  "certifiedAtUtc": null,
+  "releaseId": "UNASSIGNED",
+
+  "manifestRequirements": {
+    "DUPLICATE_REPLAY_ONE_ECONOMIC_EFFECT": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Replayed duplicate ISO/webhook/DLT events produce exactly one economic effect." },
+    "BALANCED_POSTING": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Every posting is double-entry and balanced; no unbalanced journal possible." },
+    "TRANSACTIONAL_OUTBOX": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Posting and event publication are atomic via transactional outbox." },
+    "CORRELATED_SUBLEDGER_ONLY": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "KoreLedger operates as correlated operational subledger + evidence index; never asserts external settlement." },
+    "ZERO_UNEXPLAINED_VARIANCE": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Reconciliation across all external systems shows zero unexplained variance." },
+    "IMMUTABLE_RECEIPT": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Immutable receipt created per settled payment as part of overall finality." }
+  },
+
+  "iso20022Certification": {
+    "gateId": "GATE-IDEMPOTENCY-DOUBLE-ENTRY",
+    "status": "PENDING_TEST",
+    "schemaValidation": { "status": "NOT_RUN", "evidence": [], "detail": "Posting event schema validation against ISO 20022-correlated event contract." },
+    "implementationProfileAcceptance": { "status": "NOT_RUN", "evidence": [], "detail": "Internal acceptance test evidence for double-entry posting engine." },
+    "statusReturnReversalTests": { "status": "NOT_RUN", "evidence": [], "detail": "Return/reversal postings verified; reversal never deletes original posting." }
+  },
+
+  "checks": {
+    "BUILD": { "status": "NOT_RUN", "evidence": [], "detail": "No release build evidence supplied." },
+    "UNIT": { "status": "NOT_RUN", "evidence": [], "detail": "No complete unit-test evidence supplied." },
+    "INTEGRATION": { "status": "NOT_RUN", "evidence": [], "detail": "No integration-test evidence supplied." },
+    "SECURITY": { "status": "NOT_RUN", "evidence": [], "detail": "No security assessment evidence supplied." },
+    "CRYPTO": { "status": "NOT_RUN", "evidence": [], "detail": "No cryptography verification evidence supplied." },
+    "POLICY": { "status": "NOT_RUN", "evidence": [], "detail": "No policy-gate evidence supplied." },
+    "AUTHORIZATION": { "status": "NOT_RUN", "evidence": [], "detail": "No authorization test evidence supplied." },
+    "RECONCILIATION": { "status": "NOT_RUN", "evidence": [], "detail": "No external reconciliation evidence supplied." },
+    "FAILURE": { "status": "NOT_RUN", "evidence": [], "detail": "No failure-path test evidence supplied." },
+    "CHAOS": { "status": "NOT_RUN", "evidence": [], "detail": "No chaos-test evidence supplied." },
+    "RECOVERY": { "status": "NOT_RUN", "evidence": [], "detail": "No recovery-test evidence supplied." },
+    "SBOM": { "status": "NOT_RUN", "evidence": [], "detail": "No release-scoped SBOM supplied." },
+    "CONTAINER_SCAN": { "status": "NOT_RUN", "evidence": [], "detail": "No release image scan supplied." },
+    "DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No deployment receipt supplied." },
+    "POST_DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No post-deployment verification supplied." },
+    "AUDIT": { "status": "NOT_RUN", "evidence": [], "detail": "No audit-completeness evidence supplied." }
+  },
+
+  "safetyInvariants": {
+    "exactlyOnceEconomicEffect": true,
+    "neverPostOnUnauthenticatedEvent": true,
+    "unknownOutcome": "RECONCILING_NO_BLIND_RETRY",
+    "unexplainedMonetaryVarianceTolerance": 0,
+    "duplicateEconomicPaymentsTolerance": 0,
+    "orphanedLedgerEntriesTolerance": 0,
+    "noSyntheticBankPosting": true,
+    "secretsInEvidencePackProhibited": true
+  },
+
+  "enablement": {
+    "adapterEnabled": false,
+    "enableCondition": "ALL_MANIFEST_REQUIREMENTS_ATTESTED_AND_GATE_PASSED_AND_PRODUCTION_AUTHORIZED",
+    "governingGate": "GATE-IDEMPOTENCY-DOUBLE-ENTRY",
+    "productionAuthorizationRequired": true
+  }
+}

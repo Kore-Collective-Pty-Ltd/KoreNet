@@ -1,0 +1,325 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-ACCESS-ACCTS-20261210 E· FTRESUHS E T T L
+ISSUE -- supersedes prior statements · accts 1 · vaults 1 · credit 0 · instr 1 Access Bank Nigeria · node desks access-bank-nigeria · BIC ABNGNGLA · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- SOV-NGN-GLOBAL-EST · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-ACCESS-ACCTS-20261210
+
+SS
+
+Balance: masterBalance: NGN 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Source: config\vaults\omega777-global-nostro-estates.v1.yaml
+
+UM · A C C E
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-NGN-G01
+
+Rail / Correspondent Access Bank Nigeria · BAP-NGN-G01
+
+CCY
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E001
+
+4 · VAULT INVENTORY
+
+Vault Id SOV-NGN-GLOBAL-EST
+
+Type / custody
+NOT EVIDENCED
+
+Currency NGN
+
+Balance
+masterBalance: NGN 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state E001
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account NOSTRO-NGN-G01
+
+Ledger account NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence E001
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS BACKFILL-001 · 000000000000000000 · INSTITUTIONAL-3C6D8E0F INSTITUTIONAL-VAULT-001 · SOVEREIGN-EUR-VAULT · SOVEREIGN-PERPETUAL-20251113 SOVEREIGN-VAULT · SOVEREIGN-VAULT-10B · INSTITUTIONAL-7C2D4E6F SOVEREIGN-M3N4O5P6 · SOVEREIGN-E5F6G7H8 · SOVEREIGN-I9J0K1L2 COMPLIANCE-SYSTEM-C9D0E1F2 · INSTITUTIONAL-5E8F9A1B · SOVEREIGN-Q7R8S9T0 INSTITUTIONAL-2256A109 · 100000000000 · INSTITUTIONAL-9A4B6C8D INSTITUTIONAL-5D7E9F1A · INSTITUTIONAL-7E9F0A2B · OMEGA777-NOSTRO-AFRCZAJJ-ZAR OMEGA777-NOSTRO-BIDBZAJJ-ZAR · OMEGA777-NOSTRO-CABLZAJJ-BIZ-ZAR · OMEGA777-NOSTRO-ITHLZAJJ-ZAR
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E002
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Field trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED NOT EVIDENCED
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-ACCESS-BANK-NIGERIA-20261210_034624 2026-12-10 03:46:24 UTC 850dc6eeb7464e9e4fef919cb05b913f9966878d276f5e68ae05e3f4a9533fe8 ABNGNGLA: ISO 9362 correspondent directory match: ACCESS BANK PLC Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003
+
+Source artifact config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\vault-recon-backfill.v1.json config/accounts/correspondents/africa_west.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:24 UTC. Payload SHA-256 850dc6eeb7464e9e4fef919cb05b913f9966878d276f5e68ae05e3f4a9533fe8.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:24 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Access Bank Nigeria node desk
+
+SEALED · USETTL
+
+

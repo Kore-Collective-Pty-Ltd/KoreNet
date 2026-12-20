@@ -1,0 +1,35 @@
+{
+  "beneficiary": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
+  "account": "020739273",
+  "bank": "Standard Bank of South Africa",
+  "bic": "SBZAZAJJ",
+  "total": "ZAR 50,000,000.00",
+  "value_date": "2026-11-30",
+  "legs": [
+    {
+      "xid": "XNG-MX3E3VZ5-A706CBF8",
+      "desc": "Funding leg - Investec master vault to FNB nostro at Investec",
+      "route": "investec SOV-IVESZAJJ-M-TREASURY -> SOV-FIRNZAJJ-NOSTRO-ZAR",
+      "amount": "ZAR 50,000,000.00",
+      "rail": "internal",
+      "status": "SETTLED",
+      "settled": "2026-11-30T14:55:25.417Z",
+      "ref": "KORE-INVE-MASTERVAULT-FNBNOSTRO-50M-ZAR-INOTRAH-20261130",
+      "settle_ref": "SETTLE-KORE-INVE-MASTERVAULT-FNBNOSTRO-50M-ZAR-INOTRAH-20261130"
+    },
+    {
+      "xid": "XNG-MX3E6W74-0361F78B",
+      "desc": "Onward credit - FNB nostro to beneficiary",
+      "route": "investec SOV-FIRNZAJJ-NOSTRO-ZAR -> standardbank 020739273",
+      "amount": "ZAR 50,000,000.00",
+      "rail": "rtn",
+      "status": "SETTLED",
+      "settled": "2026-11-30T14:57:55.708Z",
+      "ref": "PMT-INOTRAH-ZAR50M-RTN-20261130",
+      "settle_ref": "SETTLE-PMT-INOTRAH-ZAR50M-RTN-20261130"
+    }
+  ],
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "issuer": "KoreNet node-desk session evidence",
+  "note": "KoreNet-issued settlement evidence. Generated from USETTL node-desk unified-ledger crossing records (provenance: LOCAL_IMPLEMENTATION). Not a bank-issued document. External bank-side posting/dispatch to member agent nodes was attempted per leg; delivery status is recorded in the manifest. Value movements are final on the unified settlement ledger as of the settled timestamps shown."
+}

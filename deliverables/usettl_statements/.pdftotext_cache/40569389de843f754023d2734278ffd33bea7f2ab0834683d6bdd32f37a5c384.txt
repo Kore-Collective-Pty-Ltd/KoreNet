@@ -1,0 +1,33 @@
+CITIBANK, N.A.
+Corporate and Investment Banking Division
+388 Greenwich Street, New York, NY 10013, United States SWIFT: CITIUS33 | Tel: +1 212 559 1000
+VAULT SUMMARY REPORT
+Issued via Citibank, N.A. Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+CITIBANK-NEM-SOVEREIGN-PERPETUAL Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii, Kore Society Sovereign DAO Cooperative 2 8 USD 24,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number 85225139380 85225248491 85225357602 85225466713 85225575824 85225684935 85225794046 85225803157
+
+Account Holder Nature Environmental Management and Solutions Private Limited NEMSL -- Corresponding NEMSL -- Settlement NEMSL -- Nostro (USD) NEMSL -- Vostro (USD) NEMSL -- Operational NEMSL -- Posting NEMSL -- Suspense
+
+Balance USD 10,000,000,000.00 USD 2,500,000,000.00 USD 2,500,000,000.00 USD 5,000,000,000.00 USD 2,500,000,000.00 USD 1,000,000,000.00 USD 500,000,000.00 USD 0.00
+
+CITIBANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Citibank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+CITIBANK_NY-VAULT-STAMP-20261030-9705F8EB B267EF6572E07F58 Citibank, N.A. (Reg. OCC-Charter-1461) N/A Office of the Comptroller of the Currency (OCC) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Citibank, N.A. | Reg. No. OCC-Charter-1461 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC) 388 Greenwich Street, New York, NY 10013, United States
+Document Hash: d4b67667889a273cb583f15d7fd56e502e51a2475e246389341e3f71c369d4f6
+
+

@@ -1,0 +1,43 @@
+{
+  "amendmentVersion": "1.29.0",
+  "amends": "2a9ee941a98b6a63c27eaa64c13cd338ed6b31a8213df1d0173f78eba1e2592b",
+  "amendsMethod": "sha256 over v1.28 amendment file bytes (canonical-json seal verification of v1.28 is independently pending)",
+  "note": "v1.29 per owner directive 2026-12-19: ALLOCATE CSRB funding for the OMEGA777 Barclays tokenisation estate and DISBURSE. Allocates USD 7,777,777,777,777.77 from the KCSA Master Vault (Omega777 Sovereign, Standard Bank custodian) to the OMEGA777-BARCGB22-TOKENISATION-USD vault — the fiat leg of the OMEGA777-BARCGB22-TOKENISATION estate. This amendment is the allocation authorization layer; disbursement execution proceeds through the governed runbook path with PNR preflight, exact confirmation phrase, execution intent, and parameter-bound RS256 approval envelope. The allocation size was set by owner directive to match the M1 tokenisation leg exactly (7,777,777,777,777.77 M1) so the fiat backing and the M1 issuance are 1:1 by construction. The 500,000,000,000 AMTS Amitis counterleg already sent to the bound Amitis address is inventory evidence of the estate, not a new CSRB allocation, and is recorded in the vault declaration.",
+  "allocations": [
+    {
+      "id": "ALLOC-214",
+      "beneficiary": "OMEGA777 Barclays Tokenisation Trading Vault — USD (Kore Collective (Pty) Ltd)",
+      "sovereignBeneficiary": "Kore Collective (Pty) Ltd / OMEGA777 estate",
+      "amount": "7777777777777.77",
+      "currency": "USD",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "Barclays Bank PLC",
+      "destinationBic": "BARCGB22",
+      "bankNodeId": "barclays",
+      "receivingVaultId": "OMEGA777-BARCGB22-TOKENISATION-USD",
+      "vaultDeclarationRef": "config/vaults/omega777-barclays-tokenisation-m1-vault.yaml",
+      "purpose": "Fiat funding of the OMEGA777 Barclays tokenisation estate USD vault — reserve backing for the 1:1 M1 tokenisation leg (7,777,777,777,777.77 M1 on KoreChain chainId 7777)",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "operational",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner directive 2026-12-19: funding and minting approval given. The vault was created locked at zero balance via RB-BANK-VAULT-CREATE-001 (2026-12-19T08:19:08Z, correlation 228489ae-ac24-451c-814d-61a960edf74f, verified in fabric.Vaults/fabric.VaultBalances). Funding credits the canonical store rows but does NOT unlock the vault, does NOT raise limits, and does NOT assert Barclays-side confirmation (gate F3 remains an external dependency — confirmation request initiated per the same directive)."
+    }
+  ],
+  "execution": {
+    "runbookId": "RB-BANK-VAULT-FUND-001",
+    "runbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+    "executor": "Scripts/rb_bank_vault_fund_001.py",
+    "scope": "FUND_DECLARED_BANK_VAULT_TO_DECLARED_AMOUNT",
+    "truthRequirement": "Canonical-store credit is KoreNet-side ledger truth only; it is not external Barclays core-bank credit evidence. Barclays confirmation evidence is gate F3 and remains separately required before ACTIVE settlement use."
+  },
+  "seal": {
+    "version": "v1.29",
+    "status": "SEALED",
+    "note": "sealed per owner instruction 2026-12-19 (allocate CSRB for the OMEGA777 tokenisation estate funding and disburse); sha256 over canonical JSON of all fields except seal",
+    "sealedAt": "2026-12-19T00:00:00Z",
+    "sealedBy": "devin-cli governed seal (owner directive)",
+    "sha256": "1d863df8e3285396c0f4705051892d6f87e78ffaa294a8e2e48579ed69291b20",
+    "canonicalization": "json.dumps sort_keys separators comma-colon ensure_ascii=False utf-8, excluding seal field"
+  }
+}

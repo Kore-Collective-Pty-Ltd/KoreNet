@@ -1,0 +1,1150 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · ISSUE -- supersedes prior statements · accts
+
+DOC-REF 13 · vaults
+
+U19ST· -cBreAdRitC7L·AinYsStr-A8CCTS-2026121E0T·
+
+FRUESSHE
+
+T
+
+T
+
+L
+
+Barclays Bank PLC · node desks barclays · BIC BARCGB22 · issued 2026-12-10T03:44Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+AY S
+
+Sovereign vault -- BARCLAYS-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vaUuSltT·-BbAanRkC-LeAdYgeS-vAaCuClTt S-20261210
+
+summary
+
+M · BARCL
+
+Balance: GBP 75,000,000,000.00
+
+Corporate account BARC-EUR-NOSTRO-001 · credit line EUR 15,000,000,000.00 (Nostro EUR Facility) · pairing BAP-BUKBGB22-KORE-ESC-USD-001
+
+Corporate account BARC-SPV-30B-GBP-001 · credit line GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility) · pairing BAP-BUKBGB22-KORE-ESC-USD-001
+
+Source: bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\vaults\BARCLAYS_Vault_Summary_BARCLAYS-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 20456789
+
+Type
+NOT EVIDENCED
+
+CCY GBP
+
+20456790
+
+NOT EVIDENCED
+
+USD
+
+20456791
+
+NOT EVIDENCED
+
+EUR
+
+90212744887707
+
+sovereign_treasury / GBP TREASURY
+
+9021274488770701 9021274488770702 BARC-SPV-30B-GBP-001
+
+settlement / SETTLEMENT
+posting / OPERATING
+Sovereign Treasury Account / TREASURY
+
+NOT EVIDENCED
+NOT EVIDENCED
+GBP
+
+ESC-BARC-001-20260418
+
+Escrow Facility /
+
+GBP
+
+OPERATIONAL
+
+SOV-BARCGB22-9021274488770 TREASURY
+
+GBP
+
+7
+
+Balance
+
+Basis
+
+NOT EVIDENCED
+
+config vault/corridor topology · E013+E014+E014
+
+NOT EVIDENCED
+
+config vault/corridor topology · E013
+
+NOT EVIDENCED
+
+config vault/corridor topology · E013
+
+NOT EVIDENCED
+
+BARCGB22_CORRIDOR · config vault/corridor topology · E015+E016
+
+NOT EVIDENCED
+
+BARCGB22_CORRIDOR · config account topology · E015
+
+NOT EVIDENCED
+
+BARCGB22_CORRIDOR · config account topology · E015
+
+balance GBP 30,000,000,000.00 · available GBP 120,000,000,000.00 · credit line GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+BARCLAYS-SOVEREIGN-PE RPETUAL-20251203 · E002+E008
+
+balance GBP 30,000,000,000.00 · available GBP 60,000,000,000.00 · credit line GBP 30,000,000,000.00 (Escrow Facility)
+
+BARCLAYS-SOVEREIGN-PE RPETUAL-20251203 · E004+E010
+
+NOT EVIDENCED
+
+BARCGB22_CORRIDOR · config account topology · E017
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+BARC-EUR-NOSTRO-00 Barclays Bank PLC · BARCGB22 1
+
+BARC-USD-NOSTRO-00 Barclays Bank PLC · BARCGB22 1
+
+NOSTRO-BWP-G01
+
+Barclays Botswana · BAP-BWP-G01
+
+NOSTRO-GBP-G01
+
+Barclays Bank · BAP-GBP-G01
+
+CCY EUR
+USD
+NOT EVIDENCED NOT EVIDENCED
+
+Facility / Balance balance EUR 5,000,000,000.00 · credit line EUR 15,000,000,000.00 (Nostro EUR Facility) balance USD 10,000,000,000.00 · credit line USD 30,000,000,000.00 (Nostro Correspondent Facility) config vault/corridor topology · E018
+config vault/corridor topology · E018
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+BARC-INSTITUTIONAL-7C2D INSTITUTIONAL / Barclays UK
+
+4E6F
+
+Institutional Vault
+
+Currency GBP
+
+BARCGB22_CORRIDOR
+
+account corridor vault
+
+GBP
+
+BARCGB22_EUR_CORRIDOR NOT EVIDENCED
+
+EUR
+
+BARCGB22_GBP_CORRIDOR NOT EVIDENCED
+
+GBP
+
+BARCGB22_USD_CORRIDOR NOT EVIDENCED
+
+USD
+
+BARCLAYS-SOVEREIGN-PER Perpetual Sovereign / bank-edge NOT
+
+PETUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+BARCLAYS_GBP_CORRIDOR settlement_corridor
+
+GBP
+
+CSRB-GBP-ALLOC-007
+
+NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-027
+
+NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-108-GBP NOT EVIDENCED CSRB-GBP-ALLOC-109-R17 NOT EVIDENCED
+
+GBP GBP
+
+CSRB-GBP-ALLOC-109-R20 NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-171
+
+NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-172
+
+NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-173
+
+NOT EVIDENCED
+
+GBP
+
+CSRB-GBP-ALLOC-174
+
+NOT EVIDENCED
+
+GBP
+
+SOV-BWP-GLOBAL-EST
+
+NOT EVIDENCED
+
+BWP
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+GBP 75,000,000,000.00
+
+Pairing state
+LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E019
+ACTIVE · E016+E014+E014
+ACTIVE · E013
+ACTIVE · E013
+ACTIVE · E013
+E012
+
+NOT EVIDENCED
+
+ACTIVE · E020
+
+amount: GBP 1,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 12,167,976.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 150,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+amount: GBP 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E021
+
+masterBalance: BWP 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+E018
+
+Vault Id SOV-GBP-GLOBAL-EST
+
+Type / custody
+NOT EVIDENCED
+
+Currency GBP
+
+VAULT-BARCLAYS-PLC-58B NCD custody / settlement vault
+
+GBP
+
+C838D
+
+POOL-BARCGB22
+
+liquidity pool / config account
+
+GBP
+
+topology
+
+POOL-BARCGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-BARCGB22-GBP
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-BARCGB22-USD
+
+liquidity pool / config vault/corridor USD topology
+
+POOL-BARCGB22-EUR
+
+liquidity pool / config vault/corridor EUR topology
+
+POOL-BARCGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+POOL-BARCGB22
+
+liquidity pool / config vault/corridor GBP topology
+
+BARC-EUR-POOL (EUR 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-GBP-POOL (GBP 120,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-USD-POOL (USD 50,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-GBP-POOL (GBP 120,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-EUR-POOL (EUR 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-GBP-POOL (GBP 120,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-USD-POOL (USD 50,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+BARC-GBP-POOL (GBP 120,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance masterBalance: GBP 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E018
+E022 ACTIVE · E015 ACTIVE · E016 ACTIVE · E013 ACTIVE · E013 ACTIVE · E013 ACTIVE · E014 E014 E001 E002 E003 E004 E007 E008 E009 E010
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+20456789
+
+SOV-BARCGB22-GBP-TRE NOT EVIDENCED ASURY
+
+20456790
+
+SOV-BARCGB22-USD-TRE NOT EVIDENCED ASURY
+
+20456791
+
+SOV-BARCGB22-EUR-TRE NOT EVIDENCED ASURY
+
+90212744887707
+
+SOV-BARCGB22-902127448 NOT EVIDENCED 87707
+
+9021274488770701
+
+SOV-BARCGB22-SETTLEM NOT EVIDENCED ENT-GBP
+
+9021274488770702
+
+SOV-BARCGB22-POSTING NOT EVIDENCED -GBP
+
+BARC-EUR-NOSTRO- NOT EVIDENCED 001
+
+branch Barclays Corporate Banking
+
+BARC-SPV-30B-GBP- NOT EVIDENCED 001
+
+branch Barclays Corporate Banking
+
+BARC-USD-NOSTRO- NOT EVIDENCED 001
+
+branch Barclays Corporate Banking
+
+Officer / pairing
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+officer Helen Rea · manager Peter Fitzgerald officer Helen Rea · manager Peter Fitzgerald officer Helen Rea · manager Peter Fitzgerald
+
+Evidence E013+E014+E 014 E013 E013 E015+E016 E015 E015 E001+E007 E002+E008 E003+E009
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+ESC-BARC-001-20260 NOT EVIDENCED 418
+
+branch Barclays Corporate Banking
+
+NOSTRO-BWP-G01 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-GBP-G01 NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-BARCGB22-9021 SOV-BARCGB22-902127448 NOT EVIDENCED
+
+2744887707
+
+87707
+
+Officer / pairing officer Helen Rea · manager Peter Fitzgerald
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Evidence E004+E010
+E018 E018 E017
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 90212744887707
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+SOV-BARCGB22-902127448 GBP 87707
+
+BARCLAYS-PROFILE
+
+GBP
+
+90212744887707
+
+SOV-BARCGB22-902127448 GBP 87707
+
+BARC-EUR-NOSTRO- BARC-EUR-NOSTRO-001 EUR 001
+BARC-SPV-30B-GBP- BARC-SPV-30B-GBP-001 GBP 001
+BARC-USD-NOSTRO- BARC-USD-NOSTRO-001 USD 001
+ESC-BARC-001-20260 ESC-BARC-001-20260418 GBP 418
+
+Credit line
+
+Vault / pairing Status
+
+GBP 750,000,000.00 ·
+
+BARCGB22_COR ACTIVE · E015
+
+overdraft GBP 75,000,000.00 RIDOR ·
+
+PAIR-BARCGB22
+
+GBP 100,000,000.00 · overdraft GBP 100,000,000.00
+
+BAP-BUKBGB22KORE-ESC-USD001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E023
+
+GBP 75,000,000.00 · overdraft GBP 75,000,000.00
+
+BARCGB22_COR RIDOR · BAP-BU KBGB22-KORE-E SC-USD-001
+
+CONFIG VAULT/ CORRIDOR LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E016
+
+EUR 15,000,000,000.00 (Nostro EUR Facility)
+
+BARCLAYS-SOV EREIGN-PERPET UAL-20251203 · B AP-BUKBGB22-K ORE-ESC-USD-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+BARCLAYS-SOV EREIGN-PERPET UAL-20251203 · B AP-BUKBGB22-K ORE-ESC-USD-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+USD 30,000,000,000.00 (Nostro Correspondent Facility)
+
+BARCLAYS-SOV EREIGN-PERPET UAL-20251203 · B AP-BUKBGB22-K ORE-ESC-USD-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+GBP 30,000,000,000.00 (Escrow Facility)
+
+BARCLAYS-SOV EREIGN-PERPET UAL-20251203 · B AP-BUKBGB22-K ORE-ESC-USD-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS NCD-BARCLAYS-PLC-20251228-888555 · GB4995135929 · CLBK202512284BF6EE ISIN-REG-35278D69F56E · CLEARSTREAM-NCD-BARCLAYS-PLC-20251228 · 28122501/D8B6E650-8E62-4D94-A5AE-C75E ebab9e60-f652-45e9-9154-2f9fa05659c5 · VAULT-BARCLAYS-PLC-58BC838D · db3c9088090005e913343bbf39c28aa9e0ac5e889c1bd0144c926c0459a184c9 CITIBANK-NY-SOVEREIGN-001 · CITIUS33-USD-TREASURY · CITIUS33-USD-SETTLEMENT CITIUS33-10958274 · CITIUS33-USD-VOSTRO · TREASURY-USD-001 SETTLEMENT-USD-001 · CITIUS33-USD · CITIUS33-ZAR-TREASURY CITIUS33-ZAR-SETTLEMENT · CITIUS33-ZAR-1095827501 · CITIUS33-ZAR-VOSTRO TREASURY-ZAR-001 · SETTLEMENT-ZAR-001 · CITIUS33-ZAR
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Barclays Plc | beneficiaryBank: Barclays Plc | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: BARCGB22 | bic: BARCGB22 | currency: GBP | vault_id: VAULT-BARCLAYS-PLC-58BC838D | account_ref: CLEARSTREAM-NCD-BARCLAYS-PLC-20251228 | state: REGISTERED | issuer: Barclays Plc | holder: Kore Collective Pty Ltd | principal: GBP 1,300,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: GBP 65,000,000,000.00 / GBP 1,625,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-1a226386 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-BARCLAYS-PLC-20 251228-888555, GB4995135929, CLBK202512284BF6EE, ISIN-REG-35278D69F56E, CLEARSTREAM-NCD-BA RCLAYS-PLC-20251228, 2 8122501/D8B6E650-8E624D94-A5AE-C75E, ebab9e 60-f652-45e9-9154-2f9fa05 659c5, VAULT-BARCLAY S-PLC-58BC838D, db3c90 88090005e913343bbf39c28 aa9e0ac5e889c1bd0144c92 6c0459a184c9
+
+E022+E02 4+E025
+
+NOMFC / The 4one7 Movement global foundation allocation
+
+bank: Barclays Bank PLC | swift: BARCGB22 | currency: GBP | iban: GB29NWBK60161331926819 | delivery_channel: IBAN_AMD | corridor_vault_id: BARCLAYS_GBP_CORRIDOR
+
+NOT EVIDENCED
+
+E026
+
+4ONE7 multi-currency sovereign vault cluster / corridor item
+
+bank_name: Barclays | bic: BARCGB22 | currency: GBP | vault_id: BARCLAYS_GBP_CORRIDOR | ssi_ref: KORE-BARCLAYS-GBP-CORRIDOR-001 | role: settlement_corridor | state: ACTIVE
+
+NOT EVIDENCED
+
+E020
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Citibank New York - sovereign corridors (BIC CITIUS33), USD/ZAR/EUR/GBP | bic: CITIUS33 | hubVaultId: FNB_ZAR_NOMFC_PRIMARY | hubBic: FIRNZAJJ | vaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml | accountProfile: config/accounts/citibank.yaml | bankAccountsRef: config/accounts/_bank_accounts_citibank.yaml | vault_id: CITIUS33_USD_CORRIDOR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+CITIBANK-NY-SOVEREI GN-001, 10958274, CITIUS 33-USD-TREASURY, CITI US33-USD-SETTLEMENT , CITIUS33-10958274, CITIUS33-USD-VOSTRO, TREASURY-USD-001, SETTLEMENT-USD-001, CITIUS33-USD, 1095827501, CITIUS33-ZA R-TREASURY, CITIUS33ZAR-SETTLEMENT, CITI US33-ZAR-1095827501, CITIUS33-ZAR-VOSTRO, TREASURY-ZAR-001, SETTLEMENT-ZAR-001, CITIUS33-ZAR, 1095827502, CITIUS33-EU R-TREASURY, CITIUS33EUR-SETTLEMENT, CITI US33-EUR-1095827502, CITIUS33-EUR-VOSTRO, TREASURY-EUR-001, SETTLEMENT-EUR-001, CITIUS33-EUR, 1095827503, CITIUS33-GB P-TREASURY, CITIUS33GBP-SETTLEMENT, CITI US33-GBP-1095827503, CITIUS33-GBP-VOSTRO, TREASURY-GBP-001, SETTLEMENT-GBP-001, CITIUS33-GBP
+
+E027
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CSRB-CURRENCY-VAULT-PAIRING-001 | binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony. | bic: IVESZAJJ | pairingRef: config/vaults/investec-vault-pairing.yaml | vaultPrefix: INV-ZAR | bic: CHASUS33 | pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml | vaultPrefix: JPM-USD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, CURRENCY-V AULT-PAIRING-001, DISBURSEMENT-001, DISBURSEMENT, 20260926, KORESAFE-KC -USDT-VAULT-001, 1024426245830751, 3000000000000, 1000000000000, 100000000000, 50000000000, 15000000000, 10000000000, 5000000000, 1000000000, 1500000000000, 660000000000, 500000000000, 10000000000000, 215000000000, 200000000000, 400000000000, 12000000000000, 20000000000, 5000000000000, 50000000000000, 2000000000, 60000000000000, 100000000, 150000000, 150000000000, 150000000000000, 500000000, DIRECTIVE-20261010, 250000000000, 400000000, 4586932206, INSTITUTIONS, 4150000000000, DIRECTIVE-20260929
+
+E021
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Identifiers
+
+Evidence
+
+SOVEREIGN-ACTIVATE E014 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E028
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E029
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Barclays Bank PLC / BARCLAYS / BARCGB22
+
+NOSTRO_VOSTRO / GBP NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E017
+
+Barclays Bank PLC / BARCLAYS / BARCGB22
+
+NOSTRO_VOSTRO / GBP NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E015
+
+Barclays Bank PLC / BARCLAYS / BARCGB22
+
+NOSTRO_VOSTRO / GBP FASTER_PAYMENTS, SWIFT, WIRE / recon REAL_TIME
+
+overdraft True limit GBP 100,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E023
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value FOUNDING · signed-manifest · post=True read=True sync=True https://api.korenet.cloud · core-banking-posting BARCLAYS-SETTLEMENT · 0 SWIFT, RTGS E030+E031+E032+E033
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId
+
+Value BAP-BUKBGB22-KORE-ESC-USD-001 barclays agent-barclays
+
+Field bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BARCGB22-TENANT KORE-COLLECTIVE-PTY-LTD TA-BUKBGB22-KORE-ESC-USD-001 MANDATE-BAP-BUKBGB22-KORE-ESC-USD-001 DEL-BAP-BUKBGB22-KORE-ESC-USD-001 KSSCP-CERT-BAP-BUKBGB22-KORE-ESC-USD-001 GB 2026-10-31T00:00:00Z 2027-10-31T00:00:00Z BAP-BARCGB22-KORE-ESC-USD-001 (member-bank-roots registry) KSSCP-CERT-BAP-BUKBGB22-KORE-ESC-USD-001 2026-10-31T00:00:00Z / 2027-10-31T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST, payment_receive, payment_send, payment_instruction, delivery_confirm, settlement_confirm
+PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE
+settlement, reconciliation, nostro, vostro
+swift-mx, pacs008, rtn, gpi
+treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+Evidence
+E001+E00 2+E003+E 004+E007 +E008+E0 09+E010+ E011
+E001+E00 2+E003+E 004+E007 +E008+E0 09+E010+ E011
+
+Kind
+
+Name / counterparty
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager Peter Fitzgerald
+
+bank officer
+
+Helen Rea
+
+bank-edge seal / authentication
+
+Barclays Bank PLC
+
+bank-edge seal / authentication
+
+Barclays Bank PLC
+
+bank-edge seal / authentication
+
+Barclays Bank PLC
+
+bank-edge seal / authentication
+
+Barclays Bank PLC
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii Barclays Bank PLC (Reg. 1026167)
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role General & Security Officer / Security Authority
+Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact NOT EVIDENCED / bank evidenced contact account-confirmation
+account-confirmation
+account-confirmation
+account-confirmation
+statement statement statement statement vault-confirmation
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+signatureId: SIG-GBJ-001
+
+E001+E00 2+E003+E 004+E007 +E008+E0 09+E010+ E011
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 004+E007 +E008+E0 09+E010+ E011
+
+NOT EVIDENCED
+
+E005+E00 6
+
+NOT EVIDENCED
+
+E001+E00 7
+
+NOT EVIDENCED
+
+E001+E00 7
+
+seal: SOV-AUTH-1244F2F00432 | mTLS cert: MTLS-SA-B89F415AE0C7 | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-EC640363F967 | mTLS cert: MTLS-SA-D38E6F7EC8DE | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-0336B2BF3DA2 | mTLS cert: MTLS-SA-13776D4341AB | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-DD99A2602A2D | mTLS cert: MTLS-SA-D0D9ABD15CBD | multi-sig: True (2-of-2)
+
+E004
+
+seal: SOV-AUTH-7601BFAC4164 | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-92D8F8F3B472 | E008 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A9BF0289A45E | E009 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-0CD60AD2DCE6 E010 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-6866B4FACF8D | mTLS cert: MTLS-SA-DF7306B47B65 | multi-sig: NOT EVIDENCED
+
+E011
+
+NOT EVIDENCED unless
+
+E030+E03
+
+separately signed artifact is supplied 1+E032+E
+
+033
+
+NOT EVIDENCED unless
+
+E030+E03
+
+separately signed artifact is supplied 1+E032+E
+
+033
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / BARC-EUR-NOSTRO-001
+
+BARCLAYS-CONF-STAMP-202 8939C4289124907B 61030-AD0AD2C2
+
+4a50d5fcefbc74a0199a94 E001 df156be073c5321b92959 1b17b62608a9089826fc7 / 200 OK - BANK VERIFIED
+
+account-confirmation / BARC-SPV-30B-GBP-001
+
+BARCLAYS-CONF-STAMP-202 EB001C9C78E06E31 61030-86163E15
+
+a3ef2989b6198e14c0f68 9af078390dbcd05e1bda3 27553c96d20f68e81ea83 8 / 200 OK - BANK VERIFIED
+
+E002
+
+account-confirmation / BARC-USD-NOSTRO-001
+
+BARCLAYS-CONF-STAMP-202 C9728275A386393E 61030-0E40E3E2
+
+3a1a7da598d2ebaa238ed 28b208daac54071923f49 c8f9e1d625ecf053aff8a8 / 200 OK - BANK VERIFIED
+
+E003
+
+account-confirmation / ESC-BARC-001-20260418
+
+BARCLAYS-CONF-STAMP-202 65C2E666DFB222AE 61030-BFE9D064
+
+282b003ddc201f8a4ed80 b2aecb0a0edd565f9814e 339219be6ef0460db7705 5 / 200 OK - BANK VERIFIED
+
+E004
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E006
+
+statement / BARC-EUR-NOSTRO-001 BARCLAYS-STMT-STAMP-202 1AEAA4FE410227D2 61030-EDF64C76
+
+5f4a624f8bac39f756cc36 cf91dd3b1d54da797b531 13f1498deb5223828db83 / NOT EVIDENCED
+
+E007
+
+statement / BARC-SPV-30B-GBP-001 BARCLAYS-STMT-STAMP-202 C2D7B87FB086B4E9 61030-EBCD3C0E
+
+9dcf20ec61eb2d18a892a 0e4e204563dce2416ccf2 dd2d86ad080a78cba620e a / NOT EVIDENCED
+
+E008
+
+statement / BARC-USD-NOSTRO-001 BARCLAYS-STMT-STAMP-202 6B59DA6C671E2E0B 61030-87A36EEB
+
+f674d9f7cf4c98c8882610 E009 e94777253aa371901e78b 4a30d17d106ea92685077 / NOT EVIDENCED
+
+statement / ESC-BARC-001-20260418 BARCLAYS-STMT-STAMP-202 5E639FB14A2750C6 61030-BB25BB90
+
+98cf9c2e7d73eb3c29f4b 4dff9bb8b504dee141cb7 1f3eb05977a56a5e943c8 1 / NOT EVIDENCED
+
+E010
+
+vault-confirmation / NOT EVIDENCED
+
+BARCLAYS-VCONF-STAMP-2 638DF2B77132401E 0261030-D2F804F0
+
+44ccf98afe6f0c91f71901 26968514ea0a53f7df5a7 b804f650fba99a5815a0c / NOT EVIDENCED
+
+E011
+
+vault-summary / BARCLAYS-SOVER BARCLAYS-VAULT-STAMP-2 057CB23D2408053F
+
+EIGN-PERPETUAL-20251203
+
+0261030-DD555B38
+
+109d654cf5913d7187c58 e73d5314a1467f35a9760 0b6e55c29b12ec0d6a44c c / NOT EVIDENCED
+
+E012
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-BARCLAYS-20261210_034442 2026-12-10 03:44:42 UTC 1fd5254b0a2762e03c5c70d00f31e716d021f2640321657535129d0d4bf8796b BARCGB22: ISO 9362 correspondent directory match: BARCLAYS BANK PLC; BUKBGB22: ISO 9362 correspondent directory match: BARCLAYS BANK UK PLC Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001
+E002
+E003
+E004
+E005
+E006
+E007
+E008
+E009
+E010
+E011
+E012
+E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032 E033 E034
+
+Source artifact bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\confirmations\BARCLAYS_AccountConfirmati on_BARC-EUR-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Nostro_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\confirmations\BARCLAYS_AccountConfirmati on_BARC-SPV-30B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\confirmations\BARCLAYS_AccountConfirmati on_BARC-USD-NOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\confirmations\BARCLAYS_AccountConfirmati on_ESC-BARC-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\letters\BARCLAYS_Bank_Side_Enablement_Request_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\letters\BARCLAYS_Bank_Side_Enablement_Request_20261030_102621.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\statements\BARCLAYS_Statement_BARC-EU R-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Nostro_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\statements\BARCLAYS_Statement_BARC-SPV-30B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\statements\BARCLAYS_Statement_BARC-US D-NOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\statements\BARCLAYS_Statement_ESC-BAR C-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\vaults\BARCLAYS_VaultConfirmation_BARCLAYS-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\EUROPE\United Kingdom (GB)\Barclays Bank PLC (BARCLAYS)\vaults\BARCLAYS_Vault_Summary_BARCLAYS-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\vaults\barclays-uk-multi-currency-corridors.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\_bank_accounts_barclays.yaml config\vaults\barclays-treasury-vault-pairing.yaml config\accounts\barclays.yaml config\vaults\omega777-global-nostro-estates.v1.yaml artifacts\direct_db_vault_creation_report.json config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml config\vaults\csrb-currency-vault-pairing.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config\banks\barclays.yaml docs\multi_bank_treasury_ncd\Barclays_Plc_NCD_5Y_5PCT_20251228_000021.pdf docs\multi_bank_treasury_ncd\Barclays_Plc_NCD_5Y_5PCT_20251228_888555_CORRECTED.pdf config\pnr\4one7-infinity-foundation-accounts.yaml config\vaults\citibank-ny-multi-currency-corridors.yaml config\vaults\vault-recon-backfill.v1.json docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/usettl/member-bank-roots.json site\usettl\banks\barclays\USETTL_PAIRING_MANIFEST_BARCLAYS.docx site\usettl\banks\barclays\01_PAIRING_MANIFEST.pdf site\usettl\banks\barclays\USETTL_MANIFEST_BARCLAYS.pdf config/accounts/correspondents/europe_west-6.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:44:42 UTC. Payload SHA-256 1fd5254b0a2762e03c5c70d00f31e716d021f2640321657535129d0d4bf8796b.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:44:42 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Barclays Bank PLC node desk
+
+SEALED · USETTL
+
+

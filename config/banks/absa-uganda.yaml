@@ -1,0 +1,191 @@
+# Absa Bank Uganda Limited - Republic of Uganda
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+# Status: ONBOARDING - bank-rail onboarding node; bank-confirmed
+# accounts, credentials and endpoints are pending. Prefunded, shadow-mode posture.
+
+bankCode: ABSA_UG
+bankName: "Absa Bank Uganda Limited"
+swiftCode: "BARCUGKX"
+
+jurisdiction:
+  country: "UG"
+  regulator: "BoU"
+  region: "AFRICA"
+  timezone: "Africa/Kampala"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "ESAAMLG"
+    - "BoU"
+    - "FIA"
+
+ledgerModel:
+  type: "DIRECT"
+  accountingStandard: "IFRS"
+  baseCurrency: "UGX"
+  supportedCurrencies:
+    - "UGX"
+    - "ZAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+    - "SettlementLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: true
+  minimumBalance: 100000
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+creditGLGuidance:
+  defaultCreditGL: "GL-ABSA_UG-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-ABSA_UG-CR-SWIFT"
+    EFT_INCOMING: "GL-ABSA_UG-CR-EFT"
+    RTGS_INCOMING: "GL-ABSA_UG-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-ABSA_UG-CR-INT"
+    SETTLEMENT_CREDIT: "GL-ABSA_UG-CR-SETTLE"
+    SETTLEMENT_DEBIT: "GL-ABSA_UG-DR-SETTLE"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-ABSA_UG-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "EFT_INCOMING"
+      glCode: "GL-ABSA_UG-CR-EFT"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-ABSA_UG-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 0
+    - transactionType: "SETTLEMENT_CREDIT"
+      glCode: "GL-ABSA_UG-CR-SETTLE"
+      requiresApproval: true
+      approvalThreshold: 0
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "BOU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "15:00"
+  internationalPayments:
+    standardSLA: "P2D"
+    expressSLA: "P1D"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "ABSA_UG_DOMESTIC_CLEARING"
+      startTime: "08:00"
+      endTime: "15:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "ABSA_UG_RTGS_SETTLEMENT"
+      startTime: "08:00"
+      endTime: "16:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 250000000
+    dailyAggregate: 1000000000
+    weeklyAggregate: 5000000000
+    monthlyAggregate: 20000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 12500000
+    tier3: 50000000
+    tier4: 250000000
+  velocityLimits:
+    maxTransactionsPerHour: 200
+    maxTransactionsPerDay: 1000
+    maxUniqueRecipients: 100
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "SETTLEMENT_WINDOW_BREACH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/absa_ug_letterhead.html"
+  legalDisclaimer: "Absa Bank Uganda Limited is a licensed financial institution in the Republic of Uganda supervised by the Bank of Uganda. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/absa_ug_payment_confirmation.html"
+  mt103Template: "/templates/swift/absa_ug_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/absa_ug_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#1B365D"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/absa_ug_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+    priority: 1
+    maxAmount: 999999999999
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "EFT"
+    enabled: true
+    priority: 2
+    maxAmount: 25000000
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "REAL_TIME"
+    enabled: false
+    priority: 4
+    maxAmount: 0
+    fees:
+      fixed: 0
+      percentage: 0
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 3
+  lickVariant: "sovereign"

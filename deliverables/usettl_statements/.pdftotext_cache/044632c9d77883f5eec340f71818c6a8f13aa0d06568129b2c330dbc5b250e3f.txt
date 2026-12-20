@@ -1,0 +1,863 @@
+L CONSOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-HSBC-ACCTS-20261210 · FERTESHU
+
+ISSUE -- supersedes prior statements · accts 18 · vaults 9 · credit 4 · instr 4
+
+N
+
+S
+
+E
+
+T
+
+T
+
+HSBC · node desks hsbc · BIC MIDLGB22 · issued 2026-12-10T03:44Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+BC
+
+Sovereign vault -- HSBC-UK-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vault · bUaSnTk-H-eSdBgCe-AvCauClTtS-20261210
+
+summary
+
+I UM T
+
+HS
+
+·
+
+Balance: GBP 70,000,000,000.00
+
+Corporate account ESC-HSBC-001-20260418 · credit line GBP 30,000,000,000.00 (Escrow Facility) · pairing BAP-MIDLGB22-KORE-GB-001
+
+Corporate account HSBC-SPV-30B-GBP-001 · credit line GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility) · pairing BAP-MIDLGB22-KORE-GB-001
+
+Source: bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\vaults\HSBC_UK_Vault_Summary_HSBC-UK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault ESC-HSBC-001-20260418
+
+Type
+Escrow Facility / OPERATIONAL
+
+CCY GBP
+
+HSBC-DE-CORRESPONDENT-E ASSET /
+
+UR
+
+OPERATING
+
+HSBC-DE-CORRESPONDENT-G ASSET /
+
+BP
+
+OPERATING
+
+HSBC-DE-CORRESPONDENT-U ASSET /
+
+SD
+
+OPERATING
+
+HSBC-DE-ESCROW-EUR
+
+LIABILITY / ESCROW
+
+HSBC-DE-FEE-EUR
+
+REVENUE / FEE
+
+HSBC-DE-SETTLEMENT-EUR
+
+ASSET / SETTLEMENT
+
+HSBC-DE-SUSPENSE-EUR
+
+SUSPENSE
+
+HSBC-DE-TREASURY-EUR
+
+ASSET / TREASURY
+
+HSBC-SPV-30B-GBP-001
+
+Sovereign Treasury Account / TREASURY
+
+EUR GBP USD EUR EUR EUR EUR EUR GBP
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+HSBC-USD-NOSTRO-00 HSBC UK Bank PLC · HBUKGB4B 1
+
+NOSTRO-AUD-G07
+
+HSBC Australia · BAP-AUD-G07
+
+NOSTRO-CAD-G05
+
+HSBC Canada · BAP-CAD-G05
+
+NOSTRO-EGP-G04
+
+HSBC Egypt · BAP-EGP-G04
+
+NOSTRO-EUR-G26
+
+HSBC Holdings · BAP-EUR-G26
+
+NOSTRO-GBP-G02
+
+HSBC Holdings · BAP-GBP-G02
+
+Balance
+
+Basis
+
+balance GBP 30,000,000,000.00 · available GBP 60,000,000,000.00 · credit line GBP 30,000,000,000.00 (Escrow Facility)
+
+HSBC-UK-SOVEREIGN-PERP ETUAL-20251203 · E001+E006
+
+NOT EVIDENCED
+
+config account topology · E011
+
+NOT EVIDENCED
+
+config account topology · E011
+
+NOT EVIDENCED
+
+config account topology · E011
+
+NOT EVIDENCED
+
+config account topology · E011
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E011 config account topology · E011
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E011 config account topology · E011
+
+balance GBP 30,000,000,000.00 · available GBP 120,000,000,000.00 · credit line GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+HSBC-UK-SOVEREIGN-PERP ETUAL-20251203 · E002+E007
+
+CCY USD
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Facility / Balance balance USD 10,000,000,000.00 · credit line USD 30,000,000,000.00 (Nostro Correspondent Facility) config vault/corridor topology · E012
+config vault/corridor topology · E012
+config vault/corridor topology · E012
+config vault/corridor topology · E012
+config vault/corridor topology · E012
+
+Nostro NOSTRO-HKD-G03
+NOSTRO-USD-G12
+
+Rail / Correspondent HSBC Hong Kong · BAP-HKD-G03
+HSBC USA · BAP-USD-G12
+
+CCY
+NOT EVIDENCED
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E012
+config vault/corridor topology · E012
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+HSBC-UK-SOVEREIGN-PERPE Perpetual Sovereign / bank-edge NOT
+
+TUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+HSBCUK_GBP_CORRIDOR settlement_corridor
+
+GBP
+
+SOV-AUD-GLOBAL-EST
+
+NOT EVIDENCED
+
+AUD
+
+SOV-CAD-GLOBAL-EST
+
+NOT EVIDENCED
+
+CAD
+
+SOV-EGP-GLOBAL-EST
+
+NOT EVIDENCED
+
+EGP
+
+SOV-GBP-GLOBAL-EST
+
+NOT EVIDENCED
+
+GBP
+
+SOV-HKD-GLOBAL-EST
+
+NOT EVIDENCED
+
+HKD
+
+SOV-USD-GLOBAL-EST
+
+NOT EVIDENCED
+
+USD
+
+VAULT-HSBC-UK-F7D45E66
+HSBC-GBP-POOL (GBP 120,000,000,000.00)
+HSBC-GBP-POOL (GBP 120,000,000,000.00)
+HSBC-USD-POOL (USD 50,000,000,000.00)
+HSBC-GBP-POOL (GBP 120,000,000,000.00)
+HSBC-GBP-POOL (GBP 120,000,000,000.00)
+HSBC-USD-POOL (USD 50,000,000,000.00)
+
+NCD custody / settlement vault
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+GBP
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance GBP 70,000,000,000.00
+NOT EVIDENCED
+masterBalance: AUD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: CAD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: EGP 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: GBP 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: HKD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E010 ACTIVE · E013 E012
+E012
+E012
+E012
+E012
+E012
+E014 E001 E002 E003 E006 E007 E008
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+ESC-HSBC-001-202604 NOT EVIDENCED 18
+
+Host / branch / routing branch HSBC UK Corporate Banking
+
+Officer / pairing
+officer Angela Williams · manager Richard Montgomery
+
+Evidence E001+E006
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+HSBC-DE-CORRESPO HSBC-DE-CORRESPONDE NOT EVIDENCED
+
+NDENT-EUR
+
+NT-EUR
+
+HSBC-DE-CORRESPO HSBC-DE-CORRESPONDE NOT EVIDENCED
+
+NDENT-GBP
+
+NT-GBP
+
+HSBC-DE-CORRESPO HSBC-DE-CORRESPONDE NOT EVIDENCED
+
+NDENT-USD
+
+NT-USD
+
+HSBC-DE-ESCROW-E HSBC-DE-ESCROW-EUR UR
+
+NOT EVIDENCED
+
+HSBC-DE-FEE-EUR HSBC-DE-FEE-EUR
+
+NOT EVIDENCED
+
+HSBC-DE-SETTLEME HSBC-DE-SETTLEMENT-E NOT EVIDENCED
+
+NT-EUR
+
+UR
+
+HSBC-DE-SUSPENSE- HSBC-DE-SUSPENSE-EUR NOT EVIDENCED EUR
+
+HSBC-DE-TREASURY HSBC-DE-TREASURY-EUR NOT EVIDENCED -EUR
+
+HSBC-SPV-30B-GBP-0 NOT EVIDENCED 01
+
+branch HSBC UK Corporate Banking
+
+HSBC-USD-NOSTRO- NOT EVIDENCED 001
+
+branch HSBC UK Corporate Banking
+
+NOSTRO-AUD-G07 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-CAD-G05 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-EGP-G04 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-EUR-G26 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-GBP-G02 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-HKD-G03 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOSTRO-USD-G12 NOT EVIDENCED
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence E011
+
+NOT EVIDENCED
+
+E011
+
+NOT EVIDENCED
+
+E011
+
+NOT EVIDENCED
+
+E011
+
+NOT EVIDENCED NOT EVIDENCED
+
+E011 E011
+
+NOT EVIDENCED
+
+E011
+
+NOT EVIDENCED
+
+E011
+
+officer Angela Williams · manager Richard Montgomery officer Angela Williams · manager Richard Montgomery
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+E002+E007
+E003+E008
+E012 E012 E012 E012 E012 E012 E012
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+HSBC-DE-TREASURY-EUR EUR
+
+ESC-HSBC-001-202604 ESC-HSBC-001-20260418 GBP 18
+
+HSBC-SPV-30B-GBP-0 HSBC-SPV-30B-GBP-001 GBP 01
+
+HSBC-USD-NOSTRO- HSBC-USD-NOSTRO-001 001
+
+USD
+
+Credit line
+
+Vault / pairing Status
+
+EUR 25,000,000.00 · overdraft EUR 25,000,000.00
+
+BAP-MIDLGB22KORE-GB-001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E011
+
+GBP 30,000,000,000.00 (Escrow Facility)
+
+HSBC-UK-SOVER EIGN-PERPETUA L-20251203 · BAP -MIDLGB22-KOR E-GB-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+GBP 90,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+HSBC-UK-SOVER EIGN-PERPETUA L-20251203 · BAP -MIDLGB22-KOR E-GB-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+USD 30,000,000,000.00 (Nostro Correspondent Facility)
+
+HSBC-UK-SOVER EIGN-PERPETUA L-20251203 · BAP -MIDLGB22-KOR E-GB-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS NCD-HSBC-UK-20251228-5AD747 · GBCC0C746CF0 · CLBK20251228543F7C ISIN-REG-DC0BE5A75A6B · CLEARSTREAM-NCD-HSBC-UK-20251228 · 28122501/D8D08CBD-FE4D-4C0A-B9CA-17C1 f76dc466-0742-49c4-8be8-0ad9fce7e759 · VAULT-HSBC-UK-F7D45E66 · 8d21b0f12642f01c38b3647364956ae7a739ed53fa45cec9e460d375b097a403 SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001
+
+700012345678 · ZKBKCHZZ-700012345678 · 2300123456701 UBSWCHZH-2300123456701 · 1002050012345678 · DEUTDEFF-1002050012345678 876543210987 · INGBNL2A-876543210987 · RABONL2U-315286624 487256901234 · ABNANL2A-487256901234 · 309634689012
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: HSBC UK | beneficiaryBank: HSBC UK | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: HBUKGB4B | bic: HBUKGB4B | currency: GBP | vault_id: VAULT-HSBC-UK-F7D45E66 | account_ref: CLEARSTREAM-NCD-HSBC-UK-20251228 | state: REGISTERED | issuer: HSBC UK | holder: Kore Collective Pty Ltd | principal: GBP 1,300,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: GBP 65,000,000,000.00 / GBP 1,625,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-72602e09 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-HSBC-UK-202512285AD747, GBCC0C746CF0, CLBK20251228543F7C, IS IN-REG-DC0BE5A75A6B, CLEARSTREAM-NCD-HS BC-UK-20251228, 2812250 1/D8D08CBD-FE4D-4C0A -B9CA-17C1, f76dc466-074 2-49c4-8be8-0ad9fce7e759, VAULT-HSBC-UK-F7D45 E66, 8d21b0f12642f01c38b 3647364956ae7a739ed53fa 45cec9e460d375b097a403
+
+E014+E01 5
+
+4ONE7 multi-currency sovereign vault cluster / corridor item
+
+bank_name: HSBC UK | bic: MIDLGB22 | currency: GBP | vault_id: HSBCUK_GBP_CORRIDOR | ssi_ref: KORE-HSBC-UK-GBP-CORRIDOR-001 | role: settlement_corridor | state: ACTIVE
+
+NOT EVIDENCED
+
+E013
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E016 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E017
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+HSBC Trinkaus & Burkhardt GmbH / HSBC_DE / TUBDDEDD
+
+CORRESPONDENT / EUR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E011
+
+HSBC Trinkaus & Burkhardt GmbH / HSBC_DE / TUBDDEDD
+
+CORRESPONDENT / EUR SEPA, FASTER_PAYMENTS, SWIFT,
+
+/ recon T+1
+
+WIRE
+
+overdraft NOT EVIDENCED limit EUR 0.00 / prefund True
+
+NOT EVIDENCED
+
+E018
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:10:17.637Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E019+E020+E021+E022
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId
+
+Value BAP-MIDLGB22-KORE-GB-001 hsbc agent-hsbc MIDLGB22-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-MIDLGB22-KORE-GB-001
+
+Field mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value MANDATE-BAP-MIDLGB22-KORE-GB-001 DEL-BAP-MIDLGB22-KORE-GB-001 KSSCP-CERT-BAP-MIDLGB22-KORE-GB-001 GB 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-MIDLGB22-KORE-GB-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+Evidence
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+Kind
+
+Name / counterparty
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager Richard Montgomery
+
+bank officer
+
+Angela Williams
+
+bank-edge seal / authentication
+
+HSBC UK Bank PLC
+
+bank-edge seal / authentication
+
+HSBC UK Bank PLC
+
+bank-edge seal / authentication
+
+HSBC UK Bank PLC
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+BW Maiden / General Benjii
+HSBC UK Bank PLC (Reg. 9928412)
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact NOT EVIDENCED / bank evidenced contact account-confirmation
+account-confirmation
+account-confirmation
+statement
+statement
+statement
+vault-confirmation
+pairing-manifest signature block
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+NOT EVIDENCED
+
+E004+E00 5
+
+NOT EVIDENCED
+
+E001+E00 6
+
+NOT EVIDENCED
+
+E001+E00 6
+
+seal: SOV-AUTH-5C4905CC1E34 | mTLS cert: MTLS-SA-F6CE5DABF152 | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-E73AB23BECC8 | mTLS cert: MTLS-SA-86E87CD14994 | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-1651F516F240 | mTLS cert: MTLS-SA-3D74F04E5257 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-EBAD7317F06F | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-90A0256CBD74 | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-73D068C6E9B2 | E008 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-854F9C29833F | mTLS cert: MTLS-SA-EA1AE3A690D0 | multi-sig: NOT EVIDENCED
+
+E009
+
+NOT EVIDENCED unless
+
+E019+E02
+
+separately signed artifact is supplied 0+E021+E
+
+022
+
+NOT EVIDENCED unless
+
+E019+E02
+
+separately signed artifact is supplied 0+E021+E
+
+022
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / ESC-HSBC-001-20260418
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+HSBC_UK-CONF-STAMP-2026 5E283A3806C91DA4 1030-D5BCF03D
+
+account-confirmation / HSBC-SPV-30B-GBP-001
+
+HSBC_UK-CONF-STAMP-2026 AB11B36A0720D869 1030-EBB49721
+
+account-confirmation / HSBC-USD-NOSTRO-001
+
+HSBC_UK-CONF-STAMP-2026 A6A98F9E51F479E7 1030-EB2EEE40
+
+Document hash / response
+
+Evidenc e
+
+708f5eb28c4826b03d638 E001 2a52c78ac74add3a03c87 715ee2184805c526d199b 7 / 200 OK - BANK VERIFIED
+
+f208367a9cfd07fc23cf25 fa8e0e3ebfe21ac3954b82 de78b7e8e8999ca60608 / 200 OK - BANK VERIFIED
+
+E002
+
+ac71d17b6a8cbc729216c 1511e42b89d5a50ccafb7 c2b0a801496b8b889aaae a / 200 OK - BANK VERIFIED
+
+E003
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+statement / ESC-HSBC-001-20260418 HSBC_UK-STMT-STAMP-2026 A145440EB70E4F62 1030-56E6921B
+
+62061056f06a1ec682543 6ff04e568e4dc0c9c1c53f 32d9fd5757a168603aef8 / NOT EVIDENCED
+
+E006
+
+statement / HSBC-SPV-30B-GBP-001 HSBC_UK-STMT-STAMP-2026 19AD2264C5D26A4E 1030-F09B8470
+
+a3a916092224d09ade2c6 898d8847233797672761 7ecf08b2a34becc892ca5 92 / NOT EVIDENCED
+
+E007
+
+statement / HSBC-USD-NOSTRO-001 HSBC_UK-STMT-STAMP-2026 B272EAA916AF2589 1030-FDF2AA6E
+
+503e202d8985f2c02fa81 d403a40bf5d002c14ec98 99e185e2eb24309f5c18c 8 / NOT EVIDENCED
+
+E008
+
+vault-confirmation / NOT EVIDENCED
+
+HSBC_UK-VCONF-STAMP-202 C8D43A6752947977 61030-D0942923
+
+5811e89b0b005f01224ae c5037e75a6b8a162e7f1d 2241ce409535471618e7e 6 / NOT EVIDENCED
+
+E009
+
+vault-summary / HSBC-UK-SOVEREI HSBC_UK-VAULT-STAMP-202 77048B6F37A25A11
+
+GN-PERPETUAL-20251203
+
+61030-4F090FE6
+
+cd23e134ddcb50d07aceb aa004d956fbf8431b995c 102bb86ad095f62e7b58f a / NOT EVIDENCED
+
+E010
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-HSBC-20261210_034432 2026-12-10 03:44:32 UTC 61bafcd8168754ed7b187f7271db9b23b44a82bac28189ae9e4b5674c75d52f7 MIDLGB22: ISO 9362 correspondent directory match: HSBC BANK PLC Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009
+
+Source artifact
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\confirmations\HSBC_UK_AccountConfirmatio n_ESC-HSBC-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\confirmations\HSBC_UK_AccountConfirmatio n_HSBC-SPV-30B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\confirmations\HSBC_UK_AccountConfirmatio n_HSBC-USD-NOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\letters\HSBC_UK_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\letters\HSBC_UK_Bank_Side_Enablement_Request_20261030_102621.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\statements\HSBC_UK_Statement_ESC-HSBC001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\statements\HSBC_UK_Statement_HSBC-SPV-30B-GBP-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\statements\HSBC_UK_Statement_HSBC-USDNOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\vaults\HSBC_UK_VaultConfirmation_HSBC-UK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+Ref E010
+E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024
+
+Source artifact bank_edge_docs_all\EUROPE\United Kingdom (GB)\HSBC UK Bank PLC (HSBC_UK)\vaults\HSBC_UK_Vault_Summary_HSBC-UK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\accounts\hsbc-germany.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json docs\multi_bank_treasury_ncd\HSBC_UK_NCD_5Y_5PCT_20251228_000021.pdf config\vaults\sovereign-activated-corridor-vault-pairing.yaml docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config\banks\hsbc-germany.yaml config/usettl/member-bank-roots.json site\usettl\banks\hsbc\USETTL_PAIRING_MANIFEST_HSBC.docx site\usettl\banks\hsbc\01_PAIRING_MANIFEST.pdf site\usettl\banks\hsbc\USETTL_MANIFEST_HSBC.pdf config\vaults\omega777-us-nostro-estate.v1.yaml config/accounts/correspondents/europe_west-6.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:44:32 UTC. Payload SHA-256 61bafcd8168754ed7b187f7271db9b23b44a82bac28189ae9e4b5674c75d52f7.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:44:32 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ HSBC node desk
+
+SEALED · USETTL
+
+
