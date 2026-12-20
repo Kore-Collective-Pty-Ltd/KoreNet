@@ -86,15 +86,3 @@ public class AlieReportSubscriptionEntityConfiguration : IEntityTypeConfiguratio
         entity.HasIndex(e => e.IsActive);
     }
 }
-
-public class LiquidityObjectiveEntityConfiguration : IEntityTypeConfiguration<LiquidityObjectiveEntity>
-{
-    public void Configure(EntityTypeBuilder<LiquidityObjectiveEntity> entity)
-    {
-        entity.ToTable("objectives", "alie");
-        entity.HasKey(e => e.ObjectiveId);
-        entity.Property(e => e.ObjectiveId).ValueGeneratedNever();
-        entity.HasIndex(e => e.IsActive);
-        entity.HasIndex(e => e.RegisteredAt);
-    }
-}

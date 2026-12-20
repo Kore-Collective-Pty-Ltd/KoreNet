@@ -12,10 +12,10 @@ This script creates professional documentation including:
 - API mandatory upgrade proposal
 """
 
-import json
 import os
+import json
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Dict, List, Any
 
 
 class SwiftMeetingDocumentationGenerator:
@@ -238,7 +238,7 @@ KoreNet is an enterprise-grade payment gateway implementing military-grade secur
 - **Service Mesh**: Istio
 - **API Gateway**: Kong
 
-- **Database**: Azure SQL (FabricDb)
+- **Database**: PostgreSQL (FabricDb)
 - **Cache**: Redis
 - **Message Queue**: RabbitMQ
 - **Event Sourcing**: Event Store

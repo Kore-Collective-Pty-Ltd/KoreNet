@@ -354,37 +354,6 @@ class FileLeaseStore(LeaseStore):
         return LeaseRecord._from_doc(doc) if doc else None
 
 
-# SQL Server type -155 (SQL_SS_TIMESTAMPOFFSET / DATETIMEOFFSET) is not decoded
-# by pyodbc natively — without a converter every read of the lease/journal
-# tables fails with "ODBC SQL type -155 is not yet supported", which silently
-# breaks leader election (pcf-confirmation-watch incident 2026-12-07). Decode
-# the 20-byte SS_TIMESTAMPOFFSET_STRUCT manually.
-SQL_SS_TIMESTAMPOFFSET = -155
-
-
-def _decode_datetimeoffset(value):
-    import datetime
-    import struct
-
-    if value is None:
-        return None
-    year, month, day, hour, minute, second, fraction, tz_h, tz_m = struct.unpack(
-        "<hHHHHHIhh", value
-    )
-    offset = datetime.timezone(datetime.timedelta(hours=tz_h, minutes=tz_m))
-    return datetime.datetime(
-        year, month, day, hour, minute, second, fraction // 1000, tzinfo=offset
-    )
-
-
-def _pyodbc_connect(dsn):
-    import pyodbc
-
-    connection = pyodbc.connect(dsn, timeout=10, autocommit=True)
-    connection.add_output_converter(SQL_SS_TIMESTAMPOFFSET, _decode_datetimeoffset)
-    return connection
-
-
 class SqlLeaseStore(LeaseStore):
     """SQL Server lease store — the fence lives in the database.
 
@@ -403,7 +372,9 @@ class SqlLeaseStore(LeaseStore):
         self._ensure_table()
 
     def _connect(self):
-        return _pyodbc_connect(self._dsn)
+        import pyodbc
+
+        return pyodbc.connect(self._dsn, timeout=10, autocommit=True)
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -877,7 +848,9 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
-        return _pyodbc_connect(self._dsn)
+        import pyodbc
+
+        return pyodbc.connect(self._dsn, timeout=10, autocommit=True)
 
     def _ensure_table(self) -> None:
         ddl = f"""

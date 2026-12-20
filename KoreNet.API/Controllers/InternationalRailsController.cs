@@ -141,7 +141,7 @@ namespace KoreNet.API.Controllers
         // post real, hash-chained vault entries - nostro debit + beneficiary-account credit -
         // not simulated responses. No external SEPA scheme confirmation is asserted.
         private const string AbnNostroVaultId = "ABNANL2A-TENANT";
-        private static string AbnEpochId => $"EP-{DateTime.UtcNow:yyyyMM}";
+        private const string AbnEpochId = "EP-202611";
         private const string AbnTenantPrefix = "ABNANL2A-TENANT-ACC-";
 
         private string AbnPostingBaseUrl =>

@@ -86,8 +86,6 @@ public sealed class OmegaFullService : IOmegaCapabilityService
     {
         var functional = req.PresentedEvidence.Where(e => !NonFunctionalEvidence.Contains(e)).ToHashSet(StringComparer.Ordinal);
         var missing = req.RequiredEvidence.Where(e => !functional.Contains(e)).ToList();
-        if (req.RequiredEvidence.Count == 0)
-            missing.Add("required-evidence-criteria");
         var incompleteDeps = req.Dependencies
             .Where(d => !byId.ContainsKey(d)
                         || !verdicts.TryGetValue(d, out var dv)

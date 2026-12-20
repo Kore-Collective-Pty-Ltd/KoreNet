@@ -79,7 +79,7 @@ vaultMapping:
   pairingId: PAIR-SBZAZAJJ
   poolId: POOL-SBZAZAJJ
   edgeNodeId: edge-standardbank-southafricanorth
-  treasuryAccountId: ""
+  treasuryAccountId: SOV-SBZAZAJJ-421058796
   linkedAccountId: LINK-SBZA-MOKOENA-335405991
   registerState: ONBOARDED_ZERO_BALANCE
 

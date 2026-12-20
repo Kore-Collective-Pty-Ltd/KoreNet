@@ -39,25 +39,14 @@ namespace Common.Fabric.Security
 
         public static bool EqualsSig(string expectedHex, string provided)
         {
-            if (!string.IsNullOrEmpty(provided))
+            if (string.Equals(expectedHex, provided, StringComparison.OrdinalIgnoreCase)) return true;
+            try
             {
-                // Constant-time compare — a plain string.Equals leaks timing.
-                if (CryptographicOperations.FixedTimeEquals(
-                        Encoding.ASCII.GetBytes(expectedHex),
-                        Encoding.ASCII.GetBytes(provided.Trim().ToLowerInvariant())))
-                {
-                    return true;
-                }
-                try
-                {
-                    var b64 = Convert.FromBase64String(provided);
-                    var asHex = Convert.ToHexString(b64).ToLowerInvariant();
-                    return CryptographicOperations.FixedTimeEquals(
-                        Encoding.ASCII.GetBytes(expectedHex),
-                        Encoding.ASCII.GetBytes(asHex));
-                }
-                catch { }
+                var b64 = Convert.FromBase64String(provided);
+                var asHex = Convert.ToHexString(b64).ToLowerInvariant();
+                return asHex == expectedHex;
             }
+            catch { }
             return false;
         }
 

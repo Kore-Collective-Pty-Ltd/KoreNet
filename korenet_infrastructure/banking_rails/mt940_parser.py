@@ -167,16 +167,10 @@ def _build(
                 "counterparty": "",
                 "remittance": "",
                 "uetr": None,
-                "booking_date": "",
-                "end_to_end_id": "",
-                "bank_reference": (match.group("bank_reference") or "").strip(),
-                "counterparty_account": "",
             }
             booking = _entry_date(match.group("entry_date"), value_date)
-            if booking:
-                pending["booking_date"] = booking.isoformat()
-                if not pending["value_date"]:
-                    pending["value_date"] = booking.isoformat()
+            if booking and not pending["value_date"]:
+                pending["value_date"] = booking.isoformat()
         elif tag == "86" and pending is not None:
             detail = " ".join(
                 part.strip() for part in value.split("\n") if part.strip()
@@ -209,9 +203,6 @@ def _build(
         closing_balance=closing,
         entries=entries,
         as_of=statement_date.isoformat() if statement_date else None,
-        # :62F:/:62M: carries the statement (closing) date — the closest MT940
-        # has to a statement_date; there is no period range in MT940.
-        statement_date=statement_date.isoformat() if statement_date else None,
     )
 
 

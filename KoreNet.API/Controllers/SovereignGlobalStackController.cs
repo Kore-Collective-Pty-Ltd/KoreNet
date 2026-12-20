@@ -110,7 +110,6 @@ public partial class SovereignGlobalStackController : ControllerBase
         || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideEnvironment();
 
     [HttpGet("health")]
-    [Authorize(AuthenticationSchemes = "Bearer,SovereignHealthProbe")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
         try
@@ -651,7 +650,7 @@ public partial class SovereignGlobalStackController : ControllerBase
             if (!overrideActive)
                 return SovereignFailGate.BadRequest("MISSING_ENTITY", "EntityId or AccountNumber required");
             request.EntityId = Request.Headers["X-Entity-Id"].FirstOrDefault() ?? "SOVEREIGN_GLOBAL";
-            request.AccountNumber ??= Request.Headers["X-Account-Number"].FirstOrDefault();
+            request.AccountNumber ??= Request.Headers["X-Account-Number"].FirstOrDefault() ?? "421058796";
             request.SwiftCode ??= Request.Headers["X-Swift-Code"].FirstOrDefault() ?? "SBZAZAJJ";
         }
 

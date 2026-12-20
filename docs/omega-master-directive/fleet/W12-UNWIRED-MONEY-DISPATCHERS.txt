@@ -1,7 +1,7 @@
-# W12-FINAL-AUDIT Â— STILL-UNWIRED money-dispatching Python files
+# W12-FINAL-AUDIT — STILL-UNWIRED money-dispatching Python files
 # Enumerated set: *.py with dispatch-site + payment-vocabulary proximity.
 # Classification: money endpoint observed in dispatch context (STRONG) or
-# anywhere in file with dispatch sites present (FILEWIDE Â— weaker evidence).
+# anywhere in file with dispatch sites present (FILEWIDE — weaker evidence).
 # Total: 1046  (STRONG=916 FILEWIDE=130)
 
 ## STRONG (money endpoint in dispatch-call context)

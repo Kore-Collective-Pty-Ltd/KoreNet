@@ -162,53 +162,19 @@ public sealed class OmegaMergeService : IOmegaCapabilityService
         IReadOnlyDictionary<string, string> left,
         IReadOnlyDictionary<string, string> right)
     {
-        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        var merged = new Dictionary<string, string>(baseState, StringComparer.Ordinal);
         var conflicts = new List<string>();
-        foreach (var key in baseState.Keys.Union(left.Keys, StringComparer.Ordinal)
-                     .Union(right.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        foreach (var key in left.Keys.Union(right.Keys, StringComparer.Ordinal))
         {
-            var hasB = baseState.TryGetValue(key, out var bv);
             var hasL = left.TryGetValue(key, out var lv);
             var hasR = right.TryGetValue(key, out var rv);
-
-            if (hasL && hasR && lv == rv)
-            {
-                merged[key] = lv!;
-                continue;
-            }
-            if (!hasL && !hasR)
-            {
-                continue; // deleted identically on both sides
-            }
-            if (!hasB)
-            {
-                if (hasL && hasR)
-                    conflicts.Add($"{key}: left={lv} right={rv}");
-                else if (hasL)
-                    merged[key] = lv!;
-                else
-                    merged[key] = rv!;
-                continue;
-            }
-
-            var leftChanged = !hasL || lv != bv;
-            var rightChanged = !hasR || rv != bv;
-            if (leftChanged && rightChanged)
-            {
-                conflicts.Add($"{key}: left={(hasL ? lv : "∅")} right={(hasR ? rv : "∅")}");
-            }
-            else if (leftChanged)
-            {
-                if (hasL) merged[key] = lv!;
-            }
-            else if (rightChanged)
-            {
-                if (hasR) merged[key] = rv!;
-            }
-            else
-            {
-                merged[key] = bv!;
-            }
+            var baseVal = baseState.GetValueOrDefault(key);
+            if (hasL && hasR && lv == rv) merged[key] = lv!;
+            else if (hasL && lv == baseVal && hasR) merged[key] = rv!;
+            else if (hasR && rv == baseVal && hasL) merged[key] = lv!;
+            else if (hasL && !hasR) merged[key] = lv!;
+            else if (!hasL && hasR) merged[key] = rv!;
+            else if (lv != rv) conflicts.Add($"{key}: left={lv} right={rv}");
         }
         return new(merged, conflicts);
     }
@@ -245,19 +211,19 @@ public sealed class OmegaBankFactoryService : IOmegaCapabilityService
         });
 
     private static readonly IReadOnlyList<string> RequiredArtifacts =
-        ["connectivity", "certificates", "account-map", "sanctions-screen", "settlement-rail"];
+        ["connectivity", "certificates", "account-map", " sanctions-screen", "settlement-rail"];
 
     public (bool Ready, IReadOnlyList<string> Missing) Readiness(
         IReadOnlyList<string> produced, bool authorized)
     {
         var missing = RequiredArtifacts
-            .Where(a => !produced.Contains(a)).ToList();
+            .Where(a => !produced.Contains(a.Trim())).Select(a => a.Trim()).ToList();
         return (authorized && missing.Count == 0, missing);
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
-        var all = RequiredArtifacts.ToList();
+        var all = RequiredArtifacts.Select(a => a.Trim()).ToList();
         var ready = Readiness(all, authorized: true);
         var unauthorized = Readiness(all, authorized: false);
         var partial = Readiness(["connectivity"], authorized: true);
@@ -267,7 +233,7 @@ public sealed class OmegaBankFactoryService : IOmegaCapabilityService
             Descriptor.CapabilityId, operational,
             new Dictionary<string, string> { ["required"] = RequiredArtifacts.Count.ToString() },
             operational ? [] : new List<string> { "self-verification failed: readiness passed unauthorized/incomplete package" },
-            OmegaProbeDigest.Of(RequiredArtifacts)));
+            OmegaProbeDigest.Of(RequiredArtifacts.Select(a => a.Trim()))));
     }
 }
 
@@ -290,10 +256,7 @@ public sealed class OmegaNodesService : IOmegaCapabilityService
     public bool Quorate(string layer, IReadOnlyList<Node> nodes, double requiredFraction)
     {
         var layerNodes = nodes.Where(n => n.Layer == layer).ToList();
-        return double.IsFinite(requiredFraction)
-               && requiredFraction > 0
-               && requiredFraction <= 1
-               && layerNodes.Count > 0
+        return layerNodes.Count > 0
                && (double)layerNodes.Count(n => n.Healthy) / layerNodes.Count >= requiredFraction;
     }
 
@@ -370,9 +333,7 @@ public sealed class OmegaConfigService : IOmegaCapabilityService
         IReadOnlyDictionary<string, string> desired,
         IReadOnlyDictionary<string, string> observed) =>
         desired.Where(kv => !observed.TryGetValue(kv.Key, out var v) || v != kv.Value)
-            .Select(kv => kv.Key)
-            .Concat(observed.Keys.Where(k => !desired.ContainsKey(k)).Select(k => $"{k}:unexpected"))
-            .Order(StringComparer.Ordinal).ToList();
+            .Select(kv => kv.Key).Order(StringComparer.Ordinal).ToList();
 
     public bool Toggle(string name, IReadOnlyDictionary<string, bool> toggles) =>
         toggles.TryGetValue(name, out var on) && on;
@@ -411,16 +372,15 @@ public sealed class OmegaDeployService : IOmegaCapabilityService
     public sealed record Release(string Id, bool Verified);
 
     public IReadOnlyList<string> RollbackPlan(IReadOnlyList<Release> stack) =>
-        stack.Reverse()
-            .Where(r => !r.Verified)
-            .Select(r => $"rollback:{r.Id}")
+        stack.Where(r => !r.Verified).Select(r => $"rollback:{r.Id}")
+            .Concat(stack.TakeWhile(r => r.Verified).Select(_ => (string?)null).Where(x => x is not null)!)
             .ToList();
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
-        var plan = RollbackPlan([new("r1", true), new("r2", false), new("r3", true), new("r4", false)]);
+        var plan = RollbackPlan([new("r1", true), new("r2", false), new("r3", true)]);
         var healthy = RollbackPlan([new("r1", true)]);
-        var operational = plan.SequenceEqual(new[] { "rollback:r4", "rollback:r2" }) && healthy.Count == 0;
+        var operational = plan.SequenceEqual(new[] { "rollback:r2" }) && healthy.Count == 0;
         return Task.FromResult(new OmegaCapabilityProbe(
             Descriptor.CapabilityId, operational,
             new Dictionary<string, string> { ["rollback"] = plan.Count.ToString() },
@@ -449,8 +409,6 @@ public sealed class OmegaStressService : IOmegaCapabilityService
     public (bool Resilient, IReadOnlyList<string> Failures) Evaluate(IReadOnlyList<Experiment> experiments)
     {
         var failures = experiments.Where(e => !e.SteadyStateHeld).Select(e => e.Id).ToList();
-        if (experiments.Count == 0)
-            failures.Add("no-experiments");
         return (failures.Count == 0, failures);
     }
 

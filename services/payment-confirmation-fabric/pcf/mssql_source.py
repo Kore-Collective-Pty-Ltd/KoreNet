@@ -35,8 +35,6 @@ rollback() calls are preserved for parity with pg_source error paths.
 from __future__ import annotations
 
 import os
-import threading
-import time
 import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -143,7 +141,7 @@ def _normalize_dsn(raw: str) -> str:
       - ODBC:   Driver={...};Server=...;Database=...;UID=...;PWD=...
       - ADO.NET: Server=tcp:h,1433;Database=d;User ID=u;Password=p;Encrypt=...
       - URL:    mssql[+pyodbc]://user:pass@host:port/db?driver=...&Encrypt=yes
-    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=Strict and
+    Injects Driver (PCF_MSSQL_ODBC_DRIVER override), Encrypt=yes and
     ApplicationIntent=ReadOnly when absent. Fails closed on anything that
     does not look like a connection string.
     """
@@ -176,7 +174,7 @@ def _normalize_dsn(raw: str) -> str:
         dsn = f"Driver={{{os.environ.get(_DRIVER_ENV, _DEFAULT_DRIVER)}}};" + dsn
         low = dsn.lower()
     if "encrypt=" not in low:
-        dsn += ";Encrypt=Strict"
+        dsn += ";Encrypt=yes"
     if "applicationintent=" not in low and "application intent=" not in low:
         dsn += ";ApplicationIntent=ReadOnly"
     return dsn
@@ -184,11 +182,6 @@ def _normalize_dsn(raw: str) -> str:
 
 _TOKEN_SCOPE = "https://database.windows.net/.default"
 _ACCESS_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
-_TOKEN_REFRESH_MARGIN_S = 300
-_TOKEN_LOCK = threading.Lock()
-_TOKEN_CREDENTIAL = None
-_TOKEN_ATTRS: Optional[dict] = None
-_TOKEN_EXPIRES_ON = 0.0
 
 
 def _needs_token(raw: str) -> bool:
@@ -202,35 +195,15 @@ def _needs_token(raw: str) -> bool:
 
 
 def _token_attrs() -> dict:
-    """Fetch and cache a database token for the ODBC access-token attr.
-
-    SQL logins only need the token while the connection is established.  The
-    credential already caches within an instance, but creating a fresh
-    DefaultAzureCredential for every probe discarded that cache and made each
-    Kubernetes readiness probe dependent on a synchronous Entra round trip.
-    Keep the packed token process-local until five minutes before expiry;
-    transient identity-plane latency must not make an otherwise healthy SQL
-    evidence store look unavailable.
-    """
-    global _TOKEN_ATTRS, _TOKEN_CREDENTIAL, _TOKEN_EXPIRES_ON
-
+    """Fetch a database token from the ambient credential (Workload Identity
+    in-cluster, az login locally) and pack it for the ODBC access-token attr."""
     import struct
 
     from azure.identity import DefaultAzureCredential
 
-    with _TOKEN_LOCK:
-        now = time.time()
-        if _TOKEN_ATTRS is not None and _TOKEN_EXPIRES_ON - now > _TOKEN_REFRESH_MARGIN_S:
-            return dict(_TOKEN_ATTRS)
-        if _TOKEN_CREDENTIAL is None:
-            _TOKEN_CREDENTIAL = DefaultAzureCredential()
-        token = _TOKEN_CREDENTIAL.get_token(_TOKEN_SCOPE)
-        raw = token.token.encode("utf-16-le")
-        _TOKEN_ATTRS = {
-            _ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)
-        }
-        _TOKEN_EXPIRES_ON = float(token.expires_on)
-        return dict(_TOKEN_ATTRS)
+    token = DefaultAzureCredential().get_token(_TOKEN_SCOPE).token
+    raw = token.encode("utf-16-le")
+    return {_ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
 
 
 def pyodbc_connect(raw: str, timeout_s: int = 15, normalize: bool = True, **extra):
@@ -268,44 +241,22 @@ def connect(dsn: Optional[str] = None, timeout_s: int = 15):
             "pyodbc driver not installed — MSSQL provider requires pyodbc "
             "plus the OS-level msodbcsql18/unixodbc packages (fail closed)"
         ) from exc
-    # Retry policy lives in source_factory.connect so provider callers do not
-    # multiply attempts by nesting two retry loops.
     conn = pyodbc_connect(raw, timeout_s=timeout_s)
     conn.timeout = int(timeout_s)  # per-query timeout (statement_timeout parity)
     return conn
 
 
-# inward_statement_entries projected onto the statement-entry shape the
+# bank_statement_entries projected onto the statement-entry shape the
 # engines read (credit_debit / narrative / account_*_reference / account).
-#
-# Estate truth (verified 2026-12-03): settlement.bank_statements /
-# bank_statement_entries are dead tables — every row is OWNER_UPLOAD or
-# PG_MIGRATION, both excluded from bank evidence by split_statement_entries.
-# The live bank-evidence path (bank-agent -> inward-confirmation-ingestor)
-# writes settlement.inward_statements + inward_statement_entries with source
-# 'bank.api'. PCF therefore reads the inward tables; without this it can
-# never see bank statement evidence at all.
-_ENTRY_COLUMNS = """e.statement_id AS id, e.statement_id AS statement_pk,
-       CONVERT(nvarchar(32), e.statement_id) + ':' + CONVERT(nvarchar(16), e.line_number) AS entry_ref,
-       CASE e.credit_debit COLLATE DATABASE_DEFAULT
-                           WHEN 'CRDT' THEN 'C' WHEN 'CREDIT' THEN 'C'
-                           WHEN 'DBIT' THEN 'D' WHEN 'DEBIT' THEN 'D' END AS credit_debit,
-       e.amount, e.currency, e.value_date, e.entry_date,
-       e.narrative, e.uetr,
-       e.account_owner_reference AS end_to_end_id,
-       e.account_servicer_reference,
-       e.account_owner_reference,
-       NULL AS counterparty, NULL AS counterparty_account,
-       COALESCE(e.account COLLATE DATABASE_DEFAULT, s.account COLLATE DATABASE_DEFAULT) AS account,
-       s.statement_reference,
-       s.swift AS bank_bic,
-       UPPER(REPLACE(s.source COLLATE DATABASE_DEFAULT, '.', '_')) AS source_channel,
-       'BANK_API_JSON' AS source_format,
-       TRY_CONVERT(datetime2, s.captured_at) AS created_at"""
-
-_ENTRIES_FROM = """
-FROM settlement.inward_statement_entries e
-JOIN settlement.inward_statements s ON s.id = e.statement_id"""
+_ENTRY_COLUMNS = """e.entry_pk AS id, e.statement_pk, e.entry_ref,
+       CASE e.side WHEN 'CREDIT' THEN 'C' WHEN 'DEBIT' THEN 'D' END AS credit_debit,
+       e.amount, e.currency, e.value_date, e.booking_date AS entry_date,
+       e.remittance AS narrative, e.uetr, e.end_to_end_id,
+       e.bank_reference AS account_servicer_reference,
+       e.end_to_end_id AS account_owner_reference,
+       e.counterparty, e.counterparty_account,
+       s.account_identifier AS account, s.statement_id AS statement_reference,
+       s.bank_bic, s.source_channel, s.source_format, s.ingested_at AS created_at"""
 
 # Statement origins that are never bank evidence: rows copied in by the
 # PostgreSQL migration, and documents uploaded by the owner. Owner uploads
@@ -344,33 +295,19 @@ READINESS_SQL = (
     "SELECT TOP (0) payment_id, created_at FROM settlement.bank_ack",
     "SELECT TOP (0) uetr, captured_at FROM settlement.inward_confirmations",
     "SELECT TOP (0) payment_id, created_at FROM settlement.settlement_confirmation",
-    "SELECT TOP (0) statement_id, line_number, credit_debit, amount, currency, value_date, entry_date, narrative, uetr, account, account_owner_reference, account_servicer_reference FROM settlement.inward_statement_entries",
-    "SELECT TOP (0) id, statement_reference, account, source, swift, bank_name, captured_at FROM settlement.inward_statements",
+    "SELECT TOP (0) entry_pk, statement_pk, side, amount, currency, value_date, booking_date, remittance, uetr, end_to_end_id, bank_reference FROM settlement.bank_statement_entries",
+    "SELECT TOP (0) statement_pk, statement_id, account_identifier, period_from, period_to, source_channel, source_format, ingested_at FROM settlement.bank_statements",
     "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
     "SELECT TOP (0) original_payment_id, metadata_json FROM railsync.reversal",
     READ_SCHEMA_SQL,
 )
 
 
-READINESS_BATCH_SQL = ";\n".join(READINESS_SQL)
-
-
 def check_read_schema(connection) -> None:
-    """Validate every evidence table and column in one SQL round trip.
-
-    The individual SELECT TOP (0) statements remain the schema contract in
-    READINESS_SQL.  Sending them as one batch preserves object and column
-    validation while avoiding eight extra network round trips on every
-    Kubernetes readiness probe.
-    """
     cursor = connection.cursor()
     try:
-        cursor.execute(READINESS_BATCH_SQL)
-        # SQL Server executes a multi-statement batch progressively as result
-        # sets are consumed.  Drain every set so a missing object or column in
-        # any statement raises here rather than leaving the tail unvalidated.
-        while cursor.nextset():
-            pass
+        for statement in READINESS_SQL:
+            cursor.execute(statement)
     finally:
         cursor.close()
 
@@ -392,15 +329,16 @@ EVIDENCE_SQL = {
     "statement_entries": """
         SELECT TOP 50 """
     + _ENTRY_COLUMNS
-    + _ENTRIES_FROM
     + """
-        WHERE CONVERT(nvarchar(64), e.uetr COLLATE DATABASE_DEFAULT) = ?
-           OR LOWER(e.narrative COLLATE DATABASE_DEFAULT) LIKE ?
-           OR LOWER(e.account_servicer_reference COLLATE DATABASE_DEFAULT) LIKE ?
-           OR LOWER(e.account_owner_reference COLLATE DATABASE_DEFAULT) LIKE ?
-           OR (? <> '' AND COALESCE(e.account COLLATE DATABASE_DEFAULT, s.account COLLATE DATABASE_DEFAULT) = ?
-               AND TRY_CONVERT(datetime2, s.captured_at) > DATEADD(day, -14, SYSUTCDATETIME()))
-        ORDER BY TRY_CONVERT(datetime2, s.captured_at) DESC""",
+        FROM settlement.bank_statement_entries e
+        JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
+        WHERE CONVERT(nvarchar(64), e.uetr) = ?
+           OR LOWER(e.remittance) LIKE ?
+           OR LOWER(e.bank_reference) LIKE ?
+           OR LOWER(e.end_to_end_id) LIKE ?
+           OR (? <> '' AND s.account_identifier = ?
+               AND s.ingested_at > DATEADD(day, -14, SYSUTCDATETIME()))
+        ORDER BY s.ingested_at DESC""",
     "owner_statements": """
         SELECT TOP 10 s.statement_pk AS id, s.statement_id,
                s.account_identifier AS account, s.currency, s.period_from,
@@ -451,10 +389,11 @@ RECENT_ENTRIES_SQL = (
     """
 SELECT TOP 5000 """
     + _ENTRY_COLUMNS
-    + _ENTRIES_FROM
     + """
-WHERE TRY_CONVERT(datetime2, s.captured_at) > DATEADD(day, -1 * ?, SYSUTCDATETIME())
-ORDER BY TRY_CONVERT(datetime2, s.captured_at) DESC
+FROM settlement.bank_statement_entries e
+JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
+WHERE s.ingested_at > DATEADD(day, -1 * ?, SYSUTCDATETIME())
+ORDER BY s.ingested_at DESC
 """
 )
 

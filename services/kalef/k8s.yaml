@@ -60,22 +60,6 @@ spec:
               value: ""   # set to enable the Service Bus event sink
             - name: KALEF_EVENT_TOPIC
               value: "kalef-events"
-            - name: FLEET_AGENT_KEY
-              value: "kalef"
-            - name: FLEET_AGENT_ID
-              value: "kalef"
-            - name: FLEET_AGENT_DISPLAY_NAME
-              value: "K-ALEF"
-            - name: FLEET_API_BASE_URL
-              value: "http://fastapi:8080"
-            - name: Fleet__ServiceBusNamespaceFqdn
-              value: "korenet-servicebus-premium.servicebus.windows.net"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-                  optional: true
             - name: OMEGAPRIME_URL
               value: "http://omegaprime.default.svc.cluster.local"
             - name: KALEF_CARD_SIGNING_KEY

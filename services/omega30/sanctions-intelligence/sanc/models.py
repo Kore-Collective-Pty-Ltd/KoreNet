@@ -28,7 +28,6 @@ class WatchlistSource(str, Enum):
     UN = "un"  # UN Security Council consolidated
     EU = "eu"  # EU consolidated financial sanctions
     HMT = "hmt"  # UK HM Treasury / OFSI consolidated
-    UK = "uk"  # UK Sanctions List (FCDO) — sole UK source since OFSI list closed 28 Jan 2026
     OTHER = "other"
 
 

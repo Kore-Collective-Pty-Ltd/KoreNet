@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""USETTL member-bank Service Bus orchestration for korenet-servicebus-premium.
+"""USETTL member-bank Service Bus orchestration for korenet-servicebus.
 
 Subcommands
   discover   Read-only. Snapshot rail-events subscriptions/rules (az) and every
@@ -48,7 +48,7 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "usettl_member_servicebus"
 RESOURCE_GROUP = "korenetprod"
-NAMESPACE = "korenet-servicebus-premium"
+NAMESPACE = "korenet-servicebus"
 RAIL_TOPIC = "rail-events"
 MEMBER_TOPIC = "usettl-member-events"
 MEMBER_TOPIC_SUBSCRIPTIONS = ("audit-consumer", "control-plane")

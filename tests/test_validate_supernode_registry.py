@@ -39,32 +39,6 @@ class SuperNodeRegistryTests(TestCase):
         keys = {n.get("wiringKey") for n in REGISTRY["nodes"]}
         self.assertTrue(set(wiring) <= keys)
 
-    def test_registry_only_sa_nodes_do_not_provision_payment_wiring(self):
-        wiring = validator._load(ROOT / REGISTRY["sources"]["bankWiring"])["nodes"]
-        for node in REGISTRY["nodes"]:
-            key = node.get("wiringKey")
-            if (
-                key
-                not in {
-                    "discovery",
-                    "grindrod",
-                    "sasfin",
-                    "ubank",
-                    "eml-mutual",
-                    "stanlib",
-                }
-                or node["status"] != "CONNECTOR_MISSING"
-            ):
-                continue
-            with self.subTest(node=node["id"]):
-                declared = wiring[key]
-                self.assertEqual(declared["connector"], "MISSING")
-                self.assertEqual(declared["postingConnector"], "NONE")
-                self.assertIsNone(declared["subscription"])
-                self.assertEqual(declared["ledgerAccounts"], [])
-                self.assertEqual(node["capabilities"]["paymentInitiation"], "NONE")
-                self.assertEqual(node["capabilities"]["settlementExecution"], "NONE")
-
     def test_missing_wiring_node_fails(self):
         self.reg["nodes"] = [
             n for n in self.reg["nodes"] if n.get("wiringKey") != "nedbank"

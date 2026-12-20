@@ -227,6 +227,21 @@ SECTIONS = [
                     "riskAttestations",
         },
         {
+            "label": "E8 — BW Maiden, Standard Bank (alternate rails — same leg)",
+            "amount": "ZAR 7,777,777.77",
+            "detail": "SBSA treasury 421058796 -> BW Maiden Signature "
+                      "10277185279 (SBZAZAJJ) — alternate rails for the leg "
+                      "already in today's Master Vault batch, NOT a second "
+                      "payment",
+            "ref": "RB-STDBANK-BW-MAIDEN-ZAR7777777-001 (manual) / "
+                   "RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001 "
+                   "(H2H pain.001 — supersedes manual)",
+            "uetr": "",
+            "source": "STANDBANK_ZAR_CORRIDOR",
+            "note": "Approve once — rail selection at placement; H2H "
+                    "intrabank supersedes the 2026-10-10 manual instruction",
+        },
+        {
             "label": "E9 — Frederick Hawman, Investec (combined instruction)",
             "amount": "ZAR 1,007,777,777.77",
             "detail": "Investec nostro 50023258486 -> Fred Hawman Investec "

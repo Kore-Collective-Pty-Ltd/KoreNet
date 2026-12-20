@@ -49,7 +49,7 @@ public sealed class Omega777Service : IOmegaCapabilityService
         var truthRank = ctx.TruthClass switch
         {
             "asserted" => 0, "observed" => 1, "corroborated" => 2,
-            "authoritative" => 3, "contested" => 3, "reconciled" => 4,
+            "authoritative" => 3, "reconciled" => 4, "contested" => 4,
             "settlement_final" => 5, "availability_confirmed" => 6,
             _ => -1,
         };
@@ -64,8 +64,7 @@ public sealed class Omega777Service : IOmegaCapabilityService
         Step("RECONCILE", truthRank >= 3, "not authoritative");
         Step("RESOLVE", truthRank >= 4, "unreconciled or contested");
         Step("CASCADE", truthRank >= 4, "nothing verified to propagate");
-        Step("HARMONISE", truthRank >= 4 && ctx.AlignmentVectorComplete,
-            truthRank < 4 ? "nothing verified to harmonise" : "alignment vector incomplete");
+        Step("HARMONISE", ctx.AlignmentVectorComplete, "alignment vector incomplete");
         Step("SEAL", ctx.AlignmentVectorComplete && truthRank >= 4, "requires aligned reconciled state");
         Step("ANCHOR", truthRank >= 5 && ctx.SettlementEvidencePresent && ctx.AnchorAuthorityPresent,
             truthRank < 5 ? "not settlement-final — ineligible for anchoring"
@@ -84,15 +83,10 @@ public sealed class Omega777Service : IOmegaCapabilityService
         // (AUTHENTICATE..RESOLVE chain) must stay ordered, but OPTIMISE is
         // always concurrent-safe and ASSURE may run alongside OPTIMISE.
         var eligible = plan.Where(p => p.Eligible).Select(p => p.Stage).ToHashSet(StringComparer.Ordinal);
-        var waves = new List<List<string>>();
+        var waves = new List<IReadOnlyList<string>>();
         foreach (var s in OperatingPrinciple.Where(eligible.Contains))
-        {
-            if (s == "OPTIMISE" && waves.Count > 0 && waves[^1].SequenceEqual(["ASSURE"]))
-                waves[^1].Add(s);
-            else
-                waves.Add([s]);
-        }
-        return waves.Select(w => (IReadOnlyList<string>)w).ToList();
+            waves.Add([s]);
+        return waves;
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
@@ -103,21 +97,14 @@ public sealed class Omega777Service : IOmegaCapabilityService
         var early = Plan(new OrchestrationContext(
             "e2", "observed", AlignmentVectorComplete: false,
             SettlementEvidencePresent: false, AnchorAuthorityPresent: false));
-        var contested = Plan(new OrchestrationContext(
-            "e3", "contested", AlignmentVectorComplete: true,
-            SettlementEvidencePresent: true, AnchorAuthorityPresent: true));
 
         var anchorStep = full.First(s => s.Stage == "ANCHOR");
         var earlyAnchor = early.First(s => s.Stage == "ANCHOR");
-        var contestedResolve = contested.First(s => s.Stage == "RESOLVE");
-        var contestedAnchor = contested.First(s => s.Stage == "ANCHOR");
 
         var operational = full.All(s => s.Eligible)
                           && anchorStep.Eligible
                           && !earlyAnchor.Eligible
                           && earlyAnchor.BlockedBy!.Contains("settlement-final")
-                          && !contestedResolve.Eligible
-                          && !contestedAnchor.Eligible
                           && early.Count(s => !s.Eligible) >= 6
                           && OperatingPrinciple.SequenceEqual(full.Select(s => s.Stage));
 

@@ -25,7 +25,7 @@ acquire_lease() {
   while [ "$(date +%s)" -lt "$deadline" ]; do
     current="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.holderIdentity}' 2>/dev/null || true)"
     if [ -z "$current" ]; then
-      now="$(date -u +%Y-%m-%dT%H:%M:%S.%6NZ)"
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
       if printf '{"apiVersion":"coordination.k8s.io/v1","kind":"Lease","metadata":{"name":"%s","namespace":"%s"},"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$LEASE_NAME" "$TARGET_NAMESPACE" "$DEPLOY_LOCK_HOLDER" "$now" | kubectl create -f - >/dev/null 2>&1; then
         return 0
       fi
@@ -43,7 +43,7 @@ acquire_lease() {
       renew_epoch="$(date -u -d "$renew" +%s 2>/dev/null || echo 0)"
     fi
     if [ $(( $(date -u +%s) - renew_epoch )) -ge "$duration" ]; then
-      now="$(date -u +%Y-%m-%dT%H:%M:%S.%6NZ)"
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
       if kubectl -n "$TARGET_NAMESPACE" patch lease "$LEASE_NAME" --type=merge -p "$(printf '{"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$DEPLOY_LOCK_HOLDER" "$now")" >/dev/null 2>&1; then
         return 0
       fi
@@ -74,7 +74,7 @@ write_deployment() {
 
 rollback() {
   write_deployment "$PREVIOUS_IMAGE" "$PREVIOUS_RESTART_MARKER" || true
-  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || true
+  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || true
 }
 rollout_failed() {
   rollback
@@ -83,7 +83,7 @@ rollout_failed() {
 
 acquire_lease || exit 1
 write_deployment "$TARGET_IMAGE" "$CORRELATION_ID" || rollout_failed
-kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
 test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
 ACTUAL_RESTART_MARKER="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}")"
@@ -129,7 +129,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
     },
     spec: {
       backoffLimit: 0,
-      activeDeadlineSeconds: 1800,
+      activeDeadlineSeconds: 600,
       ttlSecondsAfterFinished: 600,
       template: {
         metadata: {

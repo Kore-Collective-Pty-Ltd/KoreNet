@@ -41,7 +41,7 @@ metadata:
     app.kubernetes.io/name: ml-feedback-loop
     app.kubernetes.io/component: ml-ops
 data:
-  FEEDBACK_SERVICEBUS_NAMESPACE: "korenet-sbus-alias.servicebus.windows.net"
+  FEEDBACK_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
   FEEDBACK_TOPIC: "korenet-ai-feedback"
   FEEDBACK_SUBSCRIPTION: "ml-feedback-loop"
   FEEDBACK_VERDICT_TOPIC: "korenet-ai-feedback-verdicts"

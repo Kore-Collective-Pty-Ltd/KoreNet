@@ -354,7 +354,7 @@ write_json("GAS_DEPLOYMENT_EVIDENCE.json", {
         "image": _deployed_image(),
         "acrBuildRuns": ["df8nd", "df8ne", "df8ng", "df8nh"],
         "database": "korenet-sql-san-prod.database.windows.net / KoreNetProd (gas.* schema)",
-        "serviceBus": "korenet-sbus-alias.servicebus.windows.net / korenet-gas-events",
+        "serviceBus": "korenet-servicebus.servicebus.windows.net / korenet-gas-events",
         "identity": "uami-golden-age-system-korenet-prod (934f267a-e519-4e31-b49e-f6780b81de6c)",
         "secretsSource": "koreconfigsa via CSI SecretProviderClass golden-age-system-spc",
         "liveDashboard": dashboard_live,

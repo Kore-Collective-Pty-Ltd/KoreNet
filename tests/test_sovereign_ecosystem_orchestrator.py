@@ -214,25 +214,21 @@ def test_fastapi_ingress_routes_include_sovereign_ecosystem():
 
     import yaml
 
-    values_path = (
+    ingress_path = (
         Path(__file__).resolve().parents[1]
-        / "Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml"
+        / "Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml"
     )
-    doc = yaml.safe_load(values_path.read_text(encoding="utf-8"))
+    operator_path = (
+        Path(__file__).resolve().parents[1]
+        / "Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml"
+    )
+    doc = yaml.safe_load(ingress_path.read_text(encoding="utf-8"))
+    operator = yaml.safe_load(operator_path.read_text(encoding="utf-8"))
     paths = set()
-
-    def _collect(node):
-        if isinstance(node, dict):
-            p = node.get("path")
-            if isinstance(p, str):
-                paths.add(p)
-            for v in node.values():
-                _collect(v)
-        elif isinstance(node, list):
-            for item in node:
-                _collect(item)
-
-    _collect(doc)
+    for manifest in (doc, operator):
+        for rule in manifest["spec"]["rules"]:
+            for p in rule["http"]["paths"]:
+                paths.add(p["path"])
     required = {
         "/api/v1/sovereign/ecosystem",
         "/api/v1/vault-ecosystem",

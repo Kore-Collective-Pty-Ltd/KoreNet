@@ -269,22 +269,13 @@ jobs:
         run: |
           set -euo pipefail
           LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
-          CRT_B64="$(base64 -w0 tls.crt)"
-          KEY_B64="$(base64 -w0 tls.key)"
           failures=0
           while read -r NS; do
             [ -z "$NS" ] && continue
             for leg in $LEGACY; do
-              if kubectl -n "$NS" get secret "$leg" >/dev/null 2>&1; then
-                # .type is immutable on existing secrets - patch data only
-                # (Opaque secrets still serve tls.crt/tls.key to ingress)
-                if ! kubectl -n "$NS" patch secret "$leg" --type merge \
-                  -p "{\"data\":{\"tls.crt\":\"${CRT_B64}\",\"tls.key\":\"${KEY_B64}\"}}"; then
-                  echo "Failed to patch legacy secret ${NS}/${leg}" >&2
-                  failures=$((failures+1))
-                fi
-              elif ! kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key; then
-                echo "Failed to create legacy secret ${NS}/${leg}" >&2
+              if ! kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f -; then
+                echo "Failed to apply legacy secret ${NS}/${leg}" >&2
                 failures=$((failures+1))
               fi
             done

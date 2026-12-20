@@ -1,6 +1,6 @@
 runbookId: RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001
 version: "1.1.0"
-status: BLOCKED
+status: ACTIVE
 title: FNB Kore Collective Account Pair and Portal Sync
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001"
@@ -13,7 +13,7 @@ contract:
   confirmationPhraseRequired: true
   dryRunByDefault: false
   amendedBy: owner-directive-2026-11-22
-  executablePosture: blocked-retired-bound-script
+  executablePosture: live-production
   atomic: true
   fixedScope: true
 target:
@@ -38,10 +38,10 @@ persistence:
   autoApproval: false
   escrowEnabled: false
 implementation:
-  executionPath: fixed-scope-atomic-postgres (RETIRED)
+  executionPath: fixed-scope-atomic-postgres
   scriptPath: Scripts/rb_fnb_kore_collective_account_pair_sync_001.py
   registrationStatus: ACTIVE
-  implementationStatus: BLOCKED
+  implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC
 acceptance:
   - exact vault exists, is unlocked, and is ZAR
