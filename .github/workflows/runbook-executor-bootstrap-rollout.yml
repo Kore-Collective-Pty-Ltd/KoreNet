@@ -41,6 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /.github/workflows/runbook-executor-bootstrap-rollout.yml
             /Tools/runbook-executor/package.json
