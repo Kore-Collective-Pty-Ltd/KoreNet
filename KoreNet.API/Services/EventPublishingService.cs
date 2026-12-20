@@ -103,6 +103,7 @@ namespace KoreNet.API.Services
                 message.ApplicationProperties["EventType"] = eventType;
                 message.ApplicationProperties["Source"] = "KoreNet.API";
                 message.ApplicationProperties["Timestamp"] = DateTime.UtcNow.ToString("O");
+                global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(message, payload, "service:korenet-api");
 
                 await sender.SendMessageAsync(message);
 

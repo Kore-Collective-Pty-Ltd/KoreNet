@@ -97,3 +97,37 @@ pre { background:#111827; color:#e5e7eb; padding:.75rem; border-radius:.375rem; 
     .nav-group { width:100%; }
     .content { padding:.75rem; }
 }
+
+/* Omega unified topology */
+.small-metric { font-size:1.05rem !important; overflow-wrap:anywhere; }
+.subhead { color:var(--navy); font-size:.9rem; margin:.75rem 0 .5rem; }
+.topology-map { display:grid; grid-template-columns:minmax(180px,1fr) auto minmax(280px,1.6fr) auto minmax(220px,1.1fr) auto minmax(180px,1fr); gap:.75rem; align-items:stretch; }
+.topology-node { border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:.5rem; background:#fbfdff; padding:.85rem; min-width:0; }
+.topology-node h3 { margin:.15rem 0 .4rem; color:var(--navy); font-size:.95rem; }
+.topology-node p { font-size:.82rem; margin:.35rem 0; }
+.topology-kicker { display:block; color:var(--none); font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; font-weight:700; }
+.topology-arrow { align-self:center; color:var(--gold); font-size:1.6rem; font-weight:700; }
+.topology-lanes { display:flex; flex-direction:column; gap:.6rem; min-width:0; }
+.plane-node { border-top-color:var(--blue); }
+.plane-warn { border-top-color:#f97316; }
+.plane-ok { border-top-color:var(--pass); }
+.plane-metrics { display:flex; flex-wrap:wrap; gap:.35rem; margin:.5rem 0; }
+.plane-metrics span { background:var(--none-bg); color:var(--none); border-radius:1rem; padding:.15rem .5rem; font-size:.72rem; font-weight:600; }
+.node-chip-list { display:flex; flex-wrap:wrap; gap:.3rem; }
+.node-chip { display:inline-block; max-width:100%; padding:.15rem .42rem; border-radius:.25rem; background:var(--internal-bg); color:var(--internal); text-decoration:none; font-size:.68rem; font-weight:650; overflow-wrap:anywhere; }
+.node-chip-more { background:var(--gold-soft); color:var(--navy); }
+.kutg-node { border-top-color:var(--pass); }
+.connectors-node { border-top-color:#7c3aed; }
+.flow-chain { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.6rem; }
+.flow-state { position:relative; display:inline-block; padding:.25rem .5rem; border-radius:.25rem; background:var(--pass-bg); color:var(--pass); font-size:.72rem; font-weight:700; }
+.flow-state + .flow-state::before { content:"→"; position:absolute; left:-.32rem; color:var(--gold); transform:translateX(-50%); }
+.vertical-flow { align-items:flex-start; }
+.finality-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:.3rem; }
+.finality-state { padding:.25rem .45rem; border-radius:.25rem; background:var(--internal-bg); color:var(--internal); font-size:.68rem; font-weight:650; }
+.alias-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:.35rem; }
+.alias-grid code { background:#f8fafc; border:1px solid var(--line); border-radius:.25rem; padding:.25rem .4rem; }
+.region-chips .chip { cursor:default; }
+@media (max-width: 1180px) {
+    .topology-map { grid-template-columns:1fr; }
+    .topology-arrow { transform:rotate(90deg); justify-self:center; }
+}

@@ -1,15 +1,15 @@
 {
   "orchestratorId": "unified-ecosystem-master-v1",
-  "correlationId": "ORCH-20260619062600",
+  "correlationId": "UEM-REMEDIATED-20261210",
   "mode": "dry_run_probe",
   "lifeEqualsKoreNet": true,
   "commandTriad": {
-    "quorumAuthority": "general-benjii",
+    "quorumAuthority": "benjii-prime",
     "executionEngine": "copilot-prime",
     "sitrepCorrelation": "mass",
     "apexOversight": "sovereign-cloud"
   },
-  "startedAt": "2026-06-19T04:26:06.486586+00:00",
+  "startedAt": "2026-12-10T12:33:37.169876+00:00",
   "phasesPlanned": [
     "LIFE_LADDER_GATE",
     "GENERAL_BENJII_QUORUM",
@@ -18,8 +18,6 @@
     "ECOSYSTEM_CROSS_INTEGRATE",
     "ECOSYSTEM_MONITOR",
     "ECOSYSTEM_DEPLOY",
-    "UETR_UV_KOREID_UNIFICATION",
-    "BANK_INTEGRATIONS",
     "EMERGENCY_PAYROLL_NEW_EMPLOYEES",
     "INGRESS_TLS_GODADDY",
     "SELF_HEAL_PROBE"
@@ -34,7 +32,7 @@
         "armedForCutover": false,
         "allGreen": false,
         "blockingFindings": [
-          "F (Finality): Governance dry-run HTTP 0"
+          "F (Finality): Governance dry-run HTTP 403"
         ],
         "rungs": [
           {
@@ -44,7 +42,7 @@
             "healthy": true,
             "findings": [],
             "metrics": {
-              "kip_session_id": "KIP-STD-20260619-D3D77CE7",
+              "kip_session_id": "KIP-STD-20261210-AD08DD30",
               "kip_success": true,
               "account_attestation_present": true,
               "ledger_drift_detected": false,
@@ -71,11 +69,13 @@
             "status": "RED",
             "healthy": false,
             "findings": [
-              "Governance dry-run HTTP 0"
+              "Governance dry-run HTTP 403"
             ],
             "metrics": {
-              "governance_http_code": 0,
-              "governance_detail": "The read operation timed out",
+              "mtls_configured": false,
+              "governance_lick_signed": true,
+              "governance_http_code": 403,
+              "governance_detail": "{\"error\":\"Governance probe header required\",\"header\":\"X-Governance-Probe\",\"hint\":\"Set Fleet:GovernanceProbeKey in configuration and pass matching X-Governance-Probe header\"}",
               "governance_success": null,
               "governance_fail_closed": null,
               "governance_overall_status": null,
@@ -83,7 +83,10 @@
               "fleet_agents_active": 0,
               "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
               "recent_settled_count": 232,
-              "korechain_anchor_present": true
+              "korechain_anchor_present": true,
+              "life_bridge_http_code": 200,
+              "life_bridge_status": "ok",
+              "life_bridge_module": "LifeBridge"
             }
           },
           {
@@ -94,17 +97,17 @@
             "findings": [],
             "metrics": {
               "lick_hmac_key": "present",
-              "copilot_manifest_dirs": 43,
-              "manifest_root": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests",
+              "copilot_manifest_dirs": 57,
+              "manifest_root": "C:\\Code\\kn\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests",
               "genesis_block_07_hash_configured": false
             }
           }
         ]
       },
-      "error": "F (Finality): Governance dry-run HTTP 0"
+      "error": "F (Finality): Governance dry-run HTTP 403"
     }
   },
   "status": "FAILED_LIFE_LADDER_GATE",
-  "finishedAt": "2026-06-19T04:26:46.239427+00:00",
-  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\unified-ecosystem-master\\master-20260619-5684b258.json"
+  "finishedAt": "2026-12-10T12:34:33.330282+00:00",
+  "evidencePath": "C:\\Code\\kn\\KoreNet\\evidence\\unified-ecosystem-master\\master-20261210-df5d9516.json"
 }

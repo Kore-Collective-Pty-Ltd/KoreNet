@@ -29,7 +29,6 @@ services:
       KORENET_SIGNING_KEY: "dev-signing-key-0123456789abcdef0123456789abcdef"
       KORENET_CORS_ORIGINS: "http://localhost:3000"
       # Intentionally NO KORENET_PG_CONNECTION_STRING -> in-memory store.
-      KORENET_SKIP_PG_SCHEMA_ON_BOOT: "true"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health').status==200 else 1)"]
       interval: 15s

@@ -11,6 +11,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from security import FleetSecurity, install_fleet_security
 
+try:
+    import agent_self_heartbeat as _agent_self_heartbeat
+except ImportError:  # pragma: no cover - copied into the production image
+    _agent_self_heartbeat = None
+
 app = FastAPI(
     title="LiVinci Codex Orchestrator",
     version="7.7.7",
@@ -43,6 +48,9 @@ REDIS_URL = os.getenv(
     "REDIS_URL", "rediss://korenet-redis.redis.cache.windows.net:6380"
 )
 MODEL_REGISTRY_URL = os.getenv("MODEL_REGISTRY_URL", "http://model-registry:8080")
+
+if _agent_self_heartbeat is not None:
+    _agent_self_heartbeat.start_agent_self_heartbeat("livinci-codex")
 
 
 class OrchestrationRequest(BaseModel):

@@ -37,6 +37,7 @@ public sealed class KoreIdEventTransport : IKoreIdEventTransport, IAsyncDisposab
         };
         message.ApplicationProperties["eventType"] = envelope.EventType;
         message.ApplicationProperties["senderKoreId"] = envelope.SenderKoreId;
+        global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(message, envelope, "service:koreid");
         await _sender.SendMessageAsync(message, ct);
     }
 

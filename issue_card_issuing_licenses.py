@@ -359,6 +359,23 @@ def create_network_license(network_key: str, license_config: dict, bin_number: s
 
 def generate_issuing_licenses():
     """Generate all issuing licenses"""
+    # G-P0-018 fail-closed gate: every artifact below asserts issuance by an
+    # EXTERNAL authority (card network or regulator). Refuse to generate
+    # unless each carries a verifiable issuer-side confirmation supplied via
+    # KORE_AUTHORITY_CONFIRMATIONS(_FILE) — see authority_artifact_guard.py.
+    import re as _re
+    from authority_artifact_guard import require_authority_confirmations
+
+    def _slug(text: str) -> str:
+        return _re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+    subjects = [f"card-network-license:{key}" for key in ISSUING_LICENSE_TYPES]
+    subjects += [
+        f"regulatory-license:{_slug(entry['authority'])}"
+        for entry in REGULATORY_LICENSES
+    ]
+    require_authority_confirmations(subjects)
+
     session_id = int(datetime.now(timezone.utc).timestamp())
     output_dir = Path(f"card_issuing_licenses_{session_id}")
     output_dir.mkdir(exist_ok=True)

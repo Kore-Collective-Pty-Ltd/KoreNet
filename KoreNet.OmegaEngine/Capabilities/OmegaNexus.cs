@@ -132,7 +132,7 @@ public sealed class OmegaNexusService : IOmegaAggregateCapability
         var report = Build(nodes);
         var internalUnresolved = report.UnresolvedDependencies
             .Count(u => u.Split("->", 2).Last().Trim()
-                .Contains("OMEGA-", StringComparison.Ordinal));
+                .StartsWith("OMEGA", StringComparison.Ordinal));
 
         var operational = report.Nodes == nodes.Count && internalUnresolved == 0 && report.Cycles.Count == 0;
         var findings = new List<string>();
