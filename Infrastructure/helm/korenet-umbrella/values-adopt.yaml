@@ -23383,7 +23383,7 @@ configmap-governance:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 controlcenter:
   image:
-    digest: sha256:f46135337f9c94d2c46ea00bdc965f6bb20a8b69c698cd4e6af7679a852c8da2
+    digest: sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
 corridor-management:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
@@ -23739,6 +23739,9 @@ monitoring:
 node-management:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+nodedesk:
+  image:
+    digest: sha256:16d85f62d51e6d6db4b90c0eec617925395abfac6f2854bed8610cc89801dc20
 nostro-management:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
@@ -23916,7 +23919,7 @@ sentinel-worker:
     digest: sha256:0e8ca9d0a595721c2bfade369b0b4ad60fa5d8d5ed743f85f1fbb35d96c90400
 sentinel:
   image:
-    digest: sha256:bcd92795efbb978154fd32ef442f8a1a81b57e715a94cddb133ac10d4d518a4d
+    digest: sha256:9e35c87f6e5a8c1a0f7d1dd33650ad5ec9fefba0644fccdda21905984520291c
 sentinelcli:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
