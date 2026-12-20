@@ -76,7 +76,6 @@ US_CORRESPONDENT_BANKS: List[UsCorrespondentBankSpec] = [
         edge_node_id="edge-truist-eastus",
         pairing_yaml="config/vaults/truist-treasury-vault-pairing.yaml",
         account_profile_yaml="config/accounts/truist.yaml",
-        treasury_stub=True,
         shared_bic_note="Sovereign corridor TRUSUS33 (BIC directory); legacy SNTRUS3A in usa_topology / bank_truist_usa.py",
         bic_source="korenet_infrastructure BIC correspondent tuple TRUSUS33XXX",
     ),
@@ -94,7 +93,6 @@ US_CORRESPONDENT_BANKS: List[UsCorrespondentBankSpec] = [
         edge_node_id="edge-bny-mellon-eastus",
         pairing_yaml="config/vaults/bny-mellon-treasury-vault-pairing.yaml",
         account_profile_yaml="config/accounts/bny-mellon.yaml",
-        treasury_stub=True,
         bic_source="korenet_infrastructure/sovereign/usa_topology.py; services/bank_bny_mellon_usa.py",
     ),
     UsCorrespondentBankSpec(
@@ -111,7 +109,6 @@ US_CORRESPONDENT_BANKS: List[UsCorrespondentBankSpec] = [
         edge_node_id="edge-wells-fargo-eastus",
         pairing_yaml="config/vaults/wells-fargo-treasury-vault-pairing.yaml",
         account_profile_yaml="config/accounts/wells-fargo.yaml",
-        treasury_stub=True,
         bic_source="config/banks/wells-fargo.yaml",
     ),
     UsCorrespondentBankSpec(
@@ -128,7 +125,6 @@ US_CORRESPONDENT_BANKS: List[UsCorrespondentBankSpec] = [
         edge_node_id="edge-us-bancorp-eastus",
         pairing_yaml="config/vaults/us-bancorp-treasury-vault-pairing.yaml",
         account_profile_yaml="config/accounts/us-bancorp.yaml",
-        treasury_stub=True,
         bic_source="korenet_infrastructure/sovereign/global_bank_ledger.py; services/bank_us_bancorp_usa.py",
     ),
 ]

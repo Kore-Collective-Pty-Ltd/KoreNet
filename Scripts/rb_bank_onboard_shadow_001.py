@@ -113,6 +113,90 @@ BANKS: dict[str, dict[str, Any]] = {
             "korenet.bank-rail.sbicszmx.production.southafricanorth",
         ],
     },
+    "RB-ONBOARD-IBKLINBB-001": {
+        "slug": "ibklinbb",
+        "bic": "IBKLINBB",
+        "bankCode": "IDBI",
+        "agentBankKey": "IDBI",
+        "edgeNodeId": "agent-idbi",
+        "pairingManifest": "config/usettl/pairing-manifests/idbi.json",
+        "legalName": "IDBI Bank Limited",
+        "namespace": "bank-ibklinbb",
+        "createNamespace": True,
+        "gatewayHost": "ibklinbb.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_IBKLINBB_SHADOW",
+        "sbSubscription": "idbi-ledger-sync",
+        "tlsSecret": "ibklinbb-client-cert",
+        "clientCaSecret": "ibklinbb-client-cert",
+        "nodeIds": [
+            "edge.ibklinbb.production.southafricanorth",
+            "bankface.ibklinbb.production.southafricanorth",
+            "korenet.bank-rail.ibklinbb.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-RBISINBB-001": {
+        "slug": "rbisinbb",
+        "bic": "RBISINBB",
+        "bankCode": "RBI",
+        "agentBankKey": "RBI",
+        "edgeNodeId": "reserve-bank-india-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/reserve-bank-india.json",
+        "legalName": "Reserve Bank of India",
+        "namespace": "bank-rbisinbb",
+        "createNamespace": True,
+        "gatewayHost": "rbisinbb.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_RBISINBB_SHADOW",
+        "sbSubscription": "reserve-bank-india-ledger-sync",
+        "tlsSecret": "rbisinbb-client-cert",
+        "clientCaSecret": "rbisinbb-client-cert",
+        "nodeIds": [
+            "edge.rbisinbb.production.southafricanorth",
+            "bankface.rbisinbb.production.southafricanorth",
+            "korenet.bank-rail.rbisinbb.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BBLBBDDH-001": {
+        "slug": "bblbbddh",
+        "bic": "BBLBBDDH",
+        "bankCode": "BB",
+        "agentBankKey": "BB",
+        "edgeNodeId": "agent-bangladesh-bank",
+        "pairingManifest": "config/usettl/pairing-manifests/bangladesh-bank.json",
+        "legalName": "Bangladesh Bank",
+        "namespace": "bank-bblbbddh",
+        "createNamespace": True,
+        "gatewayHost": "bblbbddh.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BBLBBDDH_SHADOW",
+        "sbSubscription": "bangladesh-bank-ledger-sync",
+        "tlsSecret": "bblbbddh-client-cert",
+        "clientCaSecret": "bblbbddh-client-cert",
+        "nodeIds": [
+            "edge.bblbbddh.production.southafricanorth",
+            "bankface.bblbbddh.production.southafricanorth",
+            "korenet.bank-rail.bblbbddh.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-SBPPPKKA-001": {
+        "slug": "sbpppkka",
+        "bic": "SBPPPKKA",
+        "bankCode": "SBP",
+        "agentBankKey": "SBP",
+        "edgeNodeId": "agent-state-bank-pakistan",
+        "pairingManifest": None,
+        "legalName": "State Bank of Pakistan",
+        "namespace": "bank-sbpppkka",
+        "createNamespace": True,
+        "gatewayHost": "sbpppkka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_SBPPPKKA_SHADOW",
+        "sbSubscription": "state-bank-pakistan-ledger-sync",
+        "tlsSecret": "sbpppkka-client-cert",
+        "clientCaSecret": "sbpppkka-client-cert",
+        "nodeIds": [
+            "edge.sbpppkka.production.southafricanorth",
+            "bankface.sbpppkka.production.southafricanorth",
+            "korenet.bank-rail.sbpppkka.production.southafricanorth",
+        ],
+    },
     "RB-ONBOARD-REVOGB21-001": {
         "slug": "revogb21", "bic": "REVOGB21", "bankCode": "REVO",
         "agentBankKey": "REVO",
@@ -142,6 +226,187 @@ BANKS: dict[str, dict[str, Any]] = {
             "edge.bbvaesmm.production.westeurope",
             "bankface.bbvaesmm.production.westeurope",
             "korenet.bank-rail.bbvaesmm.production.westeurope",
+        ],
+    },
+
+    "RB-ONBOARD-SBICUGKX-001": {
+        "slug": "sbicugkx", "bic": "SBICUGKX", "bankCode": "STANBIC_UG",
+        "agentBankKey": "SBUG",
+        "edgeNodeId": "agent-stanbic-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/stanbic-uganda.json",
+        "legalName": "Stanbic Bank Uganda Limited",
+        "namespace": "bank-sbicugkx", "createNamespace": True,
+        "gatewayHost": "sbicugkx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_SBICUGKX_SHADOW",
+        "sbSubscription": "stanbic-uganda-ledger-sync",
+        "tlsSecret": "sbicugkx-client-cert",
+        "clientCaSecret": "sbicugkx-client-cert",
+        "nodeIds": [
+            "edge.sbicugkx.production.southafricanorth",
+            "bankface.sbicugkx.production.southafricanorth",
+            "korenet.bank-rail.sbicugkx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BARCUGKX-001": {
+        "slug": "barcugkx", "bic": "BARCUGKX", "bankCode": "ABSA_UG",
+        "agentBankKey": "AUG",
+        "edgeNodeId": "agent-absa-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/absa-uganda.json",
+        "legalName": "Absa Bank Uganda Limited",
+        "namespace": "bank-barcugkx", "createNamespace": True,
+        "gatewayHost": "barcugkx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BARCUGKX_SHADOW",
+        "sbSubscription": "absa-uganda-ledger-sync",
+        "tlsSecret": "barcugkx-client-cert",
+        "clientCaSecret": "barcugkx-client-cert",
+        "nodeIds": [
+            "edge.barcugkx.production.southafricanorth",
+            "bankface.barcugkx.production.southafricanorth",
+            "korenet.bank-rail.barcugkx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-UGBAUGKA-001": {
+        "slug": "ugbaugka", "bic": "UGBAUGKA", "bankCode": "BOU",
+        "agentBankKey": "BOU",
+        "edgeNodeId": "agent-bank-of-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/bank-of-uganda.json",
+        "legalName": "Bank of Uganda",
+        "namespace": "bank-ugbaugka", "createNamespace": True,
+        "gatewayHost": "ugbaugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_UGBAUGKA_SHADOW",
+        "sbSubscription": "bank-of-uganda-ledger-sync",
+        "tlsSecret": "ugbaugka-client-cert",
+        "clientCaSecret": "ugbaugka-client-cert",
+        "nodeIds": [
+            "edge.ugbaugka.production.southafricanorth",
+            "bankface.ugbaugka.production.southafricanorth",
+            "korenet.bank-rail.ugbaugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CITIUGKA-001": {
+        "slug": "citiugka", "bic": "CITIUGKA", "bankCode": "CITI_UG",
+        "agentBankKey": "CUG",
+        "edgeNodeId": "citibank-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/citibank-uganda.json",
+        "legalName": "Citibank Uganda Limited",
+        "namespace": "bank-citiugka", "createNamespace": True,
+        "gatewayHost": "citiugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CITIUGKA_SHADOW",
+        "sbSubscription": "citibank-uganda-ledger-sync",
+        "tlsSecret": "citiugka-client-cert",
+        "clientCaSecret": "citiugka-client-cert",
+        "nodeIds": [
+            "edge.citiugka.production.southafricanorth",
+            "bankface.citiugka.production.southafricanorth",
+            "korenet.bank-rail.citiugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-DFCUUGKA-001": {
+        "slug": "dfcuugka", "bic": "DFCUUGKA", "bankCode": "DFCU_UG",
+        "agentBankKey": "DFC",
+        "edgeNodeId": "dfcu-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/dfcu-uganda.json",
+        "legalName": "dfcu Bank Limited",
+        "namespace": "bank-dfcuugka", "createNamespace": True,
+        "gatewayHost": "dfcuugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_DFCUUGKA_SHADOW",
+        "sbSubscription": "dfcu-uganda-ledger-sync",
+        "tlsSecret": "dfcuugka-client-cert",
+        "clientCaSecret": "dfcuugka-client-cert",
+        "nodeIds": [
+            "edge.dfcuugka.production.southafricanorth",
+            "bankface.dfcuugka.production.southafricanorth",
+            "korenet.bank-rail.dfcuugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-EQBLUGKA-001": {
+        "slug": "eqblugka", "bic": "EQBLUGKA", "bankCode": "EQUITY_UG",
+        "agentBankKey": "EQB",
+        "edgeNodeId": "equity-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/equity-uganda.json",
+        "legalName": "Equity Bank Uganda Limited",
+        "namespace": "bank-eqblugka", "createNamespace": True,
+        "gatewayHost": "eqblugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_EQBLUGKA_SHADOW",
+        "sbSubscription": "equity-uganda-ledger-sync",
+        "tlsSecret": "eqblugka-client-cert",
+        "clientCaSecret": "eqblugka-client-cert",
+        "nodeIds": [
+            "edge.eqblugka.production.southafricanorth",
+            "bankface.eqblugka.production.southafricanorth",
+            "korenet.bank-rail.eqblugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BAGHGHAC-001": {
+        "slug": "baghghac", "bic": "BAGHGHAC", "bankCode": "BOG",
+        "agentBankKey": "BOG",
+        "edgeNodeId": "bank-of-ghana-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/bank-of-ghana.json",
+        "legalName": "Bank of Ghana",
+        "namespace": "bank-baghghac", "createNamespace": True,
+        "gatewayHost": "baghghac.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BAGHGHAC_SHADOW",
+        "sbSubscription": "bank-of-ghana-ledger-sync",
+        "tlsSecret": "baghghac-client-cert",
+        "clientCaSecret": "baghghac-client-cert",
+        "nodeIds": [
+            "edge.baghghac.production.southafricanorth",
+            "bankface.baghghac.production.southafricanorth",
+            "korenet.bank-rail.baghghac.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBKEKENX-001": {
+        "slug": "cbkekenx", "bic": "CBKEKENX", "bankCode": "CBK",
+        "agentBankKey": "CBK",
+        "edgeNodeId": "central-bank-kenya-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/central-bank-kenya.json",
+        "legalName": "Central Bank of Kenya",
+        "namespace": "bank-cbkekenx", "createNamespace": True,
+        "gatewayHost": "cbkekenx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBKEKENX_SHADOW",
+        "sbSubscription": "central-bank-kenya-ledger-sync",
+        "tlsSecret": "cbkekenx-client-cert",
+        "clientCaSecret": "cbkekenx-client-cert",
+        "nodeIds": [
+            "edge.cbkekenx.production.southafricanorth",
+            "bankface.cbkekenx.production.southafricanorth",
+            "korenet.bank-rail.cbkekenx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBNINGLA-001": {
+        "slug": "cbningla", "bic": "CBNINGLA", "bankCode": "CBN",
+        "agentBankKey": "CBN",
+        "edgeNodeId": "central-bank-nigeria-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/central-bank-nigeria.json",
+        "legalName": "Central Bank of Nigeria",
+        "namespace": "bank-cbningla", "createNamespace": True,
+        "gatewayHost": "cbningla.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBNINGLA_SHADOW",
+        "sbSubscription": "central-bank-nigeria-ledger-sync",
+        "tlsSecret": "cbningla-client-cert",
+        "clientCaSecret": "cbningla-client-cert",
+        "nodeIds": [
+            "edge.cbningla.production.southafricanorth",
+            "bankface.cbningla.production.southafricanorth",
+            "korenet.bank-rail.cbningla.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBETETAA-001": {
+        "slug": "cbetetaa", "bic": "CBETETAA", "bankCode": "CBE_ET",
+        "agentBankKey": "CBE",
+        "edgeNodeId": "cbe-ethiopia-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/cbe-ethiopia.json",
+        "legalName": "Commercial Bank of Ethiopia",
+        "namespace": "bank-cbetetaa", "createNamespace": True,
+        "gatewayHost": "cbetetaa.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBETETAA_SHADOW",
+        "sbSubscription": "cbe-ethiopia-ledger-sync",
+        "tlsSecret": "cbetetaa-client-cert",
+        "clientCaSecret": "cbetetaa-client-cert",
+        "nodeIds": [
+            "edge.cbetetaa.production.southafricanorth",
+            "bankface.cbetetaa.production.southafricanorth",
+            "korenet.bank-rail.cbetetaa.production.southafricanorth",
         ],
     },
 }
@@ -599,8 +864,75 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     if pairing_config is not None:
         gateway_env.append({"name": "KORENET_PAIRING_MANIFEST", "value": "/etc/korenet/pairing/pairing.json"})
 
+    nginx_conf = f"""pid /tmp/nginx.pid;
+error_log /dev/stderr notice;
+worker_processes 1;
+
+events {{
+  worker_connections 1024;
+}}
+
+http {{
+  access_log /dev/stdout combined;
+  client_body_temp_path /tmp/client_temp;
+  proxy_temp_path /tmp/proxy_temp;
+  fastcgi_temp_path /tmp/fastcgi_temp;
+  uwsgi_temp_path /tmp/uwsgi_temp;
+  scgi_temp_path /tmp/scgi_temp;
+
+  server {{
+    listen 8081;
+    location = /healthz {{
+      access_log off;
+      return 200 "healthy\\n";
+    }}
+    location / {{
+      return 404;
+    }}
+  }}
+
+  server {{
+    listen 8443 ssl;
+    server_name {bank["gatewayHost"]};
+
+    ssl_certificate /etc/korenet/tls/tls.crt;
+    ssl_certificate_key /etc/korenet/tls/tls.key;
+    ssl_client_certificate /etc/korenet/client-ca/ca.crt;
+    ssl_verify_client on;
+    ssl_verify_depth 2;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {{
+      proxy_pass http://{agent_name}:8080;
+      proxy_http_version 1.1;
+      proxy_buffering off;
+      proxy_read_timeout 3600s;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
+    }}
+  }}
+}}
+"""
+    gateway_config = {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {
+            "name": f"{gateway_name}-nginx",
+            "namespace": ns,
+            "labels": gateway_labels,
+        },
+        "data": {"nginx.conf": nginx_conf},
+    }
+
     gateway_volumes = [
         {"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}},
+        {"name": "config", "configMap": {"name": f"{gateway_name}-nginx"}},
         {"name": "tls", "secret": {"secretName": tls_secret, "items": [
             {"key": "tls.crt", "path": "tls.crt"},
             {"key": "tls.key", "path": "tls.key"},
@@ -611,6 +943,8 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     ]
     gateway_mounts = [
         {"name": "tmp", "mountPath": "/tmp"},
+        {"name": "config", "mountPath": "/etc/nginx/nginx.conf",
+         "subPath": "nginx.conf", "readOnly": True},
         {"name": "tls", "mountPath": "/etc/korenet/tls", "readOnly": True},
         {"name": "client-ca", "mountPath": "/etc/korenet/client-ca", "readOnly": True},
     ]
@@ -657,14 +991,6 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
                         "name": "edge-gateway",
                         "image": resolved["edgeGatewayImage"],
                         "imagePullPolicy": "IfNotPresent",
-                        "command": [
-                            "uvicorn", "edge_gateway.app:app",
-                            "--host", "0.0.0.0", "--port", "8443",
-                            "--ssl-certfile", "/etc/korenet/tls/tls.crt",
-                            "--ssl-keyfile", "/etc/korenet/tls/tls.key",
-                            "--ssl-ca-certs", "/etc/korenet/client-ca/ca.crt",
-                            "--ssl-cert-reqs", "2",
-                        ],
                         "env": gateway_env,
                         "securityContext": {
                             "allowPrivilegeEscalation": False,
@@ -719,7 +1045,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     ]
     if pairing_config is not None:
         manifests.append(pairing_config)
-    manifests.extend([gateway_deployment, gateway_service])
+    manifests.extend([gateway_config, gateway_deployment, gateway_service])
     return manifests
 
 
@@ -1134,7 +1460,7 @@ def main() -> int:
             evidence["gatewayHost"] = {
                 "host": bank["gatewayHost"],
                 "ipv4": ipv4,
-                "tlsTermination": "edge-gateway-uvicorn",
+                "tlsTermination": "edge-gateway-nginx-mtls",
                 "clientCaSecret": _binding_secret(
                     resolved["bindings"], "clientCa", bank.get("clientCaSecret")
                 ),
