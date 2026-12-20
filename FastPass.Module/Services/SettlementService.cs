@@ -1,5 +1,4 @@
 using Azure.Messaging.ServiceBus;
-using Common.Fabric.Messaging;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -208,7 +207,7 @@ public sealed class SettlementService : ISettlementService
     {
         try
         {
-            var payload = new
+            var payload = JsonSerializer.Serialize(new
             {
                 EventType = eventType,
                 instruction.InstructionId,
@@ -219,14 +218,12 @@ public sealed class SettlementService : ISettlementService
                 instruction.Amount,
                 instruction.Currency,
                 Timestamp = DateTimeOffset.UtcNow
-            };
-            var message = new ServiceBusMessage(JsonSerializer.Serialize(payload))
+            });
+            await _sender.SendMessageAsync(new ServiceBusMessage(payload)
             {
                 CorrelationId = instruction.CorrelationId.ToString(),
                 Subject = eventType
-            };
-            EventEnvelopeStamping.Apply(message, payload, "service:fastpass-module"); // PUB-05
-            await _sender.SendMessageAsync(message);
+            });
         }
         catch (Exception ex)
         {
@@ -241,7 +238,7 @@ public sealed class SettlementService : ISettlementService
     {
         try
         {
-            var payload = new
+            var payload = JsonSerializer.Serialize(new
             {
                 correlationId = instruction.CorrelationId,
                 severity = "HIGH",
@@ -262,15 +259,13 @@ public sealed class SettlementService : ISettlementService
                     instruction.Amount,
                     instruction.Currency
                 }
-            };
+            });
             // Error events go to the settlement-errors topic
-            var message = new ServiceBusMessage(JsonSerializer.Serialize(payload))
+            await _sender.SendMessageAsync(new ServiceBusMessage(payload)
             {
                 CorrelationId = instruction.CorrelationId.ToString(),
                 Subject = "SETTLEMENT_FAILED"
-            };
-            EventEnvelopeStamping.Apply(message, payload, "service:fastpass-module"); // PUB-05
-            await _sender.SendMessageAsync(message);
+            });
         }
         catch (Exception ex)
         {

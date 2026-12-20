@@ -1187,23 +1187,7 @@ namespace Common.Fabric
                         // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
                         // All 21 LICK variants, all 16 UV variants, OmniVision enabled
                         services.AddScoped<IKipResyncOrchestrator, KipResyncOrchestrator>();
-                        // ledger.korenet.cloud (ledger-dashboard service) authenticates
-                        // service-to-service calls via X-KoreNet-Service-Key, not the
-                        // LICK HMAC headers — its auth middleware never inspects
-                        // x-lick-*. Without this header every reconciliation check
-                        // returns 401 (observed fleet-wide on omnibridge callers).
-                        services.AddHttpClient<IKipResyncOrchestrator, KipResyncOrchestrator>()
-                            .ConfigureHttpClient(httpClient =>
-                            {
-                                var serviceKey =
-                                    config["KORENET_SERVICE_SECRET"]
-                                    ?? config.GetSection("KipResync")["ServiceKey"];
-                                if (!string.IsNullOrWhiteSpace(serviceKey))
-                                {
-                                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
-                                        "X-KoreNet-Service-Key", serviceKey);
-                                }
-                            });
+                        services.AddHttpClient<IKipResyncOrchestrator, KipResyncOrchestrator>();
                         services.Configure<KipResyncConfig>(config.GetSection("KipResync"));
 
                         // Omnifinal MX Global Service - Omnifinal MX (ISO 20022 pacs.008) globally

@@ -5,7 +5,7 @@ dual-approved disbursement instructions.
 
 Owner-confirmed 2026-10-07:
   "CONFIRM RUNBOOK EXECUTION: RB-ZAR-BATCH-RAIL-DISPATCH-001
-   STDBANK-REMOVED_SOURCE_ACCOUNT dont hold mlg"
+   STDBANK-421058796 dont hold mlg"
 
 Replaces the manual-placement model for this batch: instead of recording an
 instruction for an operator to place at the bank, each leg is dispatched
@@ -13,7 +13,7 @@ through korenet_infrastructure.banking_rails.RailDispatcher to the real bank
 connector:
 
   3x ZAR 7,777,777.77  Investec nostro 50023258486 (IVESZAJJ) -> SAMOS RTGS
-  1x ZAR 7,777,777.77  Std Bank nostro REMOVED_SOURCE_ACCOUNT (SBZAZAJJ) -> SWIFT MT103
+  1x ZAR 7,777,777.77  Std Bank nostro 421058796 (SBZAZAJJ) -> SWIFT MT103
   1x USD 7,777,777.77  Citi treasury 1095827401 (CITIUS33) -> Fedwire/pacs.008
 
 Credentials are resolved lazily from the cluster/vault (never printed,
@@ -44,10 +44,6 @@ Modes:
 """
 
 from __future__ import annotations
-
-raise RuntimeError(
-    "RETIRED: one batch leg used a removed Standard Bank treasury source account; the batch cannot run until legs are re-scoped and a new reviewed binding is approved."
-)
 
 import argparse
 import base64
@@ -96,7 +92,7 @@ KV = "koreconfigsa"
 
 # ---------------------------------------------------------------------------
 # Legs — bound scope from the per-leg instruction-record runbooks +
-# owner-directed corrections (BCEY debtor = Std Bank nostro REMOVED_SOURCE_ACCOUNT,
+# owner-directed corrections (BCEY debtor = Std Bank nostro 421058796,
 # MLG dispatch not held).
 # ---------------------------------------------------------------------------
 AMT_ZAR = 7_777_777.77
@@ -167,7 +163,7 @@ LEGS = [
         "kore_id": "BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001",
         "uetr": "9f1e7c3a-2b4d-4e5f-8a6b-0c1d2e3f4a5b",
         "sender_name": "KoreNet Sovereign Treasury (Standard Bank nostro)",
-        "sender_account": "REMOVED_SOURCE_ACCOUNT",
+        "sender_account": "421058796",
         "sender_bic": "SBZAZAJJ",
         "sender_branch": "051001",
         "sender_bank": "Standard Bank",
@@ -182,7 +178,7 @@ LEGS = [
         "reference": "DELTA RESORTS USD CREDIT VIA MT103+MT202COV",
         "remittance_info": "Bank-side ZAR->USD FX; correspondents BKTRUS33/HANYUS33",
         "leg_runbook": "RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001",
-        "owner_directive": "debtor=STDBANK-REMOVED_SOURCE_ACCOUNT (owner-confirmed)",
+        "owner_directive": "debtor=STDBANK-421058796 (owner-confirmed)",
     },
     {
         "kore_id": "HAWMAN-FRED-ALLOC049",

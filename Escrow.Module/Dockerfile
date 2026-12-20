@@ -32,9 +32,6 @@ FROM build AS publish
 RUN dotnet publish "Escrow.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
-# Patch base-image OS CVEs (e.g. CVE-2026-136270 libc6 2.39-0ubuntu8.12 -> 8.13)
-# that the Trivy vulnerability gate enforces on the final stage.
-RUN apt-get update && apt-get install -y --only-upgrade libc6 libc-bin && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production

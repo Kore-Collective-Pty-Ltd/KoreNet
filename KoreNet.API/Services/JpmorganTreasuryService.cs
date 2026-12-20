@@ -82,7 +82,7 @@ namespace KoreNet.API.Services
             _ullBroadcastService = ullBroadcastService;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
 
             _baseUrl = _configuration["JpmorganPayments:BaseUrl"]
                 ?? Environment.GetEnvironmentVariable("JPM_PAYMENTS_BASE_URL")

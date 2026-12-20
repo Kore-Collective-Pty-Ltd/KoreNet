@@ -27,10 +27,6 @@ public static class M365SsoEndpoints
             o.Cookie.HttpOnly = true;
             o.Cookie.SameSite = SameSiteMode.Lax;
             o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-            // Optional shared-domain session (e.g. ".korenet.cloud") so the
-            // ONE.* / unified.* hosts share one sign-in. Unset = host-bound.
-            var domain = Environment.GetEnvironmentVariable("ONE_M365_COOKIE_DOMAIN");
-            if (!string.IsNullOrWhiteSpace(domain)) o.Cookie.Domain = domain;
             o.ExpireTimeSpan = TimeSpan.FromHours(8);
             o.SlidingExpiration = true;
         });

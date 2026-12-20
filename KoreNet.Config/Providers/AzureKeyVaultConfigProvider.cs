@@ -25,10 +25,7 @@ public class AzureKeyVaultConfigProvider : ConfigurationProvider
             
         try
         {
-            var credential = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"))
-                ? (Azure.Core.TokenCredential)new WorkloadIdentityCredential()
-                : new DefaultAzureCredential();
-            var client = new SecretClient(new Uri(_vaultUri), credential);
+            var client = new SecretClient(new Uri(_vaultUri), new DefaultAzureCredential());
             
             if (_secretNames.Length > 0)
             {

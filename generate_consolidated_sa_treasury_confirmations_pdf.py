@@ -325,7 +325,7 @@ SA_BANKS = {
             "phone": "+27 21 809 0936",
         },
         "vault_id": "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764772322",
-        "account_number": "470010XXXXXX3202",
+        "account_number": "4700101203143202",
     },
 }
 

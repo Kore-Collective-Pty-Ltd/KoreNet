@@ -21,24 +21,6 @@ namespace KoreNet.API.Services.Fleet
         IReadOnlyDictionary<string, AgentHeartbeatState> Snapshot();
     }
 
-    public static class FleetHeartbeatLiveness
-    {
-        private static readonly HashSet<string> SweptHeartbeatSources =
-            new(StringComparer.OrdinalIgnoreCase)
-            { "msteams-notification", "roster-sweep", "fleet-seed", "seed" };
-
-        public static string Classify(string? source)
-        {
-            if (source is null) return "none";
-            if (source.StartsWith("roster-sweep:", StringComparison.OrdinalIgnoreCase)
-                || SweptHeartbeatSources.Contains(source))
-                return "roster-swept";   // emitted on the agent's behalf — NOT liveness
-            if (source.StartsWith("unverified:", StringComparison.OrdinalIgnoreCase))
-                return "unverified";     // anonymous claim — unprovenanced activity
-            return "agent-reported";     // the agent reported itself
-        }
-    }
-
     public sealed class FleetHeartbeatStore : IFleetHeartbeatStore
     {
         private readonly ConcurrentDictionary<string, AgentHeartbeatState> _heartbeats = new();

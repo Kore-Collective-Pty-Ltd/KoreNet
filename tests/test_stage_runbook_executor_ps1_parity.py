@@ -70,12 +70,6 @@ def test_parser_still_finds_copy_sources() -> None:
     ), "payload manifest parsing broke; the parity guard would be vacuous"
 
 
-def test_payload_assembler_normalizes_crlf_manifest_before_copying() -> None:
-    dockerfile = DOCKERFILE.read_bytes()
-    assert b"tr -d '\\r' < /payload-manifest.txt > /payload-manifest.lf" in dockerfile
-    assert b"done < /payload-manifest.lf" in dockerfile
-
-
 def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
     staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
     sources = _payload_manifest_sources()

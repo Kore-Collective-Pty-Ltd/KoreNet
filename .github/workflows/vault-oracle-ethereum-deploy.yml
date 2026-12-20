@@ -56,7 +56,7 @@ concurrency:
 
 env:
   KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
-  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
   ETHEREUM_RPC_URL: https://ethereum-rpc.publicnode.com
   TARGET_CHAIN_ID: "1"
   KUSDV2_ADDRESS: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"

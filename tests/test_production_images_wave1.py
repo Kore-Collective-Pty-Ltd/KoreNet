@@ -19,7 +19,7 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard/templates/deployment.yaml"
     ).read_text()
     assert "digest" in values["image"]
-    assert values["image"]["tag"] == "20261201-282d5a977e"
+    assert values["image"]["tag"] == "77.7.7"
     assert values["image"]["digest"] == (
         "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
     )

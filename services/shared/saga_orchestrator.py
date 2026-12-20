@@ -72,7 +72,6 @@ def _record_decision(
     except Exception:  # noqa: BLE001 - audit must not break the saga
         pass
 
-
 __all__ = [
     "SagaError",
     "SagaStep",

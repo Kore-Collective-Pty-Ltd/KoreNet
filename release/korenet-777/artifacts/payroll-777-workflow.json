@@ -9,7 +9,7 @@
   "tradingExcluded": true,
   "errorTopic": "korenet-payment-errors",
   "dataAccess": {
-    "reads": "sql-mcp",
+    "reads": "postgres-mcp",
     "writes": "fabric-proxy-mcp",
     "monetaryType": "DECIMAL_STRING"
   },

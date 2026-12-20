@@ -27,7 +27,7 @@ concurrency:
 env:
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KORETRADEX-INFRA-PROVISION-001'
 
 jobs:

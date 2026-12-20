@@ -68,7 +68,6 @@ _LEG_INSTRUCTION_BASE = {
     "beneficiaryBank": BENEFICIARY_BANK,
     "beneficiaryAccount": BENEFICIARY_ACCOUNT,
     "payshapProxy": PAYSHAP_PROXY,
-    "retryAttempt": os.environ.get("RETRY_ATTEMPT", "1"),
 }
 
 from payment_idempotency import (  # noqa: E402
@@ -263,7 +262,7 @@ def main() -> int:
         result = _http_json(
             "POST", leg["endpoint"], payload, token,
             idem=(
-                f"kcsa-fnb-cert-r10:{leg['legId']}:a{os.environ.get('RETRY_ATTEMPT', '1')}",
+                f"kcsa-fnb-cert-r10:{leg['legId']}",
                 {**_LEG_INSTRUCTION_BASE, "leg": leg["legId"],
                  "rail": leg["rail"]},
             ),

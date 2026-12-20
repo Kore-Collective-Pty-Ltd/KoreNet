@@ -5,7 +5,7 @@
     "networkId": "GCUL",
     "chainIdOrLedgerId": "[PENDING — issued by GCUL institutional provider at contract]",
     "assetId": "[PENDING — per-asset allowlist; none asserted]",
-    "institutionalProvider": "KoreNet (owner-declared 2026-12-12)",
+    "institutionalProvider": "[PENDING — contracted GCUL provider]",
     "sourceWalletOrAccount": "[PENDING — KeyVault/HSM reference only; never inline]",
     "destinationWalletOrAccount": "[PENDING — KeyVault/HSM reference only; never inline]",
     "signingPolicyReference": "[PENDING — HSM/MPC signing policy id; hsmOrMpcForSigning required]",

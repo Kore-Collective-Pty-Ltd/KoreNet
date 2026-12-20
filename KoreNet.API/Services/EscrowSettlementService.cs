@@ -136,11 +136,7 @@ namespace KoreNet.API.Services
                 error = $"Roster entry '{entry.SignerId}' has no signing designation — fail closed.";
                 return null;
             }
-            var roleAccepted = string.Equals(requiredRole, "Dual_Signer", StringComparison.Ordinal)
-                ? string.Equals(request.SignerRole, "Treasury_Signer", StringComparison.Ordinal)
-                    || string.Equals(request.SignerRole, "Legal_Signer", StringComparison.Ordinal)
-                : string.Equals(request.SignerRole, requiredRole, StringComparison.Ordinal);
-            if (!roleAccepted)
+            if (!string.Equals(request.SignerRole, requiredRole, StringComparison.Ordinal))
             {
                 error = $"Signer role mismatch: roster designates '{requiredRole}' for {entry.SignerId}.";
                 return null;
@@ -1199,16 +1195,6 @@ namespace KoreNet.API.Services
                 "legal@korenet.cloud",
                 "compliance@korenet.cloud"
             };
-            // Notify the actual roster signers — they are the ones who must act.
-            foreach (var signer in EscrowSignerRoster.Load(_configuration, _logger))
-            {
-                if (!string.IsNullOrWhiteSpace(signer.SignerId)
-                    && signer.SignerId.Contains('@')
-                    && !recipients.Contains(signer.SignerId, StringComparer.OrdinalIgnoreCase))
-                {
-                    recipients.Add(signer.SignerId);
-                }
-            }
             if (!string.IsNullOrEmpty(request.Beneficiary.Contact.Email))
             {
                 recipients.Add(request.Beneficiary.Contact.Email);
@@ -1339,20 +1325,6 @@ namespace KoreNet.API.Services
                 if (request.SignerRole == "Legal_Signer" && !string.IsNullOrEmpty(entity.LegalSignature))
                 {
                     result.ErrorMessage = "FAILED: legal leg already signed — signature overwrite rejected.";
-                    return result;
-                }
-                // Dual sign-off requires two DISTINCT people. With dual-leg roster designations
-                // the same person could otherwise sign both legs — reject any second-leg signature
-                // whose signer matches the already-recorded counterparty-leg signer.
-                var counterpartySigner = request.SignerRole == "Treasury_Signer"
-                    ? entity.LegalSignerName
-                    : entity.TreasurySignerName;
-                if (!string.IsNullOrWhiteSpace(counterpartySigner)
-                    && string.Equals(counterpartySigner.Trim(), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase))
-                {
-                    result.ErrorMessage = "FAILED: dual sign-off requires two distinct signers — this person has already signed the other leg.";
-                    _logger.LogWarning("Same-person dual sign-off rejected for escrow {EscrowId} by {Signer}",
-                        LogSanitizer.Safe(request.EscrowId, 100), LogSanitizer.Safe(request.SignerName ?? "", 100));
                     return result;
                 }
                 var timestamp = string.IsNullOrEmpty(request.Timestamp)

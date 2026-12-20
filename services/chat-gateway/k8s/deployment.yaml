@@ -112,7 +112,7 @@ spec:
             - name: MASTER_CONTROLPLANE_URL
               value: "http://enterprise-orchestration.default.svc.cluster.local/health"
             - name: KORENET_CANONICAL_SB_NAMESPACE
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_CRON_NAMESPACE
               value: "default"
             # Durable, replica-shared agent chat sessions. Primary backing is the
@@ -132,7 +132,7 @@ spec:
             # Data Receiver. Peek reuses the pre-existing, non-destructive mcp-korenet
             # subscription (present on all monitored topics); peek never consumes.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
               value: "mcp-korenet"
             # Anthropic key for the hub account (optional). Present only when the

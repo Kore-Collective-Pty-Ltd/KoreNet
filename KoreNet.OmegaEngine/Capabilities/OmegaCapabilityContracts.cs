@@ -59,8 +59,4 @@ public static class OmegaProbeDigest
         return Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
     }
-
-    /// <summary>True only for a 64-character hexadecimal SHA-256 digest representation.</summary>
-    public static bool IsSha256Hex(string? digest) =>
-        digest is { Length: 64 } && digest.All(Uri.IsHexDigit);
 }

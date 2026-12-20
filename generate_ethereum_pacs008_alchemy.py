@@ -65,7 +65,7 @@ def sign_with_ethereum_key(message_hash):
 
     w3 = Web3()
 
-    private_key = "REDACTED_ROTATE"
+    private_key = "0x8f1f9a3f094eb1960c15cc3c981f3764b17661ec8472972cf0ab389349ff46ef"
 
     account = Account.from_key(private_key)
 

@@ -6,6 +6,8 @@ items:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -15,12 +17,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: blockchain-bridges
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '5'
+      korenet.cloud/phase: "5"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-blockchain-bridges
     namespace: default
+    resourceVersion: "919478690"
+    uid: 6b0e5ea4-e0ef-4b7c-be9d-ac30dbe5a287
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -35,20 +37,23 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: blockchain-bridges
-              korenet.cloud/phase: '5'
+              korenet.cloud/phase: "5"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/military/bridges/orchestrate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-BLOCKCHAIN-BRIDGES-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/military/bridges/orchestrate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-BLOCKCHAIN-BRIDGES-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '5'
+                value: "5"
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: BRIDGE_MODE
@@ -76,13 +81,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:11Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -92,12 +102,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: compliance-orchestration
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '5'
+      korenet.cloud/phase: "5"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-compliance-orchestration
     namespace: default
+    resourceVersion: "919478208"
+    uid: 1ec4b37d-7735-4439-9857-257f383422f4
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -112,20 +122,23 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: compliance-orchestration
-              korenet.cloud/phase: '5'
+              korenet.cloud/phase: "5"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/military/compliance/orchestrate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-COMPLIANCE-ORCHESTRATION-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/military/compliance/orchestrate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-COMPLIANCE-ORCHESTRATION-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '5'
+                value: "5"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: compliance-orchestration
@@ -149,13 +162,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -166,10 +184,10 @@ items:
       korenet.cloud/cronjob: cross-integration-sync
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-cross-integration-sync
     namespace: default
+    resourceVersion: "919478357"
+    uid: 90f813dc-798f-4dee-9a81-d9b433e892b5
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -189,10 +207,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/celestial/cross-integration/sync \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-CROSS-SYNC-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20, \"syncAllModules\": true}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/celestial/cross-integration/sync \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-CROSS-SYNC-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20, "syncAllModules": true}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: cross-integration-sync
@@ -216,13 +238,20 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:06Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:32Z","generation":3,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"celestial-quantum-orchestrator","app.kubernetes.io/version":"7.7.7","helm.sh/chart":"celestial-quantum-orchestrator-7.7.7","korenet.cloud/component":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"dashboard-sync","korenet.cloud/edition":"genesis-celestial-quantum","korenet.cloud/tier":"orchestration"},"name":"cqo-dashboard-sync","namespace":"default","resourceVersion":"829284061","uid":"8502fcfa-35c0-4e04-a0ae-a6948b334f35"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"metadata":{"creationTimestamp":null},"spec":{"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"dashboard-sync"}},"spec":{"containers":[{"command":["/bin/sh","-c","curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/portal/dashboard/sync -H \"Content-Type: application/json\" -H \"X-KoreID: CRON-DASHBOARD-SYNC-$(date +%Y%m%d%H%M%S)\" -d '{\"parallelConcurrency\": 20, \"syncAllDashboards\": true}'\n"],"env":[{"name":"PARALLEL_CONCURRENCY","value":"20"}],"image":"curlimages/curl:8.11.0","imagePullPolicy":"Always","name":"dashboard-sync","resources":{"limits":{"cpu":"200m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"OnFailure","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}}},"schedule":"*/5 * * * *","successfulJobsHistoryLimit":3,"suspend":false}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 4
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -233,10 +262,10 @@ items:
       korenet.cloud/cronjob: dashboard-sync
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-dashboard-sync
     namespace: default
+    resourceVersion: "919492757"
+    uid: 8502fcfa-35c0-4e04-a0ae-a6948b334f35
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -256,12 +285,11 @@ items:
             - command:
               - /bin/sh
               - -c
-              - 'curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/portal/dashboard/sync -H "Content-Type: application/json" -H "X-KoreID: CRON-DASHBOARD-SYNC-$(date +%Y%m%d%H%M%S)" -d ''{"parallelConcurrency": 20, "syncAllDashboards": true}''
-
-                '
+              - |
+                curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/portal/dashboard/sync -H "Content-Type: application/json" -H "X-KoreID: CRON-DASHBOARD-SYNC-$(date +%Y%m%d%H%M%S)" -d '{"parallelConcurrency": 20, "syncAllDashboards": true}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: dashboard-sync
@@ -285,13 +313,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:35:09Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -302,10 +335,10 @@ items:
       korenet.cloud/cronjob: genesis-monitor
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-genesis-monitor
     namespace: default
+    resourceVersion: "919492549"
+    uid: 3bc5af75-95f0-49d8-ba55-bbe6ddc247ff
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -325,10 +358,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/celestial/genesis/monitor \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-GENESIS-MONITOR-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"action\": \"monitor\", \"parallelConcurrency\": 20}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/celestial/genesis/monitor \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-GENESIS-MONITOR-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"action": "monitor", "parallelConcurrency": 20}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
@@ -354,13 +391,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:35:06Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -370,12 +412,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: genesis-phase4
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '4'
+      korenet.cloud/phase: "4"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-genesis-phase4
     namespace: default
+    resourceVersion: "919122779"
+    uid: 4cfe83bd-6a0e-4b27-be45-cbb4e1a68ba0
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -390,20 +432,23 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: genesis-phase4
-              korenet.cloud/phase: '4'
+              korenet.cloud/phase: "4"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/priority/genesis/phase4/execute \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-GENESIS-PHASE4-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/priority/genesis/phase4/execute \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-GENESIS-PHASE4-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '4'
+                value: "4"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: genesis-phase4
@@ -427,13 +472,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
+    lastSuccessfulTime: "2026-07-05T00:00:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -443,12 +493,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: genesis-phase5
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '5'
+      korenet.cloud/phase: "5"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-genesis-phase5
     namespace: default
+    resourceVersion: "919122834"
+    uid: 5807fead-3bf9-4137-b324-faf49bc1dfd4
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -463,20 +513,23 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: genesis-phase5
-              korenet.cloud/phase: '5'
+              korenet.cloud/phase: "5"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/military/genesis/phase5/execute \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-GENESIS-PHASE5-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/military/genesis/phase5/execute \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-GENESIS-PHASE5-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '5'
+                value: "5"
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: BRIDGE_MODE
@@ -504,13 +557,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
+    lastSuccessfulTime: "2026-07-05T00:00:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -521,10 +579,10 @@ items:
       korenet.cloud/cronjob: health-aggregation
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-health-aggregation
     namespace: default
+    resourceVersion: "919495340"
+    uid: 2da47931-d2bd-48a0-a2d9-aa899fc418bd
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -544,10 +602,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/celestial/health/aggregate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-HEALTH-AGG-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20, \"includeCriticalServices\": true}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/celestial/health/aggregate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-HEALTH-AGG-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20, "includeCriticalServices": true}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: health-aggregation
@@ -571,13 +633,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/2 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:36:00Z"
+    lastSuccessfulTime: "2026-07-05T03:36:04Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -588,10 +655,10 @@ items:
       korenet.cloud/cronjob: krpt-retention
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-krpt-retention
     namespace: default
+    resourceVersion: "919122989"
+    uid: d8d9c022-27b7-4247-840a-705c527f0395
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -611,12 +678,16 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/celestial/krpt/retention \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-KRPT-RET-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"retentionYears\": 7, \"parallelConcurrency\": 20}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/celestial/krpt/retention \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-KRPT-RET-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"retentionYears": 7, "parallelConcurrency": 20}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: KRPT_RETENTION_YEARS
-                value: '7'
+                value: "7"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: krpt-retention
@@ -640,13 +711,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
+    lastSuccessfulTime: "2026-07-05T00:00:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -656,12 +732,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: military-commands
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '5'
+      korenet.cloud/phase: "5"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-military-commands
     namespace: default
+    resourceVersion: "919123057"
+    uid: b4843528-65d2-44d9-be85-ae3f470f44ba
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -676,20 +752,24 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: military-commands
-              korenet.cloud/phase: '5'
+              korenet.cloud/phase: "5"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/military/commands/execute \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-MILITARY-COMMANDS-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"commandType\": \"compliance-sweep\", \"priority\": \"High\"}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/military/commands/execute \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-MILITARY-COMMANDS-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"commandType": "compliance-sweep", "priority": "High"}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '5'
+                value: "5"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: military-commands
@@ -713,13 +793,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */4 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
+    lastSuccessfulTime: "2026-07-05T00:00:07Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -729,12 +814,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: military-health
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '5'
+      korenet.cloud/phase: "5"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-military-health
     namespace: default
+    resourceVersion: "919492494"
+    uid: 4d03900c-dc48-4a5b-be58-5f8a3fc7d729
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -749,20 +834,23 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: military-health
-              korenet.cloud/phase: '5'
+              korenet.cloud/phase: "5"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/military/health/aggregate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-MILITARY-HEALTH-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/military/health/aggregate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-MILITARY-HEALTH-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: GENESIS_PHASE
-                value: '5'
+                value: "5"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: military-health
@@ -786,13 +874,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:35:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -803,10 +896,10 @@ items:
       korenet.cloud/cronjob: module-integration
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-module-integration
     namespace: default
+    resourceVersion: "919478181"
+    uid: 6baae8ec-6b0f-4bb4-b690-25d3ebd4b35e
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -826,10 +919,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/portal/module/integrate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-MODULE-INT-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20, \"integrateAllModules\": true}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/portal/module/integrate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-MODULE-INT-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20, "integrateAllModules": true}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: module-integration
@@ -853,13 +950,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:04Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -870,10 +972,10 @@ items:
       korenet.cloud/cronjob: portal-correlation
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-portal-correlation
     namespace: default
+    resourceVersion: "919495346"
+    uid: da6e698f-7519-4ea3-885d-b908c923504f
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -893,10 +995,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/portal/correlation/propagate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PORTAL-CORR-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/portal/correlation/propagate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PORTAL-CORR-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: portal-correlation
@@ -920,13 +1026,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/3 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:36:00Z"
+    lastSuccessfulTime: "2026-07-05T03:36:04Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -937,10 +1048,10 @@ items:
       korenet.cloud/cronjob: portal-health-check
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-portal-health-check
     namespace: default
+    resourceVersion: "919495510"
+    uid: bf9f77ef-7081-483c-bc4e-fd90ad546a0c
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -960,10 +1071,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/portal/health/aggregate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PORTAL-HEALTH-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/portal/health/aggregate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PORTAL-HEALTH-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: portal-health-check
@@ -987,13 +1102,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/2 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:36:00Z"
+    lastSuccessfulTime: "2026-07-05T03:36:06Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1003,12 +1123,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: priority-health
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '4'
+      korenet.cloud/phase: "4"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-priority-health
     namespace: default
+    resourceVersion: "919492766"
+    uid: 2b60c53e-e6c1-448c-94ac-117c1e5b4d86
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1023,16 +1143,19 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: priority-health
-              korenet.cloud/phase: '4'
+              korenet.cloud/phase: "4"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/priority/health/aggregate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PRIORITY-HEALTH-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/priority/health/aggregate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PRIORITY-HEALTH-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
@@ -1058,13 +1181,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:35:09Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1074,12 +1202,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: priority-integrate
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '4'
+      korenet.cloud/phase: "4"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-priority-integrate
     namespace: default
+    resourceVersion: "919478128"
+    uid: f8b92d05-9def-408f-9784-623cd32a4753
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1094,16 +1222,19 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: priority-integrate
-              korenet.cloud/phase: '4'
+              korenet.cloud/phase: "4"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/priority/integrate \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PRIORITY-INTEGRATE-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X POST http://cqo:8080/api/priority/integrate \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PRIORITY-INTEGRATE-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
@@ -1129,13 +1260,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:04Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1145,12 +1281,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: priority-status
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '4'
+      korenet.cloud/phase: "4"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-priority-status
     namespace: default
+    resourceVersion: "919495501"
+    uid: a15c7335-c5de-4b5b-967d-fa38d8872ed2
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1165,16 +1301,19 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: priority-status
-              korenet.cloud/phase: '4'
+              korenet.cloud/phase: "4"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - "curl -X GET http://cqo:8080/api/priority/status/unified \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PRIORITY-STATUS-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X GET http://cqo:8080/api/priority/status/unified \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PRIORITY-STATUS-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
@@ -1200,13 +1339,20 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/1 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:36:00Z"
+    lastSuccessfulTime: "2026-07-05T03:36:06Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:32Z","generation":1,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"celestial-quantum-orchestrator","app.kubernetes.io/version":"7.7.7","helm.sh/chart":"celestial-quantum-orchestrator-7.7.7","korenet.cloud/component":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"priority-sync","korenet.cloud/edition":"genesis-celestial-quantum","korenet.cloud/phase":"4","korenet.cloud/tier":"orchestration"},"name":"cqo-priority-sync","namespace":"default","resourceVersion":"829243825","uid":"9ecdd355-7a32-4e5a-811a-015458063bb6"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"metadata":{"creationTimestamp":null},"spec":{"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"priority-sync","korenet.cloud/phase":"4"}},"spec":{"containers":[{"command":["/bin/sh","-c","curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/priority/sync -H \"Content-Type: application/json\" -H \"X-KoreID: CRON-PRIORITY-SYNC-$(date +%Y%m%d%H%M%S)\"\n"],"env":[{"name":"PARALLEL_CONCURRENCY","value":"20"},{"name":"ORCHESTRATION_LEVEL","value":"Military"}],"image":"curlimages/curl:8.11.0","imagePullPolicy":"Always","name":"priority-sync","resources":{"limits":{"cpu":"300m","memory":"384Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"OnFailure","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}}},"schedule":"*/15 * * * *","successfulJobsHistoryLimit":3,"suspend":false}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 3
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1216,12 +1362,12 @@ items:
       korenet.cloud/component: celestial-quantum-orchestrator
       korenet.cloud/cronjob: priority-sync
       korenet.cloud/edition: genesis-celestial-quantum
-      korenet.cloud/phase: '4'
+      korenet.cloud/phase: "4"
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-priority-sync
     namespace: default
+    resourceVersion: "919478217"
+    uid: 9ecdd355-7a32-4e5a-811a-015458063bb6
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1236,18 +1382,17 @@ items:
               app.kubernetes.io/instance: korenet
               app.kubernetes.io/name: celestial-quantum-orchestrator
               korenet.cloud/cronjob: priority-sync
-              korenet.cloud/phase: '4'
+              korenet.cloud/phase: "4"
           spec:
             containers:
             - command:
               - /bin/sh
               - -c
-              - 'curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/priority/sync -H "Content-Type: application/json" -H "X-KoreID: CRON-PRIORITY-SYNC-$(date +%Y%m%d%H%M%S)"
-
-                '
+              - |
+                curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/priority/sync -H "Content-Type: application/json" -H "X-KoreID: CRON-PRIORITY-SYNC-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
@@ -1273,13 +1418,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1290,10 +1440,10 @@ items:
       korenet.cloud/cronjob: proof-pack-emission
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-proof-pack-emission
     namespace: default
+    resourceVersion: "919123620"
+    uid: a0361ca7-c25a-47a9-bc04-c1d1562e2da3
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1313,10 +1463,14 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X POST http://cqo:8080/api/celestial/proof-pack/emit \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-PROOF-EMIT-$(date +%Y%m%d%H%M%S)\" \\\n  -d '{\"parallelConcurrency\": 20, \"anchorToKoreChain\": true}'\n"
+              - |
+                curl -X POST http://cqo:8080/api/celestial/proof-pack/emit \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-PROOF-EMIT-$(date +%Y%m%d%H%M%S)" \
+                  -d '{"parallelConcurrency": 20, "anchorToKoreChain": true}'
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: proof-pack-emission
@@ -1340,13 +1494,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */4 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
+    lastSuccessfulTime: "2026-07-05T00:00:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:32Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1357,10 +1516,10 @@ items:
       korenet.cloud/cronjob: unified-status
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
-      environment: staging
-      cluster: akskoreneetstage
     name: cqo-unified-status
     namespace: default
+    resourceVersion: "919495433"
+    uid: f26936e1-f1e4-4ffc-91d3-fc8817474dc7
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1380,10 +1539,13 @@ items:
             - command:
               - /bin/sh
               - -c
-              - "curl -X GET http://cqo:8080/api/portal/status/unified \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-KoreID: CRON-UNIFIED-STATUS-$(date +%Y%m%d%H%M%S)\"\n"
+              - |
+                curl -X GET http://cqo:8080/api/portal/status/unified \
+                  -H "Content-Type: application/json" \
+                  -H "X-KoreID: CRON-UNIFIED-STATUS-$(date +%Y%m%d%H%M%S)"
               env:
               - name: PARALLEL_CONCURRENCY
-                value: '20'
+                value: "20"
               image: curlimages/curl:8.11.0
               imagePullPolicy: Always
               name: unified-status
@@ -1407,13 +1569,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/1 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:36:00Z"
+    lastSuccessfulTime: "2026-07-05T03:36:05Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 5
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1421,10 +1588,10 @@ items:
       app.kubernetes.io/name: credit-reconciler
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: credit-reconciler-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: korenet-credit-reconciler
     namespace: default
+    resourceVersion: "919478136"
+    uid: c828a1cf-6409-4a4b-bf78-c10d4c24dfd2
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1436,8 +1603,8 @@ items:
           metadata:
             annotations:
               prometheus.io/path: /metrics
-              prometheus.io/port: '8080'
-              prometheus.io/scrape: 'true'
+              prometheus.io/port: "8080"
+              prometheus.io/scrape: "true"
             creationTimestamp: null
             labels:
               app.kubernetes.io/component: cronjob
@@ -1448,7 +1615,8 @@ items:
             - command:
               - /bin/sh
               - -c
-              - curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/api/v1/health -o /dev/null
+              - curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/api/v1/health
+                -o /dev/null
               env:
               - name: LICK__HmacKey
                 valueFrom:
@@ -1460,17 +1628,17 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: UNIVERSAL_MODE
-                value: 'true'
+                value: "true"
               - name: CATEGORY
                 value: financial
               - name: CREDIT_RECONCILIATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: DUAL_POSTING_ENABLED
-                value: 'true'
+                value: "true"
               - name: SETTLEMENT_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: ULL_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREVAULT_CREDIT_RECONCILIATION_ENDPOINT
                 value: korevault-credit-reconciliation.korenet.svc.cluster.local:8080
               - name: KORESETTLEMENT_ENDPOINT
@@ -1480,27 +1648,27 @@ items:
               - name: LEDGER_MONITOR_ENDPOINT
                 value: ledger-monitor.korenet.svc.cluster.local:8080
               - name: SENTINEL_ENABLED
-                value: 'true'
+                value: "true"
               - name: SNIFFSNIFF_ENABLED
-                value: 'true'
+                value: "true"
               - name: HUMMINGBIRD_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: DEVINAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: MICROSOFT_FABRIC_ENABLED
-                value: 'true'
+                value: "true"
               - name: EVENTGRID_ENABLED
-                value: 'true'
+                value: "true"
               - name: SIGNALR_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_FOUNDRY_PROJECT
                 value: nvidia
               - name: LICK_AUTHENTICATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: MILITARY_GRADE_SECURITY
-                value: 'true'
+                value: "true"
               - name: JWT_SECRET_KEY
                 valueFrom:
                   secretKeyRef:
@@ -1514,113 +1682,113 @@ items:
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: NO_MOCKS
-                value: 'true'
+                value: "true"
               - name: NO_STUBS
-                value: 'true'
+                value: "true"
               - name: NO_SIMULATION
-                value: 'true'
+                value: "true"
               - name: PRODUCTION_MODE
-                value: 'true'
+                value: "true"
               - name: WORLD_MODE
-                value: 'true'
+                value: "true"
               - name: EXPERT_MODE
-                value: 'true'
+                value: "true"
               - name: ENTERPRISE_MODE
-                value: 'true'
+                value: "true"
               - name: MILITARY_MODE
-                value: 'true'
+                value: "true"
               - name: AUDIT_MODE
-                value: 'true'
+                value: "true"
               - name: QUANTUM_MODE
-                value: 'true'
+                value: "true"
               - name: LICK_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_SERVER_WIDE_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_ANY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMNIVIEW_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UNIVERSAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_SOVEREIGN_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_KEY_SIZE
-                value: '4096'
+                value: "4096"
               - name: LICK_ALGORITHM
                 value: HMAC-SHA256
               - name: LICK_FIPS_COMPLIANCE
                 value: 140-3
               - name: LICK_HARDWARE_PROTECTED
-                value: 'true'
+                value: "true"
               - name: LICK_BLOCKCHAIN_ANCHORING
-                value: 'true'
+                value: "true"
               - name: LICK_GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_AUDIT_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_STANDARD
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENHANCED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_MILITARY
-                value: 'true'
+                value: "true"
               - name: UV_MODE_SOVEREIGN
-                value: 'true'
+                value: "true"
               - name: UV_MODE_QUANTUM
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENTERPRISE
-                value: 'true'
+                value: "true"
               - name: UV_MODE_EXPERT
-                value: 'true'
+                value: "true"
               - name: UV_MODE_WORLD
-                value: 'true'
+                value: "true"
               - name: GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: HTTP2_ENABLED
-                value: 'true'
+                value: "true"
               - name: MTLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: TLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_PERSONAS_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_OPERATIONS
-                value: '16'
+                value: "16"
               - name: GFO_FORCED_INDEX_RESET
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_NODE_RECALIBRATE
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_FINALIZE
-                value: 'true'
+                value: "true"
               - name: APO_PIPELINE_ENABLED
-                value: 'true'
+                value: "true"
               - name: APO_VISIBLE
-                value: 'true'
+                value: "true"
               - name: APO_DEPENDABLE
-                value: 'true'
+                value: "true"
               - name: APO_AVAILABLE
-                value: 'true'
+                value: "true"
               - name: APO_SPENDABLE
-                value: 'true'
+                value: "true"
               - name: GBCC_MONITORING_ENABLED
-                value: 'true'
+                value: "true"
               - name: GBCC_MODE
                 value: AGGRESSIVE
               - name: LICK_ENDPOINT
@@ -1685,10 +1853,10 @@ items:
               name: credit-reconciler
               resources:
                 limits:
-                  cpu: '2'
+                  cpu: "2"
                   memory: 4Gi
                 requests:
-                  cpu: '1'
+                  cpu: "1"
                   memory: 2Gi
               securityContext:
                 allowPrivilegeEscalation: false
@@ -1710,13 +1878,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:04Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 6
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1724,10 +1897,10 @@ items:
       app.kubernetes.io/name: credit-settlement
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: credit-settlement-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: korenet-credit-settlement
     namespace: default
+    resourceVersion: "919478613"
+    uid: c41d6d07-dde2-4adb-8a94-d7fdb96827eb
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1739,8 +1912,8 @@ items:
           metadata:
             annotations:
               prometheus.io/path: /metrics
-              prometheus.io/port: '8080'
-              prometheus.io/scrape: 'true'
+              prometheus.io/port: "8080"
+              prometheus.io/scrape: "true"
             creationTimestamp: null
             labels:
               app.kubernetes.io/component: cronjob
@@ -1751,7 +1924,8 @@ items:
             - command:
               - /bin/sh
               - -c
-              - curl -sf http://credit-settlement.korenet.svc.cluster.local:80/health -o /dev/null
+              - curl -sf http://credit-settlement.korenet.svc.cluster.local:80/health
+                -o /dev/null
               image: curlimages/curl:8.11.0
               imagePullPolicy: IfNotPresent
               name: credit-settlement
@@ -1770,13 +1944,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:09Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 2
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1784,10 +1963,10 @@ items:
       app.kubernetes.io/name: ledger-monitor
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: ledger-monitor-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: korenet-ledger-monitor
     namespace: default
+    resourceVersion: "919492065"
+    uid: fc0fbde9-d23a-4a10-b0d0-f14f07301c94
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1799,8 +1978,8 @@ items:
           metadata:
             annotations:
               prometheus.io/path: /metrics
-              prometheus.io/port: '8080'
-              prometheus.io/scrape: 'true'
+              prometheus.io/port: "8080"
+              prometheus.io/scrape: "true"
             creationTimestamp: null
             labels:
               app.kubernetes.io/component: cronjob
@@ -1822,43 +2001,43 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: UNIVERSAL_MODE
-                value: 'true'
+                value: "true"
               - name: OMNIVERSAL_MODE
-                value: 'true'
+                value: "true"
               - name: CATEGORY
                 value: financial
               - name: MONITORING_INTERVAL_SECONDS
-                value: '300'
+                value: "300"
               - name: SETTLEMENT_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: ULL_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: DUAL_POSTING_ENABLED
-                value: 'true'
+                value: "true"
               - name: FINAL_POSTING_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_ENABLED
-                value: 'true'
+                value: "true"
               - name: SNIFFSNIFF_ENABLED
-                value: 'true'
+                value: "true"
               - name: HUMMINGBIRD_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: DEVINAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: MICROSOFT_FABRIC_ENABLED
-                value: 'true'
+                value: "true"
               - name: EVENTGRID_ENABLED
-                value: 'true'
+                value: "true"
               - name: SIGNALR_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_FOUNDRY_PROJECT
                 value: nvidia
               - name: LICK_AUTHENTICATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: MILITARY_GRADE_SECURITY
-                value: 'true'
+                value: "true"
               - name: KORESETTLEMENT_ENDPOINT
                 value: http://koresettlement.korenet.svc:80
               - name: ULL_ENDPOINT
@@ -1872,15 +2051,15 @@ items:
               - name: ACCESS_LEVEL
                 value: WorldExpert
               - name: ROUTER_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: ESCROW_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: TREASURY_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: ORCHESTRATOR_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_TRACING_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREROUTER_ENDPOINT
                 value: http://korerouter.korenet.svc:80
               - name: ESCROW_ENDPOINT
@@ -1892,9 +2071,9 @@ items:
               - name: SENTINEL_TRACER_ENDPOINT
                 value: sentinel.korenet.cloud:443
               - name: CORRELATION_TTL_SECONDS
-                value: '3600'
+                value: "3600"
               - name: UCC_INTEGRATION_ENABLED
-                value: 'true'
+                value: "true"
               - name: UCC_ENDPOINT
                 value: korenet-ucc.korenet.svc.cluster.local
               - name: JWT_SECRET_KEY
@@ -1910,113 +2089,113 @@ items:
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: NO_MOCKS
-                value: 'true'
+                value: "true"
               - name: NO_STUBS
-                value: 'true'
+                value: "true"
               - name: NO_SIMULATION
-                value: 'true'
+                value: "true"
               - name: PRODUCTION_MODE
-                value: 'true'
+                value: "true"
               - name: WORLD_MODE
-                value: 'true'
+                value: "true"
               - name: EXPERT_MODE
-                value: 'true'
+                value: "true"
               - name: ENTERPRISE_MODE
-                value: 'true'
+                value: "true"
               - name: MILITARY_MODE
-                value: 'true'
+                value: "true"
               - name: AUDIT_MODE
-                value: 'true'
+                value: "true"
               - name: QUANTUM_MODE
-                value: 'true'
+                value: "true"
               - name: LICK_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_SERVER_WIDE_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_ANY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMNIVIEW_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UNIVERSAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_SOVEREIGN_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_KEY_SIZE
-                value: '4096'
+                value: "4096"
               - name: LICK_ALGORITHM
                 value: HMAC-SHA256
               - name: LICK_FIPS_COMPLIANCE
                 value: 140-3
               - name: LICK_HARDWARE_PROTECTED
-                value: 'true'
+                value: "true"
               - name: LICK_BLOCKCHAIN_ANCHORING
-                value: 'true'
+                value: "true"
               - name: LICK_GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_AUDIT_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_STANDARD
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENHANCED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_MILITARY
-                value: 'true'
+                value: "true"
               - name: UV_MODE_SOVEREIGN
-                value: 'true'
+                value: "true"
               - name: UV_MODE_QUANTUM
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENTERPRISE
-                value: 'true'
+                value: "true"
               - name: UV_MODE_EXPERT
-                value: 'true'
+                value: "true"
               - name: UV_MODE_WORLD
-                value: 'true'
+                value: "true"
               - name: GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: HTTP2_ENABLED
-                value: 'true'
+                value: "true"
               - name: MTLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: TLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_PERSONAS_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_OPERATIONS
-                value: '16'
+                value: "16"
               - name: GFO_FORCED_INDEX_RESET
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_NODE_RECALIBRATE
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_FINALIZE
-                value: 'true'
+                value: "true"
               - name: APO_PIPELINE_ENABLED
-                value: 'true'
+                value: "true"
               - name: APO_VISIBLE
-                value: 'true'
+                value: "true"
               - name: APO_DEPENDABLE
-                value: 'true'
+                value: "true"
               - name: APO_AVAILABLE
-                value: 'true'
+                value: "true"
               - name: APO_SPENDABLE
-                value: 'true'
+                value: "true"
               - name: GBCC_MONITORING_ENABLED
-                value: 'true'
+                value: "true"
               - name: GBCC_MODE
                 value: AGGRESSIVE
               - name: LICK_ENDPOINT
@@ -2071,10 +2250,10 @@ items:
               name: ledger-monitor
               resources:
                 limits:
-                  cpu: '2'
+                  cpu: "2"
                   memory: 4Gi
                 requests:
-                  cpu: '1'
+                  cpu: "1"
                   memory: 2Gi
               securityContext:
                 allowPrivilegeEscalation: false
@@ -2096,10 +2275,25 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    active:
+    - apiVersion: batch/v1
+      kind: Job
+      name: korenet-ledger-monitor-29720375
+      namespace: default
+      resourceVersion: "919492054"
+      uid: 5137a105-d13e-47f9-bd1b-cf40778365b9
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:31:30Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"lick","app.kubernetes.io/version":"7.7.7","component":"auto-recovery","helm.sh/chart":"lick-7.7.7"},"name":"korenet-lick-autofix","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":5,"jobTemplate":{"spec":{"backoffLimit":3,"template":{"metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"lick","app.kubernetes.io/version":"7.7.7","component":"auto-recovery","helm.sh/chart":"lick-7.7.7","job":"autofix"}},"spec":{"containers":[{"command":["/bin/bash","/scripts/run_all.sh"],"env":[{"name":"POSTGRES_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"Redis__ConnectionString","valueFrom":{"secretKeyRef":{"key":"redis-connection-string","name":"korenet-secrets"}}},{"name":"CI_WEBHOOK_URL","value":""},{"name":"CI_AUTH_TOKEN","valueFrom":{"secretKeyRef":{"key":"token","name":"ci-webhook-credentials","optional":true}}},{"name":"AUDIT_DB_CONN","valueFrom":{"secretKeyRef":{"key":"connection-string","name":"audit-db-credentials","optional":true}}},{"name":"UNIVERSAL_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"KORE_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"KORE_LICK_HMAC_KEY","name":"korenet-secrets","optional":true}}},{"name":"LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"LICK_TIMESTAMP_SKEW_SECS","value":"120"},{"name":"LICK_API_URL","value":"http://lick.korenet.svc.cluster.local:8080"},{"name":"KORENET_API_URL","value":"https://api.korenet.cloud"},{"name":"AZURE_KEY_VAULT_URI","value":"https://koreconfigsa.vault.azure.net"},{"name":"LICK_HMAC_SECRET_NAME","value":"KORE-LICK-HMAC-KEY"}],"image":"korenetsacr.azurecr.io/lick-autofix:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e","imagePullPolicy":"Always","name":"autofix","resources":{"limits":{"cpu":"500m","memory":"4Gi"},"requests":{"cpu":"100m","memory":"128Mi"}},"volumeMounts":[{"mountPath":"/scripts","name":"scripts","readOnly":true}]}],"restartPolicy":"OnFailure","serviceAccountName":"korenet-lick-autofix","volumes":[{"configMap":{"defaultMode":493,"name":"korenet-lick-autofix"},"name":"scripts"}]}}}},"schedule":"*/15 * * * *","successfulJobsHistoryLimit":3}}
+    creationTimestamp: "2026-05-21T01:37:37Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -2107,10 +2301,10 @@ items:
       app.kubernetes.io/version: 7.7.7
       component: auto-recovery
       helm.sh/chart: lick-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: korenet-lick-autofix
     namespace: default
+    resourceVersion: "919478626"
+    uid: 76f11697-ff2a-4b6c-8a76-1f38feced941
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2136,10 +2330,10 @@ items:
               - /bin/bash
               - /scripts/run_all.sh
               env:
-              - name: KORENET_SQL_CONNECTION_STRING
+              - name: POSTGRES_CONNECTION_STRING
                 valueFrom:
                   secretKeyRef:
-                    key: korenet-sql-connection-string
+                    key: postgres-connection-string
                     name: korenet-secrets
               - name: Redis__ConnectionString
                 valueFrom:
@@ -2176,7 +2370,7 @@ items:
                     key: UNIVERSAL_LICK_HMAC_KEY
                     name: korenet-secrets
               - name: LICK_TIMESTAMP_SKEW_SECS
-                value: '120'
+                value: "120"
               - name: LICK_API_URL
                 value: http://lick.korenet.svc.cluster.local:8080
               - name: KORENET_API_URL
@@ -2215,23 +2409,28 @@ items:
               name: scripts
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:10Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
       app.kubernetes.io/name: stripe-webhook-injector
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: stripe-webhook-injector-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: korenet-stripe-webhook-injector
     namespace: default
+    resourceVersion: "919123996"
+    uid: 13023cbd-de40-480a-8f02-34197474f1cd
   spec:
     concurrencyPolicy: Allow
     failedJobsHistoryLimit: 1
@@ -2243,8 +2442,8 @@ items:
           metadata:
             annotations:
               prometheus.io/path: /metrics
-              prometheus.io/port: '8080'
-              prometheus.io/scrape: 'true'
+              prometheus.io/port: "8080"
+              prometheus.io/scrape: "true"
             creationTimestamp: null
             labels:
               app.kubernetes.io/instance: korenet
@@ -2273,137 +2472,137 @@ items:
               - name: KORENET_API_URL
                 value: https://api.korenet.cloud/api/v1
               - name: PYTHONUNBUFFERED
-                value: '1'
+                value: "1"
               - name: ASPNETCORE_ENVIRONMENT
                 value: Production
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: NO_MOCKS
-                value: 'true'
+                value: "true"
               - name: NO_STUBS
-                value: 'true'
+                value: "true"
               - name: NO_SIMULATION
-                value: 'true'
+                value: "true"
               - name: PRODUCTION_MODE
-                value: 'true'
+                value: "true"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: WORLD_MODE
-                value: 'true'
+                value: "true"
               - name: EXPERT_MODE
-                value: 'true'
+                value: "true"
               - name: ENTERPRISE_MODE
-                value: 'true'
+                value: "true"
               - name: MILITARY_MODE
-                value: 'true'
+                value: "true"
               - name: AUDIT_MODE
-                value: 'true'
+                value: "true"
               - name: QUANTUM_MODE
-                value: 'true'
+                value: "true"
               - name: LICK_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_SERVER_WIDE_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_ANY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMNIVIEW_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UNIVERSAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_SOVEREIGN_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_KEY_SIZE
-                value: '4096'
+                value: "4096"
               - name: LICK_ALGORITHM
                 value: HMAC-SHA256
               - name: LICK_FIPS_COMPLIANCE
                 value: 140-3
               - name: LICK_HARDWARE_PROTECTED
-                value: 'true'
+                value: "true"
               - name: LICK_BLOCKCHAIN_ANCHORING
-                value: 'true'
+                value: "true"
               - name: LICK_GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_AUDIT_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_STANDARD
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENHANCED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_MILITARY
-                value: 'true'
+                value: "true"
               - name: UV_MODE_SOVEREIGN
-                value: 'true'
+                value: "true"
               - name: UV_MODE_QUANTUM
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENTERPRISE
-                value: 'true'
+                value: "true"
               - name: UV_MODE_EXPERT
-                value: 'true'
+                value: "true"
               - name: UV_MODE_WORLD
-                value: 'true'
+                value: "true"
               - name: GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: HTTP2_ENABLED
-                value: 'true'
+                value: "true"
               - name: MTLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: TLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: DEVINAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: MICROSOFT_FABRIC_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_PERSONAS_ENABLED
-                value: 'true'
+                value: "true"
               - name: SNIFFSNIFF_ENABLED
-                value: 'true'
+                value: "true"
               - name: HUMMINGBIRD_ENABLED
-                value: 'true'
+                value: "true"
               - name: EVENTGRID_ENABLED
-                value: 'true'
+                value: "true"
               - name: SIGNALR_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_OPERATIONS
-                value: '16'
+                value: "16"
               - name: GFO_FORCED_INDEX_RESET
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_NODE_RECALIBRATE
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_FINALIZE
-                value: 'true'
+                value: "true"
               - name: APO_PIPELINE_ENABLED
-                value: 'true'
+                value: "true"
               - name: APO_VISIBLE
-                value: 'true'
+                value: "true"
               - name: APO_DEPENDABLE
-                value: 'true'
+                value: "true"
               - name: APO_AVAILABLE
-                value: 'true'
+                value: "true"
               - name: APO_SPENDABLE
-                value: 'true'
+                value: "true"
               - name: GBCC_MONITORING_ENABLED
-                value: 'true'
+                value: "true"
               - name: GBCC_MODE
                 value: AGGRESSIVE
               - name: LICK_ENDPOINT
@@ -2512,17 +2711,24 @@ items:
               name: reports
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T00:00:00Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"app":"lick-key-sync","component":"security"},"name":"lick-key-sync","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":5,"jobTemplate":{"spec":{"activeDeadlineSeconds":240,"template":{"metadata":{"labels":{"app":"lick-key-sync"}},"spec":{"containers":[{"args":["set -euo pipefail\n\necho \"[lick-key-sync] $(date -u) ΓÇö start\"\n\n# ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKUBECTL_VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)\ncurl -fsSLo /usr/local/bin/kubectl \\\n  \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl\"\nchmod +x /usr/local/bin/kubectl\necho \"[lick-key-sync] kubectl ${KUBECTL_VERSION} ready\"\n\n# ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\naz login \\\n  --service-principal \\\n  --tenant  \"${AZURE_TENANT_ID}\" \\\n  --username \"${AZURE_CLIENT_ID}\" \\\n  --password \"${AZURE_CLIENT_SECRET}\" \\\n  --output none\necho \"[lick-key-sync] Azure login OK\"\n\n# ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKV_VALUE=$(az keyvault secret show \\\n  --vault-name koreconfigsa \\\n  --name KORE-LICK-HMAC-KEY \\\n  --query value \\\n  --output tsv)\n\nif [ -z \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting\"\n  exit 1\nfi\necho \"[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})\"\n\n# ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nCURRENT_B64=$(kubectl get secret korenet-secrets \\\n  -n default \\\n  -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')\nCURRENT_VALUE=$(echo \"${CURRENT_B64}\" | base64 -d 2\u003e/dev/null || true)\n\n# ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nif [ \"${CURRENT_VALUE}\" = \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] Key unchanged ΓÇö no action needed\"\n  exit 0\nfi\n\necho \"[lick-key-sync] Key has changed ΓÇö patching korenet-secrets\"\nNEW_B64=$(printf '%s' \"${KV_VALUE}\" | base64 -w 0)\nkubectl patch secret korenet-secrets \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"data\\\":{\\\"UNIVERSAL_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\",\\\"KORE_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\"}}\"\necho \"[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)\"\n\n# ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\necho \"[lick-key-sync] Triggering korenet-api rollout restart\"\nkubectl patch deployment korenet-api \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"spec\\\":{\\\"template\\\":{\\\"metadata\\\":{\\\"annotations\\\":{\\\"lick-key-sync/restartedAt\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\"}}}}}\"\necho \"[lick-key-sync] Rollout triggered ΓÇö done\"\n"],"command":["/bin/bash","-c"],"env":[{"name":"AZURE_TENANT_ID","valueFrom":{"secretKeyRef":{"key":"tenantId","name":"azure-credentials"}}},{"name":"AZURE_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"clientId","name":"azure-credentials"}}},{"name":"AZURE_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"clientSecret","name":"azure-credentials"}}}],"image":"mcr.microsoft.com/azure-cli:2.61.0","name":"lick-key-sync","resources":{"limits":{"cpu":"200m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}}],"restartPolicy":"OnFailure","serviceAccountName":"lick-key-sync-sa"}}}},"schedule":"*/5 * * * *","successfulJobsHistoryLimit":3}}
+    creationTimestamp: "2026-04-29T09:37:22Z"
+    generation: 6
     labels:
       app: lick-key-sync
       component: security
-      environment: staging
-      cluster: akskoreneetstage
     name: lick-key-sync
     namespace: default
+    resourceVersion: "919494446"
+    uid: 0c139da1-705a-41c2-9038-b1536b14f7d0
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2539,9 +2745,67 @@ items:
           spec:
             containers:
             - args:
-              - "set -euo pipefail\n\necho \"[lick-key-sync] $(date -u) ΓÇö start\"\n\n# ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKUBECTL_VERSION=$(wget -qO- https://dl.k8s.io/release/stable.txt)\nwget -qO /usr/local/bin/kubectl \\\n  \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl\"\nchmod +x /usr/local/bin/kubectl\necho \"[lick-key-sync] kubectl ${KUBECTL_VERSION} ready\"\n\n# ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\naz login \\\n  --service-principal \\\n  --tenant  \"${AZURE_TENANT_ID}\" \\\n  --username \"${AZURE_CLIENT_ID}\" \\\n  --password \"${AZURE_CLIENT_SECRET}\" \\\n  --output none\necho \"[lick-key-sync] Azure login OK\"\n\n# ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKV_VALUE=$(az\
-                \ keyvault secret show \\\n  --vault-name koreconfigsa \\\n  --name KORE-LICK-HMAC-KEY \\\n  --query value \\\n  --output tsv)\n\nif [ -z \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting\"\n  exit 1\nfi\necho \"[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})\"\n\n# ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nCURRENT_B64=$(kubectl get secret korenet-secrets \\\n  -n default \\\n  -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')\nCURRENT_VALUE=$(echo \"${CURRENT_B64}\" | base64 -d 2>/dev/null || true)\n\n# ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nif [ \"${CURRENT_VALUE}\" = \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] Key unchanged ΓÇö no action needed\"\n  exit 0\nfi\n\necho \"[lick-key-sync] Key has changed ΓÇö patching korenet-secrets\"\nNEW_B64=$(printf '%s' \"${KV_VALUE}\"\
-                \ | base64 -w 0)\nkubectl patch secret korenet-secrets \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"data\\\":{\\\"UNIVERSAL_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\",\\\"KORE_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\"}}\"\necho \"[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)\"\n\n# ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\necho \"[lick-key-sync] Triggering korenet-api rollout restart\"\nkubectl patch deployment korenet-api \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"spec\\\":{\\\"template\\\":{\\\"metadata\\\":{\\\"annotations\\\":{\\\"lick-key-sync/restartedAt\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\"}}}}}\"\necho \"[lick-key-sync] Rollout triggered ΓÇö done\"\n"
+              - |
+                set -euo pipefail
+
+                echo "[lick-key-sync] $(date -u) ΓÇö start"
+
+                # ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                KUBECTL_VERSION=$(wget -qO- https://dl.k8s.io/release/stable.txt)
+                wget -qO /usr/local/bin/kubectl \
+                  "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+                chmod +x /usr/local/bin/kubectl
+                echo "[lick-key-sync] kubectl ${KUBECTL_VERSION} ready"
+
+                # ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                az login \
+                  --service-principal \
+                  --tenant  "${AZURE_TENANT_ID}" \
+                  --username "${AZURE_CLIENT_ID}" \
+                  --password "${AZURE_CLIENT_SECRET}" \
+                  --output none
+                echo "[lick-key-sync] Azure login OK"
+
+                # ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                KV_VALUE=$(az keyvault secret show \
+                  --vault-name koreconfigsa \
+                  --name KORE-LICK-HMAC-KEY \
+                  --query value \
+                  --output tsv)
+
+                if [ -z "${KV_VALUE}" ]; then
+                  echo "[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting"
+                  exit 1
+                fi
+                echo "[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})"
+
+                # ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                CURRENT_B64=$(kubectl get secret korenet-secrets \
+                  -n default \
+                  -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')
+                CURRENT_VALUE=$(echo "${CURRENT_B64}" | base64 -d 2>/dev/null || true)
+
+                # ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                if [ "${CURRENT_VALUE}" = "${KV_VALUE}" ]; then
+                  echo "[lick-key-sync] Key unchanged ΓÇö no action needed"
+                  exit 0
+                fi
+
+                echo "[lick-key-sync] Key has changed ΓÇö patching korenet-secrets"
+                NEW_B64=$(printf '%s' "${KV_VALUE}" | base64 -w 0)
+                kubectl patch secret korenet-secrets \
+                  -n default \
+                  --type merge \
+                  --patch "{\"data\":{\"UNIVERSAL_LICK_HMAC_KEY\":\"${NEW_B64}\",\"KORE_LICK_HMAC_KEY\":\"${NEW_B64}\"}}"
+                echo "[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)"
+
+                # ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                echo "[lick-key-sync] Triggering korenet-api rollout restart"
+                kubectl patch deployment korenet-api \
+                  -n default \
+                  --type merge \
+                  --patch "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"lick-key-sync/restartedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}}}}}"
+                echo "[lick-key-sync] Rollout triggered ΓÇö done"
               command:
               - /bin/bash
               - -c
@@ -2582,13 +2846,18 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:35:00Z"
+    lastSuccessfulTime: "2026-07-05T03:35:47Z"
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-04-22T02:43:33Z"
+    generation: 3
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -2596,10 +2865,10 @@ items:
       app.kubernetes.io/name: payment-reconciliation
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: payment-reconciliation-7.7.7
-      environment: staging
-      cluster: akskoreneetstage
     name: pay-recon-reconciliation
     namespace: default
+    resourceVersion: "919478160"
+    uid: 91dcd30b-220c-424e-934f-6f7bcace4334
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2619,7 +2888,8 @@ items:
             - command:
               - /bin/sh
               - -c
-              - curl -sf http://korenet-paymentreconciliation.default.svc.cluster.local:80/ -o /dev/null
+              - curl -sf http://korenet-paymentreconciliation.default.svc.cluster.local:80/
+                -o /dev/null
               env:
               - name: LICK__HmacKey
                 valueFrom:
@@ -2632,12 +2902,9 @@ items:
                     key: database-connection-string
                     name: korenet-secrets
               - name: JWT_SECRET
-                valueFrom:
-                  secretKeyRef:
-                    name: korenet-secrets
-                    key: jwt-secret-key
+                valueFrom: {secretKeyRef: {name: korenet-secrets, key: jwt-secret-key}}
               - name: PORT
-                value: '5000'
+                value: "5000"
               - name: FLASK_ENV
                 value: production
               - name: LOG_LEVEL
@@ -2647,131 +2914,131 @@ items:
               - name: BLOCKCHAIN_MODE
                 value: PRODUCTION
               - name: NO_MOCKS
-                value: 'true'
+                value: "true"
               - name: NO_STUBS
-                value: 'true'
+                value: "true"
               - name: NO_SIMULATION
-                value: 'true'
+                value: "true"
               - name: PRODUCTION_MODE
-                value: 'true'
+                value: "true"
               - name: ORCHESTRATION_LEVEL
                 value: Military
               - name: WORLD_MODE
-                value: 'true'
+                value: "true"
               - name: EXPERT_MODE
-                value: 'true'
+                value: "true"
               - name: ENTERPRISE_MODE
-                value: 'true'
+                value: "true"
               - name: MILITARY_MODE
-                value: 'true'
+                value: "true"
               - name: AUDIT_MODE
-                value: 'true'
+                value: "true"
               - name: QUANTUM_MODE
-                value: 'true'
+                value: "true"
               - name: LICK_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_SERVER_WIDE_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_ANY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMNIVIEW_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_UNIVERSAL_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_VARIANT_SOVEREIGN_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_KEY_SIZE
-                value: '4096'
+                value: "4096"
               - name: LICK_ALGORITHM
                 value: HMAC-SHA256
               - name: LICK_FIPS_COMPLIANCE
                 value: 140-3
               - name: LICK_HARDWARE_PROTECTED
-                value: 'true'
+                value: "true"
               - name: LICK_BLOCKCHAIN_ANCHORING
-                value: 'true'
+                value: "true"
               - name: LICK_GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: LICK_AUDIT_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_ENABLED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_STANDARD
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENHANCED
-                value: 'true'
+                value: "true"
               - name: UV_MODE_MILITARY
-                value: 'true'
+                value: "true"
               - name: UV_MODE_SOVEREIGN
-                value: 'true'
+                value: "true"
               - name: UV_MODE_QUANTUM
-                value: 'true'
+                value: "true"
               - name: UV_MODE_ENTERPRISE
-                value: 'true'
+                value: "true"
               - name: UV_MODE_EXPERT
-                value: 'true'
+                value: "true"
               - name: UV_MODE_WORLD
-                value: 'true'
+                value: "true"
               - name: GRPC_ENABLED
-                value: 'true'
+                value: "true"
               - name: HTTP2_ENABLED
-                value: 'true'
+                value: "true"
               - name: MTLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: TLS_ENABLED
-                value: 'true'
+                value: "true"
               - name: AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: KOREAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: DEVINAI_ENABLED
-                value: 'true'
+                value: "true"
               - name: NVIDIA_AI_ENABLED
-                value: 'true'
+                value: "true"
               - name: MICROSOFT_FABRIC_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_ENABLED
-                value: 'true'
+                value: "true"
               - name: SENTINEL_PERSONAS_ENABLED
-                value: 'true'
+                value: "true"
               - name: SNIFFSNIFF_ENABLED
-                value: 'true'
+                value: "true"
               - name: HUMMINGBIRD_ENABLED
-                value: 'true'
+                value: "true"
               - name: EVENTGRID_ENABLED
-                value: 'true'
+                value: "true"
               - name: SIGNALR_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_ENABLED
-                value: 'true'
+                value: "true"
               - name: GFO_OPERATIONS
-                value: '16'
+                value: "16"
               - name: GFO_FORCED_INDEX_RESET
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_NODE_RECALIBRATE
-                value: 'true'
+                value: "true"
               - name: GFO_FORCED_FINALIZE
-                value: 'true'
+                value: "true"
               - name: APO_PIPELINE_ENABLED
-                value: 'true'
+                value: "true"
               - name: APO_VISIBLE
-                value: 'true'
+                value: "true"
               - name: APO_DEPENDABLE
-                value: 'true'
+                value: "true"
               - name: APO_AVAILABLE
-                value: 'true'
+                value: "true"
               - name: APO_SPENDABLE
-                value: 'true'
+                value: "true"
               - name: GBCC_MONITORING_ENABLED
-                value: 'true'
+                value: "true"
               - name: GBCC_MODE
                 value: AGGRESSIVE
               - name: LICK_ENDPOINT
@@ -2850,7 +3117,10 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: true
+    suspend: false
+  status:
+    lastScheduleTime: "2026-07-05T03:30:00Z"
+    lastSuccessfulTime: "2026-07-05T03:30:04Z"
 kind: List
 metadata:
-  resourceVersion: ''
+  resourceVersion: ""

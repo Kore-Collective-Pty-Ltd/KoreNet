@@ -271,7 +271,7 @@ public sealed class AbnAmroCredentialProvider : IAbnAmroCredentialProvider
             });
         }
 
-        return global::Common.Fabric.Security.AzureCredentialFactory.Create();
+        return new DefaultAzureCredential();
     }
 
     private sealed record CacheEntry(
