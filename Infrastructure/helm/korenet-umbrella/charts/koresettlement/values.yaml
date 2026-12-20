@@ -5,7 +5,7 @@ workloadIdentity:
   enabled: false
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261210-oraclefix1"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -52,8 +52,6 @@ grpcIngress:
     hosts:
     - koresettlement-grpc.korenet.cloud
 env:
-  - name: SweepWorkers__AckRetrieval__Enabled
-    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -544,6 +542,3 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
 workloadIdentity:
   enabled: false
-serviceAccount:
-  create: false
-  name: korenet-deploy

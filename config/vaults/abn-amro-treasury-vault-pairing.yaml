@@ -38,18 +38,3 @@ hubToCorridor:
   settlement_mode: T+0
   sender_bic: CITIUS33
   receiver_bic: ABNANL2A
-
-# Owner instruction 2026-12-05: ABN cross-currency nostros paired to SMBC.
-smbcCrossNostroEstate:
-  declaration: config/vaults/smbc-cross-nostro-pairings.v1.yaml
-  state: ACTIVE_PAIRED_MIRRORED
-  target:
-    bank: Sumitomo Mitsui Banking Corporation
-    bic: SMBCJPJT
-    vault_id: SMBCJPJT_USD_CORRIDOR
-    settlement_account: SMBC-SETTLEMENT-USD
-  corridors:
-    - {vault_id: ABNANL2A_USD_CORRIDOR, currency: USD, nostro_ref: NOSTRO-ABN-USD-001, canonical_pairing_id: BAP-ABNANL2A-USD-001, smbc_pairing_id: BAP-ABNUSD-SMBC-001, balance: 5000000000}
-    - {vault_id: ABNANL2A_CHF_CORRIDOR, currency: CHF, nostro_ref: NOSTRO-ABN-CHF-001, correspondent_bic: UBSWCHZH, canonical_pairing_id: BAP-ABNUBS-CHF-001, smbc_pairing_id: BAP-ABNCHF-SMBC-001, balance: 1000000000}
-    - {vault_id: ABNANL2A_PHP_CORRIDOR, currency: PHP, nostro_ref: NOSTRO-ABN-PHP-001, correspondent_bic: MBTCPHMM, canonical_pairing_id: BAP-ABNMBTC-PHP-001, smbc_pairing_id: BAP-ABNPHP-SMBC-001, balance: 1000000000}
-    - {vault_id: ABNANL2A_CAD_CORRIDOR, currency: CAD, nostro_ref: NOSTRO-ABN-CAD-001, correspondent_bic: ROYCCAT2, canonical_pairing_id: BAP-ABNRBC-CAD-001, smbc_pairing_id: BAP-ABNCAD-SMBC-001, balance: 1000000000}

@@ -7,7 +7,7 @@ namespace KoreNet.Data.Entities
     /// <summary>
     /// Double-entry bookkeeping ledger entries.
     /// </summary>
-    [Table("AuthoritativeLedgerEntries", Schema = "ledger")]
+    [Table("LedgerEntries", Schema = "ledger")]
     public class LedgerEntryEntity
     {
         [Key]

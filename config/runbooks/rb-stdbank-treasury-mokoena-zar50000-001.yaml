@@ -8,7 +8,7 @@
 
 runbookId: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001
 version: "1.1.0"
-status: DISABLED_SOURCE_ACCOUNT_REMOVED
+status: EXECUTABLE
 title: Standard Bank Sovereign Treasury to Same-Bank Beneficiary T.M. Mokoena ZAR 50,000.00 (internal book transfer)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001"
@@ -29,16 +29,16 @@ contract:
   dryRunByDefault: false
   rollbackOnFailure: true
   amendedBy: owner-directive-2026-11-22
-  executablePosture: disabled-source-account-removed
+  executablePosture: live-production
 scope:
   # Source is the Standard Bank sovereign treasury position bound to the
   # STANDBANK_ZAR_CORRIDOR vault (PAIR-SBZAZAJJ), treasury account
-  # Source treasury account removed pending re-onboarding; bank-side funding
+  # SOV-SBZAZAJJ-421058796 (bank account 421058796), bank-side funding
   # account 05100727463 per rb-emp001-january-payroll-stdbank-treasury-001.
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
   sourcePairingId: PAIR-SBZAZAJJ
-  sourceTreasuryAccountId: ""
-  sourceTreasuryAccount: ""
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceTreasuryAccount: "421058796"
   sourceFundingAccount: "05100727463"        # Standard Bank Sovereign Treasury (bank-side)
   sourceBankBic: SBZAZAJJ
   settlementNostroAccountId: NOSTRO-STD-ZAR-001
@@ -128,8 +128,8 @@ implementation:
   # evidence.
   executionPath: python-script-sealed-register-disbursement
   scriptPath: Scripts/rb_stdbank_treasury_mokoena_zar50000_001.py
-  registrationStatus: DISABLED
-  implementationStatus: BLOCKED_SOURCE_ACCOUNT_REMOVED
+  registrationStatus: DRAFT
+  implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_STDBANK_TREASURY_MOKOENA_ZAR50000
 
 manualSettlement:

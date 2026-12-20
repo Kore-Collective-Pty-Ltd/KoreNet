@@ -22,7 +22,7 @@ bankServer:
   image:
     digest: sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b
   apiTokenSecret: eml-mutual-bank-api-token
-  serviceBusNamespaceFqdn: korenet-sbus-alias.servicebus.windows.net
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
 bankAgent:
   replicas: 2
   image:

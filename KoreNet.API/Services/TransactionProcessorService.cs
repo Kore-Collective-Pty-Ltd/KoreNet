@@ -749,7 +749,7 @@ namespace KoreNet.API.Services
                 payment_type = "INSTITUTIONAL_TRANSFER"
             };
             
-            var response = await client.PostAsJsonAsync("https://openbanking.standardbank.co.za/open-banking/v3.1/payments", payload);
+            var response = await client.PostAsJsonAsync("https://api.standardbank.co.za/v1/payments", payload);
             var result = await response.Content.ReadAsStringAsync();
             
             if (response.IsSuccessStatusCode)

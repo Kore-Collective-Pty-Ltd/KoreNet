@@ -114,9 +114,9 @@
       "auditId",
       "correlationId"
     ],
-    "databaseReads": "sql-mcp",
+    "databaseReads": "postgres-mcp",
     "databaseWrites": "fabric-proxy-mcp",
-    "directDatabaseMutation": false,
+    "directPostgresMutation": false,
     "monetaryType": "DECIMAL_STRING"
   },
   "evidenceController": {
@@ -409,5 +409,5 @@
     "artifactId": "KORENET-PAYROLL-777-WORKFLOW",
     "status": "EXECUTION_READY_PENDING_AUTHORITATIVE_RUNTIME_RECEIPTS"
   },
-  "manifestDigest": "sha256:ba2d40a6e8499b1ac18e02edf3ee9352e70f465a823a2ba1d4a63186623cf7f5"
+  "manifestDigest": "sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f"
 }

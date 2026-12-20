@@ -110,6 +110,20 @@ BANKS: List[Dict[str, str]] = [
 
     {
 
+        "bank": "Standard Bank",
+
+        "swift": "SBZAZAJJ",
+
+        "corridor": "STANDBANK_ZAR_CORRIDOR",
+
+        "account": "421058796",
+
+        "slug": "standard-bank",
+
+    },
+
+    {
+
         "bank": "FNB",
 
         "swift": "FIRNZAJJ",

@@ -85,6 +85,7 @@ VAULT_BY_BIC: Dict[str, Dict[str, str]] = {
 }
 
 FOUR_BANK_CORRIDORS: List[Dict[str, str]] = [
+    {"bank": "Standard Bank", "swift": "SBZAZAJJ", "currency": "ZAR", "account": "421058796", "bank_officer": "Nomsa Dlamini"},
     {"bank": "FNB", "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123", "bank_officer": "Lerato Mokoena"},
     {"bank": "ABSA", "swift": "ABSAZAJJ", "currency": "ZAR", "account": "4110296083", "bank_officer": "Zanele Khumalo"},
     {"bank": "Citibank", "swift": "CITIUS33", "currency": "USD", "account": "10958274", "bank_officer": "Jennifer Lee"},

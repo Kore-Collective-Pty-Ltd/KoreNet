@@ -38,6 +38,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -49,101 +50,51 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "services" / "banking-portal"))
-sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
 KOREONE_BIN = os.environ.get("KOREONE_EMPLOYEE_BIN", "448725")
 KOREONE_SCHEME = os.environ.get("KOREONE_EMPLOYEE_SCHEME", "visa")
 KOREONE_PRODUCT = "KOREONE-EMPLOYEE-VIRTUAL"
 
-# Azure SQL (KoreNetProd) persistence. The retired korenet_crm database is the
-# [crm] schema of KoreNetProd (db/azure-sql/010_consolidated.sql). Resolution:
-# KORENET_CRM_SQL_CONNECTION_STRING, then the Scripts/_sql_env.py chain
-# (KORENET_SQL_CONNECTION_STRING, ...), then the in-cluster secret
-# default/korenet-secrets key sql-connection-string. Fail-closed; never printed.
-CRM_SQL_ENV = "KORENET_CRM_SQL_CONNECTION_STRING"
-SQL_SECRET_NAMESPACE = "default"
-SQL_SECRET_NAME = "korenet-secrets"
-SQL_SECRET_KEY = "sql-connection-string"
-# Legacy --database value: now a schema of KoreNetProd, not a separate database.
-LEGACY_CRM_DATABASE = "korenet_crm"
-
-# T-SQL port of the former query. Semantics kept exact:
-#   lower(btrim(x))            -> LOWER(LTRIM(RTRIM(x)))  (both trim spaces only)
-#   status = 'ACTIVE'          -> case-sensitive collation, as before (the server
-#                                 default collation is case-insensitive)
 EMPLOYEE_QUERY = """
-    SELECT [employee_id], [full_name], LOWER(LTRIM(RTRIM([email]))) AS [email],
-           [status],
-           COALESCE(NULLIF(LTRIM(RTRIM([currency])), N''), N'ZAR') AS [currency],
-           [kyc_status], [kore_id]
-    FROM [crm].[crm_payroll_employees]
-    WHERE [status] COLLATE Latin1_General_100_CS_AS = N'ACTIVE'
-    ORDER BY [employee_id]
+    SELECT employee_id, full_name, lower(btrim(email)) AS email, status,
+           COALESCE(NULLIF(btrim(currency), ''), 'ZAR') AS currency,
+           kyc_status, kore_id
+    FROM public.crm_payroll_employees
+    WHERE status = 'ACTIVE'
+    ORDER BY employee_id
 """
 
 
-def connection_string() -> str:
-    """Resolve the Azure SQL connection string, fail-closed. Never logged."""
-    from _sql_env import try_sql_connection_string
-
-    explicit = try_sql_connection_string(CRM_SQL_ENV)
+def connection_string(database: str) -> str:
+    explicit = (
+        os.getenv("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+        or os.getenv("CRM_DATABASE_URL", "").strip()
+        or os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
+    )
     if explicit:
         return explicit
     raw = subprocess.run(
-        [
-            "kubectl",
-            "--context",
-            os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-            "-n",
-            SQL_SECRET_NAMESPACE,
-            "get",
-            "secret",
-            SQL_SECRET_NAME,
-            "-o",
-            f"jsonpath={{.data.{SQL_SECRET_KEY}}}",
-            "--request-timeout=60s",
-        ],
-        stdout=subprocess.PIPE,
-        check=True,
+        ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+         "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
+         "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
+        stdout=subprocess.PIPE, check=True,
     ).stdout.decode()
-    source = base64.b64decode(raw).decode().strip() if raw.strip() else ""
-    if not source:
-        raise RuntimeError(
-            f"FAIL-CLOSED: no Azure SQL connection string ({CRM_SQL_ENV}, "
-            f"KORENET_SQL_CONNECTION_STRING or {SQL_SECRET_NAMESPACE}/"
-            f"{SQL_SECRET_NAME}:{SQL_SECRET_KEY})"
-        )
-    return source
+    source = base64.b64decode(raw).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
 
 
-def _database_override(database: str) -> str | None:
-    """Map --database onto an Azure SQL DATABASE override (None = connstring's)."""
-    name = (database or "").strip()
-    if not name or name == LEGACY_CRM_DATABASE:
-        return None
-    return name
+def fetch_employees(database: str) -> list[dict]:
+    import psycopg2
 
-
-def fetch_employees(database: str = "") -> list[dict]:
-    from contextlib import closing
-
-    from _sql_env import connect
-
-    # Read-only by construction: a single SELECT, never committed, rolled back.
-    with closing(
-        connect(
-            connection_string(),
-            autocommit=False,
-            database=_database_override(database),
-        )
-    ) as conn:
-        try:
-            with conn.cursor() as cur:
-                cur.execute(EMPLOYEE_QUERY)
-                cols = [d[0] for d in cur.description]
-                return [dict(zip(cols, row)) for row in cur.fetchall()]
-        finally:
-            conn.rollback()
+    conn = psycopg2.connect(connection_string(database))
+    try:
+        conn.set_session(readonly=True)
+        with conn.cursor() as cur:
+            cur.execute(EMPLOYEE_QUERY)
+            cols = [d.name for d in cur.description]
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+    finally:
+        conn.close()
 
 
 def _post(base: str, path: str, payload: dict, cid: str) -> dict:
@@ -170,20 +121,12 @@ def _load_kyc_register(path: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--database",
-        default="",
-        help="Azure SQL database override (default: the connection string's, "
-        "KoreNetProd). The legacy value 'korenet_crm' maps to its [crm] schema.",
-    )
+    parser.add_argument("--database", default="korenet_crm")
     parser.add_argument("--base-url", default="http://localhost:18080")
     parser.add_argument("--output", required=True)
     parser.add_argument("--kyc-register", default="")
-    parser.add_argument(
-        "--activate",
-        action="store_true",
-        help="Activate cards only where the KYC register evaluates spendingAllowed.",
-    )
+    parser.add_argument("--activate", action="store_true",
+                        help="Activate cards only where the KYC register evaluates spendingAllowed.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--approved-by", required=True)
     args = parser.parse_args()
@@ -206,14 +149,8 @@ def main() -> int:
     rows = fetch_employees(args.database)
 
     run_id = str(uuid.uuid4())
-    stats = {
-        "requested": 0,
-        "issued": 0,
-        "activated": 0,
-        "skipped_existing": 0,
-        "kyc_held": 0,
-        "errors": 0,
-    }
+    stats = {"requested": 0, "issued": 0, "activated": 0,
+             "skipped_existing": 0, "kyc_held": 0, "errors": 0}
     errors: list[dict] = []
 
     for row in rows:
@@ -229,31 +166,19 @@ def main() -> int:
                 continue
             cid = str(uuid.uuid4())
             try:
-                created = _post(
-                    args.base_url,
-                    "/api/v1/cards",
-                    {
-                        "cardholder": row["full_name"],
-                        "currency": row["currency"],
-                        "bin": KOREONE_BIN,
-                        "kore_id": row.get("kore_id") or emp_id,
-                        "card_type": "virtual",
-                        "scheme": KOREONE_SCHEME,
-                    },
-                    cid,
-                )
+                created = _post(args.base_url, "/api/v1/cards", {
+                    "cardholder": row["full_name"], "currency": row["currency"],
+                    "bin": KOREONE_BIN, "kore_id": row.get("kore_id") or emp_id,
+                    "card_type": "virtual", "scheme": KOREONE_SCHEME,
+                }, cid)
                 stats["requested"] += 1
                 card_id = created["card"]["aggregateId"]
                 issued = None
                 last_exc: Exception | None = None
                 for _attempt in range(4):
                     try:
-                        issued = _post(
-                            args.base_url,
-                            f"/api/v1/cards/{card_id}/issue",
-                            {"validity_years": 3},
-                            cid,
-                        )
+                        issued = _post(args.base_url, f"/api/v1/cards/{card_id}/issue",
+                                       {"validity_years": 3}, cid)
                         break
                     except RuntimeError as exc:
                         last_exc = exc
@@ -276,9 +201,7 @@ def main() -> int:
                     "expiry": card.get("expiry"),
                     "status": "issued",
                     "correlationId": issued.get("correlationId", cid),
-                    "issuedAtUtc": datetime.now(timezone.utc)
-                    .isoformat()
-                    .replace("+00:00", "Z"),
+                    "issuedAtUtc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 }
                 stats["issued"] += 1
                 print(f"ISSUED {emp_id} {row['full_name']} ****{card.get('last4')}")
@@ -291,11 +214,7 @@ def main() -> int:
         if args.activate:
             email_l = email.lower() if email else ""
             record = kyc_register.get(email_l)
-            allowed = (
-                evaluate_kyc(record, employee_email=email_l)["spendingAllowed"]
-                if email_l
-                else False
-            )
+            allowed = evaluate_kyc(record, employee_email=email_l)["spendingAllowed"] if email_l else False
             if not allowed:
                 stats["kyc_held"] += 1
                 continue
@@ -306,31 +225,24 @@ def main() -> int:
                 _post(args.base_url, f"/api/v1/cards/{card_id}/activate", {}, cid)
                 issued_cards[emp_id]["status"] = "active"
                 issued_cards[emp_id]["activatedAtUtc"] = (
-                    datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-                )
+                    datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
                 issued_cards[emp_id]["activationCorrelationId"] = cid
                 stats["activated"] += 1
             except Exception as exc:  # noqa: BLE001
                 stats["errors"] += 1
-                errors.append(
-                    {"employeeId": emp_id, "stage": "activate", "error": str(exc)}
-                )
+                errors.append({"employeeId": emp_id, "stage": "activate", "error": str(exc)})
 
-    manifest.update(
-        {
-            "runId": run_id,
-            "generatedAtUtc": datetime.now(timezone.utc)
-            .isoformat()
-            .replace("+00:00", "Z"),
-            "generatedBy": args.approved_by,
-            "service": args.base_url,
-            "product": KOREONE_PRODUCT,
-            "bin": KOREONE_BIN,
-            "activationPolicy": "activate only where pre-spend KYC register evaluates spendingAllowed (handoff 20260919-001)",
-            "stats": stats,
-            "errors": errors,
-        }
-    )
+    manifest.update({
+        "runId": run_id,
+        "generatedAtUtc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "generatedBy": args.approved_by,
+        "service": args.base_url,
+        "product": KOREONE_PRODUCT,
+        "bin": KOREONE_BIN,
+        "activationPolicy": "activate only where pre-spend KYC register evaluates spendingAllowed (handoff 20260919-001)",
+        "stats": stats,
+        "errors": errors,
+    })
     out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps({"output": str(out), **stats}, indent=2))
     return 0 if stats["errors"] == 0 else 1

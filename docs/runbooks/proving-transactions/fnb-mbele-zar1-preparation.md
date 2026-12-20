@@ -431,7 +431,7 @@ No Thorium activation or payment was included in this request.
 
 Read-only deployment and ConfigMap inspection established the existing audit
 source: the executor imports `mcp-common-config` via `envFrom`, which contains
-`SERVICE_BUS_NAMESPACE_FQDN=korenet-sbus-alias.servicebus.windows.net`. The worker
+`SERVICE_BUS_NAMESPACE_FQDN=korenet-servicebus.servicebus.windows.net`. The worker
 builder previously searched explicit env entries only. This was an implementation
 compatibility defect, not a new bank prerequisite or a missing namespace value.
 

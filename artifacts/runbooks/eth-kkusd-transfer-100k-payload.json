@@ -15,7 +15,7 @@
     "dryRun": true
   },
   "notes": [
-    "0x144319b2c2c150DC1702086ec591c171Bcd487bB is the kKUSD token contract Â— not a valid recipient.",
+    "0x144319b2c2c150DC1702086ec591c171Bcd487bB is the kKUSD token contract — not a valid recipient.",
     "Set dryRun to false only after PNR is Armed and operator confirmation is supplied."
   ]
 }

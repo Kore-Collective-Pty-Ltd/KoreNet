@@ -76,7 +76,7 @@ public class CacheOptions
 public class MessagingOptions
 {
     public string ServiceBusConnectionString { get; set; } = string.Empty;
-    public string ServiceBusNamespace { get; set; } = "korenet-servicebus-premium";
+    public string ServiceBusNamespace { get; set; } = "korenet-servicebus";
     public string TopicName { get; set; } = "korenet-events";
     public string SubscriptionName { get; set; } = "korenet-api";
     public bool EnableMessageBus { get; set; } = true;

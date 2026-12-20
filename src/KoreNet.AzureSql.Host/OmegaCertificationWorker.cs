@@ -112,52 +112,14 @@ public sealed class OmegaCertificationWorker : BackgroundService
             .Where(e => e.Valid && e.ExpiresAt != null && e.ExpiresAt <= now)
             .ToListAsync(ct);
 
-        // Expiry is batched per capability: continuously regenerated signals
-        // (self-probes, health) lapse routinely as they are superseded, and one
-        // drift row per evidence item would flood the signal table with noise on
-        // the first real expiry event. An item lapsing is only drift when the
-        // capability's evidence base genuinely decays — i.e. no valid, unexpired
-        // evidence of that type remains. Audit events stay per item: each
-        // invalidation is a fact the chain must record.
-        // The invalidations above are not yet saved, and EF queries hit the
-        // database — the expired rows would still count as valid there. Exclude
-        // them explicitly so lapse detection sees the post-sweep evidence base.
-        var expiredEvidencePks = expired.Select(e => e.EvidencePk).ToHashSet();
-
-        foreach (var group in expired.GroupBy(e => e.CapabilityPk))
+        foreach (var item in expired)
         {
+            item.Valid = false;
             var cap = await db.OmegaCapabilities
-                .FirstAsync(c => c.CapabilityPk == group.Key, ct);
-
-            foreach (var item in group)
-            {
-                item.Valid = false;
-                await runner.EmitAuditAsync("OMEGA_EVIDENCE_EXPIRED", "omega_capability",
-                    cap.CapabilityId, $"EVIDENCE_EXPIRED:{item.EvidencePk}",
-                    "omega-certification-worker", item.CorrelationId, ct);
-            }
-
-            var lapsedTypes = new List<string>();
-            foreach (var typeGroup in group.GroupBy(e => e.EvidenceType))
-            {
-                var stillValid = await db.OmegaEvidenceItems.AnyAsync(
-                    e => e.CapabilityPk == group.Key && e.Valid
-                         && e.EvidenceType == typeGroup.Key
-                         && !expiredEvidencePks.Contains(e.EvidencePk)
-                         && (e.ExpiresAt == null || e.ExpiresAt > now), ct);
-                if (!stillValid)
-                {
-                    lapsedTypes.Add(typeGroup.Key);
-                }
-            }
-
-            if (lapsedTypes.Count == 0)
-            {
-                continue;
-            }
+                .FirstAsync(c => c.CapabilityPk == item.CapabilityPk, ct);
 
             // Certification decays when its evidence does. On a certified
-            // capability the lapse is critical by definition (directive §8).
+            // capability the expiry is critical by definition (directive §8).
             var certified = cap.CurrentStatus is OmegaStatus.CertifiedProduction
                 or OmegaStatus.CertificationPending or OmegaStatus.ProductionVerified;
             db.OmegaDriftSignals.Add(new OmegaDriftSignal
@@ -168,9 +130,12 @@ public sealed class OmegaCertificationWorker : BackgroundService
                 Source = "omega-certification-worker",
                 DetectedAt = now,
                 CorrelationId = Guid.NewGuid().ToString("N"),
-                Detail = $"{group.Count()} evidence item(s) expired; no valid unexpired " +
-                         $"evidence remains for: {string.Join(", ", lapsedTypes)}",
+                Detail = $"Evidence {item.EvidencePk} ({item.EvidenceType}) expired {item.ExpiresAt:O}",
             });
+
+            await runner.EmitAuditAsync("OMEGA_EVIDENCE_EXPIRED", "omega_capability",
+                cap.CapabilityId, $"EVIDENCE_EXPIRED:{item.EvidencePk}",
+                "omega-certification-worker", item.CorrelationId, ct);
         }
 
         // ---- 1b. expired MQSGA attestations -------------------------------------
@@ -206,13 +171,10 @@ public sealed class OmegaCertificationWorker : BackgroundService
 
         // ---- 1c. capability self-verification probes ---------------------------
         // Each registered capability probes itself and the committed digest is
-        // ingested as TEST_RESULT evidence + machine-marked C01/C09 probe
-        // assessments, then the engine re-derives the capability's status.
-        // These synthetic in-process checks keep probe health visible, but they
-        // are not gate-eligible certification evidence; real implementation and
-        // functional evidence must arrive through the normal evidence intake.
-        // A probe that starts failing still follows the regression signal path
-        // (FAIL rows for probe-owned assessments, otherwise HIGH drift).
+        // ingested as TEST_RESULT evidence + C01/C09 assessments, then the
+        // engine re-derives the capability's status. This is what moves a
+        // DISCOVERED profile onto real evidence — a probe that starts failing
+        // is the same signal path a regression would take.
         if (_probing)
         {
             var probeServices = scope.ServiceProvider

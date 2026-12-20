@@ -4,15 +4,15 @@ KoreNet Cross-Module Integration Orchestrator
 Validates and tests integration between all KoreNet modules via Fabric layer
 """
 
-import asyncio
-import json
-import logging
 import os
-import subprocess
 import sys
+import json
 import time
+import asyncio
+import subprocess
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional, Any
+import logging
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -51,10 +51,8 @@ class KoreNetIntegrationOrchestrator:
         """Check status of core infrastructure services"""
         logger.info("🔍 Checking infrastructure services...")
 
-        # The relational store is Azure SQL (managed, reached through the
-        # KORENET_SQL_CONNECTION_STRING env from secret korenet-secrets /
-        # sql-connection-string); it has no in-cluster Service to probe.
         services = {
+            "postgresql": {"service": "korenet-postgresql", "port": 5432},
             "rabbitmq": {"service": "korenet-rabbitmq", "port": 5672},
             "redis": {"service": "korenet-redis-master", "port": 6379},
             "fabric-data": {"service": "fabric-data", "port": 50051},
