@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS overdraft_releases (
     id UUID PRIMARY KEY,
     release_ref TEXT UNIQUE NOT NULL,
     facility_id UUID REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
-    drawdown_id UUID REFERENCES overdraft_drawdowns(id) ON DELETE SET NULL,
+    drawdown_id UUID REFERENCES overdraft_drawdowns(id) ON DELETE NO ACTION,
     amount NUMERIC(20,2) NOT NULL,
     auth_level TEXT,
     lick_signature TEXT,

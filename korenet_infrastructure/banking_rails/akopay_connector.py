@@ -618,7 +618,13 @@ class AkoPayConnector(BankingRailConnector):
                 f"AkoPay statement fetch failed for {account}: "
                 f"HTTP {result['status_code']} — {result['body']}"
             )
-        return statement_from_api(account, result["body"], default_currency="ZAR")
+        return statement_from_api(
+            account,
+            result["body"],
+            default_currency="ZAR",
+            source_channel="akopay-api",
+            source_format="open-banking-json",
+        )
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()

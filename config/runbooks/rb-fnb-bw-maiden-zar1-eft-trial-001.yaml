@@ -18,7 +18,8 @@ corridor: fnb-to-fnb-domestic-zar
 
 registration:
   registered: false
-  registrationStatus: PENDING_IMPLEMENTATION
+  registrationStatus: ACTIVE
+  amendedBy: owner-directive-2026-11-30
   implementationStatus: IMPLEMENTED_NOT_DEPLOYED
   executable: false
   verificationOnly: false

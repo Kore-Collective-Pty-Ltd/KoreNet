@@ -13,27 +13,23 @@ NS=korenet-copilot
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "==[0]== READ-ONLY: current backend state"
-kubectl get deploy mcp-postgres mcp-fabric-proxy mcp-foundry-toolkit -n "$NS" \
+kubectl get deploy mcp-fabric-proxy mcp-foundry-toolkit -n "$NS" \
   -o "custom-columns=NAME:.metadata.name,READY:.status.readyReplicas,DESIRED:.spec.replicas"
 
 # -----------------------------------------------------------------------------
 # PRECONDITION (human, out-of-band): create/populate these in Key Vault
 # `koreconfigsa` BEFORE applying anything below. Never echo secret values.
-#   korenet-pg-connection-string
 #   fabric-proxy-backend-config
 #   foundry-toolkit-backend-config
 # Verify they exist (names only; values never printed):
 #   az keyvault secret list --vault-name koreconfigsa --query "[].name" -o tsv \
-#     | grep -E 'korenet-pg-connection-string|fabric-proxy-backend-config|foundry-toolkit-backend-config'
+#     | grep -E 'fabric-proxy-backend-config|foundry-toolkit-backend-config'
 # -----------------------------------------------------------------------------
 
 echo "==[1]== Apply SecretProviderClass (no secret values; safe to apply once KV objects exist)"
 # kubectl apply -f "$HERE/secretproviderclass-mcp-backends.yaml"
 
 echo "==[2]== Patch deployments (ONE at a time; verify Ready before the next)"
-# kubectl patch deploy mcp-postgres        -n "$NS" --type strategic --patch-file "$HERE/patch-mcp-postgres.yaml"
-# kubectl rollout status deploy/mcp-postgres -n "$NS" --timeout=180s
-#
 # kubectl patch deploy mcp-fabric-proxy    -n "$NS" --type strategic --patch-file "$HERE/patch-mcp-fabric-proxy.yaml"
 # kubectl rollout status deploy/mcp-fabric-proxy -n "$NS" --timeout=180s
 #

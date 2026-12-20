@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Data;
+using KoreNet.API.Messaging;
 
 namespace KoreNet.API.Controllers
 {
@@ -25,15 +26,118 @@ namespace KoreNet.API.Controllers
         private readonly FabricDbContext _dbContext;
         private readonly IConfiguration _configuration;
         private readonly ILogger<LedgerMonitoringController> _logger;
+        private readonly IEventPublisher _eventPublisher;
 
         public LedgerMonitoringController(
             FabricDbContext dbContext,
             IConfiguration configuration,
-            ILogger<LedgerMonitoringController> logger)
+            ILogger<LedgerMonitoringController> logger,
+            IEventPublisher eventPublisher)
         {
             _dbContext = dbContext;
             _configuration = configuration;
             _logger = logger;
+            _eventPublisher = eventPublisher;
+        }
+
+        /// <summary>
+        /// Ledger finality snapshot over ledger_finality.transactions.
+        /// GET /api/v1/ledger/finality
+        /// Counts only. Unlike /monitoring this fails closed: a query failure returns 503
+        /// rather than zeros, because a zero finality count is a material claim.
+        /// </summary>
+        [HttpGet("finality")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetFinality(CancellationToken ct = default)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault()
+                ?? HttpContext.TraceIdentifier
+                ?? Guid.NewGuid().ToString("N");
+
+            const string sql =
+                "SELECT COUNT(*) AS total, " +
+                "SUM(CASE WHEN SettledAt IS NOT NULL THEN 1 ELSE 0 END) AS settled, " +
+                "SUM(CASE WHEN PostedAt IS NOT NULL THEN 1 ELSE 0 END) AS posted, " +
+                "SUM(CASE WHEN AvailableAt IS NOT NULL THEN 1 ELSE 0 END) AS available, " +
+                "SUM(CASE WHEN SpendableAt IS NOT NULL THEN 1 ELSE 0 END) AS spendable, " +
+                "SUM(CASE WHEN IsInViolation = 1 THEN 1 ELSE 0 END) AS inViolation, " +
+                "SUM(CASE WHEN IsFrozen = 1 THEN 1 ELSE 0 END) AS frozen, " +
+                "SUM(CASE WHEN LickSignature IS NULL OR LickSignature = '' THEN 1 ELSE 0 END) AS unsigned, " +
+                "SUM(CASE WHEN StateChainHash IS NULL OR StateChainHash = '' THEN 1 ELSE 0 END) AS missingChainHash, " +
+                "COUNT(DISTINCT Uetr) AS distinctUetrs " +
+                "FROM ledger_finality.transactions";
+
+            try
+            {
+                var conn = _dbContext.Database.GetDbConnection();
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.OpenAsync(ct);
+                try
+                {
+                    await using var cmd = conn.CreateCommand();
+                    cmd.CommandText = sql;
+                    await using var reader = await cmd.ExecuteReaderAsync(ct);
+                    if (!await reader.ReadAsync(ct))
+                        throw new InvalidOperationException("finality aggregate returned no row");
+
+                    long Read(string name)
+                    {
+                        var value = reader[name];
+                        return value == null || value == DBNull.Value ? 0 : Convert.ToInt64(value);
+                    }
+
+                    var total = Read("total");
+                    var settled = Read("settled");
+                    var inViolation = Read("inViolation");
+                    var frozen = Read("frozen");
+                    var unsigned = Read("unsigned");
+                    var missingChainHash = Read("missingChainHash");
+
+                    return Ok(new
+                    {
+                        source = "ledger_finality.transactions",
+                        total,
+                        settled,
+                        posted = Read("posted"),
+                        available = Read("available"),
+                        spendable = Read("spendable"),
+                        notSettled = total - settled,
+                        inViolation,
+                        frozen,
+                        unsigned,
+                        missingChainHash,
+                        distinctUetrs = Read("distinctUetrs"),
+                        finalityIntegrityClean = total > 0 && inViolation == 0 && frozen == 0
+                            && unsigned == 0 && missingChainHash == 0,
+                        correlationId,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                finally
+                {
+                    await conn.CloseAsync();
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Ledger finality query failed. CorrelationId: {CorrelationId}", correlationId);
+                try
+                {
+                    await _eventPublisher.PublishAsync("korenet-settlement-errors", new
+                    {
+                        correlationId,
+                        severity = "HIGH",
+                        source = "ledger-monitoring-controller",
+                        timestamp = DateTime.UtcNow,
+                        error = new { code = "FINALITY_QUERY_FAILED", message = ex.Message, category = "settlement" }
+                    }, ct);
+                }
+                catch (Exception publishEx)
+                {
+                    _logger.LogError(publishEx, "{CorrelationId} Failed to publish finality error", correlationId);
+                }
+                return StatusCode(503, new { error = "FINALITY_UNAVAILABLE", correlationId });
+            }
         }
 
         /// <summary>

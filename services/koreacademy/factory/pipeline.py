@@ -285,3 +285,100 @@ def run_pipeline(
         "drift": {k: (len(v) if isinstance(v, list) else v) for k, v in drift.items()},
         "outputs": paths if write else {},
     }
+
+
+def _strip_generated_at(data: Dict) -> Dict:
+    clone = json.loads(json.dumps(data))
+    clone.pop("generated_at", None)
+    if isinstance(clone.get("meta"), dict):
+        clone["meta"].pop("generated_at", None)
+    return clone
+
+
+def rebuild_question_bank(
+    data_dir: str, *, seed: int = 20261005, write: bool = True
+) -> Dict:
+    """Regenerate the question bank from the frozen registry and curriculum.
+
+    Discovery is not run, so this stage needs no full repository checkout and
+    leaves module IDs, lessons and existing question IDs untouched.  It is
+    deterministic.  A file is rewritten only when its content changes
+    (``generated_at`` is ignored), so a second run writes nothing.
+
+    The coverage report and registry coverage stamps must stay identical.  If
+    they would change, the stage refuses and the full pipeline must run.  The
+    QA gate is evaluated and nothing is written unless it passes.
+    """
+    data_dir = os.path.abspath(data_dir)
+    paths = {k: os.path.join(data_dir, v) for k, v in DATA_FILES.items()}
+    for key in ("registry", "curriculum", "coverage", "qa"):
+        if not os.path.isfile(paths[key]):
+            raise FileNotFoundError(f"frozen {key} artifact missing: {paths[key]}")
+
+    registry = ModuleRegistry.load(paths["registry"])
+    with open(paths["curriculum"], "r", encoding="utf-8") as fh:
+        curriculum = json.load(fh)
+    with open(paths["coverage"], "r", encoding="utf-8") as fh:
+        frozen_coverage = json.load(fh)
+    with open(paths["qa"], "r", encoding="utf-8") as fh:
+        frozen_qa = json.load(fh)
+    previous_bank = None
+    if os.path.isfile(paths["question_bank"]):
+        with open(paths["question_bank"], "r", encoding="utf-8") as fh:
+            previous_bank = json.load(fh)
+
+    stamps_before = {
+        r.module_id: (
+            r.training_coverage,
+            list(r.certification_coverage),
+            r.examination_coverage,
+        )
+        for r in registry
+    }
+    bank = build_question_bank(curriculum, registry, seed=seed).to_dict(
+        curriculum["courses"]
+    )
+    coverage = build_coverage(registry, curriculum, bank)
+    stamps_after = {
+        r.module_id: (
+            r.training_coverage,
+            list(r.certification_coverage),
+            r.examination_coverage,
+        )
+        for r in registry
+    }
+    if stamps_before != stamps_after or _strip_generated_at(
+        coverage
+    ) != _strip_generated_at(frozen_coverage):
+        raise RuntimeError(
+            "question-bank rebuild would change module coverage; run the full pipeline"
+        )
+    qa = qa_report(registry, curriculum, bank, coverage)
+
+    bank_changed = bank != previous_bank
+    qa_changed = qa["checks"] != frozen_qa.get("checks") or qa[
+        "passed"
+    ] != frozen_qa.get("passed")
+    written: List[str] = []
+    if write and qa["passed"]:
+        if bank_changed:
+            _write(paths["question_bank"], bank, compact=True)
+            written.append(paths["question_bank"])
+        if qa_changed:
+            _write(paths["qa"], qa)
+            written.append(paths["qa"])
+
+    previous_ids = {
+        q["question_id"] for q in (previous_bank or {}).get("questions", [])
+    }
+    current_ids = {q["question_id"] for q in bank["questions"]}
+    return {
+        "stage": "question-bank",
+        "questions": bank["meta"]["total_questions"],
+        "questions_added": len(current_ids - previous_ids),
+        "questions_removed": len(previous_ids - current_ids),
+        "bank_changed": bank_changed,
+        "qa_passed": qa["passed"],
+        "qa_failed_checks": [c["check"] for c in qa["checks"] if c["status"] != "PASS"],
+        "outputs": written,
+    }

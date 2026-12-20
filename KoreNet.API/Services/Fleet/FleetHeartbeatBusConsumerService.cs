@@ -133,7 +133,7 @@ namespace KoreNet.API.Services.Fleet
                 _logger.LogInformation(
                     "Fleet heartbeat bus consumer: connecting to namespace FQDN {Fqdn} via Workload Identity",
                     _options.ServiceBusNamespaceFqdn);
-                return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, new DefaultAzureCredential());
+                return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create());
             }
 
             if (!string.IsNullOrWhiteSpace(_options.ServiceBusConnectionString))
@@ -218,9 +218,16 @@ namespace KoreNet.API.Services.Fleet
                 // A producer-declared synthetic marker forces swept
                 // classification downstream — proxy-emitted heartbeats must
                 // never be readable as agent self-reported liveness.
+                var publisherAgentId = envelope.PublisherAgentId
+                    ?? ReadStringApplicationProperty(args.Message, "publisherAgentId");
+                var selfReported = !string.IsNullOrWhiteSpace(publisherAgentId)
+                    && (string.Equals(publisherAgentId, canonicalAgentId, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(publisherAgentId, envelope.AgentId, StringComparison.OrdinalIgnoreCase));
                 var source = envelope.Synthetic is { Length: > 0 } syn
                     ? $"roster-sweep:{syn}:{envelope.Source ?? "bus"}"
-                    : envelope.Source ?? "bus";
+                    : selfReported
+                        ? $"self:{publisherAgentId}"
+                        : envelope.Source ?? "bus";
                 _store.Record(
                     agentId:    canonicalAgentId,
                     source:     source,
@@ -229,7 +236,7 @@ namespace KoreNet.API.Services.Fleet
 
                 _logger.LogDebug(
                     "Fleet heartbeat bus consumer: recorded heartbeat agentId={AgentId} (raw={Raw}) source={Source} errorCount={ErrorCount}",
-                    canonicalAgentId, envelope.AgentId, envelope.Source ?? "bus", envelope.ErrorCount);
+                    canonicalAgentId, envelope.AgentId, source, envelope.ErrorCount);
 
                 await args.CompleteMessageAsync(args.Message, args.CancellationToken);
             }
@@ -240,6 +247,21 @@ namespace KoreNet.API.Services.Fleet
                     canonicalAgentId);
                 await args.AbandonMessageAsync(args.Message, cancellationToken: args.CancellationToken);
             }
+        }
+
+        private static string? ReadStringApplicationProperty(ServiceBusReceivedMessage message, string key)
+        {
+            foreach (var pair in message.ApplicationProperties)
+            {
+                if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase)
+                    && pair.Value is not null)
+                {
+                    var value = pair.Value.ToString();
+                    if (!string.IsNullOrWhiteSpace(value))
+                        return value;
+                }
+            }
+            return null;
         }
 
         /// <summary>

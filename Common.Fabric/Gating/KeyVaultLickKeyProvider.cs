@@ -175,7 +175,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
             }
             else
             {
-                credential = new DefaultAzureCredential();
+                credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
                 _logger.LogInformation("Using DefaultAzureCredential for Key Vault");
             }
             

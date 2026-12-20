@@ -161,7 +161,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = "https://koreconfigsa.vault.azure.net";
-                var client = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+                var client = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
                 var secret = await client.GetSecretAsync(secretName);
                 return secret.Value.Value;
             }
@@ -256,7 +256,9 @@ namespace KoreNet.API.Services
                 var sender = _serviceBusClient.CreateSender("staged-transactions");
                 await using var _ = sender;
                 var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
-                await sender.SendMessageAsync(new ServiceBusMessage(body));
+                var message = new ServiceBusMessage(body);
+                global::Common.Fabric.Messaging.EventEnvelopeStamping.Apply(message, ledgerEntry, "service:korenet-api"); // PUB-05
+                await sender.SendMessageAsync(message);
                 _logger.LogInformation("Staged transaction published to service bus for {TransactionId}", transactionId);
             }
             catch (Exception ex)

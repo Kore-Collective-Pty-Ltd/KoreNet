@@ -46,7 +46,7 @@ test('invokes the fixed migration script without a shell and binds the exact cop
   }];
   expect(python).toBe('python3');
   expect(args).toHaveLength(1);
-  expect(args[0]).toMatch(/Scripts[\\/]rb_pg_to_sql_migration_001\.py$/);
+  expect(args[0]).toMatch(/retired[\\/]pg-scripts[\\/]rb_pg_to_sql_migration_001\.py$/);
   expect(options.shell).toBe(false);
   expect(JSON.parse(options.env['KORENET_RUNBOOK_PARAMETERS']!)).toMatchObject({
     ...input, executionIntentObject: { requestedAction: 'MIGRATE_POSTGRES_TO_SQL', movesMoney: false },

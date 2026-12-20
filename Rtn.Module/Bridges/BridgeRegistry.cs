@@ -135,7 +135,7 @@ namespace Rtn.Module.Bridges
             "BANK_ABSAZAJJ", "BANK_AFRCZAJJ", "BANK_BIDBZAJJ", "BANK_CABLZAJJ",
             "BANK_CITIUS33", "BANK_FIRNZAJJ", "BANK_GSLTUS33", "BANK_IVESZAJJ",
             "BANK_ITHLZAJJ", "BANK_NEDSZAJJ", "BANK_RMBSZAJJ", "BANK_SARBZAJP",
-            "BANK_SBZAZAJJ", "BANK_TYMEZAJJ", "BANK_ZERBZAJJ",
+            "BANK_SBZAZAJJ", "BANK_CBZAZAJJ", "BANK_TYMEZAJJ", "BANK_ZERMZAJJ", "BANK_ZERBZAJJ",
         };
 
         /// <summary>Continental edge terminals shared by the continental hub
