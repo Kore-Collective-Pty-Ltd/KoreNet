@@ -465,3 +465,13 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 .vp-ctx/
 .wave26-ctx/
 .wave27-modctx/
+
+# Repo bloat purge 2026-12-20 — generated artifacts/evidence moved to SharePoint
+# (OneDrive - Kore Collective Pty Ltd/KoreNet-Repo-Purge-20261220)
+/.stubs/
+/artifacts/
+/KoreNet.Krpt.Tests/TestResults/
+/retired/
+/LINGLAN_*.eml
+/ultra_genesis_orchestration_results_*.json
+docs/runbooks/registration/signer/*.exe
