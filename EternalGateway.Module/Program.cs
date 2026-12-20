@@ -31,19 +31,33 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-    var migrateLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("EternalGateway.Migrate");
     try
     {
-        db.Database.Migrate();
-        migrateLogger.LogInformation("Eternal Gateway database migration completed.");
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+        await db.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
-    catch (Exception ex)
+    catch (Exception migrationEx)
     {
-        migrateLogger.LogError(ex, "Eternal Gateway database migration failed; continuing startup.");
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
     }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 app.UseRouting();

@@ -275,6 +275,34 @@ def run_bank(
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
     phases: Dict[str, Any] = {}
+    if not b.treasury_account:
+        blockers = ["treasury account removed pending re-onboarding"]
+        notes = [b.shared_bic_note] if b.shared_bic_note else []
+        report = {
+            "title": f"{b.display_name} {b.swift} FULL SOVEREIGN",
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "swift": b.swift,
+            "bankKey": b.key,
+            "deploymentConfigId": f"sov-{b.key}",
+            "fullSovereign": False,
+            "blockers": blockers,
+            "notes": notes,
+            "phases": phases,
+        }
+        (evidence_dir / "full_sovereign_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        return {
+            "bank": b.display_name,
+            "key": b.key,
+            "bic": b.swift,
+            "correlationId": correlation_id,
+            "configApplied": False,
+            "apiGates": {"blocked": True},
+            "fullSovereign": False,
+            "blockers": blockers,
+            "notes": notes,
+            "evidence": str(evidence_dir),
+        }
     if not skip_schema:
         phases["schemaApply"] = _run_subprocess(
             "apply_sa_banks_full_sovereign.py",

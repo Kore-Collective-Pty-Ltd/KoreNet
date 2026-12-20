@@ -40,7 +40,7 @@ spec:
               service:
                 name: {{ include "kore-jpm-callback-unifier.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.grpcPort }}
+                  number: {{ $.Values.service.httpPort }}
           {{- end }}
     {{- end }}
 {{- end }}

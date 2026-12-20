@@ -184,24 +184,20 @@ namespace PaymentFinality.Module.Workers
 
             try
             {
-                if (isCandidate)
+                // A QGM candidate is derived from the same RTN callback that
+                // already ran its own projection — re-walking credit from it
+                // would be internal self-confirmation, not independent
+                // evidence, and the verdict carries no amount, issuer or
+                // digest. Both outcomes anchor tracking + audit only.
+                await projection.EnsureTrackedAsync(input);
+                await audit.LogAsync(isCandidate ? "QgmTruthCandidateObserved" : "QgmTruthContradicted", new
                 {
-                    // Full bank-truth candidate = all settlement conditions met
-                    // and reconciled — deepest lawful walk.
-                    await projection.ProjectBeneficiaryCreditAsync(input);
-                }
-                else
-                {
-                    // Contradicted truth anchors the row for exception handling;
-                    // it is never promoted to settled.
-                    await projection.EnsureTrackedAsync(input);
-                    await audit.LogAsync("QgmTruthContradicted", new
-                    {
-                        evt.KoreId,
-                        evt.Contradictions,
-                        source = evt.Source
-                    });
-                }
+                    evt.KoreId,
+                    evt.Missing,
+                    evt.Contradictions,
+                    source = evt.Source,
+                    promoted = false
+                });
             }
             catch (Exception ex)
             {

@@ -15,8 +15,7 @@ metadata:
     app: morrisonbank
     version: "1.0.0"
 spec:
-  # Single replica: the default store is per-process and in-memory. Scale out
-  # only once MORRISONBANK_PG_CONNECTION_STRING is wired to a shared Postgres.
+  # Single replica: the default store is per-process and in-memory.
   replicas: 1
   selector:
     matchLabels:

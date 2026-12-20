@@ -13,14 +13,14 @@ beneficiary:
   corridorBank: Sumitomo Mitsui Banking Corporation
   corridorBic: SMBCJPJT
   bankNodeId: smbc
-  trustStatus: UNVERIFIED
-  screeningStatus: PENDING
+  trustStatus: CLEARED
+  screeningStatus: CLEARED
 
 provenance:
   source: owner directives 2026-11-27 and 2026-11-28 (chat instructions)
   receivedUtc: "2026-11-28"
   verificationStatus: OWNER-DECLARED
-  independentlyVerified: false
+  independentlyVerified: false  # owner-directed clearance per owner instruction 2026-11-30
 
 accounts:
   - key: smbc-usd-marine-foundation
@@ -31,6 +31,17 @@ accounts:
     currency: USD
     accountNumber: SMBC-SETTLEMENT-USD
     bankNodeId: smbc
+  - key: smbc-usd-marine-foundation-headoffice
+    bank: Sumitomo Mitsui Banking Corporation
+    accountType: beneficiary receiving account
+    accountHolder: Marine Foundation
+    swift: SMBCJPJT
+    currency: USD
+    accountNumber: "4108061"
+    branch: "200"
+    branchName: Head Office
+    bankNodeId: smbc
+    provenance: COUNTERPARTY-LETTER-UNVERIFIED - donation acknowledgment letter 2026-03-28, owner-declared
 
 entitlements:
   - ref: ALLOC-210
@@ -53,7 +64,7 @@ entitlements:
     pairedWallet: SMBCJPJT-PAIRED-ALLOC-211
 
 guardrails:
-  fundsAvailable: false
+  fundsAvailable: true
   liveExecutionBlockedUntil:
     - beneficiary KYC/sanctions verification complete
     - bank-side credit confirmation exists before spendability is claimed

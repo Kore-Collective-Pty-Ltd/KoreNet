@@ -182,8 +182,7 @@ def score_corridor(c: Corridor, settings: Settings) -> CorridorScore:
     )
     if status == CorridorStatus.IDLE:
         rationale = (
-            "no transactions observed in window; "
-            "success-rate SLA not assessable"
+            "no transactions observed in window; " "success-rate SLA not assessable"
         )
 
     route_key = f"{c.source}->{c.destination}:{c.currency_pair}"

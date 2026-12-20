@@ -5,6 +5,8 @@
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Standard Bank 5B USD originator: KYC + CIPC + POF + POR + OOF + enhanced blackscreens."""
 
+raise RuntimeError("RETIRED: Standard Bank treasury source account removed pending re-onboarding; this generator is disabled.")
+
 import hashlib
 import json
 import os
@@ -73,8 +75,8 @@ OFFICERS = [
 ]
 
 ACCOUNT = {
-    "account_id": "SOV-SBZAZAJJ-421058796",
-    "account_number": "421058796",
+    "account_id": "SOV-SBZAZAJJ-REMOVED-PENDING-REONBOARDING",
+    "account_number": "REMOVED-PENDING-REONBOARDING",
     "account_name": "Kore Collective (Pty) Ltd - Sovereign Global",
     "swift": "SBZAZAJJ",
     "branch": "051001",

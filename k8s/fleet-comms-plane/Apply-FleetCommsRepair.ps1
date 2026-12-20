@@ -29,7 +29,7 @@
 #>
 param(
     [string]$ResourceGroup = "korenetprod",
-    [string]$BondNamespace = "korenet-servicebus",
+    [string]$BondNamespace = "korenet-servicebus-premium",
     [string]$SecretName = "korenet-secrets",
     [string]$SecretNamespace = "korenet",
     [switch]$SkipBondEnvPatch,

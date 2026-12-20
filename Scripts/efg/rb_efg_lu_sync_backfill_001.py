@@ -162,13 +162,34 @@ def kip_resync(kore_id: str, uetr: str, cid: str) -> Dict:
 
 
 def main() -> int:
+    # Executor dispatch supplies KORENET_* env rather than argv; synthesize
+    # argv from KORENET_RUNBOOK_PARAMETERS so the same script serves both
+    # the operator CLI and the governed executor path.
+    env_args: List[str] = []
+    try:
+        env_params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    except json.JSONDecodeError:
+        env_params = {}
+    if env_params:
+        if env_params.get("koreId"):
+            env_args += ["--kore-id", str(env_params["koreId"])]
+        if env_params.get("uetr"):
+            env_args += ["--uetr", str(env_params["uetr"])]
+        if env_params.get("instructionFingerprint"):
+            env_args += ["--instruction-fingerprint",
+                         str(env_params["instructionFingerprint"])]
+        if env_params.get("execute") is True:
+            env_args.append("--execute")
+        if env_params.get("kipResync") is True:
+            env_args.append("--kip-resync")
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--kore-id", required=True)
     parser.add_argument("--uetr", required=True)
     parser.add_argument("--instruction-fingerprint", required=True)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--kip-resync", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(env_args + sys.argv[1:])
 
     cid = correlation_id()
     plan = registration_plan(args.kore_id, args.uetr, args.instruction_fingerprint)
@@ -196,7 +217,9 @@ def main() -> int:
         )
         return 0
 
-    phrase = os.environ.get("EFG_LU_CONFIRM_PHRASE", "")
+    phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE") or os.environ.get(
+        "EFG_LU_CONFIRM_PHRASE", ""
+    )
     if phrase != EXPECTED_PHRASE:
         fail(
             cid,
