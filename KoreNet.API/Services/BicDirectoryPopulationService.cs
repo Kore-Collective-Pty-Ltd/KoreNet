@@ -69,7 +69,7 @@ public class BicDirectoryPopulationService : IHostedService
 
         try
         {
-            _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}",
+            _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory SQL Server population — PRODUCTION MODE={Production}",
                 productionMode);
 
         using var scope = _serviceProvider.CreateScope();
@@ -107,7 +107,7 @@ public class BicDirectoryPopulationService : IHostedService
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        _logger.LogCritical("[BIC-POPULATION] Persisted {New} new banks ({Existing} already existed) to PostgreSQL bic_directory",
+        _logger.LogCritical("[BIC-POPULATION] Persisted {New} new banks ({Existing} already existed) to SQL Server bic_directory",
             newEntities.Count, existingIds.Count);
 
         // ═══════════════════════════════════════════════════════════════

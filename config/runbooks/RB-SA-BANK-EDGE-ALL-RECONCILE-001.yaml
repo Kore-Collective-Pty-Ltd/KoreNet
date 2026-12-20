@@ -1,0 +1,150 @@
+runbookId: RB-SA-BANK-EDGE-ALL-RECONCILE-001
+version: "1.0.0"
+status: ACTIVE
+title: Reconcile and deploy all twenty-one South African bank edge rail stacks
+description: >-
+  Atomic per-bank Helm reconciliation of every South African bank edge stack in
+  aks-korenet-banks-southafricanorth. Normalizes repository values to the live
+  7.7.8-digest-pinned posture, adopts Helm field-ownership conflicts via
+  server-side apply, upgrades each release atomically, and verifies workloads,
+  images, endpoints and release state. Shadow-mode only: no money movement, no
+  bank instructions, no public DNS publication.
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-ALL-RECONCILE-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  executablePosture: live-production
+  rollbackOnFailure: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableImageDigestsRequired: true
+  publicSurfacePublicationAllowed: false
+
+phases:
+  preflight:
+    description: >-
+      Read-only plan: validates all twenty-one values files, renders the chart,
+      verifies required secret keys, runs server-side dry-run apply and records
+      manifest diff evidence. Executes no cluster mutation.
+    parameters:
+      - bindings
+      - executionIntentObject
+  reconcile:
+    description: >-
+      Live execution: per-bank atomic Helm upgrade with server-side apply and
+      conflict adoption, followed by deployment/image/endpoint/release
+      verification. Stops at the first failure and emits failure evidence with
+      the completed-bank set.
+    parameters:
+      - execute
+      - context
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  namespaces:
+    - bank-absazajj
+    - bank-afrczajj
+    - bank-bidbzajj
+    - bank-cablzajj
+    - bank-disczajj
+    - bank-emlmzajj
+    - bank-firnzajj
+    - bank-gridzajj
+    - bank-iveszajj
+    - bank-ithlzajj
+    - bank-lisazajj
+    - bank-nedszajj
+    - bank-poskzajj
+    - bank-sarbzajp
+    - bank-sasfzajj
+    - bank-sbzazajj
+    - bank-scblzajj
+    - bank-slibzajj
+    - bank-cbzazajj
+    - bank-ubanzajj
+    - bank-zermzajj
+
+requiredParameters:
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - context
+
+bindingsContract:
+  description: >-
+    bindings must contain exactly the twenty-one approved bank slugs. Each
+    entry binds the runbook to the exact on-disk values file: namespace must
+    match the target mapping, valuesPath must resolve to
+    Infrastructure/edge-nodes/configs/<slug>.yaml (absolute or repo-relative),
+    and valuesSha256 must equal the SHA-256 of that file's bytes at execution
+    time. Any drift between the approved bindings and the repository files
+    rejects execution.
+  banks:
+    - absa
+    - african-bank
+    - bidvest
+    - capitec
+    - discovery
+    - eml-mutual
+    - fnb
+    - grindrod
+    - investec
+    - ithala
+    - mercantile
+    - nedbank
+    - postbank
+    - sarb
+    - sasfin
+    - standard_bank
+    - standardchartered
+    - stanlib
+    - tymebank
+    - ubank
+    - zerobank
+
+executionIntentContract:
+  runbookId: RB-SA-BANK-EDGE-ALL-RECONCILE-001
+  requestedAction: RECONCILE_SA_BANK_EDGE_STACKS
+  verificationOnly: false
+  movesMoney: false
+  submitsBankInstructions: false
+  executeMode: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sa_bank_edge_all_reconcile_001.py
+  helperScriptPath: Scripts/deploy_sa_bank_edge_stacks.py
+  registrationStatus: ACTIVE
+  helmVersion: v4.2.3
+  imagePolicy: live-digest-pinned-immutable
+  minimumReplicasPerBank: 2
+  workloadsPerBank: 4
+  kubernetesContext: aks-korenet-banks-southafricanorth
+  readinessEvidence:
+    - EdgeNode, bank-server, bank-agent and gateway desired and Ready replicas
+    - edge, bank-server and bank-agent EndpointSlice ready addresses
+    - Helm release status deployed per bank
+    - rendered image references equal repository@sha256 digests from values
+  executionPreconditions:
+    - executor image contains checksum-verified Helm
+    - executor needs least-privilege cross-namespace RBAC for the twenty-one namespaces
+    - per-bank prerequisite Secrets verified (API token, ingestor webhook, Service Bus connection, mTLS client CA, TLS, optional pairing manifest)
+    - bindings valuesSha256 entries match the packaged values files byte-for-byte
+  forbidden:
+    - public DNS publication
+    - bank instruction submission
+    - money movement or ledger writes
+    - mutable image tags or :latest references

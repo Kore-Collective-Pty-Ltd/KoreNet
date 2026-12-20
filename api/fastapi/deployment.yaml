@@ -26,9 +26,9 @@ spec:
           protocol: TCP
         env:
         - name: KORENET_API_UPSTREAM
-          value: "http://korenet-korenet-api.korenet.svc.cluster.local:8080"
+          value: http://korenet-korenet-api.korenet.svc.cluster.local:8080
         - name: KORENET_API_URL
-          value: "http://korenet-korenet-api.korenet.svc.cluster.local:8080"
+          value: http://korenet-korenet-api.korenet.svc.cluster.local:8080
         - name: JWT_BEARER
           valueFrom:
             secretKeyRef:
@@ -48,13 +48,13 @@ spec:
               key: SENTINEL_BEARER
               optional: true
         - name: REDIS_HOST
-          value: "korenet-redis.redis.cache.windows.net"
+          value: korenet-redis.redis.cache.windows.net
         - name: REDIS_PORT
-          value: "6380"
+          value: '6380'
         - name: RABBITMQ_HOST
-          value: "korenet-rabbitmq.korenet-prod.svc.cluster.local"
+          value: korenet-rabbitmq.korenet-prod.svc.cluster.local
         - name: RABBITMQ_PORT
-          value: "5672"
+          value: '5672'
         - name: RABBITMQ_USER
           valueFrom:
             secretKeyRef:
@@ -82,31 +82,17 @@ spec:
             secretKeyRef:
               name: servicebus-connection
               key: SERVICE_BUS_CONNECTION_STRING
-        - name: POSTGRES_HOST
-          value: "korenet-postgresql.korenet-prod.svc.cluster.local"
-        - name: POSTGRES_PORT
-          value: "5432"
-        - name: POSTGRES_DB
-          value: "korenet_fabric"
-        - name: POSTGRES_USER
-          value: "korenet"
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: korenet-backend-secrets
-              key: postgres-password
-              optional: true
         - name: REDIS_SSL
-          value: "true"
+          value: 'true'
         - name: KORENET_USE_LIVE_RATES
-          value: "true"
+          value: 'true'
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "250m"
+            memory: 256Mi
+            cpu: 250m
           limits:
-            memory: "512Mi"
-            cpu: "500m"
+            memory: 512Mi
+            cpu: 500m
         livenessProbe:
           httpGet:
             path: /health
@@ -149,32 +135,37 @@ metadata:
   name: korenet-fastapi
   namespace: default
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '600'
+    nginx.ingress.kubernetes.io/configuration-snippet: 'more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+
       more_set_headers "X-Frame-Options: SAMEORIGIN";
+
       more_set_headers "X-Content-Type-Options: nosniff";
+
       more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+
       more_set_headers "X-XSS-Protection: 1; mode=block";
+
+      '
 spec:
   ingressClassName: nginx
   tls:
-    - hosts:
-        - api.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
+  - hosts:
+    - api.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
   rules:
-    - host: api.korenet.cloud
-      http:
-        paths:
-          - path: /api/v1
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-fastapi
-                port:
-                  number: 8080
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - path: /api/v1
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-fastapi
+            port:
+              number: 8080

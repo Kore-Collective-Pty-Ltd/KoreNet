@@ -3,6 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/sentinel-omniview
   pullPolicy: IfNotPresent
   tag: "42684663552b18ef0ecc3e7eae7c394819198a05"
+  digest: "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

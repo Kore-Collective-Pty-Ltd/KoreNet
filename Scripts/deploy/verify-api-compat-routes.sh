@@ -15,6 +15,12 @@ PROBE_PATHS=(
   /api/payments/v1/health
   /api/v1/sovereign/ecosystem/health
   /api/v1/vault-ecosystem/health
+)
+
+# Auth-gated routes: a Bearer challenge proves both that the route is live and
+# that the fail-closed authorization gate is enforced. Do not weaken these
+# routes merely to make an unauthenticated deployment probe green.
+AUTH_GATED_PATHS=(
   /api/v1/sovereign/stack/health
 )
 
@@ -25,6 +31,14 @@ for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
     CODE="$(curl -s -o /tmp/korenet-probe-body.json -w '%{http_code}' "${BASE_URL}${ROUTE_PATH}" "${HDR[@]}" || true)"
     echo "${ROUTE_PATH} -> ${CODE}"
     if [ "${CODE}" != "200" ]; then
+      cat /tmp/korenet-probe-body.json || true
+      FAILED=1
+    fi
+  done
+  for ROUTE_PATH in "${AUTH_GATED_PATHS[@]}"; do
+    CODE="$(curl -s -o /tmp/korenet-probe-body.json -w '%{http_code}' "${BASE_URL}${ROUTE_PATH}" "${HDR[@]}" || true)"
+    echo "${ROUTE_PATH} -> ${CODE} (200 or auth-gated 401 accepted)"
+    if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
       cat /tmp/korenet-probe-body.json || true
       FAILED=1
     fi
@@ -41,8 +55,8 @@ done
 CODE="$(curl -s -o /tmp/korenet-probe-body.json -w '%{http_code}' -X POST "${BASE_URL}/api/onboard" \
   "${HDR[@]}" \
   -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
-echo "POST /api/onboard -> ${CODE}"
-if [ "${CODE}" != "200" ]; then
+echo "POST /api/onboard -> ${CODE} (200 or auth-gated 401 accepted)"
+if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
   cat /tmp/korenet-probe-body.json || true
   exit 1
 fi

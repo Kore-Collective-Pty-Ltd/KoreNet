@@ -17,3 +17,7 @@ frontend
 AdminPortal
 deploy/korenet-api/.acr-context
 deploy/korenet-api/.patch-context
+_kapi-ctx
+.acr-api-ctx
+wt-main-clean
+.wt-main-clean

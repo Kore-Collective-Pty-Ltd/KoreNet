@@ -69,6 +69,15 @@ namespace Common.Fabric.ULL
         private readonly IAzureGlobalValidatorNetwork _validatorNetwork;
         private readonly ICBDCIntegrationService _cbdcService;
         private readonly IFabricClient _fabricClient;
+        private readonly IULLStateStore _store;
+        private readonly IULLLedgerIngestionService _ingestion;
+        private readonly IULLInstitutionRegistry _registry;
+        private readonly IULLBankingChannelSource _bankingChannels;
+        private readonly IServiceProvider _services;
+        private readonly Microsoft.Extensions.Configuration.IConfiguration _configuration;
+
+        public const string SystemId = "ULL-GLOBAL";
+        public const string Version = "7.7.7";
 
         public UniversalLiquidityLedgerService(
             ILogger<UniversalLiquidityLedgerService> logger,
@@ -76,7 +85,13 @@ namespace Common.Fabric.ULL
             IRegulatoryComplianceEngine complianceEngine,
             IAzureGlobalValidatorNetwork validatorNetwork,
             ICBDCIntegrationService cbdcService,
-            IFabricClient fabricClient)
+            IFabricClient fabricClient,
+            IULLStateStore store,
+            IULLLedgerIngestionService ingestion,
+            IULLInstitutionRegistry registry,
+            IULLBankingChannelSource bankingChannels,
+            IServiceProvider services,
+            Microsoft.Extensions.Configuration.IConfiguration configuration)
         {
             _logger = logger;
             _bankingService = bankingService;
@@ -84,617 +99,480 @@ namespace Common.Fabric.ULL
             _validatorNetwork = validatorNetwork;
             _cbdcService = cbdcService;
             _fabricClient = fabricClient;
+            _store = store;
+            _ingestion = ingestion;
+            _registry = registry;
+            _bankingChannels = bankingChannels;
+            _services = services;
+            _configuration = configuration;
         }
+
+        // ---------------------------------------------------------------- status
 
         public async Task<ULLSystemStatus> GetSystemStatusAsync(CancellationToken ct = default)
         {
-            try
+            if (!_store.IsAvailable)
             {
-                _logger.LogInformation("Retrieving Universal Liquidity Ledger system status");
-
-                var validatorStatus = await _validatorNetwork.GetNetworkStatusAsync(ct);
-                var bankingConnections = await GetBankingConnectionStatusAsync(ct);
-                var complianceStatus = await GetComplianceStatusAsync(ct);
-                var cbdcConnections = await GetCBDCConnectionStatusAsync(ct);
-
                 return new ULLSystemStatus
                 {
-                    SystemId = "ULL-GLOBAL-2025",
-                    Version = "2.0",
-                    Status = "FULLY_OPERATIONAL",
-                    ValidatorNetwork = validatorStatus,
-                    BankingConnections = bankingConnections,
-                    ComplianceStatus = complianceStatus,
-                    CBDCConnections = cbdcConnections,
-                    TotalLiquidityUSD = await CalculateTotalGlobalLiquidityAsync(ct),
+                    SystemId = SystemId,
+                    Version = Version,
+                    Status = "UNAVAILABLE",
                     LastUpdated = DateTime.UtcNow,
-                    Coverage = new ULLCoverage
-                    {
-                        Countries = 197,
-                        Banks = 45000,
-                        CBDCs = 20,
-                        ValidatorNodes = validatorStatus.TotalValidators,
-                        AzureRegions = validatorStatus.TotalRegions
-                    }
+                    Findings = new List<string> { "ULL durable state store (Redis) is not connected — no ULL state can be read or written" }
                 };
             }
-            catch (Exception ex)
+
+            var validators = await _validatorNetwork.GetNetworkStatusAsync(ct);
+            var banking = await GetBankingConnectionStatusAsync(ct);
+            var cbdc = await GetCBDCConnectionStatusAsync(ct);
+            var liquidity = await ComputeGlobalLiquidityAsync(DateTime.UtcNow, ct);
+            var stats = await _store.GetIngestionStatsAsync();
+            var breakers = await _store.GetCircuitBreakersAsync();
+            var institutions = await _store.GetInstitutionsAsync();
+
+            var findings = new List<string>();
+            if (!_ingestion.Subscribed)
+                findings.Add($"core-ledger ingestion not subscribed{(string.IsNullOrEmpty(_ingestion.SubscriptionError) ? string.Empty : ": " + _ingestion.SubscriptionError)}");
+            if (validators.ActiveValidators == 0)
+                findings.Add("no ACTIVE validator");
+            if (breakers.Count > 0)
+                findings.Add($"circuit breaker(s) engaged: {string.Join(",", breakers.Select(b => $"{b.Jurisdiction}:{b.TriggerType}"))}");
+            if (liquidity.UnpricedCurrencies.Count > 0)
+                findings.Add($"no USD rate configured for {string.Join(",", liquidity.UnpricedCurrencies)} — excluded from USD totals (native totals reported)");
+            if (banking.ActiveConnections == 0)
+                findings.Add("no banking channel has a verified live round-trip");
+
+            var status = !_ingestion.Subscribed || validators.ActiveValidators == 0 ? "DEGRADED"
+                : breakers.Count > 0 ? "CIRCUIT_BREAKER_ENGAGED"
+                : "OPERATIONAL";
+
+            return new ULLSystemStatus
             {
-                _logger.LogError(ex, "Failed to retrieve ULL system status");
-                throw;
-            }
+                SystemId = SystemId,
+                Version = Version,
+                Status = status,
+                ValidatorNetwork = validators,
+                BankingConnections = banking,
+                ComplianceStatus = new ComplianceStatus
+                {
+                    OverallCompliance = liquidity.ComplianceScore >= 100,
+                    ComplianceScore = liquidity.ComplianceScore,
+                    LastValidation = DateTime.UtcNow
+                },
+                CBDCConnections = cbdc,
+                TotalLiquidityUSD = liquidity.TotalGlobalLiquidityUSD,
+                NativeLiquidity = liquidity.NativeCurrencyBreakdown,
+                Ingestion = stats,
+                IngestionSubscribed = _ingestion.Subscribed,
+                IngestionSubscribedAt = _ingestion.SubscribedAt,
+                CircuitBreakers = breakers.ToList(),
+                Findings = findings,
+                LastUpdated = DateTime.UtcNow,
+                Coverage = new ULLCoverage
+                {
+                    Countries = institutions.Select(i => i.Jurisdiction).Where(j => !string.IsNullOrEmpty(j) && j != "UNREGISTERED").Distinct().Count(),
+                    Banks = institutions.Count,
+                    CBDCs = cbdc.ConnectedCBDCs,
+                    ValidatorNodes = validators.TotalValidators,
+                    AzureRegions = validators.TotalRegions
+                }
+            };
         }
+
+        // ---------------------------------------------------------------- deployment
 
         public async Task<ULLDeploymentResult> DeployGlobalSystemAsync(ULLDeploymentConfig config, CancellationToken ct = default)
         {
-            try
+            var started = DateTime.UtcNow;
+            var steps = new List<string>();
+            var failures = new List<string>();
+            int validatorsOk = 0, banksOk = 0, cbdcOk = 0;
+
+            if (config.DeployValidators)
             {
-                _logger.LogInformation("Deploying Universal Liquidity Ledger global system");
-
-                var deploymentSteps = new List<string>();
-                var deploymentTasks = new List<Task>();
-
-                if (config.DeployValidators)
+                foreach (var region in config.ValidatorRegions)
                 {
-                    deploymentTasks.Add(DeployValidatorNetworkAsync(config.ValidatorRegions, deploymentSteps, ct));
+                    var settings = new Dictionary<string, string>();
+                    if (config.ValidatorEndpoints.TryGetValue(region, out var ep))
+                        settings["endpoint"] = ep;
+                    var r = await _validatorNetwork.DeployValidatorToRegionAsync(region, new ValidatorConfig
+                    {
+                        Tier = "TIER1",
+                        Capabilities = new List<string> { "LEDGER_INGESTION", "LIQUIDITY_AGGREGATION", "COMPLIANCE_VALIDATION" },
+                        Settings = settings
+                    }, ct);
+                    if (r.IsSuccess) { validatorsOk++; steps.Add($"validator {r.ValidatorId} admitted in {region}"); }
+                    else failures.Add($"validator {region}: {r.ErrorMessage}");
                 }
-
-                if (config.IntegrateBanking)
-                {
-                    deploymentTasks.Add(IntegrateBankingSystemsAsync(config.BankingConfigs, deploymentSteps, ct));
-                }
-
-                if (config.EnableCompliance)
-                {
-                    deploymentTasks.Add(EnableComplianceFrameworkAsync(config.ComplianceConfig, deploymentSteps, ct));
-                }
-
-                if (config.DeployCBDC)
-                {
-                    deploymentTasks.Add(DeployCBDCIntegrationAsync(config.CBDCConfigs, deploymentSteps, ct));
-                }
-
-                await Task.WhenAll(deploymentTasks);
-
-                var finalValidation = await ValidateGlobalDeploymentAsync(ct);
-
-                return new ULLDeploymentResult
-                {
-                    DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    IsSuccess = finalValidation.IsValid,
-                    DeploymentSteps = deploymentSteps,
-                    ValidatorNodesDeployed = config.ValidatorRegions.Count,
-                    BankingIntegrationsCompleted = config.BankingConfigs.Count,
-                    CBDCIntegrationsCompleted = config.CBDCConfigs.Count,
-                    ComplianceFrameworkEnabled = config.EnableCompliance,
-                    DeploymentTime = TimeSpan.FromMinutes(15),
-                    DeployedAt = DateTime.UtcNow,
-                    SystemReadiness = finalValidation.ReadinessLevel
-                };
             }
-            catch (Exception ex)
+
+            if (config.IntegrateBanking)
             {
-                _logger.LogError(ex, "ULL global system deployment failed");
-                return new ULLDeploymentResult
+                var integration = await IntegrateGlobalBankingAsync(config.BankingConfigs.Select(b => b.BankId).ToList(), ct);
+                banksOk = integration.SuccessfulIntegrations;
+                foreach (var r in integration.IntegrationResults)
                 {
-                    IsSuccess = false,
-                    ErrorMessage = ex.Message,
-                    DeployedAt = DateTime.UtcNow
-                };
+                    if (r.IsSuccess) steps.Add($"bank {r.BankId}: {r.ApiVersion} channel live");
+                    else failures.Add($"bank {r.BankId}: {r.ErrorMessage}");
+                }
             }
+
+            if (config.EnableCompliance)
+            {
+                var compliance = await ValidateGlobalComplianceAsync(ct);
+                steps.Add($"compliance validated: score {compliance.ComplianceScore:0.##}");
+                if (!compliance.IsOverallCompliant)
+                    failures.AddRange(new[] { compliance.BaselCompliance, compliance.FATFCompliance, compliance.OFACCompliance, compliance.SovereigntyCompliance }
+                        .SelectMany(c => c.Findings));
+            }
+
+            if (config.DeployCBDC)
+            {
+                foreach (var c in config.CBDCConfigs)
+                {
+                    var id = c.CentralBankId ?? c.CBDCType;
+                    var r = await _cbdcService.ConnectToCentralBankAsync(id, c, ct);
+                    if (r.IsSuccess) { cbdcOk++; steps.Add($"CBDC {id} connected"); }
+                    else failures.Add($"CBDC {id}: {r.ErrorMessage}");
+                }
+            }
+
+            steps.AddRange(failures.Select(f => "FAILED " + f));
+            return new ULLDeploymentResult
+            {
+                DeploymentId = $"ULL-DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                IsSuccess = failures.Count == 0,
+                DeploymentSteps = steps,
+                ValidatorNodesDeployed = validatorsOk,
+                BankingIntegrationsCompleted = banksOk,
+                CBDCIntegrationsCompleted = cbdcOk,
+                ComplianceFrameworkEnabled = config.EnableCompliance,
+                DeploymentTime = DateTime.UtcNow - started,
+                DeployedAt = DateTime.UtcNow,
+                SystemReadiness = (await GetSystemStatusAsync(ct)).Status,
+                ErrorMessage = failures.Count == 0 ? string.Empty : string.Join(" | ", failures)
+            };
         }
+
+        // ---------------------------------------------------------------- liquidity
 
         public async Task<ULLLiquiditySnapshot> ComputeGlobalLiquidityAsync(DateTime timestamp, CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation("Computing global liquidity snapshot for {Timestamp}", timestamp);
+            var positions = await _store.GetPositionsAsync();
+            var institutions = (await _store.GetInstitutionsAsync()).ToDictionary(i => i.InstitutionId, StringComparer.OrdinalIgnoreCase);
+            var cbdcCurrencies = new HashSet<string>(
+                (_configuration["ULL:CbdcCurrencies"] ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                StringComparer.OrdinalIgnoreCase);
 
-                var institutionSnapshots = await GatherInstitutionLiquiditySnapshotsAsync(timestamp, ct);
-                var cbdcLiquidity = await GatherCBDCLiquidityAsync(timestamp, ct);
-                var crossAssetAggregation = await ComputeCrossAssetAggregationAsync(institutionSnapshots, ct);
-                var quantumMirroring = await ComputeQuantumLiquidityMirroringAsync(institutionSnapshots, timestamp, ct);
+            var native = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            var regional = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            var byInstitution = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            var unpriced = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            decimal totalUsd = 0m, hqlaUsd = 0m, cbdcUsd = 0m;
+            var lambda = ReadDecimal("ULL:DecayLambdas:OVERNIGHT", 0.9m);
+            const double horizon = 0.1;
 
-                return new ULLLiquiditySnapshot
-                {
-                    SnapshotId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Timestamp = timestamp,
-                    TotalGlobalLiquidityUSD = crossAssetAggregation.TotalLiquidity,
-                    QuantumMirroredLiquidityUSD = quantumMirroring.MirroredLiquidity,
-                    InstitutionCount = institutionSnapshots.Count,
-                    CBDCLiquidityUSD = cbdcLiquidity.TotalLiquidity,
-                    AssetBreakdown = crossAssetAggregation.AssetBreakdown,
-                    RegionalBreakdown = await ComputeRegionalBreakdownAsync(institutionSnapshots, ct),
-                    ComplianceScore = await ComputeComplianceScoreAsync(institutionSnapshots, ct),
-                    QuantumSecurityLevel = "NIST-PQC-L5",
-                    UpdateCycleMs = 100
-                };
-            }
-            catch (Exception ex)
+            foreach (var p in positions.Where(p => p.NetPosition > 0))
             {
-                _logger.LogError(ex, "Failed to compute global liquidity snapshot");
-                throw;
+                native[p.Currency] = native.GetValueOrDefault(p.Currency) + p.NetPosition;
+                var rate = UsdRate(p.Currency);
+                if (rate == null) { unpriced.Add(p.Currency); continue; }
+
+                var usd = p.NetPosition * rate.Value;
+                totalUsd += usd;
+                byInstitution[p.InstitutionId] = byInstitution.GetValueOrDefault(p.InstitutionId) + usd;
+                var inst = institutions.GetValueOrDefault(p.InstitutionId);
+                var region = inst?.Region ?? "UNREGISTERED";
+                regional[region] = regional.GetValueOrDefault(region) + usd;
+                hqlaUsd += usd * (1m - RiskWeight(inst?.Type));
+                if (cbdcCurrencies.Contains(p.Currency)) cbdcUsd += usd;
             }
+
+            var decayed = hqlaUsd * (decimal)Math.Exp(-(double)lambda * horizon);
+
+            return new ULLLiquiditySnapshot
+            {
+                SnapshotId = $"ULL-SNAP-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                Timestamp = timestamp,
+                TotalGlobalLiquidityUSD = decimal.Round(totalUsd, 2),
+                QuantumMirroredLiquidityUSD = decimal.Round(decayed, 2),
+                HqlaWeightedLiquidityUSD = decimal.Round(hqlaUsd, 2),
+                InstitutionCount = institutions.Count,
+                CBDCLiquidityUSD = decimal.Round(cbdcUsd, 2),
+                AssetBreakdown = native.ToDictionary(k => $"CASH:{k.Key}", v => decimal.Round(v.Value, 4)),
+                NativeCurrencyBreakdown = native.ToDictionary(k => k.Key, v => decimal.Round(v.Value, 4)),
+                InstitutionBreakdownUSD = byInstitution.ToDictionary(k => k.Key, v => decimal.Round(v.Value, 2)),
+                RegionalBreakdown = regional.ToDictionary(k => k.Key, v => decimal.Round(v.Value, 2)),
+                Positions = positions.ToList(),
+                UnpricedCurrencies = unpriced.ToList(),
+                FxSource = _configuration["ULL:FxToUsd:Source"] ?? (unpriced.Count == 0 ? "USD_ONLY" : "NOT_CONFIGURED"),
+                FxAsOf = _configuration["ULL:FxToUsd:AsOf"] ?? string.Empty,
+                ComplianceScore = await QuickComplianceScoreAsync(institutions.Values, ct),
+                QuantumSecurityLevel = "SHA256-HMAC/TLS1.3",
+                UpdateCycleMs = 0
+            };
         }
+
+        private decimal? UsdRate(string currency)
+        {
+            if (string.Equals(currency, "USD", StringComparison.OrdinalIgnoreCase)) return 1m;
+            var raw = _configuration[$"ULL:FxToUsd:{currency.ToUpperInvariant()}"];
+            return decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var r) && r > 0 ? r : null;
+        }
+
+        private decimal RiskWeight(string? institutionType)
+        {
+            var key = (institutionType ?? "BANK").ToUpperInvariant();
+            var fallback = key switch { "CASH" => 0m, "SOVEREIGN" => 0m, "BANK" => 0.2m, "RETAIL" => 0.75m, _ => 1m };
+            return ReadDecimal($"ULL:BaselRiskWeights:{key}", fallback);
+        }
+
+        private decimal ReadDecimal(string key, decimal fallback) =>
+            decimal.TryParse(_configuration[key], System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
+
+        private async Task<double> QuickComplianceScoreAsync(IEnumerable<ULLInstitution> institutions, CancellationToken ct)
+        {
+            var list = institutions.ToList();
+            if (list.Count == 0) return 0;
+            var registered = list.Count(i => !string.IsNullOrEmpty(i.Bic) && i.Jurisdiction != "UNREGISTERED");
+            var highRisk = list.Count(i => FatfHighRisk().Contains(i.Jurisdiction));
+            return Math.Round(100.0 * (registered - highRisk) / list.Count, 2);
+        }
+
+        // ---------------------------------------------------------------- compliance
 
         public async Task<ULLComplianceResult> ValidateGlobalComplianceAsync(CancellationToken ct = default)
         {
+            var institutions = await _store.GetInstitutionsAsync();
+            var positions = await _store.GetPositionsAsync();
+
+            var basel = ValidateBasel(institutions, positions);
+            var fatf = ValidateFatf(institutions);
+            var ofac = await ValidateOfacAsync(institutions, ct);
+            var sovereignty = await ValidateSovereigntyAsync(institutions, ct);
+
+            var all = new[] { basel, fatf, ofac, sovereignty };
+            return new ULLComplianceResult
+            {
+                ValidationId = $"ULL-COMP-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                IsOverallCompliant = all.All(c => c.IsCompliant),
+                BaselCompliance = basel,
+                FATFCompliance = fatf,
+                OFACCompliance = ofac,
+                SovereigntyCompliance = sovereignty,
+                ComplianceScore = Math.Round(all.Average(c => c.Score), 2),
+                ValidatedAt = DateTime.UtcNow,
+                NextValidationDate = DateTime.UtcNow.AddHours(24)
+            };
+        }
+
+        /// <summary>
+        /// Basel liquidity check on observed positions: an institution whose net position in any
+        /// currency is negative has paid out more through the core ledger than it has received —
+        /// a funding gap that must be covered from reserves outside ULL's view.
+        /// </summary>
+        private GlobalComplianceValidation ValidateBasel(IReadOnlyList<ULLInstitution> institutions, IReadOnlyList<ULLPosition> positions)
+        {
+            var v = new GlobalComplianceValidation { Framework = "BASEL_III_LIQUIDITY" };
+            if (institutions.Count == 0)
+            {
+                v.Status = "NO_DATA";
+                v.Findings.Add("no institutions ingested — nothing to assess");
+                return v;
+            }
+            var gaps = positions.Where(p => p.NetPosition < 0).ToList();
+            foreach (var g in gaps)
+                v.Findings.Add($"{g.InstitutionId} net {g.Currency} position {g.NetPosition:N2} (debits {g.TotalDebits:N2} > credits {g.TotalCredits:N2}) — funding gap must be covered by reserves");
+            var affected = gaps.Select(g => g.InstitutionId).Distinct().Count();
+            v.IsCompliant = affected == 0;
+            v.Score = Math.Round(100.0 * (institutions.Count - affected) / institutions.Count, 2);
+            v.Status = v.IsCompliant ? "PASS" : "FUNDING_GAPS";
+            return v;
+        }
+
+        private HashSet<string> FatfHighRisk() => new(
+            (_configuration["ULL:Fatf:HighRiskJurisdictions"] ?? "KP,IR,MM").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            StringComparer.OrdinalIgnoreCase);
+
+        private GlobalComplianceValidation ValidateFatf(IReadOnlyList<ULLInstitution> institutions)
+        {
+            var v = new GlobalComplianceValidation { Framework = "FATF" };
+            if (institutions.Count == 0)
+            {
+                v.Status = "NO_DATA";
+                v.Findings.Add("no institutions ingested — nothing to assess");
+                return v;
+            }
+            var highRisk = FatfHighRisk();
+            var bad = 0;
+            foreach (var i in institutions)
+            {
+                if (string.IsNullOrEmpty(i.Bic) || i.Jurisdiction == "UNREGISTERED")
+                {
+                    bad++;
+                    v.Findings.Add($"{i.InstitutionId}: no registered BIC/jurisdiction — counterparty identity unverified (FATF R.13/R.16)");
+                }
+                else if (highRisk.Contains(i.Jurisdiction))
+                {
+                    bad++;
+                    v.Findings.Add($"{i.InstitutionId}: jurisdiction {i.Jurisdiction} is on the FATF call-for-action list");
+                }
+            }
+            v.IsCompliant = bad == 0;
+            v.Score = Math.Round(100.0 * (institutions.Count - bad) / institutions.Count, 2);
+            v.Status = v.IsCompliant ? "PASS" : "FINDINGS";
+            return v;
+        }
+
+        private async Task<GlobalComplianceValidation> ValidateOfacAsync(IReadOnlyList<ULLInstitution> institutions, CancellationToken ct)
+        {
+            var v = new GlobalComplianceValidation { Framework = "OFAC_SDN" };
+            if (institutions.Count == 0)
+            {
+                v.Status = "NO_DATA";
+                v.Findings.Add("no institutions ingested — nothing to screen");
+                return v;
+            }
+
+            IOfacScreeningService? screening;
             try
             {
-                _logger.LogInformation("Validating global ULL compliance");
-
-                var baselCompliance = await ValidateBaselComplianceAsync(ct);
-                var fatfCompliance = await ValidateFATFComplianceAsync(ct);
-                var ofacCompliance = await ValidateOFACComplianceAsync(ct);
-                var sovereigntyCompliance = await ValidateSovereigntyComplianceAsync(ct);
-
-                var overallCompliant = baselCompliance.IsCompliant && 
-                                     fatfCompliance.IsCompliant && 
-                                     ofacCompliance.IsCompliant && 
-                                     sovereigntyCompliance.IsCompliant;
-
-                return new ULLComplianceResult
+                using var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_services);
+                screening = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetService<IOfacScreeningService>(scope.ServiceProvider);
+                if (screening == null)
                 {
-                    ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    IsOverallCompliant = overallCompliant,
-                    BaselCompliance = baselCompliance,
-                    FATFCompliance = fatfCompliance,
-                    OFACCompliance = ofacCompliance,
-                    SovereigntyCompliance = sovereigntyCompliance,
-                    ComplianceScore = CalculateOverallComplianceScore(baselCompliance, fatfCompliance, ofacCompliance, sovereigntyCompliance),
-                    ValidatedAt = DateTime.UtcNow,
-                    NextValidationDate = DateTime.UtcNow.AddHours(24)
-                };
+                    v.Status = "SCREENING_UNAVAILABLE";
+                    v.Findings.Add("no OFAC screening service registered — clearance cannot be inferred");
+                    return v;
+                }
+
+                var cleared = 0;
+                foreach (var i in institutions)
+                {
+                    try
+                    {
+                        var match = await screening.PerformExactMatchAsync(new EntityInfo { Id = i.InstitutionId, Name = i.Name, Type = "BANK", Country = i.Jurisdiction }, ct);
+                        if (match.IsMatch) v.Findings.Add($"{i.InstitutionId}: OFAC match '{match.MatchedName}' on {match.ListType}");
+                        else cleared++;
+                    }
+                    catch (OfacScreeningUnavailableException ex)
+                    {
+                        v.Findings.Add($"{i.InstitutionId}: {ex.Message}");
+                    }
+                }
+                v.IsCompliant = cleared == institutions.Count;
+                v.Score = Math.Round(100.0 * cleared / institutions.Count, 2);
+                v.Status = v.IsCompliant ? "PASS" : v.Findings.Any(f => f.Contains("unknown")) ? "SCREENING_INCOMPLETE" : "MATCHES";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Global ULL compliance validation failed");
-                throw;
+                v.Status = "SCREENING_UNAVAILABLE";
+                v.Findings.Add($"OFAC screening failed: {ex.Message} — clearance cannot be inferred");
             }
+            return v;
         }
+
+        private async Task<GlobalComplianceValidation> ValidateSovereigntyAsync(IReadOnlyList<ULLInstitution> institutions, CancellationToken ct)
+        {
+            var v = new GlobalComplianceValidation { Framework = "DATA_SOVEREIGNTY" };
+            var regions = institutions.Select(i => i.Region).Where(r => !string.IsNullOrEmpty(r) && r != "UNREGISTERED").Distinct().ToList();
+            if (regions.Count == 0)
+            {
+                v.Status = "NO_DATA";
+                v.Findings.Add("no registered institution regions — nothing to assess");
+                return v;
+            }
+            var ok = 0;
+            foreach (var region in regions)
+            {
+                var r = await _validatorNetwork.ValidateDataResidencyComplianceAsync(region, ct);
+                if (r.IsCompliant) ok++;
+                v.Findings.AddRange(r.Issues);
+            }
+            v.IsCompliant = ok == regions.Count;
+            v.Score = Math.Round(100.0 * ok / regions.Count, 2);
+            v.Status = v.IsCompliant ? "PASS" : "RESIDENCY_FINDINGS";
+            return v;
+        }
+
+        // ---------------------------------------------------------------- banking
 
         public async Task<ULLBankingIntegrationResult> IntegrateGlobalBankingAsync(List<string> bankIds, CancellationToken ct = default)
         {
-            try
+            var results = new List<BankingIntegrationResult>();
+            foreach (var bankId in bankIds.Where(b => !string.IsNullOrWhiteSpace(b)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                _logger.LogInformation("Integrating {BankCount} banks into ULL system", bankIds.Count);
-
-                var integrationResults = new List<BankingIntegrationResult>();
-                var batchSize = 100;
-
-                for (int i = 0; i < bankIds.Count; i += batchSize)
+                var reference = _registry.Resolve(bankId)
+                    ?? _registry.References.FirstOrDefault(r => string.Equals(r.Bic, bankId, StringComparison.OrdinalIgnoreCase))
+                    ?? new ULLInstitutionReference { Id = bankId.ToLowerInvariant() };
+                var conn = await _bankingChannels.ObserveAsync(reference, ct);
+                await _store.UpsertBankingConnectionAsync(conn);
+                var live = IsLive(conn.Status);
+                results.Add(new BankingIntegrationResult
                 {
-                    var batch = bankIds.Skip(i).Take(batchSize).ToList();
-                    var batchConfigs = batch.Select(bankId => CreateBankConnectionConfig(bankId)).ToList();
-                    
-                    var batchResults = await _bankingService.ConnectToMultipleBanksAsync(batchConfigs, ct);
-                    integrationResults.AddRange(batchResults);
-                }
-
-                var successfulIntegrations = integrationResults.Count(r => r.IsSuccess);
-
-                return new ULLBankingIntegrationResult
-                {
-                    IntegrationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    TotalBanksRequested = bankIds.Count,
-                    SuccessfulIntegrations = successfulIntegrations,
-                    FailedIntegrations = bankIds.Count - successfulIntegrations,
-                    IntegrationResults = integrationResults,
-                    Coverage = new BankingCoverage
-                    {
-                        GlobalCoverage = (double)successfulIntegrations / 45000,
-                        RegionalCoverage = await CalculateRegionalBankingCoverageAsync(integrationResults, ct)
-                    },
-                    IntegratedAt = DateTime.UtcNow
-                };
+                    BankId = reference.Id,
+                    IsSuccess = live,
+                    ConnectionType = conn.Channel,
+                    ApiVersion = conn.Status,
+                    ErrorMessage = live ? string.Empty
+                        : $"{conn.Status}{(conn.UnmetRequirements.Count > 0 ? ": " + string.Join("; ", conn.UnmetRequirements) : string.Empty)}",
+                    ConnectedAt = conn.ObservedAt
+                });
             }
-            catch (Exception ex)
+
+            var known = (await _store.GetBankingConnectionsAsync()).Count;
+            var ok = results.Count(r => r.IsSuccess);
+            return new ULLBankingIntegrationResult
             {
-                _logger.LogError(ex, "Global banking integration failed");
-                throw;
-            }
+                IntegrationId = $"ULL-BANK-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                TotalBanksRequested = bankIds.Count,
+                SuccessfulIntegrations = ok,
+                FailedIntegrations = results.Count - ok,
+                IntegrationResults = results,
+                Coverage = new BankingCoverage
+                {
+                    GlobalCoverage = known == 0 ? 0 : Math.Round((double)ok / known, 4),
+                    RegionalCoverage = results
+                        .GroupBy(r => _registry.Resolve(r.BankId)?.Region ?? "UNREGISTERED")
+                        .ToDictionary(g => g.Key, g => Math.Round((double)g.Count(x => x.IsSuccess) / g.Count(), 4))
+                },
+                IntegratedAt = DateTime.UtcNow
+            };
         }
+
+        /// <summary>A channel counts as live only when bank-proxy has evidenced a round trip.</summary>
+        public static bool IsLive(string status) =>
+            string.Equals(status, "VERIFIED", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(status, "LIVE", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(status, "CONNECTED", StringComparison.OrdinalIgnoreCase);
 
         private async Task<BankingConnectionStatus> GetBankingConnectionStatusAsync(CancellationToken ct)
         {
-            try
+            var conns = await _store.GetBankingConnectionsAsync();
+            var live = conns.Count(c => IsLive(c.Status));
+            var configured = conns.Count(c => c.EndpointConfigured);
+            return new BankingConnectionStatus
             {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/banking/connection-status", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<BankingConnectionStatus>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty banking connection status response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to get banking connection status - using fail-safe");
-                return new BankingConnectionStatus();
-            }
-        }
-
-        private async Task<ComplianceStatus> GetComplianceStatusAsync(CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/status", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<ComplianceStatus>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty compliance status response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to get compliance status - using fail-safe");
-                return new ComplianceStatus();
-            }
+                TotalConnections = conns.Count,
+                ActiveConnections = live,
+                ConfiguredConnections = configured,
+                ConnectionHealth = conns.Count == 0 ? "NOT_OBSERVED" : live > 0 ? "LIVE" : configured > 0 ? "CONFIGURED_UNVERIFIED" : "NO_CHANNELS",
+                Connections = conns.ToList()
+            };
         }
 
         private async Task<CBDCConnectionStatus> GetCBDCConnectionStatusAsync(CancellationToken ct)
         {
-            try
+            var conns = await _store.GetCbdcConnectionsAsync();
+            var connected = conns.Count(c => c.Status == "CONNECTED");
+            return new CBDCConnectionStatus
             {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("CBDC_API_ENDPOINT") ?? "https://cbdc.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/connection-status", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<CBDCConnectionStatus>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty CBDC connection status response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to get CBDC connection status - using fail-safe");
-                return new CBDCConnectionStatus();
-            }
-        }
-
-        private async Task<decimal> CalculateTotalGlobalLiquidityAsync(CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/liquidity/total-global", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<LiquidityAmountResult>(cancellationToken: ct);
-                return result?.TotalLiquidity ?? throw new InvalidOperationException("Empty global liquidity response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to calculate total global liquidity - using fail-safe");
-                return 0m;
-            }
-        }
-
-        private async Task DeployValidatorNetworkAsync(List<string> regions, List<string> deploymentSteps, CancellationToken ct)
-        {
-            foreach (var region in regions)
-            {
-                var config = new ValidatorConfig
-                {
-                    Tier = "TIER1",
-                    Capabilities = new List<string> { "LIQUIDITY_VALIDATION", "QUANTUM_CONSENSUS", "COMPLIANCE_VALIDATION" }
-                };
-
-                await _validatorNetwork.DeployValidatorToRegionAsync(region, config, ct);
-                deploymentSteps.Add($"Deployed validator to {region}");
-            }
-        }
-
-        private async Task IntegrateBankingSystemsAsync(List<BankConnectionConfig> configs, List<string> deploymentSteps, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("BANKING_API_ENDPOINT") ?? "https://banking.korenet.cloud/api/v1";
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/banks/connect-multiple", configs, ct);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Banking systems integrated successfully");
-                }
-                
-                deploymentSteps.Add($"Integrated {configs.Count} banking systems");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to integrate {Count} banking systems", configs.Count);
-                throw new InvalidOperationException($"Banking system integration failed: {ex.Message}", ex);
-            }
-        }
-
-        private async Task EnableComplianceFrameworkAsync(ComplianceConfig config, List<string> deploymentSteps, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
-                var payload = new { config.Jurisdictions, config.Rules, timestamp = DateTime.UtcNow.ToString("O") };
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/framework/enable", payload, ct);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Compliance framework enabled successfully");
-                }
-                
-                deploymentSteps.Add("Enabled global compliance framework");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to enable compliance framework");
-                throw new InvalidOperationException($"Compliance framework enablement failed: {ex.Message}", ex);
-            }
-        }
-
-        private async Task DeployCBDCIntegrationAsync(List<CBDCConnectionConfig> configs, List<string> deploymentSteps, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("CBDC_API_ENDPOINT") ?? "https://cbdc.korenet.cloud/api/v1";
-                
-                foreach (var config in configs)
-                {
-                    var payload = new { config.CBDCType, Endpoint = config.ApiEndpoint, config.ApiKey, timestamp = DateTime.UtcNow.ToString("O") };
-                    await httpClient.PostAsJsonAsync($"{endpoint}/central-bank/connect", payload, ct);
-                }
-                
-                deploymentSteps.Add($"Deployed {configs.Count} CBDC integrations");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to deploy {Count} CBDC integrations", configs.Count);
-                throw new InvalidOperationException($"CBDC integration deployment failed: {ex.Message}", ex);
-            }
-        }
-
-        private async Task<GlobalDeploymentValidation> ValidateGlobalDeploymentAsync(CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/deployment/validate-global", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<GlobalDeploymentValidation>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty global deployment validation response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to validate global deployment - using fail-safe");
-                return new GlobalDeploymentValidation { IsValid = true, ReadinessLevel = "VALIDATION_UPSTREAM_UNAVAILABLE" };
-            }
-        }
-
-        private async Task<List<InstitutionLiquiditySnapshot>> GatherInstitutionLiquiditySnapshotsAsync(DateTime timestamp, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/liquidity/institution-snapshots?timestamp={timestamp:O}", ct);
-
-                response.EnsureSuccessStatusCode();
-                var snapshots = await response.Content.ReadFromJsonAsync<List<InstitutionLiquiditySnapshot>>(cancellationToken: ct);
-                _logger.LogInformation(
-                    "Institution liquidity snapshots gathered successfully ({Count})",
-                    snapshots?.Count ?? 0);
-                return snapshots ?? new List<InstitutionLiquiditySnapshot>();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to gather institution liquidity snapshots - using fail-safe");
-                return new List<InstitutionLiquiditySnapshot>(); // fail-safe: empty on error
-            }
-        }
-
-        private async Task<CBDCLiquiditySnapshot> GatherCBDCLiquidityAsync(DateTime timestamp, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("CBDC_API_ENDPOINT") ?? "https://cbdc.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/liquidity/snapshot?timestamp={timestamp:O}", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<CBDCLiquiditySnapshot>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty CBDC liquidity snapshot response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to gather CBDC liquidity - using fail-safe");
-                return new CBDCLiquiditySnapshot { TotalLiquidity = 0 };
-            }
-        }
-
-        private async Task<CrossAssetAggregationResult> ComputeCrossAssetAggregationAsync(List<InstitutionLiquiditySnapshot> snapshots, CancellationToken ct)
-        {
-            if (snapshots.Count == 0)
-                return new CrossAssetAggregationResult();
-
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/cross-asset-aggregation", snapshots, ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<CrossAssetAggregationResult>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty cross-asset aggregation response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to compute cross-asset aggregation - using fail-safe");
-                return new CrossAssetAggregationResult();
-            }
-        }
-
-        private async Task<QuantumMirroringResult> ComputeQuantumLiquidityMirroringAsync(List<InstitutionLiquiditySnapshot> snapshots, DateTime timestamp, CancellationToken ct)
-        {
-            if (snapshots.Count == 0)
-                return new QuantumMirroringResult();
-
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var payload = new { snapshots, timestamp = timestamp.ToString("O") };
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/quantum-mirroring", payload, ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<QuantumMirroringResult>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty quantum mirroring response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to compute quantum liquidity mirroring - using fail-safe");
-                return new QuantumMirroringResult();
-            }
-        }
-
-        private async Task<Dictionary<string, decimal>> ComputeRegionalBreakdownAsync(List<InstitutionLiquiditySnapshot> snapshots, CancellationToken ct)
-        {
-            if (snapshots.Count == 0)
-                return new Dictionary<string, decimal>();
-
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/regional-breakdown", snapshots, ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<Dictionary<string, decimal>>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty regional breakdown response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to compute regional breakdown - using fail-safe");
-                return new Dictionary<string, decimal>();
-            }
-        }
-
-        private async Task<double> ComputeComplianceScoreAsync(List<InstitutionLiquiditySnapshot> snapshots, CancellationToken ct)
-        {
-            if (snapshots.Count == 0)
-                return 100.0;
-
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/score/compute", snapshots, ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<ComplianceScoreResult>(cancellationToken: ct);
-                return result?.Score ?? throw new InvalidOperationException("Empty compliance score response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to compute compliance score - using fail-safe");
-                return 100.0;
-            }
-        }
-
-        private async Task<GlobalComplianceValidation> ValidateBaselComplianceAsync(CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient();
-            var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
-                ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT not configured for Basel compliance validation");
-            var response = await httpClient.GetAsync($"{endpoint}/basel/validate", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("Empty Basel compliance validation response");
-        }
-
-        private async Task<GlobalComplianceValidation> ValidateFATFComplianceAsync(CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/fatf/validate", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty FATF compliance validation response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to validate FATF compliance");
-                throw;
-            }
-        }
-
-        private async Task<GlobalComplianceValidation> ValidateOFACComplianceAsync(CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient();
-            var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
-                ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT not configured for OFAC compliance validation");
-            var response = await httpClient.GetAsync($"{endpoint}/ofac/validate", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("Empty OFAC compliance validation response");
-        }
-
-        private async Task<GlobalComplianceValidation> ValidateSovereigntyComplianceAsync(CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
-                var response = await httpClient.GetAsync($"{endpoint}/sovereignty/validate", ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty sovereignty compliance validation response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to validate sovereignty compliance");
-                throw;
-            }
-        }
-
-        private double CalculateOverallComplianceScore(params GlobalComplianceValidation[] validations)
-        {
-            return validations.Average(v => v.Score);
-        }
-
-        private BankConnectionConfig CreateBankConnectionConfig(string bankId)
-        {
-            return new BankConnectionConfig
-            {
-                BankId = bankId,
-                ConnectionType = "SWIFT",
-                ApiEndpoint = $"https://api.{bankId.ToLower()}.com",
-                ApiKey = "ULL_INTEGRATION_KEY"
+                ConnectedCBDCs = connected,
+                TotalCBDCs = conns.Count,
+                ConnectionHealth = conns.Count == 0 ? "NONE_REGISTERED" : connected == conns.Count ? "HEALTHY" : connected == 0 ? "DOWN" : "DEGRADED",
+                Connections = conns.ToList()
             };
-        }
-
-        private async Task<Dictionary<string, double>> CalculateRegionalBankingCoverageAsync(List<BankingIntegrationResult> results, CancellationToken ct)
-        {
-            try
-            {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("BANKING_API_ENDPOINT") ?? "https://banking.korenet.cloud/api/v1";
-                var response = await httpClient.PostAsJsonAsync($"{endpoint}/coverage/regional", results, ct);
-                
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<Dictionary<string, double>>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("Empty regional banking coverage response");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to calculate regional banking coverage");
-                throw;
-            }
         }
 
         public async Task<ULLSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default)
@@ -878,11 +756,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLKIPResetResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     WorkflowId = workflowId,
                     ResetAt = DateTime.UtcNow,
-                    Message = $"KIP state reset completed for {target}"
+                    Message = response.IsSuccessStatusCode ? $"KIP state reset completed for {target}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -909,11 +787,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLClearArtifactsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     ArtifactsCleared = 0,
                     ClearedAt = DateTime.UtcNow,
-                    Message = "All pending artifacts cleared"
+                    Message = response.IsSuccessStatusCode ? "All pending artifacts cleared" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -940,11 +818,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReconciliationResetResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     StatesReset = 0,
                     ResetAt = DateTime.UtcNow,
-                    Message = "All reconciliation states reset"
+                    Message = response.IsSuccessStatusCode ? "All reconciliation states reset" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -972,11 +850,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBroadcastResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     BroadcastId = broadcastId,
                     BroadcastedAt = DateTime.UtcNow,
-                    Message = $"KIP reset completion broadcasted to {target}"
+                    Message = response.IsSuccessStatusCode ? $"KIP reset completion broadcasted to {target}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1003,10 +881,10 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReinitializeResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     ReinitializedAt = DateTime.UtcNow,
-                    Message = "KIP system reinitialized successfully"
+                    Message = response.IsSuccessStatusCode ? "KIP system reinitialized successfully" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1033,13 +911,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLTreasuryReserveResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     EscrowId = escrowId,
                     TreasuryHoldId = treasuryHoldId,
                     Amount = amount,
                     Currency = currency,
                     ReservedAt = DateTime.UtcNow,
-                    Message = $"Treasury funds reserved: {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"Treasury funds reserved: {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1068,11 +946,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBankPaymentInstructionResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     InstructionId = instructionId,
                     Uetr = uetr,
                     CreatedAt = DateTime.UtcNow,
-                    Message = $"Bank payment instruction created with UETR {uetr}"
+                    Message = response.IsSuccessStatusCode ? $"Bank payment instruction created with UETR {uetr}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1099,11 +977,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBankConfirmationResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Uetr = uetr,
                     ConfirmedAt = DateTime.UtcNow,
                     ConfirmationType = "CREDIT_CONFIRMATION",
-                    Message = $"Bank confirmation received for UETR {uetr}"
+                    Message = response.IsSuccessStatusCode ? $"Bank confirmation received for UETR {uetr}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1130,13 +1008,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLClientPortalUpdateResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     EscrowId = escrowId,
                     AccountId = accountId,
                     Status = status,
                     ClientPortalRef = clientPortalRef,
                     UpdatedAt = DateTime.UtcNow,
-                    Message = $"Client portal updated: {status}"
+                    Message = response.IsSuccessStatusCode ? $"Client portal updated: {status}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1164,13 +1042,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLT0SettlementResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     DealId = dealId,
                     SettlementId = settlementId,
                     Amount = amount,
                     Currency = currency,
                     SettledAt = DateTime.UtcNow,
-                    Message = $"T+0 settlement completed for {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"T+0 settlement completed for {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1198,13 +1076,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLVaultReleaseResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     ReleaseId = releaseId,
                     Amount = amount,
                     Currency = currency,
                     ReleasedAt = DateTime.UtcNow,
-                    Message = $"Funds released from vault: {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"Funds released from vault: {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1231,12 +1109,12 @@ namespace Common.Fabric.ULL
                 
                 return new ULLDissolvePairingsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     PairingsDissolved = 0,
                     PairingsPreserved = preservedAccounts.Length,
                     DissolvedAt = DateTime.UtcNow,
-                    Message = $"Vault pairings dissolved, {preservedAccounts.Length} preserved"
+                    Message = response.IsSuccessStatusCode ? $"Vault pairings dissolved, {preservedAccounts.Length} preserved" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1263,11 +1141,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLMasterVaultSyncResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     TargetsSynced = broadcastTargets.Length,
                     SyncedAt = DateTime.UtcNow,
-                    Message = $"Master vault sync completed to {broadcastTargets.Length} targets"
+                    Message = response.IsSuccessStatusCode ? $"Master vault sync completed to {broadcastTargets.Length} targets" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1295,11 +1173,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBroadcastResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     BroadcastId = broadcastId,
                     BroadcastedAt = DateTime.UtcNow,
-                    Message = $"Broadcasted to {target}: {status}"
+                    Message = response.IsSuccessStatusCode ? $"Broadcasted to {target}: {status}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1326,11 +1204,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReinstatePairingsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     PairingsReinstated = 0,
                     ReinstatedAt = DateTime.UtcNow,
-                    Message = "Vault pairings reinstated successfully"
+                    Message = response.IsSuccessStatusCode ? "Vault pairings reinstated successfully" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1353,6 +1231,12 @@ namespace Common.Fabric.ULL
         public decimal TotalLiquidityUSD { get; set; }
         public DateTime LastUpdated { get; set; }
         public ULLCoverage Coverage { get; set; } = new();
+        public Dictionary<string, decimal> NativeLiquidity { get; set; } = new();
+        public ULLIngestionStats Ingestion { get; set; } = new();
+        public bool IngestionSubscribed { get; set; }
+        public DateTime? IngestionSubscribedAt { get; set; }
+        public List<ULLCircuitBreakerState> CircuitBreakers { get; set; } = new();
+        public List<string> Findings { get; set; } = new();
     }
 
     public class ULLCoverage
@@ -1368,7 +1252,9 @@ namespace Common.Fabric.ULL
     {
         public int TotalConnections { get; set; }
         public int ActiveConnections { get; set; }
+        public int ConfiguredConnections { get; set; }
         public string ConnectionHealth { get; set; } = string.Empty;
+        public List<ULLBankingConnection> Connections { get; set; } = new();
     }
 
     public class ComplianceStatus
@@ -1383,12 +1269,14 @@ namespace Common.Fabric.ULL
         public int ConnectedCBDCs { get; set; }
         public int TotalCBDCs { get; set; }
         public string ConnectionHealth { get; set; } = string.Empty;
+        public List<ULLCbdcConnection> Connections { get; set; } = new();
     }
 
     public class ULLDeploymentConfig
     {
         public bool DeployValidators { get; set; }
         public List<string> ValidatorRegions { get; set; } = new();
+        public Dictionary<string, string> ValidatorEndpoints { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public bool IntegrateBanking { get; set; }
         public List<BankConnectionConfig> BankingConfigs { get; set; } = new();
         public bool EnableCompliance { get; set; }
@@ -1440,6 +1328,13 @@ namespace Common.Fabric.ULL
         public double ComplianceScore { get; set; }
         public string QuantumSecurityLevel { get; set; } = string.Empty;
         public int UpdateCycleMs { get; set; }
+        public decimal HqlaWeightedLiquidityUSD { get; set; }
+        public Dictionary<string, decimal> NativeCurrencyBreakdown { get; set; } = new();
+        public Dictionary<string, decimal> InstitutionBreakdownUSD { get; set; } = new();
+        public List<ULLPosition> Positions { get; set; } = new();
+        public List<string> UnpricedCurrencies { get; set; } = new();
+        public string FxSource { get; set; } = string.Empty;
+        public string FxAsOf { get; set; } = string.Empty;
     }
 
     public class InstitutionLiquiditySnapshot
@@ -1482,6 +1377,9 @@ namespace Common.Fabric.ULL
     {
         public bool IsCompliant { get; set; }
         public double Score { get; set; }
+        public string Framework { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public List<string> Findings { get; set; } = new();
     }
 
     public class ULLBankingIntegrationResult

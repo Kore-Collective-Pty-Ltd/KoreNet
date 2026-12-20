@@ -505,6 +505,9 @@ class RailDispatcher:
         for bic, info in SA_BANK_REGISTRY.items():
             if bic in ("SBZAZAJJ", "CABLZAJJ"):
                 continue  # Already initialized above
+            if bic in ("FIRNZAJJ", "ABSAZAJJ", "IVESZAJJ"):
+                continue  # Initialized explicitly below with their dedicated
+                # connector; both 8/11-char forms bind to that one instance.
 
             if bic == "NEDSZAJJ":
                 factory = lambda: NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
@@ -938,6 +941,18 @@ class RailDispatcher:
             fnb_connected,
             "First National Bank (FNB)",
         )
+
+        # The 8-char SWIFT forms of the dedicated SA rails resolve to the SAME
+        # dedicated connector instance as the 11-char registration — never a
+        # generic SARailConnector shadow.
+        for _short_bic, _long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            _dedicated = self._connectors.get(_long_bic)
+            if _dedicated is not None:
+                self._connectors[_short_bic] = _dedicated
 
         # Initialize shared SWIFT connector.
         # Reuse an instance already handed out via get_swift_connector() so

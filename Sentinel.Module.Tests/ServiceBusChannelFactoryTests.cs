@@ -27,10 +27,10 @@ public sealed class ServiceBusChannelFactoryTests
 
     // Shaped like the korenet-secrets key that took the worker down: a real endpoint with no key.
     private const string MissingSharedAccessKey =
-        "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey";
+        "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey";
 
     private const string WellFormed =
-        "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Zm9vYmFyYmF6cXV1eGNvcmdlZ3JhdWx0Z2FycGx5PQ==";
+        "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Zm9vYmFyYmF6cXV1eGNvcmdlZ3JhdWx0Z2FycGx5PQ==";
 
     [Theory]
     [InlineData(MissingSharedAccessKey)]

@@ -52,7 +52,7 @@ EVENT_TYPES = frozenset(
     }
 )
 
-# Existing korenet-servicebus topics. No per-bank topic sprawl: the estate has
+# Existing korenet-servicebus-premium topics. No per-bank topic sprawl: the estate has
 # 167 bank profiles, and a seven-topic set per bank would be over a thousand
 # entities to provision, secure and monitor. Routing is by eventType + bankId,
 # which subscription filters already express.

@@ -117,6 +117,37 @@ def test_entry_metadata_is_carried_through():
     assert entry.counterparty == "Payer s.r.o."
 
 
+def test_statement_period_and_entry_provenance_fields():
+    """G-P0-007: statement_date/period + booking/end-to-end/bank-ref/account."""
+    ntry = """<Ntry>
+      <Amt Ccy="EUR">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+      <ValDt><Dt>2026-09-20</Dt></ValDt>
+      <BookgDt><Dt>2026-09-19</Dt></BookgDt>
+      <AcctSvcrRef>A1</AcctSvcrRef>
+      <NtryDtls><TxDtls>
+        <Refs><EndToEndId>E2E-9</EndToEndId><TxId>TX-9</TxId></Refs>
+        <RltdPties><Dbtr><Id><IBAN>DE89370400440532013000</IBAN></Id></Dbtr></RltdPties>
+        <RmtInf><Ustrd>INV-9</Ustrd></RmtInf>
+      </TxDtls></NtryDtls>
+    </Ntry>"""
+    xml = _doc(
+        _bal("OPBD", "0.00") + _bal("CLBD", "10.00"), ntry
+    ).replace(
+        "<Id>STMT-2026-09-19</Id>",
+        "<Id>STMT-2026-09-19</Id><CreDtTm>2026-09-19T22:00:00</CreDtTm>"
+        "<FrToDt><FrDtTm>2026-09-01</FrDtTm><ToDtTm>2026-09-19</ToDtTm></FrToDt>",
+    )
+    stmt = parse_camt053(xml)
+    assert stmt.statement_date == "2026-09-19T22:00:00"
+    assert stmt.period_from == "2026-09-01"
+    assert stmt.period_to == "2026-09-19"
+    entry = stmt.entries[0]
+    assert entry.booking_date == "2026-09-19"
+    assert entry.end_to_end_id == "E2E-9"
+    assert entry.bank_reference == "TX-9"
+    assert entry.counterparty_account == "DE89370400440532013000"
+
+
 def test_statement_with_no_entries_still_requires_balances_to_agree():
     # A genuinely empty statement period is legitimate, but must still balance.
     xml = _doc(_bal("OPBD", "500.00") + _bal("CLBD", "500.00"))

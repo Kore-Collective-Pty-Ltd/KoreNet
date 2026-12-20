@@ -5,17 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 namespace KoreNet.API.Services
 {
-    /// <summary>Result of a DLQ truth-guard conflict sweep — counts, never releases.</summary>
-    public sealed class TruthGuardConflictSweep
-    {
-        public int Scanned { get; set; }
-        public int ReviewCandidates { get; set; }
-        public int GenuineConflicts { get; set; }
-        public int Clean { get; set; }
-        public int NoDecision { get; set; }
-        public List<string> ReviewCandidateIds { get; } = new();
-    }
-
     public interface ITreasuryTransferService
     {
         Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer);
@@ -71,16 +60,6 @@ namespace KoreNet.API.Services
         /// confirmed provider failure during reconciliation.
         /// </summary>
         Task<TreasuryTransfer> MarkSettlementFailedAsync(string transferId, string reason, CancellationToken ct = default);
-        /// <summary>
-        /// Sweeps DLQ'd transfers against the settlement-truth decision ledger,
-        /// consuming ReconciliationPermitted: transfers whose release history is an
-        /// accepted decision followed by authority-conflict closures (the volatile
-        /// EvidenceRef false-brick) are flagged RELEASE_REVIEW_REQUIRED and audited —
-        /// never auto-requeued or released.
-        /// </summary>
-        Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
-            Microsoft.Extensions.Configuration.IConfiguration configuration,
-            int batchSize = 200, CancellationToken ct = default);
         // ── Two-ACK settlement evidence contract ─────────────────────────────────
         /// <summary>
         /// ACK_POSTING_ACCEPTED — early authority evidence: the bank agent node

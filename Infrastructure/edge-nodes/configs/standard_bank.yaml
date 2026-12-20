@@ -1,49 +1,69 @@
-# Standard Bank Edge Node Configuration
+auth:
+  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
 bank:
-  slug: "standard-bank"
-  code: "STD"
-  name: "Standard Bank"
-  swiftBic: "SBZAZAJJ"
-  sarbLicense: ""
-  tier: "premium"
-
-replicaCount: 3
-
+  code: STD
+  name: Standard Bank
+  sarbLicense: SARB/PA/BL/2026/043394F77434
+  slug: standard-bank
+  swiftBic: SBZAZAJJ
+  tier: premium
+bankAgent:
+  image:
+    digest: sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831
+  ingestorSecret: edge-gateway-secrets
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
+  serviceBusSubscription: standardbank-std-ledger-sync
+  universalSettlementUrl: http://universal-settlement.korenet.svc.cluster.local:8080
+  ingestorSecretKey: webhook-secret
+bankServer:
+  apiTokenSecret: standard-bank-bank-api-token
+  image:
+    digest: sha256:15e9eb9f8c003d7212849fbfe4bdb9a74b2573f3e52eeb28f0776eb588ab2058
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
+  workloadIdentityClientId: 2fa8364a-9a04-41d7-931f-78a4ce30e55b
+  apiTokenSecretKey: api-token
+database:
+  host: sql-sa-bank-observers-prod.database.windows.net
+  name: edge_ledger_standard_bank
+  username: edge-standard-bank-observer
 edgeNode:
   centralCluster:
-    endpoint: "https://api.korenet.cloud"
-    grpcEndpoint: "grpc.korenet.cloud:443"
-    tunnelType: "wireguard"
+    endpoint: https://api.korenet.cloud
+    grpcEndpoint: grpc.korenet.cloud:443
+    tunnelType: wireguard
   compliance:
-    sarbEnabled: true
     popiaEnabled: true
     realTimeReporting: true
-  transactionRelay:
-    maxTpsPerBank: 20000
-    iso20022Enabled: true
-    swiftEnabled: true
+    sarbEnabled: true
   routing:
-    enforceJurisdictionRouting: true
     allowTransitNodes: true
+    defaultSettlementCurrency: ZAR
+    enforceJurisdictionRouting: true
     maxIntermediaryHops: 3
-    defaultSettlementCurrency: "ZAR"
-
+  transactionRelay:
+    iso20022Enabled: true
+    maxTpsPerBank: 20000
+    swiftEnabled: true
+gateway:
+  image:
+    digest: sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af
+  serviceType: LoadBalancer
+image:
+  digest: sha256:36dd54ac634da7818b00c04fd897cb834452c8fb8e617c31a64afe1572d7d2b1
 ingress:
   hosts:
-    - host: standardbank.edge.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: standardbank.edge.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  mtls:
+    clientCaSecret: standard-bank-client-ca
   tls:
-    - secretName: standardbank-edge-tls
-      hosts:
-        - standardbank.edge.korenet.cloud
-
-database:
-  host: ""
-  name: "edge_ledger_standard_bank"
-  username: ""
-
+  - hosts:
+    - standardbank.edge.korenet.cloud
+    secretName: standard-bank-edge-tls
+replicaCount: 3
 resources:
   limits:
     cpu: 4000m
@@ -51,8 +71,6 @@ resources:
   requests:
     cpu: 50m
     memory: 256Mi
-
-bankAgent:
-  serviceBusConnectionSecret: edge-gateway-secrets
-  serviceBusConnectionSecretKey: serviceBusConnection
-  serviceBusSubscription: standardbank-ledger-sync
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: 3de93599-1e86-4926-8619-a7b1fde4b523
