@@ -56,6 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -181,6 +182,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -224,6 +226,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -309,6 +312,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -361,6 +365,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

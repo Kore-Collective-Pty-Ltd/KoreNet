@@ -24,6 +24,7 @@ jobs:
       # Only the GenesisBlock07 closure + build infra is needed.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             GenesisBlock07.Module
             Common.Fabric
