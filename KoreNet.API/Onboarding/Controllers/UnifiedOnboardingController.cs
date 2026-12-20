@@ -78,7 +78,10 @@ namespace KoreNet.API.Onboarding.Controllers
                 return StatusCode(429, new { success = false, message = "Rate limit exceeded" });
 
             if (!await _security.CheckIdempotencyAsync(request.IdempotencyKey))
-                return Conflict(new { success = false, message = "Case already exists for this idempotency key" });
+            {
+                var existingCaseId = await _security.GetIdempotentCaseIdAsync(request.IdempotencyKey);
+                return Conflict(new { success = false, message = "Case already exists for this idempotency key", caseId = existingCaseId });
+            }
 
             // Validate over the canonical form of the payload object exactly as it
             // arrived on the wire — re-serializing the bound model would make validity
