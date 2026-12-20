@@ -1,0 +1,77 @@
+# African Financial Regulatory Authority tenant + rail declaration
+#
+# STATUS: DECLARED, UNPROVISIONED. Provisioning runs through governed runbook
+# RB-AFRA-TENANT-ONBOARD-001 (confirmation phrase + PNR preflight + approval envelope).
+# Bank admitted to USETTL 2026-12-20; hosted at Mercantile/LISAZAJJ (ZA).
+
+tenantId: afra
+applicationId: TENANT-AFRA
+legalName: African Financial Regulatory Authority
+displayName: African Financial Regulatory Authority
+tenantType: BANK
+status: DECLARED_UNPROVISIONED
+createdBy: OWNER
+createdAt: "2026-12-20"
+posture: OMEGA777_QUANTUM_SOVEREIGN
+
+usettl:
+  bankNodeId: afra
+  pairingId: BAP-AFRAZAJJ-KORE-ZA-001
+  membership: ADMITTED
+  hostBankNodeId: mercantile
+  hostBic: LISAZAJJ
+
+provisioning:
+  runbookRef: config/runbooks/RB-AFRA-TENANT-ONBOARD-001.yaml
+  manifestRef: deploy/k8s/afra-tenant.yaml
+  rbacRef: deploy/k8s/mcp-runbook-executor/rbac-afra-tenant-onboard.yaml
+  scriptRef: Scripts/rb_afra_tenant_onboard_001.py
+  state: NOT_EXECUTED
+  requiredParameters:
+    - operatorEmail
+    - workloadIdentityClientId
+    - manifestSha256
+    - executionIntentObject
+
+jurisdictions:
+  - country: ZA
+    regulator: SARB
+    standing: DECLARED
+    rails: [PASA_EFT, RTC, PAYSHAP]
+
+hosts:
+  production:
+    host: afra.korenet.cloud
+    ingress: default/afra-gateway
+    tlsSecret: wildcardcloudcert-fullchain
+    mtlsClientCaSecret: default/afra-mtls-client-ca
+    deployState: pending-onboarding
+  admin:
+    host: afraadmin.korenet.cloud
+    state: DECLARED
+
+security:
+  mtlsRequired: true
+  minimumTlsVersion: "1.3"
+  workloadIdentityRequired: true
+  unifiedJwtRequired: true
+  lickRequired: true
+  secretsSource: Azure Key Vault
+  keyvaultName: koreconfigsa
+  hardcodedCredentialsAllowed: false
+  identity:
+    serviceAccount: default/afra-gateway
+    workloadIdentityClientId: PROVISIONED_AT_RUNBOOK
+    mtlsObjects:
+      - afra-mtls-client-cert
+      - afra-mtls-client-key
+      - afra-mtls-client-ca
+
+railsModules:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
