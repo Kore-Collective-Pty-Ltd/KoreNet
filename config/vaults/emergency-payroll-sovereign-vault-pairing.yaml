@@ -81,7 +81,6 @@ vaults:
     rails:
       - RTGS
       - EFT
-    liquidity_pool_id: POOL-ABSAZAJJ
     overdraft_limit_zar: 50000000
 
   - vault_id: CITIUS33_CORRIDOR
