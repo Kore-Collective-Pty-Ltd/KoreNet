@@ -1,5 +1,5 @@
 -- Insert Tyme card into production database with proper persistence
--- Card: 484795XXXXXX5078, Vault: 550e8400-e29b-41d4-a716-446655440000
+-- Card: 484795******5078, Vault: 550e8400-e29b-41d4-a716-446655440000
 
 -- Insert card record
 INSERT INTO cards (
