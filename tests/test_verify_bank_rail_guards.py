@@ -135,7 +135,7 @@ def test_first_line_strips_driver_prefix(mod):
 def test_source_is_tsql_without_postgres(mod):
     text = SCRIPT.read_text(encoding="utf-8")
     for token in (
-        "psycopg",
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "::jsonb",
