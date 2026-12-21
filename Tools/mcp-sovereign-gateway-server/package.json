@@ -1,7 +1,7 @@
 {
   "name": "mcp-sovereign-gateway-server",
   "version": "1.0.0",
-  "description": "KoreNet Sovereign Intelligence — ChatGPT-facing MCP plugin fronting the governed sovereign gateway",
+  "description": "KoreNet Sovereign Gateway — standalone governed MCP service for Sovereign Intelligence, Node Desk and other authorized clients",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc && node scripts/stageUsettl.cjs",
