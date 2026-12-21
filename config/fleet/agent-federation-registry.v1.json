@@ -19,7 +19,7 @@
       "NO_CAPABILITY_TAGS": 23,
       "NO_DEVIN_PROFILE": 20,
       "NO_LIVE_IDENTITY": 31,
-      "NO_TEAMS_MANIFEST": 87
+      "NO_TEAMS_MANIFEST": 31
     },
     "externalPeers": 6,
     "externalPeersVerified": 0
@@ -212,7 +212,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -262,7 +262,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -312,7 +312,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -352,8 +352,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -385,7 +385,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -416,8 +415,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -448,7 +447,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -479,8 +477,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -509,7 +507,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -590,8 +587,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "dedicated",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -624,7 +621,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -655,8 +651,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "dedicated",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -694,7 +690,6 @@
       ],
       "integrationStatus": "LIVE_HTTP",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -725,8 +720,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -758,7 +753,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -789,8 +783,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -823,7 +817,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -904,8 +897,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -934,7 +927,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -965,8 +957,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -998,7 +990,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -1029,8 +1020,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -1061,7 +1052,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -1092,8 +1082,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -1117,7 +1107,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -1151,8 +1140,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -1180,7 +1169,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "DISPLAY_NAME_DRIFT",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
@@ -1212,8 +1200,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -1238,7 +1226,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -1480,7 +1467,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1530,7 +1517,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1580,7 +1567,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1780,7 +1767,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1830,7 +1817,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1880,7 +1867,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1920,8 +1907,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "dedicated",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -1954,9 +1941,7 @@
       },
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
-      "gaps": [
-        "NO_TEAMS_MANIFEST"
-      ]
+      "gaps": []
     },
     {
       "slug": "enbd-ae-bank",
@@ -1995,7 +1980,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2045,7 +2030,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2095,7 +2080,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2137,8 +2122,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "dedicated",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2171,7 +2156,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2212,7 +2196,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2262,7 +2246,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2312,7 +2296,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 11,
+        "toolGrantCount": 9,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2352,8 +2336,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2384,7 +2368,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2415,8 +2398,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "dedicated",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2441,7 +2424,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2472,8 +2454,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2502,7 +2484,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2533,8 +2514,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2566,7 +2547,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2597,8 +2577,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2629,7 +2609,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2660,8 +2639,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2688,7 +2667,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2721,8 +2699,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2756,7 +2734,6 @@
       ],
       "integrationStatus": "LIVE_HTTP",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2787,8 +2764,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2819,7 +2796,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2850,8 +2826,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2883,7 +2859,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -2962,8 +2937,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -2995,7 +2970,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3026,8 +3000,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3058,7 +3032,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3089,8 +3062,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3120,7 +3093,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3151,8 +3123,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3181,7 +3153,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3212,8 +3183,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3245,7 +3216,6 @@
       ],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3276,8 +3246,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3309,9 +3279,7 @@
       },
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
-      "gaps": [
-        "NO_TEAMS_MANIFEST"
-      ]
+      "gaps": []
     },
     {
       "slug": "krypto",
@@ -3340,8 +3308,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3371,7 +3339,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3404,8 +3371,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3435,7 +3402,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3466,8 +3432,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3491,7 +3457,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3522,8 +3487,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3547,7 +3512,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3578,8 +3542,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3610,7 +3574,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3641,8 +3604,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3675,7 +3638,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3706,8 +3668,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3740,7 +3702,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3771,8 +3732,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3802,7 +3763,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3833,8 +3793,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3864,7 +3824,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3895,8 +3854,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3922,7 +3881,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3953,8 +3911,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -3978,7 +3936,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4009,8 +3966,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4033,7 +3990,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4064,8 +4020,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4086,7 +4042,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4172,8 +4127,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4203,7 +4158,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4234,8 +4188,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4269,7 +4223,6 @@
       ],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4300,8 +4253,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4324,7 +4277,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4559,8 +4511,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4582,7 +4534,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4613,8 +4564,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4648,9 +4599,7 @@
       },
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
-      "gaps": [
-        "NO_TEAMS_MANIFEST"
-      ]
+      "gaps": []
     },
     {
       "slug": "the-commander",
@@ -4679,8 +4628,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4711,7 +4660,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4743,8 +4691,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4772,7 +4720,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "DISPLAY_NAME_DRIFT",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
@@ -4804,8 +4751,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4833,7 +4780,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4864,8 +4810,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4895,7 +4841,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -4927,8 +4872,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -4958,7 +4903,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "DISPLAY_NAME_DRIFT",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
@@ -4990,8 +4934,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -5020,7 +4964,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -5051,8 +4994,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -5080,9 +5023,7 @@
       },
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
-      "gaps": [
-        "NO_TEAMS_MANIFEST"
-      ]
+      "gaps": []
     },
     {
       "slug": "topology-agent",
@@ -5111,8 +5052,8 @@
         "canonicalRegistry": true,
         "runtimeContract": "default",
         "capabilityRegistry": true,
-        "teamsManifest": false,
-        "declarativeAgent": false,
+        "teamsManifest": true,
+        "declarativeAgent": true,
         "devinProfile": true
       },
       "capabilities": {
@@ -5134,7 +5075,6 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
-        "NO_TEAMS_MANIFEST",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -5958,24 +5898,6 @@
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
     },
     {
-      "agent": "admiral-togo",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "ananzi",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "anna",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
       "agent": "automation-architect",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -5988,30 +5910,6 @@
       "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
     },
     {
-      "agent": "autonomous-operator",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "benjii-prime",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "bob-the-builder",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "bryan-fury",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
       "agent": "builder-agent",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -6019,42 +5917,6 @@
     },
     {
       "agent": "builder-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "bunny",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "captain-balto",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "captain-benton",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "chain-index-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "copilot-prime",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "corridor-agent",
       "gap": "NO_TEAMS_MANIFEST",
       "owner": "Engineering",
       "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
@@ -6312,12 +6174,6 @@
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
     },
     {
-      "agent": "emperor-satoshi",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
       "agent": "enbd-ae-bank",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -6388,12 +6244,6 @@
       "gap": "NO_DEVIN_PROFILE",
       "owner": "Engineering",
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
-    },
-    {
-      "agent": "eternal-dragon-kingdom",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
     },
     {
       "agent": "fab-ae-bank",
@@ -6468,60 +6318,6 @@
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
     },
     {
-      "agent": "frontliners",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "graph-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "hachiko",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "hardkore-team",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "hummingbird",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "hydration-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "inspector-gadget",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "invisible-force",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "invisible-hand",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
       "agent": "kalef",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -6546,120 +6342,6 @@
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
     },
     {
-      "agent": "king-kong",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "kore-ops-01",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "koredoctor",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "korehq",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "koremesh",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "korenet-fleet",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "krypto",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "lex",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "liquidity-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "liquidity-oracle-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "livinci",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "livinci-codex",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "lord-vader",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "mass",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "morrison",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "omegafinal-certification-authority",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "omegafinal-librarian",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "omegafinal-training-director",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "orchestrator",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
       "agent": "princess-toadstool",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -6682,24 +6364,6 @@
       "gap": "NO_DEVIN_PROFILE",
       "owner": "Engineering",
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
-    },
-    {
-      "agent": "quantum-satellite-mesh",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "sentinel",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "settlement-reconciliation-agent",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
     },
     {
       "agent": "sgbd-bh-bank",
@@ -6775,66 +6439,6 @@
     },
     {
       "agent": "smart-contract-auditor",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "sniff-sniff",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "sovereign-cloud",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-commander",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-dominatrix",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-jurist",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-oracle",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-scribe",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "the-tart",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "tokoloshe",
-      "gap": "NO_TEAMS_MANIFEST",
-      "owner": "Engineering",
-      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
-    },
-    {
-      "agent": "topology-agent",
       "gap": "NO_TEAMS_MANIFEST",
       "owner": "Engineering",
       "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
