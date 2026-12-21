@@ -2227,7 +2227,7 @@
     ]
   },
   "CRM_2528": {
-    "sql": "INSERT INTO crm.crm_contacts (name, email, phone, company, contact_type, m365_user_id, notes) OUTPUT inserted.* VALUES (__crm_parameter_1__, __crm_parameter_2__, __crm_parameter_3__, __crm_parameter_4__, __crm_parameter_5__, __crm_parameter_6__, __crm_parameter_7__)",
+    "sql": "INSERT INTO crm.crm_contacts (name, full_name, email, phone, company, contact_type, m365_user_id, notes) OUTPUT inserted.* VALUES (__crm_parameter_1__, __crm_parameter_1__, __crm_parameter_2__, __crm_parameter_3__, __crm_parameter_4__, __crm_parameter_5__, __crm_parameter_6__, __crm_parameter_7__)",
     "arrays": [],
     "holes": []
   },
@@ -49106,7 +49106,7 @@
     "holes": []
   },
   "CRM_6440": {
-    "sql": "INSERT INTO crm.crm_contacts (name, email, company, contact_type, status) SELECT __crm_parameter_1__, __crm_parameter_2__, 'KoreNet', 'INDIVIDUAL', 'ACTIVE' WHERE NOT EXISTS(SELECT 1 FROM crm.crm_contacts WHERE email = __crm_parameter_2__)",
+    "sql": "INSERT INTO crm.crm_contacts (name, full_name, email, company, contact_type, status) SELECT __crm_parameter_1__, __crm_parameter_1__, __crm_parameter_2__, 'KoreNet', 'INDIVIDUAL', 'ACTIVE' WHERE NOT EXISTS(SELECT 1 FROM crm.crm_contacts WHERE email = __crm_parameter_2__)",
     "arrays": [],
     "holes": []
   },
