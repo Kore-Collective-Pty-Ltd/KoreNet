@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "config" / "fleet" / "image-digests-77.7.7.json"
 
@@ -11,6 +10,9 @@ def test_korenet_api_digest_matches_live_deployed_manifest():
 
     entry = manifest["images"]["korenet-api"]
 
-    assert entry["digest"] == "sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92"
+    assert (
+        entry["digest"]
+        == "sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a"
+    )
     assert entry["tag"] == "77.7.7"
-    assert "20261214-golive-4a6885" in entry["resolvedFrom"]
+    assert "20261216-unified-golive" in entry["resolvedFrom"]
