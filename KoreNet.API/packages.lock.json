@@ -2134,6 +2134,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -2593,6 +2594,7 @@
           "StackExchange.Redis": "[2.8.16, )",
           "Swashbuckle.AspNetCore": "[10.2.3, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )",
           "prometheus-net.AspNetCore": "[8.2.1, )"
         }
       },
@@ -2682,6 +2684,7 @@
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
@@ -2810,6 +2813,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -2893,6 +2897,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -2917,6 +2922,7 @@
           "Fabric.Data": "[1.0.0, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.InMemory": "[10.0.3, )",
           "StackExchange.Redis": "[2.8.16, )"
@@ -2999,6 +3005,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Fabric.Data": "[1.0.0, )",
           "KoreNet.Common": "[7.7.7, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "QuestPDF": "[2024.12.2, )",
@@ -3016,6 +3023,7 @@
           "Grpc.AspNetCore": "[2.66.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
@@ -3066,6 +3074,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -3113,7 +3122,8 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.2.3, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       }
     }
