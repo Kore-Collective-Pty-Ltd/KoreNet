@@ -12,6 +12,25 @@ namespace Fabric.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+
+            migrationBuilder.EnsureSchema(
+                name: "alie");
+
+            migrationBuilder.EnsureSchema(
+                name: "cardmgmt");
+
+            migrationBuilder.EnsureSchema(
+                name: "fabric");
+
+            migrationBuilder.EnsureSchema(
+                name: "fx");
+
+            migrationBuilder.EnsureSchema(
+                name: "jpm_ledger");
+
+            migrationBuilder.EnsureSchema(
+                name: "sentinel");
+
             migrationBuilder.CreateTable(
                             name: "AccessPermissions",
                             schema: "sentinel",
