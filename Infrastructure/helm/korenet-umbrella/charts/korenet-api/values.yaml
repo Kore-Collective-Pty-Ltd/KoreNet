@@ -83,6 +83,16 @@ ingress:
     enabled: true
     annotations: {}
     paths:
+      - path: /api/v1/sovereign/ecosystem
+        pathType: Prefix
+      - path: /api/v1/vault-ecosystem
+        pathType: Prefix
+      - path: /api/v1/sa-topology
+        pathType: Prefix
+      - path: /api/v1/certification
+        pathType: Prefix
+      - path: /api/payments/v1
+        pathType: Prefix
       - path: /api/v1/treasury
         pathType: Prefix
       - path: /api/v1/treasury/reservations/prepare
