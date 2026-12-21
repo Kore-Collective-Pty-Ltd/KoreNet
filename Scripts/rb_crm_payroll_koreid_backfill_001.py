@@ -17,7 +17,6 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import psycopg2
 
 RUNBOOK_ID = "RB-CRM-PAYROLL-KOREID-BACKFILL-001"
 REQUESTED_ACTION = "BACKFILL_CRM_PAYROLL_KOREID"
@@ -52,6 +51,10 @@ def parse_connection_string(raw: str) -> dict[str, str]:
 
 
 def connect_postgres(raw: str):
+    try:
+        import psycopg2
+    except ImportError:
+        fail("psycopg2 is required for the database write path")
     if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
         return psycopg2.connect(raw)
     return psycopg2.connect(**parse_connection_string(raw))
