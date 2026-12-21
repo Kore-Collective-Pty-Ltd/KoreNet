@@ -1,0 +1,794 @@
+{
+ "abn-amro": {
+  "bic": "ABNANL2A",
+  "bankNodeId": "abn-amro",
+  "edgeNodeId": "abn-amro-agent-node",
+  "jurisdiction": "NL"
+ },
+ "absa-uganda": {
+  "bic": "BARCUGKX",
+  "bankNodeId": "absa-uganda",
+  "edgeNodeId": "agent-absa-uganda",
+  "jurisdiction": "UG"
+ },
+ "absa": {
+  "bic": "ABSAZAJJ",
+  "bankNodeId": "absa",
+  "edgeNodeId": "absa-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "abu-dhabi-commercial-bank-pjsc": {
+  "bic": "ADCBAEAA",
+  "bankNodeId": "abu-dhabi-commercial-bank-pjsc",
+  "edgeNodeId": "abu-dhabi-commercial-bank-pjsc-agent-node",
+  "jurisdiction": "AE"
+ },
+ "acb": {
+  "bic": "ACBZZXXX",
+  "bankNodeId": "acb",
+  "edgeNodeId": "acb-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "adcb": {
+  "bic": "ADCBAEAA",
+  "bankNodeId": "adcb",
+  "edgeNodeId": "adcb-agent-node",
+  "jurisdiction": "AE"
+ },
+ "afra-aid": {
+  "bic": "AFRAIDZX",
+  "bankNodeId": "afra-aid",
+  "edgeNodeId": "afra-aid-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "afra": {
+  "bic": "AFRAZZXX",
+  "bankNodeId": "afra",
+  "edgeNodeId": "afra-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "anz": {
+  "bic": "ANZBAU3M",
+  "bankNodeId": "anz",
+  "edgeNodeId": "anz-agent-node",
+  "jurisdiction": "AU"
+ },
+ "bancaja-cvalesvv": {
+  "bic": "CVALESVVXXX",
+  "bankNodeId": "bancaja-cvalesvv",
+  "edgeNodeId": "bancaja-cvalesvv-agent-node",
+  "jurisdiction": "ES"
+ },
+ "banco-central-brasil": {
+  "bic": "BCBRBRDF",
+  "bankNodeId": "banco-central-brasil",
+  "edgeNodeId": "banco-central-brasil-agent-node",
+  "jurisdiction": "BR"
+ },
+ "bangladesh-bank": {
+  "bic": "BBLBBDDH",
+  "bankNodeId": "bangladesh-bank",
+  "edgeNodeId": "agent-bangladesh-bank",
+  "jurisdiction": "BD"
+ },
+ "bank-of-america": {
+  "bic": "BOFAUS3N",
+  "bankNodeId": "bank-of-america",
+  "edgeNodeId": "bank-of-america-agent-node",
+  "jurisdiction": "US"
+ },
+ "bank-of-canada": {
+  "bic": "BCANCATT",
+  "bankNodeId": "bank-of-canada",
+  "edgeNodeId": "bank-of-canada-agent-node",
+  "jurisdiction": "CA"
+ },
+ "bank-of-ceylon-london": {
+  "bic": "BCEYGB2L",
+  "bankNodeId": "bank-of-ceylon-london",
+  "edgeNodeId": "bank-of-ceylon-london-agent-node",
+  "jurisdiction": "GB"
+ },
+ "bank-of-china": {
+  "bic": "BKCHCNBJ",
+  "bankNodeId": "bank-of-china",
+  "edgeNodeId": "bank-of-china-agent-node",
+  "jurisdiction": "CN"
+ },
+ "bank-of-england": {
+  "bic": "BKENGB2L",
+  "bankNodeId": "bank-of-england",
+  "edgeNodeId": "bank-of-england-agent-node",
+  "jurisdiction": "GB"
+ },
+ "bank-of-ghana": {
+  "bic": "BAGHGHAC",
+  "bankNodeId": "bank-of-ghana",
+  "edgeNodeId": "bank-of-ghana-agent-node",
+  "jurisdiction": "GH"
+ },
+ "bank-of-korea": {
+  "bic": "BOKRKRSE",
+  "bankNodeId": "bank-of-korea",
+  "edgeNodeId": "bank-of-korea-agent-node",
+  "jurisdiction": "KR"
+ },
+ "bank-of-mexico": {
+  "bic": "BDEMMXMM",
+  "bankNodeId": "bank-of-mexico",
+  "edgeNodeId": "bank-of-mexico-agent-node",
+  "jurisdiction": "MX"
+ },
+ "bank-of-uganda": {
+  "bic": "UGBAUGKA",
+  "bankNodeId": "bank-of-uganda",
+  "edgeNodeId": "agent-bank-of-uganda",
+  "jurisdiction": "UG"
+ },
+ "bank-zero": {
+  "bic": "ZERMZAJJ",
+  "bankNodeId": "bank-zero",
+  "edgeNodeId": "bank-zero-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "bankservafrica": {
+  "bic": "BKSVZAJJ",
+  "bankNodeId": "bankservafrica",
+  "edgeNodeId": "bankservafrica-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "barclays": {
+  "bic": "BARCGB22",
+  "bankNodeId": "barclays",
+  "edgeNodeId": "barclays-agent-node",
+  "jurisdiction": "GB"
+ },
+ "bbva": {
+  "bic": "BBVAESMM",
+  "bankNodeId": "bbva",
+  "edgeNodeId": "bbva-agent-node",
+  "jurisdiction": "ES"
+ },
+ "bnp-paribas": {
+  "bic": "BNPAFRPP",
+  "bankNodeId": "bnp-paribas",
+  "edgeNodeId": "bnp-paribas-agent-node",
+  "jurisdiction": "FR"
+ },
+ "bny-mellon": {
+  "bic": "IRVTUS3N",
+  "bankNodeId": "bny-mellon",
+  "edgeNodeId": "bny-mellon-agent-node",
+  "jurisdiction": "US"
+ },
+ "boj": {
+  "bic": "BOJPJPJT",
+  "bankNodeId": "boj",
+  "edgeNodeId": "boj-agent-node",
+  "jurisdiction": "JP"
+ },
+ "capitec": {
+  "bic": "CABLZAJJ",
+  "bankNodeId": "capitec",
+  "edgeNodeId": "capitec-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "cbe-eswatini": {
+  "bic": "SWAZSZMB",
+  "bankNodeId": "cbe-eswatini",
+  "edgeNodeId": "cbe-eswatini-agent-node",
+  "jurisdiction": "SZ"
+ },
+ "cbe-ethiopia": {
+  "bic": "CBETETAA",
+  "bankNodeId": "cbe-ethiopia",
+  "edgeNodeId": "cbe-ethiopia-agent-node",
+  "jurisdiction": "ET"
+ },
+ "central-bank-kenya": {
+  "bic": "CBKEKENX",
+  "bankNodeId": "central-bank-kenya",
+  "edgeNodeId": "central-bank-kenya-agent-node",
+  "jurisdiction": "KE"
+ },
+ "central-bank-nigeria": {
+  "bic": "CBNINGLA",
+  "bankNodeId": "central-bank-nigeria",
+  "edgeNodeId": "central-bank-nigeria-agent-node",
+  "jurisdiction": "NG"
+ },
+ "central-bank-uae": {
+  "bic": "CBAUAEAA",
+  "bankNodeId": "central-bank-uae",
+  "edgeNodeId": "central-bank-uae-agent-node",
+  "jurisdiction": "AE"
+ },
+ "charles-schwab": {
+  "bic": "CSCHUS6S",
+  "bankNodeId": "charles-schwab",
+  "edgeNodeId": "charles-schwab-agent-node",
+  "jurisdiction": "US"
+ },
+ "citibank-uganda": {
+  "bic": "CITIUGKA",
+  "bankNodeId": "citibank-uganda",
+  "edgeNodeId": "citibank-uganda-agent-node",
+  "jurisdiction": "UG"
+ },
+ "citibank": {
+  "bic": "CITIUS33",
+  "bankNodeId": "citibank",
+  "edgeNodeId": "citibank-agent-node",
+  "jurisdiction": "US"
+ },
+ "clearstream": {
+  "bic": "CEDELULL",
+  "bankNodeId": "clearstream",
+  "edgeNodeId": "clearstream-agent-node",
+  "jurisdiction": "LU"
+ },
+ "commonwealth": {
+  "bic": "CTBAAU2S",
+  "bankNodeId": "commonwealth",
+  "edgeNodeId": "commonwealth-agent-node",
+  "jurisdiction": "AU"
+ },
+ "credit-suisse": {
+  "bic": "CRESCHZZ",
+  "bankNodeId": "credit-suisse",
+  "edgeNodeId": "credit-suisse-agent-node",
+  "jurisdiction": "CH"
+ },
+ "csrb": {
+  "bic": "CSRBZZXX",
+  "bankNodeId": "csrb",
+  "edgeNodeId": "csrb-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "dbs": {
+  "bic": "DBSSSGSG",
+  "bankNodeId": "dbs",
+  "edgeNodeId": "dbs-agent-node",
+  "jurisdiction": "SG"
+ },
+ "deutsche-bank-deutdeff": {
+  "bic": "DEUTDEFF",
+  "bankNodeId": "deutsche-bank-deutdeff",
+  "edgeNodeId": "deutsche-bank-deutdeff-agent-node",
+  "jurisdiction": "DE"
+ },
+ "deutsche-bank": {
+  "bic": "DEUTDEDB",
+  "bankNodeId": "deutsche-bank",
+  "edgeNodeId": "deutsche-bank-agent-node",
+  "jurisdiction": "DE"
+ },
+ "deutsche-bundesbank": {
+  "bic": "MARKDEFF",
+  "bankNodeId": "deutsche-bundesbank",
+  "edgeNodeId": "deutsche-bundesbank-agent-node",
+  "jurisdiction": "DE"
+ },
+ "dev-bank-maldives": {
+  "bic": "DMADMVMV",
+  "bankNodeId": "dev-bank-maldives",
+  "edgeNodeId": "dev-bank-maldives-agent-node",
+  "jurisdiction": "MV"
+ },
+ "dfcu-uganda": {
+  "bic": "DFCUUGKA",
+  "bankNodeId": "dfcu-uganda",
+  "edgeNodeId": "dfcu-uganda-agent-node",
+  "jurisdiction": "UG"
+ },
+ "dubai-islamic-bank-pjsc": {
+  "bic": "DUIBAEAD",
+  "bankNodeId": "dubai-islamic-bank-pjsc",
+  "edgeNodeId": "dubai-islamic-bank-pjsc-agent-node",
+  "jurisdiction": "AE"
+ },
+ "dubai-islamic": {
+  "bic": "DUIBAEAD",
+  "bankNodeId": "dubai-islamic",
+  "edgeNodeId": "dubai-islamic-agent-node",
+  "jurisdiction": "AE"
+ },
+ "ecb": {
+  "bic": "ECBFDEFF",
+  "bankNodeId": "ecb",
+  "edgeNodeId": "ecb-agent-node",
+  "jurisdiction": "EU"
+ },
+ "emirates-islamic-bank-pjsc": {
+  "bic": "MEBLAEAD",
+  "bankNodeId": "emirates-islamic-bank-pjsc",
+  "edgeNodeId": "emirates-islamic-bank-pjsc-agent-node",
+  "jurisdiction": "AE"
+ },
+ "emirates-islamic": {
+  "bic": "MEBLAEAD",
+  "bankNodeId": "emirates-islamic",
+  "edgeNodeId": "emirates-islamic-agent-node",
+  "jurisdiction": "AE"
+ },
+ "emirates-nbd-bank-pjsc": {
+  "bic": "EBILAEAD",
+  "bankNodeId": "emirates-nbd-bank-pjsc",
+  "edgeNodeId": "emirates-nbd-bank-pjsc-agent-node",
+  "jurisdiction": "AE"
+ },
+ "emirates-nbd": {
+  "bic": "EBILAEAD",
+  "bankNodeId": "emirates-nbd",
+  "edgeNodeId": "emirates-nbd-agent-node",
+  "jurisdiction": "AE"
+ },
+ "equity-uganda": {
+  "bic": "EQBLUGKA",
+  "bankNodeId": "equity-uganda",
+  "edgeNodeId": "equity-uganda-agent-node",
+  "jurisdiction": "UG"
+ },
+ "euroclear": {
+  "bic": "MGTCBEBE",
+  "bankNodeId": "euroclear",
+  "edgeNodeId": "euroclear-agent-node",
+  "jurisdiction": "BE"
+ },
+ "european-central-bank": {
+  "bic": "ECBFDEFF",
+  "bankNodeId": "european-central-bank",
+  "edgeNodeId": "european-central-bank-agent-node",
+  "jurisdiction": "DE"
+ },
+ "fab": {
+  "bic": "NBADAEAA",
+  "bankNodeId": "first-abu-dhabi",
+  "edgeNodeId": "first-abu-dhabi-agent-node",
+  "jurisdiction": "AE"
+ },
+ "federal-reserve-ny": {
+  "bic": "FRNYUS33",
+  "bankNodeId": "federal-reserve",
+  "edgeNodeId": "federal-reserve-agent-node",
+  "jurisdiction": "US"
+ },
+ "first-abu-dhabi-bank-pjsc": {
+  "bic": "NBADAEAA",
+  "bankNodeId": "first-abu-dhabi-bank-pjsc",
+  "edgeNodeId": "first-abu-dhabi-bank-pjsc-agent-node",
+  "jurisdiction": "AE"
+ },
+ "fnb": {
+  "bic": "FIRNZAJJ",
+  "bankNodeId": "fnb",
+  "edgeNodeId": "fnb-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "global-bank-commerce": {
+  "bic": "GBCLAGAG",
+  "bankNodeId": "global-bank-commerce",
+  "edgeNodeId": "global-bank-commerce-agent-node",
+  "jurisdiction": "AG"
+ },
+ "goldman-sachs": {
+  "bic": "GOLDUS33",
+  "bankNodeId": "goldman-sachs",
+  "edgeNodeId": "goldman-sachs-agent-node",
+  "jurisdiction": "US"
+ },
+ "hkma": {
+  "bic": "HKMAHKHH",
+  "bankNodeId": "hkma",
+  "edgeNodeId": "hkma-agent-node",
+  "jurisdiction": "HK"
+ },
+ "hsbc-germany": {
+  "bic": "TUBDDEDD",
+  "bankNodeId": "hsbc-germany",
+  "edgeNodeId": "hsbc-germany-agent-node",
+  "jurisdiction": "DE"
+ },
+ "hsbc-uk": {
+  "bic": "HBUKGB4B",
+  "bankNodeId": "hsbc-uk",
+  "edgeNodeId": "hsbc-uk-agent-node",
+  "jurisdiction": "GB"
+ },
+ "icbc": {
+  "bic": "ICBKCNBJ",
+  "bankNodeId": "icbc",
+  "edgeNodeId": "icbc-agent-node",
+  "jurisdiction": "CN"
+ },
+ "idbi": {
+  "bic": "IBKLINBB",
+  "bankNodeId": "idbi",
+  "edgeNodeId": "agent-idbi",
+  "jurisdiction": "IN"
+ },
+ "ing": {
+  "bic": "INGBNL2A",
+  "bankNodeId": "ing",
+  "edgeNodeId": "ing-agent-node",
+  "jurisdiction": "NL"
+ },
+ "investec": {
+  "bic": "IVESZAJJ",
+  "bankNodeId": "investec",
+  "edgeNodeId": "investec-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "jpmorgan": {
+  "bic": "CHASUS33",
+  "bankNodeId": "jpmorgan",
+  "edgeNodeId": "jpmorgan-agent-node",
+  "jurisdiction": "US"
+ },
+ "kraken-exchange": {
+  "bic": "KRKNUS33",
+  "bankNodeId": "kraken-exchange",
+  "edgeNodeId": "kraken-exchange-agent-node",
+  "jurisdiction": "US"
+ },
+ "lloyds": {
+  "bic": "LOYDGB2L",
+  "bankNodeId": "lloyds",
+  "edgeNodeId": "lloyds-agent-node",
+  "jurisdiction": "GB"
+ },
+ "mashreq": {
+  "bic": "BOMLAEAD",
+  "bankNodeId": "mashreq",
+  "edgeNodeId": "mashreq-agent-node",
+  "jurisdiction": "AE"
+ },
+ "mercantile": {
+  "bic": "LISAZAJJ",
+  "bankNodeId": "mercantile",
+  "edgeNodeId": "mercantile-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "mizuho": {
+  "bic": "MHCBJPJT",
+  "bankNodeId": "mizuho",
+  "edgeNodeId": "mizuho-agent-node",
+  "jurisdiction": "JP"
+ },
+ "monetary-authority-singapore": {
+  "bic": "MASGSGSG",
+  "bankNodeId": "monetary-authority-singapore",
+  "edgeNodeId": "monetary-authority-singapore-agent-node",
+  "jurisdiction": "SG"
+ },
+ "morgan-stanley": {
+  "bic": "MSNYUS33",
+  "bankNodeId": "morgan-stanley",
+  "edgeNodeId": "morgan-stanley-agent-node",
+  "jurisdiction": "US"
+ },
+ "mufg": {
+  "bic": "BOTKJPJT",
+  "bankNodeId": "mufg",
+  "edgeNodeId": "mufg-agent-node",
+  "jurisdiction": "JP"
+ },
+ "navy-federal-cu": {
+  "bic": "NFCUUS33",
+  "bankNodeId": "navy-federal-cu",
+  "edgeNodeId": "navy-federal-cu-agent-node",
+  "jurisdiction": "US"
+ },
+ "nbk": {
+  "bic": "NBOKKWKW",
+  "bankNodeId": "nbk",
+  "edgeNodeId": "nbk-agent-node",
+  "jurisdiction": "KW"
+ },
+ "nedbank": {
+  "bic": "NEDSZAJJ",
+  "bankNodeId": "nedbank",
+  "edgeNodeId": "nedbank-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "northern-trust": {
+  "bic": "CNORUS44",
+  "bankNodeId": "northern-trust",
+  "edgeNodeId": "northern-trust-agent-node",
+  "jurisdiction": "US"
+ },
+ "pentagon-federal-cu": {
+  "bic": "PENFUS33",
+  "bankNodeId": "pentagon-federal-cu",
+  "edgeNodeId": "pentagon-federal-cu-agent-node",
+  "jurisdiction": "US"
+ },
+ "peoples-bank-china": {
+  "bic": "PBOCCNBJ",
+  "bankNodeId": "peoples-bank-china",
+  "edgeNodeId": "peoples-bank-china-agent-node",
+  "jurisdiction": "CN"
+ },
+ "qnb": {
+  "bic": "QNBAQAQA",
+  "bankNodeId": "qnb",
+  "edgeNodeId": "qnb-agent-node",
+  "jurisdiction": "QA"
+ },
+ "rabobank": {
+  "bic": "RABONL2U",
+  "bankNodeId": "rabobank",
+  "edgeNodeId": "rabobank-agent-node",
+  "jurisdiction": "NL"
+ },
+ "rbc": {
+  "bic": "ROYCCAT2",
+  "bankNodeId": "rbc",
+  "edgeNodeId": "rbc-agent-node",
+  "jurisdiction": "CA"
+ },
+ "reserve-bank-australia": {
+  "bic": "RSBKAU2S",
+  "bankNodeId": "reserve-bank-australia",
+  "edgeNodeId": "reserve-bank-australia-agent-node",
+  "jurisdiction": "AU"
+ },
+ "reserve-bank-india": {
+  "bic": "RBISINBB",
+  "bankNodeId": "reserve-bank-india",
+  "edgeNodeId": "reserve-bank-india-agent-node",
+  "jurisdiction": "IN"
+ },
+ "revolut": {
+  "bic": "REVOGB21",
+  "bankNodeId": "revolut",
+  "edgeNodeId": "revolut-agent-node",
+  "jurisdiction": "GB"
+ },
+ "santander": {
+  "bic": "BSCHESMM",
+  "bankNodeId": "santander",
+  "edgeNodeId": "santander-agent-node",
+  "jurisdiction": "ES"
+ },
+ "sarb": {
+  "bic": "SARBZAJP",
+  "bankNodeId": "sarb",
+  "edgeNodeId": "sarb-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "saudi-central-bank": {
+  "bic": "SAMASARI",
+  "bankNodeId": "saudi-central-bank",
+  "edgeNodeId": "saudi-central-bank-agent-node",
+  "jurisdiction": "SA"
+ },
+ "sbs-eswatini": {
+  "bic": "SBSWSZMB",
+  "bankNodeId": "sbs-eswatini",
+  "edgeNodeId": "sbs-eswatini-agent-node",
+  "jurisdiction": "SZ"
+ },
+ "sdsbszmb-swazi-bank": {
+  "bic": "SDSBSZMB",
+  "bankNodeId": "sdsbszmb-swazi-bank",
+  "edgeNodeId": "sdsbszmb-swazi-bank-agent-node",
+  "jurisdiction": "SZ"
+ },
+ "singapore-gulf-bank": {
+  "bic": "SGBDBHB2XXX",
+  "bankNodeId": "singapore-gulf-bank",
+  "edgeNodeId": "singapore-gulf-bank-agent-node",
+  "jurisdiction": "BH"
+ },
+ "smbc": {
+  "bic": "SMBCJPJT",
+  "bankNodeId": "smbc",
+  "edgeNodeId": "smbc-agent-node",
+  "jurisdiction": "JP"
+ },
+ "societe-generale": {
+  "bic": "SOGEFRPP",
+  "bankNodeId": "societe-generale",
+  "edgeNodeId": "societe-generale-agent-node",
+  "jurisdiction": "FR"
+ },
+ "south-african-reserve-bank": {
+  "bic": "SARBZAJP",
+  "bankNodeId": "south-african-reserve-bank",
+  "edgeNodeId": "south-african-reserve-bank-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "stanbic-uganda": {
+  "bic": "SBICUGKX",
+  "bankNodeId": "stanbic-uganda",
+  "edgeNodeId": "agent-stanbic-uganda",
+  "jurisdiction": "UG"
+ },
+ "standard-bank-eswatini": {
+  "bic": "SBICSZMX",
+  "bankNodeId": "standard-bank-eswatini",
+  "edgeNodeId": "standard-bank-eswatini-agent-node",
+  "jurisdiction": "SZ"
+ },
+ "standard-bank": {
+  "bic": "SBZAZAJJ",
+  "bankNodeId": "standard-bank",
+  "edgeNodeId": "standard-bank-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "standard-chartered": {
+  "bic": "SCBLGB2L",
+  "bankNodeId": "standard-chartered",
+  "edgeNodeId": "standard-chartered-agent-node",
+  "jurisdiction": "GB"
+ },
+ "standardbank": {
+  "bic": "SBZAZAJJ",
+  "bankNodeId": "standardbank",
+  "edgeNodeId": "standardbank-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "state-employees-cu": {
+  "bic": "SECUUS33",
+  "bankNodeId": "state-employees-cu",
+  "edgeNodeId": "state-employees-cu-agent-node",
+  "jurisdiction": "US"
+ },
+ "state-street": {
+  "bic": "SBOSUS33",
+  "bankNodeId": "state-street",
+  "edgeNodeId": "state-street-agent-node",
+  "jurisdiction": "US"
+ },
+ "swiss-national-bank": {
+  "bic": "SNBZCHZZ",
+  "bankNodeId": "swiss-national-bank",
+  "edgeNodeId": "swiss-national-bank-agent-node",
+  "jurisdiction": "CH"
+ },
+ "td-bank": {
+  "bic": "TDOMCATT",
+  "bankNodeId": "td-bank",
+  "edgeNodeId": "td-bank-agent-node",
+  "jurisdiction": "CA"
+ },
+ "tyme-bank": {
+  "bic": "CBZAZAJJ",
+  "bankNodeId": "tyme-bank",
+  "edgeNodeId": "tyme-bank-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "ubs": {
+  "bic": "UBSWCHZH",
+  "bankNodeId": "ubs",
+  "edgeNodeId": "ubs-agent-node",
+  "jurisdiction": "CH"
+ },
+ "unicredit": {
+  "bic": "UNCRITMM",
+  "bankNodeId": "unicredit",
+  "edgeNodeId": "unicredit-agent-node",
+  "jurisdiction": "IT"
+ },
+ "vale": {
+  "bic": "VALEZZXX",
+  "bankNodeId": "vale",
+  "edgeNodeId": "vale-agent-node",
+  "jurisdiction": "ZA"
+ },
+ "wells-fargo": {
+  "bic": "WFBIUS6S",
+  "bankNodeId": "wells-fargo",
+  "edgeNodeId": "wells-fargo-agent-node",
+  "jurisdiction": "US"
+ },
+ "wise": {
+  "bic": "TRWIGB22",
+  "bankNodeId": "wise",
+  "edgeNodeId": "wise-agent-node",
+  "jurisdiction": "GB"
+ },
+ "zurich-kantonalbank": {
+  "bic": "ZKBKCHZZ",
+  "bankNodeId": "zurich-kantonalbank",
+  "edgeNodeId": "zurich-kantonalbank-agent-node",
+  "jurisdiction": "CH"
+ },
+ "african-bank": {
+  "bic": "AFRCZAJJ"
+ },
+ "bidvest": {
+  "bic": "BIDBZAJJ"
+ },
+ "bni": {
+  "bic": "BNINIDJA"
+ },
+ "bochk": {
+  "bic": "BKCHHKHH"
+ },
+ "capital-one": {
+  "bic": "HIBKUS44"
+ },
+ "central-bank-eswatini": {
+  "bic": "SWAZSZMB"
+ },
+ "central-bank-oman": {
+  "bic": "CBOMOMRU"
+ },
+ "clearbank-europe": {
+  "bic": "CLRBNL2A"
+ },
+ "de-nederlandse-bank": {
+  "bic": "FLORNL2A"
+ },
+ "discovery": {
+  "bic": "DISCZAJJ"
+ },
+ "federal-reserve": {
+  "bic": "FRNYUS33"
+ },
+ "first-abu-dhabi": {
+  "bic": "NBADOMAS"
+ },
+ "grindrod": {
+  "bic": "GRIDZAJJ"
+ },
+ "hamilton-reserve": {
+  "bic": "HAMRKN22"
+ },
+ "hsbc": {
+  "bic": "MIDLGB22"
+ },
+ "ithala": {
+  "bic": "ITHLZAJJ"
+ },
+ "lgt": {
+  "bic": "LGTBLI22"
+ },
+ "lloyds-uk": {
+  "bic": "LOYDGB2L"
+ },
+ "macquarie": {
+  "bic": "MACQAU2S"
+ },
+ "metrobank": {
+  "bic": "MBTCPHMM"
+ },
+ "modhumoti": {
+  "bic": "MODHBDDH"
+ },
+ "pnc": {
+  "bic": "PNCCUS33"
+ },
+ "postbank": {
+  "bic": "POSKZAJJ"
+ },
+ "rmb": {
+  "bic": "FIRNZAJJ"
+ },
+ "sasfin": {
+  "bic": "SASFZAJJ"
+ },
+ "sohar-international": {
+  "bic": "BSOTOMRU"
+ },
+ "truist": {
+  "bic": "TRUSUS33"
+ },
+ "tymebank": {
+  "bic": "CBZAZAJJ"
+ },
+ "ubank": {
+  "bic": "UBANZAJJ"
+ },
+ "us-bancorp": {
+  "bic": "USBKUS44"
+ },
+ "zerobank": {
+  "bic": "ZERMZAJJ"
+ },
+ "zurich-cantonal-bank": {
+  "bic": "ZKBKCHZZ"
+ }
+}
