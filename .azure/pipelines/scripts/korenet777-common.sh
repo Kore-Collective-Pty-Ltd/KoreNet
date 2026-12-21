@@ -94,16 +94,36 @@ pod_image_ids() {
 }
 
 # health_check <url> <name> -> appends result to $HEALTH_RESULTS (name|url|code|ms)
+# Retries with backoff: a rollout-restarted site's ingress endpoint can take
+# tens of seconds to start serving 200 (pod warmup + endpoint propagation).
+# A single-shot probe right after rollout completion flakes the pipeline on
+# an otherwise healthy site (run 133: NCD rollout ROLLOUT_COMPLETE, then the
+# one-shot curl timed out at 000/20s and failed the deploy stage).
+# Only the final outcome is appended to HEALTH_RESULTS so receipt parsing
+# sees one entry per site.
 HEALTH_RESULTS="${HEALTH_RESULTS:-}"
+HEALTH_CHECK_ATTEMPTS="${HEALTH_CHECK_ATTEMPTS:-6}"
+HEALTH_CHECK_DELAY="${HEALTH_CHECK_DELAY:-10}"
 health_check() {
   local url="$1" name="$2"
-  local out code time_total
-  out="$(curl -sk -o /dev/null -w "%{http_code} %{time_total}" --max-time 20 "${url}/health" || echo "000 0")"
-  code="$(echo "${out}" | awk '{print $1}')"
-  time_total="$(echo "${out}" | awk '{print $2}')"
+  local out code time_total i
+  code="000"
+  time_total="0"
+  for ((i = 1; i <= HEALTH_CHECK_ATTEMPTS; i++)); do
+    out="$(curl -sk -o /dev/null -w "%{http_code} %{time_total}" --max-time 20 "${url}/health" || echo "000 0")"
+    code="$(echo "${out}" | awk '{print $1}')"
+    time_total="$(echo "${out}" | awk '{print $2}')"
+    echo "health ${name}: ${code} (${time_total}s) [attempt ${i}/${HEALTH_CHECK_ATTEMPTS}]"
+    if [[ "${code}" == "200" ]]; then
+      HEALTH_RESULTS="${HEALTH_RESULTS}${name}|${url}/health|${code}|${time_total}"$'\n'
+      return 0
+    fi
+    if [[ "${i}" -lt "${HEALTH_CHECK_ATTEMPTS}" ]]; then
+      sleep "${HEALTH_CHECK_DELAY}"
+    fi
+  done
   HEALTH_RESULTS="${HEALTH_RESULTS}${name}|${url}/health|${code}|${time_total}"$'\n'
-  echo "health ${name}: ${code} (${time_total}s)"
-  [[ "${code}" == "200" ]]
+  return 1
 }
 
 site_verdict() {
