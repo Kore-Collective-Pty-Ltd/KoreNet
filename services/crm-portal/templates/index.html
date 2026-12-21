@@ -3052,7 +3052,7 @@ async function renderPayroll() {
   const fundingBalance = fundingExists ? Number(fundingData.balance || 0) : null;
   const fundingCcy = fundingExists ? (fundingData.currency || 'USD') : null;
   const fundingName = fundingExists ? (fundingData.name || 'Payroll Account') : null;
-  const isFunded = fundingExists && fundingBalance >= totalSalary;
+  const isFunded = fundingExists && fundingData.is_funded === true;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const fmtCcy = (v, ccy) => fmtCcyAmt(v, ccy);
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
