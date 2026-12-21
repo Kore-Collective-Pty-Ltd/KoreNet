@@ -23,10 +23,6 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
-from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
-    API_V1,
-    KoreNetClient,
-)
 from gfo36_transaction_parties import party_fields  # noqa: E402
 from gfo36_transaction_parties import (
     payment_reference_row,
@@ -34,13 +30,18 @@ from gfo36_transaction_parties import (
     transaction_column_values,
     transaction_data_payload,
 )
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
 from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
     _bootstrap_auth,
 )
+
+from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
+    API_V1,
+    KoreNetClient,
+)
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 EVIDENCE = (
     REPO

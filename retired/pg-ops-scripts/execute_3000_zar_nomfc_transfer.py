@@ -303,24 +303,24 @@ BEGIN
     SELECT "Balance", "Currency" INTO current_balance, vault_currency
     FROM "Vaults"
     WHERE "Id" = '1560706447';
-    
+
     IF current_balance IS NULL THEN
         RAISE EXCEPTION 'Vault 1560706447 not found';
     END IF;
-    
+
     IF current_balance < 3000.00 THEN
         RAISE EXCEPTION 'Insufficient vault balance. Current: %, Required: 3000.00', current_balance;
     END IF;
-    
+
     IF vault_currency != 'ZAR' THEN
         RAISE EXCEPTION 'Vault currency mismatch. Expected ZAR, got %', vault_currency;
     END IF;
-    
+
     RAISE NOTICE 'Vault validation passed. Current balance: % ZAR', current_balance;
 END $$;
 
 UPDATE "Vaults"
-SET 
+SET
     "Balance" = "Balance" - 3000.00,
     "LastModified" = NOW(),
     "AuditTrail" = COALESCE("AuditTrail", '') || E'\\n' || NOW()::TEXT || ' - NOMFC Transfer: -3000 ZAR to Capitec account 1053597150 (Card 5456 funding)'
@@ -354,7 +354,7 @@ SELECT '========================================' as separator;
 SELECT '✅ SQL TRANSFER EXECUTED SUCCESSFULLY' as status;
 SELECT '========================================' as separator;
 
-SELECT 
+SELECT
     'Vault 1560706447 Balance After Transfer' as info,
     "Balance" as amount,
     "Currency" as currency,
@@ -364,7 +364,7 @@ WHERE "Id" = '1560706447';
 
 SELECT '========================================' as separator;
 
-SELECT 
+SELECT
     'Latest Transaction Record' as info,
     "Id" as transaction_id,
     LEFT("TransactionData", 200) as transfer_details,

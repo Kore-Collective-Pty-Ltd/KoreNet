@@ -8,6 +8,7 @@ import os
 from datetime import datetime
 
 import psycopg2
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 USERNAME = os.getenv("KORENET_DB_USER") or os.getenv("KORENET_PG_USER")

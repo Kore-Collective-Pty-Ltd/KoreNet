@@ -177,10 +177,10 @@ class HistoricalDealImporter:
         require_autonomy(cursor, "import_historical_deals")
         """
         Upsert a treasury transfer record (idempotent)
-        
+
         Args:
             record: Dictionary containing transfer data
-            
+
         Returns:
             True if successful, False otherwise
         """
@@ -232,8 +232,8 @@ class HistoricalDealImporter:
             else:
                 cursor.execute(
                     """
-                        INSERT INTO "TreasuryTransfers" 
-                        ("TransferId", "FromVaultId", "ToRecipientCode", "Amount", "Currency", 
+                        INSERT INTO "TreasuryTransfers"
+                        ("TransferId", "FromVaultId", "ToRecipientCode", "Amount", "Currency",
                          "TransferType", "Status", "ProviderReference", "CreatedAt", "CompletedAt")
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,

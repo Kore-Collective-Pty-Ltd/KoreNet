@@ -23,6 +23,7 @@ from gfo36_transaction_parties import (
     transaction_column_values,
     transaction_data_payload,
 )
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _PG_SECRET_KEYS = (

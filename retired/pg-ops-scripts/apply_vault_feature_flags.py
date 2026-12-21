@@ -603,7 +603,7 @@ def load_config() -> Dict[str, Any]:
 def get_vaults() -> List[Dict[str, Any]]:
     """Get all vaults from database"""
     sql = """
-    SELECT 
+    SELECT
         v."Id",
         v."VaultName",
         v."VaultType",

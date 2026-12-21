@@ -22,6 +22,7 @@ import sys
 from datetime import datetime, timezone
 
 import psycopg2
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 RUNBOOK_ID = "RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"

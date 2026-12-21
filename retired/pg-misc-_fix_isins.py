@@ -16,6 +16,7 @@ import asyncio
 import os
 
 import asyncpg
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 # W26 credential scrub: DSN must come from env / Key Vault â€” no literal fallback.

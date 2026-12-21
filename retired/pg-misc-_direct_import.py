@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 
 import asyncpg
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
