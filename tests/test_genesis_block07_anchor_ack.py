@@ -104,7 +104,9 @@ def test_commitment_helpers_have_no_runtime_entropy(method: str) -> None:
 
 def test_ledger_anchor_hash_uses_only_recorded_inputs() -> None:
     body = _method_body(_source(), "AnchorToLedgerAsync")
-    assert 'ComputeHash($"{request.EpochId}:{request.Layer}:{request.DataHash}")' in body
+    assert (
+        'ComputeHash($"{request.EpochId}:{request.Layer}:{request.DataHash}")' in body
+    )
 
 
 @pytest.mark.parametrize(
@@ -116,7 +118,9 @@ def test_ledger_anchor_hash_uses_only_recorded_inputs() -> None:
         ("GetMoneySupplyLayersAsync", "MoneySupplyLayersQueryRefused"),
     ],
 )
-def test_unpersisted_queries_refuse_without_chain_mutation(method: str, event: str) -> None:
+def test_unpersisted_queries_refuse_without_chain_mutation(
+    method: str, event: str
+) -> None:
     body = _method_body(_source(), method)
     assert "throw new InvalidOperationException(NoPersistedGenesisState)" in body
     assert f'_auditTrail.LogAsync("{event}"' in body
@@ -129,14 +133,18 @@ def test_unpersisted_queries_refuse_without_chain_mutation(method: str, event: s
 def test_health_reports_liveness_without_claiming_production_readiness() -> None:
     body = _method_body(_source(), "GetHealthAsync")
     assert 'new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", false,' in body
-    grpc_source = SERVICE.with_name("GenesisBlock07GrpcService.cs").read_text(encoding="utf-8-sig")
+    grpc_source = SERVICE.with_name("GenesisBlock07GrpcService.cs").read_text(
+        encoding="utf-8-sig"
+    )
     grpc_body = _method_body(grpc_source, "GetHealthStatus")
     assert "ProductionReady = false" in grpc_body
 
 
 def test_http_readiness_is_unavailable_but_liveness_remains_ok() -> None:
     program = SERVICE.parents[1].joinpath("Program.cs").read_text(encoding="utf-8-sig")
-    readiness = program.split('app.MapGet("/health/ready",', 1)[1].split('app.MapGet(', 1)[0]
+    readiness = program.split('app.MapGet("/health/ready",', 1)[1].split(
+        "app.MapGet(", 1
+    )[0]
     assert "Status503ServiceUnavailable" in readiness
     assert "GENESIS_EVIDENCE_UNRESOLVED" in readiness
     assert 'app.MapGet("/health/live", () => Results.Ok(' in program
