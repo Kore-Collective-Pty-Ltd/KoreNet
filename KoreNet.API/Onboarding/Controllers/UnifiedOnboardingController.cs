@@ -78,7 +78,10 @@ namespace KoreNet.API.Onboarding.Controllers
                 return StatusCode(429, new { success = false, message = "Rate limit exceeded" });
 
             if (!await _security.CheckIdempotencyAsync(request.IdempotencyKey))
-                return Conflict(new { success = false, message = "Case already exists for this idempotency key" });
+            {
+                var existingCaseId = await _security.GetIdempotentCaseIdAsync(request.IdempotencyKey);
+                return Conflict(new { success = false, message = "Case already exists for this idempotency key", caseId = existingCaseId });
+            }
 
             // Validate over the canonical form of the payload object exactly as it
             // arrived on the wire — re-serializing the bound model would make validity
@@ -506,6 +509,34 @@ namespace KoreNet.API.Onboarding.Controllers
                     : $"Rollback partially failed at step: {rollbackResult.FailedStep}"
             });
         }
+
+        // CaseIds are composite "{date}/{time}-{guid}" values containing a '/',
+        // which cannot bind to a single {caseId} route segment — such requests fall
+        // through to the YARP /api catch-all and 404 at FastAPI. These split-segment
+        // routes reassemble the id and delegate to the canonical actions.
+        [HttpPost("{caseKey1}/{caseKey2}/submit")]
+        public Task<IActionResult> SubmitCaseSplit(string caseKey1, string caseKey2, [FromBody] SubmitCaseRequest request)
+            => SubmitCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpGet("{caseKey1}/{caseKey2}/status")]
+        public Task<IActionResult> GetStatusSplit(string caseKey1, string caseKey2)
+            => GetStatus($"{caseKey1}/{caseKey2}");
+
+        [HttpPost("{caseKey1}/{caseKey2}/approve")]
+        public Task<IActionResult> ApproveCaseSplit(string caseKey1, string caseKey2, [FromBody] ApproveCaseRequest request)
+            => ApproveCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/negotiate")]
+        public Task<IActionResult> NegotiateCaseSplit(string caseKey1, string caseKey2, [FromBody] NegotiateCaseRequest request)
+            => NegotiateCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/provision")]
+        public Task<IActionResult> ProvisionCaseSplit(string caseKey1, string caseKey2, [FromBody] ProvisionCaseRequest request)
+            => ProvisionCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/rollback")]
+        public Task<IActionResult> RollbackCaseSplit(string caseKey1, string caseKey2, [FromBody] RollbackCaseRequest request)
+            => RollbackCase($"{caseKey1}/{caseKey2}", request);
 
         /// <summary>
         /// Negotiate Cross Integration.

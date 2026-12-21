@@ -283,8 +283,6 @@ node_modules/
 **/dist/
 dist/
 .playwright-mcp/
-*.keystore
-*.jks
 bank_docs_output/
 **/bank_docs_output/
 
@@ -295,7 +293,6 @@ KoreNet-Mobile-APKs-Signed.zip
 # --- logs / certs / scratch / build (newline-clean; existing rules were on a malformed line) ---
 *.log
 *.pem
-*.jks
 _*.log
 _*.txt
 **/build/
@@ -468,3 +465,18 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 .vp-ctx/
 .wave26-ctx/
 .wave27-modctx/
+
+# Repo bloat purge 2026-12-20 — generated artifacts/evidence moved to SharePoint
+# (OneDrive - Kore Collective Pty Ltd/KoreNet-Repo-Purge-20261220)
+/.stubs/
+/artifacts/
+/KoreNet.Krpt.Tests/TestResults/
+/retired/
+/LINGLAN_*.eml
+/ultra_genesis_orchestration_results_*.json
+docs/runbooks/registration/signer/*.exe
+
+# shell-redirect artifacts accidentally committed at repo root
+
+# shell-redirect artifacts accidentally committed at repo root
+%TEMP%*

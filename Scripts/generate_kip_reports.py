@@ -23,7 +23,7 @@ from reportlab.lib.units import mm
 import pandas as pd
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Font
-import PyPDF2
+import pypdf as PyPDF2
 from reportlab.platypus import KeepTogether
 
 

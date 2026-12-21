@@ -12,12 +12,15 @@ The account is paired to a locked XXX-currency placeholder vault and has no
 linked_bank_accounts row. This repoints the pairing at the real ZAR vault and
 creates the missing link, atomically. No balance is written or moved.
 """
+
 import json
 import os
 import sys
 from datetime import datetime, timezone
 
 import psycopg2
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 RUNBOOK_ID = "RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001"
 VAULT_ID = "FNB-ZAR-VAULT-BW-MAIDEN-631431"
@@ -71,6 +74,7 @@ def connect_postgres(raw: str):
 
 
 def main() -> None:
+    require_autonomy(cursor, "rb_fnb_bw_maiden_cheque_pair_sync_001")
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     intent = parameters.get("executionIntentObject") or {}
     expected = {

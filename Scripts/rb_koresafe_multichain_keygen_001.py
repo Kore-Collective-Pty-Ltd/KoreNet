@@ -110,9 +110,18 @@ def tron_address(privkey: bytes) -> str:
 
 
 def btc_addresses(privkey: bytes) -> dict[str, str]:
-    from coincurve import PrivateKey
+    try:
+        from coincurve import PrivateKey
 
-    pub = PrivateKey(privkey).public_key.format(compressed=True)
+        pub = PrivateKey(privkey).public_key.format(compressed=True)
+    except ImportError:
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        priv = ec.derive_private_key(int.from_bytes(privkey, "big"), ec.SECP256K1())
+        pub = priv.public_key().public_bytes(
+            Encoding.X962, PublicFormat.CompressedPoint
+        )
     h160 = ripemd160(hashlib.sha256(pub).digest())
     return {"p2wpkh": p2wpkh(h160), "p2pkh": b58check(b"\x00", h160)}
 

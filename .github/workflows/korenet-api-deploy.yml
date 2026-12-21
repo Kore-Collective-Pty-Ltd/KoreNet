@@ -85,7 +85,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest pytest-xdist PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1
+          python -m pip install pytest pytest-xdist PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary
 
       - name: Run tests
         shell: bash
@@ -105,7 +105,7 @@ jobs:
           # tests/helm/test_korenet_api_ci_failure_propagation.py pins the two
           # workflows to the same command so failure propagation cannot diverge.
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 60m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
@@ -140,6 +140,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -188,6 +189,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

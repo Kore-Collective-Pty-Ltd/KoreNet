@@ -49,9 +49,13 @@ spec:
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: azure-client-id }
+          {{- if ($.Values.workloadIdentity | default dict).enabled }}
+          # Workload identity: DefaultAzureCredential must not see a client secret.
+          {{- else }}
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret }
+          {{- end }}
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING }
@@ -86,9 +90,6 @@ spec:
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef: { name: korenet-postgres-conn, key: ConnectionStrings__FabricDb }
-          - name: KORENET_SQL_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef: { name: korenet-sql-connection, key: KORENET_SQL_CONNECTION_STRING }
           - name: SentinelLedgerFinality__WorkersEnabled
             value: "false"
           - name: HMAC_KEY

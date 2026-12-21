@@ -69,7 +69,7 @@
       "value": 25
     },
     "errorRelayUrl": {
-      "value": "https://mcp-eventbus.korenet.cloud/error-relay"
+      "value": "https://mcp-eventbus-relay.korenet.cloud/error-relay"
     },
     "errorRelayTokenResource": {
       "value": "api://korenet-fleet"

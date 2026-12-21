@@ -11,6 +11,8 @@ from datetime import datetime
 
 import psycopg2
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 
 def get_db_connection():
     """Get PostgreSQL database connection"""
@@ -25,7 +27,7 @@ def get_db_connection():
         try:
             print(f"Trying connection: {conn_str.split('@')[1]}")
             conn = psycopg2.connect(conn_str)
-            print(f"✓ Connected successfully!")
+            print(f"âœ“ Connected successfully!")
             return conn
         except Exception as e:
             print(f"  Failed: {e}")
@@ -35,6 +37,7 @@ def get_db_connection():
 
 
 def deploy_vault_pairings():
+    require_autonomy(cursor, "deploy_vault_pairings_to_postgres")
     """Deploy all vault pairing records to PostgreSQL"""
     print("=" * 80)
     print("Deploying Vault Pairing Records to PostgreSQL Production Database")
@@ -48,7 +51,7 @@ def deploy_vault_pairings():
     ) as f:
         pairings = json.load(f)
 
-    print(f"✓ Loaded {len(pairings)} vault pairing records")
+    print(f"âœ“ Loaded {len(pairings)} vault pairing records")
     print()
 
     print("Connecting to PostgreSQL database...")
@@ -57,20 +60,17 @@ def deploy_vault_pairings():
     print()
 
     print("Checking BankAccountPairings table...")
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'BankAccountPairings'
         );
-    """
-    )
+    """)
     table_exists = cursor.fetchone()[0]
 
     if not table_exists:
-        print("⚠ BankAccountPairings table does not exist. Creating it...")
-        cursor.execute(
-            """
+        print("âš  BankAccountPairings table does not exist. Creating it...")
+        cursor.execute("""
             CREATE TABLE "BankAccountPairings" (
                 "Id" VARCHAR(34) PRIMARY KEY,
                 "VaultId" VARCHAR(34) NOT NULL,
@@ -95,12 +95,11 @@ def deploy_vault_pairings():
                 "MoneyCreationEnabled" BOOLEAN DEFAULT TRUE,
                 "GoldCertificatesEnabled" BOOLEAN DEFAULT TRUE
             );
-        """
-        )
+        """)
         conn.commit()
-        print("✓ Created BankAccountPairings table")
+        print("âœ“ Created BankAccountPairings table")
     else:
-        print("✓ BankAccountPairings table exists")
+        print("âœ“ BankAccountPairings table exists")
     print()
 
     print("Inserting vault pairing records...")
@@ -225,15 +224,15 @@ def deploy_vault_pairings():
     print("=" * 80)
     print("DEPLOYMENT COMPLETE")
     print("=" * 80)
-    print(f"✓ Inserted: {inserted_count} new records")
-    print(f"✓ Updated: {updated_count} existing records")
-    print(f"✓ Total: {inserted_count + updated_count} vault-bank pairings deployed")
+    print(f"âœ“ Inserted: {inserted_count} new records")
+    print(f"âœ“ Updated: {updated_count} existing records")
+    print(f"âœ“ Total: {inserted_count + updated_count} vault-bank pairings deployed")
     print()
 
     print("Verifying deployment...")
     cursor.execute('SELECT COUNT(*) FROM "BankAccountPairings"')
     total_count = cursor.fetchone()[0]
-    print(f"✓ Total records in BankAccountPairings table: {total_count}")
+    print(f"âœ“ Total records in BankAccountPairings table: {total_count}")
 
     cursor.close()
     conn.close()

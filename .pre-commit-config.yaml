@@ -7,6 +7,7 @@ repos:
         # output — CI cmp's them against a fresh build.
         exclude: '^Infrastructure/apim/korenet-api-gateway/generated/'
       - id: trailing-whitespace
+      - id: check-merge-conflict
       - id: check-yaml
         args: ['--allow-multiple-documents']
         exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml|.*\.template\.yaml)$'

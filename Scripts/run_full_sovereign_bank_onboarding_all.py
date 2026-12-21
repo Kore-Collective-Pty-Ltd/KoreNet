@@ -669,7 +669,9 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
 
 def _use_lick_signing(headers: Dict[str, str], path: str) -> bool:
     # Welcome-pack core onboarding must carry LICK through ingress even when JWT is present.
-    if path.startswith("/api/onboard") or path.startswith("/api/intake"):
+    # Open-banking reads also require LICK headers server-side (401 lick_auth_required without them).
+    if (path.startswith("/api/onboard") or path.startswith("/api/intake")
+            or path.startswith("/api/open-banking") or path.startswith("/api/v1/open-banking")):
         return True
     if headers.get("Authorization"):
         return False
@@ -935,17 +937,11 @@ def _institutional_body(bank: Dict[str, Any]) -> Dict[str, Any]:
 
     }
 
-    # Signature interop note: the server-side contract for POST /api/onboard
-    # validates HMAC-SHA256-base64 over its own System.Text.Json re-serialization
-    # of the bound request object — a byte layout no off-platform client can
-    # reproduce (and hex-vs-base64 encoding diverges regardless). The server
-    # explicitly accepts an empty signature (ValidateSignatureAsync returns true
-    # for null/empty) with Bearer JWT authentication still enforced; that is the
-    # designed interop path and the one this script uses. Signing our own
-    # serialization instead guarantees a 401, as evidenced by the failed
-    # SOV-REVERIFY-20261219-DEUTSCHE run (institutionalSubmit: "Invalid payload
-    # signature").
-    body["signature"] = ""
+    # Signature contract (fixed server-side in PR #9390): the server validates
+    # HMAC-SHA256 hex over canonicalize(wire-body-minus-signature) + "\n" +
+    # timestamp, using the LICK HMAC key. _sign_body produces exactly that
+    # signature and _req transmits the canonical bytes it covers.
+    body["signature"] = _sign_body(body, ts)
 
     return body
 
@@ -1089,7 +1085,9 @@ def _unified_case_flow(bank: Dict[str, Any], headers: Dict[str, str]) -> Dict[st
 
     out["createCase"] = r_create
 
-    case_id = (r_create.get("body") or {}).get("caseId") if r_create.get("ok") else None
+    # 409 idempotent replay still returns the existing caseId — reuse it so the
+    # lifecycle steps can proceed against the already-created case.
+    case_id = (r_create.get("body") or {}).get("caseId") if (r_create.get("ok") or r_create.get("status_code") == 409) else None
 
     if not case_id:
 

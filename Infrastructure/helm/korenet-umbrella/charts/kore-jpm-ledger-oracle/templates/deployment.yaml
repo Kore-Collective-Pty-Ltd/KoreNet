@@ -53,11 +53,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- end }}
             {{- range $item := . }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -105,8 +109,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: fabric-pg-connection
-                  key: connectionString
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:

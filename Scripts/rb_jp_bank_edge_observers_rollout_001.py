@@ -29,11 +29,19 @@ DEFAULT_SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 DEFAULT_RESOURCE_GROUP = "rg-korenet-banks-japanwest"
 DEFAULT_CLUSTER_NAME = "aks-korenet-banks-japanwest"
 CHART = Path("Infrastructure/edge-nodes/helm/korenet-edge")
-RELEASE = "korenet-edge"
-DEPLOYMENT = "korenet-edge"
-BANK_SERVER_DEPLOYMENT = "korenet-edge-bank-server"
-BANK_AGENT_DEPLOYMENT = "korenet-edge-bank-agent"
-GATEWAY_DEPLOYMENT = "korenet-edge-gateway"
+
+
+def release_name(bank: str) -> str:
+    """Live JP releases are named edge-<bank>-japanwest (adopted from the
+    original per-bank installs); the SA executor used a flat korenet-edge
+    release name which must not be reused here."""
+    return f"edge-{bank.replace('_', '-')}-japanwest"
+
+
+def deployment_names(bank: str) -> tuple[str, str, str, str]:
+    """fullname = <release>-korenet-edge; sub-charts append their suffix."""
+    base = f"{release_name(bank)}-korenet-edge"
+    return base, f"{base}-bank-server", f"{base}-bank-agent", f"{base}-gateway"
 IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-edge@sha256:[a-f0-9]{64}$")
 BANK_SERVER_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/mcp/bank@sha256:[a-f0-9]{64}$"
@@ -220,12 +228,17 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
     except (OSError, ValueError) as exc:
         raise RuntimeError("AKS returned an invalid encoded kubeconfig") from exc
 
+    # Executor environments run under Workload Identity (AZURE_CLIENT_ID set);
+    # interactive operator runs fall back to the signed-in Azure CLI session.
+    login_mode = (
+        "workloadidentity" if os.environ.get("AZURE_CLIENT_ID") else "azurecli"
+    )
     conversion = run(
         [
             "kubelogin",
             "convert-kubeconfig",
             "--login",
-            "workloadidentity",
+            login_mode,
             "--kubeconfig",
             str(destination),
         ],
@@ -502,7 +515,9 @@ def validate_parameters(
                 f"{bank} bankServerWorkloadIdentityClientId is not a GUID"
             )
         if PLACEHOLDER_RE.search(values["licenseReference"]):
-            raise ValidationError(f"{bank} SARB reference is not verified input")
+            raise ValidationError(
+                f"{bank} regulator reference is not verified input"
+            )
         if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
         if PLACEHOLDER_RE.search(values["sqlUsername"]):
@@ -544,7 +559,7 @@ def helm_arguments(
     if kubeconfig is not None:
         command.extend(["--kubeconfig", str(kubeconfig)])
     command.append("template" if template else "upgrade")
-    command.append(RELEASE)
+    command.append(release_name(bank))
     if not template:
         command.append("--install")
     command.extend(
@@ -593,18 +608,19 @@ def helm_arguments(
         ]
     )
     if not template:
-        command.extend(["--atomic", "--wait", "--timeout", "10m"])
+        command.extend(["--rollback-on-failure", "--wait", "--timeout", "10m"])
     return command
 
 
-def last_revision(namespace: str, kubeconfig: Path) -> int | None:
+def last_revision(bank: str, kubeconfig: Path) -> int | None:
+    namespace, _ = BANKS[bank]
     result = run_helm(
         [
             "helm",
             "--kubeconfig",
             str(kubeconfig),
             "history",
-            RELEASE,
+            release_name(bank),
             "--namespace",
             namespace,
             "--output",
@@ -619,7 +635,9 @@ def last_revision(namespace: str, kubeconfig: Path) -> int | None:
 
 def rollback(updated: list[tuple[str, int | None]], kubeconfig: Path) -> list[str]:
     outcomes: list[str] = []
-    for namespace, revision in reversed(updated):
+    for bank, revision in reversed(updated):
+        namespace, _ = BANKS[bank]
+        release = release_name(bank)
         if revision is None:
             result = run_helm(
                 [
@@ -627,7 +645,7 @@ def rollback(updated: list[tuple[str, int | None]], kubeconfig: Path) -> list[st
                     "--kubeconfig",
                     str(kubeconfig),
                     "uninstall",
-                    RELEASE,
+                    release,
                     "--namespace",
                     namespace,
                 ]
@@ -640,7 +658,7 @@ def rollback(updated: list[tuple[str, int | None]], kubeconfig: Path) -> list[st
                     "--kubeconfig",
                     str(kubeconfig),
                     "rollback",
-                    RELEASE,
+                    release,
                     str(revision),
                     "--namespace",
                     namespace,
@@ -753,10 +771,16 @@ def verify_bank(
     publish_external: bool,
 ) -> dict[str, Any]:
     slug = bank.replace("_", "-")
+    (
+        edge_deployment,
+        bank_server_deployment,
+        bank_agent_deployment,
+        gateway_deployment,
+    ) = deployment_names(bank)
     edge = verify_workload(
         kubeconfig,
         namespace,
-        DEPLOYMENT,
+        edge_deployment,
         f"edge-{slug}-japanwest",
         8443,
         "/health/ready",
@@ -765,7 +789,7 @@ def verify_bank(
     bank_server = verify_workload(
         kubeconfig,
         namespace,
-        BANK_SERVER_DEPLOYMENT,
+        bank_server_deployment,
         f"bank-{slug}-japanwest",
         8080,
         "/readyz",
@@ -774,17 +798,17 @@ def verify_bank(
     bank_agent = verify_workload(
         kubeconfig,
         namespace,
-        BANK_AGENT_DEPLOYMENT,
+        bank_agent_deployment,
         f"agent-{slug}-japanwest",
         8080,
         "/health/ready",
         bank_agent_image,
     )
-    gateway_service = f"{RELEASE}-gateway"
+    gateway_service = f"{gateway_deployment}"
     gateway = verify_workload(
         kubeconfig,
         namespace,
-        GATEWAY_DEPLOYMENT,
+        gateway_deployment,
         gateway_service,
         443,
         "",
@@ -862,7 +886,7 @@ def main() -> int:
 
     repo_root = Path(os.environ.get("REPO_ROOT", Path.cwd())).resolve()
     plans: list[dict[str, object]] = []
-    with tempfile.TemporaryDirectory(prefix="sa-bank-edge-observers-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="jp-bank-edge-observers-") as temporary:
         temp_root = Path(temporary)
         for bank, (namespace, bic) in BANKS.items():
             rendered = run_helm(
@@ -919,13 +943,13 @@ def main() -> int:
             emit(
                 "COMPLETED",
                 correlation_id,
-                "Seven-bank observer rollout dry-run completed",
+                "Four-bank observer rollout dry-run completed",
                 mode="DRY_RUN",
                 plan=plans,
             )
             return 0
 
-        kubeconfig = temp_root / "sa-bank-aks.kubeconfig"
+        kubeconfig = temp_root / "jp-bank-aks.kubeconfig"
         try:
             acquire_aks_user_kubeconfig(kubeconfig)
         except RuntimeError as exc:
@@ -964,7 +988,7 @@ def main() -> int:
         dns_token = ""
         try:
             for bank, (namespace, _) in BANKS.items():
-                previous_revision = last_revision(namespace, kubeconfig)
+                previous_revision = last_revision(bank, kubeconfig)
                 result = run_helm(
                     helm_arguments(
                         repo_root,
@@ -984,7 +1008,7 @@ def main() -> int:
                     raise RuntimeError(
                         f"{bank} Helm rollout failed: {result.stderr[-3000:]}"
                     )
-                updated.append((namespace, previous_revision))
+                updated.append((bank, previous_revision))
                 evidence.append(
                     verify_bank(
                         kubeconfig,
@@ -1032,7 +1056,7 @@ def main() -> int:
             emit(
                 "FAILED",
                 correlation_id,
-                "Seven-bank rollout failed; DNS and updated banks rolled back",
+                "Four-bank rollout failed; DNS and updated banks rolled back",
                 error=str(exc),
                 dnsRollback=dns_rollback,
                 dnsRollbackComplete=dns_rollback_complete,

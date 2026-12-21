@@ -43,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
             Scripts/mqsga
@@ -78,6 +79,7 @@ jobs:
           [[ "$status" == ahead || "$status" == identical ]]
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
             Scripts/mqsga

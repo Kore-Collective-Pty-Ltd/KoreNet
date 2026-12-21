@@ -10,7 +10,7 @@ import sys
 def extract_pdf_text(pdf_path):
     """Try multiple methods to extract PDF text"""
     try:
-        import PyPDF2
+        import pypdf as PyPDF2
 
         with open(pdf_path, "rb") as file:
             reader = PyPDF2.PdfReader(file)

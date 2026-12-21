@@ -11,7 +11,7 @@ ledgerApi:
   image:
     repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
     tag: ''
-    digest: sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b
+    digest: sha256:6dc6d8ed4f4518c8fc9e7771ad7e24c5b3db50360f2f4ef59e68f2e42b6ed38a
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -23,7 +23,7 @@ ledgerApi:
 serviceAccount:
   create: true
   annotations:
-    azure.workload.identity/client-id: 6e421e10-a0d3-4dc0-9cf1-77a3f56bef55
+    azure.workload.identity/client-id: f0970959-e173-4e07-b8df-b48e2bf21460
     azure.workload.identity/use: "true"
   name: ''
 podAnnotations: {}
@@ -100,12 +100,10 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: ASPNETCORE_ENVIRONMENT
-    value: Production
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host

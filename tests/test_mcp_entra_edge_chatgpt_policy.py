@@ -176,11 +176,22 @@ def test_review_required_tools_stay_denied_and_unlisted(tmp_path):
 def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
     def remove_review_tier(raw):
         raw["tiers"].pop("REVIEW_REQUIRED")
+        # Model a legacy file that predates the tier and its assignments.
+        raw["tools"] = {k: v for k, v in raw["tools"].items() if v != "REVIEW_REQUIRED"}
 
     policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
-    name = "fixture.pending_review"
-    assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
-    assert not policy.decide(_call(name)).allowed
+    for name in ("fixture.pending_review", "nodedesk.crossing_evidence", "nodedesk.ledger_sync"):
+        assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
+        assert not policy.decide(_call(name)).allowed
+
+
+def test_dangling_review_assignment_is_invalid(tmp_path):
+    def remove_tier_only(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        raw["tools"]["fixture.pending_review"] = "REVIEW_REQUIRED"
+
+    with pytest.raises(chatgpt_policy.PolicyError, match="unknown tier"):
+        chatgpt_policy.load_policy(_write(tmp_path, remove_tier_only))
 
 
 def _write(tmp_path, mutate):

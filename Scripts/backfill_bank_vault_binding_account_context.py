@@ -24,7 +24,6 @@ import sys
 import uuid
 from typing import Any, Dict, List
 
-import psycopg
 
 CONFIRMATION = "BACKFILL BINDING ACCOUNT CONTEXT"
 DATABASE = "korenet_fabric"
@@ -110,6 +109,16 @@ def main() -> int:
             "status": "REFUSED",
             "correlationId": correlation_id,
             "reason": f"--apply requires --confirm {CONFIRMATION!r}",
+        }))
+        return 2
+
+    try:
+        import psycopg
+    except ImportError:
+        print(json.dumps({
+            "status": "FAILED",
+            "correlationId": correlation_id,
+            "error": "psycopg is required for the database write path",
         }))
         return 2
 

@@ -1,3 +1,4 @@
+using Fabric.Data.Data.Models;
 using Block07.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
