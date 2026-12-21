@@ -580,7 +580,7 @@ def resolve_sql_connection_string() -> str:
     Precedence: KORENET_SQL_CONNECTION_STRING -> SQL_CONNECTION_STRING ->
     ConnectionStrings__SqlConnection / ConnectionStrings__FabricSqlDb /
     ConnectionStrings__KoreNetDb -> SQL_SERVER + SQL_DATABASE pair ->
-    KORENET_PG_CONNECTION_STRING (DEPRECATED; SQL Server shaped values only).
+    KORENET_PG_CONNECTION_STRING is never consulted — PostgreSQL is retired.
     Returns "" when nothing is configured (callers fail closed).
     """
     for key in _SQL_CONNSTRING_ENV_KEYS:
@@ -589,7 +589,9 @@ def resolve_sql_connection_string() -> str:
             return value
     server = os.environ.get("SQL_SERVER", "").strip()
     if not server:
-        return _deprecated_sql_connection_string()
+        # KORENET_PG_CONNECTION_STRING is fully retired: never honoured, not even
+        # as a last-resort alias. Only canonical Azure SQL env vars resolve.
+        return ""
     database = (
         os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
     )
