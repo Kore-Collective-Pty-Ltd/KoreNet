@@ -10,6 +10,8 @@ This script populates:
 
 Run: python3 tools/seed_nostro_and_payments.py
 """
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import hashlib
 import os
