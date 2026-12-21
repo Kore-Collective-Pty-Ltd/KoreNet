@@ -839,9 +839,7 @@ def helm_release_state(
     }
 
 
-def _workloads_ready(
-    context: str, namespace: str, deployment_names: list[str]
-) -> bool:
+def _workloads_ready(context: str, namespace: str, deployment_names: list[str]) -> bool:
     deployments = kubectl_json(context, "get", "deployments", "-n", namespace)
     by_name = {
         item.get("metadata", {}).get("name"): item
