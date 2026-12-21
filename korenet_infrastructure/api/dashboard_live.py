@@ -824,7 +824,7 @@ def _ledger_reporting_snapshot() -> Dict[str, Any]:
             "fabric.settlement_transactions",
             "dbo.settlement_transactions",
         ]
-        posted = _ledger_count(conn, settlement_tables, "gl_posted = 1")
+        posted = _ledger_count(conn, settlement_tables, "gl_posted <> 0")
         settled = _ledger_count(conn, settlement_tables, "settled_at IS NOT NULL")
         synced = _ledger_count(conn, settlement_tables, "reconciled_at IS NOT NULL")
         unmapped = _ledger_count(

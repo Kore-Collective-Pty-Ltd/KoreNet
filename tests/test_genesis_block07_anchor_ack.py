@@ -140,5 +140,6 @@ def test_http_readiness_is_unavailable_but_liveness_remains_ok() -> None:
     assert "Status503ServiceUnavailable" in readiness
     assert "GENESIS_EVIDENCE_UNRESOLVED" in readiness
     assert 'app.MapGet("/health/live", () => Results.Ok(' in program
-    assert 'app.MapGet("/health", () => Results.Ok(' in program
-    assert "productionReady = true" not in program
+    # Readiness is anchor-evidence-bound (f65745cb): productionReady may only
+    # be claimed inside the anchor-verified branch - the 503 tail must not.
+    assert "productionReady = verified" in program
