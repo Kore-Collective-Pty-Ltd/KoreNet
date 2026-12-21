@@ -78070,49 +78070,60 @@ def _get_sa_topology():
     return _sa_topology
 
 
-@app.get("/api/v1/sa-topology/dashboard")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. SA topology surfaces
+# orchestrate infrastructure deployment, vault hydration, and ledger
+# synchronisation across all 18 SA banks; they must never be served without an
+# authenticated, permission-checked principal.
+_satop_auth = app.state.auth_middleware
+
+_SATOP_READ_DEPS = [Depends(_satop_auth.require_permission("payment:read"))]
+_SATOP_WRITE_DEPS = [Depends(_satop_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/sa-topology/dashboard", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_dashboard():
     """SA Bank Topology Deployer dashboard."""
     return _get_sa_topology().get_dashboard()
 
 
-@app.post("/api/v1/sa-topology/deploy")
+@app.post("/api/v1/sa-topology/deploy", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_deploy():
     """Deploy topology to all 18 SA banks."""
     return _get_sa_topology().deploy_topology()
 
 
-@app.post("/api/v1/sa-topology/hydrate")
+@app.post("/api/v1/sa-topology/hydrate", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_hydrate():
     """Hydrate all SA bank vaults."""
     return _get_sa_topology().hydrate_all()
 
 
-@app.post("/api/v1/sa-topology/sync-ledgers")
+@app.post("/api/v1/sa-topology/sync-ledgers", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_sync_ledgers():
     """Sync and merge all ledgers and subledgers."""
     return _get_sa_topology().sync_all_ledgers()
 
 
-@app.post("/api/v1/sa-topology/broadcast-ull")
+@app.post("/api/v1/sa-topology/broadcast-ull", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_broadcast_ull():
     """Broadcast over ULL (Ultra Low Latency)."""
     return _get_sa_topology().broadcast_over_ull()
 
 
-@app.post("/api/v1/sa-topology/execute-full")
+@app.post("/api/v1/sa-topology/execute-full", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_execute_full():
     """Execute full pipeline: deploy → hydrate → sync → broadcast."""
     return _get_sa_topology().execute_full_pipeline()
 
 
-@app.get("/api/v1/sa-topology/nodes")
+@app.get("/api/v1/sa-topology/nodes", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_list_nodes():
     """List all topology nodes."""
     return [n.to_dict() for n in _get_sa_topology().list_nodes()]
 
 
-@app.get("/api/v1/sa-topology/node/{bank_key}")
+@app.get("/api/v1/sa-topology/node/{bank_key}", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_get_node(bank_key: str):
     """Get a specific topology node."""
     node = _get_sa_topology().get_node(bank_key)
@@ -78121,21 +78132,21 @@ async def sa_topology_get_node(bank_key: str):
     return node.to_dict()
 
 
-@app.get("/api/v1/sa-topology/ledger-entries")
+@app.get("/api/v1/sa-topology/ledger-entries", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_ledger_entries(bank_key: str = ""):
     """List ledger entries, optionally filtered by bank."""
     entries = _get_sa_topology().list_ledger_entries(bank_key if bank_key else None)
     return [e.to_dict() for e in entries]
 
 
-@app.get("/api/v1/sa-topology/subledger-entries")
+@app.get("/api/v1/sa-topology/subledger-entries", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_subledger_entries(bank_key: str = ""):
     """List subledger entries, optionally filtered by bank."""
     entries = _get_sa_topology().list_subledger_entries(bank_key if bank_key else None)
     return [e.to_dict() for e in entries]
 
 
-@app.get("/api/v1/sa-topology/ull-broadcasts")
+@app.get("/api/v1/sa-topology/ull-broadcasts", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_ull_broadcasts():
     """List all ULL broadcasts."""
     return [b.to_dict() for b in _get_sa_topology().list_ull_broadcasts()]
