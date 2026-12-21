@@ -172,11 +172,6 @@ EF_PROJECTS = [
         "context": "ReconcileDbContext",
     },
     {
-        "id": "efcore-paymentfinalitydbcontext",
-        "rel_path": "PaymentFinality.Module/PaymentFinality.Module.csproj",
-        "context": "PaymentFinalityDbContext",
-    },
-    {
         "id": "efcore-sentineldbcontext-core",
         "rel_path": "Sentinel.Core/Sentinel.Core.csproj",
         "context": "SentinelDbContext",
@@ -293,6 +288,11 @@ EF_PROJECTS_EXEMPT = {
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
+    # PaymentFinalityDbContext is a backward-compatibility shim subclassing
+    # FabricDbContext (PaymentFinality.Module/Services/PaymentFinalityDbContext.cs).
+    # It has no design-time factory of its own and its migrations are owned by
+    # the Fabric.Data entry; running it separately duplicates the Fabric pass.
+    "PaymentFinality.Module",
     # SQL Server EF Core projects whose migrations are applied by their own
     # service deployment pipelines, not the bulk runner.
     "KoreWorkflow.Fabric.Module",
