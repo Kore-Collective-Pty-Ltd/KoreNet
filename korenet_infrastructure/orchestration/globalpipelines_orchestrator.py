@@ -1375,8 +1375,8 @@ class GlobalPipelinesOrchestrator:
             "causationId": correlation_id,
             "timestampUtc": _now_iso(),
             "cycle": self._cycle_count,
-            "shadowMode": True,
-            "armed": False,
+            "shadowMode": not self._live_effect,
+            "armed": self._live_effect,
             "liveEffect": self._live_effect,
             "moneyDomains": "ARMED_GATED" if self._live_effect else "PROPOSE_ONLY",
             "results": [
@@ -1505,8 +1505,8 @@ class GlobalPipelinesOrchestrator:
             "timestampUtc": _now_iso(),
             "source": "globalpipelines-orchestrator",
             "severity": "HIGH",
-            "shadowMode": True,
-            "armed": False,
+            "shadowMode": not self._live_effect,
+            "armed": self._live_effect,
             "error": error[:1000],
         }
         try:

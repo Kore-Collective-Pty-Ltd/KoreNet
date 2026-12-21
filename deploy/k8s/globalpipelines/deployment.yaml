@@ -85,11 +85,11 @@ spec:
             - name: KORENET_ENVIRONMENT
               value: "Production"
             - name: GLOBALPIPELINES_LIVE_EFFECT
-              value: "false"
+              value: "true"
             - name: GLOBALPIPELINES_CORE_CYCLES
               value: "true"
             - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
-              value: "false"
+              value: "true"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
