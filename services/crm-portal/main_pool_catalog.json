@@ -46721,7 +46721,7 @@
     "holes": []
   },
   "CRM_6201": {
-    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v WHERE v.status = 'ACTIVE' AND v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT', 'VAULT_PAYROLL') ORDER BY CASE WHEN v.vault_type = 'VAULT_PAYROLL' THEN 0 ELSE 1 END, CASE WHEN UPPER(v.currency) = 'USD' THEN 0 ELSE 1 END, v.balance DESC, v.updated_at DESC, v.created_at DESC",
+    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v LEFT JOIN crm.crm_instruments AS i ON i.id = v.instrument_id WHERE v.status = 'ACTIVE' AND (v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') OR (v.vault_type = 'VAULT_PAYROLL' AND i.status = 'ACTIVE' AND (i.instrument_type LIKE 'CARD_%' OR i.instrument_type IN ('ISSUED_CARD', 'VAULT_BINDING')))) ORDER BY CASE WHEN CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END IS NULL THEN 1 ELSE 0 END, CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END, v.updated_at DESC, CASE WHEN v.created_at IS NULL THEN 1 ELSE 0 END DESC, v.created_at DESC",
     "arrays": [],
     "holes": []
   },
@@ -49201,7 +49201,7 @@
     "holes": []
   },
   "CRM_6918": {
-    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v WHERE v.status = 'ACTIVE' AND v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT', 'VAULT_PAYROLL') ORDER BY CASE WHEN v.vault_type = 'VAULT_PAYROLL' THEN 0 ELSE 1 END, CASE WHEN UPPER(v.currency) = 'USD' THEN 0 ELSE 1 END, v.balance DESC, v.updated_at DESC, v.created_at DESC",
+    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v LEFT JOIN crm.crm_instruments AS i ON i.id = v.instrument_id WHERE v.status = 'ACTIVE' AND (v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') OR (v.vault_type = 'VAULT_PAYROLL' AND i.status = 'ACTIVE' AND (i.instrument_type LIKE 'CARD_%' OR i.instrument_type IN ('ISSUED_CARD', 'VAULT_BINDING')))) ORDER BY CASE WHEN CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END IS NULL THEN 1 ELSE 0 END, CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END, v.updated_at DESC, CASE WHEN v.created_at IS NULL THEN 1 ELSE 0 END DESC, v.created_at DESC",
     "arrays": [],
     "holes": []
   },
@@ -49351,7 +49351,7 @@
     "holes": []
   },
   "CRM_8203": {
-    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v WHERE v.status = 'ACTIVE' AND v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT', 'VAULT_PAYROLL') ORDER BY CASE WHEN v.vault_type = 'VAULT_PAYROLL' THEN 0 ELSE 1 END, CASE WHEN UPPER(v.currency) = 'USD' THEN 0 ELSE 1 END, v.balance DESC, v.updated_at DESC, v.created_at DESC",
+    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v LEFT JOIN crm.crm_instruments AS i ON i.id = v.instrument_id WHERE v.status = 'ACTIVE' AND (v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') OR (v.vault_type = 'VAULT_PAYROLL' AND i.status = 'ACTIVE' AND (i.instrument_type LIKE 'CARD_%' OR i.instrument_type IN ('ISSUED_CARD', 'VAULT_BINDING')))) ORDER BY CASE WHEN CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END IS NULL THEN 1 ELSE 0 END, CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END, v.updated_at DESC, CASE WHEN v.created_at IS NULL THEN 1 ELSE 0 END DESC, v.created_at DESC",
     "arrays": [],
     "holes": []
   },
@@ -49468,7 +49468,7 @@
     "holes": []
   },
   "CRM_9528": {
-    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v WHERE v.status = 'ACTIVE' AND v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT', 'VAULT_PAYROLL') ORDER BY CASE WHEN v.vault_type = 'VAULT_PAYROLL' THEN 0 ELSE 1 END, CASE WHEN UPPER(v.currency) = 'USD' THEN 0 ELSE 1 END, v.balance DESC, v.updated_at DESC, v.created_at DESC",
+    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v LEFT JOIN crm.crm_instruments AS i ON i.id = v.instrument_id WHERE v.status = 'ACTIVE' AND (v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') OR (v.vault_type = 'VAULT_PAYROLL' AND i.status = 'ACTIVE' AND (i.instrument_type LIKE 'CARD_%' OR i.instrument_type IN ('ISSUED_CARD', 'VAULT_BINDING')))) ORDER BY CASE WHEN CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END IS NULL THEN 1 ELSE 0 END, CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END, v.updated_at DESC, CASE WHEN v.created_at IS NULL THEN 1 ELSE 0 END DESC, v.created_at DESC",
     "arrays": [],
     "holes": []
   },
@@ -49569,7 +49569,7 @@
     "holes": []
   },
   "CRM_9907": {
-    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v WHERE v.status = 'ACTIVE' AND v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT', 'VAULT_PAYROLL') ORDER BY CASE WHEN v.vault_type = 'VAULT_PAYROLL' THEN 0 ELSE 1 END, CASE WHEN UPPER(v.currency) = 'USD' THEN 0 ELSE 1 END, v.balance DESC, v.updated_at DESC, v.created_at DESC",
+    "sql": "SELECT TOP 1 v.* FROM crm.crm_vaults AS v LEFT JOIN crm.crm_instruments AS i ON i.id = v.instrument_id WHERE v.status = 'ACTIVE' AND (v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') OR (v.vault_type = 'VAULT_PAYROLL' AND i.status = 'ACTIVE' AND (i.instrument_type LIKE 'CARD_%' OR i.instrument_type IN ('ISSUED_CARD', 'VAULT_BINDING')))) ORDER BY CASE WHEN CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END IS NULL THEN 1 ELSE 0 END, CASE WHEN v.vault_type IN ('VAULT_TREASURY', 'TREASURY_VAULT') THEN 0 ELSE 1 END, v.updated_at DESC, CASE WHEN v.created_at IS NULL THEN 1 ELSE 0 END DESC, v.created_at DESC",
     "arrays": [],
     "holes": []
   },

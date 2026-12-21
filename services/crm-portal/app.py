@@ -52,6 +52,10 @@ from import_preflight import (
     require_secondary_schema,
 )
 from import_sources import missing_source_configuration, read_import_sources
+from korenet_auth import (  # noqa: E402 — local module before shared/
+    register_auth,
+    require_role,
+)
 from main_pool_queries import main_query, refuse_main_query, require_main_owner
 from main_schema import require_main_schema
 from oauth_sql_store import SqlOAuthStore
@@ -62,11 +66,6 @@ from pool_path_queries import (
 )
 from sqlserver_store import Pool as SqlServerPool
 from sqlserver_store import bind_values, connection_string
-
-from korenet_auth import (  # noqa: E402 — local module before shared/
-    register_auth,
-    require_role,
-)
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -16827,12 +16826,20 @@ _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 # denominated and best-funded first. Deterministic; no updated_at lottery.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
+    "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "
     "WHERE v.status='ACTIVE' "
-    "AND v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT','VAULT_PAYROLL') "
+    "AND ("
+    "v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') "
+    "OR ("
+    "v.vault_type='VAULT_PAYROLL' "
+    "AND i.status='ACTIVE' "
+    "AND (i.instrument_type LIKE 'CARD_%' "
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING'))"
+    ")"
+    ") "
     "ORDER BY "
-    "CASE WHEN v.vault_type='VAULT_PAYROLL' THEN 0 ELSE 1 END, "
-    "CASE WHEN UPPER(v.currency)='USD' THEN 0 ELSE 1 END, "
-    "v.balance DESC NULLS LAST, v.updated_at DESC NULLS LAST, v.created_at DESC "
+    "CASE WHEN v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') THEN 0 ELSE 1 END, "
+    "v.updated_at DESC NULLS LAST, v.created_at DESC "
     "LIMIT 1"
 )
 
