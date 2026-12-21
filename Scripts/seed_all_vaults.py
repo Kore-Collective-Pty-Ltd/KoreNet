@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import korenet_mssql  # noqa: E402
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 try:
