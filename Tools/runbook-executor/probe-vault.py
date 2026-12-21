@@ -1,4 +1,4 @@
-import sys, json, time, hmac, hashlib, base64, os
+import sys, json, time, hmac, hashlib, base64, os, secrets
 sys.path.insert(0, "/app/Scripts")
 sys.path.insert(0, "/var/lib/runbook-executor/evidence/_pyfix")
 import urllib.request
@@ -10,7 +10,9 @@ try:
 except Exception:
     key_bytes = key.encode()
 ts = str(int(time.time()))
-nonce = hashlib.sha256(ts.encode()).hexdigest()[:32]
+# cryptographically unique per request: fresh CSPRNG nonce so parallel/retry
+# dispatches never collide in the server replay cache and nonces are unguessable
+nonce = secrets.token_hex(16)
 signer = "devin-omega777-authority"
 signed = f"|{ts}|{nonce}|{signer}"
 sig = base64.b64encode(hmac.new(key_bytes, signed.encode(), hashlib.sha256).digest()).decode()
