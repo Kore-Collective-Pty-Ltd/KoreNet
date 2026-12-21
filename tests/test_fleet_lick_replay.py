@@ -119,3 +119,54 @@ def test_store_outage_fails_open_but_hmac_floor_remains():
     # Transient store failure must not take the fleet down; timestamp+HMAC
     # validation still applies upstream of this check.
     assert svc.consume_fleet_lick_signature("77cd" * 16) is True
+
+
+def test_sql_store_duplicate_key_integrity_error_is_replay(monkeypatch):
+    """A losing concurrent insert is a replay, not a store outage.
+
+    SQL Server raises SQLSTATE 23000 when the primary key closes the
+    check-then-insert race. The auth service intentionally fails open on
+    store outages, so consume_fleet_lick_sig must translate that integrity
+    violation to False rather than letting it escape as an exception.
+    """
+    from contextlib import contextmanager
+
+    from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
+
+    db = object.__new__(KoreNetSqlDatabase)
+    db._sql_available = True
+
+    class FakeIntegrityError(Exception):
+        pass
+
+    class DuplicateCursor:
+        rowcount = 0
+
+        def execute(self, sql, params=None):
+            if "INSERT INTO fleet_lick_replay" in sql:
+                raise FakeIntegrityError("23000", "duplicate key")
+            return self
+
+    class DuplicateConnection:
+        def cursor(self):
+            return DuplicateCursor()
+
+        def commit(self):
+            pass
+
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    @contextmanager
+    def fake_connect():
+        yield DuplicateConnection()
+
+    monkeypatch.setattr(db, "_connect", fake_connect)
+    monkeypatch.setattr(
+        db, "_exec", lambda cur, sql, params=(): cur.execute(sql, params)
+    )
+
+    assert db.consume_fleet_lick_sig("ab12" * 16, ttl_seconds=600) is False

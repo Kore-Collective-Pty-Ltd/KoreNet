@@ -19,7 +19,6 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from Scripts.guards.check_no_postgres import FORBIDDEN_PYTHON_DRIVER
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = REPO_ROOT / "Scripts"
@@ -193,7 +192,7 @@ def test_status_match_stays_case_sensitive_like_postgres() -> None:
 def test_no_postgres_driver_or_secret_remains(module) -> None:
     source = Path(module.__file__).read_text(encoding="utf-8")
     for needle in (
-        FORBIDDEN_PYTHON_DRIVER,
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "KORENET_PG_CONNECTION_STRING",

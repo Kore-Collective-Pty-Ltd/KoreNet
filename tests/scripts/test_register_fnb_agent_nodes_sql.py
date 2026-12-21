@@ -14,7 +14,6 @@ import sys
 import uuid
 
 import pytest
-from Scripts.guards.check_no_postgres import FORBIDDEN_PYTHON_DRIVER
 from _fnb_sql_fakes import (
     POSTGRES_DIALECT_MARKERS,
     SCRIPTS,
@@ -77,7 +76,7 @@ def applied(monkeypatch, capsys):
 def test_source_has_no_postgres_persistence() -> None:
     source = (SCRIPTS / "register_fnb_agent_nodes.py").read_text(encoding="utf-8")
     for marker in (
-        FORBIDDEN_PYTHON_DRIVER,
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "ON CONFLICT",

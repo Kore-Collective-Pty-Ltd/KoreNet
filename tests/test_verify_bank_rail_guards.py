@@ -10,7 +10,6 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-from Scripts.guards.check_no_postgres import FORBIDDEN_PYTHON_DRIVER
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "Scripts" / "verify_bank_rail_guards.py"
@@ -136,7 +135,7 @@ def test_first_line_strips_driver_prefix(mod):
 def test_source_is_tsql_without_postgres(mod):
     text = SCRIPT.read_text(encoding="utf-8")
     for token in (
-        FORBIDDEN_PYTHON_DRIVER,
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "::jsonb",

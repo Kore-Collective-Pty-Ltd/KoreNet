@@ -1953,13 +1953,25 @@ class KoreNetSqlDatabase:
                     "DELETE FROM fleet_lick_replay WHERE first_seen < %s",
                     (cutoff_iso,),
                 )
-                ins = self._exec(
-                    cur,
-                    "INSERT INTO fleet_lick_replay (sig_hash, first_seen) "
-                    "SELECT %s, %s WHERE NOT EXISTS "
-                    "(SELECT 1 FROM fleet_lick_replay WHERE sig_hash = %s)",
-                    (sig_hash, now_iso, sig_hash),
-                )
+                try:
+                    ins = self._exec(
+                        cur,
+                        "INSERT INTO fleet_lick_replay (sig_hash, first_seen) "
+                        "SELECT %s, %s WHERE NOT EXISTS "
+                        "(SELECT 1 FROM fleet_lick_replay WHERE sig_hash = %s)",
+                        (sig_hash, now_iso, sig_hash),
+                    )
+                except Exception as exc:
+                    # Concurrent first-use inserts can both pass the NOT EXISTS
+                    # check before either transaction commits. The primary key
+                    # then makes the loser raise SQLSTATE 23000 (SQL Server
+                    # 2627/2601). That loser is a replay by definition: the
+                    # signature hash is already present, so it must be consumed
+                    # rather than surfaced as a store error (the auth layer
+                    # intentionally fails open on store errors).
+                    if exc.args and str(exc.args[0]) == "23000":
+                        return False
+                    raise
                 return (ins.rowcount or 0) > 0
         mem = self._mem.fleet_lick_replay
         for key, seen in list(mem.items()):

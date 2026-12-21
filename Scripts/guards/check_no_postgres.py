@@ -46,15 +46,10 @@ ALLOWED_PREFIXES = (
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
 ALLOWED_CONTENT_MARKERS = ("blockscout", "Blockscout", "BLOCKSCOUT")
 
-# Shared deny-list identifiers. Negative tests import these rather than
-# introducing forbidden provider literals into application/test sources.
-FORBIDDEN_PYTHON_DRIVER = "psycopg"
-LEGACY_DATABASE_PORT = 5432
-
 PATTERNS = [
     (re.compile(r"Npgsql"), "Npgsql/.NET PG driver"),
     (re.compile(r"EntityFrameworkCore\.PostgreSQL"), "EF Core PG provider"),
-    (re.compile(rf"\b{FORBIDDEN_PYTHON_DRIVER}2?\b"), "psycopg Python driver"),
+    (re.compile(r"\bpsycopg2?\b"), "psycopg Python driver"),
     (re.compile(r"\basyncpg\b"), "asyncpg Python driver"),
     (re.compile(r'"pg"\s*:'), "pg npm dependency"),
     (re.compile(r"postgres\.database\.azure\.com"), "Azure PG hostname"),
@@ -62,7 +57,7 @@ PATTERNS = [
     (re.compile(r"\bPGHOST\b|\bPGPASSWORD\b|\bPGDATABASE\b"), "PG_* env var"),
     (re.compile(r"\bPOSTGRES_(HOST|PORT|DB|USER|PASSWORD)\b"), "POSTGRES_ env var"),
     (re.compile(r"Host=[^;\s]*postgres", re.I), "PG connstring host"),
-    (re.compile(rf"port[=: ]+{LEGACY_DATABASE_PORT}\b|Port={LEGACY_DATABASE_PORT}|:{LEGACY_DATABASE_PORT}"), "port 5432"),
+    (re.compile(r"port[=: ]+5432\b|Port=5432|:5432"), "port 5432"),
     (re.compile(r"korenet-postgresql"), "in-cluster PG service"),
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
 ]
