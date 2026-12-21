@@ -2380,7 +2380,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'treasury.transaction_status', 'treasury.finality_status',
+    'treasury.transaction_status',
     'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
