@@ -1,0 +1,21 @@
+{
+ "phase": "record",
+ "debtorVaultId": "STD-TREASURY-ZAR",
+ "debtorAccount": "421058796",
+ "debtorBic": "SBZAZAJJ",
+ "currency": "ZAR",
+ "submissionRoute": "SIRESS_SAMOS",
+ "statementEvidenceSha256": "74f121ee32b1f2e359101522f8be2f5193bf253a661e400168b3ee69d37c91d7",
+ "beneficiaryVerificationRef": "deliverables/sbukoacres-evidence/SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf",
+ "instructionFingerprint": "e31008fc49753aebbb42ba388963c11417231e19e896b152dc2220273ae09a59",
+ "fxHandling": "ZAR debtor, SZL beneficiary credited at par under CMA via SIRESS/SAMOS",
+ "legs": [
+  {
+   "amount": "500000000",
+   "uetr": "f9900081-9568-4dd9-aa84-c00eeb6572c3",
+   "koreId": "KORE-SBUKO-FUND-500M-001",
+   "remittanceInformation": "SBUKO-FUND-01"
+  }
+ ],
+ "execute": false
+}

@@ -346,7 +346,7 @@ doc.build(story)
 print(f"Generated Final Bank Confirmation: {bank_path}")
 
 # ============ CONSOLIDATED PACK ============
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 
 # Find all generated PDFs
 kip_pdfs = [

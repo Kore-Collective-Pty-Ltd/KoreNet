@@ -185,7 +185,7 @@ def build_kip_pack(
         if append_pdfs:
             extras = [p for p in append_pdfs if p and os.path.exists(p)]
             if extras:
-                from PyPDF2 import PdfMerger
+                from pypdf import PdfWriter as PdfMerger
 
                 merged_path = pdf_path + ".merged.pdf"
                 merger = PdfMerger()
