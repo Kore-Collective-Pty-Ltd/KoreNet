@@ -27,8 +27,8 @@ from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
     API_V1,
     KoreNetClient,
 )
+from gfo36_transaction_parties import party_fields  # noqa: E402
 from gfo36_transaction_parties import (
-    party_fields,  # noqa: E402
     payment_reference_row,
     settlement_party_row,
     transaction_column_values,

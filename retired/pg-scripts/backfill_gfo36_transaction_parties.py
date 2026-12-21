@@ -15,8 +15,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
+from gfo36_transaction_parties import CORRELATION_ID  # noqa: E402
 from gfo36_transaction_parties import (
-    CORRELATION_ID,  # noqa: E402
     GFO36_PAYMENTS,
     payment_reference_row,
     settlement_party_row,
