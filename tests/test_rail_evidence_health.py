@@ -633,6 +633,76 @@ def test_pacs008_generate_rejects_invalid_body_with_422() -> None:
     assert response.json()["detail"]["error"] == "INVALID_PACS008_REQUEST"
 
 
+def test_iban_transfer_rejects_invalid_amount_with_422() -> None:
+    from korenet_infrastructure.api.rails_router import transfer_router
+
+    app = FastAPI()
+    app.include_router(transfer_router)
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/Transfer/iban-transfer",
+        json={"Amount": "not-a-number", "BeneficiaryIban": "DE89370400440532013000"},
+    )
+
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["detail"]["error"] == "INVALID_IBAN_TRANSFER_REQUEST"
+    assert "Amount" in body["detail"]["message"]
+
+
+def test_iban_transfer_maps_upstream_transport_failure_to_502(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    import korenet_infrastructure.api.korenet_upstream_proxy as proxy_module
+    from korenet_infrastructure.api.rails_router import transfer_router
+
+    async def failing_proxy(*args: Any, **kwargs: Any) -> Any:
+        raise httpx.ConnectError("connection refused")
+
+    monkeypatch.setattr(proxy_module, "proxy_to_korenet_api", failing_proxy)
+
+    app = FastAPI()
+    app.include_router(transfer_router)
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/Transfer/iban-transfer",
+        json={"Amount": 10.0, "BeneficiaryIban": "DE89370400440532013000"},
+    )
+
+    assert response.status_code == 502, response.text
+    assert response.json()["detail"]["error"] == "IBAN_TRANSFER_UPSTREAM_UNREACHABLE"
+
+
+def test_iban_transfer_maps_upstream_timeout_to_503(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    import korenet_infrastructure.api.korenet_upstream_proxy as proxy_module
+    from korenet_infrastructure.api.rails_router import transfer_router
+
+    async def timing_out_proxy(*args: Any, **kwargs: Any) -> Any:
+        raise httpx.ReadTimeout("upstream timed out")
+
+    monkeypatch.setattr(proxy_module, "proxy_to_korenet_api", timing_out_proxy)
+
+    app = FastAPI()
+    app.include_router(transfer_router)
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/Transfer/iban-transfer",
+        json={"Amount": 10.0, "BeneficiaryIban": "DE89370400440532013000"},
+    )
+
+    assert response.status_code == 503, response.text
+    assert response.json()["detail"]["error"] == "IBAN_TRANSFER_UPSTREAM_TIMEOUT"
+
+
 class CountingEvidenceDb(FakeEvidenceDb):
     def __init__(self) -> None:
         super().__init__()
