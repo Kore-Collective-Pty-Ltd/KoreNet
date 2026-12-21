@@ -729,6 +729,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService,
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CanonicalAtomicSettlementService, CanonicalAtomicSettlementImplementation>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddHttpClient("SettlementGateway", client =>
@@ -1543,6 +1544,19 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var ledgerOpts = new KoreChainOptions();
+    cfg.GetSection("KoreChain").Bind(ledgerOpts);
+    return ledgerOpts;
+});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient<global::KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, global::KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
