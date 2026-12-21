@@ -11,6 +11,7 @@ ledgerApi:
   image:
     repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
     tag: ''
+    digest: sha256:6dc6d8ed4f4518c8fc9e7771ad7e24c5b3db50360f2f4ef59e68f2e42b6ed38a
     pullPolicy: IfNotPresent
   resources:
     limits:
