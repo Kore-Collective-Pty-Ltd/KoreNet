@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-SA-BANK-EDGE-ALL-RECONCILE-001",
+  "correlationId": "c49078cc-6fce-4ffa-b521-b7d73caf3166",
+  "parametersSha256": "74e444ce54f763623002a7bdc91ed134471a505b90ac2402b7fb5a5db2434972",
+  "nonce": "2s0tOnHZWQrNoeEb1wZfAvedWQ4mi7Hp",
+  "issuedAt": "2026-12-20T19:02:59.414Z",
+  "expiresAt": "2026-12-20T19:06:59.414Z",
+  "signature": "S0UrJ7Hjtr4S7hKkZny8G26uGA5LZfin3/ImmTt2kyE2Mp8F900Z7Ksn7gypAf7fLR3SZqNDyKdW4Bs61e8EYLAfGHPy2i05PQKQhkypwSa6IdQz/FRwm1upNC3SJ8UAp8vMTQ4mo/oz1u+8++RVyZyT+Pixcyfjknt99M4WzpnlabDgb+iy0L1CrALyEC26I+28G5Tn8WY/dIOiBXDqMEZe/nMXd5z31MVcdustYdIL698kcjM1px5WYwNve6jba5bWBAQ+w/mwm+zUJsuj2yjcPnuSawIBwtG1PKp3hrrGKH2sc28eT2r1b+K2EWH1GMCR7ON0t6OVakhyDDkDCUewp6pmwc1T2pSAycnvHpKOp0/xHyLnA4EPp8bgdr/mq9FjP1j/9/QHRZXGJ4nfFVGI5azlsP/xPn6K+JGxdFfv9ez0pAFhEYXaw8vWFeOJg9nxYFElWmNYIqOeuB5JdM92xJdlIEiWI56oa0ujmVN5hJ7AZcZgCnm/XGTNxouc"
+}

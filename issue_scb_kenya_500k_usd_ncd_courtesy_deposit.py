@@ -71,7 +71,7 @@ except ImportError:
     print("Warning: ReportLab not available - PDF generation will be limited")
 
 try:
-    from PyPDF2 import PdfMerger
+    from pypdf import PdfWriter as PdfMerger
     MERGER_AVAILABLE = True
 except ImportError:
     MERGER_AVAILABLE = False
