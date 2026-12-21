@@ -1,0 +1,55 @@
+# KoreSafe wallet — Bryan Maiden / Infinity (ERC20 + TRC20 + BTC)
+# Owner instruction 2026-12-19: new KoreSafe wallet with all three addresses,
+# paired to the owner's Infinity vault.
+#
+# Addresses are PENDING until RB-KORESAFE-MULTICHAIN-KEYGEN-001 executes and the
+# owner seals its binding proposal here. No secret material ever lives in this file.
+wallet:
+  walletId: "KORESAFE-BWMAIDEN-INF-20261219"
+  walletName: "KoreSafe - Bryan Maiden Infinity Wallet"
+  walletType: "SOVEREIGN_CUSTODY"
+  provider: "KoreSafe"
+  ownerEntity: "Bryan Maiden (owner)"
+  custody:
+    model: "Key Vault secrets - same policy as genesis signers"
+    keygenRunbook: "RB-KORESAFE-MULTICHAIN-KEYGEN-001"
+    keygenExecutedUtc: null
+    kvSecrets:
+      evm: "KORESAFE-BWMAIDEN-INF-20261219-evm"
+      tron: "KORESAFE-BWMAIDEN-INF-20261219-tron"
+      btc: "KORESAFE-BWMAIDEN-INF-20261219-btc"
+    keygenEvidence: null
+  addresses:
+    ethereum:
+      chain: "ethereum-mainnet"
+      standard: "ERC20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+    tron:
+      chain: "tron-mainnet"
+      standard: "TRC20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+    bitcoin:
+      chain: "bitcoin-mainnet"
+      asset: "BTC"
+      deposit: "PENDING_KEYGEN"          # P2WPKH native segwit
+      depositLegacy: "PENDING_KEYGEN"    # P2PKH
+  balances:
+    # Zero until on-chain deposits are observed — never pre-credited.
+    USDT_ERC20: 0
+    USDT_TRC20: 0
+    BTC: 0
+  status: "PENDING_KEYGEN - awaiting CONFIRM RUNBOOK EXECUTION: RB-KORESAFE-MULTICHAIN-KEYGEN-001"
+
+pairing:
+  vaultId: "KORE-VLT-INFINITY-F41C8DB1"     # "Bryan Maiden Infinity Account" (KoreVaults, ZAR)
+  state: "PAIRING-PROPOSED"
+  sealRequired: "owner seal after keygen binding"
+  notes: >-
+    Pairing links custody records only; it grants no balance and moves no funds.
+    The Infinity vault is ZAR (Standard Bank SBZAZAJJ, NOSTRO-STD-ZAR-002) and on
+    2026-12-19 reported R708,937,444.46 with total_received=0 and
+    total_operations=0. It holds no USDT or BTC, so it cannot fund this wallet
+    directly. Not a CSRB vault: CSRB ALLOC-106 belongs to "Infinity Foundation"
+    and is already paired to JPMorgan.

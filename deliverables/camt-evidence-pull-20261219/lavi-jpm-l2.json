@@ -1,0 +1,17 @@
+{
+ "success": true,
+ "artifacts": [
+  {
+   "artifactId": "ART-XNG-MXKGQILN-ED7F039C",
+   "artifactType": "ACCOUNT_STATEMENT",
+   "transactionId": "XNG-MXKGQILN-ED7F039C",
+   "contentType": "application/json",
+   "content": "{\"success\": true, \"transactionId\": \"XNG-MXKGQILN-ED7F039C\", \"postingState\": \"POSTED\", \"postedAt\": \"2026-12-12T13:43:15.1760128\", \"postedAmount\": 77777.77, \"currency\": \"USD\", \"postingId\": \"POST-20261212134315-A420505B\", \"vaultId\": \"CHASUS33-TENANT-ACC-KORENET-NOSTRO-USD\"}",
+   "retrievedAt": "2026-12-19T10:22:33.839320+00:00",
+   "metadata": {
+    "postingId": "POST-20261212134315-A420505B",
+    "vaultId": "CHASUS33-TENANT-ACC-KORENET-NOSTRO-USD"
+   }
+  }
+ ]
+}

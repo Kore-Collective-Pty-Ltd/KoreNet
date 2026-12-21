@@ -513,3 +513,8 @@ live-transaction-dashboard/
 global_sovereign_binder_output
 global_sovereign_binder_output/
 .acr-signoff-ctx
+.acr
+.tmp-work
+.tmp
+.wt-*
+logs

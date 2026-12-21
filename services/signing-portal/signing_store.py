@@ -235,7 +235,12 @@ class EnvelopeStore:
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
         quorum_size: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
     ) -> Dict[str, Any]:
+        if idempotency_key is not None and (
+            not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key.strip()) <= 200
+        ):
+            raise StoreError("idempotency_key must contain 1 to 200 characters")
         subject = (subject or "").strip()
         if not subject:
             raise StoreError("envelope subject is required")
@@ -304,8 +309,25 @@ class EnvelopeStore:
                 method=creator_signature.get("method"),
             )
 
+        if idempotency_key is not None:
+            envelope["submissionKey"] = _sha256_text(actor + "\n" + idempotency_key.strip())
+            envelope["submissionDigest"] = _sha256_text(json.dumps({
+                "subject": subject,
+                "payload": payload,
+                "message": envelope["message"],
+                "createdBy": envelope["createdBy"],
+                "signers": norm_signers,
+                "quorumSize": envelope.get("quorumSize"),
+                "creatorSignature": creator_signature,
+            }, sort_keys=True, separators=(",", ":")))
         with _LOCK, self._write_lock():
             doc = self._read()
+            if idempotency_key is not None:
+                for existing in doc["envelopes"].values():
+                    if existing.get("submissionKey") == envelope["submissionKey"]:
+                        if existing.get("submissionDigest") != envelope["submissionDigest"]:
+                            raise StoreError("idempotency key already used with a different request")
+                        return existing
             doc["envelopes"][envelope["id"]] = envelope
             self._write(doc)
         log.info(

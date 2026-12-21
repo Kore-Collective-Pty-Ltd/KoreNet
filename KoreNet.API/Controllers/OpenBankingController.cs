@@ -820,6 +820,7 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" },
                 new { code = "TRWIGB22", name = "Wise Payments Limited", country = "GB", routing = "23-08-01" },
                 new { code = "REVOGB21", name = "Revolut Ltd", country = "GB", routing = "REVO-001" },
+                new { code = "SMBCJPJT", name = "Sumitomo Mitsui Banking Corporation", country = "JP", routing = "0009" },
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 

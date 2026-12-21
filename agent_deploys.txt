@@ -1,52 +1,95 @@
-korenet abn-amro-agent-node
-korenet absa-agent-node
-korenet absa-uganda-agent-node
-korenet african-bank-agent-node
-korenet anz-agent-node
-korenet bank-of-america-agent-node
-korenet bank-of-china-agent-node
-korenet bank-of-uganda-agent-node
-korenet barclays-agent-node
-korenet bdo-agent-node
-korenet bidvest-agent-node
-korenet bny-mellon-agent-node
-korenet capitec-agent-node
-korenet citibank-ny-agent-node
-korenet citibank-uganda-agent-node
-korenet commonwealth-bank-agent-node
-korenet deutsche-bank-agent-node
-korenet dfcu-uganda-agent-node
-korenet discovery-agent-node
-korenet emirates-nbd-agent-node
-korenet eml-mutual-agent-node
-korenet equity-uganda-agent-node
-korenet grindrod-agent-node
-korenet hsbc-hong-kong-agent-node
-korenet hsbc-uk-agent-node
-korenet ing-agent-node
-korenet investec-agent-node
-korenet ithala-agent-node
-korenet jpmorgan-agent-node
-korenet lloyds-agent-node
-korenet mercantile-agent-node
-korenet metrobank-agent-node
-korenet mizuho-agent-node
-korenet mufg-agent-node
-korenet nedbank-agent-node
-korenet rabobank-agent-node
-korenet rbc-agent-node
-korenet rmb-agent-node
-korenet sarb-agent-node
-korenet sasfin-agent-node
-korenet smbc-agent-node
-korenet stanbic-uganda-agent-node
-korenet standardbank-agent-node
-korenet stanlib-agent-node
-korenet td-bank-agent-node
-korenet truist-agent-node
-korenet tymebank-agent-node
-korenet ubank-agent-node
-korenet ubs-agent-node
-korenet wells-fargo-agent-node
-korenet westpac-agent-node
-korenet zurich-kantonalbank-agent-node
+default|adcb-agent-node
+default|bangladesh-bank-agent-node
+default|bank-of-ceylon-london-agent-node
+default|bni-agent-node
+default|bochk-agent-node
+default|boj-agent-node
+default|capital-one-agent-node
+default|central-bank-eswatini-agent-node
+default|central-bank-oman-agent-node
+default|central-bank-uae-agent-node
+default|charles-schwab-agent-node
+default|citibank-agent-node
+default|clearbank-europe-agent-node
+default|de-nederlandse-bank-agent-node
+default|deutsche-bank-deutdeff-agent-node
+default|deutsche-bundesbank-agent-node
+default|dev-bank-maldives-agent-node
+default|ecb-agent-node
+default|federal-reserve-agent-node
+default|first-abu-dhabi-agent-node
+default|global-bank-commerce-agent-node
+default|goldman-sachs-agent-node
+default|hamilton-reserve-agent-node
+default|hsbc-agent-node
+default|idbi-agent-node
+default|lgt-agent-node
+default|lloyds-uk-agent-node
+default|macquarie-agent-node
+default|morgan-stanley-agent-node
+default|pnc-agent-node
+default|raiffeisenbank-oberland-agent-node
+default|revolut-agent-node
+default|sohar-international-agent-node
+default|standard-bank-eswatini-agent-node
+default|state-street-agent-node
+default|us-bancorp-agent-node
+default|zurich-cantonal-bank-agent-node
+korenet|abn-amro-agent-node
+korenet|absa-uganda-agent-node
+korenet|anz-agent-node
+korenet|bai-angola-agent-node
+korenet|bank-of-america-agent-node
+korenet|bank-of-china-agent-node
+korenet|bank-of-uganda-agent-node
+korenet|barclays-agent-node
+korenet|bdo-agent-node
+korenet|bim-mozambique-agent-node
+korenet|bml-maldives-agent-node
+korenet|bny-mellon-agent-node
+korenet|capitec-agent-node
+korenet|charles-schwab-ny-agent-node
+korenet|cibc-agent-node
+korenet|citibank-ny-agent-node
+korenet|citibank-uganda-agent-node
+korenet|clearstream-agent-node
+korenet|commonwealth-bank-agent-node
+korenet|csob-sk-agent-node
+korenet|deutsche-bank-agent-node
+korenet|dfcu-uganda-agent-node
+korenet|ecobank-togo-agent-node
+korenet|efg-agent-node
+korenet|emirates-islamic-agent-node
+korenet|emirates-nbd-agent-node
+korenet|equity-uganda-agent-node
+korenet|euroclear-agent-node
+korenet|fnb-bank-agent-node
+korenet|fnb-botswana-agent-node
+korenet|fnb-namibia-agent-node
+korenet|hsbc-hong-kong-agent-node
+korenet|hsbc-uk-agent-node
+korenet|ing-agent-node
+korenet|investec-agent-node
+korenet|jpmorgan-agent-node
+korenet|lloyds-agent-node
+korenet|mashreq-agent-node
+korenet|mcb-mauritius-agent-node
+korenet|metrobank-agent-node
+korenet|mizuho-agent-node
+korenet|modhumoti-agent-node
+korenet|mufg-agent-node
+korenet|national-bank-canada-agent-node
+korenet|rabobank-agent-node
+korenet|rbc-agent-node
+korenet|rbz-agent-node
+korenet|sarb-agent-node
+korenet|sgbd-agent-node
+korenet|smbc-agent-node
+korenet|stanbic-uganda-agent-node
+korenet|stanbic-zambia-agent-node
+korenet|td-bank-agent-node
+korenet|truist-agent-node
+korenet|ubs-agent-node
+korenet|wells-fargo-agent-node
+korenet|westpac-agent-node
+korenet|zurich-kantonalbank-agent-node

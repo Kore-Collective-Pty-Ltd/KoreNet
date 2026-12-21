@@ -1,0 +1,104 @@
+# Virginia Assembly Credit Union — Truist Bank beneficiary record
+# Source: owner-supplied coordinates pasted in chat 2026-12-19 ("onboard and register").
+#
+# Recorded AS SUPPLIED under owner instruction. Values are NOT corrected —
+# discrepancies are listed under riskFlags / evidence.inconsistencies.
+# Bank-side and counterparty verification are OUTSTANDING (same posture as the
+# Lead Bank / SGBD / EFG / Bancaja precedents). Per the Beneficiary Registration
+# SOP (docs/treasury/Beneficiary-Registration-Form.md) this beneficiary may not be
+# used on a live payment, nor loaded into the DB master file, until maker/checker
+# verification is complete.
+
+beneficiaryId: BEN-TRUIST-1470016264113
+beneficiaryRef: TRUIST-1470016264113-VIRGINIA-ASSEMBLY-CU
+status: PENDING_VERIFICATION
+trustStatus: UNTRUSTED_PENDING_VERIFICATION
+onboardedAt: "2026-12-19T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+ownerAttestation:
+  attestedAt: "2026-12-19"
+  attestedBy: "Bryan Maiden (owner)"
+  bankSideVerification: OUTSTANDING
+
+accountHolder:
+  fullName: "Virginia Assembly Credit Union"
+  entity: "Virginia Assembly Credit Union"
+  entityType: CREDIT_UNION                 # as named; charter NOT confirmed
+  address: "151 Whitewood Road Apt 2, Charlotteville, Virginia"   # as supplied — no ZIP
+  jurisdiction: US-VA
+  signatories:
+    - "Hunter Aki"
+    - "Richard Warren"
+  signatoryVerification: UNVERIFIED        # no ID / board resolution / mandate supplied
+  kycStatus: UNVERIFIED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+  nameNote: >-
+    No NCUA charter found for "Virginia Assembly Credit Union" (public lookup
+    2026-12-19). Nearest match is "Virginia Credit Union" (NCUA charter 24962,
+    North Chesterfield VA) — a different entity. Legal existence unconfirmed.
+
+account:
+  accountNumber: "1470016264113"
+  accountName: "Virginia Assembly Credit Union"
+  accountClass: BENEFICIARY_PAYOUT
+  accountStatus: UNVERIFIED
+  currency: USD
+  bankName: "Truist Bank"
+  routingNumber: "053101121"               # ABA checksum valid; FFIEC primary Truist RTN
+  swiftCode: BRBTUS33                      # Truist published BIC (not supplied — public reference)
+  bic: BRBTUS33XXX
+  country: US
+  bankAddress:
+    street: "214 N. Tyron Street"          # as supplied — Truist HQ is 214 N. Tryon Street
+    city: "Charlotte"
+    state: "NC"
+    postcode: "28202"
+    country: "US"
+
+riskFlags:
+  - id: CU_CHARTER_NOT_FOUND
+    detail: "No NCUA record for the named credit union; legal entity unconfirmed."
+  - id: RESIDENTIAL_ADDRESS_FOR_INSTITUTION
+    detail: "Financial-institution beneficiary registered to an apartment (Apt 2) address."
+  - id: BENEFICIARY_ADDRESS_INCOMPLETE
+    detail: "City given as 'Charlotteville' (likely Charlottesville); no ZIP code."
+  - id: BANK_ADDRESS_TYPO
+    detail: "'Tyron' as supplied; Truist HQ is 214 N. Tryon Street."
+  - id: NO_BANK_CONFIRMATION
+    detail: "No bank-issued account confirmation letter naming the account title."
+  - id: SIGNATORIES_UNVERIFIED
+    detail: "Signatory authority (Hunter Aki, Richard Warren) not evidenced by mandate or ID."
+
+trustProfile:
+  trusted: false
+  approvedPayout: false
+  payoutCategory: THIRD_PARTY_INSTITUTION
+  allowedRails:
+    - ACH          # 053101121 is Truist's ACH/primary RTN
+    - FEDWIRE      # confirm the wire RTN with Truist before use — may differ from ACH RTN
+  blockedUntil: >-
+    NCUA charter / legal-entity confirmation + Truist account-title confirmation
+    + signatory mandate + AML/sanctions screen CLEAR + checker callback verification
+
+vaultMapping:
+  vaultId: TRUSUS33_CORRIDOR               # existing Truist corridor vault (config/accounts/_bank_accounts_truist.yaml)
+  pairingId: null                          # no pairing until verification completes
+  beneficiaryLedgerId: LEDGER-TRUIST-1470016264113
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED
+
+evidence:
+  sourceDocument: "owner chat message, 2026-12-19 (bank/beneficiary coordinates)"
+  documentType: OWNER_SUPPLIED_COORDINATES
+  documentDate: "2026-12-19"
+  documentAuthor: "Bryan Maiden (owner)"
+  publicChecks:
+    - "ABA 053101121 — valid checksum; Truist Bank primary RTN (FFIEC NIC, RSSD 852320)"
+    - "Truist BIC BRBTUS33 (public)"
+    - "NCUA — no match for 'Virginia Assembly Credit Union'"
+  verificationChannel: REQUIRED — Truist-issued account confirmation + NCUA charter evidence + signatory mandate
+  verificationStatus: UNVERIFIED

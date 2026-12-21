@@ -2141,6 +2141,11 @@
         "vaultId": "SMBCJPJT-ACC-GENODEF1MIB-NOSTRO-EUR",
         "accountName": "Raiffeisenbank EUR nostro held at SMBC",
         "accountType": "NOSTRO"
+      },
+      "KORE-COLLECTIVE-CORP": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-KORE-COLLECTIVE-CORP",
+        "accountName": "Kore Collective Pty Ltd — Corporate Account (KoreNet tenant KORE-COLLECTIVE-PTY-LTD)",
+        "accountType": "CORPORATE"
       }
     }
   },

@@ -1,0 +1,346 @@
+[
+ {
+  "bank": "abn-amro",
+  "acct": "NL37ABNA0125412649",
+  "ccy": "EUR",
+  "key": "777-NL37ABNA0125412649-EUR",
+  "balance": 950000.0,
+  "txns": 10
+ },
+ {
+  "bank": "abn-amro",
+  "acct": "NL71ABNA0136213278",
+  "ccy": "EUR",
+  "key": "777-NL71ABNA0136213278-EUR",
+  "balance": 1000343.0,
+  "txns": 12
+ },
+ {
+  "bank": "abn-amro",
+  "acct": "DE44503240003000031952",
+  "ccy": "EUR",
+  "key": "777-DE44503240003000031952-EUR",
+  "balance": 4000000000.0,
+  "txns": 9
+ },
+ {
+  "bank": "abn-amro",
+  "acct": "DE91503240003000031979",
+  "ccy": "EUR",
+  "key": "777-DE91503240003000031979-EUR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "jpmorgan",
+  "acct": "825097931",
+  "ccy": "USD",
+  "key": "777-825097931-USD",
+  "balance": 7933333.31,
+  "txns": 3
+ },
+ {
+  "bank": "jpmorgan",
+  "acct": "480853909748",
+  "ccy": "USD",
+  "key": "777-480853909748-USD",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "jpmorgan",
+  "acct": "000000656009993",
+  "ccy": "USD",
+  "key": "777-000000656009993-USD",
+  "balance": 7777777.77,
+  "txns": 1
+ },
+ {
+  "bank": "modhumoti",
+  "acct": "MODHUMOTI-BD-USD-001",
+  "ccy": "USD",
+  "key": "777-MODHUMOTI-BD-USD-001-USD",
+  "balance": 177777777.77,
+  "txns": 2
+ },
+ {
+  "bank": "rbc",
+  "acct": "08577-5498696",
+  "ccy": "CAD",
+  "key": "777-08577-5498696-CAD",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "standardbank",
+  "acct": "020739273",
+  "ccy": "ZAR",
+  "key": "777-020739273-ZAR",
+  "balance": 11490000000.0,
+  "txns": 7
+ },
+ {
+  "bank": "standardbank",
+  "acct": "003273865",
+  "ccy": "ZAR",
+  "key": "777-003273865-ZAR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "standardbank",
+  "acct": "421058796",
+  "ccy": "ZAR",
+  "key": "777-421058796-ZAR",
+  "balance": 0.0,
+  "txns": 5
+ },
+ {
+  "bank": "standardbank",
+  "acct": "220405328",
+  "ccy": "ZAR",
+  "key": "777-220405328-ZAR",
+  "balance": 20000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "standardbank",
+  "acct": "101324337",
+  "ccy": "ZAR",
+  "key": "777-101324337-ZAR",
+  "balance": 500000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "standardbank",
+  "acct": "021583773",
+  "ccy": "ZAR",
+  "key": "777-021583773-ZAR",
+  "balance": 500000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "standardbank",
+  "acct": "050042726",
+  "ccy": "ZAR",
+  "key": "777-050042726-ZAR",
+  "balance": 18000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "idbi",
+  "acct": "IDBI-USD-BENEFICIARY-001",
+  "ccy": "USD",
+  "key": "777-IDBI-USD-BENEFICIARY-001-USD",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "absa",
+  "acct": "4066977251",
+  "ccy": "ZAR",
+  "key": "777-4066977251-ZAR",
+  "balance": 5118201104.0,
+  "txns": 3
+ },
+ {
+  "bank": "capitec",
+  "acct": "1055662995",
+  "ccy": "ZAR",
+  "key": "777-1055662995-ZAR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "capitec",
+  "acct": "KORECOLLECTIVE-BUS",
+  "ccy": "ZAR",
+  "key": "777-KORECOLLECTIVE-BUS-ZAR",
+  "balance": 15694114.08,
+  "txns": 3
+ },
+ {
+  "bank": "capitec",
+  "acct": "1053597150",
+  "ccy": "ZAR",
+  "key": "777-1053597150-ZAR",
+  "balance": 25571555.54,
+  "txns": 6
+ },
+ {
+  "bank": "capitec",
+  "acct": "1560706447",
+  "ccy": "ZAR",
+  "key": "777-1560706447-ZAR",
+  "balance": 8200000.0,
+  "txns": 2
+ },
+ {
+  "bank": "capitec",
+  "acct": "1053638477",
+  "ccy": "ZAR",
+  "key": "777-1053638477-ZAR",
+  "balance": 9500000.0,
+  "txns": 1
+ },
+ {
+  "bank": "fnb",
+  "acct": "825097931",
+  "ccy": "ZAR",
+  "key": "777-825097931-ZAR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "fnb",
+  "acct": "63143136273",
+  "ccy": "ZAR",
+  "key": "777-63143136273-ZAR",
+  "balance": 7777777.77,
+  "txns": 1
+ },
+ {
+  "bank": "fnb",
+  "acct": "63193789155",
+  "ccy": "ZAR",
+  "key": "777-63193789155-ZAR",
+  "balance": 7777777.77,
+  "txns": 1
+ },
+ {
+  "bank": "fnb",
+  "acct": "NL71ABNA0136213278",
+  "ccy": "EUR",
+  "key": "777-NL71ABNA0136213278-EUR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "fnb",
+  "acct": "NL38REVO8461355980",
+  "ccy": "EUR",
+  "key": "777-NL38REVO8461355980-EUR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "fnb",
+  "acct": "62791811998",
+  "ccy": "ZAR",
+  "key": "777-62791811998-ZAR",
+  "balance": 29900000.0,
+  "txns": 5
+ },
+ {
+  "bank": "fnb",
+  "acct": "63206085036",
+  "ccy": "ZAR",
+  "key": "777-63206085036-ZAR",
+  "balance": 7777777.77,
+  "txns": 1
+ },
+ {
+  "bank": "investec",
+  "acct": "50019029211",
+  "ccy": "ZAR",
+  "key": "777-50019029211-ZAR",
+  "balance": 896568968.0,
+  "txns": 2
+ },
+ {
+  "bank": "investec",
+  "acct": "50019537656",
+  "ccy": "ZAR",
+  "key": "777-50019537656-ZAR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "sarb",
+  "acct": "PA000925",
+  "ccy": "ZAR",
+  "key": "777-PA000925-ZAR",
+  "balance": 30000000000.0,
+  "txns": 3
+ },
+ {
+  "bank": "bank-of-america",
+  "acct": "138135116634",
+  "ccy": "USD",
+  "key": "777-138135116634-USD",
+  "balance": 9333333.31,
+  "txns": 3
+ },
+ {
+  "bank": "bank-of-america",
+  "acct": "4523891067234",
+  "ccy": "USD",
+  "key": "777-4523891067234-USD",
+  "balance": 7777777.77,
+  "txns": 1
+ },
+ {
+  "bank": "us-bancorp",
+  "acct": "160230097208",
+  "ccy": "USD",
+  "key": "777-160230097208-USD",
+  "balance": 45000000.0,
+  "txns": 5
+ },
+ {
+  "bank": "wells-fargo",
+  "acct": "2861998850",
+  "ccy": "USD",
+  "key": "777-2861998850-USD",
+  "balance": 17888888.85,
+  "txns": 5
+ },
+ {
+  "bank": "revolut",
+  "acct": "NL38REVO8461355980",
+  "ccy": "EUR",
+  "key": "777-NL38REVO8461355980-EUR",
+  "balance": 50000.0,
+  "txns": 1
+ },
+ {
+  "bank": "standard-bank-eswatini",
+  "acct": "9110006589602",
+  "ccy": "ZAR",
+  "key": "777-9110006589602-ZAR",
+  "balance": 550000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "smbc",
+  "acct": "226-5267429",
+  "ccy": "JPY",
+  "key": "777-226-5267429-JPY",
+  "balance": 100000000000000.0,
+  "txns": 1
+ },
+ {
+  "bank": "raiffeisenbank-oberland",
+  "acct": "DE76701695980000635022",
+  "ccy": "EUR",
+  "key": "777-DE76701695980000635022-EUR",
+  "balance": 6729121.28,
+  "txns": 2
+ },
+ {
+  "bank": "sdsbszmb-swazi-bank",
+  "acct": "77402433728",
+  "ccy": "ZAR",
+  "key": "777-77402433728-ZAR",
+  "balance": 0,
+  "txns": 0
+ },
+ {
+  "bank": "sdsbszmb-swazi-bank",
+  "acct": "77402012822",
+  "ccy": "ZAR",
+  "key": "777-77402012822-ZAR",
+  "balance": 0,
+  "txns": 0
+ }
+]

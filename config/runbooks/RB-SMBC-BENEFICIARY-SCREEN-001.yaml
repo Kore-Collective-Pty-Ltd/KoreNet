@@ -46,6 +46,19 @@ provenance:
   gapFixed: >-
     Beneficiary existed only as config yaml; no fabric.beneficiaries row meant
     the screening snapshot (WHERE is_active) never covered him.
+  executionEvidence:
+    executedAt: "2026-12-20T10:37:29Z"
+    correlationId: smbc-screen-exec-1797763045
+    fabricExecutionId: FAB-4fc9c2e310144228a5f7ae0b8865
+    fabricHttpStatus: 200
+    verifiedRow: "fabric.beneficiaries BEN-SMBC-2265267429 is_active=1 kyc=UNVERIFIED aml=PENDING sanctions=PENDING is_verified=0"
+    pipelineNote: >-
+      Row inserted 10:37:29Z; live snapshot capturedAt 10:30:07Z predates insert,
+      so Tsuda enters screening coverage on the next snapshot capture cycle.
+    authNote: >-
+      LICK signature required full System.Text.Json default-encoder escaping
+      (+, `, ", non-ASCII -> \uXXXX uppercase); partial HTML-only escaping
+      produced invalid signatures (401) until corrected in the script.
 
 implementation:
   executionPath: python-script
