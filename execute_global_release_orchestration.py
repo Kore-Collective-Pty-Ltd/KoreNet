@@ -15,6 +15,7 @@ This script provides production-ready execution of the GlobalReleaseOrchestrator
 """
 
 import hashlib
+import secrets
 import hmac
 import json
 import logging
@@ -467,9 +468,7 @@ class GlobalReleaseOrchestrator:
     def _generate_lick_signature(self, payload: str, variant: str) -> LickSignature:
         """Generate LICK signature for a specific variant"""
         timestamp = self._get_server_timestamp()
-        nonce = hashlib.sha256(f"{timestamp}{variant}{payload}".encode()).hexdigest()[
-            :32
-        ]
+        nonce = secrets.token_hex(16)
 
         try:
             # Canonical format: body + newline + timestamp
