@@ -45,7 +45,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 from PIL import Image as PILImage, ImageDraw, ImageFont
 
 
