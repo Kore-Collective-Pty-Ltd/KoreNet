@@ -1,7 +1,7 @@
 # Card 5456 Pairing Fix - Complete Report
 
 ## Executive Summary
-✅ **FIXED**: Capitec Business Card ending 5456 (4016000013075456) transaction declines resolved by creating missing BankAccountPairing database records.
+✅ **FIXED**: Capitec Business Card ending 5456 (401600******5456) transaction declines resolved by creating missing BankAccountPairing database records.
 
 ## Problem Description
 
@@ -9,7 +9,7 @@
 Card 5456 was paired on October 7, 2025 using `MorrisonHandler.PairCapitecCardAsync()` which only creates audit log entries via `_auditTrail.LogAsync()` but **does NOT persist BankAccountPairing records to the database**. Without database pairing records, the vault cannot fund the account that the card draws from, causing all transactions to decline.
 
 ### Technical Details
-- **Card Number**: 4016000013075456 (ending 5456)
+- **Card Number**: 401600******5456 (ending 5456)
 - **Vault ID**: 1560706447
 - **Card Account**: 1053597150
 - **Bank**: Capitec Bank Limited (SWIFT: CABLZAJJ, Branch: 470010)

@@ -694,6 +694,12 @@ generation:
 - KoreNet Fleet Intel  (operational reporting)
 - Autonomous Operator  (self-healing — schema / data context for diagnostics)
 
+- ADCB-AE Bank Agent, ADCB-AE Edge Agent, ADCB-AE Rail Agent — read-only UAE statement/ledger ingest (candidate)
+- DIB-AE Bank Agent, DIB-AE Edge Agent, DIB-AE Rail Agent — read-only UAE statement/ledger ingest (candidate)
+- EIB-AE Bank Agent, EIB-AE Edge Agent, EIB-AE Rail Agent — read-only UAE statement/ledger ingest (candidate)
+- ENBD-AE Bank Agent, ENBD-AE Edge Agent, ENBD-AE Rail Agent — read-only UAE statement/ledger ingest (candidate)
+- FAB-AE Bank Agent, FAB-AE Edge Agent, FAB-AE Rail Agent — read-only UAE statement/ledger ingest (candidate)
+
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
 
