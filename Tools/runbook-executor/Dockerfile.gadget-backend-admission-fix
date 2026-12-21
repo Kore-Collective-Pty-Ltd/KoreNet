@@ -1,3 +1,0 @@
-ARG EXECUTOR_BASE_IMAGE
-FROM ${EXECUTOR_BASE_IMAGE}
-COPY Scripts/rb_gadget_audit_backends_repair_001.py /app/Scripts/rb_gadget_audit_backends_repair_001.py
