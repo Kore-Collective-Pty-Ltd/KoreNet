@@ -386,8 +386,9 @@ var partnerSettlementPolicyXml = '''
          Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
          pipe-delimited in KV-backed secret namedValue partner-settlement-subscription-keys. Per-API lists preserve
          the korenet-apim product-scoped access matrix exactly. -->
+    <set-variable name="partnerSettlementAllowedKeys" value="{{partner-settlement-subscription-keys}}" />
     <choose>
-      <when condition="@(!{{partner-settlement-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+      <when condition="@(!((string)context.Variables[&quot;partnerSettlementAllowedKeys&quot;]).Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
         <return-response>
           <set-status code="401" reason="Missing or invalid subscription key" />
           <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
@@ -504,8 +505,9 @@ var partnerSbcPolicyXml = '''
          Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
          pipe-delimited in KV-backed secret namedValue partner-sbc-subscription-keys. Per-API lists preserve
          the korenet-apim product-scoped access matrix exactly. -->
+    <set-variable name="partnerSbcAllowedKeys" value="{{partner-sbc-subscription-keys}}" />
     <choose>
-      <when condition="@(!{{partner-sbc-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+      <when condition="@(!((string)context.Variables[&quot;partnerSbcAllowedKeys&quot;]).Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
         <return-response>
           <set-status code="401" reason="Missing or invalid subscription key" />
           <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
@@ -592,8 +594,9 @@ var partnerEchoPolicyXml = '''
          Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
          pipe-delimited in KV-backed secret namedValue partner-echo-subscription-keys. Per-API lists preserve
          the korenet-apim product-scoped access matrix exactly. -->
+    <set-variable name="partnerEchoAllowedKeys" value="{{partner-echo-subscription-keys}}" />
     <choose>
-      <when condition="@(!{{partner-echo-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+      <when condition="@(!((string)context.Variables[&quot;partnerEchoAllowedKeys&quot;]).Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
         <return-response>
           <set-status code="401" reason="Missing or invalid subscription key" />
           <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
