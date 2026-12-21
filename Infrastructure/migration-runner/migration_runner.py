@@ -984,9 +984,7 @@ def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
         port = conn_parts.get("port", "1433")
         server = f"{host},{port}" if port else host
     database = (
-        conn_parts.get("database")
-        or conn_parts.get("initial catalog")
-        or "korenet"
+        conn_parts.get("database") or conn_parts.get("initial catalog") or "korenet"
     )
     user = (
         conn_parts.get("user id")
@@ -1083,7 +1081,6 @@ def _blob_container():
                 timeout=300,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1728,7 +1725,6 @@ def _generate_ef_idempotent_script(
             pass
 
 
-
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
@@ -1846,14 +1842,39 @@ def execute_ef_migrations(
             # (dotnet ef builds at quiet verbosity and hides them), then ef runs
             # with --no-build so its internal rebuild quirks cannot bite.
             build_proc = subprocess.run(
-                ["dotnet", "build", proj_path, "--no-restore", "--nologo", "-v", "m", "/p:PublishAot=false"],
-                capture_output=True, text=True, timeout=1200, env=env,
+                [
+                    "dotnet",
+                    "build",
+                    proj_path,
+                    "--no-restore",
+                    "--nologo",
+                    "-v",
+                    "m",
+                    "/p:PublishAot=false",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=1200,
+                env=env,
             )
-            build_output = ((build_proc.stdout or "") + (build_proc.stderr or "")).strip()
+            build_output = (
+                (build_proc.stdout or "") + (build_proc.stderr or "")
+            ).strip()
             if build_proc.returncode != 0:
-                err_lines = [l for l in build_output.splitlines() if "error CS" in l or "error MSB" in l or "error NETSDK" in l or " error " in l]
-                first_errors = "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
-                proj_result["error"] = f"dotnet build failed (exit {build_proc.returncode})"
+                err_lines = [
+                    l
+                    for l in build_output.splitlines()
+                    if "error CS" in l
+                    or "error MSB" in l
+                    or "error NETSDK" in l
+                    or " error " in l
+                ]
+                first_errors = (
+                    "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
+                )
+                proj_result["error"] = (
+                    f"dotnet build failed (exit {build_proc.returncode})"
+                )
                 proj_result["output"] = build_output[-3000:]
                 logger.error(
                     "[EF] FAIL %s (build exit %s): %s",
@@ -1861,7 +1882,9 @@ def execute_ef_migrations(
                     build_proc.returncode,
                     first_errors[-500:],
                 )
-                summary_lines.append(f"  FAIL  {context}: build exit {build_proc.returncode}")
+                summary_lines.append(
+                    f"  FAIL  {context}: build exit {build_proc.returncode}"
+                )
                 aggregate["Projects"].append(proj_result)
                 continue
 
@@ -1931,7 +1954,6 @@ def execute_ef_migrations(
                         "idempotent script generation failed ---"
                     )
 
-
             # PendingModelChangesWarning: the model drifted from the snapshot.
             # Scaffold a migration, retry update once, then persist the
             # generated files to blob so the next run hydrates them.
@@ -1962,7 +1984,6 @@ def execute_ef_migrations(
                     context,
                     "--output-dir",
                     out_dir,
-
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1978,7 +1999,6 @@ def execute_ef_migrations(
                         context,
                         add_proc.returncode,
                         add_output[-400:],
-
                     )
                 else:
                     # Safety gate: never auto-apply a scaffolded migration that
@@ -1990,20 +2010,32 @@ def execute_ef_migrations(
                     destructive = False
                     scaffolded_files = []
                     try:
-                        scan_dir = os.path.join(proj_path and os.path.dirname(proj_path) or ".", out_dir)
+                        scan_dir = os.path.join(
+                            proj_path and os.path.dirname(proj_path) or ".", out_dir
+                        )
                         if not os.path.isdir(scan_dir):
                             scan_dir = os.path.dirname(proj_path)
                         for fn in os.listdir(scan_dir):
-                            if mig_name in fn and fn.endswith(".cs") and not fn.endswith(".Designer.cs"):
+                            if (
+                                mig_name in fn
+                                and fn.endswith(".cs")
+                                and not fn.endswith(".Designer.cs")
+                            ):
                                 scaffolded_files.append(os.path.join(scan_dir, fn))
                     except OSError:
                         pass
                     for sf in scaffolded_files:
                         try:
-                            with open(sf, "r", encoding="utf-8", errors="replace") as fh:
+                            with open(
+                                sf, "r", encoding="utf-8", errors="replace"
+                            ) as fh:
                                 mig_src = fh.read()
-                            if ("DropTable(" in mig_src or "DropColumn(" in mig_src
-                                    or ".DropTable" in mig_src or ".DropColumn" in mig_src):
+                            if (
+                                "DropTable(" in mig_src
+                                or "DropColumn(" in mig_src
+                                or ".DropTable" in mig_src
+                                or ".DropColumn" in mig_src
+                            ):
                                 destructive = True
                         except OSError:
                             pass
@@ -2013,9 +2045,9 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                         )
-                        proj_result["output"] += (
-                            f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
-                        )
+                        proj_result[
+                            "output"
+                        ] += f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
                         summary_lines.append(
                             f"  FAIL  {context} (destructive auto-migration refused)"
                         )
@@ -2039,7 +2071,6 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                             uploaded,
-
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -2051,7 +2082,6 @@ def execute_ef_migrations(
                         context,
                         retry.returncode,
                         retry_output[-400:],
-
                     )
 
             if proc.returncode == 0:

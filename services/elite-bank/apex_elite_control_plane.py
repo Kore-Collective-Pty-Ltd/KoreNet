@@ -225,7 +225,9 @@ def _http_get_detailed(
         headers.update(_lick_headers())
     req = urllib.request.Request(url, method="GET", headers=headers)
 
-    def _parse_body(raw: str, content_type: str, success: bool) -> Optional[Dict[str, Any]]:
+    def _parse_body(
+        raw: str, content_type: str, success: bool
+    ) -> Optional[Dict[str, Any]]:
         if "application/json" in (content_type or ""):
             try:
                 parsed = json.loads(raw)
@@ -2052,7 +2054,9 @@ class TopologyHydrationControlPlane:
         self._eventbus = eventbus
         # Layer health is operator-declared, never probed — default UNVERIFIED
         # so the surface cannot claim HEALTHY layers without evidence.
-        self._layer_health: Dict[str, str] = {ly: "UNVERIFIED" for ly in TOPOLOGY_LAYERS}
+        self._layer_health: Dict[str, str] = {
+            ly: "UNVERIFIED" for ly in TOPOLOGY_LAYERS
+        }
         self._hydration_status: Dict[str, str] = {
             t: "DEHYDRATED" for t in HYDRATION_TARGETS
         }
@@ -3444,17 +3448,20 @@ class ApexEliteMasterControlPlane:
                 _req.method,
                 len(keys),
             )
-            return _flask_jsonify(
-                {
-                    "error": "forbidden",
-                    "code": "apex_elite_write_requires_service_key",
-                    "message": (
-                        "Mutating apex-elite calls are ops actions and "
-                        "require X-Kore-Service-Key matching a configured "
-                        "fleet service key."
-                    ),
-                }
-            ), 403
+            return (
+                _flask_jsonify(
+                    {
+                        "error": "forbidden",
+                        "code": "apex_elite_write_requires_service_key",
+                        "message": (
+                            "Mutating apex-elite calls are ops actions and "
+                            "require X-Kore-Service-Key matching a configured "
+                            "fleet service key."
+                        ),
+                    }
+                ),
+                403,
+            )
 
         @app.route("/api/apex-elite/master-dashboard")
         def api_apex_elite_master_dashboard():
@@ -3768,7 +3775,10 @@ class ApexEliteMasterControlPlane:
             try:
                 uuid.UUID(uetr)
             except (ValueError, AttributeError, TypeError):
-                return _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}), 400
+                return (
+                    _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}),
+                    400,
+                )
             return _flask_jsonify(cp.tracking.get_uetr(uetr))
 
         @app.route("/api/apex-elite/tracking/uetr", methods=["POST"])
@@ -3780,8 +3790,13 @@ class ApexEliteMasterControlPlane:
             try:
                 uuid.UUID(uetr)
             except (ValueError, AttributeError, TypeError):
-                return _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}), 400
-            metadata = body.get("metadata") if isinstance(body.get("metadata"), dict) else {}
+                return (
+                    _flask_jsonify({"error": "invalid UETR format", "uetr": uetr}),
+                    400,
+                )
+            metadata = (
+                body.get("metadata") if isinstance(body.get("metadata"), dict) else {}
+            )
             return _flask_jsonify(cp.tracking.register_uetr(uetr, metadata))
 
         @app.route("/api/apex-elite/operators")
