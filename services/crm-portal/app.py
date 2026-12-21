@@ -52,10 +52,6 @@ from import_preflight import (
     require_secondary_schema,
 )
 from import_sources import missing_source_configuration, read_import_sources
-from korenet_auth import (  # noqa: E402 — local module before shared/
-    register_auth,
-    require_role,
-)
 from main_pool_queries import main_query, refuse_main_query, require_main_owner
 from main_schema import require_main_schema
 from oauth_sql_store import SqlOAuthStore
@@ -66,6 +62,11 @@ from pool_path_queries import (
 )
 from sqlserver_store import Pool as SqlServerPool
 from sqlserver_store import bind_values, connection_string
+
+from korenet_auth import (  # noqa: E402 — local module before shared/
+    register_auth,
+    require_role,
+)
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
