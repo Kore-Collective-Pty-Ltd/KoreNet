@@ -11,7 +11,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from io import BytesIO
 
-from PyPDF2 import PdfReader, PdfWriter
+from pypdf import PdfReader, PdfWriter
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas

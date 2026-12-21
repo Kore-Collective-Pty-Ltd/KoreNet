@@ -1,0 +1,368 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-sdsbszmb
+  namespace: bank-sdsbszmb
+  labels:
+    app: bank-agent-node
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/canonical: 'true'
+  annotations:
+    azure.workload.identity/client-id: 11111111-1111-4111-8111-111111111111
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-sdsbszmb
+  namespace: bank-sdsbszmb
+  labels: &id001
+    app: bank-agent-node
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/canonical: 'true'
+  annotations:
+    korenet.io/approved-replicas: '1'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: bank-agent-node
+        bank: sdsbszmb
+        region: southafricanorth
+        korenet.io/bank-bic: SDSBSZMB
+        korenet.io/canonical: 'true'
+        azure.workload.identity/use: 'true'
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8080'
+    spec:
+      serviceAccountName: bank-sdsbszmb
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: bank-agent-node
+        image: korenetsacr.azurecr.io/bank-agent-node@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: KORENET_EDGE_NODE_ID
+          value: agent-sdsbszmb
+        - name: KORENET_EDGE_REGION
+          value: southafricanorth
+        - name: KORENET_BANK_SLUG
+          value: sdsbszmb
+        - name: KORENET_BANK_KEY
+          value: SDS
+        - name: KORENET_BANK_BIC
+          value: SDSBSZMB
+        - name: KORENET_BANK_NAME
+          value: Eswatini Development and Savings Bank (Swazi Bank)
+        - name: ICI_WEBHOOK_URL
+          value: http://inward-confirmation-ingestor.default.svc.cluster.local
+        - name: UNIVERSAL_SETTLEMENT_URL
+          value: http://universal-settlement.korenet.svc.cluster.local:8080
+        - name: BANK_SERVICE_BUS_TOPIC
+          value: rail-events
+        - name: BANK_SERVICE_BUS_SUBSCRIPTION
+          value: sdsbszmb-ledger-sync
+        - name: SERVICE_BUS_NAMESPACE_FQDN
+          value: sb-example.servicebus.windows.net
+        - name: ICI_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: edge-gateway-secrets
+              key: iciWebhookSecret
+        - name: RTN_CALLBACK_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: bank-ledger-sync-secrets
+              key: rtnCallbackToken
+              optional: true
+        - name: EDGE_INSTRUCTION_BUS_URL
+          valueFrom:
+            secretKeyRef:
+              name: edge-gateway-secrets
+              key: serviceBusConnection
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
+        - name: CONNECTIONSTRINGS__FABRICSQLDB
+          valueFrom:
+            secretKeyRef:
+              name: korenet-sql-connection
+              key: ConnectionStrings__FabricSqlDb
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-sql-connection
+              key: KORENET_SQL_CONNECTION_STRING
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 5
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank-sdsbszmb
+  namespace: bank-sdsbszmb
+  labels: &id001
+    app: bank-agent-node
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/canonical: 'true'
+spec:
+  type: ClusterIP
+  selector: *id001
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    protocol: TCP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-sdsbszmb-pairing
+  namespace: bank-sdsbszmb
+  labels:
+    app: edge-gateway
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/component: mtls-gateway
+    korenet.io/canonical: 'true'
+data:
+  pairing.json: '{"manifestVersion":"1.0","revocationState":"Active","pairingId":"BAP-SDSBSZMB-KORE-TREASURY-SZ-001","bankNodeId":"sdsbszmb-swazi-bank","edgeNodeId":"sdsbszmb-swazi-bank-agent-node","bankTenantId":"SDSBSZMB-TENANT","koreTenantId":"KORE-COLLECTIVE-PTY-LTD","trustAnchorId":"TA-BAP-SDSBSZMB-KORE-TREASURY-SZ-001","mandateId":"MANDATE-SDSBSZMB-WORLDCONV-001","delegationId":"DEL-BAP-SDSBSZMB-KORE-TREASURY-SZ-001","pairingCertificate":"KSSCP-CERT-BAP-SDSBSZMB-KORE-TREASURY-SZ-001","allowedOperations":["PAYMENT_INSTRUCTION","DELIVERY_STATUS","GPI_TRACK","LEDGER_SYNC","RECONCILIATION","SETTLEMENT_CONFIRM","INSTRUCTION_INGEST"],"allowedMessageTypes":["PAYMENT","SETTLEMENT","LEDGER","RECONCILIATION","TREASURY","OPS","TECHNICAL","SECURITY","GOVERNANCE","COMPLIANCE"],"allowedLedgerScopes":["settlement","reconciliation","nostro","vostro"],"allowedSettlementScopes":["swift-mx","pacs008","rtn","gpi"],"allowedCommunicationScopes":["treasury","ops"],"jurisdiction":"SZ","issuedAt":"2026-12-11T14:30:55+00:00","expiresAt":"2027-12-11T00:00:00Z"}'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-sdsbszmb
+  namespace: bank-sdsbszmb
+  labels: &id001
+    app: edge-gateway
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/component: mtls-gateway
+    korenet.io/canonical: 'true'
+  annotations:
+    korenet.io/approved-replicas: '1'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: edge-gateway
+        bank: sdsbszmb
+        region: southafricanorth
+        korenet.io/bank-bic: SDSBSZMB
+        korenet.io/component: mtls-gateway
+        korenet.io/canonical: 'true'
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: bank-sdsbszmb
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: edge-gateway
+        image: korenetsacr.azurecr.io/korenet-edge-gateway@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+        imagePullPolicy: IfNotPresent
+        command:
+        - uvicorn
+        - edge_gateway.app:app
+        - --host
+        - 0.0.0.0
+        - --port
+        - '8443'
+        - --ssl-certfile
+        - /etc/korenet/tls/tls.crt
+        - --ssl-keyfile
+        - /etc/korenet/tls/tls.key
+        - --ssl-ca-certs
+        - /etc/korenet/client-ca/ca.crt
+        - --ssl-cert-reqs
+        - '2'
+        env:
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        - name: KORENET_EDGE_NODE_ID
+          value: sdsbszmb-swazi-bank-agent-node
+        - name: KORENET_EDGE_REGION
+          value: southafricanorth
+        - name: KORENET_EDGE_UPSTREAM
+          value: https://api.korenet.cloud
+        - name: KORENET_BANK_SLUG
+          value: sdsbszmb
+        - name: KORENET_BANK_KEY
+          value: SDS
+        - name: KORENET_BANK_BIC
+          value: SDSBSZMB
+        - name: KORENET_BANK_NAME
+          value: Eswatini Development and Savings Bank (Swazi Bank)
+        - name: ICI_WEBHOOK_URL
+          value: http://inward-confirmation-ingestor.default.svc.cluster.local
+        - name: ICI_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: edge-gateway-secrets
+              key: iciWebhookSecret
+        - name: SDS_COLLECTION_ENABLED
+          value: 'false'
+        - name: KORENET_PAIRING_MANIFEST
+          value: /etc/korenet/pairing/pairing.json
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        ports:
+        - name: https
+          containerPort: 8443
+          protocol: TCP
+        livenessProbe:
+          tcpSocket:
+            port: https
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 5
+        readinessProbe:
+          tcpSocket:
+            port: https
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: tls
+          mountPath: /etc/korenet/tls
+          readOnly: true
+        - name: client-ca
+          mountPath: /etc/korenet/client-ca
+          readOnly: true
+        - name: pairing
+          mountPath: /etc/korenet/pairing
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
+      - name: tls
+        secret:
+          secretName: swazi-bank-edge-tls
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+      - name: client-ca
+        secret:
+          secretName: swazi-bank-client-ca
+          items:
+          - key: ca.crt
+            path: ca.crt
+      - name: pairing
+        configMap:
+          name: edge-sdsbszmb-pairing
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-sdsbszmb
+  namespace: bank-sdsbszmb
+  labels: &id001
+    app: edge-gateway
+    bank: sdsbszmb
+    region: southafricanorth
+    korenet.io/bank-bic: SDSBSZMB
+    korenet.io/component: mtls-gateway
+    korenet.io/canonical: 'true'
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: 'false'
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: *id001
+  ports:
+  - name: https
+    port: 443
+    targetPort: https
+    protocol: TCP
