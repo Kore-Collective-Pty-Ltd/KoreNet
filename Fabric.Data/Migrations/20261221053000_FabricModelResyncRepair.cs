@@ -1085,28 +1085,6 @@ namespace Fabric.Data.Migrations
                             table: "VaultPairings",
                             columns: new[] { "VaultId", "ExternalAccountId" },
                             unique: true);
-
-            migrationBuilder.DropForeignKey(
-                            name: "FK_AgeingBucket_LiquidityFacilities_FacilityAgeingLiquidityFacilityId",
-                            schema: "ledger",
-                            table: "AgeingBucket");
-
-                        migrationBuilder.UpdateData(
-                            schema: "reconcile",
-                            table: "reconcile_corridor_configuration",
-                            keyColumn: "id",
-                            keyValue: 3L,
-                            column: "sender_bank_name",
-                            value: "Coöperatieve Rabobank U.A.");
-
-                        migrationBuilder.AddForeignKey(
-                            name: "FK_AgeingBucket_LiquidityFacilities_FacilityAgeingLiquidityFacilityId",
-                            schema: "ledger",
-                            table: "AgeingBucket",
-                            column: "FacilityAgeingLiquidityFacilityId",
-                            principalSchema: "ledger",
-                            principalTable: "LiquidityFacilities",
-                            principalColumn: "Id");
         }
 
         /// <inheritdoc />
