@@ -1,3 +1,4 @@
+using Fabric.Data.Data.Models;
 using ALIE.Module.Models;
 
 namespace ALIE.Module.Data;
