@@ -1,4 +1,7 @@
 #!/bin/bash
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+echo "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use." >&2
+exit 13
 set -e
 
 echo "=========================================="
