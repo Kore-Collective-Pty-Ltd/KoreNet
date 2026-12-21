@@ -1,0 +1,26 @@
+# Standard Bank Eswatini Limited — bank-account beneficiary (sovereign treasury corridor)
+#
+# Generated from config/accounts/_bank_accounts_standard-bank-eswatini.yaml — the bank's own
+# treasury/nostro account KoreNet pays into. Account topology is registry
+# data; bank-side verification status inherited from the source file.
+
+beneficiaryId: BEN-SBICSZMX-STANDARD-BANK-ESWATINI
+legalName: Standard Bank Eswatini Limited
+accountTitle: Standard Bank Eswatini Limited — Sovereign Treasury Corridor
+status: ACTIVE
+entityType: INSTITUTIONAL_BANK
+country: SZ
+
+provenance:
+  source: config/accounts/_bank_accounts_standard-bank-eswatini.yaml
+  verificationStatus: REGISTRY-DERIVED
+  independentlyVerified: false
+
+accounts:
+  - key: treasury-corridor
+    bank: Standard Bank Eswatini Limited
+    swift: SBICSZMX
+    accountNumber: null
+    treasuryAccountId: null
+    accountClass: TREASURY
+    currency: SZL
