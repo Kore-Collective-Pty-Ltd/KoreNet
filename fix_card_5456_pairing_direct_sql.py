@@ -12,6 +12,8 @@ Creates two pairings:
 1. Vault 1560706447 → Account 1053597150 (card funding)
 2. Vault 1560706447 → Account 1560706447 (vault-as-account)
 """
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import subprocess
 import json

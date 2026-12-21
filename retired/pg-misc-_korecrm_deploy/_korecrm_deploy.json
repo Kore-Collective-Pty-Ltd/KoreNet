@@ -1,0 +1,435 @@
+﻿{
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+        "annotations": {
+            "argocd.argoproj.io/tracking-id": "korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-korecrm",
+            "deployment.kubernetes.io/revision": "5"
+        },
+        "creationTimestamp": "2026-05-01T11:33:36Z",
+        "generation": 5,
+        "labels": {
+            "app.kubernetes.io/instance": "korenet-akskoreneet",
+            "app.kubernetes.io/managed-by": "Helm",
+            "app.kubernetes.io/name": "korecrm",
+            "app.kubernetes.io/version": "7.7.7",
+            "category": "infrastructure",
+            "helm.sh/chart": "korecrm-7.7.7",
+            "orchestration": "military"
+        },
+        "name": "korenet-akskoreneet-korecrm",
+        "namespace": "korenet",
+        "resourceVersion": "680003371",
+        "uid": "c640b2a2-77e6-4143-ae2f-a39a6437c2c5"
+    },
+    "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+            "matchLabels": {
+                "app.kubernetes.io/instance": "korenet-akskoreneet",
+                "app.kubernetes.io/name": "korecrm"
+            }
+        },
+        "strategy": {
+            "rollingUpdate": {
+                "maxSurge": "25%",
+                "maxUnavailable": "25%"
+            },
+            "type": "RollingUpdate"
+        },
+        "template": {
+            "metadata": {
+                "creationTimestamp": null,
+                "labels": {
+                    "app.kubernetes.io/instance": "korenet-akskoreneet",
+                    "app.kubernetes.io/name": "korecrm",
+                    "orchestration": "military",
+                    "personas": "enabled"
+                }
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "LICK__HmacKey",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "UNIVERSAL_LICK_HMAC_KEY",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ASPNETCORE_ENVIRONMENT",
+                                "value": "Production"
+                            },
+                            {
+                                "name": "ASPNETCORE_URLS",
+                                "value": "http://+:8080"
+                            },
+                            {
+                                "name": "Orchestration__WorkflowEnabled",
+                                "value": "true"
+                            },
+                            {
+                                "name": "Orchestration__MaxConcurrent",
+                                "value": "10"
+                            },
+                            {
+                                "name": "Orchestration__TimeoutSeconds",
+                                "value": "300"
+                            },
+                            {
+                                "name": "Monitoring__PrometheusEnabled",
+                                "value": "true"
+                            },
+                            {
+                                "name": "Monitoring__MetricsPath",
+                                "value": "/metrics"
+                            },
+                            {
+                                "name": "AuditTrail__Enabled",
+                                "value": "true"
+                            },
+                            {
+                                "name": "AuditTrail__LogLevel",
+                                "value": "INFO"
+                            },
+                            {
+                                "name": "NO_MOCKS",
+                                "value": "true"
+                            },
+                            {
+                                "name": "NO_STUBS",
+                                "value": "true"
+                            },
+                            {
+                                "name": "NO_SIMULATION",
+                                "value": "true"
+                            },
+                            {
+                                "name": "PRODUCTION_MODE",
+                                "value": "true"
+                            },
+                            {
+                                "name": "ORCHESTRATION_LEVEL",
+                                "value": "Military"
+                            },
+                            {
+                                "name": "LICK_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_SERVER_WIDE_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_VARIANT_ANY_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_VARIANT_UNIVERSAL_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_VARIANT_SOVEREIGN_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_ALGORITHM",
+                                "value": "HMAC-SHA256"
+                            },
+                            {
+                                "name": "LICK_FIPS_COMPLIANCE",
+                                "value": "140-3"
+                            },
+                            {
+                                "name": "LICK_HARDWARE_PROTECTED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_BLOCKCHAIN_ANCHORING",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_GRPC_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "LICK_AUDIT_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "UV_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "GRPC_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "HTTP2_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "MTLS_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "TLS_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "SENTINEL_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "EVENTGRID_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_DATABASE",
+                                "value": "korenet_crm"
+                            },
+                            {
+                                "name": "CRM_BENEFICIARY_LINKING_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_KYC_INTEGRATION_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_SANCTIONS_SCREENING_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_PAYMENT_TRACKING_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_SETTLEMENT_TRACKING_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_360_VIEW_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "CRM_AUDIT_TRAIL_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "POSTGRES_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "postgres-connection-string",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ConnectionStrings__FabricDb",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "ConnectionStrings__FabricDb",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ConnectionStrings__KoreNetDb",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "ConnectionStrings__FabricDb",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ConnectionStrings__PostgresConnection",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "postgres-connection-string",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "SERVICEBUS_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-servicebus-connection-string",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-servicebus-connection-string",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "AZURE_TENANT_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-tenant-id",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "AZURE_CLIENT_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-client-id",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "AZURE_CLIENT_SECRET",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-client-secret",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ConnectionStrings__ServiceBus",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-servicebus-connection-string",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ConnectionStrings__DefaultConnection",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "azure-postgresql-connection-string",
+                                        "name": "korenet-secrets",
+                                        "optional": true
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "korenetsacr.azurecr.io/korenet-api:20260429-live1",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health/live",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 30,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "korecrm",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 50051,
+                                "name": "grpc",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health/ready",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 15,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "4Gi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": false,
+                            "runAsNonRoot": true,
+                            "runAsUser": 1000,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File"
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 2000
+                },
+                "serviceAccount": "korenet-akskoreneet-korecrm",
+                "serviceAccountName": "korenet-akskoreneet-korecrm",
+                "terminationGracePeriodSeconds": 30
+            }
+        }
+    },
+    "status": {
+        "availableReplicas": 1,
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-05-04T22:04:14Z",
+                "lastUpdateTime": "2026-05-04T22:04:14Z",
+                "message": "Deployment has minimum availability.",
+                "reason": "MinimumReplicasAvailable",
+                "status": "True",
+                "type": "Available"
+            },
+            {
+                "lastTransitionTime": "2026-05-04T22:14:15Z",
+                "lastUpdateTime": "2026-05-04T22:14:15Z",
+                "message": "ReplicaSet \"korenet-akskoreneet-korecrm-7bc9b74459\" has timed out progressing.",
+                "reason": "ProgressDeadlineExceeded",
+                "status": "False",
+                "type": "Progressing"
+            }
+        ],
+        "observedGeneration": 5,
+        "readyReplicas": 1,
+        "replicas": 2,
+        "unavailableReplicas": 1,
+        "updatedReplicas": 1
+    }
+}

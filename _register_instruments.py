@@ -3,6 +3,8 @@ Comprehensive instrument registration script.
 Adds ISIN/CUSIP/CINS/Bloomberg/Euroclear/Clearstream/OKX/smart-contract columns
 and upserts all 34 bank vault instruments with valid identifiers.
 """
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, asyncpg, os, hashlib, datetime
 
 BASE = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/', 1)[0]
