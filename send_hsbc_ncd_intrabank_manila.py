@@ -28,6 +28,7 @@ import os
 import sys
 import json
 import uuid
+import secrets
 import hmac
 import hashlib
 import base64
@@ -413,7 +414,11 @@ class MultiTierLICKAuthenticator:
 
     def generate_sovereign_signature(self, body: str, timestamp: int) -> Dict[str, str]:
         """Generate Sovereign LICK signature"""
-        salt = hashlib.sha256(f"{timestamp}".encode()).hexdigest()[:16]
+        # SECURITY: use a CSPRNG random salt instead of a timestamp-derived one.
+        # The salt is transmitted explicitly in the x-lick-sovereign-salt header,
+        # so verifiers read it in-band; a random salt removes any dependence of
+        # signature inputs on predictable values.
+        salt = secrets.token_hex(8)
         message = f"{salt}:{body}:{timestamp}"
 
         first_hmac = hmac.new(
