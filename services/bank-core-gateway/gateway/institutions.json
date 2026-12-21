@@ -299,87 +299,104 @@
       "020739273": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-020739273",
         "accountName": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "10277185279": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-10277185279",
         "accountName": "Bryan Wayne Maiden - Signature Account",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "STANDARDBANK-SETTLEMENT": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-STANDARDBANK-SETTLEMENT",
         "accountName": "settlement/nostro account",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "ZAR"
       },
       "KORE-FUNDING-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
         "accountName": "KoreNet Settlement Funding ZAR",
-        "accountType": "TREASURY"
+        "accountType": "TREASURY",
+        "currency": "ZAR"
       },
       "003273865": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
         "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "421058796": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
         "accountName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "KORENET-NOSTRO-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for standardbank",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "ZAR"
       },
       "220405328": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-220405328",
         "accountName": "STANLIB - beneficiary account Sandton City 018105",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "KORENET-NOSTRO-EUR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro EUR at Standard Bank",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "EUR"
       },
       "TREASURY-STB-ZAR-001": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-TREASURY-STB-ZAR-001",
         "accountName": "Kore Collective Treasury Account - Standard Bank ZAR",
-        "accountType": "TREASURY"
+        "accountType": "TREASURY",
+        "currency": "ZAR"
       },
       "101324337": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-101324337",
         "accountName": "Shining Light Holdings",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "021583773": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-021583773",
         "accountName": "Quei Architects Pty Ltd",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "050042726": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-050042726",
         "accountName": "INDEXA SOUTH AFRICA (PTY) LTD",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
       },
       "777-SBZAZAJJ-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
         "accountName": "Standard Bank ZAR vostro mirror - nostro 777-SBZAZAJJ-ZAR hosted at Mercantile (LISAZAJJ)",
-        "accountType": "VOSTRO"
+        "accountType": "VOSTRO",
+        "currency": "ZAR"
       },
       "777-SBZAZAJJ-AED": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
         "accountName": "Standard Bank AED vostro mirror - nostro 777-SBZAZAJJ-AED hosted at Mercantile (LISAZAJJ)",
-        "accountType": "VOSTRO"
+        "accountType": "VOSTRO",
+        "currency": "AED"
       },
       "777-020739273-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-020739273-ZAR",
         "accountName": "Standard Bank ZAR vostro mirror - nostro 777-020739273-ZAR hosted at Mercantile (LISAZAJJ)",
-        "accountType": "VOSTRO"
+        "accountType": "VOSTRO",
+        "currency": "ZAR"
       },
       "777-10277185279-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-10277185279-ZAR",
         "accountName": "Standard Bank ZAR vostro mirror - nostro 777-10277185279-ZAR hosted at Mercantile (LISAZAJJ)",
-        "accountType": "VOSTRO"
+        "accountType": "VOSTRO",
+        "currency": "ZAR"
       }
     }
   },
