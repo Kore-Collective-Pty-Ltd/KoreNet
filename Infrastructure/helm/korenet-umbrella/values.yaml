@@ -2967,7 +2967,7 @@ migrationRunnerCron:
   suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261221-479717e8-fabricrepair2"
+    tag: "20261221-57fae99c-fabricrepair4"
 
 workflow-job:
   enabled: true
