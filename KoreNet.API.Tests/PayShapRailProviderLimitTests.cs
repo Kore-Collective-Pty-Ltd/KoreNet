@@ -8,7 +8,7 @@ using Xunit;
 namespace KoreNet.API.Tests;
 
 /// <summary>
-/// PayShap carries a PASA ceiling of R3 000 per transaction. Rail selection in
+/// PayShap carries a PASA ceiling of R56 000 per transaction. Rail selection in
 /// <see cref="KoreNet.API.Workers.MovementOrchestratorWorker"/> is first-match-wins over the
 /// registered providers, and PayShap is registered ahead of the catch-all rail. A provider that
 /// claims a transfer it cannot execute therefore strands it: dispatch rejects it on every
@@ -76,8 +76,8 @@ public sealed class PayShapRailProviderLimitTests
     };
 
     [Theory]
-    [InlineData(3_000.01)]
-    [InlineData(50_000)]
+    [InlineData(56_000.01)]
+    [InlineData(100_000)]
     [InlineData(29_900_000)]
     public void DoesNotClaimZarInferredFromCurrencyAboveThePasaCeiling(decimal amount)
     {
@@ -89,7 +89,7 @@ public sealed class PayShapRailProviderLimitTests
     [Theory]
     [InlineData(0.01)]
     [InlineData(1_500)]
-    [InlineData(3_000)]
+    [InlineData(56_000)]
     public void ClaimsZarInferredFromCurrencyUpToAndIncludingTheCeiling(decimal amount)
     {
         Assert.True(CreateProvider().CanHandle(CreateTransfer(amount)));
@@ -109,7 +109,7 @@ public sealed class PayShapRailProviderLimitTests
     public async Task RefusesAnExplicitOverLimitInstructionWithoutCallingTheNetwork()
     {
         var result = await CreateProvider().DispatchAsync(
-            CreateTransfer(50_000m, provider: "PayShap"), Recipient, CancellationToken.None);
+            CreateTransfer(100_000m, provider: "PayShap"), Recipient, CancellationToken.None);
 
         Assert.False(result.Success);
         Assert.Null(result.Uetr);

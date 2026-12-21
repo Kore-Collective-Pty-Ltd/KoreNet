@@ -3864,7 +3864,8 @@
         "Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)",
         "Tools/seed_nostro_and_payments.py \u2014 the seeding source",
         "config/accounts/_bank_accounts_*.yaml \u2014 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)",
-        "Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision"
+        "Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision",
+        "Live re-measure 2026-12-20 (bank.api feed live since 2026-11-25): 924 nostro_accounts rows, 417 is_reconciled=true (no longer blanket), 658 distinct account_number (row ratio ~1.40, still duplicated), 103 currency values incl. null-balance crypto placeholders (BTC/ETH/ADA), placeholder-format account numbers still present (LLOYDS-VOSTRO-GBP-001, MACQ-CORR-HUB-AUD-001), USD naive total 562,373,297,222.23 across duplicates — FINDING REMAINS OPEN: 0/1143 statements carry closing_balance so is_reconciled cannot yet derive from a bank-originated statement line"
       ]
     },
     {
@@ -3895,7 +3896,8 @@
       "evidence": [
         "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
         "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py \u2014 ingestion is faithful but has no live source feeding it",
-        "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0"
+        "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0",
+        "Live re-measure 2026-12-20: settlement.inward_statements=1143 rows and settlement.inward_statement_entries=1143 rows, all with raw_payload + raw_payload_hash populated; source=bank.api across 80 bank names; ~420 of 1143 are LEDGER_ENTRY_OBSERVED messages (agent-node self-observation carrying BANK_DELEGATED pairing + trust-anchor evidence), remainder are dated statement captures — feed is live but is agent-observed, not a bank channel (0 SWIFT MT940/camt.053, 0 closing_balance rows) — FINDING REMAINS OPEN pending a genuinely bank-originated channel"
       ]
     },
     {

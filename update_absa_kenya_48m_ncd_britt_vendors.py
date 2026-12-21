@@ -59,7 +59,7 @@ from reportlab.platypus import (
     PageBreak, HRFlowable
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 AUTHORIZED_SIGNATORY = "Bryan Wayne Maiden A10475783"

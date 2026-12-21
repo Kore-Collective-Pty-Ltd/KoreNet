@@ -907,7 +907,9 @@ http {{
     add_header X-Content-Type-Options "nosniff" always;
 
     location / {{
-      proxy_pass http://{agent_name}:8080;
+      resolver 10.0.0.10 valid=5s ipv6=off;
+      set $korenet_upstream http://{agent_name}:8080;
+      proxy_pass $korenet_upstream;
       proxy_http_version 1.1;
       proxy_buffering off;
       proxy_read_timeout 3600s;

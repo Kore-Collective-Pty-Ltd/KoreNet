@@ -8,7 +8,7 @@ PDF per NCD.
 """
 
 import os
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 import json
 from datetime import datetime, timezone
 

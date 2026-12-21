@@ -30,7 +30,7 @@ from reportlab.platypus import (
     Image, PageBreak, Preformatted, KeepTogether
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from PyPDF2 import PdfMerger, PdfReader
+from pypdf import PdfWriter as PdfMerger, PdfReader
 
 # Configuration
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output")

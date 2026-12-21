@@ -39,7 +39,7 @@ from datetime import datetime, timedelta
 import requests
 import urllib3
 from PIL import Image, ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
