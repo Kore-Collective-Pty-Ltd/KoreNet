@@ -74796,13 +74796,23 @@ def _get_pasa():
     return _pasa
 
 
-@app.get("/api/v1/pasa/dashboard")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. PASA surfaces handle
+# live domestic-payment data and money movement; they must never be served
+# without an authenticated, permission-checked principal.
+_pasa_auth = app.state.auth_middleware
+
+_PASA_READ_DEPS = [Depends(_pasa_auth.require_permission("payment:read"))]
+_PASA_WRITE_DEPS = [Depends(_pasa_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/pasa/dashboard", dependencies=_PASA_READ_DEPS)
 async def pasa_rails_dashboard():
     """PASA rails crossing dashboard (SA domestic only)."""
     return _get_pasa().get_dashboard()
 
 
-@app.post("/api/v1/pasa/crossing")
+@app.post("/api/v1/pasa/crossing", dependencies=_PASA_WRITE_DEPS)
 async def pasa_execute_crossing(payload: dict = {}):
     """Execute a PASA rail crossing via the real rail pipeline (SA domestic)."""
     engine = _get_pasa()
@@ -74824,7 +74834,7 @@ async def pasa_execute_crossing(payload: dict = {}):
     )
 
 
-@app.post("/api/v1/pasa/mandate/create")
+@app.post("/api/v1/pasa/mandate/create", dependencies=_PASA_WRITE_DEPS)
 async def pasa_create_mandate(payload: dict = {}):
     """Create a PASA debit mandate."""
     return _get_pasa().create_mandate(
@@ -74840,7 +74850,7 @@ async def pasa_create_mandate(payload: dict = {}):
     )
 
 
-@app.post("/api/v1/pasa/sarb-report")
+@app.post("/api/v1/pasa/sarb-report", dependencies=_PASA_WRITE_DEPS)
 async def pasa_submit_sarb_report(payload: dict = {}):
     """Submit a SARB settlement report."""
     return _get_pasa().submit_sarb_report(
@@ -74852,19 +74862,19 @@ async def pasa_submit_sarb_report(payload: dict = {}):
     )
 
 
-@app.get("/api/v1/pasa/crossings")
+@app.get("/api/v1/pasa/crossings", dependencies=_PASA_READ_DEPS)
 async def pasa_list_crossings():
     """List all PASA rail crossings."""
     return _get_pasa().list_crossings()
 
 
-@app.get("/api/v1/pasa/mandates")
+@app.get("/api/v1/pasa/mandates", dependencies=_PASA_READ_DEPS)
 async def pasa_list_mandates():
     """List all PASA mandates."""
     return _get_pasa().list_mandates()
 
 
-@app.get("/api/v1/pasa/sarb-reports")
+@app.get("/api/v1/pasa/sarb-reports", dependencies=_PASA_READ_DEPS)
 async def pasa_list_sarb_reports():
     """List all SARB reports."""
     return _get_pasa().list_sarb_reports()
