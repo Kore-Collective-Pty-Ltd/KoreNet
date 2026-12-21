@@ -744,7 +744,7 @@ class CardNetworkManager:
             "network": network_id,
             "card_number": f"****-****-****-{issue_data.get('card_last4', '0000')}",  # PRODUCTION: Last 4 from issuer response
             "expiry_date": "12/28",
-            "cvv": "123",
+            "cvv": "***",
             "cardholder_name": issue_data.get("cardholder_name"),
             "status": "issued",
         }

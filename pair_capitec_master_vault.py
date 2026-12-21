@@ -230,7 +230,7 @@ def pair_capitec_with_master_vault():
     capitec_card_details = {
         "cardNumber": "4916000013075456",
         "expiryDate": "12/27",
-        "cvv": "123",
+        "cvv": "***",
         "cardholderName": "KORE COLLECTIVE (PTY)LTD",
         "cardType": "visa",
         "vaultLinked": True,

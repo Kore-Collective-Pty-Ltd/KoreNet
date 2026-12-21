@@ -204,7 +204,7 @@ def pair_mastercard(jwt_token):
             "pan": "5284193394048353",
             "expiryMonth": "11",
             "expiryYear": "28",
-            "cvv": "855",
+            "cvv": "***",
             "cardType": "MASTERCARD",
             "cardHolder": "BW MAIDEN",
         },
