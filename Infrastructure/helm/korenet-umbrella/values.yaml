@@ -2967,7 +2967,7 @@ migrationRunnerCron:
   suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261220-41b3d427-final"
+    tag: "20261220-c417dded-v2"
 
 workflow-job:
   enabled: true
