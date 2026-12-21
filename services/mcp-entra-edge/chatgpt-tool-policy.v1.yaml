@@ -173,14 +173,15 @@ tools:
   nodedesk.crossing_create: WORKFLOW_INITIATION
   nodedesk.crossing_status: READ
   nodedesk.crossings_list: READ
-  # Keep existing default denials explicit. Classification conveys no grants.
-  nodedesk.reservation_create: FINANCIAL_EXECUTION
-  nodedesk.crossing_match: FINANCIAL_EXECUTION
+  nodedesk.crossing_evidence: READ
+  nodedesk.crossing_match: WORKFLOW_INITIATION
+  # State transitions that move or reserve value; rule XX.12 keeps these
+  # away from ChatGPT.
   nodedesk.crossing_settle: FINANCIAL_EXECUTION
   nodedesk.ledger_post: FINANCIAL_EXECUTION
+  nodedesk.ledger_sync: FINANCIAL_EXECUTION
+  nodedesk.reservation_create: FINANCIAL_EXECUTION
   nodedesk.settlement_register: FINANCIAL_EXECUTION
-  nodedesk.ledger_sync: REVIEW_REQUIRED
-  nodedesk.crossing_evidence: REVIEW_REQUIRED
   nodedesk.sovereign_status: READ
   nodedesk.sovereign_call: UNBOUNDED_PROXY
   nodedesk.controlplane_call: UNBOUNDED_PROXY

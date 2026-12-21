@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ printf "agent-%s-southafricanorth" .Values.bank.slug | trunc 63 | trimSuffix "-" }}
+  name: {{ printf "agent-%s-%s" .Values.bank.slug (include "korenet-edge.bankRegion" .) | trunc 63 | trimSuffix "-" }}
   labels:
     app.kubernetes.io/name: korenet-bank-agent
     app.kubernetes.io/instance: {{ .Release.Name }}

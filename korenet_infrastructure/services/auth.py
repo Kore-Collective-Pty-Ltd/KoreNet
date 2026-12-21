@@ -1065,6 +1065,67 @@ class KoreNetAuth:
         self._persist_user(user)
         return True
 
+    # Fleet LICK replay window. Entries must outlive the full validity
+    # lifetime of a captured signature: a signature is accepted while its
+    # timestamp is within +/- _LICK_TIMESTAMP_WINDOW_SECONDS of now, so
+    # once an entry is older than that window it can never validate again.
+    # Two windows of TTL gives margin for clock skew across replicas.
+    _FLEET_LICK_REPLAY_TTL_SECONDS = 2 * _LICK_TIMESTAMP_WINDOW_SECONDS
+
+    def consume_fleet_lick_signature(self, signature: str) -> bool:
+        """Single-use enforcement for fleet LICK HMAC signatures.
+
+        The fleet signing scheme signs only canonical_json(body) + timestamp
+        — the x-lick-nonce header is NOT part of the signed message, so an
+        attacker replaying a captured request could rewrite or strip the
+        nonce header at will. The only value the attacker cannot forge is
+        the signature itself, which is therefore the correct replay key:
+        any exact re-presentation of a previously accepted signature is a
+        replay by construction (a legitimate client re-signing generates a
+        fresh timestamp and hence a fresh signature).
+
+        Returns True when the signature is fresh (and now consumed), False
+        when it was already consumed within the replay window.
+
+        Persistence: when the shared SQL database handle is configured the
+        dedupe set is fleet-wide (all replicas share the store); without it
+        the check falls back to a per-process in-memory window, which is
+        best-effort only — a replay landing on a sibling replica would not
+        be detected. Configure the shared store for multi-replica fleets.
+        """
+        if not signature:
+            return False
+        sig_hash = hashlib.sha256(signature.encode("utf-8")).hexdigest()
+        if self._db is not None and hasattr(self._db, "consume_fleet_lick_sig"):
+            try:
+                return bool(
+                    self._db.consume_fleet_lick_sig(
+                        sig_hash, ttl_seconds=self._FLEET_LICK_REPLAY_TTL_SECONDS
+                    )
+                )
+            except Exception:
+                # Fail closed on the replay check would break the fleet on a
+                # transient store outage; fail open here matches the rest of
+                # the fleet path (e.g. no-key fallthrough) and keeps the
+                # timestamp+HMAC checks as the floor.
+                logger.exception(
+                    "fleet LICK replay store unavailable; allowing request"
+                )
+                return True
+        # In-memory fallback (no database handle): per-process window.
+        now = time.time()
+        cache = getattr(self, "_fleet_lick_seen", None)
+        if cache is None:
+            cache = {}
+            self._fleet_lick_seen = cache
+        for key, seen in list(cache.items()):
+            if now - seen > self._FLEET_LICK_REPLAY_TTL_SECONDS:
+                del cache[key]
+        if sig_hash in cache:
+            return False
+        cache[sig_hash] = now
+        return True
+
     def register_push_token(
         self,
         user_id: str,

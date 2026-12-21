@@ -180,11 +180,7 @@ def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
         raw["tools"] = {k: v for k, v in raw["tools"].items() if v != "REVIEW_REQUIRED"}
 
     policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
-    for name in (
-        "fixture.pending_review",
-        "nodedesk.crossing_evidence",
-        "nodedesk.ledger_sync",
-    ):
+    for name in ("fixture.pending_review", "nodedesk.crossing_evidence", "nodedesk.ledger_sync"):
         assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
         assert not policy.decide(_call(name)).allowed
 

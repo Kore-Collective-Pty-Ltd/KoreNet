@@ -180,26 +180,13 @@ def _resolve_native(rail: str, **options):
         return resolve_native_route(rail, **options)
     except NativePolicyError as exc:
         code = str(exc)
-        raise HTTPException(
-            503 if code == "NATIVE_POLICY_INVALID" else 422, code
-        ) from exc
+        raise HTTPException(503 if code == "NATIVE_POLICY_INVALID" else 422, code) from exc
 
 
 async def _selectors(request: Request):
     """Never silently discard a route selector supplied to an auto-routing endpoint."""
-    keys = {
-        "rail",
-        "route",
-        "route_type",
-        "routeType",
-        "network",
-        "pipeline",
-        "engine",
-        "settlementMode",
-        "settlement_mode",
-        "policyRevision",
-        "mode",
-    }
+    keys = {"rail", "route", "route_type", "routeType", "network", "pipeline", "engine",
+            "settlementMode", "settlement_mode", "policyRevision", "mode"}
     found = {}
     try:
         payload = await request.json() if await request.body() else {}
@@ -210,13 +197,8 @@ async def _selectors(request: Request):
     for k, value in [*request.query_params.multi_items(), *payload.items()]:
         if k not in keys:
             continue
-        key = {
-            "route": "rail",
-            "route_type": "rail",
-            "routeType": "rail",
-            "mode": "settlementMode",
-            "settlement_mode": "settlementMode",
-        }.get(k, k)
+        key = {"route": "rail", "route_type": "rail", "routeType": "rail", "mode": "settlementMode",
+               "settlement_mode": "settlementMode"}.get(k, k)
         if key in found or not isinstance(value, str) or not value.strip():
             raise HTTPException(422, "INVALID_OR_DUPLICATE_ROUTE_SELECTOR")
         found[key] = value
@@ -224,9 +206,7 @@ async def _selectors(request: Request):
 
 
 @unified_settlement_router.get("/native-route")
-def native_route(
-    rail: str, selectors: Dict[str, str] = Depends(_selectors)
-) -> Dict[str, Any]:
+def native_route(rail: str, selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
     """Read-only discovery. Membership, authority and reservations remain separate."""
     options = {k: v for k, v in selectors.items() if k != "rail"}
     return _resolve_native(rail, **options)
@@ -237,12 +217,9 @@ async def _no_implicit_route(request: Request):
         raise HTTPException(409, "EXPLICIT_ROUTE_REQUIRES_SELECT_ROUTE_OR_NODE_DESK")
 
 
-@unified_settlement_router.post(
-    "/orchestrate", dependencies=[Depends(_no_implicit_route)]
-)
-def orchestrate(
-    req: OrchestrateRequest, x_kore_actor: Optional[str] = Header(None)
-) -> Dict[str, Any]:
+@unified_settlement_router.post("/orchestrate", dependencies=[Depends(_no_implicit_route)])
+def orchestrate(req: OrchestrateRequest,
+                x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
     """Run the governed pipeline. submit=True only succeeds for live-fire
     activated actors."""
     engine = _engine_instance()
@@ -311,11 +288,8 @@ def approve_compliance(payment_id: str) -> Dict[str, Any]:
 
 
 @unified_settlement_router.post("/{payment_id}/select-route")
-def select_route(
-    payment_id: str,
-    bridge_id: Optional[str] = None,
-    selectors: Dict[str, str] = Depends(_selectors),
-) -> Dict[str, Any]:
+def select_route(payment_id: str, bridge_id: Optional[str] = None,
+                 selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
     route_type = None
     if selectors:
         rail = selectors.get("rail", "USETTL")
@@ -352,12 +326,9 @@ def authorize(payment_id: str, req: ActorRequest) -> Dict[str, Any]:
     return {"payment_id": res.payment_id, "state": res.state}
 
 
-@unified_settlement_router.post(
-    "/{payment_id}/submit", dependencies=[Depends(_no_implicit_route)]
-)
-def submit(
-    payment_id: str, req: ActorRequest, x_kore_actor: Optional[str] = Header(None)
-) -> Dict[str, Any]:
+@unified_settlement_router.post("/{payment_id}/submit", dependencies=[Depends(_no_implicit_route)])
+def submit(payment_id: str, req: ActorRequest,
+           x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
     """Money movement — live-fire actors only."""
     actor = _resolve_actor(req.actor, x_kore_actor)
     spec = _spec()
