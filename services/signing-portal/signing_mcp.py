@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import ssl
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -161,6 +162,15 @@ class SigningMcpClient:
         if "error" in envelope:
             raise SigningMcpError(str(envelope["error"]))
         result = envelope.get("result") or {}
+        # MCP tool-level errors arrive as result.isError=true with a text block —
+        # treat them as failures, never as successful tool output.
+        if result.get("isError"):
+            detail = ""
+            for block in result.get("content") or []:
+                if block.get("type") == "text":
+                    detail = block.get("text") or ""
+                    break
+            raise SigningMcpError(f"tool error: {detail or 'isError'}")
         # MCP tool results carry structured content in `structuredContent` or
         # a `content` array of {type: text, text: <json>} blocks.
         if isinstance(result.get("structuredContent"), dict):
@@ -213,22 +223,38 @@ class SigningMcpClient:
         """
         if not self.configured:
             return {"stamped": False, "reason": "SIGNING_MCP_URL not configured"}
+        # sign_hybrid/sign_lick schema: {payload: object, timestamp?, nonce?} —
+        # the signature is bound to the payload object plus timestamp + nonce.
         args = {
-            "payloadSha256": payload_sha256,
-            "subject": envelope_id,
-            "signer": signer_email,
+            "payload": {
+                "payloadSha256": payload_sha256,
+                "subject": envelope_id,
+                "signer": signer_email,
+            },
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "nonce": str(uuid.uuid4()),
         }
         # sign_hybrid is the quantum-resistant signing op; fall back to
         # sign_lick if the server exposes only the LICK tool.
         for tool in ("sign_hybrid", "sign_lick"):
             try:
                 out = self.call_tool(tool, args, correlation_id=correlation_id)
-                out.setdefault("stamped", True)
-                out["tool"] = tool
-                return out
             except SigningMcpError as exc:
                 log.warning("signing MCP %s failed: %s", tool, exc)
                 continue
+            # A stamp is real only when the tool returned signature material —
+            # an MCP error body must never report stamped=True. The hybrid signer
+            # nests signatures under `envelope`; sign_lick returns them flat.
+            env = out.get("envelope") if isinstance(out, dict) else None
+            if isinstance(out, dict) and (
+                out.get("signatures")
+                or out.get("signature")
+                or (isinstance(env, dict) and env.get("signatures"))
+            ):
+                out.setdefault("stamped", True)
+                out["tool"] = tool
+                return out
+            log.warning("signing MCP %s returned no signature material: %s", tool, str(out)[:200])
         return {"stamped": False, "reason": "no signing tool accepted the request"}
 
     def verify_signature(
