@@ -475,3 +475,8 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /LINGLAN_*.eml
 /ultra_genesis_orchestration_results_*.json
 docs/runbooks/registration/signer/*.exe
+
+# shell-redirect artifacts accidentally committed at repo root
+
+# shell-redirect artifacts accidentally committed at repo root
+%TEMP%*
