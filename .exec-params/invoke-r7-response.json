@@ -1,3 +1,0 @@
-event: message
-data: {"result":{"content":[{"type":"text","text":"{\"status\":\"FAILED\",\"runbookId\":\"RB-SA-BANK-EDGE-ALL-RECONCILE-001\",\"correlationId\":\"429fca18-ea2e-4fd5-8c4a-ccae11e3b08e\",\"severity\":\"HIGH\",\"message\":\"[AUTHORITY-GATE] Runbook execution refused. Reason: APPROVAL_SIGNATURE_INVALID\",\"error\":{\"name\":\"Error\",\"message\":\"[AUTHORITY-GATE] Runbook execution refused. Reason: APPROVAL_SIGNATURE_INVALID\"},\"innerError\":null,\"innerExceptionChain\":[]}"}],"isError":true},"jsonrpc":"2.0","id":1}
-
