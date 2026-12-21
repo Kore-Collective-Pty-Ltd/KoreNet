@@ -1476,7 +1476,8 @@ namespace KoreNet.API.Services
                 entity.InitiatedAt = result.InitiatedAt;
                 entity.CompletedAt = result.CompletedAt;
                 entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
-                entity.VaultDebitSucceeded = result.FinalStatus != "VAULT_DEBIT_FAILED";
+                // This path reserves funds. Only a confirmed debit may set the debit flag.
+                // Preserve independent evidence already recorded on an existing row.
                 entity.UpdatedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
                 _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", entityKey);
