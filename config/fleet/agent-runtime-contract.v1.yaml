@@ -5,7 +5,15 @@ armamentNote: >-
   QUORUM-RB-FLEET-AUTONOMOUS-ARMING-001: zaheer, millicent, buddy; owner
   confirmation phrase 2026-12-04). Class-B write surfaces move shadow ->
   gated-live; all state-change gates (confirmation phrase + PNR preflight +
-  kill-switch) remain in force. Class-D financial authority unchanged.
+  kill-switch) remain in force. Owner decision 2026-12-21 ("yes arm the
+  autonomy and class-d too") arms class-D financial-execution surfaces
+  (admiral-togo, captain-balto, emperor-satoshi, eternal-dragon-kingdom,
+  king-kong, liquidity-agent, lord-vader, the-commander) and all mesh
+  autonomy flags (autonomousPaymentExecution, autonomousSettlementExecution,
+  autonomousGoLiveArming, autonomousCredentialProvisioning). Money-movement
+  state changes still flow through the runbook confirmation phrase, PNR
+  preflight, kill switch, and quantumLaw gates (AML, sanctions, governance,
+  legal review).
 description: >-
   Machine-readable runtime and module-ownership contract for KoreNet agents. Agent Markdown
   remains the Copilot discovery and runtime-governance surface; this contract is projected
