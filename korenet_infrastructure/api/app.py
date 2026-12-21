@@ -74393,38 +74393,48 @@ def _get_kors():
     return _kors
 
 
-@app.get("/api/v1/kors/dashboard")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. Kors enforcement
+# surfaces command sovereign enforcement / settlement finality — they must
+# never be served without an authenticated, permission-checked principal.
+_kors_auth = app.state.auth_middleware
+
+_KORS_READ_DEPS = [Depends(_kors_auth.require_permission("payment:read"))]
+_KORS_WRITE_DEPS = [Depends(_kors_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/kors/dashboard", dependencies=_KORS_READ_DEPS)
 async def kors_autonomous_dashboard():
     """Kors dashboard — sovereign enforcement engine."""
     return _get_kors().get_dashboard()
 
 
-@app.post("/api/v1/kors/enforce-settlement")
+@app.post("/api/v1/kors/enforce-settlement", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_settlement(payload: dict = {}):
     """Enforce settlement finality."""
     country_iso2 = payload.get("country_iso2", "")
     return _get_kors().enforce_settlement_finality(country_iso2)
 
 
-@app.post("/api/v1/kors/enforce-lock-in")
+@app.post("/api/v1/kors/enforce-lock-in", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_lock_in():
     """Enforce immutable lock-in across all 54 nations."""
     return _get_kors().enforce_immutable_lock_in()
 
 
-@app.post("/api/v1/kors/compliance-sweep")
+@app.post("/api/v1/kors/compliance-sweep", dependencies=_KORS_WRITE_DEPS)
 async def kors_compliance_sweep():
     """Run compliance sweep across all 54 nations."""
     return _get_kors().run_compliance_sweep()
 
 
-@app.post("/api/v1/kors/enforce-sovereignty")
+@app.post("/api/v1/kors/enforce-sovereignty", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_sovereignty():
     """Enforce sovereignty across all 54 nations."""
     return _get_kors().enforce_sovereignty()
 
 
-@app.get("/api/v1/kors/enforcement-nodes")
+@app.get("/api/v1/kors/enforcement-nodes", dependencies=_KORS_READ_DEPS)
 async def kors_enforcement_nodes():
     """List all enforcement nodes."""
     return _get_kors().list_enforcement_nodes()
@@ -78058,7 +78068,6 @@ def _get_sa_topology():
 
         _sa_topology = SABankTopologyDeployer()
     return _sa_topology
-
 
 
 @app.get("/api/v1/sa-topology/dashboard")
