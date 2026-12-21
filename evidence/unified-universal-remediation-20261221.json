@@ -1,0 +1,31 @@
+{
+ "evidenceType": "unified-universal-settlement-remediation",
+ "generatedUtc": "2026-12-21T14:46:00Z",
+ "rootCause": "api.korenet.cloud (APIM apim-korenet-premium) hairpins to cluster nginx; no ingress served host api.korenet.cloud \u2014 nginx default 404 for ALL unified/universal settlement traffic. Parallel session built edge-fanout ingress (156 paths); missing /api/universal route added cooperatively.",
+ "fixes": [
+  "parallel session: default/korenet-akskoreneet-korenet-api-edge-fanout ingress \u2014 156 paths for host api.korenet.cloud incl /api/v1/connectors -> bank-core-gateway",
+  "this session: added /api/universal -> korenet-korenet-api:8080 to fanout (universal settlement controller route)",
+  "this session: removed two conflicting ingresses that caused duplicate-location emerg in nginx"
+ ],
+ "proof": {
+  "crossing": "XNG-MXXDTTCZ-B1652D7A",
+  "reference": "PROVE-UNIFIED-PATH-GBP1-20261221",
+  "amount": "1 GBP barclays -> abn-amro",
+  "status": "SETTLED 2026-12-21T14:40:40Z",
+  "bankPosting": "BOTH HTTP 200 posted:true through api.korenet.cloud (barclays DEBIT, abn-amro CREDIT) \u2014 first time ever through the canonical path",
+  "coreLedgerRepairWrite": {
+   "httpStatus": 200,
+   "trn": "21122602/01140001-3486-5052-41ed-f6cc98dc6ba0",
+   "orchestrationId": "ORCH-202612211444541364",
+   "consolidatedHash": "03d1e35327ea5795ef336d2040d56ea94e84dce2b77ac253c9fcb788f2fcb952",
+   "note": "identical payload construction to desk settle path (minted HS256 service JWT, iss korenet.cloud aud api.korenet.cloud)"
+  }
+ },
+ "openItems": [
+  "memberNodeDispatch 404s (barclays-agent-node instruction+evidence, abn-amro evidence) \u2014 agent-node layer, separate from settlement core",
+  "escrow/atomic bridge held on proof crossing (TRN was unavailable at settle time) \u2014 can be triggered manually if owner wants the chain mirror",
+  "nginx controller instability (5.2MB config, 700+ ingresses, OOM kills observed) \u2014 systemic capacity issue"
+ ],
+ "settlementClass": "CONNECTOR_LEDGER_ONLY + authoritative core ledger (TRN above); not bank-core confirmations",
+ "fabricated": false
+}

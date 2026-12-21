@@ -42,11 +42,7 @@ def render_pdf(title: str, lines: list[str]) -> bytes:
     )
     objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>")
     objects.append(
-        b"<< /Length "
-        + str(len(stream)).encode()
-        + b" >>\nstream\n"
-        + stream
-        + b"\nendstream"
+        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream"
     )
 
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
