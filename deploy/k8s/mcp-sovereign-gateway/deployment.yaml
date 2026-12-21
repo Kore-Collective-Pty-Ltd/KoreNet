@@ -1,3 +1,14 @@
+# BEGIN generated native settlement policy
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-native-routing-9ded84f7c6ff
+  namespace: korenet-copilot
+immutable: true
+data:
+  policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
+---
+# END generated native settlement policy
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -41,6 +52,12 @@ spec:
             - configMapRef:
                 name: mcp-common-config
           env:
+            - name: KORENET_NATIVE_POLICY
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-native-routing-9ded84f7c6ff
+                  key: policy.json
+                  optional: false
             - name: MCP_HTTP_ENABLED
               value: "true"
             # Enable only after the ingress has verified session affinity.

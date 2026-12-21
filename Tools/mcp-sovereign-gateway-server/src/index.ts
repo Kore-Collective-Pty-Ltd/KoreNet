@@ -64,6 +64,7 @@ import {
   requiredString,
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
+import { nativeCrossingArgs, nativePolicyStatus } from './nativePolicy.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -1054,6 +1055,7 @@ async function nodeDeskStatus(corrId: string): Promise<unknown> {
     {
       module: 'node-desk', version: '7.7.7', registryPresent, usettlDir: NODE_DESK_USETTL_DIR, pairingManifestDir: NODE_DESK_REGISTRY_DIR,
       ksscpMemberRegistry: NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH ? 'CONFIGURED' : 'NOT_CONFIGURED',
+      nativeRouting: nativePolicyStatus(),
       members: members.size, memberIds: [...members.keys()],
       memberRuntime: {
         live: [...members.values()].filter(m => m['live'] === true).length,
@@ -1173,7 +1175,10 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       'crossings are members-only — one or both banks are absent from the local USETTL member registry',
       { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed registry evidence).' });
   }
-  const financialDetails = validateFinancialCrossing(args, from, to);
+  const selected = nativeCrossingArgs(args);
+  const financialDetails = validateFinancialCrossing(selected, from, to);
+  if (!financialDetails.financial && ['rail', 'network', 'pipeline', 'engine', 'mode', 'settlementMode', 'policyRevision']
+    .some(key => args[key] !== undefined)) throw new Error('FINANCIAL_LEGS_REQUIRED');
   const crossing = {
     reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
@@ -1186,6 +1191,8 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
     }])),
     ...(financialDetails.financial ? {
       ...financialDetails,
+      network: selected.network, pipeline: selected.pipeline, engine: selected.engine,
+      policyRevision: selected.policyRevision,
       reservationReference: financialDetails.reservationReference ?? null,
       bankPostingStatus: 'NOT_SUBMITTED',
       beneficiaryCreditEvidence: 'NOT_PRESENT',
@@ -1292,6 +1299,7 @@ async function nodeDeskCrossingMatch(corrId: string, args: Record<string, unknow
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'INVALID_STATE',
       'only an OPEN crossing can be matched', { refused: true, reference, status: existing['status'] });
   }
+  if (existing['financial'] === true) nativeCrossingArgs(existing);
   const updated = nodeDeskCrossings.update(reference, current => ({
     ...current,
     status: 'MATCHED',
@@ -1358,6 +1366,7 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'FINANCIAL_LEGS_REQUIRED',
       'non-financial desk metadata cannot be settled through the amount-bearing pipeline', { refused: true, reference });
   }
+  nativeCrossingArgs(crossing);
   const reservations = nodeDeskReservations.values().filter(reservation =>
     reservation['crossingReference'] === reference && reservation['status'] === 'RESERVED_LOCAL_ONLY');
   if (!reservations.length) {
@@ -1450,6 +1459,7 @@ async function nodeDeskSettlementRegister(corrId: string, args: Record<string, u
   if (String(args['confirm'] ?? '') !== `${GATE_SETTLEMENT_REGISTER}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.settlement_register', `${GATE_SETTLEMENT_REGISTER}${reference}`);
   }
+  nativeCrossingArgs(crossing);
   const registration = {
     reference,
     crossingReference,
@@ -2882,7 +2892,7 @@ function createMcpServer(): McpServer {
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.status', 'Node Desk module + link status (USETTL registry, crossings, sovereign/controlplane/Teams links).',
+  (mcpServer.tool as any)('nodedesk.status', 'Node Desk status, nativeRouting definitions and exact allowedCombinations. Check before requesting a crossing.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -2920,6 +2930,8 @@ function createMcpServer(): McpServer {
       amount: z.union([z.string(), z.number()]).optional(), currency: z.string().optional(),
       sourceAccount: z.string().optional(), treasuryAccount: z.string().optional(), nostroMirrorAccount: z.string().optional(), targetAccount: z.string().optional(),
       beneficiaryName: z.string().optional(), beneficiaryAccount: z.string().optional(), beneficiaryBank: z.string().optional(), beneficiaryBic: z.string().optional(),
+      rail: z.string().optional(), network: z.string().optional(), pipeline: z.string().optional(),
+      engine: z.string().optional(), mode: z.string().optional(), policyRevision: z.string().optional(),
       beneficiary: z.record(z.unknown()).optional(), settlementMode: z.string().optional(), reservationReference: z.string().optional(),
       legs: z.array(z.record(z.unknown())).optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional(),
     },
@@ -3715,7 +3727,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'nodedesk.usettl_members': { desc: 'List USETTL consortium member banks from signed local member-registry evidence; pairing manifests are runtime posture only', props: {} },
   'nodedesk.usettl_member': { desc: 'Read one bank\'s local USETTL member registry entry and pairing/runtime posture', props: { bankNodeId: { type: 'string' } }, required: ['bankNodeId'] },
   'nodedesk.usettl_admit': { desc: 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm: "CONFIRM USETTL ADMISSION: <bankNodeId>"', props: { bankNodeId: { type: 'string' }, confirm: { type: 'string' } }, required: ['bankNodeId'] },
-  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only amount-bearing desk crossing. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger metadata only.', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, sourceAccount: { type: 'string' }, treasuryAccount: { type: 'string' }, nostroMirrorAccount: { type: 'string' }, targetAccount: { type: 'string' }, beneficiaryName: { type: 'string' }, beneficiaryAccount: { type: 'string' }, beneficiaryBank: { type: 'string' }, beneficiaryBic: { type: 'string' }, settlementMode: { type: 'string' }, reservationReference: { type: 'string' }, legs: { type: 'array', items: { type: 'object', additionalProperties: true } }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
+  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only amount-bearing desk crossing. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger metadata only.', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, sourceAccount: { type: 'string' }, treasuryAccount: { type: 'string' }, nostroMirrorAccount: { type: 'string' }, targetAccount: { type: 'string' }, beneficiaryName: { type: 'string' }, beneficiaryAccount: { type: 'string' }, beneficiaryBank: { type: 'string' }, beneficiaryBic: { type: 'string' }, rail: { type: 'string' }, network: { type: 'string' }, pipeline: { type: 'string' }, engine: { type: 'string' }, mode: { type: 'string' }, policyRevision: { type: 'string' }, settlementMode: { type: 'string' }, reservationReference: { type: 'string' }, legs: { type: 'array', items: { type: 'object', additionalProperties: true } }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
   'nodedesk.crossing_status': { desc: 'Read a redacted desk crossing by reference', props: { reference: { type: 'string' } }, required: ['reference'] },
   'nodedesk.crossings_list': { desc: 'List redacted recorded desk crossings', props: { limit: { type: 'integer', default: 100 } } },
   'nodedesk.reservation_create': { desc: 'STATE-CHANGING — create a local USETTL reservation. Requires exact confirm: "CONFIRM USETTL RESERVATION: <reference>". No bank hold is asserted.', props: { reference: { type: 'string' }, crossingReference: { type: 'string' }, bankNodeId: { type: 'string' }, accountId: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, purpose: { type: 'string' }, confirm: { type: 'string' } } },
