@@ -146,6 +146,23 @@ namespace KoreNet.API.Services
                 transfer.CompletedAt = DateTime.UtcNow;
             else if (status is TransferStatus.Failed)
                 transfer.FailedAt = DateTime.UtcNow;
+
+            // Terminal status transitions must advance MovementStatus off
+            // DISPATCHED. The MovementReconciliationWorker selects purely on
+            // MovementStatus == "DISPATCHED" — a transfer completed or failed
+            // through this path (e.g. the RTN credit-evidence chain) otherwise
+            // looks in-flight forever and is dead-lettered by the settlement
+            // timeout sweeper even though it already reached a terminal state.
+            // Movement vocabulary mirrors MarkSettledAsync /
+            // MarkSettlementFailedAsync. Never regress a movement state that
+            // has already advanced past DISPATCHED.
+            if (transfer.MovementStatus == "DISPATCHED" || transfer.MovementStatus == "PROCESSING" || transfer.MovementStatus == "PENDING")
+            {
+                if (status is TransferStatus.Completed)
+                    transfer.MovementStatus = "SETTLED";
+                else if (status is TransferStatus.Failed)
+                    transfer.MovementStatus = "DLQ";
+            }
             await _context.SaveChangesAsync();
             await _auditTrail.LogAsync("TransferStatusUpdated", new
             {
@@ -325,7 +342,13 @@ namespace KoreNet.API.Services
                 // a DISPATCHED row with no CompletedAt must still be reconciled (and can still
                 // reach the settlement timeout in MovementReconciliationWorker, which is keyed
                 // off CreatedAt for the same reason).
+                // Terminal Status rows are excluded regardless of a stale MovementStatus:
+                // a transfer that already COMPLETED or FAILED must never be swept back up
+                // and re-failed by the timeout path (belt-and-braces behind the
+                // UpdateTransferStatusAsync movement-advance fix).
                 .Where(t => t.MovementStatus == "DISPATCHED"
+                         && t.Status != TransferStatus.Completed
+                         && t.Status != TransferStatus.Failed
                          && (t.CompletedAt ?? t.CreatedAt) < cutoff)
                 .OrderBy(t => t.CompletedAt ?? t.CreatedAt)
                 .Take(batchSize)
