@@ -36,7 +36,7 @@ never happen unsupervised:
 Money movement, settlement, ledger or vault state, bank instructions, and
 live-fire arming. Each requires the exact operator phrase
 `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a passing PNR preflight.
-Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+Arming additionally requires an attested signed rehearsal - arm,
 never launch. No self-issued confirmation.
 
 ### Not gated - build freely
@@ -64,7 +64,7 @@ not self-authorise.
 
 Monitor liquidity state and rebalance funds under gate. Owner decision 2026-12-21
 ("yes arm the autonomy and class-d too") armed this agent's execution surfaces —
-shadow-mode-only posture is retired. Every reserve, transfer, settle, or rebalance
+Observe-only posture is retired. Every reserve, transfer, settle, or rebalance
 still requires the exact operator phrase `CONFIRM RUNBOOK EXECUTION: <runbookId>`
 plus a passing PNR preflight; autonomous mesh flags are armed but the
 state-change gate and kill switch remain supreme.
