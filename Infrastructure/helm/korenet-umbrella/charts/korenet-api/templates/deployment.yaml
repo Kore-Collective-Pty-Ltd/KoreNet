@@ -93,6 +93,14 @@ spec:
             {{- end }}
             - name: KORE_ESCROW_SIGNER_ROSTER_PATH
               value: {{ (.Values.escrowSignerRoster | default dict).rosterPath | default "/app/config/escrow-signers/escrow-signers.roster.json" | quote }}
+            {{- if (.Values.serviceAuth | default dict).vaultUri }}
+            - name: ServiceAuth__VaultUri
+              value: {{ .Values.serviceAuth.vaultUri | quote }}
+            {{- end }}
+            {{- if (.Values.bondPortal | default dict).allowedOrigins }}
+            - name: BondPortal__AllowedOrigins
+              value: {{ .Values.bondPortal.allowedOrigins | quote }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
