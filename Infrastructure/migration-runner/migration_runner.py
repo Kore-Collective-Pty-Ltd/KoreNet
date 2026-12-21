@@ -328,16 +328,6 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
-    # Compile-rotted modules (verified in-cluster 2026-12-20): they reference
-    # types absent from the current tree after the tree-restoration damage -
-    # ALIE.Module misses its protobuf-generated contract types (CS0246 on
-    # SignalType/StrategyType/DecisionStatus/...), Block07.Module references
-    # ExtinguishmentRecord which no longer exists in its stub-clobbered
-    # Block07Models.cs. Their failing builds also poison shared obj state and
-    # cascade phantom build failures into healthy projects. Exempt until the
-    # modules are repaired.
-    "ALIE.Module",
-    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
