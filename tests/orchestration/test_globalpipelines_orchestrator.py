@@ -474,10 +474,12 @@ def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
     # unified orchestrator both resolve Azure SQL only.
     assert "KORENET_PG_CONNECTION_STRING" not in env
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
-    # Live-effect ships disarmed (owner cleanup 502b075baf). Arming is live-fire
-    # and needs an attested rehearsal, so the manifest must not arm it silently.
-    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "false"
-    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "false"
+    # Armed posture: live deployment already runs LIVE_EFFECT=true (armed under
+    # owner instruction "no shadow mode anywhere", 2026-12-20). Desired state
+    # must match live so a redeploy does not silently revert to shadow. Money
+    # domains remain PROPOSE_ONLY by code contract regardless of these flags.
+    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "true"
+    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "true"
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):
