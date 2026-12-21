@@ -8,6 +8,7 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-HEAL-VAULT-DATA-20260521
 
 Requires KORENET_PG_PASS or azure-postgresql-secret via kubectl (ensure-vault-data-plane.ps1).
 """
+
 from __future__ import annotations
 
 import json

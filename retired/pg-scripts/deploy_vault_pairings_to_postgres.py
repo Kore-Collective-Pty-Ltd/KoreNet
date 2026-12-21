@@ -60,20 +60,17 @@ def deploy_vault_pairings():
     print()
 
     print("Checking BankAccountPairings table...")
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'BankAccountPairings'
         );
-    """
-    )
+    """)
     table_exists = cursor.fetchone()[0]
 
     if not table_exists:
         print("âš  BankAccountPairings table does not exist. Creating it...")
-        cursor.execute(
-            """
+        cursor.execute("""
             CREATE TABLE "BankAccountPairings" (
                 "Id" VARCHAR(34) PRIMARY KEY,
                 "VaultId" VARCHAR(34) NOT NULL,
@@ -98,8 +95,7 @@ def deploy_vault_pairings():
                 "MoneyCreationEnabled" BOOLEAN DEFAULT TRUE,
                 "GoldCertificatesEnabled" BOOLEAN DEFAULT TRUE
             );
-        """
-        )
+        """)
         conn.commit()
         print("âœ“ Created BankAccountPairings table")
     else:

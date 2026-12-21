@@ -12,6 +12,7 @@ The account is paired to a locked XXX-currency placeholder vault and has no
 linked_bank_accounts row. This repoints the pairing at the real ZAR vault and
 creates the missing link, atomically. No balance is written or moved.
 """
+
 import json
 import os
 import sys

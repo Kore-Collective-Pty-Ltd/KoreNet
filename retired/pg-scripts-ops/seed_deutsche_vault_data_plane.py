@@ -9,6 +9,7 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-SEED-DEUTSCHE-VAULT-2026
 
 Requires KORENET_PG_PASS or fabric-data ConnectionStrings__FabricDb via _run_deutsche_vault_seed.py.
 """
+
 from __future__ import annotations
 
 import json

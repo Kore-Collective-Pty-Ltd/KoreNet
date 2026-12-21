@@ -12,6 +12,7 @@ Two active BankAccountPairings rows point at the same vault and differ only in
 the BankName string. This deactivates the later one. Nothing is deleted and no
 balance is read or written.
 """
+
 import json
 import os
 import sys

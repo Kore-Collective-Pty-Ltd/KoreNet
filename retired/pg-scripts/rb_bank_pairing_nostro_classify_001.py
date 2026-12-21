@@ -16,6 +16,7 @@ because pairings carrying `AccountNumber = 'PENDING-ASSIGNMENT'` normalise to
 zero digits and cross-join every zero-digit link row, which manufactures a false
 multi-role match. Rows that cannot be derived are left untyped and reported.
 """
+
 import json
 import os
 import sys

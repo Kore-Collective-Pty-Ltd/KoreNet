@@ -7,6 +7,7 @@ Import global_payments_data.json directly into CRM PostgreSQL tables:
 Run from inside the CRM pod:
   python3 /tmp/import_payments_direct.py
 """
+
 import asyncio
 import json
 import os

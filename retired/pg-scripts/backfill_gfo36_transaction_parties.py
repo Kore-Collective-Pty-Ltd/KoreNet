@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Backfill sender/receiver/beneficiary banks, references, and normalized tables."""
+
 from __future__ import annotations
 
 import argparse

@@ -99,13 +99,11 @@ async def fix_all():
     total = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances")
     print(f"Total NCD issuances: {total}")
 
-    rows = await conn.fetch(
-        """
+    rows = await conn.fetch("""
         SELECT id, country_iso2, isin, cusip, cins
         FROM ncd_issuances
         ORDER BY country_iso2, id
-    """
-    )
+    """)
 
     country_seq: dict = {}
     fixed = 0

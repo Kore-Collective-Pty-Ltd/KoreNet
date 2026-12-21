@@ -9,6 +9,7 @@
 
 correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
 """
+
 from __future__ import annotations
 
 import json

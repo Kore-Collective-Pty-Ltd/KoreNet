@@ -2,6 +2,7 @@
 """
 Fix vault pairing data with correct regional information
 """
+
 import hashlib
 import json
 import os

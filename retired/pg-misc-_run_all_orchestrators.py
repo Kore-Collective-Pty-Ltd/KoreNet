@@ -139,13 +139,11 @@ async def cycle_migrations() -> CycleResult:
         conn = await asyncpg.connect(PG_DSN)
         try:
             # Check critical columns exist
-            cols = await conn.fetch(
-                """
+            cols = await conn.fetch("""
                 SELECT column_name FROM information_schema.columns
                 WHERE table_name = 'transaction_legs'
                 AND column_name IN ('settlement_status','finality_at','reconciled_at','ledger_hash','ledger_truth')
-            """
-            )
+            """)
             r.items_processed = len(cols)
             if len(cols) >= 5:
                 r.status = "OK"
@@ -221,11 +219,9 @@ async def cycle_hydration() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            count = await conn.fetchval(
-                """
+            count = await conn.fetchval("""
                 SELECT COUNT(*) FROM member_accounts WHERE "IsActive" = true
-            """
-            )
+            """)
             lba = await conn.fetchval("SELECT COUNT(*) FROM linked_bank_accounts")
             r.items_processed = (count or 0) + (lba or 0)
             r.status = "OK" if r.items_processed > 0 else "WARN"
@@ -275,8 +271,7 @@ async def cycle_uetr() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            repaired = await conn.fetch(
-                """
+            repaired = await conn.fetch("""
                 WITH missing AS (
                     SELECT id FROM transactions
                     WHERE (uetr IS NULL OR uetr = '')
@@ -286,21 +281,18 @@ async def cycle_uetr() -> CycleResult:
                 SET uetr = 'urn:uuid:' || gen_random_uuid()::text
                 FROM missing WHERE t.id = missing.id
                 RETURNING t.id
-            """
-            )
+            """)
             r.items_processed = len(repaired)
 
             # Sync UETR to legs
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transaction_legs tl
                 SET reconciliation_ref = t.uetr
                 FROM transactions t
                 WHERE tl.transaction_id = t.id::text
                   AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                   AND t.uetr IS NOT NULL
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -340,11 +332,9 @@ async def cycle_rails() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            count = await conn.fetchval(
-                """
+            count = await conn.fetchval("""
                 SELECT COUNT(*) FROM transaction_legs WHERE settlement_status IS NOT NULL
-            """
-            )
+            """)
             r.items_processed = count or 0
             r.status = "OK"
         finally:
@@ -363,11 +353,9 @@ async def cycle_account_unification() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            merged = await conn.fetch(
-                """
+            merged = await conn.fetch("""
                 SELECT COUNT(*) as cnt FROM member_accounts WHERE "IsActive" = true
-            """
-            )
+            """)
             r.items_processed = merged[0]["cnt"] if merged else 0
             r.items_processed = len(merged)
             r.status = "OK"
@@ -388,8 +376,7 @@ async def cycle_settlement_finalisation() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            finalized = await conn.fetch(
-                """
+            finalized = await conn.fetch("""
                 UPDATE transaction_legs
                 SET settlement_status = 'FINALIZED',
                     finality_at       = NOW(),
@@ -399,13 +386,11 @@ async def cycle_settlement_finalisation() -> CycleResult:
                   AND finality_at IS NULL
                   AND created_at < NOW() - INTERVAL '5 minutes'
                 RETURNING id
-            """
-            )
+            """)
             r.items_processed = len(finalized)
 
             # Finalize parent transactions
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transactions t
                 SET current_state = 'FINAL_SETTLED',
                     settled_at    = NOW(),
@@ -417,8 +402,7 @@ async def cycle_settlement_finalisation() -> CycleResult:
                         AND tl.settlement_status NOT IN ('SETTLED','FINALIZED')
                   )
                   AND t.settled_at IS NULL
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -437,8 +421,7 @@ async def cycle_reconciliation() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            reconciled = await conn.fetch(
-                """
+            reconciled = await conn.fetch("""
                 UPDATE transaction_legs
                 SET reconciled_at     = NOW(),
                     settlement_cycle  = 'T0',
@@ -447,8 +430,7 @@ async def cycle_reconciliation() -> CycleResult:
                   AND reconciled_at IS NULL
                   AND settlement_status IN ('FINALIZED','SETTLED')
                 RETURNING id
-            """
-            )
+            """)
             r.items_processed = len(reconciled)
             r.status = "OK"
         finally:
@@ -468,15 +450,13 @@ async def cycle_ledger_truth() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            rows = await conn.fetch(
-                """
+            rows = await conn.fetch("""
                 SELECT id, transaction_id, settlement_status, finality_at
                 FROM transaction_legs
                 WHERE settlement_status = 'FINALIZED'
                   AND (ledger_hash IS NULL OR ledger_hash = '')
                 LIMIT 500
-            """
-            )
+            """)
             for row in rows:
                 raw = f"{row['transaction_id']}:{row['settlement_status']}:{row['finality_at']}"
                 h = hashlib.sha256(raw.encode()).hexdigest()
@@ -489,8 +469,7 @@ async def cycle_ledger_truth() -> CycleResult:
             r.items_processed = len(rows)
 
             # Anchor to Transactions
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transactions t
                 SET kore_id = tl.ledger_hash,
                     updated_at = NOW()
@@ -502,8 +481,7 @@ async def cycle_ledger_truth() -> CycleResult:
                 ) tl
                 WHERE t.id::text = tl.transaction_id
                   AND (t.kore_id IS NULL OR t.kore_id != tl.ledger_hash)
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -522,14 +500,12 @@ async def cycle_instrument_validation() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            rows = await conn.fetch(
-                """
+            rows = await conn.fetch("""
                 SELECT id, isin, cusip, cins
                 FROM ncd_issuances
                 WHERE isin_validated IS NULL OR isin_validated = false
                 LIMIT 500
-            """
-            )
+            """)
             valid = invalid = 0
             for row in rows:
                 isin_ok = _isin_luhn(row["isin"]) if row["isin"] else True
