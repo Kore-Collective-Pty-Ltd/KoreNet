@@ -1,4 +1,4 @@
-# Runbook — Barclays BARCGB22 SWIFT/H2H submission channel
+# Runbook â€” Barclays BARCGB22 SWIFT/H2H submission channel
 # Owner instruction 2026-12-19 ("deploy the full rail stack and full USETTL
 # onboarding" for Barclays). Rail edge namespace bank-barcgb22 deployed same
 # day: network contract, rail service account, mTLS client identity, CSI
@@ -37,18 +37,18 @@ contract:
   executablePosture: live-production
 
 scope:
-  # Debtor side intentionally NOT populated — the owner has not identified a
+  # Debtor side intentionally NOT populated â€” the owner has not identified a
   # funding account for a Barclays-domiciled payment. It must be a
   # KoreNet-evidenced nostro/vault holding the payment currency.
-  sourceVaultId: null                 # REQUIRED — owner to specify
-  sourceNostroAccount: null           # REQUIRED — owner to specify
-  sourceBankBic: null                 # REQUIRED — owner to specify
+  sourceVaultId: null                 # REQUIRED â€” owner to specify
+  sourceNostroAccount: null           # REQUIRED â€” owner to specify
+  sourceBankBic: null                 # REQUIRED â€” owner to specify
   beneficiaryId: null                 # REQUIRED per instruction
   beneficiaryName: null
   beneficiaryBic: null
   amount: null                        # REQUIRED per instruction
   currency: null                      # GBP domestic rails; GBP/EUR/USD/CHF/JPY per bank profile
-  reference: null                     # REQUIRED — remittance reference
+  reference: null                     # REQUIRED â€” remittance reference
   purposeCode: null
 
 channel:
@@ -85,7 +85,7 @@ channel:
       - BARCGB22-TENANT-ACC-KORE-FUNDING-EUR (TREASURY)
       - BARCGB22-TENANT-ACC-KORE-FUNDING-USD (TREASURY)
 
-# Every precondition is terminal at execution time — none can be waived by
+# Every precondition is terminal at execution time â€” none can be waived by
 # a parameter.
 preconditions:
   - id: DEBTOR_ACCOUNT_DEFINED
@@ -105,7 +105,7 @@ preconditions:
   - id: BENEFICIARY_INDEPENDENTLY_VERIFIED
     description: >-
       The creditor account must be confirmed by a source other than the channel
-      that supplied the instruction — bank-issued account confirmation, IBAN/name
+      that supplied the instruction â€” bank-issued account confirmation, IBAN/name
       verification, or a completed nominal test transfer acknowledged by the
       beneficiary.
   - id: CHANNEL_CREDENTIALS_ISSUED
