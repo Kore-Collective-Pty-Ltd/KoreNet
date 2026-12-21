@@ -17,6 +17,7 @@ import hashlib
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 # W26 credential scrub: DSN must come from env / Key Vault â€” no literal fallback.
@@ -33,7 +34,7 @@ if not PG:
 
 
 async def repair():
-    require_autonomy(cursor, 'pg_misc__repair_orchestrator_data')
+    require_autonomy(cursor, "pg_misc__repair_orchestrator_data")
     import asyncpg
 
     conn = await asyncpg.connect(PG)

@@ -13,6 +13,7 @@ import os
 import re
 from datetime import datetime, timezone
 from typing import Any
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 RUNBOOK_ID = "RB-BANK-VAULT-CREATE-001"
@@ -237,7 +238,7 @@ def resolve_declared_vault(
 
 
 def run() -> None:
-    require_autonomy(cursor, 'rb_bank_vault_create_001')
+    require_autonomy(cursor, "rb_bank_vault_create_001")
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "missing")
     parameters = parse_parameters(correlation_id)
     should_execute = validate_gate(parameters, correlation_id)

@@ -92,7 +92,7 @@ DEUTSCHE_VAULTS = [
 
 
 def seed(dry_run: bool = False) -> dict:
-    require_autonomy(cursor, 'seed_deutsche_vault_data_plane')
+    require_autonomy(cursor, "seed_deutsche_vault_data_plane")
     if not DB_PASS and not dry_run:
         raise SystemExit("KORENET_PG_PASS not set")
     if not DB_USER and not dry_run:

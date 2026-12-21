@@ -36,7 +36,7 @@ def get_db_connection():
 
 
 def deploy_vault_pairings():
-    require_autonomy(cursor, 'deploy_vault_pairings_to_postgres')
+    require_autonomy(cursor, "deploy_vault_pairings_to_postgres")
     """Deploy all vault pairing records to PostgreSQL"""
     print("=" * 80)
     print("Deploying Vault Pairing Records to PostgreSQL Production Database")

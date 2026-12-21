@@ -92,7 +92,7 @@ def make_valid_cins(country_iso2: str, seq: int) -> str:
 
 
 async def fix_all():
-    require_autonomy(cursor, 'pg_misc__fix_isins')
+    require_autonomy(cursor, "pg_misc__fix_isins")
     conn = await asyncpg.connect(PG)
 
     total = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances")

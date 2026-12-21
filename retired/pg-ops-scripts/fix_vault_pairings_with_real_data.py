@@ -187,7 +187,7 @@ def _build_nostro_reference(bank_name, account_number):
 
 
 def main():
-    require_autonomy(cursor, 'fix_vault_pairings_with_real_data')
+    require_autonomy(cursor, "fix_vault_pairings_with_real_data")
     print("=" * 60)
     print("Fixing Vault Pairing Data with Real Regional Information")
     print("=" * 60)

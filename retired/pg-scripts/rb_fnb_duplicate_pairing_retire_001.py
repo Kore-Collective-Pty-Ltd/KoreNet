@@ -60,7 +60,7 @@ def connect_postgres(raw: str):
 
 
 def main() -> None:
-    require_autonomy(cursor, 'rb_fnb_duplicate_pairing_retire_001')
+    require_autonomy(cursor, "rb_fnb_duplicate_pairing_retire_001")
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     intent = parameters.get("executionIntentObject") or {}
     expected = {

@@ -15,8 +15,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
-from gfo36_transaction_parties import (  # noqa: E402
-    CORRELATION_ID,
+from gfo36_transaction_parties import (
+    CORRELATION_ID,  # noqa: E402
     GFO36_PAYMENTS,
     payment_reference_row,
     settlement_party_row,
@@ -79,7 +79,7 @@ def _resolve_pg() -> str:
 
 
 def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
-    require_autonomy(cursor, 'backfill_gfo36_transaction_parties')
+    require_autonomy(cursor, "backfill_gfo36_transaction_parties")
     from korenet_infrastructure.persistence.sync_ledger_schema import (
         pyodbc_connect,
         sync_ledger_database_name,

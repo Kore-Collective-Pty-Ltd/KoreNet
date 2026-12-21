@@ -72,7 +72,7 @@ def connect_postgres(raw: str):
 
 
 def main() -> None:
-    require_autonomy(cursor, 'rb_fnb_bw_maiden_cheque_pair_sync_001')
+    require_autonomy(cursor, "rb_fnb_bw_maiden_cheque_pair_sync_001")
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     intent = parameters.get("executionIntentObject") or {}
     expected = {

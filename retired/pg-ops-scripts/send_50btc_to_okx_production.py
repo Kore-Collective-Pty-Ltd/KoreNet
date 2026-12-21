@@ -6,15 +6,16 @@ Destination: OKX Exchange Bitcoin Address
 Mode: PRODUCTION - Real Blockchain Transfer
 """
 
-import json
-import os
-import sys
 import hashlib
 import hmac
-import time
-from datetime import datetime, timezone
-import uuid
+import json
+import os
 import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+
 # W12-FINAL-AUDIT — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
 # backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
@@ -48,6 +49,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
@@ -65,18 +67,43 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
 
 
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -109,9 +136,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -123,26 +159,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -206,7 +265,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -234,7 +294,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -252,24 +314,41 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
 
 
@@ -287,7 +366,9 @@ def _w12_requests_post():
 # Non-zero returncode / transport exception -> INDETERMINATE (reconcile,
 # never auto-resubmit); duplicate -> fail closed.
 # ---------------------------------------------------------------------------
-_w12_RUN_URL = _w12_re.compile(r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*")
+_w12_RUN_URL = _w12_re.compile(
+    r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*"
+)
 _w12_RUN_PATH_MONEY = _w12_re.compile(
     r"(?i)(transfer|payment|settle|liquidity|vault|forced-credit|execute|"
     r"disburse|payout|remit|nostro|bitcoin|validator|trc20|erc20|release|"
@@ -368,8 +449,11 @@ def _w12_is_money_argv(argv):
         return bool(has_payload)
     # --- bitcoin-cli ---
     if "bitcoin-cli" in low:
-        if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low) and not _w12_re.search(
-            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage", low
+        if _w12_re.search(
+            r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low
+        ) and not _w12_re.search(
+            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage",
+            low,
         ):
             return True
         return False
@@ -432,7 +516,13 @@ def _w12_is_money_argv(argv):
                 low,
             )
         )
-        if _w12_re.search(r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s", low) and not strong:
+        if (
+            _w12_re.search(
+                r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s",
+                low,
+            )
+            and not strong
+        ):
             # W16: narrow the psql pass-through — DML writes on money tables
             # are money dispatches even though psql is nominally a client.
             if (
@@ -443,43 +533,83 @@ def _w12_is_money_argv(argv):
                 return True
             return False
         # positive dispatch signatures
-        if _w12_re.search(r"curl\b", low) and _w12_re.search(r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data", low):
+        if _w12_re.search(r"curl\b", low) and _w12_re.search(
+            r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data",
+            low,
+        ):
             return _w12_urls_money(t) or True
-        if _w12_re.search(r"wget\b", low) and _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low):
+        if _w12_re.search(r"wget\b", low) and _w12_re.search(
+            r"--post|--method=POST|--body-data|--post-file", low
+        ):
             return True
         if _w12_re.search(r"dotnet\s+script\b", low):
             return True
-        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle", low):
+        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(
+            r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle",
+            low,
+        ):
             return True
         if _w12_re.search(r"python3?\s+/tmp/[A-Za-z0-9_.-]*", low):
-            return bool(_w12_re.search(r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund", low)) and not _w12_re.search(r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health", low)
-        if _w12_re.search(r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b", low):
+            return bool(
+                _w12_re.search(
+                    r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund",
+                    low,
+                )
+            ) and not _w12_re.search(
+                r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health",
+                low,
+            )
+        if _w12_re.search(
+            r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b",
+            low,
+        ):
             return True
         if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment", low):
             return True
         # W16: ``python3 -c`` inline remote scripts carrying a money dispatch
-        if _w12_re.search(r"python3?\s+-c\b", low) and _w12_kexec_transport and _w12_kexec_money:
+        if (
+            _w12_re.search(r"python3?\s+-c\b", low)
+            and _w12_kexec_transport
+            and _w12_kexec_money
+        ):
             return True
         return False
 
     # --- direct curl / wget ---
     if _w12_re.search(r"\bcurl\b", low):
-        if _w12_re.search(r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low):
+        if _w12_re.search(
+            r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low
+        ):
             return _w12_urls_money(t)
         return False
     if _w12_re.search(r"\bwget\b", low):
-        return bool(_w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)) and _w12_urls_money(t)
+        return bool(
+            _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)
+        ) and _w12_urls_money(t)
     # --- sibling python script dispatch ---
     if _w12_re.search(r"\.py\b", t) and _w12_re.search(r"python", low):
         m = _w12_re.search(r"[A-Za-z0-9_./\\-]+\.py", t)
         if m:
             name = m.group(0).replace("\\", "/").split("/")[-1].lower()
-            if _w12_re.search(r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval", name):
+            if _w12_re.search(
+                r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval",
+                name,
+            ):
                 return False
-            return bool(_w12_re.search(r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip", name))
+            return bool(
+                _w12_re.search(
+                    r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip",
+                    name,
+                )
+            )
     # --- dotnet local tool ---
     if "dotnet" in low:
-        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+        return bool(
+            _w12_re.search(
+                r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp",
+                low,
+            )
+        ) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
     return False
 
 
@@ -495,10 +625,16 @@ def _w12_run_endpoint(argv):
         m = _w12_RUN_URL.search(t)
         if m:
             return "kubectl-exec:" + m.group(0).split("?")[0][:120]
-        m = _w12_re.search(r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)", t)
+        m = _w12_re.search(
+            r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)",
+            t,
+        )
         return "kubectl-exec:" + (m.group(0)[:120] if m else "remote")
     if "bitcoin-cli" in low:
-        m = _w12_re.search(r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)", low)
+        m = _w12_re.search(
+            r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)",
+            low,
+        )
         return "bitcoin-cli:" + (m.group(1) if m else "rpc")
     if _w12_re.search(r"\bcurl\b", low):
         m = _w12_RUN_URL.search(t)
@@ -539,18 +675,24 @@ def _w12_run(argv, **run_kwargs):
     try:
         _res = _w12_sp.run(argv, **run_kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _rc = getattr(_res, "returncode", None)
     if _rc == 0:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail="rc=0")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED, detail="rc=0"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"rc={_rc}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE, detail=f"rc={_rc}"
+        )
     return _res
-
 
 
 TRANSACTION_ID = f"OKX_50BTC_{int(time.time())}"
@@ -558,11 +700,13 @@ TIMESTAMP = datetime.now(timezone.utc).isoformat() + "Z"
 
 OKX_BTC_ADDRESS = "3QJmV3qfvL9SuYo34YihAf3sRCW3qSinyC"
 
+
 def generate_kore_id():
     """Generate unique KoreID for transaction"""
     timestamp = int(time.time() * 1000)
     random_component = os.urandom(8).hex()
     return f"KORE-{timestamp}-{random_component}"
+
 
 def generate_lick_signature(payload, timestamp):
     """Generate LICK signature for authentication"""
@@ -571,39 +715,49 @@ def generate_lick_signature(payload, timestamp):
         if not lick_key:
             print("⚠️  KORE_LICK_HMAC_KEY not found in environment")
             lick_key = "default-hmac-key-for-signing"
-        
-        canonical = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
-        signature = hmac.new(
-            lick_key,
-            canonical.encode(),
-            hashlib.sha256
-        ).hexdigest()
+
+        canonical = (
+            json.dumps(payload, separators=(",", ":"), sort_keys=True)
+            + "\n"
+            + str(timestamp)
+        )
+        signature = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
         return signature
     except Exception as e:
         print(f"Error generating signature: {e}")
         return hashlib.sha256(f"{payload}{timestamp}".encode()).hexdigest()
 
+
 def get_bitcoin_core_status():
     """Check Bitcoin Core node status"""
     try:
         result = _w12_run(
-            ["kubectl", "exec", "-n", "blockchain", "deploy/bitcoin-core", "--", 
-             "bitcoin-cli", "getblockchaininfo"],
+            [
+                "kubectl",
+                "exec",
+                "-n",
+                "blockchain",
+                "deploy/bitcoin-core",
+                "--",
+                "bitcoin-cli",
+                "getblockchaininfo",
+            ],
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
         )
         if result.returncode == 0:
             info = json.loads(result.stdout)
             return {
                 "available": True,
                 "synced": info.get("verificationprogress", 0) > 0.99,
-                "blocks": info.get("blocks", 0)
+                "blocks": info.get("blocks", 0),
             }
     except Exception as e:
         print(f"Bitcoin Core check failed: {e}")
-    
+
     return {"available": False, "synced": False, "blocks": 0}
+
 
 def execute_btc_transfer_via_core(from_vault, to_address, amount_btc):
     """Execute BTC transfer via Bitcoin Core"""
@@ -611,17 +765,28 @@ def execute_btc_transfer_via_core(from_vault, to_address, amount_btc):
     print(f"   From: {from_vault}")
     print(f"   To: {to_address}")
     print(f"   Amount: {amount_btc} BTC")
-    
+
     try:
         result = _w12_run(
-            ["kubectl", "exec", "-n", "blockchain", "deploy/bitcoin-core", "--",
-             "bitcoin-cli", "sendtoaddress", to_address, str(amount_btc), 
-             f"OKX_Transfer_{TRANSACTION_ID}", "KoreNet_Sohar_Vault"],
+            [
+                "kubectl",
+                "exec",
+                "-n",
+                "blockchain",
+                "deploy/bitcoin-core",
+                "--",
+                "bitcoin-cli",
+                "sendtoaddress",
+                to_address,
+                str(amount_btc),
+                f"OKX_Transfer_{TRANSACTION_ID}",
+                "KoreNet_Sohar_Vault",
+            ],
             capture_output=True,
             text=True,
-            timeout=30
+            timeout=30,
         )
-        
+
         if result.returncode == 0:
             txid = result.stdout.strip()
             print(f"✅ Bitcoin Core transfer successful!")
@@ -630,7 +795,7 @@ def execute_btc_transfer_via_core(from_vault, to_address, amount_btc):
                 "success": True,
                 "txid": txid,
                 "method": "bitcoin-core",
-                "confirmation_status": "pending"
+                "confirmation_status": "pending",
             }
         else:
             print(f"❌ Bitcoin Core transfer failed: {result.stderr}")
@@ -639,13 +804,14 @@ def execute_btc_transfer_via_core(from_vault, to_address, amount_btc):
         print(f"❌ Exception during Bitcoin Core transfer: {e}")
         return {"success": False, "error": str(e)}
 
+
 def execute_btc_transfer_via_api(from_vault, to_address, amount_btc):
     """Execute BTC transfer via KoreNet API"""
     print(f"\n🔄 Executing API-based transfer...")
-    
+
     korenet_api = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     bearer_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("KORENET_BEARER_TOKEN"))
-    
+
     timestamp = int(time.time() * 1000)
     payload = {
         "transaction_id": TRANSACTION_ID,
@@ -658,57 +824,86 @@ def execute_btc_transfer_via_api(from_vault, to_address, amount_btc):
         "mode": "PRODUCTION",
         "idempotency_key": str(uuid.uuid4()),
         "flash_settle": True,
-        "approved_execution": True
+        "approved_execution": True,
     }
-    
+
     lick_signature = generate_lick_signature(payload, timestamp)
-    
+
     cmd = [
-        "curl", "-X", "POST",
+        "curl",
+        "-X",
+        "POST",
         f"{korenet_api}/api/v1/crypto/withdraw",
-        "-H", f"Authorization: Bearer {bearer_token}",
-        "-H", "Content-Type: application/json",
-        "-H", f"x-lick-ts: {timestamp}",
-        "-H", f"x-lick-sig: {lick_signature}",
-        "-H", f"x-sentinel-trace: {str(uuid.uuid4())}",
-        "-H", f"idempotency_key: {payload['idempotency_key']}",
-        "-d", json.dumps(payload),
-        "--max-time", "60"
+        "-H",
+        f"Authorization: Bearer {bearer_token}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        f"x-lick-ts: {timestamp}",
+        "-H",
+        f"x-lick-sig: {lick_signature}",
+        "-H",
+        f"x-sentinel-trace: {str(uuid.uuid4())}",
+        "-H",
+        f"idempotency_key: {payload['idempotency_key']}",
+        "-d",
+        json.dumps(payload),
+        "--max-time",
+        "60",
     ]
-    
+
     try:
         result = _w12_run(cmd, capture_output=True, text=True, timeout=65)
         print(f"   API Response: {result.stdout[:500]}")
-        
+
         if result.returncode == 0:
             try:
                 response = json.loads(result.stdout)
                 if response.get("success") or response.get("txid"):
                     return {
                         "success": True,
-                        "txid": response.get("txid", response.get("transaction_id", "PENDING")),
+                        "txid": response.get(
+                            "txid", response.get("transaction_id", "PENDING")
+                        ),
                         "method": "korenet-api",
-                        "response": response
+                        "response": response,
                     }
             except json.JSONDecodeError:
                 pass
-        
+
         return {"success": False, "error": result.stdout or result.stderr}
     except Exception as e:
         print(f"❌ API transfer exception: {e}")
         return {"success": False, "error": str(e)}
 
+
 def update_vault_balance(vault_id, amount_deducted):
-    require_autonomy(cursor, 'send_50btc_to_okx_production')
+    require_autonomy(cursor, "send_50btc_to_okx_production")
     """Update vault balance in database"""
     try:
-        result = _w12_run([
-            "kubectl", "exec", "-n", "korenet", "postgresql-0", "--",
-            "env", "PGPASSWORD=korenet-postgres-password-2024",
-            "psql", "-U", "korenet", "-d", "FabricDb", "-c",
-            f"UPDATE \"Vaults\" SET \"Balance\" = \"Balance\" - {amount_deducted}, \"UpdatedAt\" = NOW() WHERE \"Id\" = '{vault_id}' RETURNING \"Balance\";"
-        ], capture_output=True, text=True, timeout=10)
-        
+        result = _w12_run(
+            [
+                "kubectl",
+                "exec",
+                "-n",
+                "korenet",
+                "postgresql-0",
+                "--",
+                "env",
+                "PGPASSWORD=korenet-postgres-password-2024",
+                "psql",
+                "-U",
+                "korenet",
+                "-d",
+                "FabricDb",
+                "-c",
+                f'UPDATE "Vaults" SET "Balance" = "Balance" - {amount_deducted}, "UpdatedAt" = NOW() WHERE "Id" = \'{vault_id}\' RETURNING "Balance";',
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
         if result.returncode == 0:
             print(f"✅ Vault balance updated: -{amount_deducted} BTC")
             return True
@@ -718,6 +913,7 @@ def update_vault_balance(vault_id, amount_deducted):
     except Exception as e:
         print(f"⚠️  Could not update vault balance: {e}")
         return False
+
 
 def main():
     print("=" * 80)
@@ -730,19 +926,25 @@ def main():
     print(f"Amount: 50 BTC")
     print(f"Mode: PRODUCTION (Real Blockchain)")
     print("=" * 80)
-    
+
     print("\n📊 Checking Bitcoin Core node status...")
     btc_status = get_bitcoin_core_status()
-    
+
     if btc_status["available"] and btc_status["synced"]:
-        print(f"✅ Bitcoin Core is available and synced (blocks: {btc_status['blocks']})")
+        print(
+            f"✅ Bitcoin Core is available and synced (blocks: {btc_status['blocks']})"
+        )
         print("   Using Bitcoin Core for transfer...")
-        transfer_result = execute_btc_transfer_via_core("sohar-bank-vault", OKX_BTC_ADDRESS, 50)
+        transfer_result = execute_btc_transfer_via_core(
+            "sohar-bank-vault", OKX_BTC_ADDRESS, 50
+        )
     else:
         print(f"⚠️  Bitcoin Core not fully synced or unavailable")
         print("   Falling back to KoreNet API...")
-        transfer_result = execute_btc_transfer_via_api("sohar-bank-vault", OKX_BTC_ADDRESS, 50)
-    
+        transfer_result = execute_btc_transfer_via_api(
+            "sohar-bank-vault", OKX_BTC_ADDRESS, 50
+        )
+
     receipt = {
         "transaction_id": TRANSACTION_ID,
         "timestamp": TIMESTAMP,
@@ -750,18 +952,18 @@ def main():
         "source": {
             "vault_id": "sohar-bank-vault",
             "vault_name": "Sohar Bank Vault",
-            "institution": "Sohar Bank"
+            "institution": "Sohar Bank",
         },
         "destination": {
             "address": OKX_BTC_ADDRESS,
             "name": "OKX Exchange",
-            "type": "Exchange"
+            "type": "Exchange",
         },
         "transfer": {
             "cryptocurrency": "BTC",
             "amount": 50,
             "amount_satoshi": 5000000000,
-            "priority": "high"
+            "priority": "high",
         },
         "execution": {
             "mode": "PRODUCTION",
@@ -769,30 +971,32 @@ def main():
             "success": transfer_result.get("success", False),
             "txid": transfer_result.get("txid", "PENDING"),
             "status": "completed" if transfer_result.get("success") else "failed",
-            "blockchain_network": "Bitcoin Mainnet"
+            "blockchain_network": "Bitcoin Mainnet",
         },
         "metadata": {
             "operator": "bryan@korechain.cloud",
             "memo": "OKX Exchange Transfer - Production",
             "compliance": "APPROVED",
-            "risk_level": "LOW"
-        }
+            "risk_level": "LOW",
+        },
     }
-    
+
     if transfer_result.get("success"):
         update_vault_balance("sohar-bank-vault", 50)
-    
-    receipt_file = f"/home/ubuntu/repos/KoreNet/50BTC_OKX_TRANSFER_RECEIPT_{int(time.time())}.json"
+
+    receipt_file = (
+        f"/home/ubuntu/repos/KoreNet/50BTC_OKX_TRANSFER_RECEIPT_{int(time.time())}.json"
+    )
     with open(receipt_file, "w") as f:
         json.dump(_w12_defabricate(receipt), f, indent=2)
-    
+
     print("\n" + "=" * 80)
     print("📄 TRANSFER RECEIPT")
     print("=" * 80)
     print(json.dumps(receipt, indent=2))
     print("=" * 80)
     print(f"\n✅ Receipt saved: {receipt_file}")
-    
+
     if transfer_result.get("success"):
         print("\n✅ TRANSFER COMPLETED SUCCESSFULLY!")
         print(f"   Transaction ID: {transfer_result.get('txid')}")
@@ -804,6 +1008,7 @@ def main():
         print("\n❌ TRANSFER FAILED")
         print(f"   Error: {transfer_result.get('error', 'Unknown error')}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

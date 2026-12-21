@@ -19,6 +19,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -266,7 +267,7 @@ async def cycle_ledger_merge() -> CycleResult:
 
 
 async def cycle_uetr() -> CycleResult:
-    require_autonomy(cursor, 'pg_misc__run_all_orchestrators')
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """6. UETR â€” assign missing UETRs."""
     r = CycleResult("uetr")
     try:
@@ -379,7 +380,7 @@ async def cycle_account_unification() -> CycleResult:
 
 
 async def cycle_settlement_finalisation() -> CycleResult:
-    require_autonomy(cursor, 'pg_misc__run_all_orchestrators')
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """10. Settlement Finalisation â€” SETTLEDâ†’FINALIZED."""
     r = CycleResult("settlement_finalisation")
     try:
@@ -428,7 +429,7 @@ async def cycle_settlement_finalisation() -> CycleResult:
 
 
 async def cycle_reconciliation() -> CycleResult:
-    require_autonomy(cursor, 'pg_misc__run_all_orchestrators')
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """11. Reconciliation â€” set reconciled_at on finalized legs."""
     r = CycleResult("reconciliation")
     try:
@@ -459,7 +460,7 @@ async def cycle_reconciliation() -> CycleResult:
 
 
 async def cycle_ledger_truth() -> CycleResult:
-    require_autonomy(cursor, 'pg_misc__run_all_orchestrators')
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """12. Ledger Truth â€” compute + anchor ledger hashes."""
     r = CycleResult("ledger_truth")
     try:
@@ -513,7 +514,7 @@ async def cycle_ledger_truth() -> CycleResult:
 
 
 async def cycle_instrument_validation() -> CycleResult:
-    require_autonomy(cursor, 'pg_misc__run_all_orchestrators')
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """13. ISIN/CUSIP/CINS validation."""
     r = CycleResult("instrument_validation")
     try:

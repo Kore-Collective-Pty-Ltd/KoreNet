@@ -68,7 +68,7 @@ UNTYPED_NOSTRO = (
 
 
 def main() -> None:
-    require_autonomy(cursor, 'rb_bank_pairing_nostro_classify_001')
+    require_autonomy(cursor, "rb_bank_pairing_nostro_classify_001")
     if os.environ.get("RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY") == "true":
         fail("runbook is disabled by RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY")
 

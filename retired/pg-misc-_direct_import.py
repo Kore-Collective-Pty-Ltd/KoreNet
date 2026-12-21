@@ -21,7 +21,7 @@ payments_dsn = base_dsn + "/korenet_payments"
 
 async def main():
     # Load vaults
-    require_autonomy(cursor, 'pg_misc__direct_import')
+    require_autonomy(cursor, "pg_misc__direct_import")
     vault_pool = await asyncpg.create_pool(
         dsn=vault_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30
     )
