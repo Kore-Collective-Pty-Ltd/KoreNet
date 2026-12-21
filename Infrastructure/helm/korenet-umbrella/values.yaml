@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 10
 ufg:
   enabled: true
