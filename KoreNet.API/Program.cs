@@ -729,6 +729,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService,
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CanonicalAtomicSettlementService, CanonicalAtomicSettlementImplementation>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddHttpClient("SettlementGateway", client =>
