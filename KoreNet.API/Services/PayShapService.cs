@@ -23,7 +23,7 @@ namespace KoreNet.API.Services
     /// </summary>
     public sealed class PayShapService : IPayShapService
     {
-        private const decimal MaxTxnAmountZar = 3_000m;
+        private const decimal MaxTxnAmountZar = 56_000m;
 
         private static readonly PayShapParticipantBank[] ParticipatingBanks =
         {
