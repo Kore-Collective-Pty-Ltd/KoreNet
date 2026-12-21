@@ -23934,6 +23934,10 @@ korenet-api:
         pathType: Prefix
         service: universal-settlement-korenet-xns
         port: 8080
+      - path: "/api/Watchdog"
+        pathType: Prefix
+        service: korenet-korenet-api
+        port: 8080
   ingress:
     apiOrigin:
       enabled: true
