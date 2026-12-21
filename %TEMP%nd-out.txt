@@ -1,2 +1,0 @@
-{"timestamp":"2026-12-11T05:38:41.128Z","source":"mcp-sovereign-gateway-server","correlationId":"startup","severity":"LOW","message":"mcp-sovereign-gateway-server started; GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED (endpoint configured: false)"}
-{"timestamp":"2026-12-11T05:38:41.204Z","source":"mcp-sovereign-gateway-server","correlationId":"startup","severity":"LOW","message":"Health server listening on :8080"}
