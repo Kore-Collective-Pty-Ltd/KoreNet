@@ -92,7 +92,17 @@ def parse_parameters(correlation_id: str) -> dict[str, Any]:
         key
         for key in parameters
         if key.replace("_", "").lower()
-        in {"balance", "amount", "credit", "funding", "limit", "limits", "dailylimit", "pertxlimit", "weeklylimit"}
+        in {
+            "balance",
+            "amount",
+            "credit",
+            "funding",
+            "limit",
+            "limits",
+            "dailylimit",
+            "pertxlimit",
+            "weeklylimit",
+        }
     )
     if forbidden:
         fail(
@@ -152,11 +162,17 @@ def resolve_declaration_amount(
     for entry in declaration.get("vaults") or []:
         if entry.get("vault_id") == vault_id:
             currency = entry.get("currency")
-            amount = entry.get("declared_balance_usd") or entry.get("declared_balance_m1")
+            amount = entry.get("declared_balance_usd") or entry.get(
+                "declared_balance_m1"
+            )
             if amount is None:
                 amount = entry.get("balance")
             if amount is None or not currency:
-                fail(correlation_id, "declaration entry lacks amount or currency", vaultId=vault_id)
+                fail(
+                    correlation_id,
+                    "declaration entry lacks amount or currency",
+                    vaultId=vault_id,
+                )
             return Decimal(str(amount)), str(currency)
     fail(correlation_id, "vault not present in declaration", vaultId=vault_id)
     raise SystemExit(1)
@@ -181,6 +197,7 @@ def run() -> None:
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
     try:
+        from korenet_infrastructure.gates.autonomy_latch import require_autonomy
         from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
     except ImportError as exc:
         fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
@@ -195,9 +212,16 @@ def run() -> None:
         if row is None:
             fail(correlation_id, "vault does not exist", vaultId=vault_id)
         (
-            balance, is_locked, live_currency, compliance,
-            daily, per_tx, weekly, audit_trail,
-            available, reserved,
+            balance,
+            is_locked,
+            live_currency,
+            compliance,
+            daily,
+            per_tx,
+            weekly,
+            audit_trail,
+            available,
+            reserved,
         ) = row
         balance = Decimal(str(balance))
         available = Decimal(str(available))
@@ -208,10 +232,18 @@ def run() -> None:
 
         if live_currency != currency:
             connection.rollback()
-            fail(correlation_id, "vault currency mismatch with declaration", vaultId=vault_id)
+            fail(
+                correlation_id,
+                "vault currency mismatch with declaration",
+                vaultId=vault_id,
+            )
         if compliance != "QUARANTINED":
             connection.rollback()
-            fail(correlation_id, "vault is not QUARANTINED; unexpected compliance state", compliance=compliance)
+            fail(
+                correlation_id,
+                "vault is not QUARANTINED; unexpected compliance state",
+                compliance=compliance,
+            )
         if balance != amount or available != amount or reserved != 0:
             connection.rollback()
             fail(
@@ -237,7 +269,11 @@ def run() -> None:
                 currency=currency,
                 currentlyLocked=bool(is_locked),
                 alreadyActive=already_active,
-                targetLimits={"daily": str(amount), "perTx": str(amount), "weekly": str(amount)},
+                targetLimits={
+                    "daily": str(amount),
+                    "perTx": str(amount),
+                    "weekly": str(amount),
+                },
             )
             connection.rollback()
             return
@@ -290,6 +326,7 @@ def run() -> None:
         new_audit = json.dumps(events, separators=(",", ":"))
 
         famt = float(amount)
+        require_autonomy(cursor, "bank_vault_activate", dialect="mssql")
         cursor.execute(UPDATE_VAULT_SQL, (famt, famt, famt, new_audit, vault_id))
         if cursor.rowcount != 1:
             connection.rollback()
@@ -301,9 +338,16 @@ def run() -> None:
             connection.rollback()
             fail(correlation_id, "activated vault could not be read back")
         (
-            v_balance, v_locked, v_currency, v_compliance,
-            v_daily, v_per_tx, v_weekly, _audit,
-            v_available, v_reserved,
+            v_balance,
+            v_locked,
+            v_currency,
+            v_compliance,
+            v_daily,
+            v_per_tx,
+            v_weekly,
+            _audit,
+            v_available,
+            v_reserved,
         ) = row
         if (
             Decimal(str(v_balance)) != amount

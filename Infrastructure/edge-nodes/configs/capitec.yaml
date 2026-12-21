@@ -3,7 +3,7 @@ auth:
 bank:
   code: CAP
   name: Capitec Bank
-  sarbLicense: SARB/PA/BL/2026/043394F77434
+  sarbLicense: ""
   slug: capitec
   swiftBic: CABLZAJJ
   tier: standard
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: d38e6b50-c2ec-41b6-8b83-da8d06f0af88
   apiTokenSecretKey: api-token
 database:
-  host: sql-sa-bank-observers-prod.database.windows.net
+  host: ""
   name: edge_ledger_capitec
-  username: edge-capitec-observer
+  username: ""
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

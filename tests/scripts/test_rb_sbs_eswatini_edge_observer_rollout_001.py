@@ -44,6 +44,14 @@ def valid_parameters():
             "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/"
             "resourceGroups/korenetprod/providers/Microsoft.Network/dnsZones/korenet.cloud"
         ),
+        "executionIntentObject": {
+            "runbookId": RUNBOOK.RUNBOOK_ID,
+            "requestedAction": RUNBOOK.EXPECTED_REQUESTED_ACTION,
+            "movesMoney": False,
+            "financialExecution": False,
+            "enablesPaymentRails": False,
+            "linksVaults": False,
+        },
         "bindings": bindings,
         "execute": False,
     }
