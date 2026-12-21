@@ -149,6 +149,14 @@ def _vault_linkages(inst: dict) -> dict:
     return inst.get("vaultLinkages") or {}
 
 
+def _account_meta(inst: dict, account_id: str) -> dict:
+    return (inst.get("accounts") or {}).get(str(account_id)) or {}
+
+
+def _account_currency(inst: dict, account_id: str) -> str | None:
+    return _account_meta(inst, account_id).get("currency")
+
+
 def _epoch() -> str:
     return "EP-" + datetime.now(timezone.utc).strftime("%Y%m")
 
@@ -328,12 +336,12 @@ async def discover_accounts(connector_id: str, request: Request):
         accounts.append({
             "accountId": acct, "accountNumber": acct, "vaultId": meta.get("vaultId"),
             "accountName": meta.get("accountName"), "accountType": meta.get("accountType"),
-            "currency": body.get("currency") or "USD",
+            "currency": meta.get("currency") or body.get("currency") or "USD",
         })
     accounts.append({
         "accountId": inst["tenantVaultId"], "accountNumber": inst["tenantVaultId"],
         "vaultId": inst["tenantVaultId"], "accountName": "Tenant settlement vault",
-        "accountType": "NOSTRO", "currency": body.get("currency") or "USD",
+        "accountType": "NOSTRO", "currency": inst.get("currency") or body.get("currency") or "USD",
     })
     return {"success": True, "accounts": accounts, "totalCount": len(accounts)}
 
@@ -354,7 +362,7 @@ async def ledger_state(connector_id: str, request: Request):
     return {
         "success": True, "accountId": account_id, "vaultId": vault,
         "availableBalance": balance, "ledgerBalance": balance,
-        "currency": r.get("currency") or "USD",
+        "currency": _account_currency(inst, account_id) or r.get("currency") or "USD",
         "settlementClass": "CONNECTOR_LEDGER_ONLY",
         "bankConfirmed": False,
         "asOfUtc": datetime.now(timezone.utc).isoformat(),
@@ -443,7 +451,7 @@ async def nostro(connector_id: str, request: Request):
         "success": True, "nostroAccountId": inst["tenantVaultId"],
         "openingBalance": opening, "closingBalance": closing,
         "pendingCredits": 0, "pendingDebits": 0,
-        "currency": "USD", "asOfDate": datetime.now(timezone.utc).isoformat(),
+        "currency": inst.get("currency") or "USD", "asOfDate": datetime.now(timezone.utc).isoformat(),
         "movements": [{"movementId": e.get("postingId"), "amount": e.get("amount"),
                        "direction": "CREDIT" if e.get("type") == 1 else "DEBIT",
                        "valueDate": e.get("postedAtUtc"), "reference": e.get("externalReference")}
