@@ -1409,9 +1409,8 @@ class BankSidePresettlerAdapter:
         amount = getattr(instruction, "expected_amount", "") or getattr(
             tx, "amount", "0"
         )
-        currency = (
-            getattr(instruction, "expected_currency_or_asset", "")
-            or getattr(tx, "currency", "")
+        currency = getattr(instruction, "expected_currency_or_asset", "") or getattr(
+            tx, "currency", ""
         )
         beneficiary_account = (
             getattr(account, "account_id", "")

@@ -13,6 +13,7 @@ payment service as an opt-in surface:
     inside the engine (COMPLIANCE_PROVIDER_MISSING, BANK_GATEWAY_MISSING,
     EVIDENCE_VERIFIER_MISSING, ...).
 """
+
 from __future__ import annotations
 
 import os
@@ -28,12 +29,18 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from unified_settlement.engine import (  # noqa: E402
-    SettlementInstruction, UnifiedSettlementEngine)
+    SettlementInstruction,
+    UnifiedSettlementEngine,
+)
 from unified_settlement.korenet_wiring import (  # noqa: E402
-    SqlSettlementStore, build_engine)
-from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
+    SqlSettlementStore,
+    build_engine,
+)
 from unified_settlement.native_policy import (  # noqa: E402
-    NativePolicyError, resolve_native_route)
+    NativePolicyError,
+    resolve_native_route,
+)
+from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
 from unified_settlement.routing import BANK_ROUTE_TYPES  # noqa: E402
 from unified_settlement.spec import load_spec  # noqa: E402
 
@@ -84,7 +91,9 @@ def _save(engine: UnifiedSettlementEngine) -> None:
     store.save(engine)
 
 
-def _resolve_actor(request_actor: Optional[str], header_actor: Optional[str]) -> Optional[str]:
+def _resolve_actor(
+    request_actor: Optional[str], header_actor: Optional[str]
+) -> Optional[str]:
     return header_actor or request_actor or os.environ.get("UNIFIED_SETTLEMENT_ACTOR")
 
 
@@ -171,13 +180,26 @@ def _resolve_native(rail: str, **options):
         return resolve_native_route(rail, **options)
     except NativePolicyError as exc:
         code = str(exc)
-        raise HTTPException(503 if code == "NATIVE_POLICY_INVALID" else 422, code) from exc
+        raise HTTPException(
+            503 if code == "NATIVE_POLICY_INVALID" else 422, code
+        ) from exc
 
 
 async def _selectors(request: Request):
     """Never silently discard a route selector supplied to an auto-routing endpoint."""
-    keys = {"rail", "route", "route_type", "routeType", "network", "pipeline", "engine",
-            "settlementMode", "settlement_mode", "policyRevision", "mode"}
+    keys = {
+        "rail",
+        "route",
+        "route_type",
+        "routeType",
+        "network",
+        "pipeline",
+        "engine",
+        "settlementMode",
+        "settlement_mode",
+        "policyRevision",
+        "mode",
+    }
     found = {}
     try:
         payload = await request.json() if await request.body() else {}
@@ -188,8 +210,13 @@ async def _selectors(request: Request):
     for k, value in [*request.query_params.multi_items(), *payload.items()]:
         if k not in keys:
             continue
-        key = {"route": "rail", "route_type": "rail", "routeType": "rail", "mode": "settlementMode",
-               "settlement_mode": "settlementMode"}.get(k, k)
+        key = {
+            "route": "rail",
+            "route_type": "rail",
+            "routeType": "rail",
+            "mode": "settlementMode",
+            "settlement_mode": "settlementMode",
+        }.get(k, k)
         if key in found or not isinstance(value, str) or not value.strip():
             raise HTTPException(422, "INVALID_OR_DUPLICATE_ROUTE_SELECTOR")
         found[key] = value
@@ -197,7 +224,9 @@ async def _selectors(request: Request):
 
 
 @unified_settlement_router.get("/native-route")
-def native_route(rail: str, selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
+def native_route(
+    rail: str, selectors: Dict[str, str] = Depends(_selectors)
+) -> Dict[str, Any]:
     """Read-only discovery. Membership, authority and reservations remain separate."""
     options = {k: v for k, v in selectors.items() if k != "rail"}
     return _resolve_native(rail, **options)
@@ -208,28 +237,45 @@ async def _no_implicit_route(request: Request):
         raise HTTPException(409, "EXPLICIT_ROUTE_REQUIRES_SELECT_ROUTE_OR_NODE_DESK")
 
 
-@unified_settlement_router.post("/orchestrate", dependencies=[Depends(_no_implicit_route)])
-def orchestrate(req: OrchestrateRequest,
-                x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
+@unified_settlement_router.post(
+    "/orchestrate", dependencies=[Depends(_no_implicit_route)]
+)
+def orchestrate(
+    req: OrchestrateRequest, x_kore_actor: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     """Run the governed pipeline. submit=True only succeeds for live-fire
     activated actors."""
     engine = _engine_instance()
     actor = _resolve_actor(req.actor, x_kore_actor)
     report = UnifiedSettlementOrchestrator(engine).orchestrate(
-        _instruction(req), maker=req.maker, checker=req.checker,
-        actor=actor, submit=req.submit, bridge_id=req.bridge_id)
+        _instruction(req),
+        maker=req.maker,
+        checker=req.checker,
+        actor=actor,
+        submit=req.submit,
+        bridge_id=req.bridge_id,
+    )
     out = report.to_dict()
     if req.settle and out.get("state") == "SETTLEMENT_PENDING":
         pid = out["payment_id"]
         gw = _gateway()
-        evidence = gw.evidence_for(pid) if gw is not None and hasattr(gw, "evidence_for") else {}
+        evidence = (
+            gw.evidence_for(pid)
+            if gw is not None and hasattr(gw, "evidence_for")
+            else {}
+        )
         engine.record_external_settlement(pid, evidence)
         res = engine.reconcile(pid)
         out["state"] = res.state
         out["settled"] = res.settled
-        out["steps"].append({"step": "settle", "state": res.state,
-                             "detail": "external-settlement evidence + ledger reconciliation",
-                             "error_code": res.error_code or ""})
+        out["steps"].append(
+            {
+                "step": "settle",
+                "state": res.state,
+                "detail": "external-settlement evidence + ledger reconciliation",
+                "error_code": res.error_code or "",
+            }
+        )
         out["blocked_rule"] = res.error_code or out.get("blocked_rule")
     _save(engine)
     return out
@@ -239,8 +285,11 @@ def orchestrate(req: OrchestrateRequest,
 def ingest(req: IngestRequest) -> Dict[str, Any]:
     engine = _engine_instance()
     res = engine.ingest(_instruction(req))
-    return {"payment_id": res.payment_id, "state": res.state,
-            "error_code": res.error_code}
+    return {
+        "payment_id": res.payment_id,
+        "state": res.state,
+        "error_code": res.error_code,
+    }
 
 
 @unified_settlement_router.post("/{payment_id}/verify-beneficiary")
@@ -262,8 +311,11 @@ def approve_compliance(payment_id: str) -> Dict[str, Any]:
 
 
 @unified_settlement_router.post("/{payment_id}/select-route")
-def select_route(payment_id: str, bridge_id: Optional[str] = None,
-                 selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
+def select_route(
+    payment_id: str,
+    bridge_id: Optional[str] = None,
+    selectors: Dict[str, str] = Depends(_selectors),
+) -> Dict[str, Any]:
     route_type = None
     if selectors:
         rail = selectors.get("rail", "USETTL")
@@ -281,9 +333,11 @@ def select_route(payment_id: str, bridge_id: Optional[str] = None,
     _save(engine)
     out = {"payment_id": res.payment_id, "state": res.state}
     if res.route is not None:
-        out["route"] = {"route_type": res.route.route_type,
-                        "network": res.route.network_id,
-                        "root": res.route.root_reference}
+        out["route"] = {
+            "route_type": res.route.route_type,
+            "network": res.route.network_id,
+            "root": res.route.root_reference,
+        }
     return out
 
 
@@ -293,21 +347,24 @@ def authorize(payment_id: str, req: ActorRequest) -> Dict[str, Any]:
         raise HTTPException(400, "maker and checker are required")
     engine = _engine_instance()
     _load(engine, payment_id)
-    res = engine.request_authorization(
-        payment_id, maker=req.maker, checker=req.checker)
+    res = engine.request_authorization(payment_id, maker=req.maker, checker=req.checker)
     _save(engine)
     return {"payment_id": res.payment_id, "state": res.state}
 
 
-@unified_settlement_router.post("/{payment_id}/submit", dependencies=[Depends(_no_implicit_route)])
-def submit(payment_id: str, req: ActorRequest,
-           x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
+@unified_settlement_router.post(
+    "/{payment_id}/submit", dependencies=[Depends(_no_implicit_route)]
+)
+def submit(
+    payment_id: str, req: ActorRequest, x_kore_actor: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     """Money movement — live-fire actors only."""
     actor = _resolve_actor(req.actor, x_kore_actor)
     spec = _spec()
     if not spec.actor_has_live_fire(actor):
         raise HTTPException(
-            403, "actor is not live-fire activated for unified settlement")
+            403, "actor is not live-fire activated for unified settlement"
+        )
     engine = _engine_instance()
     _load(engine, payment_id)
     res = engine.submit(payment_id, actor=actor)
@@ -339,13 +396,14 @@ def dlt_evidence(payment_id: str, req: EvidenceRequest) -> Dict[str, Any]:
 
 
 @unified_settlement_router.post("/{payment_id}/finality")
-def finality(payment_id: str, expected: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def finality(
+    payment_id: str, expected: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     engine = _engine_instance()
     _load(engine, payment_id)
     res = engine.evaluate_dlt_finality(payment_id, expected)
     _save(engine)
-    return {"payment_id": res.payment_id, "state": res.state,
-            "detail": res.detail}
+    return {"payment_id": res.payment_id, "state": res.state, "detail": res.detail}
 
 
 @unified_settlement_router.post("/{payment_id}/reconcile")
@@ -354,8 +412,7 @@ def reconcile(payment_id: str) -> Dict[str, Any]:
     _load(engine, payment_id)
     res = engine.reconcile(payment_id)
     _save(engine)
-    return {"payment_id": res.payment_id, "state": res.state,
-            "settled": res.settled}
+    return {"payment_id": res.payment_id, "state": res.state, "settled": res.settled}
 
 
 @unified_settlement_router.get("/{payment_id}/state")
@@ -364,9 +421,12 @@ def state(payment_id: str) -> Dict[str, Any]:
     _load(engine, payment_id)
     if payment_id not in engine.instructions:
         raise HTTPException(404, "unknown payment")
-    return {"payment_id": payment_id, "state": engine.state_of(payment_id),
-            "dlt_state": engine.states_dlt.get(payment_id),
-            "suspended_reason": engine.suspended.get(payment_id)}
+    return {
+        "payment_id": payment_id,
+        "state": engine.state_of(payment_id),
+        "dlt_state": engine.states_dlt.get(payment_id),
+        "suspended_reason": engine.suspended.get(payment_id),
+    }
 
 
 _connector: Optional[Any] = None
@@ -376,16 +436,18 @@ def _coreledger_connector():
     global _connector
     if _connector is None:
         from unified_settlement.korenet_wiring import CoreLedgerBankConnector
+
         engine = _engine_instance()
-        _connector = CoreLedgerBankConnector(
-            ledger=engine.ledger, gateway=None)
+        _connector = CoreLedgerBankConnector(ledger=engine.ledger, gateway=None)
     return _connector
 
 
 @unified_settlement_router.post("/coreledger-sync")
-def coreledger_sync(req: Optional[ActorRequest] = None,
-                    retry_blocked: bool = False,
-                    x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
+def coreledger_sync(
+    req: Optional[ActorRequest] = None,
+    retry_blocked: bool = False,
+    x_kore_actor: Optional[str] = Header(None),
+) -> Dict[str, Any]:
     """Dispatch the external bank leg for SETTLED core-ledger payments.
 
     Reads durable settlement state, and for each SETTLED bank-rail
@@ -396,10 +458,12 @@ def coreledger_sync(req: Optional[ActorRequest] = None,
     """
     actor = _resolve_actor(req.actor if req else None, x_kore_actor)
     spec = _spec()
-    if not spec.actor_has_production_activation(actor) or \
-            not spec.actor_has_submission(actor):
+    if not spec.actor_has_production_activation(actor) or not spec.actor_has_submission(
+        actor
+    ):
         raise HTTPException(
-            403, "actor is not live-fire activated for external bank dispatch")
+            403, "actor is not live-fire activated for external bank dispatch"
+        )
     connector = _coreledger_connector()
     return connector.sync(retry_blocked=retry_blocked)
 

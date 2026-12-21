@@ -1,4 +1,5 @@
 """Render required, immutable, namespace-local policy projections in GitOps bundles."""
+
 import argparse
 import hashlib
 import json
@@ -33,7 +34,9 @@ data:
 {END}
 """
     source = re.sub(r"^" + START + r".*?" + END + r"\n", "", source, flags=re.S)
-    source, count = re.subn(r"(name: korenet-native-routing-)[0-9a-f]{12}", "name: " + name, source)
+    source, count = re.subn(
+        r"(name: korenet-native-routing-)[0-9a-f]{12}", "name: " + name, source
+    )
     if count != 1:
         raise ValueError(f"expected one required ConfigMap reference in {path}")
     return (block + source).replace("\n", newline).encode()
@@ -43,8 +46,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
-    data = json.dumps(json.loads(Path(__file__).with_name("native-routing.json").read_text()),
-                      sort_keys=True, separators=(",", ":"))
+    data = json.dumps(
+        json.loads(Path(__file__).with_name("native-routing.json").read_text()),
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     for target, ns in TARGETS.items():
         file = ROOT / target
         expected = render(file, ns, data)
