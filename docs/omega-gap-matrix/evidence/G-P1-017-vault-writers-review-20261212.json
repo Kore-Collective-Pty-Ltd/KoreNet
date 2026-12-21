@@ -1,0 +1,127 @@
+{
+ "gap": "G-P1-017-followup",
+ "measuredUtc": "2026-12-12T21:00:00Z",
+ "scope": "all 10 remaining write-capable principals on koreconfigsa",
+ "usage": {
+  "4ccd0338-413c-4909-89e5-7af3f7491028": {
+   "writes": 0,
+   "total": 0
+  },
+  "18c75a98-b4f4-4f2d-b9cc-9322d2f0e876": {
+   "writes": 0,
+   "total": 0
+  },
+  "555cfef1-9469-4c5a-87b2-d50fa89f876a": {
+   "writes": 0,
+   "total": 292
+  },
+  "e924cc91-d5a7-457d-8b27-c029bd5565d1": {
+   "writes": 0,
+   "total": 91
+  },
+  "b4847d85-c1dd-47b0-8dd3-926d0b1b2038": {
+   "writes": 445,
+   "total": 25701
+  },
+  "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f": {
+   "writes": 6,
+   "total": 17770
+  },
+  "67b22de8-8381-48b8-9a04-97c5f5047aee": {
+   "writes": 1,
+   "total": 1674841
+  },
+  "b9dc654e-f458-4aae-b20d-9bbe919e11ff": {
+   "writes": 0,
+   "total": 0
+  },
+  "dfda1b15-900e-4c39-a2a6-74a307907f28": {
+   "writes": 0,
+   "total": 377513
+  },
+  "e7740caa-f9f1-4660-9d49-687b75a88ee6": {
+   "writes": 0,
+   "total": 0
+  }
+ },
+ "names": {
+  "4ccd0338-413c-4909-89e5-7af3f7491028": {
+   "name": "[SP] KoreNet-Kore Identity-83029a16-0991-4568-8fbf-7a619c6264ce",
+   "roles": [
+    "Key Vault Administrator",
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "18c75a98-b4f4-4f2d-b9cc-9322d2f0e876": {
+   "name": "[SP] KoreNet-Deployer",
+   "roles": [
+    "Key Vault Administrator",
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "555cfef1-9469-4c5a-87b2-d50fa89f876a": {
+   "name": "[SP] KoreNet-Deploy",
+   "roles": [
+    "Key Vault Administrator",
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "e924cc91-d5a7-457d-8b27-c029bd5565d1": {
+   "name": "[SP] akskoreneet-agentpool",
+   "roles": [
+    "Key Vault Certificates Officer"
+   ]
+  },
+  "b4847d85-c1dd-47b0-8dd3-926d0b1b2038": {
+   "name": "[U] Bryan Maiden",
+   "roles": [
+    "Key Vault Certificates Officer",
+    "Key Vault Crypto Officer",
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f": {
+   "name": "[SP] uami-mcp-eventbus-korenet-prod",
+   "roles": [
+    "Key Vault Certificates Officer",
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "67b22de8-8381-48b8-9a04-97c5f5047aee": {
+   "name": "[SP] id-korenet-api-kv",
+   "roles": [
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "b9dc654e-f458-4aae-b20d-9bbe919e11ff": {
+   "name": "[U] Shaun Johannes",
+   "roles": [
+    "Key Vault Certificates Officer"
+   ]
+  },
+  "dfda1b15-900e-4c39-a2a6-74a307907f28": {
+   "name": "[SP] id-korenet-api-kv-2",
+   "roles": [
+    "Key Vault Secrets Officer"
+   ]
+  },
+  "e7740caa-f9f1-4660-9d49-687b75a88ee6": {
+   "name": "[SP] Devin AI Integration",
+   "roles": [
+    "Key Vault Secrets Officer"
+   ]
+  }
+ },
+ "actions": [
+  "id-korenet-api-kv-2: Secrets Officer -> Secrets User (377k reads/30d, zero writes; verified live post-change: 189 successful reads in 10min)"
+ ],
+ "flaggedNotRemoved": {
+  "KoreNet-Kore Identity / KoreNet-Deployer / Devin AI Integration": "zero vault activity in 30d but episodic deploy-time writers; unilateral removal could break a quarterly release - owner decision",
+  "KoreNet-Deploy": "292 reads, zero writes; deployer identity, same episodic caveat",
+  "Shaun Johannes [U]": "zero activity; human operator standby access - owner decision",
+  "akskoreneet-agentpool": "AKS kubelet Certs Officer; infra-managed",
+  "Bryan Maiden [U]": "owner; 445 writes/30d - keep",
+  "uami-mcp-eventbus-korenet-prod": "6 writes/30d - keep",
+  "id-korenet-api-kv": "1.67M reads + 1 write/30d - keep"
+ }
+}
