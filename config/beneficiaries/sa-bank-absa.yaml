@@ -1,0 +1,26 @@
+# Absa Bank Limited — bank-account beneficiary (sovereign treasury corridor)
+#
+# Generated from config/accounts/_bank_accounts_absa.yaml — the bank's own
+# treasury/nostro account KoreNet pays into. Account topology is registry
+# data; bank-side verification status inherited from the source file.
+
+beneficiaryId: BEN-ABSAZAJJ-ABSA
+legalName: Absa Bank Limited
+accountTitle: Absa Bank Limited — Sovereign Treasury Corridor
+status: ACTIVE
+entityType: INSTITUTIONAL_BANK
+country: ZA
+
+provenance:
+  source: config/accounts/_bank_accounts_absa.yaml
+  verificationStatus: REGISTRY-DERIVED
+  independentlyVerified: false
+
+accounts:
+  - key: treasury-corridor
+    bank: Absa Bank Limited
+    swift: ABSAZAJJ
+    accountNumber: "4110296083"
+    treasuryAccountId: SOV-ABSAZAJJ-4110296083
+    accountClass: TREASURY
+    currency: ZAR
