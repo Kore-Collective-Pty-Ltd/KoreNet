@@ -16,7 +16,6 @@ pydantic>=2.5.0
 asyncio; python_version < "3.4"
 dataclasses; python_version < "3.7"
 pytest
-PyPDF2
 pypdf>=3.0
 markdown>=3.5
 playwright>=1.40.0

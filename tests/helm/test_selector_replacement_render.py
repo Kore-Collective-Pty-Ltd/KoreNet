@@ -79,8 +79,10 @@ def test_exact_selector_drift_deployments_render_with_replace() -> None:
 
     assert set(deployments) == TARGET_DEPLOYMENTS
     for deployment in deployments.values():
+        # #9403: destructive Replace=true sync options must not return.
         assert (
-            deployment["metadata"]["annotations"][REPLACE_ANNOTATION] == "Replace=true"
+            deployment["metadata"].get("annotations", {}).get(REPLACE_ANNOTATION)
+            is None
         )
 
 
@@ -94,4 +96,5 @@ def test_target_charts_do_not_replace_non_deployment_resources() -> None:
             in template.read_text(encoding="utf-8")
         }
 
-        assert annotated_templates == {"deployment.yaml"}
+        # #9403: no template in the estate may carry destructive sync options.
+        assert annotated_templates == set()
