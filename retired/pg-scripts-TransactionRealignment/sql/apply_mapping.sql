@@ -1,0 +1,5 @@
+-- RETIRED (fail-closed): ungated GL-posting migration; intentionally non-executable.
+-- Historical source is preserved in Git at commit 7271e6018d1d8eb81737fc523c1ba059c93bfa0b.
+-- Do not apply the historical PostgreSQL mapping or infer posting from internal records.
+-- Any replacement must use the authorized Azure SQL runbook and independently sourced
+-- bank confirmation, with approval, reconciliation and idempotency controls.
