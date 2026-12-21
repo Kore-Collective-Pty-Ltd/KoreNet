@@ -617,6 +617,44 @@ def main() -> int:
         ),
         service="dispatch_payroll_via_settlement",
     )
+    # Emit the batch sign-off manifest consumed by
+    # Scripts/payroll_batch_envelope.py — one envelope covering every
+    # dispatched leg instead of one envelope per employee.
+    row_by_emp = {employee_id_of(r): r for r in todo}
+    manifest_items = []
+    for r in results:
+        if not r["dispatched"]:
+            continue
+        row = row_by_emp.get(r["employeeId"]) or {}
+        manifest_items.append(
+            {
+                "employeeId": r["employeeId"],
+                "beneficiary": str(
+                    row.get("destinationAccountHolder") or r["employeeId"]
+                ),
+                "amount": r["amount"],
+                "currency": r["currency"],
+                "reference": (r.get("escrowResult") or {}).get("escrowId")
+                or r["koreId"],
+            }
+        )
+    if manifest_items:
+        manifest = {
+            "runId": f"PAYROLL-{pay_period}",
+            "correlationId": correlation_id,
+            "items": manifest_items,
+        }
+        manifest_path = (
+            EVIDENCE_DIR / pay_period / f"payroll-run-{pay_period}.manifest.json"
+        )
+        try:
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2), encoding="utf-8"
+            )
+            evidence["batchSignOffManifest"] = str(manifest_path)
+        except OSError as exc:
+            evidence["batchSignOffManifestError"] = str(exc)
+
     pack = EVIDENCE_DIR / f"payroll-dispatch-{pay_period}-{correlation_id[:8]}.json"
     pack.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
     evidence["evidencePack"] = str(pack)
