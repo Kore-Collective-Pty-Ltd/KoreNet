@@ -2261,37 +2261,26 @@
     }
   },
   "mercantile": {
-    "tenantVaultId": "LISAZAJJ-TENANT",
     "accounts": {
-      "MERCANTILE-VOSTRO-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
-        "accountName": "Mercantile Vostro ZAR (KoreNet-held)",
-        "accountType": "VOSTRO"
+      "777-020739273-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-020739273-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (020739273 INOTRAH)",
+        "accountType": "NOSTRO"
       },
-      "MERCANTILE-VOSTRO-USD": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-USD",
-        "accountName": "Mercantile Vostro USD (KoreNet-held)",
-        "accountType": "VOSTRO"
+      "777-10277185279-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-10277185279-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (10277185279 BW Maiden signature)",
+        "accountType": "NOSTRO"
       },
-      "MERCANTILE-VOSTRO-EUR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-EUR",
-        "accountName": "Mercantile Vostro EUR (KoreNet-held)",
-        "accountType": "VOSTRO"
+      "777-ACBAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
       },
-      "KORE-FUNDING-USD": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-USD",
-        "accountName": "KoreNet Settlement Funding USD",
-        "accountType": "TREASURY"
-      },
-      "KORE-FUNDING-EUR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
-        "accountName": "KoreNet Settlement Funding EUR",
-        "accountType": "TREASURY"
-      },
-      "KORE-FUNDING-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
-        "accountName": "KoreNet Settlement Funding ZAR",
-        "accountType": "TREASURY"
+      "777-AFRAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at Mercantile",
+        "accountType": "NOSTRO"
       },
       "777-BBLBBDDH": {
         "vaultId": "LISAZAJJ-TENANT-ACC-777-BBLBBDDH",
@@ -2328,9 +2317,30 @@
         "accountName": "Federal Reserve Bank of New York central-bank nostro at Mercantile",
         "accountType": "NOSTRO"
       },
+      "777-KOREZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-KOREZAJJ",
+        "accountName": "KoreNet nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
       "777-MARKDEFF": {
         "vaultId": "LISAZAJJ-TENANT-ACC-777-MARKDEFF",
         "accountName": "Deutsche Bundesbank central-bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-MORRISON": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-MORRISON",
+        "accountName": "Morrison Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-PA0009525-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-PA0009525-ZAR",
+        "accountName": "sarb beneficiary nostro at Mercantile (PA0009525)",
+        "accountType": "NOSTRO",
+        "currency": "ZAR"
+      },
+      "777-RSIKHOMO": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-RSIKHOMO",
+        "accountName": "Royal Sikhomo Bank nostro at Mercantile",
         "accountType": "NOSTRO"
       },
       "777-SARBZAJP": {
@@ -2341,6 +2351,21 @@
       "777-SBICSZMX": {
         "vaultId": "LISAZAJJ-TENANT-ACC-777-SBICSZMX",
         "accountName": "Standard Bank Eswatini central-bank-licensed nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SBZAZAJJ-AED": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
+        "accountName": "Standard Bank of South Africa AED nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SBZAZAJJ-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+        "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Mercantile",
+        "accountType": "NOSTRO"
+      },
+      "777-SRESERVE": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SRESERVE",
+        "accountName": "Sovereign Reserve Bank (SRB) nostro at Mercantile",
         "accountType": "NOSTRO"
       },
       "777-SWAZSZMB": {
@@ -2358,20 +2383,37 @@
         "accountName": "Mercantile Vostro ZAR account 77777777 (KoreNet-held)",
         "accountType": "VOSTRO"
       },
-      "777-SBZAZAJJ-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
-        "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Mercantile",
-        "accountType": "NOSTRO"
+      "KORE-FUNDING-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
       },
-      "777-SBZAZAJJ-AED": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
-        "accountName": "Standard Bank of South Africa AED nostro at Mercantile",
-        "accountType": "NOSTRO"
+      "KORE-FUNDING-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+        "accountName": "KoreNet Settlement Funding ZAR",
+        "accountType": "TREASURY"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "Provisioned KORENET-NOSTRO-EUR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       },
       "KORENET-NOSTRO-ZAR": {
         "vaultId": "MERBZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for mercantile",
         "accountType": "OPERATING"
+      },
+      "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+        "accountName": "Provisioned LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO (CREDIT leg mirror)",
+        "accountType": "VOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       },
       "MERCANTILE-VOSTRO-AED": {
         "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-AED",
@@ -2383,14 +2425,19 @@
         "accountName": "Mercantile Vostro CAD (KoreNet-held) - mirrored to global nostro coverage",
         "accountType": "VOSTRO"
       },
-      "MERCANTILE-VOSTRO-GBP": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-GBP",
-        "accountName": "Mercantile Vostro GBP (KoreNet-held) - mirrored to global nostro coverage",
-        "accountType": "VOSTRO"
-      },
       "MERCANTILE-VOSTRO-CHF": {
         "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-CHF",
         "accountName": "Mercantile Vostro CHF (KoreNet-held) - mirrored to global nostro coverage",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-EUR",
+        "accountName": "Mercantile Vostro EUR (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-GBP": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-GBP",
+        "accountName": "Mercantile Vostro GBP (KoreNet-held) - mirrored to global nostro coverage",
         "accountType": "VOSTRO"
       },
       "MERCANTILE-VOSTRO-PHP": {
@@ -2398,50 +2445,20 @@
         "accountName": "Mercantile Vostro PHP (KoreNet-held) - mirrored to global nostro coverage",
         "accountType": "VOSTRO"
       },
-      "777-SRESERVE": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-SRESERVE",
-        "accountName": "Sovereign Reserve Bank (SRB) nostro at Mercantile",
-        "accountType": "NOSTRO"
+      "MERCANTILE-VOSTRO-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-USD",
+        "accountName": "Mercantile Vostro USD (KoreNet-held)",
+        "accountType": "VOSTRO"
       },
-      "777-AFRAZAJJ": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-AFRAZAJJ",
-        "accountName": "African Financial Regulatory Authority nostro at Mercantile",
-        "accountType": "NOSTRO"
-      },
-      "777-ACBAZAJJ": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-ACBAZAJJ",
-        "accountName": "African Central Bank nostro at Mercantile",
-        "accountType": "NOSTRO"
-      },
-      "777-RSIKHOMO": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-RSIKHOMO",
-        "accountName": "Royal Sikhomo Bank nostro at Mercantile",
-        "accountType": "NOSTRO"
-      },
-      "777-020739273-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-020739273-ZAR",
-        "accountName": "standardbank beneficiary nostro at Mercantile (020739273 INOTRAH)",
-        "accountType": "NOSTRO"
-      },
-      "777-10277185279-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-10277185279-ZAR",
-        "accountName": "standardbank beneficiary nostro at Mercantile (10277185279 BW Maiden signature)",
-        "accountType": "NOSTRO"
-      },
-      "777-KOREZAJJ": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-KOREZAJJ",
-        "accountName": "KoreNet nostro at Mercantile",
-        "accountType": "NOSTRO"
-      },
-      "777-MORRISON": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-777-MORRISON",
-        "accountName": "Morrison Bank nostro at Mercantile",
-        "accountType": "NOSTRO"
-      },
-      "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO": {
+      "MERCANTILE-VOSTRO-ZAR": {
         "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
-        "accountName": "Provisioned LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO (CREDIT leg mirror)",
-        "accountType": "VOSTRO",
+        "accountName": "Mercantile Vostro ZAR (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "Provisioned SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       },
       "SOV-LISAZAJJ-M-TREASURY": {
@@ -2449,20 +2466,9 @@
         "accountName": "Provisioned SOV-LISAZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
-      },
-      "KORENET-NOSTRO-EUR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
-        "accountName": "Provisioned KORENET-NOSTRO-EUR (DEBIT leg mirror)",
-        "accountType": "NOSTRO",
-        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
-      },
-      "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR": {
-        "vaultId": "LISAZAJJ-TENANT-ACC-SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
-        "accountName": "Provisioned SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR (DEBIT leg mirror)",
-        "accountType": "NOSTRO",
-        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
-    }
+    },
+    "tenantVaultId": "LISAZAJJ-TENANT"
   },
   "metrobank": {
     "tenantVaultId": "MBTCPHMM-TENANT",
@@ -2844,42 +2850,43 @@
     }
   },
   "sarb": {
-    "tenantVaultId": "SARBZAJP-TENANT",
     "accounts": {
-      "SARB-TREASURY-ZAR": {
-        "vaultId": "SARBZAJP-TENANT-ACC-SARB-TREASURY-ZAR",
-        "accountName": "Sarb Treasury ZAR Account",
-        "accountType": "TREASURY"
-      },
-      "SARB-SETTLEMENT-ZAR": {
-        "vaultId": "SARBZAJP-TENANT-ACC-SARB-SETTLEMENT-ZAR",
-        "accountName": "Sarb Settlement ZAR Account",
-        "accountType": "NOSTRO"
+      "10277185279": {
+        "vaultId": "SARBZAJP-TENANT-ACC-10277185279",
+        "accountName": "Provisioned 10277185279 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       },
       "KORENET-NOSTRO-ZAR": {
         "vaultId": "SARBZAJP-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for sarb",
         "accountType": "OPERATING"
       },
-      "PA000925": {
-        "vaultId": "SARBZAJP-TENANT-ACC-PA000925",
-        "accountName": "Joint Economic Business",
+      "PA000925": null,
+      "PA0009525": {
+        "vaultId": "SARBZAJP-TENANT-ACC-PA0009525",
+        "accountName": "Prudential Authority",
         "accountType": "CUSTOMER",
         "currency": "ZAR"
+      },
+      "SARB-SETTLEMENT-ZAR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-SARB-SETTLEMENT-ZAR",
+        "accountName": "Sarb Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      },
+      "SARB-TREASURY-ZAR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-SARB-TREASURY-ZAR",
+        "accountName": "Sarb Treasury ZAR Account",
+        "accountType": "TREASURY"
       },
       "SOV-SRBPZAJP-M-TREASURY": {
         "vaultId": "SARBZAJP-TENANT-ACC-SOV-SRBPZAJP-M-TREASURY",
         "accountName": "Provisioned SOV-SRBPZAJP-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
-      },
-      "10277185279": {
-        "vaultId": "SARBZAJP-TENANT-ACC-10277185279",
-        "accountName": "Provisioned 10277185279 (DEBIT leg mirror)",
-        "accountType": "CUSTOMER",
-        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
-    }
+    },
+    "tenantVaultId": "SARBZAJP-TENANT"
   },
   "sasfin": {
     "tenantVaultId": "SASFZAJJ-TENANT",
