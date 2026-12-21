@@ -82,7 +82,7 @@ Response capture (`KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs`):
 - PostgreSQL operations exposed although Azure SQL is the only persistence target: describePostgresTable, listPostgresSchemas, listPostgresTables, runPostgresQuery
 - generic MCP pass-through lets Copilot reach any MCP tool: invokeMcp
 - memory write exposed (Part XX: no unrestricted memory sharing): writeMemory
-- 16 GitHub Copilot agents have no Teams/Copilot package: automation-architect, builder-agent, csob-sk-bank, csob-sk-edge, csob-sk-rail, deployer-agent, efg-lu-bank, efg-lu-edge, efg-lu-rail, kalef, princess-toadstool, sgbd-bh-bank, sgbd-bh-edge, sgbd-bh-rail, smart-contract-auditor, worker-swarm
+- 31 GitHub Copilot agents have no Teams/Copilot package: adcb-ae-bank, adcb-ae-edge, adcb-ae-rail, automation-architect, builder-agent, csob-sk-bank, csob-sk-edge, csob-sk-rail, deployer-agent, dib-ae-bank, dib-ae-edge, dib-ae-rail, efg-lu-bank, efg-lu-edge, efg-lu-rail, eib-ae-bank, eib-ae-edge, eib-ae-rail, enbd-ae-bank, enbd-ae-edge, enbd-ae-rail, fab-ae-bank, fab-ae-edge, fab-ae-rail, kalef, princess-toadstool, sgbd-bh-bank, sgbd-bh-edge, sgbd-bh-rail, smart-contract-auditor, worker-swarm
 
 ## Remaining blockers
 
