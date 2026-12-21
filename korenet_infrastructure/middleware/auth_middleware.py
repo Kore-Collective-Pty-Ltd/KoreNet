@@ -532,6 +532,25 @@ class AuthMiddleware:
             if lick_key:
                 body_bytes = await request.body()
                 if _validate_lick_signature(body_bytes, lick_sig, lick_ts, lick_key):
+                    # Replay protection: the fleet signature covers only
+                    # canonical_json(body) + timestamp — the x-lick-nonce
+                    # header is unsigned, so it cannot be trusted as a
+                    # replay key. The signature itself is the only value an
+                    # attacker cannot vary, so it is single-use: exact
+                    # re-presentation of an already-accepted signature is
+                    # rejected for the lifetime of the timestamp window.
+                    consume = getattr(
+                        self._auth, "consume_fleet_lick_signature", None
+                    )
+                    if callable(consume) and not consume(lick_sig):
+                        logger.warning(
+                            "LICK replay rejected (signature already consumed): path=%s",
+                            request.url.path,
+                        )
+                        raise HTTPException(
+                            status_code=401,
+                            detail="LICK signature replay detected",
+                        )
                     lick_variant = request.headers.get("x-lick-variant", "unknown")
                     logger.info(
                         "LICK auth accepted: variant=%s path=%s",
