@@ -690,6 +690,15 @@ def generate_mt199(
     }
 
 
+def _iban_transfer_amount(body: Dict[str, Any]) -> float:
+    """Coerce the transfer amount, raising a field-named ValueError on garbage."""
+    raw = body.get("Amount") or body.get("amount") or 0
+    try:
+        return float(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Amount must be a number, got {raw!r}") from exc
+
+
 def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
     """Map payroll waypoint payloads to KoreNet.API IbanTransferRequest fields."""
     signers = body.get("Signers") or body.get("signers") or []
@@ -719,7 +728,7 @@ def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
         "BeneficiaryName": body.get("BeneficiaryName")
         or body.get("beneficiaryName")
         or "",
-        "Amount": float(body.get("Amount") or body.get("amount") or 0),
+        "Amount": _iban_transfer_amount(body),
         "Currency": str(body.get("Currency") or body.get("currency") or "EUR").upper(),
         "Reference": (
             body.get("Reference")
@@ -757,12 +766,38 @@ async def iban_transfer_compat(
     surfaced verbatim. There is no local IBAN_AMD rail, so no local
     transactionId/bankAck is ever fabricated for an upstream failure.
     """
-    from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
-
-    normalized = _normalize_iban_transfer_body(body)
-    return await proxy_to_korenet_api(
-        "POST",
-        "/api/Transfer/iban-transfer",
-        request,
-        json_body=normalized,
+    from korenet_infrastructure.api.korenet_upstream_proxy import (
+        httpx,
+        proxy_to_korenet_api,
     )
+
+    try:
+        normalized = _normalize_iban_transfer_body(body)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "INVALID_IBAN_TRANSFER_REQUEST", "message": str(exc)},
+        ) from exc
+    try:
+        return await proxy_to_korenet_api(
+            "POST",
+            "/api/Transfer/iban-transfer",
+            request,
+            json_body=normalized,
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("iban-transfer upstream dispatch failed")
+        status_code = 502
+        error = "IBAN_TRANSFER_UPSTREAM_ERROR"
+        if httpx is not None and isinstance(exc, httpx.TimeoutException):
+            status_code = 503
+            error = "IBAN_TRANSFER_UPSTREAM_TIMEOUT"
+        elif httpx is not None and isinstance(exc, httpx.TransportError):
+            status_code = 502
+            error = "IBAN_TRANSFER_UPSTREAM_UNREACHABLE"
+        raise HTTPException(
+            status_code=status_code,
+            detail={"error": error, "message": str(exc)},
+        ) from exc

@@ -3,6 +3,8 @@
 Execute 10 BTC transfer from MASTER-WALLET-PROD-20250923 server-side using kubectl
 Bypasses API authentication by executing directly in the cluster
 """
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import hashlib
 import hmac
 import json

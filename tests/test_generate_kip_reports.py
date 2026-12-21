@@ -1,7 +1,7 @@
 import os, sys
 import json
 import pandas as pd
-import PyPDF2
+import pypdf as PyPDF2
 from openpyxl import load_workbook
 import pytest
 

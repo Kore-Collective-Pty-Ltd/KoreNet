@@ -6868,15 +6868,20 @@ def get_payroll_funding_account():
         if not vault:
             return {"exists": False, "total_monthly_salary_usd": float(total_salary)}
         v = dict(vault)
+        balance = float(v.get("balance") or 0)
+        salary_usd = float(total_salary)
+        vault_currency = str(v.get("currency") or "").strip().upper()
         return {
             "exists": True,
             "vault_id": v.get("vault_id"),
             "name": v.get("name"),
-            "balance": float(v.get("balance") or 0),
+            "balance": balance,
             "currency": v.get("currency"),
             "status": v.get("status"),
-            "total_monthly_salary_usd": float(total_salary),
-            "is_funded": float(v.get("balance") or 0) >= float(total_salary),
+            "total_monthly_salary_usd": salary_usd,
+            "obligation_currency": "USD",
+            "currency_match": vault_currency == "USD",
+            "is_funded": vault_currency == "USD" and balance >= salary_usd,
         }
 
     return jsonify(run_async(_q()))
@@ -16817,8 +16822,9 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
-# Payroll funding is treasury-first, with legacy card-backed payroll vault
-# records still accepted as fallback for compatibility.
+# Payroll funding resolves the explicitly designated VAULT_PAYROLL vault first
+# (set via PUT /api/payroll/funding-account), then treasury vaults — USD
+# denominated and best-funded first. Deterministic; no updated_at lottery.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
     "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "

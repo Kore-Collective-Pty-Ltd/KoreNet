@@ -573,9 +573,22 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
         "FLEET_HEARTBEAT_SNAPSHOT_URL",
         f"{api_base}/api/v1/fleet/agents/heartbeats",
     )
+    hb_headers = {"X-Correlation-Id": corr, "Accept": "application/json"}
+    lick_key_raw = (env.get("LICK_HMAC_KEY") or "").strip()
+    if lick_key_raw:
+        raw = lick_key_raw[2:] if lick_key_raw.startswith("0x") else lick_key_raw
+        try:
+            lick_key = bytes.fromhex(raw)
+        except ValueError:
+            lick_key = lick_key_raw.encode("utf-8")
+        lick_ts = str(int(time.time()))
+        canonical = "\n" + lick_ts
+        hb_headers["x-lick-sig"] = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
+        hb_headers["x-lick-ts"] = lick_ts
+        hb_headers["x-lick-agent"] = "life-ladder-probe"
     hb_code, hb_body, hb_detail = _http_json(
         heartbeat_url,
-        headers={"X-Correlation-Id": corr},
+        headers=hb_headers,
         timeout=float(env.get("LIFE_HEARTBEAT_TIMEOUT_SEC", "15")),
         ssl_context=tls_ctx,
     )
@@ -680,7 +693,8 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
 
     min_settled = int(env.get("LIFE_MIN_RECENT_SETTLED", "1"))
     if settled_recent < min_settled and not _env_bool(env, "LIFE_SKIP_PAYROLL_FINALITY", False):
-        vis_path = Path(env.get("VISIBILITY_SETTLEMENTS_PATH", "")) or (
+        vis_env = (env.get("VISIBILITY_SETTLEMENTS_PATH") or "").strip()
+        vis_path = Path(vis_env) if vis_env else (
             Path(env.get("REPO_ROOT", ".")) / "config/portal/visibility_settlements.json"
         )
         if vis_path.is_file():

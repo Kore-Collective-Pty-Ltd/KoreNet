@@ -35,7 +35,7 @@ from custody_registration_guard import (  # noqa: E402
 
 from PIL import Image as PILImage
 from PIL import ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 from reportlab.lib import colors
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY

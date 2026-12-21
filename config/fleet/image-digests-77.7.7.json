@@ -44,11 +44,6 @@
       "digest": "sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e",
       "tag": "77.7.7"
     },
-    "ai-personas": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "aile-dashboard": {
       "digest": "sha256:2c508da8c6e12b1923265673ef783e6432cbc2018f20724e5335189c93e223e1",
       "tag": "77.7.7",
@@ -357,11 +352,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "cross-module-orchestrator": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "crypto": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
       "tag": "77.7.7",
@@ -431,11 +421,6 @@
       "digest": "sha256:f7aaede910c007439c5905212f8ec6ab713beb8b449d86f6150825f03d21bfcd",
       "tag": "77.7.7",
       "resolvedFrom": "777"
-    },
-    "e2e-monitor": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "ecostress-lab": {
       "digest": "sha256:42b88ccb0cd245b6b70468e3b636232fceec481c9312c134ccfc1a11a879ebbd",
@@ -718,11 +703,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "isdo": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "itt": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
       "tag": "77.7.7",
@@ -853,11 +833,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "kore-security": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "kore-verification-portal": {
       "digest": "sha256:76ba85409c4882a9059fcdaa7196d766e5ca87f852babff9ea50b11166b6b814",
       "tag": "77.7.7",
@@ -922,11 +897,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "korechain": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korechain-api": {
       "digest": "sha256:46e3d2a881208e052195b530ceea5cf739579b9a09744e1373dfee1925001df4",
       "tag": "77.7.7",
@@ -959,11 +929,6 @@
     },
     "korechain-validators": {
       "digest": "sha256:34a3bc203488aef84485375fd7aa4ef6aaadc155b388285d2f947c6bcfd19fd0",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korechain.validators": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1017,18 +982,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "koreglobal": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "koreguard": {
       "digest": "sha256:7809f2d2be3c8d3ddeb163a3304aea65975e648fe303498a672e022bd32050d6",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korehq": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1094,11 +1049,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "korenet": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet-accounts-orchestrator": {
       "digest": "sha256:cd54482fc37fe503d6b4b310b0b95ceb585a6bfc4c5e447313f810f12e24672b",
       "tag": "77.7.7",
@@ -1119,53 +1069,13 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet-bitcoinservice": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet-blockchain-server": {
       "digest": "sha256:8983f13c4b0f2215464222d1c4ccb93bb892fe9a97a642698c1bb4997305895a",
       "tag": "77.7.7",
       "resolvedFrom": "blockers-078e3b1"
     },
-    "korenet-cardprocessor": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-cardtokenvault": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet-data": {
       "digest": "sha256:37490992ec4dc28b76e084272b11d8aa60893302bb5d2985c57b407f5c381e6a",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-escrow": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-extensions": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-fx": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-globalmesh": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-integrations": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1173,46 +1083,6 @@
       "digest": "sha256:73cdec45cbdbf58083e58b81a4baae2272c269a62f023d3679dd400ed3fd4f85",
       "tag": "77.7.7",
       "resolvedFrom": "7.7.7"
-    },
-    "korenet-kcsa": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-koredoctor": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-koreid": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-koremesh": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-korepulse": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-koretunnel": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-korevalues": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-korevaultdao": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet-ledger-core": {
       "digest": "sha256:4b87e2fbd1a2a5525c7411875dce378903b2ed1c859aa3bd5a0fbe188306d094",
@@ -1229,29 +1099,14 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet-liquiditycard": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet-monetary-v2-evidence": {
       "digest": "sha256:d3209c53b1668d577f547580456760e17608ca0c1000abb462ea130986af60e1",
       "tag": "77.7.7"
-    },
-    "korenet-monitoring": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet-msteams": {
       "digest": "sha256:0cab90b7cab4eea4e991bbfb1f320753cf836bf8ca1eed3a1bd645766fd3adf8",
       "tag": "77.7.7",
       "resolvedFrom": "90009.0.0"
-    },
-    "korenet-onofframp": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet-ops": {
       "digest": "sha256:ab925a6952600eedc5d22c9a81b53b382f6dcd7de3f13c4389bd98e01270775f",
@@ -1268,26 +1123,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "e810317199e0f6349cd8828064ca6d2cab0a3c35"
     },
-    "korenet-smartcontract": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-stablecoin": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-tokenization": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet-ucc": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet-ull": {
       "digest": "sha256:89c4325990911e845b3258efed788c4eacab781574856da3fa1be8dc16e950b1",
       "tag": "77.7.7",
@@ -1298,16 +1133,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "korenet-validation": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet.data": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/afri-commodity-nexus": {
       "digest": "sha256:94a7df09fbdf19de8c1543723c5b1973ffa231c2527b8e07bd54b6b45b409ba4",
       "tag": "77.7.7",
@@ -1315,11 +1140,6 @@
     },
     "korenet/afri-token": {
       "digest": "sha256:bbd00ee0f6fd5d2cccb0c0a1414849ae71cbedf36745cd809198ba64370406c7",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/africa-dashboard": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1356,11 +1176,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "20260705-gunicornfix"
     },
-    "korenet/autoheal-monitoring": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/azureaifoundry": {
       "digest": "sha256:e477cf4975449973f38e7123cd1c85273b730e094e5aea264137994cd5a42580",
       "tag": "77.7.7",
@@ -1386,38 +1201,18 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/benjii-frontend": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/bitcoinservice": {
       "digest": "sha256:94e740544c519988270d60418d85a761d1e66ddac66584be455ab7f7eaea9a5a",
       "tag": "77.7.7",
       "resolvedFrom": "real-c3c2e6419446"
-    },
-    "korenet/bridge-bsc-polygon": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/bridge-eth-btc": {
       "digest": "sha256:f598413a4a97cf1a60230535660da9fa5ea1decf5d1fcc8a838bba7f8f5ca756",
       "tag": "77.7.7",
       "resolvedFrom": "7.7.7"
     },
-    "korenet/bridge-tron-eth": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/bullion-backed-carbon": {
       "digest": "sha256:7365459b30c90e930cc10de5f682787c3e3e1323255d791aad5745138e537bb2",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/carbon-credits": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1456,11 +1251,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/community-projects-tax": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/compliance-dashboard": {
       "digest": "sha256:6b3ba196a7d0daff5e105d33f1561895850326fb10337304ddb5133c3c814042",
       "tag": "77.7.7",
@@ -1478,11 +1268,6 @@
     },
     "korenet/controlcenter-frontend": {
       "digest": "sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/crypto": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1506,11 +1291,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "korenet/deploy-job": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/devinai-integration": {
       "digest": "sha256:a35d58a7fd3e1313f649f9d3679cd31831504f82b39d454fd0abe571867788b0",
       "tag": "77.7.7",
@@ -1518,16 +1298,6 @@
     },
     "korenet/dex-dashboard": {
       "digest": "sha256:378fa8c41d8778e258ccbfaa61ca01694d337f20aeb158ebe5a1f73a1a8196fe",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/diamond-certification": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/digitalbridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1540,11 +1310,6 @@
       "digest": "sha256:51e5e5bab0165cc23cfa31a598c9bd0b57a0670567c2025378b734471c6c844a",
       "tag": "77.7.7",
       "resolvedFrom": "main-39c244f621"
-    },
-    "korenet/energy-credits": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/enterprise-orchestration": {
       "digest": "sha256:ea1059dcec90c41cf8a680a884a996378426f36ca8a0030b777804698e72cbb3",
@@ -1560,11 +1325,6 @@
       "digest": "sha256:9b5b41a0721c6bd55ae8913746537df83fb7a35d9d82f670487b0dc42f882961",
       "tag": "77.7.7",
       "resolvedFrom": "main-39c244f621"
-    },
-    "korenet/ethereum-node": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/exchange-dashboard": {
       "digest": "sha256:91c96816590aa4dd2b3235c389e98ef0d978ed241a1a5b1d11ffd5a6f98d58a5",
@@ -1585,16 +1345,6 @@
       "digest": "sha256:6dc6d8ed4f4518c8fc9e7771ad7e24c5b3db50360f2f4ef59e68f2e42b6ed38a",
       "tag": "77.7.7",
       "resolvedFrom": "123d3338c62a849f3b804484fb487849f04a8f6b"
-    },
-    "korenet/form-43-101": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/fux-token": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/fx": {
       "digest": "sha256:55b6b44a751724745583f4441c85d1f9829965c8ac681a799b344de6137ed27a",
@@ -1621,11 +1371,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "e9d91877d8357230a9e0f9a534ca32129ee5cf9f"
     },
-    "korenet/gfv-tokens": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/glcontrol-sa": {
       "digest": "sha256:c8bbabbe4caa1393abd85fb122dd1672f8876be56317da9315cb8fcca42577f1",
       "tag": "77.7.7",
@@ -1651,16 +1396,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/grafana-dashboard": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/green-bonds": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/gssc": {
       "digest": "sha256:dbb3dca56d4c49e51b0c1d07f0424e94da7bd6e67abc1b071a226d9d036f6245",
       "tag": "77.7.7",
@@ -1673,11 +1408,6 @@
     },
     "korenet/international-receptors": {
       "digest": "sha256:cdddac832d0bd3fc63ed662d438f531cd9cec6fc3d79c2e7991a05aae041414b",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/iot-rfid-tracking": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1725,11 +1455,6 @@
       "digest": "sha256:0bf01d929afa13dafb93ad99d933a6022b0db45a3fd99f061902564fc81e17e1",
       "tag": "77.7.7",
       "resolvedFrom": "blockers-b4c588e5"
-    },
-    "korenet/koreai-integration": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/korebridge": {
       "digest": "sha256:b5ee11b5e8dc2a9f3c87d7cf6a51ad65fbffb1da7e671decb4c9494640c3991a",
@@ -1806,18 +1531,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/korepayx": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/korepulse": {
       "digest": "sha256:50d4bb32fc08ec15e3ff82e122af59b731ff4acd5686dc911be24b045f228c3c",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/korequantum": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1830,11 +1545,6 @@
       "digest": "sha256:679d89b1393b17b115883094028ec4a68aff0ae4195dcdb29c87c6d942022898",
       "tag": "77.7.7",
       "resolvedFrom": "real-c3c2e6419446"
-    },
-    "korenet/koresshdelivery": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/koretunnel": {
       "digest": "sha256:71b88ab7ad1c4c163f93f247b37b7fcd635c6a5bed31d361ec24acee6ba1cc89",
@@ -1876,11 +1586,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/lickcli": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/m1tokendeployment": {
       "digest": "sha256:975b478eddc7bee0940c7b06cf4a7e9607307a7aea36e09e1892e8dc0c8161d5",
       "tag": "77.7.7",
@@ -1910,21 +1615,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "777"
     },
-    "korenet/nvidiaaifoundry-integration": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/omnibridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/omniview": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/one-dashboard": {
       "digest": "sha256:501bf86ff44b92c852f79d11427bafb74d5af2944ae7c221e73164772e464cf4",
       "tag": "77.7.7",
@@ -1945,18 +1635,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "livefix-20260507-fix1"
     },
-    "korenet/paymentreconciliation": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/payments-sa": {
       "digest": "sha256:248c0996547d046bb33f3ed8b5c75012132aebf7daa348d197ca6497dfb38ea0",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/physical-storage-network": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -1994,16 +1674,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/rememberme": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/reporting-platform": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/rtgs-connector": {
       "digest": "sha256:d38424f878355bc84c81502384bb4e66ac173b246c0ab9af56f2b467b44a2502",
       "tag": "77.7.7",
@@ -2014,23 +1684,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/sahara": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/satellite-verification": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/sentinel": {
       "digest": "sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/sentinel-chat": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2084,38 +1739,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/shadow-balancing": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/signalr-integration": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/smartcity": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/sniffsniff": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/sovereignbridge": {
       "digest": "sha256:2db7aec565c52be59d4df3dd460fac8b9d4e5afa61c679a961b7fce78da11960",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/spot-commodity-exchange": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/stripehook": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2144,48 +1769,18 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/ual": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/ucc": {
       "digest": "sha256:f1759b71f9668d6977e4012435646e91a0ed39c07b2113c7526cb416dd492256",
       "tag": "77.7.7",
       "resolvedFrom": "real-c3c2e6419446"
-    },
-    "korenet/unify": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "korenet/v13api": {
       "digest": "sha256:e3af45e5c37184a9fbd8d2d46e606d82c0f451f3743ee6882a320448be18c3ef",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "korenet/vale": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/verify": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "korenet/visibility-engine-sa": {
       "digest": "sha256:dd867452931acdee21dfafef0c57b264cf8a6a9d3586c7fc3c463682a2c5a2e7",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/watchdog": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korenet/workflow-job": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2240,11 +1835,6 @@
     },
     "korepulse": {
       "digest": "sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "korepulse-analytics": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2439,28 +2029,13 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "ledger-truth": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "lick": {
       "digest": "sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "lick-autofix": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "lick-dashboard": {
       "digest": "sha256:e0a7d965b920fe504d841922e0f66ebe3dd575b902171cb68cd5d1eff5ac932d",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "lickcli": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2803,11 +2378,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "multiversal-orchestrator": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "ncd-portal": {
       "digest": "sha256:26ecde9452be3e0562a1fee8022111c736a17fc1ddffd4e392a81745edd093d1",
       "tag": "77.7.7",
@@ -2850,11 +2420,6 @@
     },
     "omnibridge": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "omniversal-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -2903,11 +2468,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "orchestrator": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "overdraft-dashboard": {
       "digest": "sha256:b71afb688e1f80cbb4a532f99f643b58476bea6c9322ad178b5d80c80c595278",
       "tag": "77.7.7",
@@ -2922,16 +2482,6 @@
       "digest": "sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be",
       "tag": "77.7.7",
       "resolvedFrom": "latest"
-    },
-    "paylockx": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "paylockx-frontend": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "payment-diagnostics": {
       "digest": "sha256:1cd732ff67e1f591f46f9640f14fd313f4de5744b3029c6391fdfe44f94a1605",
@@ -3008,11 +2558,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "rails-provisioning": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "razorpay": {
       "digest": "sha256:54fc0164bc7831aa4f16ec400db45bb73664e500e6006f63528d7f0324339841",
       "tag": "77.7.7",
@@ -3022,11 +2567,6 @@
       "digest": "sha256:f0e133b11f98aa3365b8f9b636036cf686f23f697a6ef7518e195e2db24b1064",
       "tag": "77.7.7",
       "resolvedFrom": "tag:77.7.7-live-20261213"
-    },
-    "reliability-service": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
     },
     "rememberme": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
@@ -3146,18 +2686,8 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "sentinel-web": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "sentinel-worker": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "sentinel/orchestration": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -3285,11 +2815,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "tenant-identity": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "tenant-platform": {
       "digest": "sha256:7bfde38aa43243c360174b36e8f4794319881b564caab7fb531400cad80a02b9",
       "tag": "77.7.7",
@@ -3385,11 +2910,6 @@
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
-    "universal-blockchain-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
     "universal-bridges": {
       "digest": "sha256:180eb58edb1c1269be231c21c42e9ec0fdf23505b7bc91f893adbd202a81dceb",
       "tag": "77.7.7",
@@ -3397,16 +2917,6 @@
     },
     "universal-core": {
       "digest": "sha256:461dc00f2264c42bebd6bff4c80eb1920a677cce306f76afddba7f9824b25469",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "universal-digital-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "universal-fiat-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -3421,16 +2931,6 @@
     },
     "universal-settlement": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "universal-sovereign-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "universal-vale-bridge": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -3461,11 +2961,6 @@
     },
     "validation-gate": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
-    },
-    "validator": {
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
     },
@@ -4381,6 +3876,612 @@
     "verification-portal": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:fc1b16c054cd087211e226cf50279d338306568f23a4fb25522868185878b950 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
+    },
+    "ai-personas": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "cross-module-orchestrator": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "e2e-monitor": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "isdo": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "kore-security": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korechain": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korechain.validators": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "koreglobal": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korehq": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-bitcoinservice": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-cardprocessor": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-cardtokenvault": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-escrow": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-extensions": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-fx": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-globalmesh": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-integrations": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-kcsa": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-koredoctor": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-koreid": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-koremesh": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-korepulse": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-koretunnel": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-korevalues": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-korevaultdao": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-liquiditycard": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-monitoring": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-onofframp": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-smartcontract": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-stablecoin": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-tokenization": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-ucc": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet-validation": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet.data": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/africa-dashboard": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/autoheal-monitoring": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/benjii-frontend": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/bridge-bsc-polygon": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/bridge-tron-eth": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/carbon-credits": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/community-projects-tax": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/crypto": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/deploy-job": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/diamond-certification": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/digitalbridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/energy-credits": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/ethereum-node": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/form-43-101": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/fux-token": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/gfv-tokens": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/grafana-dashboard": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/green-bonds": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/iot-rfid-tracking": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/koreai-integration": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/korepayx": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/korequantum": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/koresshdelivery": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/lickcli": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/nvidiaaifoundry-integration": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/omnibridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/omniview": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/paymentreconciliation": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/physical-storage-network": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/rememberme": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/reporting-platform": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/sahara": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/satellite-verification": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/sentinel-chat": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/shadow-balancing": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/signalr-integration": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/smartcity": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/sniffsniff": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/spot-commodity-exchange": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/stripehook": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/ual": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/unify": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/vale": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/verify": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/watchdog": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korenet/workflow-job": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "korepulse-analytics": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "ledger-truth": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "lick-autofix": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "lickcli": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "multiversal-orchestrator": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "omniversal-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "orchestrator": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "paylockx": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "paylockx-frontend": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "rails-provisioning": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "reliability-service": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "sentinel-web": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "sentinel/orchestration": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "tenant-identity": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "universal-blockchain-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "universal-digital-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "universal-fiat-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "universal-sovereign-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "universal-vale-bridge": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
+    },
+    "validator": {
+      "status": "BLOCKED",
+      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
+      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+      "tag": "77.7.7"
     }
   },
   "mcp/runbook-executor": {

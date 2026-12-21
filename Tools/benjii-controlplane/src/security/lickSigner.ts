@@ -6,7 +6,7 @@
  * protection is delegated to the caller's nonce store.
  */
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import type { ErrorCategory, LickSeal } from "../core/contracts/events";
 import type { Clock, LickSignerPort } from "../core/ports";
@@ -68,7 +68,9 @@ export class LickSigner implements LickSignerPort {
 }
 
 function cryptoRandom(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  // cryptographically unique per seal: 128 bits of CSPRNG entropy so
+  // concurrent dispatches can never collide in a server replay cache
+  return randomBytes(16).toString("hex");
 }
 
 function safeEqualHex(a: string, b: string): boolean {
