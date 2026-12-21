@@ -67,7 +67,7 @@ spec:
     resourceGroup: korenetprod
     deploymentName: rb-deploy-001-apim
     apimName: apim-korenet-prod
-    artifactSha256: 02f547250e8253423f28ff59b6dc84f4c342e75c600604a8a1854df9289f19e0
+    artifactSha256: 550c2efb783daf65591604f19a85ba1fdbead4b8cffba1cb414ecfe1010b79b2
     phase: APIM_PHASE_1_ONLY
   prerequisites:
     - id: implementation-merged
