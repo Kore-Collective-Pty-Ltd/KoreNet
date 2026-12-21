@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers;
 /// <summary>
 /// PayShap Integration Controller — Version 7.7.7
 /// Full production PayShap instant payment rail integration (PASA/SARB, South Africa).
-/// Supports: instant credit push payments (≤ R3,000), Request to Pay (RTP),
+/// Supports: instant credit push payments (≤ R56,000), Request to Pay (RTP),
 /// proxy resolution (cellphone/ID/email → bank account), QR code payments,
 /// transaction status, participating bank list.
 /// Route: /api/v1/payments/payshap
@@ -42,7 +42,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _koreIdService = koreIdService;
     }
     /// <summary>
-    /// Send an instant PayShap credit push payment (≤ R3,000, sub-second settlement).
+    /// Send an instant PayShap credit push payment (≤ R56,000, sub-second settlement).
     /// Supports receiver routing by PayShap proxy with optional resolved account.
     /// </summary>
     [HttpPost("payment")]
@@ -68,7 +68,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
                 validation = new {
                     proxyUsed = !string.IsNullOrWhiteSpace(request.ReceiverProxy),
                     receiverBicValidated = !string.IsNullOrWhiteSpace(request.ReceiverBic),
-                    transactionLimitZar = 3000m
+                    transactionLimitZar = 56000m
                 },
                 badges = new[] {
                     "LIVE",
@@ -136,7 +136,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "PayShap GetTransactionStatus failed for {TxnId}", txnId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-    /// <summary>Generate a PayShap QR code for point-of-sale collection (≤ R3,000).</summary>
+    /// <summary>Generate a PayShap QR code for point-of-sale collection (≤ R56,000).</summary>
     [HttpPost("qr/generate")]
     public async Task<IActionResult> GenerateQrCode([FromBody] PayShapQrRequest request, CancellationToken ct)
     {
@@ -154,7 +154,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public IActionResult GetParticipatingBanks()
     {
         var banks = _payShap.GetParticipatingBanks();
-        return Ok(new { success = true, rail = "PayShap", dailyLimitZar = 3000, perTransactionLimitZar = 3000, settlementTargetMs = 850, banks, count = banks.Length, timestamp = DateTime.UtcNow });
+        return Ok(new { success = true, rail = "PayShap", dailyLimitZar = 56000, perTransactionLimitZar = 56000, settlementTargetMs = 850, banks, count = banks.Length, timestamp = DateTime.UtcNow });
     }
     /// <summary>
     /// Endpoint: health.
