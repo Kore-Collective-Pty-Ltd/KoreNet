@@ -147,6 +147,11 @@ EF_PROJECTS = [
         "context": "EscrowDbContext",
     },
     {
+        "id": "efcore-fabricdbcontext",
+        "rel_path": "Fabric.Data/Fabric.Data.csproj",
+        "context": "FabricDbContext",
+    },
+    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
@@ -280,10 +285,10 @@ EF_PROJECTS = [
 
 # Directories holding EF migrations that intentionally have no entry above.
 EF_PROJECTS_EXEMPT = {
-    # Fabric drift is real production schema/history divergence. FabricDbContext
-    # is bulk-migrated only by the dedicated remediation program documented in
-    # docs/architecture/fabric-dbcontext-drift-remediation.md, never this runner.
-    "Fabric.Data",
+    # Fabric.Data is intentionally NOT exempt: the December 2026 model-resync
+    # repair migration (20261221053000_FabricModelResyncRepair) converged the EF
+    # model with production schema additively (37 creates, zero drops), so the
+    # runner is once again the correct vehicle for Fabric migration application.
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
@@ -327,6 +332,13 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
+    # Compile-rotted modules: their projects no longer build after the December
+    # tree-restoration damage (missing types, broken references). Their builds
+    # poison every context in the shared compile chain, so they stay out of the
+    # runner until the modules themselves are repaired. Evidence: NU1107/CS
+    # error chains documented in the 2026-12-20 verification passes.
+    "ALIE.Module",
+    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
