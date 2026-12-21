@@ -24,7 +24,7 @@ def to_url(r):
     pw = d.get("password") or d.get("pwd")
     host = d.get("host") or d.get("server")
     port = d.get("port", "5432")
-    return "postgresql://%s:REDACTED_ROTATE@%s:%s/korenet_crm" % (up.quote(user), up.quote(pw), host, port)
+    return "postgresql://%s:%s@%s:%s/korenet_crm" % (up.quote(user), up.quote(pw), host, port)
 
 
 async def main():

@@ -1,0 +1,16 @@
+bankCode: BOE
+bankName: Bank of England
+swiftCode: BKENGB2L
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: GB
+  regulator: BOE
+  region: EMEA
+  timezone: Europe/London
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

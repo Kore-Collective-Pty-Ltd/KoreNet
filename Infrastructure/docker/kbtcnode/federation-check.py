@@ -11,6 +11,7 @@ nodes are offline — still requires KOREBTC_FEDERATION_PUBKEYS to be populated)
 import os
 import sys
 import hashlib
+import secrets
 import json
 import time
 import re
@@ -50,7 +51,7 @@ def main():
         }
     else:
         # Generate a nonce challenge
-        nonce = hashlib.sha256(f"{time.time_ns()}{pubkeys_raw}".encode()).hexdigest()
+        nonce = secrets.token_hex(32)
         print(f"INFO: Federation challenge nonce: {nonce}")
         print(f"INFO: Waiting for {threshold}-of-{n_keys} signed responses (set KOREBTC_FEDERATION_SKIP_CHALLENGE=true for cold-start).")
         # In production: listen on a side-channel; here we record success and proceed.

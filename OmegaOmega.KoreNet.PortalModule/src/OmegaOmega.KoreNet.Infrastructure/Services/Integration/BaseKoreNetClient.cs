@@ -38,12 +38,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
 
         protected HttpRequestMessage CreateAuthenticatedRequest(HttpMethod method, string path, object? body = null)
         {
-            // Leading-slash paths are absolute and drop the BaseAddress /api/v1 segment;
-            // normalize so every request lands under /api/v1 on the API host.
-            var normalizedPath = path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
-                ? path
-                : "/api/v1" + (path.StartsWith("/") ? path : "/" + path);
-            var request = new HttpRequestMessage(method, normalizedPath);
+            var request = new HttpRequestMessage(method, path);
             
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var bodyJson = body != null ? JsonSerializer.Serialize(body, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) : "";
@@ -70,32 +65,10 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
 
         protected string GenerateLickSignature(string body, string timestamp)
         {
-            // Must match Common.Fabric.Security.LickHmac.ComputeHexHmac:
-            // HMAC-SHA256 hex over (canonicalJson + "\n" + timestamp).
-            var canonical = CanonicalizeJson(body);
-            var dataToSign = canonical + "\n" + timestamp;
+            var dataToSign = body + timestamp;
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(LickHmacKey));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
-            return Convert.ToHexString(hash).ToLowerInvariant();
-        }
-
-        private static string CanonicalizeJson(string bodyJson)
-        {
-            if (string.IsNullOrWhiteSpace(bodyJson))
-                return string.Empty;
-            try
-            {
-                using var doc = JsonDocument.Parse(bodyJson);
-                return JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions
-                {
-                    WriteIndented = false,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
-            }
-            catch
-            {
-                return bodyJson.Trim();
-            }
+            return Convert.ToHexString(hash).ToLower();
         }
 
         protected async Task<T?> GetAsync<T>(string path, CancellationToken ct = default) where T : class

@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "td-bank-agent-node"
@@ -49,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/td-bank.json",
+      "pairingId": "BAP-TDOMCATT-KORE-TREASURY-CA-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,13 +70,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/67"
     },
     {
+      "ref": "config/usettl/pairing-manifests/td-bank.json",
+      "sha256": "404a696545850f2a6d97fcc9a54b2eafddc9e3b6a69e12725c138251e0d2eb2a",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-canadacentral.banks.json",
-      "sha256": "e362e88f87d5e3c4719673d08ee78b143eeeccb37ca5572787d266c72cb59e13",
+      "sha256": "5d11ba84636b31f9499dcf4d7aab291d2057ee33b25dcd9ea5f82936a9a1822b",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=td-bank-agent-node]"
     }
@@ -84,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "td-bank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "00c9e13f-066a-5c07-b572-4aa33ba688f6",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "78ccafe48a7efcfa5a09115b84fe73ca2e97d52b7bdbce6a614d87c2b61bb503"
+  "eventId": "f51e696c-5d40-50b1-a45b-90570619d7bd",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "990d2add63dac85af993cbd9a5954ba7566b137affcd852655468f145d7c5d7e"
 }

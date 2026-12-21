@@ -75,7 +75,7 @@ ledgerFinality:
   database:
     schema: ledger_finality
   serviceBus:
-    namespace: korenet-sbus-alias.servicebus.windows.net
+    namespace: korenet-servicebus.servicebus.windows.net
     topicName: ledger-finality-events
     subscriptionName: omega-engine
   lick:
@@ -225,7 +225,7 @@ env:
         key: ledger-finality-db-connection
         optional: true
   - name: ServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: ServiceBus__TopicName
     value: omega777-mesh-events
   - name: ServiceBus__SubscriptionName

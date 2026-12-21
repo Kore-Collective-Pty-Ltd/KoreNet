@@ -10,8 +10,8 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-SEED-DEUTSCHE-VAULT-2026
 Requires KORENET_PG_PASS or fabric-data ConnectionStrings__FabricDb via _run_deutsche_vault_seed.py.
 """
 from __future__ import annotations
-# RETIRED (fail-closed): ungated vault/balance write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated vault/balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import json
 import logging

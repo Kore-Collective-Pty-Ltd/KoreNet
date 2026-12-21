@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "wells-fargo-agent-node"
@@ -49,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/wells-fargo.json",
+      "pairingId": "BAP-WFBIUS6S-KORE-TREASURY-US-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,13 +70,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/72"
     },
     {
+      "ref": "config/usettl/pairing-manifests/wells-fargo.json",
+      "sha256": "31091af573c7df8778a3fecc4e93bf7e557e9c4b4edc6366441cad52e16eee33",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=wells-fargo-agent-node]"
     }
@@ -84,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "wells-fargo",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "367d928e-1a12-5f96-9d81-cb6dd350943b",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "23215bd54382c297da718c617201250ce109c54d2bcf7d190b2c4b334d5afbf7"
+  "eventId": "132849db-50fd-556e-a06d-634a0636f9e4",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "ed75f7dbf667e94e95d098c414d8dbbca19d7e7e5681e489ba719a4dcf0c3c9e"
 }

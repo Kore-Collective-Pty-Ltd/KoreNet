@@ -248,6 +248,64 @@ lifecycle:
       rule: retirement_decision
       owner: Bryan (owner)
 
+# -------------------------------------------------------------- node features
+# Everything the renderer adds to every manifest set on top of the core
+# ServiceAccount/Deployment/Service/HPA/PDB/NetworkPolicy contract. All of it
+# is desired state: the factory renders, the human / pipeline applies.
+features:
+  identityPosture:
+    # Uniform agent identity posture (AGENTS.md): a per-node mTLS certificate
+    # issued by cert-manager from the fleet CA, the unified JWT contract and a
+    # per-node LICK HMAC key. Keys are references, never inline values.
+    mtlsIssuer: { kind: ClusterIssuer, name: korenet-mtls-ca-g3 }
+    certSecretSuffix: "-mtls"
+    jwtIssuer: "https://auth.korenet.cloud"
+    jwtAudience: "korenet-fleet"
+  secretsProvider:
+    # Azure Key Vault Secrets Store CSI. Mount uses the cluster's Key Vault
+    # CSI addon identity (azurekeyvaultsecretsprovider-akskoreneet), matching
+    # the working SecretProviderClasses already running on akskoreneet.
+    # Object names are a per-node convention; the vault objects must exist
+    # before pods can mount them.
+    provider: azure
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    mountPath: /mnt/kv-secrets
+    objects:
+      - { objectName: "korenet-supernode-{name}-jwt-signing-key", objectType: secret, objectAlias: jwt-signing-key }
+      - { objectName: "korenet-supernode-{name}-lick-hmac-key", objectType: secret, objectAlias: lick-hmac-key }
+  progressiveDelivery:
+    # A flagger.app/v1beta1 Canary is rendered for every node; the
+    # --release-strategy option selects the rollout shape. Flagger performs
+    # automated rollback when the analysis threshold is breached.
+    provider: flagger
+    apiVersion: flagger.app/v1beta1
+    canary: { interval: 60s, threshold: 3, maxWeight: 50, stepWeights: [10, 25, 50] }
+    bluegreen: { interval: 60s, threshold: 3, iterations: 5 }
+  observability:
+    # Azure Monitor managed Prometheus scrape endpoint for every node.
+    serviceMonitor: { apiVersion: azmonitoring.coreos.com/v1, path: /metrics, interval: 30s }
+  ingress:
+    # Opt-in (--with-ingress): the live korenet.cloud hosts already carry
+    # ingress routes; emitting one for a host the factory cannot inspect would
+    # risk a routing conflict, so it is never on by default.
+    className: nginx
+    clusterIssuer: letsencrypt-prod
+  # Namespaces whose traffic must reach the pods for the features above to
+  # work: ingress controller, managed Prometheus scraper, Flagger loadtester.
+  allowedNamespaces: [ingress-nginx, kip-monitoring, monitoring, flagger-system]
+  dataPlaneEgress:
+    # The supernode workloads are real service replicas: their health checks
+    # and runtime need the fleet data plane - Azure SQL (1433), Service Bus
+    # AMQP (5671/5672) and its management listener (9354), Redis (6380).
+    # Rendered as a port-scoped egress rule (any destination): the backends
+    # can be public endpoints or Private Link addresses, so scoping is by
+    # port, not by address.
+    enabled: true
+    tcpPorts: [1433, 5671, 5672, 6380, 9354]
+
 # -------------------------------------------------------- deployment controls
 # Part XVII 17.2. `status` is what exists today, not intent:
 #   ENFORCED_BY_FACTORY - the renderer refuses or always emits it
@@ -262,18 +320,23 @@ deploymentControls:
   - { id: antiAffinity, status: ENFORCED_BY_FACTORY, detail: "preferred pod anti-affinity on hostname" }
   - { id: multiZone, status: ENFORCED_BY_FACTORY, detail: "topologySpreadConstraints on topology.kubernetes.io/zone" }
   - { id: automatedHealthGates, status: ENFORCED_BY_FACTORY, detail: "readiness, liveness and startup probes on every node" }
-  - { id: networkPolicy, status: ENFORCED_BY_FACTORY, detail: "default-deny NetworkPolicy derived from the federation topology" }
+  - { id: networkPolicy, status: ENFORCED_BY_FACTORY, detail: "default-deny NetworkPolicy derived from the federation topology plus the feature namespaces" }
+  - { id: dataPlaneEgress, status: ENFORCED_BY_FACTORY, detail: "port-scoped egress rule for fleet data-plane ports (SQL 1433, ServiceBus 5671/5672/9354, Redis 6380) to public or Private Link destinations; workloads' health checks reach their backends" }
   - { id: workloadIdentity, status: ENFORCED_BY_FACTORY, detail: "ServiceAccount with azure.workload.identity client-id; no inline secrets" }
   - { id: dependencyAwareDeployments, status: ENFORCED_BY_FACTORY, detail: "plan orders nodes coordinator-first from the topology" }
-  - { id: sbom, status: PARTIAL, ref: .github/workflows/build-and-push.yml, detail: "syft SBOM is non-blocking and not attached to the image", owner: Engineering }
-  - { id: signedArtifacts, status: NOT_IMPLEMENTED, ref: .github/workflows/policy-ci.yml, detail: "cosign signing is a disabled phase-2 note; no ACR signature policy", owner: Engineering }
-  - { id: canaryReleases, status: PARTIAL, ref: Infrastructure/helm/README-flagger-setup.md, detail: "Flagger documented for one service; not installed for SuperNodes", owner: Engineering }
-  - { id: blueGreen, status: NOT_IMPLEMENTED, owner: Engineering }
-  - { id: rollback, status: PARTIAL, ref: .agents/skills/golive-orchestration, detail: "health-gated rollout with auto-rollback exists via the governed runbook-executor", owner: Engineering }
-  - { id: geographicFailover, status: NOT_IMPLEMENTED, detail: "only one cluster is observed; see cluster-placement.v1.yaml", owner: Engineering }
-  - { id: disasterRecovery, status: NOT_IMPLEMENTED, owner: Engineering }
-  - { id: backupValidation, status: NOT_IMPLEMENTED, owner: Engineering }
-  - { id: restorationTesting, status: NOT_IMPLEMENTED, owner: Engineering }
+  - { id: mutualTls, status: ENFORCED_BY_FACTORY, detail: "cert-manager Certificate per node from ClusterIssuer korenet-mtls-ca-g3, mounted at /tls (server+client auth)" }
+  - { id: keyVaultSecrets, status: ENFORCED_BY_FACTORY, detail: "SecretProviderClass (provider azure) per node; JWT signing key and LICK HMAC key referenced by vault object name, never inline" }
+  - { id: metricsScrape, status: ENFORCED_BY_FACTORY, detail: "azmonitoring.coreos.com/v1 ServiceMonitor per node on /metrics" }
+  - { id: sbom, status: PARTIAL, detail: "CycloneDX SBOM ConfigMap of the rendered manifest set emitted on every render; this is desired-state provenance only, not a verified image SBOM. An image SBOM artifact ref can be bound with --sbom-ref", owner: Engineering }
+  - { id: signedArtifacts, status: PARTIAL, ref: .github/workflows/policy-ci.yml, detail: "--signature-ref binds a cosign signature digest into the render record; cluster admission enforcement (Ratify/cosign policy) is not installed on akskoreneet", owner: Engineering }
+  - { id: canaryReleases, status: ENFORCED_BY_FACTORY, detail: "flagger.app/v1beta1 Canary rendered for every node; --release-strategy canary (default)" }
+  - { id: blueGreen, status: PARTIAL, detail: "--release-strategy bluegreen renders a Flagger iterations-based blue/green rollout, but blue/green is opt-in rather than enforced for every node", owner: Engineering }
+  - { id: rollback, status: ENFORCED_BY_FACTORY, detail: "Flagger analysis auto-rollback on threshold breach, revisionHistoryLimit=5 and kubernetes.io/change-cause annotation" }
+  - { id: geographicFailover, status: PARTIAL, detail: "--all-clusters renders one desired-state bundle per OBSERVED+DECLARED placement cluster; traffic failover, replicated runtime state and recovery validation are not implemented", owner: Engineering }
+  - { id: externalIngress, status: PARTIAL, ref: config/supernodes/supernode-registry.v1.yaml, detail: "opt-in via --with-ingress for nodes with a declared host; live korenet.cloud hosts already carry existing ingress routes", owner: Engineering }
+  - { id: disasterRecovery, status: NOT_IMPLEMENTED, detail: "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet", owner: Engineering }
+  - { id: backupValidation, status: NOT_IMPLEMENTED, detail: "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet", owner: Engineering }
+  - { id: restorationTesting, status: NOT_IMPLEMENTED, detail: "no backup/restore CRD (Velero or equivalent) is installed on akskoreneet", owner: Engineering }
 
 # ------------------------------------------------------------------ pipelines
 # Part XVIII. Each pipeline is the factory plus a class filter; all share the

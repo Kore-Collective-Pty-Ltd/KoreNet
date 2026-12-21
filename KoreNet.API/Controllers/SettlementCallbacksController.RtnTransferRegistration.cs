@@ -49,7 +49,6 @@ namespace KoreNet.API.Controllers
                 Amount = request.Amount!.Value,
                 Currency = request.Currency!,
                 TransferType = "RTN_BANK_CROSSING",
-                MovementStatus = "DISPATCHED",
                 Provider = bankCode,
                 Method = "RTN",
                 FromVaultId = $"RTN:{bankCode ?? "UNKNOWN"}",
@@ -71,6 +70,7 @@ namespace KoreNet.API.Controllers
                 ProviderReference = string.IsNullOrWhiteSpace(request.ProviderReference)
                     ? null : request.ProviderReference.Trim(),
                 InitiatedBy = initiatedBy,
+                MovementStatus = "DISPATCHED",
             };
 
             try

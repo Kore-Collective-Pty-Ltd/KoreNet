@@ -71,6 +71,7 @@ from .hsbc_canada_connector import HSBCCanadaConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
+from .korenet_sa_connector import KoreNetSAConnector
 from .national_bank_connector import NationalBankConnector
 from .nedbank_connector import NedbankConnector
 from .pnc_connector import PNCConnector
@@ -204,6 +205,17 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "agent_node_slug": "stanlib",
         "api_base_url": "https://api.stanlib.com/open-banking/v1",
     },
+    # KoreNet's own synthetic sender BIC — not a bank. Resolves to
+    # KoreNetSAConnector, which submits SA domestic rails to the KoreNet API
+    # (service-JWT auth). No agent_node_slug: there is no bank agent node for
+    # KoreNet itself, so agent-node transport requests fail closed.
+    "KORENETZAXXX": {
+        "name": "KoreNet SA Settlement Hub",
+        "branch": "",
+        "connector": "KoreNetSAConnector",
+        "status": "INTEGRATION_READY",
+        "api_base_url": "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1",
+    },
 }
 
 # Per-bank environment-variable prefix for connector credentials. Dedicated
@@ -221,6 +233,7 @@ SA_BANK_ENV_PREFIX: Dict[str, str] = {
     "CBZAZAJJ": "TYME_BANK",
     "ZERMZAJJ": "BANK_ZERO",
     "SANLZAJJ": "STANLIB",
+    "KORENETZAXXX": "KORENET_SA",
 }
 
 
@@ -514,6 +527,9 @@ class RailDispatcher:
         for bic, info in SA_BANK_REGISTRY.items():
             if bic in ("SBZAZAJJ", "CABLZAJJ"):
                 continue  # Already initialized above
+            if bic in ("FIRNZAJJ", "ABSAZAJJ", "IVESZAJJ"):
+                continue  # Initialized explicitly below with their dedicated
+                # connector; both 8/11-char forms bind to that one instance.
 
             if bic == "NEDSZAJJ":
                 factory = lambda: NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
@@ -524,6 +540,12 @@ class RailDispatcher:
             elif bic == "ZERMZAJJ":
                 factory = lambda: BankZeroConnector(
                     rail_type=BankingRailType.SAMOS_RTGS
+                )
+            elif bic == "KORENETZAXXX":
+                factory = lambda: KoreNetSAConnector(
+                    bank_name=info["name"],
+                    bic=bic,
+                    rail_type=BankingRailType.RTC,
                 )
             else:
                 factory = lambda bic=bic, info=info: SARailConnector(
@@ -983,6 +1005,18 @@ class RailDispatcher:
             fnb_connected,
             "First National Bank (FNB)",
         )
+
+        # The 8-char SWIFT forms of the dedicated SA rails resolve to the SAME
+        # dedicated connector instance as the 11-char registration — never a
+        # generic SARailConnector shadow.
+        for _short_bic, _long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            _dedicated = self._connectors.get(_long_bic)
+            if _dedicated is not None:
+                self._connectors[_short_bic] = _dedicated
 
         # Initialize shared SWIFT connector.
         # Reuse an instance already handed out via get_swift_connector() so

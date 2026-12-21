@@ -10,10 +10,10 @@ payment/settlement/ledger table — only to its own evidence table.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import threading
+import hashlib
 from contextlib import contextmanager
 from dataclasses import asdict
 from typing import Dict, List, Optional, Tuple
@@ -29,7 +29,6 @@ from .models import (
     SystemAck,
 )
 from .provenance import exact_money, require_genuine_statement_source
-from .scoped_evidence import build_event
 
 logger = logging.getLogger("ici.store")
 
@@ -49,7 +48,9 @@ def assert_may_act(cur, action: str) -> None:
     )
     row = cur.fetchone()
     if not row or str(row[0]).upper() != "ARMED":
-        raise RuntimeError(f"Refused '{action}': autonomy latch not ARMED")
+        raise RuntimeError(
+            f"Refused '{action}': autonomy latch not ARMED"
+        )
 
 
 class InMemoryStore:
@@ -152,12 +153,8 @@ class SqlServerStore:
 
     def _fingerprint(self, evidence) -> str:
         if isinstance(evidence, InwardConfirmation):
-            if evidence.amount != exact_money(
-                evidence.amount, field="confirmation amount"
-            ):
-                raise ValueError(
-                    "Confirmation amount must be an exact canonical source string"
-                )
+            if evidence.amount != exact_money(evidence.amount, field="confirmation amount"):
+                raise ValueError("Confirmation amount must be an exact canonical source string")
         data = asdict(evidence)
         data.pop("captured_at")
         if evidence.raw_payload is not None:
@@ -215,99 +212,15 @@ class SqlServerStore:
         with self._connect() as conn:
             with self._cursor(conn) as cur:
                 assert_may_act(cur, "inward_confirmation_upsert")
-                if self._is_duplicate(
-                    cur,
+                if self._is_duplicate(cur,
                     "SELECT content_hash FROM settlement.inward_confirmations WITH (UPDLOCK,HOLDLOCK) "
                     "WHERE tenant_id = ? AND uetr = ? AND source = ? AND bank_reference = ?",
-                    (
-                        self._tenant_id,
-                        conf.uetr,
-                        conf.source.value,
-                        conf.bank_reference,
-                    ),
-                    fingerprint,
-                ):
-                    self._audit(
-                        cur, "confirmation_duplicate", fingerprint, correlation_id
-                    )
+                    (self._tenant_id, conf.uetr, conf.source.value, conf.bank_reference), fingerprint):
+                    self._audit(cur, "confirmation_duplicate", fingerprint, correlation_id)
                     return False
                 cur.execute(sql, params)
                 self._audit(cur, "confirmation", fingerprint, correlation_id)
         return True
-
-    def capture_scoped_confirmation(
-        self, conf: InwardConfirmation, reporting_bank: str
-    ) -> bool:
-        if not conf.raw_payload or not conf.raw_payload_hash:
-            raise ValueError(
-                "Scoped evidence requires original source bytes and digest"
-            )
-        fingerprint = self._fingerprint(conf)
-        event = build_event(self._tenant_id, reporting_bank, conf, fingerprint)
-        source_key = hashlib.sha256(
-            json.dumps(
-                [
-                    self._tenant_id,
-                    reporting_bank,
-                    conf.uetr,
-                    conf.source.value,
-                    conf.bank_reference,
-                ],
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
-        with self._connect() as conn:
-            with self._cursor(conn) as cur:
-                assert_may_act(cur, "inward_confirmation_upsert")
-                # Allocate sequences in commit order within each scoped feed.
-                cur.execute(
-                    "SET NOCOUNT ON; DECLARE @result int; EXEC @result = sys.sp_getapplock "
-                    "@Resource=?, @LockMode='Exclusive', @LockOwner='Transaction', "
-                    "@LockTimeout=?; SELECT @result;",
-                    (
-                        f"ici-feed:{self._tenant_id}:{reporting_bank}",
-                        self._settings.sql_timeout_s * 1000,
-                    ),
-                )
-                if cur.fetchone()[0] < 0:
-                    raise RuntimeError("Could not serialize inward evidence feed")
-                if self._is_duplicate(
-                    cur,
-                    "SELECT content_hash FROM settlement.inward_confirmation_events "
-                    "WHERE tenant_id=? AND reporting_bank_bic=? AND source_key=?",
-                    (self._tenant_id, reporting_bank, source_key),
-                    fingerprint,
-                ):
-                    return False
-                cur.execute(
-                    "INSERT INTO settlement.inward_confirmation_events "
-                    "(tenant_id, reporting_bank_bic, source_key, content_hash, event_id, envelope, raw_payload) "
-                    "VALUES (?,?,?,?,?,?,?)",
-                    (
-                        self._tenant_id,
-                        reporting_bank,
-                        source_key,
-                        fingerprint,
-                        event["eventId"],
-                        json.dumps(event, separators=(",", ":")),
-                        conf.raw_payload,
-                    ),
-                )
-        return True
-
-    def read_confirmation_events(
-        self, reporting_bank: str, after: int, limit: int
-    ) -> list[dict]:
-        with self._connect() as conn:
-            with self._cursor(conn) as cur:
-                cur.execute(
-                    "SELECT TOP (?) sequence_id, envelope FROM settlement.inward_confirmation_events "
-                    "WHERE tenant_id=? AND reporting_bank_bic=? AND sequence_id>? ORDER BY sequence_id",
-                    (limit, self._tenant_id, reporting_bank, after),
-                )
-                return [
-                    {"sequence": row[0], **json.loads(row[1])} for row in cur.fetchall()
-                ]
 
     def get(self, uetr: str) -> Optional[InwardConfirmation]:
         uetr = (uetr or "").strip().lower()
@@ -372,20 +285,12 @@ class SqlServerStore:
         )
         with self._connect() as conn:
             with self._cursor(conn) as cur:
-                if self._is_duplicate(
-                    cur,
+                if self._is_duplicate(cur,
                     "SELECT content_hash FROM settlement.inward_statements WITH (UPDLOCK,HOLDLOCK) "
                     "WHERE tenant_id = ? AND source = ? AND account = ? AND statement_reference = ? "
                     "AND statement_number_key = ?",
-                    (
-                        self._tenant_id,
-                        stmt.source.value,
-                        stmt.account,
-                        stmt.statement_reference,
-                        stmt.statement_number or "",
-                    ),
-                    fingerprint,
-                ):
+                    (self._tenant_id, stmt.source.value, stmt.account, stmt.statement_reference,
+                     stmt.statement_number or ""), fingerprint):
                     self._audit(cur, "statement_duplicate", fingerprint, correlation_id)
                     return False
                 cur.execute(
@@ -536,16 +441,11 @@ class SqlServerStore:
         )
         with self._connect() as conn:
             with self._cursor(conn) as cur:
-                if self._is_duplicate(
-                    cur,
+                if self._is_duplicate(cur,
                     "SELECT content_hash FROM settlement.inward_system_acks WITH (UPDLOCK,HOLDLOCK) "
                     "WHERE tenant_id = ? AND source = ? AND mir_key = ? AND mur_key = ?",
-                    (self._tenant_id, ack.source.value, ack.mir or "", ack.mur or ""),
-                    fingerprint,
-                ):
-                    self._audit(
-                        cur, "system_ack_duplicate", fingerprint, correlation_id
-                    )
+                    (self._tenant_id, ack.source.value, ack.mir or "", ack.mur or ""), fingerprint):
+                    self._audit(cur, "system_ack_duplicate", fingerprint, correlation_id)
                     return False
                 cur.execute(sql, params)
                 self._audit(cur, "system_ack", fingerprint, correlation_id)
@@ -587,9 +487,7 @@ def build_store(settings: Settings):
     if settings.persistence_enabled:
         return SqlServerStore(settings)
     if not settings.allow_in_memory:
-        raise ValueError(
-            "ICI_SQL_CONNECTION_STRING required; development needs ICI_ALLOW_IN_MEMORY=true"
-        )
+        raise ValueError("ICI_SQL_CONNECTION_STRING required; development needs ICI_ALLOW_IN_MEMORY=true")
     logger.warning(
         json.dumps(
             {

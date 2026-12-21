@@ -1,0 +1,78 @@
+pairingId: PAIR-AFRAZAJJ
+generatedAt: '2026-12-11T14:30:55+00:00'
+generatedBy: world-convergence-generator 2026-12-11
+bank:
+  name: African Financial Regulatory Authority
+  swiftCode: AFRAZAJJ
+  institutionClass: COMMERCIAL_BANK
+posture: fail-closed
+omega777:
+  tier: omega777
+  capabilitiesInherited: 91
+  masterquantumHandshake: required-on-state-change
+  lickSigning: required
+  uvAttestation: required
+  omnivision: enabled
+genesis07:
+  anchor: BLOCK07_GENESIS
+  ceremonyRunbook: RB-BLOCK07-SOVEREIGN-CEREMONY-001
+  verifyRunbook: RB-BLOCK07-CANONICAL-VERIFY-001
+  dayZeroAnchor: required
+vaults:
+- vaultId: AFRAZAJJ-KORECOL-SOV-001
+  entity: Kore Collective Pty Ltd
+  status: REGISTERED
+  hydration:
+    treasury:
+      amount: '100000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+    nostro:
+      amount: '20000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+- vaultId: AFRAZAJJ-BWM-SOV-001
+  entity: Bryan Wayne Maiden
+  status: REGISTERED
+  hydration:
+    treasury:
+      amount: '100000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+    nostro:
+      amount: '20000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+- vaultId: AFRAZAJJ-KORENATION-SOV-001
+  entity: KoreNation
+  status: REGISTERED
+  hydration:
+    treasury:
+      amount: '100000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+    nostro:
+      amount: '20000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+- vaultId: AFRAZAJJ-KORESOC-SOV-001
+  entity: Kore Society Sovereign DAO Cooperative
+  status: REGISTERED
+  hydration:
+    treasury:
+      amount: '100000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+    nostro:
+      amount: '20000000000'
+      currency: ZAR
+      basis: OWNER_DECLARED_REGISTRY_SEED
+      bankConfirmed: false
+evidenceNote: Registry-declared vault pairing; bank-side confirmation not evidenced.

@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/25"
     },
     {
       "ref": "config/usettl/pairing-manifests/deutsche-bank-deutdeff.json",
-      "sha256": "66c458dfc9ba85547016ce3cae6524c47a908b55d8c60673153dcd5f3390e294",
+      "sha256": "10c7efff6ff58edf731d9f1b351440b9eb5f65770fb63065984a76240b812392",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "deutsche-bank-deutdeff",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "0effbf1d-71e1-54cc-84e6-6c2eadd40217",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "e475c7bbc1d43beb1552a466067231d3682f9fce770c01752f7cc84a0950f748"
+  "eventId": "84d909bb-459c-5b14-970c-da98b46add64",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "06797ef80efaf0ecf5d5abba96ba6627e97f3a9b9e16c0c4b93b1c0b6f27287c"
 }

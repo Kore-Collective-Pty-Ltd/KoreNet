@@ -42,7 +42,7 @@ metadata:
   namespace: default
   labels:
     app: signing-portal
-    version: "7.7.11"
+    version: "7.7.10"
 spec:
   # requires: single-active-leader — file-backed envelope store; writes are
   # now flock-guarded across gunicorn workers, but replicas have no shared
@@ -58,7 +58,7 @@ spec:
     metadata:
       labels:
         app: signing-portal
-        version: "7.7.11"
+        version: "7.7.10"
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: signing-portal-sa
@@ -70,7 +70,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: signing-portal
-        image: korenetsacr.azurecr.io/signing-portal:7.7.11
+        image: korenetsacr.azurecr.io/signing-portal:20261220-signing-tool-v2@sha256:56fc3735ade1e143b590853b29399c4453da51d130eefa0c43fe5b2b3ca6d1a1
         imagePullPolicy: Always
         ports:
         - containerPort: 8080

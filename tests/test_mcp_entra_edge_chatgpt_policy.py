@@ -119,14 +119,79 @@ def test_every_gateway_tool_is_classified():
     assert not unclassified, f"classify these in {POLICY_FILE.name}: {unclassified}"
 
 
+def test_treasury_finality_is_read_only_and_has_consistent_gateway_registration():
+    source = GATEWAY_SRC.read_text(encoding="utf-8")
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    assert policy.tier_of("treasury.finality_status") == "READ"
+    assert (
+        "    'treasury.transaction_status', 'treasury.finality_status',\n" not in source
+    )
+    assert (
+        source.count("(mcpServer.tool as any)(\n    'treasury.finality_status',") == 1
+    )
+    assert (
+        "return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));"
+        in source
+    )
+    assert (
+        "case 'treasury.finality_status':\n      return treasuryFinalityStatus(args.uetr, corrId);"
+        in source
+    )
+    catalogue = source.split("const REST_TOOLS = [", 1)[1].split("];", 1)[0]
+    assert "'treasury.finality_status'" in catalogue
+    helper = source.split("async function treasuryFinalityStatus(", 1)[1].split(
+        "function createMcpServer(", 1
+    )[0]
+    assert "z.string().uuid().parse(uetr)" in helper
+    assert "/api/payment/uetr/${encodeURIComponent(validatedUetr)}/finality" in helper
+    assert "gatewayRequest('GET', endpoint, null, correlationId)" in helper
+    assert "'LOCAL_IMPLEMENTATION'" in helper
+    assert "external bank evidence remains separately classified" in helper
+    assert "gatewayRequest('POST'" not in helper
+
+
 def test_no_prohibited_tier_tool_is_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    prohibited = {"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"}
+    prohibited = chatgpt_policy.PROHIBITED_TIERS
     exposed = [t for t in policy.tools if policy.is_exposed(t)]
     assert exposed
     assert not [
         t for t in exposed if policy.tier_of(t) in prohibited
     ], "prohibited-tier tools must never reach ChatGPT (rule XX.12)"
+
+
+def test_review_required_tools_stay_denied_and_unlisted(tmp_path):
+    def add_pending(raw):
+        raw["tools"]["fixture.pending_review"] = "REVIEW_REQUIRED"
+
+    policy = chatgpt_policy.load_policy(_write(tmp_path, add_pending))
+    pending = {"fixture.pending_review"}
+    assert all(not policy.decide(_call(name)).allowed for name in pending)
+    response = {"result": {"tools": [{"name": name} for name in sorted(pending)]}}
+    filtered, removed = policy.filter_tools_list(response)
+    assert filtered["result"]["tools"] == []
+    assert set(removed) == pending
+
+
+def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
+    def remove_review_tier(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        # Model a legacy file that predates the tier and its assignments.
+        raw["tools"] = {k: v for k, v in raw["tools"].items() if v != "REVIEW_REQUIRED"}
+
+    policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
+    for name in ("fixture.pending_review", "nodedesk.crossing_evidence", "nodedesk.ledger_sync"):
+        assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
+        assert not policy.decide(_call(name)).allowed
+
+
+def test_dangling_review_assignment_is_invalid(tmp_path):
+    def remove_tier_only(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        raw["tools"]["fixture.pending_review"] = "REVIEW_REQUIRED"
+
+    with pytest.raises(chatgpt_policy.PolicyError, match="unknown tier"):
+        chatgpt_policy.load_policy(_write(tmp_path, remove_tier_only))
 
 
 def _write(tmp_path, mutate):
@@ -146,6 +211,8 @@ def _write(tmp_path, mutate):
         lambda r: r.update(allowedMethods=["initialize"]),
         lambda r: r["tiers"]["UNBOUNDED_PROXY"].update(exposed=True),
         lambda r: r["tiers"]["FINANCIAL_EXECUTION"].update(prohibited=False),
+        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(exposed=True),
+        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(prohibited=False, exposed=True),
         lambda r: r["tiers"].pop("FINANCIAL_EXECUTION"),
         lambda r: r["tiers"]["READ"].pop("exposed"),
         lambda r: r["tools"].update({"korenet.discover": "NO_SUCH_TIER"}),
@@ -537,9 +604,7 @@ def test_workiq_tools_never_reach_app_only_upstream(edge, monkeypatch):
     module, upstream, client = edge
     monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET", raising=False)
     monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET_FILE", raising=False)
-    response = client.post(
-        "/mcp", headers=AUTH, json=_call("m365.onedrive_drive")
-    )
+    response = client.post("/mcp", headers=AUTH, json=_call("m365.onedrive_drive"))
     assert response.status_code == 200
     result = response.json()["result"]
     assert result["isError"]
@@ -567,9 +632,7 @@ def test_workiq_dispatch_binds_verified_caller(edge, monkeypatch):
         return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": []}}
 
     monkeypatch.setattr(module, "delegated_workiq_call", delegated)
-    response = client.post(
-        "/mcp", headers=AUTH, json=_call("m365.onedrive_drive")
-    )
+    response = client.post("/mcp", headers=AUTH, json=_call("m365.onedrive_drive"))
     assert response.status_code == 200
     assert calls == [("m365.onedrive_drive", "x.y.z", "user")]
     assert not upstream.calls
@@ -588,9 +651,7 @@ def test_workiq_delegated_route_inventory_covers_policy(edge):
     names = [n for n in module.POLICY.tools if n.startswith("m365.")]
     assert len(names) == 20
     for name in names:
-        method, path, _, _ = module.delegated_workiq.graph_request(
-            name, args, "user"
-        )
+        method, path, _, _ = module.delegated_workiq.graph_request(name, args, "user")
         assert path.startswith("/")
         assert method == "GET" or (method == "POST" and path == "/search/query")
 

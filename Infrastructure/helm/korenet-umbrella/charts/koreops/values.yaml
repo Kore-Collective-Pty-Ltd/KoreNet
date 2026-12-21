@@ -30,6 +30,8 @@ service:
     port: 50051
     targetPort: 50051
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

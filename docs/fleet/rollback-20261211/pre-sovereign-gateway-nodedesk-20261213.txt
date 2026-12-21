@@ -1,0 +1,8 @@
+Error: failed to get token: AzureCLICredential: exit status 1
+E1213 11:07:07.237278   18104 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"https://akskorenee-korenetprod-5ebb02-z4laedmz.hcp.eastus.azmk8s.io:443/api?timeout=1m0s\": getting credentials: exec: executable kubelogin failed with exit code 1 (Client.Timeout exceeded while awaiting headers)"
+Error: failed to get token: AzureCLICredential: exit status 1
+E1213 11:08:35.073773   18104 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"https://akskorenee-korenetprod-5ebb02-z4laedmz.hcp.eastus.azmk8s.io:443/api?timeout=1m0s\": getting credentials: exec: executable kubelogin failed with exit code 1 (Client.Timeout exceeded while awaiting headers)"
+E1213 11:09:39.158532   18104 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"https://akskorenee-korenetprod-5ebb02-z4laedmz.hcp.eastus.azmk8s.io:443/api?timeout=1m0s\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+korenetsacr.azurecr.io/mcp/sovereign-gateway:gw01-865c5a5ec2
+2 replicas
+korenetsacr.azurecr.io/mcp/sovereign-gateway:gw01-865c5a5ec2 (live before rollout, 2 replicas)

@@ -36,7 +36,7 @@ grpcService:
   port: 50051
   targetPort: 50051
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -53,7 +53,7 @@ ingress:
     hosts:
     - korecard.korenet.cloud
 grpcIngress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
@@ -96,6 +96,8 @@ affinity:
             - korecard
         topologyKey: kubernetes.io/hostname
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
@@ -120,8 +122,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__FabricDb
+        name: korenet-secrets
+        key: database-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:

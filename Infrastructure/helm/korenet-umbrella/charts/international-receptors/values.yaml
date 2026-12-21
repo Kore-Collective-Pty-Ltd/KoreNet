@@ -31,6 +31,7 @@ ingress:
     - international-receptors.korenet.cloud
     secretName: wildcardcloudcert-fullchain
 env:
+  SweepWorkers__AckRetrieval__Enabled: 'false'
   ASPNETCORE_ENVIRONMENT: Production
   LICK_VARIANT: sovereign
   BLOCKCHAIN_MODE: PRODUCTION

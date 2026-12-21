@@ -7,8 +7,8 @@ Import global_payments_data.json directly into CRM PostgreSQL tables:
 Run from inside the CRM pod:
   python3 /tmp/import_payments_direct.py
 """
-# RETIRED (fail-closed): ungated payment/beneficiary write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated payment/beneficiary write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio
 import json
 import os

@@ -7,7 +7,6 @@ from sqlalchemy import engine_from_config, pool
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from essl_common.config import get_settings
 from essl_common.models import Base
 
 config = context.config
@@ -17,24 +16,20 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# Azure SQL only (PostgreSQL is retired). DATABASE_URL may override with an
-# explicit mssql SQLAlchemy URL; otherwise the URL is derived from
-# KORENET_SQL_CONNECTION_STRING. Both paths fail closed when unset.
-database_url = os.environ.get("DATABASE_URL", "").strip()
-if database_url:
-    if not database_url.lower().startswith("mssql+"):
-        raise RuntimeError(
-            "DATABASE_URL must be an Azure SQL (mssql+pyodbc) SQLAlchemy URL; "
-            "PostgreSQL is retired"
-        )
-    db_url = database_url
-else:
-    # Raises RuntimeError if KORENET_SQL_CONNECTION_STRING is unset:
-    # no default credentials are permitted.
-    db_url = get_settings().sql_dsn_sync
-# ConfigParser interpolation treats '%' specially; the URL-encoded
-# odbc_connect query contains '%XX' escapes.
-config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
+postgres_password = os.environ.get("POSTGRES_PASSWORD")
+if not os.environ.get("DATABASE_URL") and not postgres_password:
+    raise RuntimeError(
+        "POSTGRES_PASSWORD (or DATABASE_URL) must be set; no default credentials are permitted"
+    )
+db_url = os.environ.get(
+    "DATABASE_URL",
+    f"postgresql://{os.environ.get('POSTGRES_USER', 'essl')}:"
+    f"{postgres_password}@"
+    f"{os.environ.get('POSTGRES_HOST', 'localhost')}:"
+    f"{os.environ.get('POSTGRES_PORT', '5432')}/"
+    f"{os.environ.get('POSTGRES_DB', 'essl')}",
+)
+config.set_main_option("sqlalchemy.url", db_url)
 
 
 def run_migrations_offline() -> None:

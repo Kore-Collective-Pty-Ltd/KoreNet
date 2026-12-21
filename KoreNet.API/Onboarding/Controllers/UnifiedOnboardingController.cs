@@ -78,10 +78,26 @@ namespace KoreNet.API.Onboarding.Controllers
                 return StatusCode(429, new { success = false, message = "Rate limit exceeded" });
 
             if (!await _security.CheckIdempotencyAsync(request.IdempotencyKey))
-                return Conflict(new { success = false, message = "Case already exists for this idempotency key" });
+            {
+                var existingCaseId = await _security.GetIdempotentCaseIdAsync(request.IdempotencyKey);
+                return Conflict(new { success = false, message = "Case already exists for this idempotency key", caseId = existingCaseId });
+            }
 
+            // Validate over the canonical form of the payload object exactly as it
+            // arrived on the wire — re-serializing the bound model would make validity
+            // depend on System.Text.Json layout details no off-platform signer can
+            // reproduce. The canonicalization matches the LICK signers byte-for-byte.
+            string signedPayload;
+            try
+            {
+                signedPayload = await ExtractCanonicalPayload();
+            }
+            catch (InvalidOperationException)
+            {
+                return BadRequest(new { success = false, message = "Invalid payload signature" });
+            }
             var signatureValid = await _security.ValidateSignatureAsync(
-                JsonSerializer.Serialize(request.Payload), request.Signature, request.Timestamp.ToString());
+                signedPayload, request.Signature, request.Timestamp.ToString());
             if (!signatureValid)
                 return BadRequest(new { success = false, message = "Invalid payload signature" });
 
@@ -494,6 +510,34 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        // CaseIds are composite "{date}/{time}-{guid}" values containing a '/',
+        // which cannot bind to a single {caseId} route segment — such requests fall
+        // through to the YARP /api catch-all and 404 at FastAPI. These split-segment
+        // routes reassemble the id and delegate to the canonical actions.
+        [HttpPost("{caseKey1}/{caseKey2}/submit")]
+        public Task<IActionResult> SubmitCaseSplit(string caseKey1, string caseKey2, [FromBody] SubmitCaseRequest request)
+            => SubmitCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpGet("{caseKey1}/{caseKey2}/status")]
+        public Task<IActionResult> GetStatusSplit(string caseKey1, string caseKey2)
+            => GetStatus($"{caseKey1}/{caseKey2}");
+
+        [HttpPost("{caseKey1}/{caseKey2}/approve")]
+        public Task<IActionResult> ApproveCaseSplit(string caseKey1, string caseKey2, [FromBody] ApproveCaseRequest request)
+            => ApproveCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/negotiate")]
+        public Task<IActionResult> NegotiateCaseSplit(string caseKey1, string caseKey2, [FromBody] NegotiateCaseRequest request)
+            => NegotiateCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/provision")]
+        public Task<IActionResult> ProvisionCaseSplit(string caseKey1, string caseKey2, [FromBody] ProvisionCaseRequest request)
+            => ProvisionCase($"{caseKey1}/{caseKey2}", request);
+
+        [HttpPost("{caseKey1}/{caseKey2}/rollback")]
+        public Task<IActionResult> RollbackCaseSplit(string caseKey1, string caseKey2, [FromBody] RollbackCaseRequest request)
+            => RollbackCase($"{caseKey1}/{caseKey2}", request);
+
         /// <summary>
         /// Negotiate Cross Integration.
         /// </summary>
@@ -653,6 +697,33 @@ namespace KoreNet.API.Onboarding.Controllers
         {
             try { return JsonSerializer.Deserialize<List<string>>(json) ?? new(); }
             catch { return new(); }
+        }
+
+        private async System.Threading.Tasks.Task<string> ExtractCanonicalPayload()
+        {
+            if (!Request.Body.CanSeek)
+                throw new InvalidOperationException("request body is not re-readable");
+            Request.Body.Position = 0;
+            string raw;
+            using (var reader = new System.IO.StreamReader(Request.Body, leaveOpen: true))
+            {
+                raw = await reader.ReadToEndAsync();
+                Request.Body.Position = 0;
+            }
+            if (string.IsNullOrEmpty(raw))
+                throw new InvalidOperationException("request body is empty");
+            using var doc = JsonDocument.Parse(raw);
+            foreach (var prop in doc.RootElement.EnumerateObject())
+            {
+                if (string.Equals(prop.Name, "payload", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Canonicalize the payload subtree exactly as the off-platform signer
+                    // does — compact separators, document order, no re-layout.
+                    return KoreNet.API.Services.BankOnboarding.OnboardingSecurityService
+                        .CanonicalizeForSigning(prop.Value.GetRawText());
+                }
+            }
+            throw new InvalidOperationException("payload property not found");
         }
     }
 

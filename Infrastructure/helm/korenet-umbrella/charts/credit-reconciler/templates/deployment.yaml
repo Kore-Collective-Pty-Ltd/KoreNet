@@ -4,7 +4,6 @@ kind: Deployment
 metadata:
   name: {{ include "credit-reconciler.fullname" . }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
   labels: {{ include "credit-reconciler.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
@@ -23,7 +22,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http

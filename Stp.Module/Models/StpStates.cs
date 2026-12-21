@@ -3,8 +3,16 @@ namespace Stp.Module.Models;
 /// <summary>
 /// Unified straight-through transfer state machine (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001).
 ///
-/// RECEIVED → VALIDATING → VALIDATED → FUNDED → ROUTED → SUBMITTED → ACCEPTED →
-/// CLEARING → SETTLED → RECONCILED → FINAL
+/// RECEIVED → VALIDATING → VALIDATED → FUNDED → PRE_SETTLED → ROUTED → SUBMITTED →
+/// ACCEPTED → CLEARING → SETTLED → RECONCILED → FINAL
+///
+/// PRE_SETTLED is the bank-side presettlement stage: after funds are earmarked,
+/// the payment is presettled from the infinity/nostro facility — GL and account
+/// postings are made on the bank-side books (DLT failover when the bank GL seam
+/// is unavailable) BEFORE the rail is dispatched and BEFORE any bank-issued
+/// acknowledgement is awaited. A transaction that never receives a bank-issued
+/// ack and is not settled externally remains presettled and posted — it is
+/// never claimed settled.
 ///
 /// This machine intentionally has NO discretionary Kore-side hold states. A valid,
 /// authorized transfer executes straight through; an invalid transfer exits via a
@@ -17,6 +25,7 @@ public static class StpStates
     public const string VALIDATING = "VALIDATING";
     public const string VALIDATED = "VALIDATED";
     public const string FUNDED = "FUNDED";
+    public const string PRE_SETTLED = "PRE_SETTLED";
     public const string ROUTED = "ROUTED";
     public const string SUBMITTED = "SUBMITTED";
     public const string ACCEPTED = "ACCEPTED";
@@ -28,7 +37,7 @@ public static class StpStates
     /// <summary>All forward states in order.</summary>
     public static readonly string[] AllStates =
     [
-        RECEIVED, VALIDATING, VALIDATED, FUNDED, ROUTED, SUBMITTED,
+        RECEIVED, VALIDATING, VALIDATED, FUNDED, PRE_SETTLED, ROUTED, SUBMITTED,
         ACCEPTED, CLEARING, SETTLED, RECONCILED, FINAL
     ];
 
@@ -98,12 +107,20 @@ public static class StpExceptionStates
     /// <summary>No enabled+certified route can serve this transfer. Terminal.</summary>
     public const string REJECT_NO_ROUTE = "REJECT_NO_ROUTE";
 
+    /// <summary>
+    /// Presettlement could not be posted — neither the bank-side GL/account seam
+    /// nor the DLT failover rail produced posting evidence. The transfer cannot
+    /// be presettled, so it cannot execute: deterministic terminal refusal,
+    /// never a hold. Nothing was submitted to any payment rail.
+    /// </summary>
+    public const string REJECT_PRESERTTLEMENT = "REJECT_PRESERTTLEMENT";
+
     public static readonly string[] All =
     [
         REJECT_DUPLICATE, REJECT_INSUFFICIENT_FUNDS, REJECT_BENEFICIARY,
         REJECT_DESTINATION, REJECT_ROUTING_DATA, COMPLIANCE_EXCEPTION,
         FAILED_EXTERNAL, FAILED_NETWORK, RECONCILING, RECONCILIATION_EXCEPTION,
-        REJECT_NO_ROUTE
+        REJECT_NO_ROUTE, REJECT_PRESERTTLEMENT
     ];
 
     public static bool IsException(string state) => All.Contains(state);

@@ -52,6 +52,8 @@ grpcIngress:
     hosts:
     - kore-orch-grpc.korenet.cloud
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

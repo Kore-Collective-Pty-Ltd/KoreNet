@@ -1,3 +1,14 @@
+# BEGIN generated native settlement policy
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-native-routing-9ded84f7c6ff
+  namespace: korenet-copilot
+immutable: true
+data:
+  policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
+---
+# END generated native settlement policy
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -31,7 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp-sovereign-gateway
-          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:9f74aa878defe39c0c1fca6a457ce29706ac85f6d34ff903b53f953e6a8fb5ca"
+          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:05fe618e3ac6e2a612a36a0d3084dcbbd1c6d02fe83403baad7aee33c51a9fcb"
           imagePullPolicy: Always
           ports:
             - name: health
@@ -41,6 +52,16 @@ spec:
             - configMapRef:
                 name: mcp-common-config
           env:
+            - name: KORENET_NATIVE_POLICY
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-native-routing-9ded84f7c6ff
+                  key: policy.json
+                  optional: false
+            - name: NODEDESK_ISSUER_PEM
+              value: /mnt/node-desk-trust/issuer.pem
+            - name: NODEDESK_PASSPORT_STATE
+              value: /mnt/node-desk-passports/state.json
             - name: MCP_HTTP_ENABLED
               value: "true"
             # Enable only after the ingress has verified session affinity.
@@ -124,6 +145,8 @@ spec:
             # in the image at ./config/usettl/pairing-manifests.
             - name: NODE_DESK_REGISTRY_DIR
               value: "./config/usettl/pairing-manifests"
+            - name: NODE_DESK_CROSSING_STORE_DIR
+              value: "/var/lib/nodedesk-crossings"
             # Payroll connector — CRM service key for the read-only payroll.*
             # tools (roster/policy summaries). Same secret the payroll
             # runbook-executor jobs use; injected via secretKeyRef, never inline.
@@ -147,6 +170,18 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: fabric-facade-lick-key
+            # Dedicated read-only Bob executor readiness binding. The secret is
+            # gateway-owned mTLS material only; it is never Bob's downstream identity.
+            - name: KORENET_BOB_READ_ENABLED
+              value: "true"
+            - name: KORENET_BOB_READ_ENTRA_AUDIENCE
+              value: "b145aae8-d696-45db-b2f3-edb06cf75c32"
+            - name: KORENET_BOB_READ_CERT_FILE
+              value: "/mnt/bob-read-mtls/tls.crt"
+            - name: KORENET_BOB_READ_KEY_FILE
+              value: "/mnt/bob-read-mtls/tls.key"
+            - name: KORENET_BOB_READ_CA_FILE
+              value: "/etc/ssl/certs/ca-certificates.crt"
             # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
             # external authoritative endpoint exists (Omega777 §2.2).
           securityContext:
@@ -176,11 +211,49 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:
+            - name: node-desk-trust
+              mountPath: /mnt/node-desk-trust
+              readOnly: true
+            - name: node-desk-passports
+              mountPath: /mnt/node-desk-passports
+              readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: nodedesk-crossings
+              mountPath: /var/lib/nodedesk-crossings
+            - name: bob-read-mtls
+              mountPath: /mnt/bob-read-mtls
+              readOnly: true
       volumes:
+        # Allow status/readiness without the issuer. All mutations deny on missing or stale state.
+        - name: node-desk-trust
+          secret:
+            secretName: korenet-nodedesk-passport-trust
+            optional: true
+            items:
+              - key: issuer.pem
+                path: issuer.pem
+        - name: node-desk-passports
+          secret:
+            secretName: korenet-nodedesk-passport-state
+            optional: true
+            items:
+              - key: state.json
+                path: state.json
         - name: tmp
           emptyDir: {}
+        - name: nodedesk-crossings
+          persistentVolumeClaim:
+            claimName: mcp-sovereign-gateway-crossings
+        - name: bob-read-mtls
+          secret:
+            secretName: mcp-sovereign-gateway-bob-read-mtls
+            optional: true
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -202,3 +275,17 @@ spec:
   selector:
     matchLabels:
       app: mcp-sovereign-gateway
+
+---
+# Shared local desk metadata only; retain and back up independently of pods.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mcp-sovereign-gateway-crossings
+  namespace: korenet-copilot
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi

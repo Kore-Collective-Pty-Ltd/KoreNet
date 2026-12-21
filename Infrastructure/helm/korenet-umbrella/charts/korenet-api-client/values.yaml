@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/korenet-api-client
+  repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"
   pullPolicy: Always
 service:
@@ -30,6 +30,8 @@ ingress:
     hosts:
     - korenet-api-client.korenet.cloud
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
@@ -41,7 +43,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

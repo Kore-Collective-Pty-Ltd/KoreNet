@@ -624,7 +624,10 @@ public sealed class FleetBookTransferAdapter : BankBookTransferAdapter
                 return AdapterSubmissionResult.Unknown(error: $"pipeline state '{state}' — no affirmative acceptance evidence");
             if (string.IsNullOrWhiteSpace(uetr) && string.IsNullOrWhiteSpace(koreId))
                 return AdapterSubmissionResult.Unknown(error: "pipeline returned no reference evidence");
-            return AdapterSubmissionResult.Accepted(uetr ?? koreId!, uetr is not null ? "UETR" : "PROVIDER_REF");
+            // is_settled is the pipeline's own measured settlement evidence —
+            // the only submission outcome allowed to claim external settlement.
+            return AdapterSubmissionResult.Accepted(uetr ?? koreId!, uetr is not null ? "UETR" : "PROVIDER_REF",
+                externallySettled: isSettled);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {

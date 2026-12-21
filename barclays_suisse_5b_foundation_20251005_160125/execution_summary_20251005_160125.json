@@ -1,0 +1,311 @@
+{
+  "workflow_id": "BARCLAYS-SUISSE-5B-1759680085",
+  "kore_id": "KORE-TXN-10052526/CCCC-AB2F",
+  "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+  "timestamp": "2025-10-05T16:01:25.999872+00:00",
+  "production_mode": true,
+  "amount": 5000000000.0,
+  "currency": "GBP",
+  "beneficiary": {
+    "name": "FOUNDATION THE ONE AND ONLY STAR",
+    "iban": "CH6108735628900000402",
+    "bank": "Barclays Bank Suisse SA",
+    "swift": "BARCCH22",
+    "country": "CH",
+    "city": "Geneva"
+  },
+  "source_vault": {
+    "name": "Capitec Bank - KoreNet Vault",
+    "account": "1560706447",
+    "branch_code": "470010",
+    "swift": "CABLZAJJ",
+    "bank": "Capitec Bank"
+  },
+  "steps_completed": [
+    {
+      "step": "test_payment",
+      "status": "SUCCESS",
+      "response": {
+        "transaction_id": "QUEST_1759680087",
+        "quest_system": "PROCESSED",
+        "quantum_encrypted": true,
+        "compliance_validated": false,
+        "gateway_processed": true,
+        "settlement_executed": true,
+        "banking_integrated": false,
+        "processing_time": "<500ms",
+        "finality": "INSTANT",
+        "timestamp": "2025-10-05T16:01:27.253409"
+      }
+    },
+    {
+      "step": "account_sync",
+      "status": "SUCCESS",
+      "result": {
+        "status": "SYNC_COMPLETED",
+        "vault_id": "KORELEDGER/GBP/BARCLAYS-SUISSE-FOUNDATION-STAR",
+        "common_account_id": "BARCLAYS-SUISSE-COMMON-000402",
+        "named_ledger_id": "NAMED_LEDGER_FOUNDATION_STAR",
+        "sync_timestamp": "2025-10-05T16:01:27.225291+00:00",
+        "sync_operations": [
+          "Common account created and initialized",
+          "Named ledger registered",
+          "Vault reference established",
+          "Account-to-ledger sync completed"
+        ]
+      }
+    },
+    {
+      "step": "multi_stage_transfer",
+      "status": "SUCCESS",
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Settlement",
+          "status": "SUCCESS",
+          "transaction_id": "QUEST_1759680088"
+        },
+        {
+          "stage": 2,
+          "name": "Common Account",
+          "status": "COMPLETED",
+          "transfer": {
+            "fromAccount": "SETTLEMENT",
+            "toAccount": "BARCLAYS-SUISSE-COMMON-000402",
+            "vaultId": "KORELEDGER/GBP/BARCLAYS-SUISSE-FOUNDATION-STAR",
+            "amount": 5000000000.0,
+            "currency": "GBP",
+            "transferType": "SETTLEMENT_TO_COMMON",
+            "koreId": "KORE-TXN-10052526/CCCC-AB2F",
+            "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+            "timestamp": "2025-10-05T16:01:28.434672+00:00"
+          }
+        },
+        {
+          "stage": 3,
+          "name": "Named Ledger",
+          "status": "COMPLETED",
+          "withdrawal": {
+            "fromAccount": "BARCLAYS-SUISSE-COMMON-000402",
+            "toAccount": "NAMED_LEDGER_FOUNDATION_STAR",
+            "amount": 5000000000.0,
+            "currency": "GBP",
+            "withdrawalType": "COMMON_TO_NAMED_LEDGER",
+            "koreId": "KORE-TXN-10052526/CCCC-AB2F",
+            "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+            "vaultReference": "KORELEDGER/GBP/BARCLAYS-SUISSE-FOUNDATION-STAR",
+            "timestamp": "2025-10-05T16:01:28.435261+00:00"
+          }
+        },
+        {
+          "stage": 4,
+          "name": "Core Banking",
+          "status": "COMPLETED",
+          "posting": {
+            "fromAccount": "NAMED_LEDGER_FOUNDATION_STAR",
+            "toAccount": "CH6108735628900000402",
+            "amount": 5000000000.0,
+            "currency": "GBP",
+            "postingType": "LEDGER_TO_CORE_BANKING",
+            "beneficiaryName": "FOUNDATION THE ONE AND ONLY STAR",
+            "beneficiaryBank": "Barclays Bank Suisse SA",
+            "beneficiarySwift": "BARCCH22",
+            "koreId": "KORE-TXN-10052526/CCCC-AB2F",
+            "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+            "timestamp": "2025-10-05T16:01:28.435642+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "step": "kip_release",
+      "status": "SUCCESS",
+      "release_steps": [
+        {
+          "step": 1,
+          "name": "Fund Release",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:28.937670+00:00"
+        },
+        {
+          "step": 2,
+          "name": "Dissolve Vault Pairings",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:29.438109+00:00"
+        },
+        {
+          "step": 3,
+          "name": "Master Vault Sync",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:29.938541+00:00"
+        },
+        {
+          "step": 4,
+          "name": "ULL Broadcast",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:30.438994+00:00"
+        },
+        {
+          "step": 5,
+          "name": "Pairing Reinstatement",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:30.939477+00:00"
+        },
+        {
+          "step": 6,
+          "name": "Settlement Confirmation",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:31.439939+00:00"
+        },
+        {
+          "step": 7,
+          "name": "Documentation",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:31.940430+00:00"
+        }
+      ]
+    },
+    {
+      "step": "kip_resync",
+      "status": "SUCCESS",
+      "stages": [
+        {
+          "stage": 1,
+          "name": "submitted",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:32.241219+00:00"
+        },
+        {
+          "stage": 2,
+          "name": "validated",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:32.541776+00:00"
+        },
+        {
+          "stage": 3,
+          "name": "compliance_cleared",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:32.842312+00:00"
+        },
+        {
+          "stage": 4,
+          "name": "aml_verified",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:33.142802+00:00"
+        },
+        {
+          "stage": 5,
+          "name": "bank_routed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:33.443264+00:00"
+        },
+        {
+          "stage": 6,
+          "name": "intermediary_processed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:33.743778+00:00"
+        },
+        {
+          "stage": 7,
+          "name": "beneficiary_notified",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:34.044302+00:00"
+        },
+        {
+          "stage": 8,
+          "name": "settlement_initiated",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:34.344821+00:00"
+        },
+        {
+          "stage": 9,
+          "name": "settlement_confirmed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:34.645435+00:00"
+        },
+        {
+          "stage": 10,
+          "name": "reconciled",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:34.945927+00:00"
+        },
+        {
+          "stage": 11,
+          "name": "visible",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:35.246455+00:00"
+        },
+        {
+          "stage": 12,
+          "name": "spendable",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:35.546958+00:00"
+        },
+        {
+          "stage": 13,
+          "name": "finalized",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:01:35.847533+00:00"
+        }
+      ]
+    },
+    {
+      "step": "final_settlement",
+      "status": "SUCCESS",
+      "confirmation": {
+        "settlement_type": "T+0",
+        "settlement_timestamp": "2025-10-05T16:01:35.848341+00:00",
+        "workflow_id": "BARCLAYS-SUISSE-5B-1759680085",
+        "kore_id": "KORE-TXN-10052526/CCCC-AB2F",
+        "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+        "amount": 5000000000.0,
+        "currency": "GBP",
+        "source_vault": "1560706447",
+        "beneficiary_iban": "CH6108735628900000402",
+        "beneficiary_name": "FOUNDATION THE ONE AND ONLY STAR",
+        "status": "SETTLED",
+        "regulatory_compliance": "VERIFIED",
+        "balance_verified": true
+      }
+    },
+    {
+      "step": "documentation",
+      "status": "SUCCESS",
+      "report_path": "barclays_suisse_5b_foundation_20251005_160125/comprehensive_report_20251005_160125.json",
+      "pdf_path": "barclays_suisse_5b_foundation_20251005_160125/Barclays_Suisse_5B_GBP_Complete_Documentation_20251005_160125.pdf"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.928839+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

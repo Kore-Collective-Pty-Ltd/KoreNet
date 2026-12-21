@@ -8609,7 +8609,7 @@ class TestRound5DashboardPanels:
         )
 
         html = generate_dashboard_html()
-        assert "PG Round 4 Persistence" in html
+        assert "SQL Round 4 Persistence" in html
         assert "sql-round4-panel" in html
 
     def test_dashboard_has_webhook_retry_worker_panel(self):

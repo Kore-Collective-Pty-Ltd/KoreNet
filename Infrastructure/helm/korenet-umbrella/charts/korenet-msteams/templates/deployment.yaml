@@ -4,7 +4,6 @@ metadata:
   name: {{ include "korenet-msteams.fullname" . }}
   labels: {{ include "korenet-msteams.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -35,7 +34,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -111,7 +110,7 @@ spec:
                   key: azure-servicebus-bond-connection-string
                   optional: true
             - name: SERVICE_BUS_BOND_NAMESPACE
-              value: "korenet-sbus-alias.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

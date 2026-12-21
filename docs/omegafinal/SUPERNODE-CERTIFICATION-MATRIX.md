@@ -8,7 +8,7 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 `Omega` also requires every applicable Omega capability to be CERTIFIED
 (see `docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md`).
 
-**Nodes:** 33. **NOT_CERTIFIED:** 33
+**Nodes:** 40. **NOT_CERTIFIED:** 40
 
 ## Full matrix
 
@@ -31,6 +31,13 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-ZA-ITHALA | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-BANK-ZA-TYMEBANK | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-BANK-ZA-BANKZERO | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-RMB | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-DISCOVERY | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-GRINDROD | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-SASFIN | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-UBANK | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-EML-MUTUAL | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-BANK-ZA-STANLIB | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-BANK-SK-CSOB | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-BANK-LU-EFG | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-BANK-BH-SGBD | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
@@ -69,6 +76,13 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-ZA-ITHALA | ITHLZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-BANK-ZA-TYMEBANK | CBZAZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-BANK-ZA-BANKZERO | ZERMZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-RMB | FIRNZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-DISCOVERY | DISCZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-GRINDROD | GRIDZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-SASFIN | SASFZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-UBANK | UBANZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-EML-MUTUAL | EMLMZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-BANK-ZA-STANLIB | SLIBZAJJ | ZA | KORENET_HOSTED_BANK_FACING | CONNECTOR_MISSING | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-BANK-SK-CSOB | CEKOSKBX | SK | KORENET_HOSTED_BANK_FACING | REPO_ONLY | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-BANK-LU-EFG | EFGBLULL | LU | KORENET_HOSTED_BANK_FACING | REPO_ONLY | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-BANK-BH-SGBD | SGBDBHB2 | BH | KORENET_HOSTED_BANK_FACING | REPO_ONLY | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
@@ -107,10 +121,17 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-ZA-ITHALA | Ithala | API agreement and bank-issued credentials |
 | SN-BANK-ZA-TYMEBANK | TymeBank | API agreement and bank-issued credentials |
 | SN-BANK-ZA-BANKZERO | Bank Zero | API agreement and bank-issued credentials |
+| SN-BANK-ZA-RMB | RMB | API agreement and bank-issued credentials |
+| SN-BANK-ZA-DISCOVERY | Discovery Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-GRINDROD | Grindrod Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-SASFIN | Sasfin Bank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-UBANK | Ubank | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-EML-MUTUAL | Ithala SOC Ltd (EML Mutual) | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
+| SN-BANK-ZA-STANLIB | STANLIB | Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring |
 | SN-BANK-SK-CSOB | ČSOB | MultiCash channel credentials and statement evidence |
 | SN-BANK-LU-EFG | EFG Bank | SWIFT channel and statement evidence |
 | SN-BANK-BH-SGBD | Singapore Gulf Bank | SWIFT channel and statement evidence |
-| SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
+| SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) | Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |
@@ -129,7 +150,7 @@ Engineering items are proposals for collecting and validating evidence,
 not authority to change production, accept settlement or certify a node.
 External operator and bank claims need independent source receipts.
 
-**Pending:** 33; **Internal:** 30; **External operator:** 3.
+**Pending:** 40; **Internal:** 37; **External operator:** 3.
 
 | Node | Track | Engineering evidence to collect | Independent evidence needed | Existing blocker owner(s) |
 |---|---|---|---|---|
@@ -146,6 +167,13 @@ External operator and bank claims need independent source receipts.
 | SN-BANK-ZA-ITHALA | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Ithala |
 | SN-BANK-ZA-TYMEBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | TymeBank |
 | SN-BANK-ZA-BANKZERO | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Bank Zero |
+| SN-BANK-ZA-RMB | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | RMB |
+| SN-BANK-ZA-DISCOVERY | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Discovery Bank |
+| SN-BANK-ZA-GRINDROD | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Grindrod Bank |
+| SN-BANK-ZA-SASFIN | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Sasfin Bank |
+| SN-BANK-ZA-UBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Ubank |
+| SN-BANK-ZA-EML-MUTUAL | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Ithala SOC Ltd (EML Mutual) |
+| SN-BANK-ZA-STANLIB | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | STANLIB |
 | SN-BANK-SK-CSOB | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | ČSOB |
 | SN-BANK-LU-EFG | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | EFG Bank |
 | SN-BANK-BH-SGBD | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Singapore Gulf Bank |
@@ -176,7 +204,7 @@ The accepted audit requires every gate PASS, ControlsVerified, seal
 verification against the durable store, an exact deployed digest,
 and independently evidenced production acceptance.
 
-**Audit required:** 33; **Not evidenced:** 33; **Independently verified:** 0.
+**Audit required:** 40; **Not evidenced:** 40; **Independently verified:** 0.
 
 **Required gates:** BUILD, UNIT, INTEGRATION, SECURITY, CRYPTO, POLICY, AUTHORIZATION, RECONCILIATION, FAILURE, CHAOS, RECOVERY, SBOM, CONTAINER_SCAN, DEPLOYMENT, POST_DEPLOYMENT, AUDIT
 
@@ -195,6 +223,13 @@ and independently evidenced production acceptance.
 | SN-BANK-ZA-ITHALA | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
 | SN-BANK-ZA-TYMEBANK | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
 | SN-BANK-ZA-BANKZERO | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-RMB | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-DISCOVERY | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-GRINDROD | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-SASFIN | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-UBANK | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-EML-MUTUAL | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
+| SN-BANK-ZA-STANLIB | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
 | SN-BANK-SK-CSOB | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
 | SN-BANK-LU-EFG | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |
 | SN-BANK-BH-SGBD | NOT_EVIDENCED | none | 16 NOT_RUN | Independent PreDeployment/PostDeployment MQSGA verification |

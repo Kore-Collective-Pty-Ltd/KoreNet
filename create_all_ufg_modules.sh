@@ -40,7 +40,7 @@ for module in "${MODULES[@]}"; do
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.63.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
     <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.0" />
     <PackageReference Include="Azure.Identity" Version="1.12.0" />
@@ -150,7 +150,7 @@ EOF
   },
   "AllowedHosts": "*",
   "ConnectionStrings": {
-    "FabricDb": "\${ConnectionStrings__FabricDb}"
+    "Fabric": "Host=fabric-data;Port=5432;Database=korenet;Username=korenet;Password=\${DB_PASSWORD}"
   },
   "JWT": {
     "SecretKey": "\${JWT_SECRET}",

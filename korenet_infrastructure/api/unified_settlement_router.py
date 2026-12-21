@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +30,11 @@ if str(_REPO_ROOT) not in sys.path:
 from unified_settlement.engine import (  # noqa: E402
     SettlementInstruction, UnifiedSettlementEngine)
 from unified_settlement.korenet_wiring import (  # noqa: E402
-    PostgresSettlementStore, build_engine)
+    SqlSettlementStore, build_engine)
 from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
+from unified_settlement.native_policy import (  # noqa: E402
+    NativePolicyError, resolve_native_route)
+from unified_settlement.routing import BANK_ROUTE_TYPES  # noqa: E402
 from unified_settlement.spec import load_spec  # noqa: E402
 
 unified_settlement_router = APIRouter(
@@ -41,7 +44,7 @@ unified_settlement_router = APIRouter(
 
 _engine: Optional[UnifiedSettlementEngine] = None
 _bank_gateway: Any = None
-_store: Optional[PostgresSettlementStore] = None
+_store: Optional[SqlSettlementStore] = None
 
 
 def _spec():
@@ -60,10 +63,10 @@ def _gateway():
     return _bank_gateway
 
 
-def _state_store() -> PostgresSettlementStore:
+def _state_store() -> SqlSettlementStore:
     global _store
     if _store is None:
-        _store = PostgresSettlementStore()
+        _store = SqlSettlementStore()
     return _store
 
 
@@ -163,7 +166,49 @@ def health() -> Dict[str, Any]:
     }
 
 
-@unified_settlement_router.post("/orchestrate")
+def _resolve_native(rail: str, **options):
+    try:
+        return resolve_native_route(rail, **options)
+    except NativePolicyError as exc:
+        code = str(exc)
+        raise HTTPException(503 if code == "NATIVE_POLICY_INVALID" else 422, code) from exc
+
+
+async def _selectors(request: Request):
+    """Never silently discard a route selector supplied to an auto-routing endpoint."""
+    keys = {"rail", "route", "route_type", "routeType", "network", "pipeline", "engine",
+            "settlementMode", "settlement_mode", "policyRevision", "mode"}
+    found = {}
+    try:
+        payload = await request.json() if await request.body() else {}
+    except (ValueError, UnicodeError) as exc:
+        raise HTTPException(422, "INVALID_ROUTE_PAYLOAD") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(422, "INVALID_ROUTE_PAYLOAD")
+    for k, value in [*request.query_params.multi_items(), *payload.items()]:
+        if k not in keys:
+            continue
+        key = {"route": "rail", "route_type": "rail", "routeType": "rail", "mode": "settlementMode",
+               "settlement_mode": "settlementMode"}.get(k, k)
+        if key in found or not isinstance(value, str) or not value.strip():
+            raise HTTPException(422, "INVALID_OR_DUPLICATE_ROUTE_SELECTOR")
+        found[key] = value
+    return found
+
+
+@unified_settlement_router.get("/native-route")
+def native_route(rail: str, selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
+    """Read-only discovery. Membership, authority and reservations remain separate."""
+    options = {k: v for k, v in selectors.items() if k != "rail"}
+    return _resolve_native(rail, **options)
+
+
+async def _no_implicit_route(request: Request):
+    if await _selectors(request):
+        raise HTTPException(409, "EXPLICIT_ROUTE_REQUIRES_SELECT_ROUTE_OR_NODE_DESK")
+
+
+@unified_settlement_router.post("/orchestrate", dependencies=[Depends(_no_implicit_route)])
 def orchestrate(req: OrchestrateRequest,
                 x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
     """Run the governed pipeline. submit=True only succeeds for live-fire
@@ -190,7 +235,7 @@ def orchestrate(req: OrchestrateRequest,
     return out
 
 
-@unified_settlement_router.post("/ingest")
+@unified_settlement_router.post("/ingest", dependencies=[Depends(_no_implicit_route)])
 def ingest(req: IngestRequest) -> Dict[str, Any]:
     engine = _engine_instance()
     res = engine.ingest(_instruction(req))
@@ -217,10 +262,22 @@ def approve_compliance(payment_id: str) -> Dict[str, Any]:
 
 
 @unified_settlement_router.post("/{payment_id}/select-route")
-def select_route(payment_id: str, bridge_id: Optional[str] = None) -> Dict[str, Any]:
+def select_route(payment_id: str, bridge_id: Optional[str] = None,
+                 selectors: Dict[str, str] = Depends(_selectors)) -> Dict[str, Any]:
+    route_type = None
+    if selectors:
+        rail = selectors.get("rail", "USETTL")
+        if bridge_id is not None:
+            raise HTTPException(422, "CONFLICTING_BRIDGE_AND_ROUTE")
+        if rail in BANK_ROUTE_TYPES and len(selectors) == 1:
+            route_type = rail
+        else:
+            # Never persist an internal handoff as a selected bank route.
+            options = {k: v for k, v in selectors.items() if k != "rail"}
+            return {"payment_id": payment_id, **_resolve_native(rail, **options)}
     engine = _engine_instance()
     _load(engine, payment_id)
-    res = engine.select_route(payment_id, bridge_id=bridge_id)
+    res = engine.select_route(payment_id, bridge_id=bridge_id, route_type=route_type)
     _save(engine)
     out = {"payment_id": res.payment_id, "state": res.state}
     if res.route is not None:
@@ -242,7 +299,7 @@ def authorize(payment_id: str, req: ActorRequest) -> Dict[str, Any]:
     return {"payment_id": res.payment_id, "state": res.state}
 
 
-@unified_settlement_router.post("/{payment_id}/submit")
+@unified_settlement_router.post("/{payment_id}/submit", dependencies=[Depends(_no_implicit_route)])
 def submit(payment_id: str, req: ActorRequest,
            x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
     """Money movement — live-fire actors only."""

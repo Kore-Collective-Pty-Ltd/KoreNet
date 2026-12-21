@@ -1,0 +1,56 @@
+{
+ "event": "SOVEREIGN-AUTHORITY-TRANSITION-2026-12-16",
+ "sealedUnder": "GENESIS BLOCK 07 commitment d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+ "timestamp": "2026-12-16T23:27:56.949588+00:00",
+ "newAuthority": {
+  "certificate": "bryan-korenet-sovereign-omega777-apex-infinity-prime",
+  "subject": "bryan@korenet.cloud",
+  "issuer": "KoreNet Issuing CA G1",
+  "serialNumber": "0x1fb912b94ec034e36b30a7ed50474c28872f05ac",
+  "sha256Fingerprint": "39:2D:AC:44:7B:BA:A0:44:55:72:13:1F:11:27:EB:43:CA:8F:BE:9C:81:E6:AB:16:85:7C:4D:E0:C7:D5:72:B8",
+  "windowsStoreThumbprint": "4AF03A3E321E2178078855B7DA81846786D54B78",
+  "tier": "omega777-apex-elite-infinity-prime+++",
+  "bankAuthority": "38 banks x (superadmin + creditAuthority), credit authority enforced via settlement/transfers/escrow read+write roles",
+  "sans": "78 SAN entries \u2014 per-bank superadmin + creditauthority dns names",
+  "registered": "Windows Cert:CurrentUser\\My + ~/certs/devin-omega777-superadmin/ + PRODUCTION_USERS_REGISTRY.json"
+ },
+ "revoked": {
+  "clusterTrustAnchors": {
+   "action": "removed from korenet-client-mtls/ca.crt in namespaces: default, korenet, korenet-copilot",
+   "anchors": [
+    "KoreNet SuperAdmin Universal CA (exp 2036-06-19)",
+    "KoreNet Superadmin Universal CA (exp 2036-06-22)",
+    "pinned personal leaf bryan@korenet.cloud (exp 2036-05-19)"
+   ],
+   "legacyBundleBackup": "C:/Users/BryanMaiden/ca-bundle-legacy-backup.pem"
+  },
+  "localStoreCertificates": {
+   "action": "archived to ~/certs/revoked-legacy-20261216/ then deleted from Cert:CurrentUser\\My",
+   "thumbprints": [
+    "B1403201B7696E9C4FFA82528B1010BAB18BF4F8 (Kore Collective SuperAdmin Omega777)",
+    "AB26ED39F4E8E6783C9398DC692D00FC83C8E686 (bryan KoreNet Super Admin)",
+    "2A95EAE0C47BE8F4EB0B20E13E471BC538D17959 (bryan SuperAdmin mTLS)",
+    "602454AC0BCEAA14D9A58E2956474FC0BFE20340 (SuperAdmin Universal Root CA)"
+   ]
+  },
+  "effect": "any client certificate issued by the legacy SuperAdmin Universal CAs is no longer trusted by any cluster ingress; legacy personal superadmin credentials no longer exist on this machine"
+ },
+ "retained": {
+  "clusterAnchors": [
+   "KoreNet mTLS CA G2",
+   "KoreNet mTLS CA G3",
+   "KoreNet Issuing CA G1 (newly added)"
+  ],
+  "localCerts": [
+   "4AF03A3E (new sovereign cert)",
+   "korenet-mtls-ca",
+   "korenet-graph-watcher (service)",
+   "BryanMaiden personal (non-system)"
+  ]
+ },
+ "residualRisks": [
+  "legacy cert FILES remain in repo certificates/ (aiman/dan/corne/thabiso superadmin certs) \u2014 cryptographically dead since their issuing CAs are no longer trusted; files are inert artifacts, deletion optional",
+  "superadmin-api-keys.json and jwt-secret.txt in certificates/ \u2014 server-side rotation is a separate action if those keys are live anywhere",
+  "other machines holding legacy certs \u2014 revocation is enforced at cluster trust anchors regardless"
+ ]
+}

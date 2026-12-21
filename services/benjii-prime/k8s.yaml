@@ -73,11 +73,8 @@ spec:
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
             # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
             # ClusterIP service — the public ingress requires client mTLS that
-            # this reader does not present. SqlMcpReader reads SQL_MCP_URL;
-            # POSTGRES_MCP_URL kept for the pre-rename image.
+            # this reader does not present. SqlMcpReader reads SQL_MCP_URL.
             - name: SQL_MCP_URL
-              value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
-            - name: POSTGRES_MCP_URL
               value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
             # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
             # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
@@ -102,25 +99,7 @@ spec:
             # so no additional RBAC is required — only this FQDN. With it set, the
             # /api/v1/controlplane/bindings EventBus target reports connected=True.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
-            # Workstream A fleet self-liveness: Benjii Prime emits only its own
-            # bot identity; signing/transport secrets are Key Vault-synced refs.
-            - name: FLEET_AGENT_ID
-              value: "8d24ea6f-a117-424c-88e9-1cbf04b67cd3"
-            - name: FLEET_SELF_HEARTBEAT_ENABLED
-              value: "true"
-            - name: KORENET_API_BASE
-              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-            - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-bond-connection-string
+              value: "korenet-sbus-alias.servicebus.windows.net"
             # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
             # "infrastructure_status"). Overrides the app's sentinel-events default so
             # _event_sink publishes here; the topic carries the fleet-standard consumer

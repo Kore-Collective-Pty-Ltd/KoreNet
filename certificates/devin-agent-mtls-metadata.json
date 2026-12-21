@@ -30,7 +30,7 @@
     "pem": "devin-agent-mtls.pem",
     "pfx": "devin-agent-mtls.pfx"
   },
-  "pfxPassword": "REDACTED_ROTATE",
+  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/devin-agent-mtls-pfx-password",
   "azureKeyVault": {
     "vaultName": "korenet-kv",
     "secretName": "devin-agent-mtls-pfx"

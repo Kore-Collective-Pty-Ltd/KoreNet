@@ -3,8 +3,8 @@
 Deploy Vault Pairing Records to PostgreSQL Production Database
 Connects directly to PostgreSQL and inserts all 33 vault-bank account pairings.
 """
-# RETIRED (fail-closed): ungated vault-pairing write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated vault-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import json
 import os

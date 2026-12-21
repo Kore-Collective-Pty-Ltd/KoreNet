@@ -94,7 +94,6 @@ DEFAULT_NOSTRO_ACCOUNTS: List[Dict[str, str]] = [
     {"bank": "Barclays UK", "swift": "BARCGB22", "currency": "GBP", "account": "20456789", "bank_officer": "Amanda Clarke"},
     {"bank": "Bank of China", "swift": "BKCHCNBJ", "currency": "CNY", "account": "1560706447", "bank_officer": "Li Ming"},
     {"bank": "Investec Bank", "swift": "IVESZAJJ", "currency": "ZAR", "account": "50023258486", "bank_officer": "Thabo Molefe"},
-    {"bank": "Standard Bank", "swift": "SBZAZAJJ", "currency": "ZAR", "account": "421058796", "bank_officer": "Nomsa Dlamini"},
     {"bank": "Capitec Bank", "swift": "CABLZAJJ", "currency": "ZAR", "account": "1234567890", "bank_officer": "Sipho Nkosi"},
     {"bank": "FNB", "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123", "bank_officer": "Lerato Mokoena"},
     {"bank": "ABSA", "swift": "ABSAZAJJ", "currency": "ZAR", "account": "4110296083", "bank_officer": "Zanele Khumalo"},

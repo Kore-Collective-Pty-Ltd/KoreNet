@@ -1,7 +1,7 @@
 {
   "schema": "korenet.qsm-handoff-matrix.v1",
   "version": "1.1.0",
-  "generatedAt": "2026-12-13T10:19:37.559194+00:00",
+  "generatedAt": "2026-12-16T13:04:11.003397+00:00",
   "defaults": {
     "unknownBankPolicy": "deny",
     "peerPatterns": [
@@ -3041,9 +3041,11 @@
       "slug": "standard-bank",
       "region": "AFRICA_SOUTH",
       "tier": "premium",
-      "handoffState": "degraded",
+      "handoffState": "active",
       "ingressEnabled": false,
-      "peerPatterns": [],
+      "peerPatterns": [
+        "http://standardbank-agent-node.korenet.svc.cluster.local:8080"
+      ],
       "corridors": [
         {
           "rails": [

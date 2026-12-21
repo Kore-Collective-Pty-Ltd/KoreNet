@@ -51,6 +51,10 @@ Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.27-amendments.json"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.28-amendments.json"
 Copy-RepoPath "config/usettl/pairing-manifests/smbc.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sbs-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/cbe-eswatini.json"
+Copy-RepoPath "config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json"
+Copy-RepoPath "config/usettl/pairing-manifests/standard-bank-eswatini.json"
 Copy-RepoPath "config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml"
 Copy-RepoPath "config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml"
 Copy-RepoPath "config/beneficiaries/koichi-tsuda-smbc.yaml"
@@ -83,9 +87,7 @@ Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"
-# 20260918000002_ShadowLedgerAmountNumeric.sql retired to retired/pg-fabric-migrations
-# (PG dialect); the T-SQL variant ships via runtime-payload-manifest.txt as
-# fabric-amount-migration.sql.
+Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql"
 Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
@@ -116,7 +118,6 @@ Copy-RepoPath "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml"
 Copy-RepoPath "deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip"
 Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
-Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml"
 Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml"
 Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml"
 Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml"
@@ -139,11 +140,11 @@ Copy-RepoPath "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
 Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
 Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
 Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
-Copy-RepoPath "Scripts/rb_bank_pairing_nostro_classify_001.py"
-Copy-RepoPath "Scripts/rb_bank_vault_create_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_bank_vault_create_001.py"
 Copy-RepoPath "Scripts/rb_fnb_account_onboard_001.py"
-Copy-RepoPath "Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
-Copy-RepoPath "Scripts/rb_fnb_duplicate_pairing_retire_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
+Copy-RepoPath "retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py"
 Copy-RepoPath "Scripts/rb_fnb_kore_collective_account_pair_sync_001.py"
 Copy-RepoPath "Scripts/rb_health_restart_001.py"
 Copy-RepoPath "Scripts/rb_korepulse_rbac_apply_001.py"
@@ -203,10 +204,10 @@ $scriptFiles = @(
     "Scripts/execute_ingress_wave_runbook.py",
     "Scripts/rb_corridor_rescore_001.py",
     "Scripts/rb_golive_remediation_validate_001.py",
-    "Scripts/rb_koreid_registry_migrate_001.py",
+    "retired/pg-scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
     "Scripts/rb_force_settlement_m365_deploy_001.py",
-    "Scripts/rb_onboarding_backfill_purge_001.py",
+    "retired/pg-scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/governed_workflow_dispatch.py",
     "Scripts/rb_mcp_bob_first_deploy_001.py",
@@ -288,9 +289,6 @@ $scriptFiles = @(
     "Scripts/rb_tier_one_trading_rollout_001.py",
     "Scripts/rb_api_redis_read_rbac_apply_001.py",
     "Scripts/rb_gadget_audit_read_prerequisites_001.py",
-    "Scripts/rb_gadget_audit_backends_repair_001.py",
-    "Scripts/rb_prime_sql_diagnostics_001.py",
-    "Scripts/rb_gadget_portal_rollout_001.py",
     "Scripts/generate_approval_envelope.py",
     "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
     "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
@@ -405,14 +403,13 @@ Copy-RepoPath "config/runbooks/rb-investec-capitec-kore-collective-zar7777777-00
 Copy-RepoPath "config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
-# 20260723021000_AddKoreIdForcedSettlementAttempts.sql retired to
-# retired/pg-fabric-migrations (PG dialect, no T-SQL variant yet);
-# RB-FORCE-SETTLEMENT-M365-DEPLOY-001 needs a SqlServer migration path first.
+Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
 Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
+Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -467,7 +464,6 @@ Copy-RepoPath "config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml"
 Copy-RepoPath "docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml"
 Copy-RepoPath "docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml"
 Copy-RepoPath "docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml"
-Copy-RepoPath "docs/runbooks/RB-SENTINEL-ARM-001.yaml"
 Copy-RepoPath "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json"
 Copy-RepoPath "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json"
 Copy-RepoPath "docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json"
@@ -498,9 +494,6 @@ Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml"
-Copy-RepoPath "services/korenet-prime/production-config.proposal.yaml"
-Copy-RepoPath "services/korenet-prime/keyvault.proposal.yaml"
-Copy-RepoPath "services/omegaprime/eventbus.proposal.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"

@@ -1,0 +1,127 @@
+# Runbook — Barclays BARCGB22 SWIFT/H2H submission channel
+# Owner instruction 2026-12-19 ("deploy the full rail stack and full USETTL
+# onboarding" for Barclays). Rail edge namespace bank-barcgb22 deployed same
+# day: network contract, rail service account, mTLS client identity, CSI
+# hydration for BARC-GB-H2H-* credentials, statement collector (suspended).
+#
+# Registered but NOT executable: no bank-issued connection sheet exists for
+# Barclays, no debtor account is evidenced, and no beneficiary/payment
+# instruction has been supplied. This runbook defines the governed channel
+# contract every Barclays fiat instruction must satisfy.
+
+runbookId: RB-BARC-GB-SWIFT-SUBMIT-001
+version: "1.0.0"
+status: ACTIVE
+amendedBy: owner-directive-2026-12-19  # channel registered; spec preconditions fail-closed
+risk: CRITICAL
+title: Barclays BARCGB22 governed SWIFT/FPS/CHAPS submission channel
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BARC-GB-SWIFT-SUBMIT-001"
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
+  submitsBankInstructions: true
+  mutatesBalances: true
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  failClosed: true
+  executablePosture: live-production
+
+scope:
+  # Debtor side intentionally NOT populated — the owner has not identified a
+  # funding account for a Barclays-domiciled payment. It must be a
+  # KoreNet-evidenced nostro/vault holding the payment currency.
+  sourceVaultId: null                 # REQUIRED — owner to specify
+  sourceNostroAccount: null           # REQUIRED — owner to specify
+  sourceBankBic: null                 # REQUIRED — owner to specify
+  beneficiaryId: null                 # REQUIRED per instruction
+  beneficiaryName: null
+  beneficiaryBic: null
+  amount: null                        # REQUIRED per instruction
+  currency: null                      # GBP domestic rails; GBP/EUR/USD/CHF/JPY per bank profile
+  reference: null                     # REQUIRED — remittance reference
+  purposeCode: null
+
+channel:
+  bic: BARCGB22
+  bankName: "Barclays Bank PLC"
+  transport: SWIFT_FIN
+  channelsSupported: SWIFT_FIN, ISO20022_H2H, FASTER_PAYMENTS, CHAPS, BACS
+  messageFormat: pacs.008.001.08
+  swiftEquivalent: MT103
+  statusFormat: pacs.002 / MT910 / camt.054
+  submissionRoute: UNDEFINED          # no connection sheet issued by Barclays
+  hostKeyPinRequired: true
+  anonymousAuthPermitted: false
+  overwritePermitted: false
+  railEdge:
+    namespace: bank-barcgb22
+    networkContract: barc-gb-network-contract
+    channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+    serviceAccount: barc-gb-rail
+    clientIdentity: barcgb22-client-cert
+    credentialHydration: secretProviderClass/barc-gb-swift (koreconfigsa BARC-GB-H2H-*)
+    statementCollector: cronjob/barc-gb-statement-collector (suspended until credentials land)
+  memberNode:
+    deployment: korenet/barclays-agent-node
+    url: https://barclays-agent-node.korenet.cloud
+    usettlMembership: FOUNDING (signed-manifest, postToLedger+readLedger+syncLedger)
+    postingAccountId: BARCLAYS-SETTLEMENT
+    vaults:
+      - BARCGB22-TENANT-ACC-BARCLAYS-SETTLEMENT (OPERATING)
+      - BARCGB22-TENANT-ACC-KORENET-NOSTRO-GBP (OPERATING)
+      - BARCGB22-TENANT-ACC-SOV-BARCGB22-GBP-VOSTRO
+      - BARCGB22-TENANT-ACC-SOV-BARCGB22-USD-VOSTRO
+      - BARCGB22-TENANT-ACC-SOV-BARCGB22-EUR-VOSTRO
+      - BARCGB22-TENANT-ACC-KORE-FUNDING-EUR (TREASURY)
+      - BARCGB22-TENANT-ACC-KORE-FUNDING-USD (TREASURY)
+
+# Every precondition is terminal at execution time — none can be waived by
+# a parameter.
+preconditions:
+  - id: DEBTOR_ACCOUNT_DEFINED
+    description: >-
+      The funding account must be identified by the owner and must be a
+      KoreNet-controlled nostro/vault. No debtor account was supplied; this
+      runbook cannot describe a debit it cannot name.
+  - id: FUNDS_EVIDENCED_BY_STATEMENT
+    description: >-
+      A collected bank statement in settlement.inward_statements must show a
+      closing balance on the debtor account at least equal to the instruction
+      amount. A vault balance is internal attribution, not funds.
+  - id: DEBTOR_MANDATE_ON_FILE
+    description: >-
+      The debtor account holder must have authorised the debit. Holding the
+      channel credential is not authority to debit.
+  - id: BENEFICIARY_INDEPENDENTLY_VERIFIED
+    description: >-
+      The creditor account must be confirmed by a source other than the channel
+      that supplied the instruction — bank-issued account confirmation, IBAN/name
+      verification, or a completed nominal test transfer acknowledged by the
+      beneficiary.
+  - id: CHANNEL_CREDENTIALS_ISSUED
+    description: >-
+      BARC-GB-H2H-* credentials must exist in koreconfigsa and pin against the
+      bank-issued connection sheet. Today the keyvault objects do not exist;
+      channelState remains AWAITING_BANK_ISSUED_CREDENTIALS and no instruction
+      may leave the estate.
+  - id: RAIL_LIMITS_RESPECTED
+    description: >-
+      Domestic GBP via FASTER_PAYMENTS is capped at GBP 1,000,000 per the bank
+      profile; larger domestic amounts route CHAPS; cross-border routes
+      SWIFT_MT103/pacs.008. The rail selection must be recorded in the
+      instruction evidence.
+
+evidence:
+  namespaceManifest: deploy/k8s/bank-barcgb22/namespace.yaml
+  pairingManifest: korenet/barclays-pairing-manifest (BAP-BARCGB22-KORE-ESC-USD-001)
+  helmOverlay: Infrastructure/helm/korenet-umbrella/overlays/values-barclays.yaml

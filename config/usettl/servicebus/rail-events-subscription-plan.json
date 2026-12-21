@@ -2,10 +2,10 @@
   "planVersion": 1,
   "inventoryRef": {
     "ref": "config/usettl/servicebus/rail-events-live-inventory.json",
-    "sha256": "985b1ff54ee2badc47d91dbd16ba809f2ecf018443488878380f853b9ecd0451",
+    "sha256": "6d48b4304a298bed2ce84432d6d67718d4f1a4f356a77ef3b3427ac96e8f49bf",
     "capturedAtUtc": "2026-11-29T18:23:12Z"
   },
-  "namespace": "korenet-servicebus",
+  "namespace": "korenet-servicebus-premium",
   "topic": "rail-events",
   "memberTopic": {
     "name": "usettl-member-events",

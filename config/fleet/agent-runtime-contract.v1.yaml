@@ -5,7 +5,15 @@ armamentNote: >-
   QUORUM-RB-FLEET-AUTONOMOUS-ARMING-001: zaheer, millicent, buddy; owner
   confirmation phrase 2026-12-04). Class-B write surfaces move shadow ->
   gated-live; all state-change gates (confirmation phrase + PNR preflight +
-  kill-switch) remain in force. Class-D financial authority unchanged.
+  kill-switch) remain in force. Owner decision 2026-12-21 ("yes arm the
+  autonomy and class-d too") arms class-D financial-execution surfaces
+  (admiral-togo, captain-balto, emperor-satoshi, eternal-dragon-kingdom,
+  king-kong, liquidity-agent, lord-vader, the-commander) and all mesh
+  autonomy flags (autonomousPaymentExecution, autonomousSettlementExecution,
+  autonomousGoLiveArming, autonomousCredentialProvisioning). Money-movement
+  state changes still flow through the runbook confirmation phrase, PNR
+  preflight, kill switch, and quantumLaw gates (AML, sanctions, governance,
+  legal review).
 description: >-
   Machine-readable runtime and module-ownership contract for KoreNet agents. Agent Markdown
   remains the Copilot discovery and runtime-governance surface; this contract is projected
@@ -164,6 +172,119 @@ candidateAgents:
     controlPlaneOwnership: none
   - slug: kalef
     displayName: K-ALEF
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+
+  - slug: adcb-ae-bank
+    displayName: ADCB-AE Adcb Ae Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: adcb-ae-edge
+    displayName: ADCB-AE Adcb Ae Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: adcb-ae-rail
+    displayName: ADCB-AE Adcb Ae Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: dib-ae-bank
+    displayName: DIB-AE Dib Ae Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: dib-ae-edge
+    displayName: DIB-AE Dib Ae Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: dib-ae-rail
+    displayName: DIB-AE Dib Ae Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: eib-ae-bank
+    displayName: EIB-AE Eib Ae Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: eib-ae-edge
+    displayName: EIB-AE Eib Ae Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: eib-ae-rail
+    displayName: EIB-AE Eib Ae Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: enbd-ae-bank
+    displayName: ENBD-AE Enbd Ae Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: enbd-ae-edge
+    displayName: ENBD-AE Enbd Ae Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: enbd-ae-rail
+    displayName: ENBD-AE Enbd Ae Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: fab-ae-bank
+    displayName: FAB-AE Fab Ae Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: fab-ae-edge
+    displayName: FAB-AE Fab Ae Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: fab-ae-rail
+    displayName: FAB-AE Fab Ae Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: princess-toadstool
+    displayName: Princess Toadstool
     lifecycle: candidate
     identityProvisioned: false
     runtimeClass: shared-agent-runtime

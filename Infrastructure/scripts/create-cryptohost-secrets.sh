@@ -22,7 +22,7 @@ echo ""
 echo "🔑 Generating CryptoHost secrets..."
 
 echo "Generating superadmin password hash..."
-CRYPTOHOST_PASSWORD_HASH=$(echo -n "${KORENET_SUPERADMIN_PASSWORD:?KORENET_SUPERADMIN_PASSWORD must be set from Key Vault}cryptohost_salt_korenet_2025" | openssl dgst -sha256 -binary | base64)
+CRYPTOHOST_PASSWORD_HASH=$(echo -n "H@ppy123cryptohost_salt_korenet_2025" | openssl dgst -sha256 -binary | base64)
 
 echo "Generating RSA private key..."
 RSA_PRIVATE_KEY=$(openssl genrsa 2048 | base64 -w 0)

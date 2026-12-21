@@ -12,8 +12,8 @@ HMAC-signed BANK_API statement. These tests pin that contract:
 """
 
 import asyncio
-import hmac as _hmac
 import hashlib
+import hmac as _hmac
 import json
 import os
 import sys
@@ -106,6 +106,8 @@ def _clean_env(monkeypatch):
     app_module._state.events_received = 0
     app_module._state.events_forwarded = 0
     app_module._state.events_rejected = 0
+    app_module._state.events_skipped = 0
+    app_module._state.last_skip_reason = None
     app_module._state.last_error = None
     yield
 
@@ -117,9 +119,7 @@ def test_post_statement_fails_closed_without_secret(monkeypatch):
 
 def test_sign_is_sha256_hmac():
     body = b'{"a":1}'
-    expected = "sha256=" + _hmac.new(
-        SECRET.encode(), body, hashlib.sha256
-    ).hexdigest()
+    expected = "sha256=" + _hmac.new(SECRET.encode(), body, hashlib.sha256).hexdigest()
     assert forward.sign(SECRET, body) == expected
 
 
@@ -134,8 +134,14 @@ def test_post_statement_signs_exact_body(monkeypatch):
         return types.SimpleNamespace(status_code=200, text="{}")
 
     monkeypatch.setattr(forward.httpx, "post", fake_post)
-    event = {"canonical": {"amount": "10.00", "currency": "ZAR",
-                           "account": "62XXXX", "reference": "UETR-1"}}
+    event = {
+        "canonical": {
+            "amount": "10.00",
+            "currency": "ZAR",
+            "account": "62XXXX",
+            "reference": "UETR-1",
+        }
+    }
     result = forward.post_statement("http://ici", event, "FNB", "agent-fnb")
 
     assert result["httpStatus"] == 200
@@ -216,7 +222,8 @@ def test_instruction_reference_does_not_use_wall_clock_day_only():
 
 def test_instruction_echo_is_not_a_credit_direction_entry():
     doc = forward.build_statement_doc(
-        "CAPITEC_BUSINESS", "agent-capitec",
+        "CAPITEC_BUSINESS",
+        "agent-capitec",
         _instruction("44444444-4444-4444-4444-444444444444"),
     )
     entry = doc["entries"][0]
@@ -229,9 +236,9 @@ def test_credit_observation_keeps_credit_direction():
         "55555555-5555-5555-5555-555555555555",
         eventType="CAMT054_CRDT",
     )
-    entry = forward.build_statement_doc(
-        "CAPITEC_BUSINESS", "agent-capitec", event
-    )["entries"][0]
+    entry = forward.build_statement_doc("CAPITEC_BUSINESS", "agent-capitec", event)[
+        "entries"
+    ][0]
     assert entry["creditDebit"] == "CRDT"
     assert "transactionType" not in entry
 
@@ -242,10 +249,17 @@ def _run(coro):
 
 def test_receive_event_rejects_non_json():
     cfg = config.NodeConfig(
-        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
-        node_id="agent-fnb", ingestor_url="http://ici",
-        webhook_secret_present=True, sb_connection_present=False,
-        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+        bank_key="FNB",
+        bank_slug="fnb",
+        bank_bic="",
+        bank_name="",
+        node_id="agent-fnb",
+        ingestor_url="http://ici",
+        webhook_secret_present=True,
+        sb_connection_present=False,
+        sb_topic="t",
+        sb_subscription="s",
+        universal_settlement_url="",
     )
     app_module._config = cfg
     resp = _run(app_module.receive_event(_Request(b"not-json"), None))
@@ -254,16 +268,26 @@ def test_receive_event_rejects_non_json():
 
 def test_receive_event_surfaces_ingestor_rejection(monkeypatch):
     cfg = config.NodeConfig(
-        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
-        node_id="agent-fnb", ingestor_url="http://ici",
-        webhook_secret_present=True, sb_connection_present=False,
-        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+        bank_key="FNB",
+        bank_slug="fnb",
+        bank_bic="",
+        bank_name="",
+        node_id="agent-fnb",
+        ingestor_url="http://ici",
+        webhook_secret_present=True,
+        sb_connection_present=False,
+        sb_topic="t",
+        sb_subscription="s",
+        universal_settlement_url="",
     )
     app_module._config = cfg
 
     def fake_post_statement(*a, **k):
-        return {"httpStatus": 409, "correlationId": "c",
-                "ingestorResponse": "duplicate"}
+        return {
+            "httpStatus": 409,
+            "correlationId": "c",
+            "ingestorResponse": "duplicate",
+        }
 
     monkeypatch.setattr(app_module, "post_statement", fake_post_statement)
     resp = _run(app_module.receive_event(_Request(b'{"x":1}'), None))
@@ -275,10 +299,17 @@ def test_receive_event_surfaces_ingestor_rejection(monkeypatch):
 
 def test_ledger_event_refuses_foreign_bank_slug():
     cfg = config.NodeConfig(
-        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
-        node_id="agent-fnb", ingestor_url="http://ici",
-        webhook_secret_present=True, sb_connection_present=False,
-        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+        bank_key="FNB",
+        bank_slug="fnb",
+        bank_bic="",
+        bank_name="",
+        node_id="agent-fnb",
+        ingestor_url="http://ici",
+        webhook_secret_present=True,
+        sb_connection_present=False,
+        sb_topic="t",
+        sb_subscription="s",
+        universal_settlement_url="",
     )
     app_module._config = cfg
     resp = _run(
@@ -299,3 +330,120 @@ def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
     assert resp.content["degraded"] is True
     assert "KORENET_BANK_KEY" in resp.content["unmetRequirements"]
     assert "ICI_WEBHOOK_SECRET" in resp.content["unmetRequirements"]
+
+
+def test_statement_doc_error_accepts_valid_statement():
+    doc = forward.build_statement_doc(
+        "STANDARD_BANK",
+        "agent-sb",
+        _instruction("66666666-6666-6666-6666-666666666666"),
+    )
+    assert forward.statement_doc_error(doc) is None
+
+
+def test_statement_doc_error_flags_missing_account():
+    # CoreLedgerOracleConsumer PAYMENT_INSTRUCTION shape: bankId + amount +
+    # currency but no account anywhere — the ingestor 422s these today.
+    event = {
+        "eventType": "PAYMENT_INSTRUCTION",
+        "bankId": "STANDARD_BANK",
+        "trn": "TRN-1",
+        "instructionId": "TX-1",
+        "amount": "100.00",
+        "currency": "ZAR",
+        "debtorBank": "STANDARD_BANK",
+        "creditorBank": "FNB",
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert doc["account"] == ""
+    assert forward.statement_doc_error(doc) == ("bank-api statement has no account")
+
+
+def test_statement_doc_error_flags_missing_amount():
+    # Statement-summary shape: account present, no movement amount.
+    event = {
+        "eventType": "StatementIngested",
+        "bankId": "STANDARD_BANK",
+        "account": "ACC-1",
+        "statementId": "ST-1",
+        "openingBalance": "10.00",
+        "closingBalance": "20.00",
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert forward.statement_doc_error(doc) == ("bank-api entry 1 has no usable amount")
+
+
+def test_statement_doc_error_flags_float_amount():
+    doc = {
+        "account": "ACC-1",
+        "statementReference": "REF-1",
+        "bankName": "BANK",
+        "entries": [{"amount": 1.5, "creditDebit": "CRDT"}],
+    }
+    assert "float" in forward.statement_doc_error(doc)
+
+
+def test_statement_doc_error_flags_bad_credit_debit():
+    doc = {
+        "account": "ACC-1",
+        "statementReference": "REF-1",
+        "bankName": "BANK",
+        "entries": [{"amount": "1.00", "creditDebit": "XXX"}],
+    }
+    assert "creditDebit" in forward.statement_doc_error(doc)
+
+
+def test_replay_payload_envelope_resolves_account_and_amount():
+    # fanout_rail_events.py shape: the original event sits under "payload".
+    event = {
+        "eventType": "BankCreditObserved",
+        "bankId": "STANDARD_BANK",
+        "qgmAnchorId": "anchor-1",
+        "payload": {
+            "account": "ACC-77",
+            "amount": "42.50",
+            "currency": "ZAR",
+            "endToEndId": "E2E-9",
+            "valueDate": "2026-12-01",
+        },
+    }
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert doc["account"] == "ACC-77"
+    assert doc["entries"][0]["amount"] == "42.50"
+    assert doc["entries"][0]["creditDebit"] == "CRDT"
+    assert forward.statement_doc_error(doc) is None
+
+
+def test_instruction_store_roundtrip(tmp_path, monkeypatch):
+    path = tmp_path / "instructions.json"
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", str(path))
+
+    app_module._state.instructions["instr-1"] = {
+        "class": "CREDIT_EVIDENCE",
+        "observedAt": "2026-12-19T23:44:55+00:00",
+        "correlationId": "cid-1",
+        "history": [{"rtnClass": "CREDIT_EVIDENCE", "observedAt": "x"}],
+    }
+    app_module._persist_instructions()
+    assert path.exists()
+
+    app_module._state.instructions.clear()
+    app_module._load_instructions()
+    assert app_module._state.instructions["instr-1"]["class"] == "CREDIT_EVIDENCE"
+    assert app_module._state.instruction_store_error is None
+
+
+def test_instruction_store_disabled_is_noop(monkeypatch):
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", "")
+    app_module._state.instructions["instr-2"] = {"class": "CREDIT_EVIDENCE"}
+    app_module._persist_instructions()
+    assert app_module._state.instruction_store_error is None
+
+
+def test_instruction_store_corrupt_load_fails_visible(tmp_path, monkeypatch):
+    path = tmp_path / "instructions.json"
+    path.write_text("{not json", encoding="utf-8")
+    monkeypatch.setenv("INSTRUCTION_STORE_PATH", str(path))
+    app_module._load_instructions()
+    assert app_module._state.instruction_store_error is not None
+    assert "load failed" in app_module._state.instruction_store_error

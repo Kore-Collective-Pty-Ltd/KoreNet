@@ -1,7 +1,6 @@
-# Umbrella Snapshotter - Signed dashboard snapshots every 5 minutes
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-WORKDIR /app
-
+# Umbrella Snapshotter — fail-closed one-shot stub.
+# Signing is not implemented: the container writes a structured NOT_IMPLEMENTED
+# error to stderr and exits 1 rather than fabricating a signed snapshot.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -17,18 +16,15 @@ RUN echo '<Project Sdk="Microsoft.NET.Sdk">' > UmbrellaSnapshotter.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaSnapshotter.csproj && \
     echo '</Project>' >> UmbrellaSnapshotter.csproj
 
-RUN echo 'var correlationId = Guid.NewGuid().ToString();' > Program.cs && \
-    echo 'Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { eventType = "snapshot.unavailable", source = "umbrella-snapshotter", severity = "HIGH", timestampUtc = DateTimeOffset.UtcNow, correlationId, causationId = correlationId, status = "NOT_IMPLEMENTED", error = "Snapshot acquisition, persistence and signing are not implemented", executionPerformed = false, signed = false, auditDelivery = "LOCAL_STDERR_ONLY" }));' >> Program.cs && \
+RUN echo 'Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { service = "umbrella-snapshotter", status = "NOT_IMPLEMENTED", error = "Snapshot signing is not implemented; no snapshot artifact is emitted", sink = "LOCAL_STDERR_ONLY", executionPerformed = false, signed = false }));' > Program.cs && \
     echo 'return 1;' >> Program.cs
 
 RUN dotnet restore
 RUN dotnet publish -c Release -o /app/publish
 
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
 USER 1654
-ENV DASHBOARD_SNAPSHOT_INTERVAL_SECONDS=300
-
 ENTRYPOINT ["dotnet", "UmbrellaSnapshotter.dll"]

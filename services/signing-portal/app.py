@@ -48,6 +48,7 @@ _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
+import escrow_signoff  # noqa: E402
 import signing_mcp  # noqa: E402
 import quorum_sign  # noqa: E402
 from signing_store import (  # noqa: E402
@@ -457,7 +458,6 @@ _ENVELOPE_BODY = """
 
 <div class="card">
     <h2>Signers</h2>
-    <div class="hint" style="margin-bottom:10px">Approval quorum: {{ env.quorumSize or env.signers|length }} of {{ env.signers|length }} valid signature(s) required.</div>
     <table>
         <tr><th>#</th><th>Signer</th><th>Status</th><th>Signature</th></tr>
         {% for s in env.signers %}
@@ -605,6 +605,105 @@ _ENVELOPE_BODY = """
 """
 
 
+_ESCROW_DASH_BODY = """
+<div class="card">
+    <h2>Escrow settlements awaiting signature <span class="count">({{ escrow_items|length }})</span></h2>
+    {% if escrow_error %}
+    <div class="empty">Escrow sign-off queue unavailable: {{ escrow_error }}. Signing actions are disabled until the KoreNet API is reachable.</div>
+    {% elif escrow_items %}
+    <table>
+        <tr><th>Purpose</th><th>Amount</th><th>Beneficiary</th><th>Treasury leg</th><th>Legal leg</th><th>Initiated</th><th></th></tr>
+        {% for e in escrow_items %}
+        <tr>
+            <td>{{ e.purpose or '—' }}<div class="hint" style="word-break:break-all">{{ e.escrowId[:18] }}…</div></td>
+            <td>{{ e.amount }} {{ e.currency }}</td>
+            <td>{{ e.beneficiaryAccountName or '—' }}<div class="hint">{{ e.beneficiaryBankName or '' }}</div></td>
+            <td>{% if e.treasurySigned %}<span style="color:#00ff88">signed{% if e.treasurySignerName %} · {{ e.treasurySignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
+            <td>{% if e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
+            <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
+            <td><a class="btn primary small" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">Review &amp; Sign</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not escrow_role %}
+    <div class="hint" style="margin-top:10px">Your account is not on the escrow signer roster — items are visible read-only. Signing requires a roster designation (Treasury / Legal / dual).</div>
+    {% endif %}
+    {% else %}
+    <div class="empty">No escrow settlements awaiting signature.</div>
+    {% endif %}
+</div>
+"""
+
+
+_ESCROW_DETAIL_BODY = """
+<div class="card">
+    <h2>Escrow settlement &nbsp; {{ pill('pending') if not done else pill('completed') }}</h2>
+    <div class="row">
+        <div><label>Escrow ID</label><div style="font-size:12px;word-break:break-all">{{ item.escrowId }}</div></div>
+        <div><label>Purpose</label><div style="font-size:13px">{{ item.purpose or '—' }}</div></div>
+        <div><label>Amount</label><div style="font-size:13px">{{ item.amount }} {{ item.currency }}</div></div>
+        <div><label>Beneficiary</label><div style="font-size:13px">{{ item.beneficiaryAccountName or '—' }}{% if item.beneficiaryBankName %} · {{ item.beneficiaryBankName }}{% endif %}</div></div>
+        <div><label>UETR</label><div style="font-size:12px;word-break:break-all">{{ item.uetr or '—' }}</div></div>
+        <div><label>Initiated</label><div style="font-size:13px">{{ (item.initiatedAt or '')[:19].replace('T',' ') }} UTC</div></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Dual sign-off legs</h2>
+    <table>
+        <tr><th>Leg</th><th>Status</th><th>Signer</th><th>Signed at</th></tr>
+        <tr>
+            <td><b>Treasury</b></td>
+            <td>{% if item.treasurySigned %}<span style="color:#00ff88">signed</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
+            <td>{{ item.treasurySignerName or '—' }}</td>
+            <td>—</td>
+        </tr>
+        <tr>
+            <td><b>Legal</b></td>
+            <td>{% if item.legalSigned %}<span style="color:#00ff88">signed</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
+            <td>{{ item.legalSignerName or '—' }}</td>
+            <td>—</td>
+        </tr>
+    </table>
+    <div class="hint" style="margin-top:10px">
+        Signing records a LICK HMAC-SHA256 signature server-side under your authenticated
+        identity ({{ user.email }}). Dual sign-off requires <b>two distinct people</b> —
+        one person can never complete both legs. After both legs are signed, the bank
+        leg is dispatched separately.
+    </div>
+</div>
+
+{% if not in_queue %}
+<div class="card"><div class="empty">
+    This escrow is no longer awaiting signature — final status:
+    <b>{{ item.finalStatus or 'unknown' }}</b>. Signatures below are recorded;
+    bank-leg dispatch proceeds separately.
+</div></div>
+{% endif %}
+
+{% if legs %}
+<div class="card">
+    <h2>Sign this settlement</h2>
+    {% for leg in legs %}
+    <form method="post" action="{{ url_for('escrow_sign', escrow_id=item.escrowId) }}" style="margin-bottom:12px" onsubmit="return confirm('Sign the {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }} leg of escrow {{ item.escrowId }} as {{ user.name }}? This is a recorded dual sign-off attestation.')">
+        <input type="hidden" name="leg" value="{{ leg }}">
+        <button type="submit" class="btn primary">Sign {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }} leg</button>
+        <span class="hint">as {{ user.name }} &lt;{{ user.email }}&gt;</span>
+    </form>
+    {% endfor %}
+</div>
+{% elif not done %}
+<div class="card"><div class="empty">
+    {% if escrow_role %}
+    No legs available for you to sign — either both legs are complete, your roster designation does not cover the pending leg, or you already signed the other leg (two distinct signers required).
+    {% else %}
+    Your account ({{ user.email }}) is not on the escrow signer roster — signing is fail-closed.
+    {% endif %}
+</div></div>
+{% endif %}
+"""
+
+
 _NEW_ENVELOPE_BODY = """
 <div class="card">
     <h2>New signing envelope</h2>
@@ -622,10 +721,6 @@ _NEW_ENVELOPE_BODY = """
         <label>Signers — comma-separated email addresses (signing order)</label>
         <input type="text" name="signers" required placeholder="alice@korenet.cloud, bob@korenet.cloud">
         <div class="hint">Include yourself ({{ user.email }}) if you also need to sign. Each signer must hold a KoreNet M365 login.</div>
-
-        <label>Approval quorum — signatures required (optional)</label>
-        <input type="number" name="quorum_size" min="1" placeholder="Leave blank to require every signer">
-        <div class="hint">Use 1 for “send to everyone, first valid signature completes”. The envelope still routes to every listed signer.</div>
 
         <label>Your signature (creator)</label>
         <input type="text" name="creator_signature" placeholder="{{ user.name }}">
@@ -676,9 +771,16 @@ def dashboard():
     sent = STORE.created_by(user["email"])
     all_envs = STORE.list_envelopes()
     done = [e for e in all_envs if e.get("status") == "completed"][:10]
+    escrow_queue = escrow_signoff.fetch_queue(user)
+    escrow_items = list((escrow_queue or {}).get("settlements") or [])
+    escrow_error = None
+    if escrow_queue is None and escrow_signoff.configured():
+        escrow_error = "queue request failed"
+    elif not escrow_signoff.configured():
+        escrow_error = "KORENET_JWT_SECRET not configured"
     return _page(
         "Dashboard",
-        _DASHBOARD_BODY,
+        _DASHBOARD_BODY + _ESCROW_DASH_BODY,
         outstanding=outstanding,
         sent=sent,
         done=done,
@@ -686,6 +788,9 @@ def dashboard():
         completed=len([e for e in all_envs if e.get("status") == "completed"]),
         total=len(all_envs),
         pill=_pill,
+        escrow_items=escrow_items,
+        escrow_role=escrow_signoff.caller_role(escrow_queue),
+        escrow_error=escrow_error,
     )
 
 
@@ -704,14 +809,6 @@ def new_envelope():
         if e.strip()
     ]
     signers = [{"email": e} for e in signer_emails]
-    quorum_size = None
-    quorum_raw = (request.form.get("quorum_size") or "").strip()
-    if quorum_raw:
-        try:
-            quorum_size = int(quorum_raw)
-        except ValueError:
-            flash("Approval quorum must be a whole number.", "err")
-            return _page("New Envelope", _NEW_ENVELOPE_BODY, user=user), 400
 
     creator_sig = None
     typed = (request.form.get("creator_signature") or "").strip()
@@ -740,7 +837,6 @@ def new_envelope():
             signers=signers,
             message=message,
             creator_signature=creator_sig,
-            quorum_size=quorum_size,
         )
     except StoreError as exc:
         flash(str(exc), "err")
@@ -935,6 +1031,79 @@ def void_envelope(envelope_id: str):
     except StoreError as exc:
         flash(str(exc), "err")
     return redirect(url_for("envelope_detail", envelope_id=envelope_id))
+
+
+# ---------------------------------------------------------------------------
+# Escrow settlement sign-off (dual Treasury/Legal legs via KoreNet API)
+# ---------------------------------------------------------------------------
+
+
+def _escrow_item(escrow_id: str, user: dict):
+    """Locate an escrow in the sign-off queue. Returns (item, queue) or (None, queue)."""
+    queue = escrow_signoff.fetch_queue(user)
+    for item in (queue or {}).get("settlements") or []:
+        if item.get("escrowId") == escrow_id:
+            return item, queue
+    return None, queue
+
+
+@app.route("/escrow/<escrow_id>")
+def escrow_detail(escrow_id: str):
+    user = _current_user()
+    item, queue = _escrow_item(escrow_id, user)
+    in_queue = item is not None
+    if item is None:
+        # Fully-signed / completed escrows leave the sign-off queue — fall back
+        # to the settlement status endpoint so the page still renders instead
+        # of 404ing after the final signature redirect.
+        status = escrow_signoff.fetch_status(escrow_id, user)
+        if status:
+            item = escrow_signoff.status_to_item(status)
+    if item is None:
+        abort(404)
+    role = escrow_signoff.caller_role(queue)
+    legs = (
+        escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+        if in_queue
+        else []
+    )
+    done = bool(item.get("treasurySigned")) and bool(item.get("legalSigned"))
+    return _page(
+        f"Escrow {escrow_id[:14]}",
+        _ESCROW_DETAIL_BODY,
+        item=item,
+        user=user,
+        pill=_pill,
+        legs=legs,
+        done=done,
+        in_queue=in_queue,
+        escrow_role=role,
+    )
+
+
+@app.route("/escrow/<escrow_id>/sign", methods=["POST"])
+def escrow_sign(escrow_id: str):
+    user = _current_user()
+    leg = (request.form.get("leg") or "").strip()
+    item, queue = _escrow_item(escrow_id, user)
+    if item is None:
+        abort(404)
+    role = escrow_signoff.caller_role(queue)
+    allowed = escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+    if leg not in allowed:
+        flash(
+            "That leg is not available for you to sign — check your roster "
+            "designation, whether it is already signed, or the distinct-signer rule.",
+            "err",
+        )
+        return redirect(url_for("escrow_detail", escrow_id=escrow_id))
+    outcome = escrow_signoff.sign_off(user, escrow_id, leg)
+    if outcome["ok"]:
+        leg_name = "Treasury" if leg == "Treasury_Signer" else "Legal"
+        flash(f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.", "ok")
+    else:
+        flash(f"Sign-off failed: {outcome['error']}", "err")
+    return redirect(url_for("escrow_detail", escrow_id=escrow_id))
 
 
 # ---------------------------------------------------------------------------

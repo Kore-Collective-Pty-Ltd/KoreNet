@@ -206,6 +206,7 @@ public class StpAcceptanceTests
     public async Task PROVIDER_TIMEOUT()
     {
         var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // isolate the provider-query path
         // Submission outcome unknown; evidence query resolves SETTLED — the
         // original transfer completes by evidence with NO blind resend.
         h.AdapterFor(StpRails.FEDWIRE).SendBehaviour = _ => AdapterSubmissionResult.Unknown(error: "timeout");
@@ -295,6 +296,7 @@ public class StpAcceptanceTests
     public async Task RECONCILING_RESUME_SETTLED_EVIDENCE_COMPLETES_FORWARD()
     {
         var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // isolate provider-evidence path from the ack gate
         var adapter = h.AdapterFor(StpRails.FEDWIRE);
         adapter.SendBehaviour = _ => AdapterSubmissionResult.Unknown(error: "timeout");
         // First resolution pass inconclusive; evidence appears before the monitor pass.
@@ -327,6 +329,7 @@ public class StpAcceptanceTests
     public async Task RECONCILING_RESUME_FAILED_EVIDENCE_TERMINATES()
     {
         var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // isolate provider-evidence path from the ack gate
         var adapter = h.AdapterFor(StpRails.FEDWIRE);
         adapter.SendBehaviour = _ => AdapterSubmissionResult.Unknown(error: "timeout");
         adapter.QueryBehaviour = _ => OutcomeQueryResult.StillUnknown;
@@ -355,6 +358,7 @@ public class StpAcceptanceTests
     public async Task RECONCILING_RESUME_INCONCLUSIVE_STAYS_PUT()
     {
         var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // no ack, no provider evidence — stays presettled
         var adapter = h.AdapterFor(StpRails.FEDWIRE);
         adapter.SendBehaviour = _ => AdapterSubmissionResult.Unknown(error: "timeout");
         adapter.QueryBehaviour = _ => OutcomeQueryResult.StillUnknown;
@@ -366,5 +370,220 @@ public class StpAcceptanceTests
         var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
         Assert.Equal(StpExceptionStates.RECONCILING, record!.State);
         Assert.Equal(1, adapter.DispatchCount);
+    }
+
+    // ─── Bank-side settlement extension ─────────────────────────────────────
+
+    [Fact]
+    public async Task EVERY_PAYMENT_IS_PRESERTTLED_AND_ORCHESTRATED()
+    {
+        var h = new StpFixtures.Harness();
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        var result = await h.Orchestrator.ExecuteAsync(transfer);
+        Assert.True(result.Executed, result.ExceptionDetail);
+
+        // Presettlement posted bank-side from the infinity facility.
+        Assert.True(h.BankSide.Presettlements.ContainsKey(transfer.PaymentId));
+        var presettleJson = await h.Store.GetSettlementOpAsync(
+            transfer.PaymentId, StpOpKinds.Presettlement, default);
+        Assert.NotNull(presettleJson);
+        Assert.Contains("infinity", presettleJson, StringComparison.OrdinalIgnoreCase);
+
+        // Eternal Dragon Kingdom + Emperor Satoshi orchestrate every payment.
+        var orchJson = await h.Store.GetSettlementOpAsync(
+            transfer.PaymentId, StpOpKinds.Orchestration, default);
+        Assert.NotNull(orchJson);
+        Assert.Contains("eternal-dragon-kingdom", orchJson);
+        Assert.Contains("emperor-satoshi", orchJson);
+        var orchEvent = h.Publisher.Events.OfType<StpSettlementOrchestrationEvent>().Single();
+        Assert.Contains("eternal-dragon-kingdom", orchEvent.Orchestrators);
+        Assert.Contains("emperor-satoshi", orchEvent.Orchestrators);
+    }
+
+    [Fact]
+    public async Task NO_BANK_ACK_NO_EXTERNAL_SETTLEMENT_STAYS_PRESETTLED()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // no bank-issued ack, ever
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        var result = await h.Orchestrator.ExecuteAsync(transfer);
+
+        // Submission was accepted but there is no bank ack and no external
+        // settlement evidence — the payment is presettled and posted, NEVER
+        // claimed settled.
+        Assert.False(result.Executed);
+        Assert.Equal(StpExceptionStates.RECONCILING, result.State);
+        Assert.Equal(1, h.AdapterFor(StpRails.FEDWIRE).DispatchCount);
+
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpExceptionStates.RECONCILING, record!.State);
+        Assert.True(h.BankSide.Presettlements.ContainsKey(transfer.PaymentId));
+        Assert.Empty(h.BankSide.Credits); // no bank credit without ack
+        Assert.Empty(h.Publisher.Events.OfType<StpSettlementResultEvent>());
+    }
+
+    [Fact]
+    public async Task VERIFIED_BANK_ACK_PROMOTES_TO_FINAL_WITH_BANK_CREDIT()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null; // ack has not arrived at submission
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        var result = await h.Orchestrator.ExecuteAsync(transfer);
+        Assert.Equal(StpExceptionStates.RECONCILING, result.State);
+
+        // Bank-issued ack arrives (pain.002/camt.054/MT910 evidence) — the
+        // monitor/endpoint path resumes the transfer and the bank credits
+        // with finality.
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "PAIN002-REF-77",
+            Channel = "PAIN002",
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            BeneficiaryId = transfer.Beneficiary.BeneficiaryId,
+            DestinationAddress = transfer.Destination.Address,
+            EvidenceHash = "sha256-ack-77",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpStates.FINAL, record!.State);
+        Assert.True(h.BankSide.Credits.ContainsKey(transfer.PaymentId)); // bank credit posted
+        var receipt = h.Usettle.GetReceipt(transfer.PaymentId);
+        Assert.NotNull(receipt);
+        Assert.Equal(StpFinalityLevels.FINAL, receipt!.FinalityLevel);
+        Assert.NotNull(receipt.BankCreditPostingId);
+        Assert.Single(h.Publisher.Events.OfType<StpBankAckEvent>());
+    }
+
+    [Fact]
+    public async Task MISMATCHED_BANK_ACK_NEVER_PROMOTES()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null;
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+        Assert.Equal(StpExceptionStates.RECONCILING,
+            (await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default))!.State);
+
+        // Ack for the wrong amount — correlates but does not match; refused at gate.
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "PAIN002-BAD",
+            Channel = "PAIN002",
+            Amount = transfer.Amount + 1m,
+            Currency = transfer.Currency,
+            BeneficiaryId = transfer.Beneficiary.BeneficiaryId,
+            DestinationAddress = transfer.Destination.Address,
+            EvidenceHash = "sha256-bad",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpExceptionStates.RECONCILING, record!.State);
+        Assert.Empty(h.BankSide.Credits);
+    }
+
+    [Fact]
+    public async Task UETR_BOUND_BANK_ACK_PROMOTES_WITHOUT_RESTATED_FIELDS()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null;
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+        Assert.Equal(StpExceptionStates.RECONCILING,
+            (await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default))!.State);
+
+        // Inward-confirmation-ingestor shape: the bank cites the payment's
+        // UETR + amount + currency but does not restate beneficiary/destination.
+        // The UETR was minted for this exact instruction, so the ack is bound.
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "BANK-SERVICER-REF-9",
+            Channel = "MT910",
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            Uetr = record!.ExternalReference,
+            EvidenceHash = "sha256-mt910",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var after = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpStates.FINAL, after!.State);
+        Assert.True(h.BankSide.Credits.ContainsKey(transfer.PaymentId));
+    }
+
+    [Fact]
+    public async Task UETR_MISMATCHED_BANK_ACK_NEVER_PROMOTES()
+    {
+        var h = new StpFixtures.Harness();
+        h.AckSource.AckProvider = _ => null;
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+
+        // Ack cites a DIFFERENT uetr — not this instruction; stays reconciling.
+        await h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "BANK-SERVICER-REF-X",
+            Channel = "MT910",
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            Uetr = "00000000-0000-0000-0000-000000000000",
+            EvidenceHash = "sha256-mt910-x",
+            BankIssued = true
+        }, default);
+        await h.Orchestrator.ResumeReconcilingAsync(transfer.PaymentId, default);
+
+        var record = await h.Store.GetByPaymentIdAsync(transfer.PaymentId, default);
+        Assert.Equal(StpExceptionStates.RECONCILING, record!.State);
+        Assert.Empty(h.BankSide.Credits);
+    }
+
+    [Fact]
+    public async Task PRESERTTLEMENT_RELEASED_ON_TERMINAL_FAILURE()
+    {
+        var h = new StpFixtures.Harness();
+        foreach (var a in h.Adapters.Values)
+            a.SendBehaviour = _ => AdapterSubmissionResult.Rejected("rail refusal");
+
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        var result = await h.Orchestrator.ExecuteAsync(transfer);
+
+        Assert.False(result.Executed);
+        Assert.Equal(StpExceptionStates.FAILED_EXTERNAL, result.ExceptionCode);
+        // Presettlement was posted then released — never left dangling.
+        Assert.True(h.BankSide.Presettlements.ContainsKey(transfer.PaymentId));
+        Assert.Contains(transfer.PaymentId, h.BankSide.Released);
+    }
+
+    [Fact]
+    public async Task SELF_ASSERTED_ACK_IS_REFUSED()
+    {
+        var h = new StpFixtures.Harness();
+        var transfer = StpFixtures.BankTransfer(rail: StpRails.FEDWIRE);
+        await h.Orchestrator.ExecuteAsync(transfer);
+
+        // Not bank-issued / no evidence reference — refused at ingest.
+        await Assert.ThrowsAsync<StpException>(() => h.AckSource.RecordAckAsync(new BankAckEvidence
+        {
+            PaymentId = transfer.PaymentId,
+            BankReference = "SELF-ASSERT",
+            Channel = "MANUAL",
+            BankIssued = false,
+            EvidenceHash = null
+        }, default));
     }
 }

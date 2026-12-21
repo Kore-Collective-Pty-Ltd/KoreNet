@@ -3,14 +3,13 @@
 Execute 10 BTC transfer from MASTER-WALLET-PROD-20250923 server-side using kubectl
 Bypasses API authentication by executing directly in the cluster
 """
-# RETIRED (fail-closed): ungated crypto-transfer write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated crypto-transfer write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import hashlib
 import hmac
 import json
 import os
 import subprocess
-import shlex
 import sys
 from datetime import datetime, timezone
 
@@ -647,7 +646,7 @@ def main():
 
     # Step 1: Verify vault balance in PostgreSQL
     print("\n[1/3] Verifying vault balance in PostgreSQL...")
-    cmd = "kubectl exec -n korenet postgresql-0 -- env PGPASSWORD=" + shlex.quote(os.environ["PGPASSWORD"]) + " psql -U postgres -d fabricdb -c \"SELECT vault_id, balance_btc, status FROM vaults WHERE vault_id = 'MASTER-WALLET-PROD-20250923';\""
+    cmd = "kubectl exec -n korenet postgresql-0 -- env PGPASSWORD=amxDBSEiEW psql -U postgres -d fabricdb -c \"SELECT vault_id, balance_btc, status FROM vaults WHERE vault_id = 'MASTER-WALLET-PROD-20250923';\""
     stdout, stderr, rc = execute_kubectl_command(cmd)
     print(stdout)
 

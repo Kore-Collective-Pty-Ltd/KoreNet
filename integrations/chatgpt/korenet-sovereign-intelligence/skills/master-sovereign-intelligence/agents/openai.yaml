@@ -1,6 +1,0 @@
-interface:
-  display_name: "Master Sovereign Intelligence"
-  short_description: "Fleet conversations and evidence-based operations"
-  default_prompt: "Open the Sovereign menu and show verified connection, fleet and mission status."
-policy:
-  allow_implicit_invocation: true

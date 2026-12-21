@@ -29,6 +29,9 @@ modules:
     name: bryan-module
     image: bryan-module
     digest: sha256:d83e273ffd34600d2068d2cb7222e66846edc8875a5cbeb26b19f65ae74676b2
+    fabricDbSecret:
+      name: korenet-secrets
+      key: database-connection-string
     port: 8080
     ingressHost: bryan.korenet.cloud
     replicas: 2
@@ -52,7 +55,7 @@ modules:
     enabled: true
     name: eternal-dragon
     image: eternal-dragon
-    digest: sha256:3b508ca36d0732363819d5622513051919aef3e5fff67a4f0fddf82d92ab55ef
+    digest: sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56
     port: 8080
     ingressHost: eternal-dragon.korenet.cloud
     replicas: 2
@@ -61,10 +64,6 @@ modules:
     enabled: true
     name: emperor-satoshi
     image: emperor-satoshi
-    dropEnv:
-      - FABRIC_DB_PROVIDER
-      - KORE_DB_PROVIDER
-    fabricDbKey: fabric-pg-connection-string
     digest: sha256:1a6b2b3feb02f8d108bd0823ad0824894772ed42d809b94cd00d2afb77269025
     port: 8080
     ingressHost: emperor-satoshi.korenet.cloud
@@ -75,6 +74,9 @@ modules:
     name: fastpass
     image: fastpass
     digest: sha256:54e87aa87c0cec15d5d5f3ff26ff266753166056bd11df4c222a77b314ac0288
+    fabricDbSecret:
+      name: korenet-secrets
+      key: database-connection-string
     port: 8080
     ingressHost: fastpass.korenet.cloud
     replicas: 3
@@ -83,8 +85,13 @@ modules:
     name: eternal-gateway
     image: eternal-gateway
     digest: sha256:7746c860aa0ea989570ca1016da5052037095b53c8f9a92023a5001a1e54e42e
+    fabricDbSecret:
+      name: korenet-secrets
+      key: database-connection-string
     port: 8080
-    ingressHost: gateway.korenet.cloud
+    # gateway.korenet.cloud is owned by default/gateway (since 2026-11-01) and
+    # CNAMEs to APIM; a second Ingress here only creates a contested claim.
+    ingressHost: ""
     replicas: 2
   banking-module:
     enabled: true

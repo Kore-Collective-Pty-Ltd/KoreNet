@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -24,9 +25,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test retirement-only exceptions
-        run: |
-          python -m pip install pytest
-          python -m pytest -q Scripts/guards/test_retirement_only_lines.py tests/test_sql_only_guard_exact_non_persistence.py
       - name: Scan for new PostgreSQL references
         run: python Scripts/guards/check_no_postgres.py

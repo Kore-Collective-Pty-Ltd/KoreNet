@@ -647,6 +647,8 @@ smartcontract:
   enabled: true
 treasury:
   enabled: true
+nodedesk:
+  enabled: true
 sentinel:
   enabled: true
   replicaCount: 1
@@ -825,7 +827,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7-lick"
+    tag: "svc-jwt-20261027"
   autoscaling:
     enabled: false
   service:
@@ -1139,10 +1141,6 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
-    - name: KORE_DB_PROVIDER
-      value: "sqlserver"
-    - name: FABRIC_DB_PROVIDER
-      value: "sqlserver"
     - name: CONNECTIONSTRINGS__FABRICSQLDB
       valueFrom:
         secretKeyRef:
@@ -2701,29 +2699,6 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
-# Tier-1 central platform families. These are enabled by default to preserve
-# existing umbrella behavior; regional edge overlays may set them to false.
-tenant-provisioning:
-  enabled: true
-
-tenant-identity:
-  enabled: true
-
-module-registry:
-  enabled: true
-
-reporting-platform:
-  enabled: true
-
-sentinel-chat:
-  enabled: true
-
-teams-integration:
-  enabled: true
-
-sre-monitoring:
-  enabled: true
-
 security-enforcement:
   enabled: true
   replicaCount: 1
@@ -2984,15 +2959,15 @@ migration-runner:
 # Nightly migration CronJob + its config ConfigMap — previously applied
 # manually (kubectl) and untracked by GitOps. Templates live at
 # templates/migration-runner-{cronjob,config}.yaml and replicate the live
-# spec exactly (schedule 0 2 * * *, image migration-runner:77.7.11,
+# spec exactly (schedule 0 2 * * *, image migration-runner:20261220-6c4e7c84-production
 # envFrom migration-runner-config). Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
-  suspend: true
   schedule: "0 2 * * *"
+  suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "77.7.11"
+    tag: "20261221-479717e8-fabricrepair2"
 
 workflow-job:
   enabled: true
@@ -3731,11 +3706,9 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
-  enabled: true
   ingress:
     enabled: false
 orchestration:
-  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
@@ -3762,10 +3735,6 @@ alie:
       - alie.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 korenet-api:
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261213-ackintake"
-    digest: "sha256:c1fbfbf7df0baee745aad542046f5d0eab74e23bd64b385c33e311b57c593c15"
   pnrStatePersistence:
     enabled: true
     # Matches the live-provisioned PVC korenet-akskoreneet-korenet-api-pnr-state
@@ -3773,10 +3742,6 @@ korenet-api:
     claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
-    - host: api-origin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     - host: openbanking.korenet.cloud
       paths:
       - path: /
@@ -3824,7 +3789,6 @@ korenet-api:
     tls:
     - secretName: wildcardcloudcert-fullchain
       hosts:
-      - api-origin.korenet.cloud
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud

@@ -92,7 +92,7 @@ bitcoin-node:
 
     rpcuser: "korenet"
 
-    rpcpassword: "<redacted:rotate>"
+    rpcpassword: "korenet-btc-rpc-prod"
 
     maxconnections: 125
 

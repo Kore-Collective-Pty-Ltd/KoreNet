@@ -2,12 +2,8 @@ FROM python:3.11-slim AS base
 
 WORKDIR /app
 
-# ODBC Driver 18 for SQL Server + unixODBC for aioodbc/pyodbc (Azure SQL; PostgreSQL is retired)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc curl gnupg unixodbc-dev && \
-    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
-    curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list -o /etc/apt/sources.list.d/mssql-release.list && \
-    apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 && \
+    apt-get install -y --no-install-recommends gcc libpq-dev curl && \
     rm -rf /var/lib/apt/lists/*
 
 COPY services/simulation-service/requirements.txt /app/requirements.txt

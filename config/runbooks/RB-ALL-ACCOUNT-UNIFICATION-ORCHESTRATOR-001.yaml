@@ -1,6 +1,6 @@
 runbookId: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
 version: "1.2.0"
-status: ACTIVE
+status: BLOCKED
 title: All Onboarded Account Unification Orchestrator
 risk: MEDIUM
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
@@ -14,7 +14,7 @@ contract:
   confirmationPhraseRequired: true
   dryRunByDefault: false
   amendedBy: owner-directive-2026-11-22
-  executablePosture: live-production
+  executablePosture: blocked-retired-bound-script
   failClosed: true
 scope:
   authoritativeAccountTable: dbo.linked_bank_accounts
@@ -29,7 +29,7 @@ implementation:
   executionPath: global-fabric-account-unification
   scriptPath: Scripts/rb_all_account_unification_orchestrator_001.py
   registrationStatus: ACTIVE
-  implementationStatus: READY
+  implementationStatus: BLOCKED
   disableEnv: RUNBOOK_DISABLE_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR
 acceptance:
   - authoritative onboarded account count is greater than zero

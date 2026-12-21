@@ -614,21 +614,17 @@ class SARailConnector(BankingRailConnector):
 
         try:
             resp_data = _json.loads(api_result["body"])
-            rail_payment_id = (
-                resp_data.get("payment_id") or resp_data.get("id") or rail_payment_id
-            )
-            settlement_ref = (
-                resp_data.get("settlement_reference")
-                or resp_data.get("ref")
-                or settlement_ref
-            )
-            sarb_ref = (
-                resp_data.get("sarb_reference") or resp_data.get("rtgs_ref") or sarb_ref
-            )
-            confirmation_number = (
-                resp_data.get("confirmation_number")
-                or resp_data.get("confirmation")
-                or confirmation_number
+            (
+                rail_payment_id,
+                settlement_ref,
+                sarb_ref,
+                confirmation_number,
+            ) = self._extract_submission_ids(
+                resp_data,
+                rail_payment_id,
+                settlement_ref,
+                sarb_ref,
+                confirmation_number,
             )
         except Exception:
             pass  # retain locally-generated IDs
@@ -676,86 +672,29 @@ class SARailConnector(BankingRailConnector):
 
         return response
 
-    def technical_probe(self, access_token: str = "") -> Dict[str, Any]:
+    def _extract_submission_ids(
+        self,
+        resp_data: Dict[str, Any],
+        rail_payment_id: str,
+        settlement_ref: str,
+        sarb_ref: str,
+        confirmation_number: str,
+    ) -> tuple:
+        """Map a rail API response body onto bank-assigned identifiers.
+
+        Subclasses override this when the upstream API nests its references
+        (e.g. KoreNet API returns ``data.railReference`` / ``data.submissionId``).
         """
-        Execute a non-financial authenticated rail round trip.
-
-        Uses a status query for a deliberately non-existent probe payment ID.
-        A bank/rail response saying the ID is unknown is still proof that the
-        external authenticated application path received, authenticated and
-        processed a real read-only request. No payment or ledger mutation is
-        attempted.
-        """
-        probe_id = f"RHP-{uuid.uuid4().hex.upper()[:20]}"
-        token = access_token or ""
-        if (
-            not token
-            and self._oauth_token
-            and self._oauth_token != "SOVEREIGN_OVERRIDE"
-            and self._token_expiry
-            and self._token_expiry > datetime.now(timezone.utc)
-        ):
-            token = self._oauth_token
-        if not token:
-            token_url = self._token_url or f"{self._api_base_url}/oauth/token"
-            if not self._client_id or not self._client_secret:
-                raise ConnectionError(
-                    f"technical probe requires OAuth credentials for {self._bank_name}"
-                )
-            token = self._authenticate(token_url)
-        if not self._api_base_url:
-            raise ConnectionError(
-                f"technical probe requires an API base URL for {self._bank_name}"
-            )
-
-        endpoint = f"{self._api_base_url}/payments/{probe_id}/status"
-        extra_headers = {}
-        api_key = getattr(self, "_api_key", "")
-        if api_key:
-            extra_headers["x-api-key"] = api_key
-
-        result = self._http_get(endpoint, token=token, extra_headers=extra_headers)
-        status_code = int(result.get("status_code", 0) or 0)
-        raw_body = result.get("body", "")
-        try:
-            body = json.loads(raw_body) if isinstance(raw_body, str) else raw_body
-        except Exception:
-            body = {"raw": raw_body}
-        if not isinstance(body, dict):
-            body = {"raw": str(body)}
-
-        if status_code in {401, 403}:
-            raise PermissionError(
-                f"technical probe authentication rejected for {self._bank_name}"
-            )
-        if status_code not in {200, 400, 404, 409, 422}:
-            raise ConnectionError(
-                f"technical probe endpoint returned HTTP {status_code} for {self._bank_name}"
-            )
-
-        ack = (
-            body.get("acknowledgementId")
-            or body.get("acknowledgement_id")
-            or body.get("correlationId")
-            or body.get("correlation_id")
-            or body.get("paymentId")
-            or body.get("payment_id")
-            or probe_id
+        return (
+            resp_data.get("payment_id") or resp_data.get("id") or rail_payment_id,
+            resp_data.get("settlement_reference")
+            or resp_data.get("ref")
+            or settlement_ref,
+            resp_data.get("sarb_reference") or resp_data.get("rtgs_ref") or sarb_ref,
+            resp_data.get("confirmation_number")
+            or resp_data.get("confirmation")
+            or confirmation_number,
         )
-        body_hash = hashlib.sha256(
-            json.dumps(
-                body, sort_keys=True, separators=(",", ":"), default=str
-            ).encode()
-        ).hexdigest()
-        return {
-            "probeId": probe_id,
-            "endpoint": endpoint,
-            "acknowledgementId": str(ack),
-            "technicalStatus": "TECHNICAL_ACCEPTED",
-            "httpStatus": status_code,
-            "negativeAcknowledgement": status_code != 200,
-            "responseHash": body_hash,
-        }
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """
@@ -992,10 +931,92 @@ class SARailConnector(BankingRailConnector):
         fee_schedule = {
             BankingRailType.PASA_EFT: 3.50,
             BankingRailType.PASA_EFT_SAMEDAY: 7.50,
+            BankingRailType.RTC: 3.50,
             BankingRailType.PAYSHAP: 1.50,
             BankingRailType.SAMOS_RTGS: 25.00 + (amount * 0.0001),  # R25 + 1bp
         }
         return round(fee_schedule.get(rail, 5.00), 2)
+
+    def technical_probe(self, access_token: str = "") -> Dict[str, Any]:
+        """
+        Execute a non-financial authenticated rail round trip.
+
+        Uses a status query for a deliberately non-existent probe payment ID.
+        A bank/rail response saying the ID is unknown is still proof that the
+        external authenticated application path received, authenticated and
+        processed a real read-only request. No payment or ledger mutation is
+        attempted.
+        """
+        probe_id = f"RHP-{uuid.uuid4().hex.upper()[:20]}"
+        token = access_token or ""
+        if (
+            not token
+            and self._oauth_token
+            and self._oauth_token != "SOVEREIGN_OVERRIDE"
+            and self._token_expiry
+            and self._token_expiry > datetime.now(timezone.utc)
+        ):
+            token = self._oauth_token
+        if not token:
+            token_url = self._token_url or f"{self._api_base_url}/oauth/token"
+            if not self._client_id or not self._client_secret:
+                raise ConnectionError(
+                    f"technical probe requires OAuth credentials for {self._bank_name}"
+                )
+            token = self._authenticate(token_url)
+        if not self._api_base_url:
+            raise ConnectionError(
+                f"technical probe requires an API base URL for {self._bank_name}"
+            )
+
+        endpoint = f"{self._api_base_url}/payments/{probe_id}/status"
+        extra_headers = {}
+        api_key = getattr(self, "_api_key", "")
+        if api_key:
+            extra_headers["x-api-key"] = api_key
+
+        result = self._http_get(endpoint, token=token, extra_headers=extra_headers)
+        status_code = int(result.get("status_code", 0) or 0)
+        raw_body = result.get("body", "")
+        try:
+            body = json.loads(raw_body) if isinstance(raw_body, str) else raw_body
+        except Exception:
+            body = {"raw": raw_body}
+        if not isinstance(body, dict):
+            body = {"raw": str(body)}
+
+        if status_code in {401, 403}:
+            raise PermissionError(
+                f"technical probe authentication rejected for {self._bank_name}"
+            )
+        if status_code not in {200, 400, 404, 409, 422}:
+            raise ConnectionError(
+                f"technical probe endpoint returned HTTP {status_code} for {self._bank_name}"
+            )
+
+        ack = (
+            body.get("acknowledgementId")
+            or body.get("acknowledgement_id")
+            or body.get("correlationId")
+            or body.get("correlation_id")
+            or body.get("paymentId")
+            or body.get("payment_id")
+            or probe_id
+        )
+        body_hash = hashlib.sha256(
+            json.dumps(
+                body, sort_keys=True, separators=(",", ":"), default=str
+            ).encode()
+        ).hexdigest()
+        return {
+            "probeId": probe_id,
+            "endpoint": endpoint,
+            "acknowledgementId": str(ack),
+            "technicalStatus": "TECHNICAL_ACCEPTED",
+            "httpStatus": status_code,
+            "negativeAcknowledgement": status_code != 200,
+            "responseHash": body_hash,
+        }
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()

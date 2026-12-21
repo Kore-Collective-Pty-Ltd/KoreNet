@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/korebridge
-  tag: "77.7.7"
+  tag: "77.7.66-sentinel-locktimeout"
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -68,11 +68,14 @@ env:
   - name: Azure__KeyVault__Url
     value: https://koreconfigsa.vault.azure.net/
   - name: MessageBus__ServiceBus__Namespace
-    value: korenet-sbus-alias.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__ServiceBus__TopicName
     value: korenet-events
   - name: Redis__ConnectionString
-    value: korenet-redis.redis.cache.windows.net:6380,ssl=true,abortConnect=false
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Redis__ConnectionString
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: BRIDGE_MODE

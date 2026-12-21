@@ -2,7 +2,7 @@
 """Mint the Kore ID Cards Vault as a locked, zero-balance operational vault.
 
 RB-KORE-ID-CARDS-VAULT-MINT-001. Creates exactly ONE operational vault record
-in the canonical vault tables (public."Vaults" / public."VaultBalances" — the
+in the canonical vault tables (fabric.[Vaults] / fabric.[VaultBalances] — the
 same tables RB-BANK-VAULT-CREATE-001 writes) under a SERIALIZABLE transaction,
 AFTER the compulsory KoreID gate issues the vault's sovereign identity.
 
@@ -19,9 +19,17 @@ import os
 import re
 import sys
 import uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
 
 RUNBOOK_ID = "RB-KORE-ID-CARDS-VAULT-MINT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -59,37 +67,46 @@ FORBIDDEN_PARAMETER_KEYS = {
 VAULT_TYPE_OPERATIONAL = 0  # "standard"
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
-    "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
-    "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
-    "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
-    "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
-    "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
-) VALUES (
-    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
-) ON CONFLICT ("Id") DO NOTHING
+INSERT INTO fabric.[Vaults] (
+    [Id], [OwnerId], [Balance], [VaultType], [OrganizationType],
+    [IsPayLockXVault], [MultiSigThreshold], [AuthorizedSigners],
+    [WeeklyLimit], [DailyLimit], [PerTxLimit], [RegulatoryComplianceLevel],
+    [CreatedAt], [LastModified], [AuditTrail], [IsLocked], [Currency],
+    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags]
+)
+SELECT
+    ?, ?, 0, ?, 0, 0, 1, N'[]', 0, 0, 0, N'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[Vaults] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [Id] = ?
+)
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
-    ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
-ON CONFLICT ("VaultId") DO NOTHING
+INSERT INTO fabric.[VaultBalances]
+    ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+SELECT ?, ?, 0, 0, SYSUTCDATETIME()
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[VaultBalances] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [VaultId] = ?
+)
 """
 
 EXISTING_SQL = r"""
-SELECT "Id" FROM public."Vaults"
- WHERE "VaultName" = %s OR %s = ANY("IntegrationTags")
- ORDER BY "CreatedAt" LIMIT 1
+SELECT TOP 1 v.[Id]
+  FROM fabric.[Vaults] v
+ WHERE v.[VaultName] = ?
+    OR v.[IntegrationTags] LIKE N'%' + ? + N'%'
+ ORDER BY v.[CreatedAt]
 """
 
 VERIFY_SQL = r"""
-SELECT v."Balance", v."IsLocked", v."Currency", v."DailyLimit", v."PerTxLimit",
-       v."WeeklyLimit", b."AvailableBalance", b."ReservedBalance"
-  FROM public."Vaults" v
-  JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
- WHERE v."Id" = %s
+SELECT v.[Balance], v.[IsLocked], v.[Currency], v.[DailyLimit], v.[PerTxLimit],
+       v.[WeeklyLimit], b.[AvailableBalance], b.[ReservedBalance]
+  FROM fabric.[Vaults] v
+  JOIN fabric.[VaultBalances] b ON b.[VaultId] = v.[Id]
+ WHERE v.[Id] COLLATE Latin1_General_100_BIN2 = ?
 """
 
 
@@ -117,6 +134,18 @@ def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
 def fail(correlation_id: str, reason: str, **extra: Any) -> None:
     emit("FAILED", correlation_id, reason, **extra)
     raise SystemExit(1)
+
+
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+DATABASE = "KoreNetProd"
+
+
+def connect_sql(raw: str, correlation_id: str):
+    """Open a transactional (autocommit off) Azure SQL connection."""
+    try:
+        return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+    except ImportError as exc:
+        fail(correlation_id, "pyodbc is required", error=str(exc))
 
 
 def parse_parameters(correlation_id: str) -> dict[str, Any]:
@@ -178,13 +207,17 @@ def resolve_currency(parameters: dict[str, Any], correlation_id: str) -> str:
 
     proposal_path = REPO_ROOT / PROPOSAL_REF
     if not proposal_path.is_file():
-        fail(correlation_id, "provisioning proposal not found", proposalRef=PROPOSAL_REF)
+        fail(
+            correlation_id, "provisioning proposal not found", proposalRef=PROPOSAL_REF
+        )
     try:
         import yaml
 
         proposal = yaml.safe_load(proposal_path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - fail closed on unreadable proposal
-        fail(correlation_id, "provisioning proposal could not be parsed", error=str(exc))
+        fail(
+            correlation_id, "provisioning proposal could not be parsed", error=str(exc)
+        )
     declared = [
         entry
         for entry in (proposal or {}).get("operationalMapping", [])
@@ -266,7 +299,11 @@ def issue_koreid(correlation_id: str, vault_id: str):
             },
         )
     except Exception as exc:  # noqa: BLE001 - fail closed
-        fail(correlation_id, "KoreID gate failed — vault must not mint without receipt", error=str(exc))
+        fail(
+            correlation_id,
+            "KoreID gate failed — vault must not mint without receipt",
+            error=str(exc),
+        )
     return record.identity_id, record.evidence_path
 
 
@@ -276,21 +313,24 @@ def run() -> None:
     should_execute = validate_gate(parameters, correlation_id)
     currency = resolve_currency(parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt(SQL_ENV_VAR)
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
-    try:
-        import psycopg2
-    except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, f"{SQL_ENV_VAR} is required")
+    if re.match(r"(?i)^\s*postgres(ql)?://", connection_string):
+        fail(
+            correlation_id,
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired",
+        )
+
+    from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
     kore_tag = f"koreid:{KORE_ID}"
-    with psycopg2.connect(connection_string) as connection:
-        connection.set_session(
-            isolation_level="SERIALIZABLE", readonly=not should_execute
-        )
+    with closing(
+        connect_sql(connection_string, correlation_id)
+    ) as connection, connection:
         with connection.cursor() as cursor:
-            cursor.execute(EXISTING_SQL, (VAULT_NAME, kore_tag))
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+            cursor.execute(EXISTING_SQL, (VAULT_NAME, '"' + kore_tag + '"'))
             existing = cursor.fetchone()
 
             if not should_execute:
@@ -348,6 +388,7 @@ def run() -> None:
                 "locked",
                 kore_tag,
             ]
+            require_autonomy(cursor, "kore_id_cards_vault_mint", dialect="mssql")
             cursor.execute(
                 INSERT_VAULT_SQL,
                 (
@@ -357,14 +398,15 @@ def run() -> None:
                     audit,
                     currency,
                     VAULT_NAME,
-                    tags,
+                    json.dumps(tags, separators=(",", ":")),
+                    vault_id,
                 ),
             )
             if cursor.rowcount != 1:
                 connection.rollback()
                 fail(correlation_id, "vault insert did not affect exactly one row")
 
-            cursor.execute(INSERT_BALANCE_SQL, (vault_id, currency))
+            cursor.execute(INSERT_BALANCE_SQL, (vault_id, currency, vault_id))
             if cursor.rowcount != 1:
                 connection.rollback()
                 fail(correlation_id, "balance insert did not affect exactly one row")

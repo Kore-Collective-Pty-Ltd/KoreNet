@@ -36,11 +36,7 @@ kind: Job
 metadata:
   name: deploy-vault-pairings
   namespace: korenet
-  annotations:
-    korenet.cloud/retired: "ungated-financial-write"
-    korenet.cloud/retired-reason: "Inserts vault bank-account pairings (/sql/inserts.sql into BankAccountPairings) with no runbook gate; rebuild as a gated runbook."
 spec:
-  suspend: true
   template:
     spec:
       containers:

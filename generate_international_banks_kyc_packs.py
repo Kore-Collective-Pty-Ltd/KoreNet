@@ -48,7 +48,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 from PIL import Image as PILImage, ImageDraw, ImageFont
 
 
@@ -281,7 +281,7 @@ INTERNATIONAL_BANKS = {
         "operational_balance": Decimal("1000000000"),  # 1B ZAR
         "ssi_account": "0510010762490660",
         "ssi_number": "SSI-SBZA-KORE-COLLECTIVE-1762490660",
-        "vostro_account": "STANDARD-BANK-VOSTRO-421058796",
+        "vostro_account": "",
         # Vault
         "vault_id": "STANDARD-BANK-SOVEREIGN-VAULT",
         "vault_name": "Standard Bank Sovereign Treasury Vault - Kore Collective",

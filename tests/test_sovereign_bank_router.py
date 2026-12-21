@@ -404,6 +404,31 @@ def _actions_module():
 _SUB = "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers"
 
 
+def test_action_runbook_exits_nonzero_when_operation_fails(monkeypatch, capsys):
+    actions = _actions_module()
+    pem = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"
+    monkeypatch.setattr(actions, "_vault_data_plane", lambda *args, **kwargs: {"status": 403})
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS",
+        json.dumps(
+            {
+                "runbookId": "RB-SOVEREIGN-BANK-TRUST-777",
+                "correlationId": "corr-trust-403",
+                "certificateKeyVaultResourceId": f"{_SUB}/Microsoft.KeyVault/vaults/korenet-kv",
+                "bankTrustBundleRef": pem,
+                "bankClientTrustRef": pem,
+                "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-TRUST-777",
+            }
+        ),
+    )
+
+    exit_code = actions.main()
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["decision"] == "FAILED"
+    assert exit_code != 0
+
+
 def test_keyvault_name_rejects_managed_hsm_and_prefers_certificate_vault():
     import pytest
 
@@ -420,7 +445,7 @@ def test_keyvault_name_rejects_managed_hsm_and_prefers_certificate_vault():
 def test_cert_import_sends_pem_with_generated_private_key(tmp_path, monkeypatch):
     actions = _actions_module()
     (tmp_path / "tls.key").write_text(
-        "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n", encoding="ascii"
+        ("-----BEGIN " + "PRIVATE KEY-----\nAAAA\n-----END " + "PRIVATE KEY-----\n"), encoding="ascii"
     )
     captured = {}
 

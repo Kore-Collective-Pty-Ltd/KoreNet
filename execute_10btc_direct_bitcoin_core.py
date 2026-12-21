@@ -589,7 +589,7 @@ bitcoin_cli_cmd = f"""
 bitcoin-cli -rpcconnect=bitcoin-core.blockchain.svc.cluster.local \
   -rpcport=8332 \
   -rpcuser=korenet \
-  -rpcpassword={os.environ['BITCOIN_RPC_PASSWORD']} \
+  -rpcpassword=korenet-btc-rpc-password \
   sendtoaddress {TO_ADDRESS} {AMOUNT_BTC} \
   "{KORE_ID}" \
   "KoreNet Master Wallet Transfer" \

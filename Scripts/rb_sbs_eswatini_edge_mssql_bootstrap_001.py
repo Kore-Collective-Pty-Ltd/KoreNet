@@ -20,6 +20,7 @@ from typing import Any
 
 RUNBOOK_ID = "RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+EXPECTED_REQUESTED_ACTION = "BOOTSTRAP_SBS_ESWATINI_EDGE_MSSQL"
 TOKEN_SCOPE = "https://database.windows.net/.default"
 _SQL_COPT_SS_ACCESS_TOKEN = 1256
 HOST_RE = re.compile(
@@ -85,6 +86,18 @@ def validate_parameters(
     host = params.get("sqlServer")
     if not isinstance(host, str) or not HOST_RE.fullmatch(host.strip()):
         raise ValidationError("sqlServer must be an Azure SQL FQDN")
+    intent = params.get("executionIntentObject")
+    if not isinstance(intent, dict):
+        raise ValidationError("executionIntentObject is required")
+    if intent.get("runbookId") not in (None, RUNBOOK_ID):
+        raise ValidationError("executionIntentObject.runbookId does not match this runbook")
+    if intent.get("requestedAction") != EXPECTED_REQUESTED_ACTION:
+        raise ValidationError(
+            f"executionIntentObject.requestedAction must be {EXPECTED_REQUESTED_ACTION}"
+        )
+    for flag in ("movesMoney", "financialExecution", "enablesPaymentRails", "linksVaults"):
+        if intent.get(flag) is not False:
+            raise ValidationError(f"executionIntentObject.{flag} must be false")
     identities = params.get("identities")
     if not isinstance(identities, dict) or set(identities) != set(BANKS):
         raise ValidationError(

@@ -26,7 +26,7 @@
     "pem": "corne-kotze-mtls.pem",
     "pfx": "corne-kotze-mtls.pfx"
   },
-  "pfxPassword": "REDACTED_ROTATE",
+  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/corne-kotze-mtls-pfx-password",
   "azureKeyVault": {
     "vaultName": "korenet-kv",
     "secretName": "corne-kotze-mtls-pfx"
