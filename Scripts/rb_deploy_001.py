@@ -24,8 +24,9 @@ RUNBOOK_ID = "RB-DEPLOY-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_ACTION = "DEPLOY_KORENET_APIM_PHASE1"
 # Rebind whenever generated/ is regenerated, in the same commit.
+# Helper: python Scripts/rebind_apim_artifact_pin.py
 EXPECTED_ARTIFACT_SHA256 = (
-    "02f547250e8253423f28ff59b6dc84f4c342e75c600604a8a1854df9289f19e0"
+    "550c2efb783daf65591604f19a85ba1fdbead4b8cffba1cb414ecfe1010b79b2"
 )
 
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
