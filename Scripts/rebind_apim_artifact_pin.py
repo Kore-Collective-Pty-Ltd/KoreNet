@@ -56,6 +56,17 @@ def main() -> int:
     RUNBOOK_PATH.write_text(
         pattern.sub(replacement, source, count=1), encoding="utf-8"
     )
+
+    # The pin has a second binding site: the executor registration spec's
+    # immutableScope. The wiring test requires both to agree.
+    spec_path = REPO_ROOT / "config" / "runbooks" / "RB-DEPLOY-001.yaml"
+    spec = spec_path.read_text(encoding="utf-8")
+    spec_new = re.sub(
+        r"artifactSha256: [0-9a-f]{64}", f"artifactSha256: {bundle}", spec, count=1
+    )
+    if spec_new != spec:
+        spec_path.write_text(spec_new, encoding="utf-8")
+        print(f"immutableScope rebound in {spec_path.relative_to(REPO_ROOT)}")
     print(f"pin rebound to {bundle}")
     return 0
 
