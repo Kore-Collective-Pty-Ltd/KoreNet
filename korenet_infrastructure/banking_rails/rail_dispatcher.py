@@ -43,7 +43,6 @@ from .abn_amro_connector import ABNAmroConnector
 from .absa_connector import ABSAConnector
 from .agent_node_connector import AgentNodeConnector, agent_node_url_for
 from .bank_zero_connector import BankZeroConnector
-from .credential_guard import scrub_credential_env
 from .barclays_connector import BarclaysConnector
 from .base import (
     BankingRailConnector,
@@ -61,6 +60,7 @@ from .capitec_connector import CapitecConnector
 from .cibc_connector import CIBCConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
+from .credential_guard import scrub_credential_env
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
 from .deutsche_bank_connector import DeutscheBankConnector
@@ -71,6 +71,7 @@ from .hsbc_canada_connector import HSBCCanadaConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
+from .korenet_sa_connector import KoreNetSAConnector
 from .national_bank_connector import NationalBankConnector
 from .nedbank_connector import NedbankConnector
 from .pnc_connector import PNCConnector
@@ -204,6 +205,17 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "agent_node_slug": "stanlib",
         "api_base_url": "https://api.stanlib.com/open-banking/v1",
     },
+    # KoreNet's own synthetic sender BIC — not a bank. Resolves to
+    # KoreNetSAConnector, which submits SA domestic rails to the KoreNet API
+    # (service-JWT auth). No agent_node_slug: there is no bank agent node for
+    # KoreNet itself, so agent-node transport requests fail closed.
+    "KORENETZAXXX": {
+        "name": "KoreNet SA Settlement Hub",
+        "branch": "",
+        "connector": "KoreNetSAConnector",
+        "status": "INTEGRATION_READY",
+        "api_base_url": "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1",
+    },
 }
 
 # Per-bank environment-variable prefix for connector credentials. Dedicated
@@ -221,6 +233,7 @@ SA_BANK_ENV_PREFIX: Dict[str, str] = {
     "CBZAZAJJ": "TYME_BANK",
     "ZERMZAJJ": "BANK_ZERO",
     "SANLZAJJ": "STANLIB",
+    "KORENETZAXXX": "KORENET_SA",
 }
 
 
@@ -527,6 +540,12 @@ class RailDispatcher:
             elif bic == "ZERMZAJJ":
                 factory = lambda: BankZeroConnector(
                     rail_type=BankingRailType.SAMOS_RTGS
+                )
+            elif bic == "KORENETZAXXX":
+                factory = lambda: KoreNetSAConnector(
+                    bank_name=info["name"],
+                    bic=bic,
+                    rail_type=BankingRailType.RTC,
                 )
             else:
                 factory = lambda bic=bic, info=info: SARailConnector(
