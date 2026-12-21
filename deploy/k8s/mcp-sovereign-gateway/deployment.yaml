@@ -58,6 +58,10 @@ spec:
                   name: korenet-native-routing-9ded84f7c6ff
                   key: policy.json
                   optional: false
+            - name: NODEDESK_ISSUER_PEM
+              value: /mnt/node-desk-trust/issuer.pem
+            - name: NODEDESK_PASSPORT_STATE
+              value: /mnt/node-desk-passports/state.json
             - name: MCP_HTTP_ENABLED
               value: "true"
             # Enable only after the ingress has verified session affinity.
@@ -207,6 +211,12 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:
+            - name: node-desk-trust
+              mountPath: /mnt/node-desk-trust
+              readOnly: true
+            - name: node-desk-passports
+              mountPath: /mnt/node-desk-passports
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: nodedesk-crossings
@@ -215,6 +225,21 @@ spec:
               mountPath: /mnt/bob-read-mtls
               readOnly: true
       volumes:
+        # Allow status/readiness without the issuer. All mutations deny on missing or stale state.
+        - name: node-desk-trust
+          secret:
+            secretName: korenet-nodedesk-passport-trust
+            optional: true
+            items:
+              - key: issuer.pem
+                path: issuer.pem
+        - name: node-desk-passports
+          secret:
+            secretName: korenet-nodedesk-passport-state
+            optional: true
+            items:
+              - key: state.json
+                path: state.json
         - name: tmp
           emptyDir: {}
         - name: nodedesk-crossings
