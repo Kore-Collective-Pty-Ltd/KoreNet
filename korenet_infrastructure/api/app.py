@@ -74162,13 +74162,23 @@ def sovereign_uetr_dashboard():
     return _sovereign_uetr_tracker.get_dashboard()
 
 
-@app.get("/sovereign/ledger")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. Sovereign ledger and
+# pipeline surfaces expose treasury/payment orchestration and must never be
+# served without an authenticated, permission-checked principal.
+_sov_auth = app.state.auth_middleware
+
+_SOV_READ_DEPS = [Depends(_sov_auth.require_permission("payment:read"))]
+_SOV_WRITE_DEPS = [Depends(_sov_auth.require_permission("payment:create"))]
+
+
+@app.get("/sovereign/ledger", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger():
     """List all ledger entries — immutable, globally synced."""
     return [e.to_dict() for e in _sovereign_ledger_sync.list_all()]
 
 
-@app.get("/sovereign/ledger/{country_iso2}")
+@app.get("/sovereign/ledger/{country_iso2}", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger_by_country(country_iso2: str):
     """Get ledger entries for a specific country."""
     return [
@@ -74177,25 +74187,25 @@ def sovereign_ledger_by_country(country_iso2: str):
     ]
 
 
-@app.post("/sovereign/ledger/sync")
+@app.post("/sovereign/ledger/sync", dependencies=_SOV_WRITE_DEPS)
 def sovereign_ledger_sync():
     """Trigger global ledger synchronization."""
     return _sovereign_ledger_sync.sync_all()
 
 
-@app.get("/sovereign/ledger-dashboard")
+@app.get("/sovereign/ledger-dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger_dashboard():
     """Get global ledger sync dashboard."""
     return _sovereign_ledger_sync.get_dashboard()
 
 
-@app.get("/sovereign/broadcasts")
+@app.get("/sovereign/broadcasts", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcasts():
     """List all broadcast messages."""
     return [b.to_dict() for b in _sovereign_broadcast_engine.list_all()]
 
 
-@app.get("/sovereign/broadcasts/{country_iso2}")
+@app.get("/sovereign/broadcasts/{country_iso2}", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcasts_by_country(country_iso2: str):
     """Get broadcasts for a specific country."""
     return [
@@ -74204,85 +74214,85 @@ def sovereign_broadcasts_by_country(country_iso2: str):
     ]
 
 
-@app.get("/sovereign/broadcast-dashboard")
+@app.get("/sovereign/broadcast-dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcast_dashboard():
     """Get broadcast engine dashboard."""
     return _sovereign_broadcast_engine.get_dashboard()
 
 
-@app.post("/sovereign/pipeline/run")
+@app.post("/sovereign/pipeline/run", dependencies=_SOV_WRITE_DEPS)
 def sovereign_pipeline_run():
     """Run the full Africa orchestration pipeline (all 11 phases)."""
     return _africa_pipeline.run_full_pipeline()
 
 
-@app.get("/sovereign/pipeline/dashboard")
+@app.get("/sovereign/pipeline/dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_pipeline_dashboard():
     """Get Africa orchestration pipeline dashboard."""
     return _africa_pipeline.get_dashboard()
 
 
-@app.post("/sovereign/pipeline/pre-genesis")
+@app.post("/sovereign/pipeline/pre-genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_pre_genesis():
     """Run Pre-Genesis phase only."""
     return _africa_pipeline.pre_genesis.run()
 
 
-@app.post("/sovereign/pipeline/genesis")
+@app.post("/sovereign/pipeline/genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_genesis():
     """Run Genesis phase for Africa."""
     return _africa_pipeline.genesis.run()
 
 
-@app.post("/sovereign/pipeline/global-sync")
+@app.post("/sovereign/pipeline/global-sync", dependencies=_SOV_WRITE_DEPS)
 def sovereign_global_sync():
     """Run Global Merge & Sync Orchestrator."""
     return _africa_pipeline.global_sync.run()
 
 
-@app.post("/sovereign/pipeline/post-genesis")
+@app.post("/sovereign/pipeline/post-genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_post_genesis():
     """Run Post-Genesis phase."""
     return _africa_pipeline.post_genesis.run()
 
 
-@app.post("/sovereign/pipeline/omnivision")
+@app.post("/sovereign/pipeline/omnivision", dependencies=_SOV_WRITE_DEPS)
 def sovereign_omnivision():
     """Activate OmniVision GodMode."""
     return _africa_pipeline.omnivision.activate()
 
 
-@app.post("/sovereign/pipeline/celestial-release")
+@app.post("/sovereign/pipeline/celestial-release", dependencies=_SOV_WRITE_DEPS)
 def sovereign_celestial_release():
     """Execute Celestial Genesis Global Release."""
     return _africa_pipeline.celestial.release()
 
 
-@app.post("/sovereign/pipeline/repair")
+@app.post("/sovereign/pipeline/repair", dependencies=_SOV_WRITE_DEPS)
 def sovereign_repair():
     """Run Repair All."""
     return _africa_pipeline.repair.repair_all()
 
 
-@app.post("/sovereign/pipeline/remediate-sweep")
+@app.post("/sovereign/pipeline/remediate-sweep", dependencies=_SOV_WRITE_DEPS)
 def sovereign_remediate_sweep():
     """Run Remediate All & Sweep."""
     return _africa_pipeline.remediation.remediate_and_sweep()
 
 
-@app.post("/sovereign/pipeline/force-local-post")
+@app.post("/sovereign/pipeline/force-local-post", dependencies=_SOV_WRITE_DEPS)
 def sovereign_force_local_post():
     """Force Local Post for all nations."""
     return _africa_pipeline.local_post.force_local_post()
 
 
-@app.post("/sovereign/pipeline/bank-slips-gfo")
+@app.post("/sovereign/pipeline/bank-slips-gfo", dependencies=_SOV_WRITE_DEPS)
 def sovereign_bank_slips_gfo():
     """Generate Bank Request Slips & GFO confirmations."""
     return _africa_pipeline.bank_slips.generate_all()
 
 
-@app.post("/sovereign/pipeline/account-orchestrator")
+@app.post("/sovereign/pipeline/account-orchestrator", dependencies=_SOV_WRITE_DEPS)
 def sovereign_account_orchestrator():
     """Run Account Orchestrator — ensure all accounts registered, activated, node-connected."""
     return _africa_pipeline.account_orch.orchestrate()
