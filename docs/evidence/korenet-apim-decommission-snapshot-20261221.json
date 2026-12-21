@@ -1,0 +1,577 @@
+{
+ "apis": [
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/sbc-connectivity",
+   "type": "Microsoft.ApiManagement/service/apis",
+   "name": "sbc-connectivity",
+   "properties": {
+    "displayName": "Bank Gateway \u2014 KoreNet-Sovereign-Bank-Connectivity",
+    "apiRevision": "1",
+    "description": null,
+    "subscriptionRequired": true,
+    "serviceUrl": "https://api.korenet.cloud/api/korenet/orchestrator/sovereign-bank",
+    "backendId": null,
+    "path": "sbc-connectivity",
+    "protocols": [
+     "https"
+    ],
+    "mcpProperties": null,
+    "a2aProperties": null,
+    "isAgent": false,
+    "agent": null,
+    "jsonRpcProperties": null,
+    "authenticationSettings": {
+     "oAuth2": null,
+     "openid": null,
+     "oAuth2AuthenticationSettings": [],
+     "openidAuthenticationSettings": []
+    },
+    "subscriptionKeyParameterNames": {
+     "header": "Ocp-Apim-Subscription-Key",
+     "query": "subscription-key",
+     "bearer": null
+    },
+    "isCurrent": true,
+    "effectivePath": null
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/echo-api",
+   "type": "Microsoft.ApiManagement/service/apis",
+   "name": "echo-api",
+   "properties": {
+    "displayName": "Echo API",
+    "apiRevision": "1",
+    "description": null,
+    "subscriptionRequired": true,
+    "serviceUrl": "https://echo.playground.azure-api.net/api",
+    "backendId": null,
+    "path": "echo",
+    "protocols": [
+     "https"
+    ],
+    "mcpProperties": null,
+    "a2aProperties": null,
+    "isAgent": false,
+    "agent": null,
+    "jsonRpcProperties": null,
+    "authenticationSettings": {
+     "oAuth2": null,
+     "openid": null,
+     "oAuth2AuthenticationSettings": [],
+     "openidAuthenticationSettings": []
+    },
+    "subscriptionKeyParameterNames": {
+     "header": "Ocp-Apim-Subscription-Key",
+     "query": "subscription-key",
+     "bearer": null
+    },
+    "isCurrent": true,
+    "effectivePath": null
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/korenet-settlement-boundary",
+   "type": "Microsoft.ApiManagement/service/apis",
+   "name": "korenet-settlement-boundary",
+   "properties": {
+    "displayName": "KoreNet Settlement Boundary",
+    "apiRevision": "1",
+    "description": "External partner-facing settlement evidence + finality surface. Partner banks submit RTN/USETTL evidence and query finality status; all calls require a fleet JWT (korenet-fleet audience) plus the per-partner LICK HMAC signature.",
+    "subscriptionRequired": true,
+    "serviceUrl": "https://api.korenet.cloud",
+    "backendId": null,
+    "path": "settlement",
+    "protocols": [
+     "https"
+    ],
+    "mcpProperties": null,
+    "a2aProperties": null,
+    "isAgent": false,
+    "agent": null,
+    "jsonRpcProperties": null,
+    "authenticationSettings": {
+     "oAuth2": null,
+     "openid": null,
+     "oAuth2AuthenticationSettings": [],
+     "openidAuthenticationSettings": []
+    },
+    "subscriptionKeyParameterNames": {
+     "header": "Ocp-Apim-Subscription-Key",
+     "query": "subscription-key",
+     "bearer": null
+    },
+    "isCurrent": true,
+    "effectivePath": null
+   }
+  }
+ ],
+ "products": [
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+   "type": "Microsoft.ApiManagement/service/products",
+   "name": "korenet-partners",
+   "properties": {
+    "displayName": "KoreNet Partners",
+    "description": "Partner banks \ufffd settlement boundary access",
+    "terms": null,
+    "subscriptionRequired": true,
+    "approvalRequired": true,
+    "subscriptionsLimit": null,
+    "state": "published",
+    "groups": []
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/starter",
+   "type": "Microsoft.ApiManagement/service/products",
+   "name": "starter",
+   "properties": {
+    "displayName": "Starter",
+    "description": "Subscribers will be able to run 5 calls/minute up to a maximum of 100 calls/week.",
+    "terms": "",
+    "subscriptionRequired": true,
+    "approvalRequired": false,
+    "subscriptionsLimit": 1,
+    "state": "published",
+    "groups": []
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/unlimited",
+   "type": "Microsoft.ApiManagement/service/products",
+   "name": "unlimited",
+   "properties": {
+    "displayName": "Unlimited",
+    "description": "Subscribers have completely unlimited access to the API. Administrator approval is required.",
+    "terms": null,
+    "subscriptionRequired": true,
+    "approvalRequired": true,
+    "subscriptionsLimit": 1,
+    "state": "published",
+    "groups": []
+   }
+  }
+ ],
+ "subscriptions": [
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/6af9b263826889007d070001",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "6af9b263826889007d070001",
+   "properties": {
+    "ownerId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/users/1",
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/starter",
+    "displayName": null,
+    "state": "active",
+    "createdDate": "2026-11-15T13:23:47.163Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/6af9b263826889007d070002",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "6af9b263826889007d070002",
+   "properties": {
+    "ownerId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/users/1",
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/unlimited",
+    "displayName": null,
+    "state": "active",
+    "createdDate": "2026-11-15T13:23:47.19Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/master",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "master",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/",
+    "displayName": "Built-in all-access subscription",
+    "state": "active",
+    "createdDate": "2026-11-15T13:37:49.18Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/6af9b948217d200d6c109775",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "6af9b948217d200d6c109775",
+   "properties": {
+    "ownerId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/users/1",
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": null,
+    "state": "active",
+    "createdDate": "2026-11-15T13:53:12.673Z",
+    "startDate": "2026-11-15T00:00:00Z",
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/smoke-test-sub",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "smoke-test-sub",
+   "properties": {
+    "ownerId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/users/1",
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Smoke test subscription",
+    "state": "active",
+    "createdDate": "2026-11-15T14:11:40.72Z",
+    "startDate": "2026-11-15T00:00:00Z",
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/joint-in-harmony",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "joint-in-harmony",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Joint In Harmony Foundation",
+    "state": "active",
+    "createdDate": "2026-11-15T14:21:43.023Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/afra",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "afra",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "AFRA",
+    "state": "active",
+    "createdDate": "2026-11-15T14:21:43.96Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/acb",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "acb",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "ACB",
+    "state": "active",
+    "createdDate": "2026-11-15T14:21:44.99Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/united-african-kingdom",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "united-african-kingdom",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "United African Kingdom",
+    "state": "active",
+    "createdDate": "2026-11-15T14:21:45.803Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/bangladesh-bank",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "bangladesh-bank",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Bangladesh Bank",
+    "state": "active",
+    "createdDate": "2026-11-15T18:30:24.247Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/bank-of-ceylon-london",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "bank-of-ceylon-london",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Bank of Ceylon (London)",
+    "state": "active",
+    "createdDate": "2026-11-15T18:30:25.893Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/dev-bank-maldives",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "dev-bank-maldives",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Development Bank of Maldives",
+    "state": "active",
+    "createdDate": "2026-11-15T18:30:34.463Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/global-bank-commerce",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "global-bank-commerce",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Global Bank of Commerce",
+    "state": "active",
+    "createdDate": "2026-11-15T18:30:35.323Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/standardbank",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "standardbank",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Standard Bank",
+    "state": "active",
+    "createdDate": "2026-11-15T18:30:36.57Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/abn-amro",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "abn-amro",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "ABN AMRO",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:00.67Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/barclays",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "barclays",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Barclays",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:01.92Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/jpmorgan",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "jpmorgan",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "JPMorgan",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:02.96Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/metrobank",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "metrobank",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Metrobank",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:04.14Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/modhumoti",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "modhumoti",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Modhumoti Bank",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:05.5Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/rbc",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "rbc",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "RBC",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:06.427Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/emirates-islamic",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "emirates-islamic",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "Emirates Islamic",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:07.6Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/ubs",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "ubs",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/products/korenet-partners",
+    "displayName": "UBS",
+    "state": "active",
+    "createdDate": "2026-11-15T18:46:08.967Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  },
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/subscriptions/sbc-connectivity-factory",
+   "type": "Microsoft.ApiManagement/service/subscriptions",
+   "name": "sbc-connectivity-factory",
+   "properties": {
+    "scope": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/sbc-connectivity",
+    "displayName": "SBC Connectivity Factory",
+    "state": "active",
+    "createdDate": "2026-11-30T05:24:09.247Z",
+    "startDate": null,
+    "expirationDate": null,
+    "endDate": null,
+    "notificationDate": null,
+    "stateComment": null,
+    "allowTracing": false
+   }
+  }
+ ],
+ "namedValues": [
+  {
+   "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/namedValues/jwt-signing-key",
+   "type": "Microsoft.ApiManagement/service/namedValues",
+   "name": "jwt-signing-key",
+   "properties": {
+    "displayName": "jwt-signing-key",
+    "keyVault": {
+     "secretIdentifier": "https://koreconfigsa.vault.azure.net/secrets/apim-jwt-signing-key-b64",
+     "identityClientId": null,
+     "lastStatus": {
+      "code": "Success",
+      "timeStampUtc": "2026-12-21T19:28:34.24005Z"
+     }
+    },
+    "tags": null,
+    "secret": true
+   }
+  }
+ ],
+ "policies": {
+  "sbc-connectivity": "{\r\n  \"id\": \"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/sbc-connectivity/policies/policy\",\r\n  \"type\": \"Microsoft.ApiManagement/service/apis/policies\",\r\n  \"name\": \"policy\",\r\n  \"properties\": {\r\n    \"format\": \"xml\",\r\n    \"value\": \"<policies>\\r\\n\\t<inbound>\\r\\n\\t\\t<base />\\r\\n\\t\\t<choose>\\r\\n\\t\\t\\t<when condition=\\\"@(context.Request.Method == &quot;POST&quot; &amp;&amp; context.Request.Url.Path.EndsWith(&quot;/ca-submit&quot;))\\\">\\r\\n\\t\\t\\t\\t<return-response>\\r\\n\\t\\t\\t\\t\\t<set-status code=\\\"202\\\" reason=\\\"Accepted\\\" />\\r\\n\\t\\t\\t\\t\\t<set-header name=\\\"Content-Type\\\" exists-action=\\\"override\\\">\\r\\n\\t\\t\\t\\t\\t\\t<value>application/json</value>\\r\\n\\t\\t\\t\\t\\t</set-header>\\r\\n\\t\\t\\t\\t\\t<set-body>{\\\"status\\\":\\\"CA_PACKAGE_RECEIVED\\\",\\\"channel\\\":\\\"sbc-connectivity-factory\\\"}</set-body>\\r\\n\\t\\t\\t\\t</return-response>\\r\\n\\t\\t\\t</when>\\r\\n\\t\\t</choose>\\r\\n\\t</inbound>\\r\\n\\t<backend>\\r\\n\\t\\t<base />\\r\\n\\t</backend>\\r\\n\\t<outbound>\\r\\n\\t\\t<base />\\r\\n\\t</outbound>\\r\\n\\t<on-error>\\r\\n\\t\\t<base />\\r\\n\\t</on-error>\\r\\n</policies>\"\r\n  }\r\n}",
+  "korenet-settlement-boundary": "{\r\n  \"id\": \"/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod-southafricanorth/providers/Microsoft.ApiManagement/service/korenet-apim/apis/korenet-settlement-boundary/policies/policy\",\r\n  \"type\": \"Microsoft.ApiManagement/service/apis/policies\",\r\n  \"name\": \"policy\",\r\n  \"properties\": {\r\n    \"format\": \"xml\",\r\n    \"value\": \"<policies>\\r\\n\\t<inbound>\\r\\n\\t\\t<base />\\r\\n\\t\\t<!-- Fleet identity: HS256 symmetric key (Common.Fabric JwtValidationOptions \u2014\\r\\n         raw UTF-8 bytes of JWT-SECRET-KEY). Key material lives ONLY in Key Vault:\\r\\n         {{jwt-signing-key}} is an APIM named value backed by\\r\\n         koreconfigsa/apim-jwt-signing-key-b64 (secret, managed-identity read).\\r\\n         Issuer 'korenet.cloud'; audiences accepted: api.korenet.cloud (current\\r\\n         fleet tokens) and korenet-fleet (contract target). -->\\r\\n\\t\\t<validate-jwt header-name=\\\"Authorization\\\" failed-validation-httpcode=\\\"401\\\" failed-validation-error-message=\\\"Missing or invalid fleet JWT\\\" require-scheme=\\\"Bearer\\\" require-signed-tokens=\\\"true\\\">\\r\\n\\t\\t\\t<issuer-signing-keys>\\r\\n\\t\\t\\t\\t<key>{{jwt-signing-key}}</key>\\r\\n\\t\\t\\t</issuer-signing-keys>\\r\\n\\t\\t\\t<issuers>\\r\\n\\t\\t\\t\\t<issuer>korenet.cloud</issuer>\\r\\n\\t\\t\\t</issuers>\\r\\n\\t\\t\\t<required-claims>\\r\\n\\t\\t\\t\\t<claim name=\\\"aud\\\" match=\\\"any\\\" separator=\\\" \\\">\\r\\n\\t\\t\\t\\t\\t<value>api.korenet.cloud</value>\\r\\n\\t\\t\\t\\t\\t<value>korenet-fleet</value>\\r\\n\\t\\t\\t\\t</claim>\\r\\n\\t\\t\\t</required-claims>\\r\\n\\t\\t</validate-jwt>\\r\\n\\t\\t<!-- LICK signature: per-partner HMAC-SHA256, required on every call\\r\\n         (signature/timestamp/nonce must all be present; the backend verifies\\r\\n         the signature value against the partner's Key Vault-derived key). -->\\r\\n\\t\\t<choose>\\r\\n\\t\\t\\t<when condition=\\\"@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Signature&quot;) == null)\\\">\\r\\n\\t\\t\\t\\t<return-response>\\r\\n\\t\\t\\t\\t\\t<set-status code=\\\"401\\\" reason=\\\"Missing LICK signature\\\" />\\r\\n\\t\\t\\t\\t\\t<set-body>{ \\\"statusCode\\\": 401, \\\"message\\\": \\\"Missing LICK signature\\\" }</set-body>\\r\\n\\t\\t\\t\\t</return-response>\\r\\n\\t\\t\\t</when>\\r\\n\\t\\t\\t<when condition=\\\"@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Timestamp&quot;) == null)\\\">\\r\\n\\t\\t\\t\\t<return-response>\\r\\n\\t\\t\\t\\t\\t<set-status code=\\\"401\\\" reason=\\\"Missing LICK timestamp\\\" />\\r\\n\\t\\t\\t\\t\\t<set-body>{ \\\"statusCode\\\": 401, \\\"message\\\": \\\"Missing LICK timestamp\\\" }</set-body>\\r\\n\\t\\t\\t\\t</return-response>\\r\\n\\t\\t\\t</when>\\r\\n\\t\\t\\t<when condition=\\\"@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Nonce&quot;) == null)\\\">\\r\\n\\t\\t\\t\\t<return-response>\\r\\n\\t\\t\\t\\t\\t<set-status code=\\\"401\\\" reason=\\\"Missing LICK nonce\\\" />\\r\\n\\t\\t\\t\\t\\t<set-body>{ \\\"statusCode\\\": 401, \\\"message\\\": \\\"Missing LICK nonce\\\" }</set-body>\\r\\n\\t\\t\\t\\t</return-response>\\r\\n\\t\\t\\t</when>\\r\\n\\t\\t</choose>\\r\\n\\t\\t<!-- Partner rate limit: 120 calls/min per subscription key. -->\\r\\n\\t\\t<rate-limit-by-key calls=\\\"120\\\" renewal-period=\\\"60\\\" counter-key=\\\"@(context.Subscription.Id)\\\" />\\r\\n\\t\\t<set-backend-service base-url=\\\"https://api.korenet.cloud\\\" />\\r\\n\\t</inbound>\\r\\n\\t<backend>\\r\\n\\t\\t<base />\\r\\n\\t</backend>\\r\\n\\t<outbound>\\r\\n\\t\\t<base />\\r\\n\\t</outbound>\\r\\n\\t<on-error>\\r\\n\\t\\t<base />\\r\\n\\t</on-error>\\r\\n</policies>\"\r\n  }\r\n}"
+ }
+}
