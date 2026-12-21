@@ -4862,6 +4862,8 @@ config/runbooks/RB-K777-TREASURY-RESERVE.yaml|config/runbooks/RB-K777-TREASURY-R
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
 release/korenet-777/approval-policy.json|release/korenet-777/approval-policy.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
+release/korenet-777/artifacts/payroll-777-workflow.json|release/korenet-777/artifacts/payroll-777-workflow.json
+release/korenet-777/artifacts/treasury-777-workflow.json|release/korenet-777/artifacts/treasury-777-workflow.json
 config/usettl/pairing-manifests/smbc.json|config/usettl/pairing-manifests/smbc.json
 config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml|config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml
 config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml|config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
