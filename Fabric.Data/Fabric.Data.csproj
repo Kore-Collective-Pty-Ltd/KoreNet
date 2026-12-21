@@ -59,6 +59,10 @@
          and pre-20261005 root migration sets are PostgreSQL-era or parallel legacy series. -->
     <Compile Include="Migrations\20261005092932_SqlServerBaseline*.cs" />
     <Compile Include="Migrations\20261112085320_TransferHolds*.cs" />
+    <Compile Include="Migrations\20261214120000_ModelAuthorityResync*.cs" />
+    <Compile Include="Migrations\20261214173901_TriggerEventIdGuidResync*.cs" />
+    <Compile Include="Migrations\20261219161611_PostResyncModelDrift*.cs" />
+    <Compile Include="Migrations\20261221053000_FabricModelResyncRepair*.cs" />
     <Compile Include="Migrations\FabricDbContextModelSnapshot.cs" />
     <Compile Remove="Migrations\EF\**\*.cs" />
     <Compile Remove="Migrations\SqlServer\**\*.cs" />
