@@ -10,8 +10,8 @@ const root = path.resolve(__dirname, '..');
 process.env.KORENET_NATIVE_POLICY = fs.readFileSync(path.resolve(root, '../../config/native-settlement/native-routing.json'), 'utf8');
 const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodedesk-amount-bearing-'));
 process.env.NODE_DESK_CROSSING_STORE_DIR = storeDir;
-process.env.NODE_DESK_USETTL_DIR = path.join(root, 'config', 'usettl');
-process.env.NODE_DESK_REGISTRY_DIR = path.join(root, 'config', 'usettl', 'pairing-manifests');
+process.env.NODE_DESK_USETTL_DIR = path.join(root, 'dist', 'usettl');
+process.env.NODE_DESK_REGISTRY_DIR = path.join(root, 'dist', 'usettl', 'pairing-manifests');
 
 const {
   loadUsettlRegistry,

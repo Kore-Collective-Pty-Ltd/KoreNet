@@ -4,7 +4,7 @@
   "description": "KoreNet Sovereign Intelligence — ChatGPT-facing MCP plugin fronting the governed sovereign gateway",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/stageUsettl.cjs",
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "lint": "eslint src --ext .ts",

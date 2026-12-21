@@ -61,3 +61,7 @@ TEST_NATIVE_TYPESCRIPT=1 node --test Tools/mcp-sovereign-gateway-server/tests/na
 ```
 
 Each bundle contains an immutable, content-addressed ConfigMap in the workload namespace. Review and commit all three projections together. The required environment reference changes the pod template. Use GitOps with compatible images, server dry-run and a canary. Verify the gateway and both FastAPI deployments return the projected revision and reject disallowed modes. Confirm the installed connector actually advertises the amount-bearing fields. Keep native writes paused during version skew. A missing required ConfigMap prevents new pods from starting. Roll back images and bundles together to the previous reviewed revision and retain its ConfigMaps until rollout verification. Do not replay payments during rollback.
+
+## Registry packaging
+
+From Tools/mcp-sovereign-gateway-server run `npm run build` in a clean repository checkout (or `node scripts/stageUsettl.cjs` before a container-only build). Build the container with that directory as its context. The image requires the staged registry under dist/usettl. CI compares the staged files byte-for-byte with config/usettl and checks the member sets against the envelopes. A missing stage must fail the build. Local registry presence is separate from bank connectivity, production admission and entitlement evidence. Review any membership differences with the live estate before rollout.
