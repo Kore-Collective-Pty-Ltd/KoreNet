@@ -24,7 +24,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ printf "bank-%s-southafricanorth" $.Values.bank.slug | trunc 63 | trimSuffix "-" }}
+                name: {{ printf "bank-%s-%s" $.Values.bank.slug (include "korenet-edge.bankRegion" $) | trunc 63 | trimSuffix "-" }}
                 port:
                   name: http
           {{- end }}
