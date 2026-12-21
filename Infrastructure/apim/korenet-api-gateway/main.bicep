@@ -375,28 +375,240 @@ var ecosystemApiPolicyXml = '''
 </policies>
 '''
 
-var partnerPassThroughPolicyXml = '''
+var partnerSettlementPolicyXml = '''
 <policies>
   <inbound>
     <base />
     <set-header name="X-Correlation-Id" exists-action="skip">
       <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
-    <rewrite-uri template="@(context.Request.Url.Path == &quot;/&quot; ? context.Api.Path : context.Api.Path + context.Request.Url.Path)" copy-unmatched-params="true" />
-    <set-header name="Host" exists-action="override">
-      <value>korenet-apim.azure-api.net</value>
-    </set-header>
-    <set-header name="X-Forwarded-Proto" exists-action="override">
-      <value>https</value>
-    </set-header>
+    <!-- Partner subscription-key compatibility check (native migration N1):
+         Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
+         pipe-delimited in KV-backed secret namedValue partner-settlement-subscription-keys. Per-API lists preserve
+         the korenet-apim product-scoped access matrix exactly. -->
+    <choose>
+      <when condition="@(!{{partner-settlement-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+        <return-response>
+          <set-status code="401" reason="Missing or invalid subscription key" />
+          <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <!-- Fleet identity: HS256 symmetric key, identical contract to korenet-apim.
+         {{jwt-signing-key}} resolves from KV koreconfigsa/apim-jwt-signing-key-b64. -->
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Missing or invalid fleet JWT" require-scheme="Bearer" require-signed-tokens="true">
+      <issuer-signing-keys>
+        <key>{{jwt-signing-key}}</key>
+      </issuer-signing-keys>
+      <issuers>
+        <issuer>korenet.cloud</issuer>
+      </issuers>
+      <required-claims>
+        <claim name="aud" match="any" separator=" ">
+          <value>api.korenet.cloud</value>
+          <value>korenet-fleet</value>
+        </claim>
+      </required-claims>
+    </validate-jwt>
+    <!-- LICK signature: per-partner HMAC-SHA256 headers must all be present;
+         the backend verifies the signature value. -->
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Signature&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK signature" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK signature" }</set-body>
+        </return-response>
+      </when>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Timestamp&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK timestamp" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK timestamp" }</set-body>
+        </return-response>
+      </when>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Nonce&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK nonce" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK nonce" }</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <!-- Partner rate limit: 120 calls/min per subscription key.
+         korenet-apim keyed on context.Subscription.Id; with subscriptionRequired=false
+         the per-partner Ocp-Apim-Subscription-Key header is the equivalent partition
+         (primary/secondary keys of one subscription get independent buckets). -->
+    <rate-limit-by-key calls="120" renewal-period="60" counter-key="@(context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;))" />
   </inbound>
   <backend>
-    <forward-request timeout="120" />
+    <base />
   </backend>
   <outbound>
     <base />
     <set-header name="X-KoreNet-API-Version" exists-action="override">
-      <value>partner-passthrough</value>
+      <value>partner-native</value>
+    </set-header>
+    <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
+      <value>{{korenet-python-runtime-version}}</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
+      <value>true</value>
+    </set-header>
+    <send-request response-variable-name="gatewayErrorRelayResponse">
+      <set-url>{{korenet-error-relay-url}}</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-header name="Accept" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-body>@{
+        var lastError = context.LastError;
+        var relayPayload = new Newtonsoft.Json.Linq.JObject();
+        relayPayload["correlationId"] = context.RequestId.ToString();
+        relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
+        relayPayload["source"] = "apim";
+        relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
+        relayPayload["operationId"] = context.Operation != null ? context.Operation.Id : null;
+        relayPayload["productId"] = context.Product != null ? context.Product.Id : null;
+        relayPayload["statusCode"] = context.Response != null ? context.Response.StatusCode.ToString() : null;
+        if (lastError != null)
+        {
+          var errorDetail = new Newtonsoft.Json.Linq.JObject();
+          errorDetail["source"] = lastError.Source;
+          errorDetail["reason"] = lastError.Reason;
+          errorDetail["message"] = lastError.Message;
+          errorDetail["scope"] = lastError.Scope;
+          relayPayload["lastError"] = errorDetail;
+        }
+        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
+      }</set-body>
+      <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
+    </send-request>
+  </on-error>
+</policies>
+'''
+
+var partnerSbcPolicyXml = '''
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <!-- Partner subscription-key compatibility check (native migration N1):
+         Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
+         pipe-delimited in KV-backed secret namedValue partner-sbc-subscription-keys. Per-API lists preserve
+         the korenet-apim product-scoped access matrix exactly. -->
+    <choose>
+      <when condition="@(!{{partner-sbc-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+        <return-response>
+          <set-status code="401" reason="Missing or invalid subscription key" />
+          <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <!-- SBC Connectivity Factory contract: POST */ca-submit returns a canned
+         202 without touching the backend (parity with korenet-apim). -->
+    <choose>
+      <when condition="@(context.Request.Method == &quot;POST&quot; &amp;&amp; context.Request.Url.Path.EndsWith(&quot;/ca-submit&quot;))">
+        <return-response>
+          <set-status code="202" reason="Accepted" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-body>{"status":"CA_PACKAGE_RECEIVED","channel":"sbc-connectivity-factory"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-KoreNet-API-Version" exists-action="override">
+      <value>partner-native</value>
+    </set-header>
+    <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
+      <value>{{korenet-python-runtime-version}}</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
+      <value>true</value>
+    </set-header>
+    <send-request response-variable-name="gatewayErrorRelayResponse">
+      <set-url>{{korenet-error-relay-url}}</set-url>
+      <set-method>POST</set-method>
+      <set-header name="Content-Type" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-header name="Accept" exists-action="override">
+        <value>application/json</value>
+      </set-header>
+      <set-body>@{
+        var lastError = context.LastError;
+        var relayPayload = new Newtonsoft.Json.Linq.JObject();
+        relayPayload["correlationId"] = context.RequestId.ToString();
+        relayPayload["timestampUtc"] = DateTime.UtcNow.ToString("o");
+        relayPayload["source"] = "apim";
+        relayPayload["apiId"] = context.Api != null ? context.Api.Id : null;
+        relayPayload["operationId"] = context.Operation != null ? context.Operation.Id : null;
+        relayPayload["productId"] = context.Product != null ? context.Product.Id : null;
+        relayPayload["statusCode"] = context.Response != null ? context.Response.StatusCode.ToString() : null;
+        if (lastError != null)
+        {
+          var errorDetail = new Newtonsoft.Json.Linq.JObject();
+          errorDetail["source"] = lastError.Source;
+          errorDetail["reason"] = lastError.Reason;
+          errorDetail["message"] = lastError.Message;
+          errorDetail["scope"] = lastError.Scope;
+          relayPayload["lastError"] = errorDetail;
+        }
+        return relayPayload.ToString(Newtonsoft.Json.Formatting.None);
+      }</set-body>
+      <authentication-managed-identity resource="{{korenet-error-relay-token-resource}}" />
+    </send-request>
+  </on-error>
+</policies>
+'''
+
+var partnerEchoPolicyXml = '''
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <!-- Partner subscription-key compatibility check (native migration N1):
+         Ocp-Apim-Subscription-Key values preserved from korenet-apim, stored
+         pipe-delimited in KV-backed secret namedValue partner-echo-subscription-keys. Per-API lists preserve
+         the korenet-apim product-scoped access matrix exactly. -->
+    <choose>
+      <when condition="@(!{{partner-echo-subscription-keys}}.Contains(&quot;|&quot; + (context.Request.Headers.GetValueOrDefault(&quot;Ocp-Apim-Subscription-Key&quot;) ?? &quot;&quot;) + &quot;|&quot;))">
+        <return-response>
+          <set-status code="401" reason="Missing or invalid subscription key" />
+          <set-body>{ "statusCode": 401, "message": "Missing or invalid subscription key" }</set-body>
+        </return-response>
+      </when>
+    </choose>
+
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-KoreNet-API-Version" exists-action="override">
+      <value>partner-native</value>
     </set-header>
     <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
       <value>{{korenet-python-runtime-version}}</value>
@@ -633,6 +845,54 @@ resource errorRelayTokenResourceValue 'Microsoft.ApiManagement/service/namedValu
       'observability'
     ]
     value: errorRelayTokenResource
+  }
+}
+
+resource jwtSigningKeyNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'jwt-signing-key'
+  properties: {
+    displayName: 'jwt-signing-key'
+    secret: true
+    keyVault: {
+      secretIdentifier: 'https://koreconfigsa.vault.azure.net/secrets/apim-jwt-signing-key-b64'
+    }
+  }
+}
+
+resource partnerSettlementSubscriptionKeysNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'partner-settlement-subscription-keys'
+  properties: {
+    displayName: 'partner-settlement-subscription-keys'
+    secret: true
+    keyVault: {
+      secretIdentifier: 'https://koreconfigsa.vault.azure.net/secrets/apim-settlement-subscription-keys'
+    }
+  }
+}
+
+resource partnerSbcSubscriptionKeysNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'partner-sbc-subscription-keys'
+  properties: {
+    displayName: 'partner-sbc-subscription-keys'
+    secret: true
+    keyVault: {
+      secretIdentifier: 'https://koreconfigsa.vault.azure.net/secrets/apim-sbc-subscription-keys'
+    }
+  }
+}
+
+resource partnerEchoSubscriptionKeysNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'partner-echo-subscription-keys'
+  properties: {
+    displayName: 'partner-echo-subscription-keys'
+    secret: true
+    keyVault: {
+      secretIdentifier: 'https://koreconfigsa.vault.azure.net/secrets/apim-echo-subscription-keys'
+    }
   }
 }
 
@@ -1006,76 +1266,109 @@ var legacyPassThroughPolicyXml = '''
 </policies>
 '''
 
-var partnerPassThroughBackendUrl = 'https://korenet-apim.azure-api.net'
-
-var partnerPassThroughApis = [
+var partnerNativeApis = [
   {
     id: 'partner-settlement-boundary'
     path: 'settlement'
-    displayName: 'Settlement Boundary (partner pass-through to korenet-apim)'
+    displayName: 'Settlement Boundary (partner native - korenet-apim contract preserved)'
+    serviceUrl: 'https://api-origin.korenet.cloud'
+    policyXml: partnerSettlementPolicyXml
   }
   {
     id: 'partner-sbc-connectivity'
     path: 'sbc-connectivity'
-    displayName: 'Bank Gateway — KoreNet-Sovereign-Bank-Connectivity (partner pass-through to korenet-apim)'
+    displayName: 'Bank Gateway - KoreNet-Sovereign-Bank-Connectivity (partner native)'
+    serviceUrl: 'https://api-origin.korenet.cloud/api/korenet/orchestrator/sovereign-bank'
+    policyXml: partnerSbcPolicyXml
   }
   {
     id: 'partner-echo'
     path: 'echo'
-    displayName: 'Echo API (partner pass-through to korenet-apim)'
+    displayName: 'Echo API (partner native)'
+    serviceUrl: 'https://echo.playground.azure-api.net/api'
+    policyXml: partnerEchoPolicyXml
   }
 ]
 
-var partnerOperationMatrix = [for i in range(0, length(partnerPassThroughApis) * length(operationMethods)): {
-  apiIndex: i / length(operationMethods)
-  method: operationMethods[i % length(operationMethods)]
-}]
+var partnerWildcardMethods = [
+  'DELETE'
+  'GET'
+  'HEAD'
+  'OPTIONS'
+  'PATCH'
+  'POST'
+  'PUT'
+]
 
-resource partnerApis 'Microsoft.ApiManagement/service/apis@2024-05-01' = [for api in partnerPassThroughApis: {
+var partnerWildcardSpecsSettlement = [for method in partnerWildcardMethods: {
+  apiIndex: 0
+  name: 'wildcard-${toLower(method)}'
+  method: method
+  urlTemplate: '/*'
+}]
+var partnerWildcardSpecsSbc = [for method in partnerWildcardMethods: {
+  apiIndex: 1
+  name: 'wildcard-${toLower(method)}'
+  method: method
+  urlTemplate: '/*'
+}]
+var partnerWildcardSpecsEcho = [for method in partnerWildcardMethods: {
+  apiIndex: 2
+  name: 'wildcard-${toLower(method)}'
+  method: method
+  urlTemplate: '/*'
+}]
+var partnerOperationSpecs = concat(partnerWildcardSpecsSettlement, partnerWildcardSpecsSbc, partnerWildcardSpecsEcho)
+
+resource partnerApis 'Microsoft.ApiManagement/service/apis@2024-05-01' = [for api in partnerNativeApis: {
   parent: apiManagement
   name: api.id
   properties: {
-    apiRevision: '1'
-    apiRevisionDescription: 'M02 Phase 4 partner pass-through: proxies to korenet-apim so partner Ocp-Apim-Subscription-Key values, fleet JWT and LICK enforcement remain unchanged until native partner re-keying.'
+    apiRevision: '2'
+    apiRevisionDescription: 'M02 native partner migration: korenet-apim contract (subscription keys, fleet JWT, LICK, rate limits, ca-submit intercept) enforced natively on apim-korenet-premium. Backends point at api-origin.korenet.cloud / echo.playground.azure-api.net.'
     apiType: 'http'
-    description: 'Partner-facing pass-through to korenet-apim during the M02 gateway.korenet.cloud cutover.'
+    description: 'Partner-facing native API - preserves the korenet-apim settlement boundary, SBC connectivity and echo contracts including existing Ocp-Apim-Subscription-Key values.'
     displayName: api.displayName
     path: api.path
     protocols: [
       'https'
     ]
-    serviceUrl: partnerPassThroughBackendUrl
+    serviceUrl: api.serviceUrl
     subscriptionRequired: false
   }
 }]
 
-resource partnerOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01' = [for operation in partnerOperationMatrix: {
+resource partnerOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01' = [for (operation, specIndex) in partnerOperationSpecs: {
   parent: partnerApis[operation.apiIndex]
-  name: 'wildcard-${toLower(operation.method)}'
+  name: operation.name
   properties: {
-    displayName: 'Wildcard ${operation.method}'
-    description: 'Partner pass-through ${operation.method} operation.'
+    displayName: '${operation.method} /*'
+    description: 'Partner wildcard operation ${operation.method} /* - per-API policy enforces the korenet-apim contract (subscription key, JWT, LICK, ca-submit intercept).'
     method: operation.method
-    urlTemplate: '/*'
+    urlTemplate: operation.urlTemplate
   }
 }]
 
-resource partnerPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = [for (api, apiIndex) in partnerPassThroughApis: {
+resource partnerPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = [for (api, apiIndex) in partnerNativeApis: {
   parent: partnerApis[apiIndex]
   name: 'policy'
   properties: {
     format: 'rawxml'
-    value: partnerPassThroughPolicyXml
+    value: api.policyXml
   }
   dependsOn: [
     pythonVersion
     errorRelayUrlValue
     errorRelayTokenResourceValue
+    jwtSigningKeyNamedValue
+    partnerSettlementSubscriptionKeysNamedValue
+    partnerSbcSubscriptionKeysNamedValue
+    partnerEchoSubscriptionKeysNamedValue
     partnerOperations
   ]
 }]
 
-resource partnerDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01' = [for (api, apiIndex) in partnerPassThroughApis: {
+resource partnerDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01' = [for (api, apiIndex) in partnerNativeApis: {
   parent: partnerApis[apiIndex]
   name: 'applicationinsights'
   properties: {
@@ -1257,7 +1550,7 @@ resource legacyDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@202
 
 output apiManagementResourceId string = apiManagement.id
 output gatewayUrl string = apiManagement.properties.gatewayUrl
-output partnerPassThroughApiCount int = length(partnerPassThroughApis)
+output partnerNativeApiCount int = length(partnerNativeApis)
 output legacyPassThroughApiCount int = length(legacyPassThroughApis)
 output versionedApiPath string = '/${apiPath}/${apiVersion}'
 output v13ApiPathOutput string = '/${v13ApiPath}'
