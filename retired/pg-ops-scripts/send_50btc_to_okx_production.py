@@ -48,6 +48,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -698,6 +699,7 @@ def execute_btc_transfer_via_api(from_vault, to_address, amount_btc):
         return {"success": False, "error": str(e)}
 
 def update_vault_balance(vault_id, amount_deducted):
+    require_autonomy(cursor, 'send_50btc_to_okx_production')
     """Update vault balance in database"""
     try:
         result = _w12_run([

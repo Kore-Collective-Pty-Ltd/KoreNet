@@ -182,6 +182,7 @@ def run() -> None:
         sys.path.insert(0, repo_root)
     try:
         from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        from korenet_infrastructure.gates.autonomy_latch import require_autonomy
     except ImportError as exc:
         fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
 
@@ -290,6 +291,7 @@ def run() -> None:
         new_audit = json.dumps(events, separators=(",", ":"))
 
         famt = float(amount)
+        require_autonomy(cursor, "bank_vault_activate", dialect="mssql")
         cursor.execute(UPDATE_VAULT_SQL, (famt, famt, famt, new_audit, vault_id))
         if cursor.rowcount != 1:
             connection.rollback()

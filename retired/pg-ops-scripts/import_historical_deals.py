@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # W17-TRUTH: asserted payment/settlement statuses in operator/report
-# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED â€” this
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
@@ -66,6 +66,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 try:
     import psycopg2
@@ -147,6 +148,7 @@ class HistoricalDealImporter:
         return True
         
     def upsert_treasury_transfer(self, record: Dict) -> bool:
+        require_autonomy(cursor, 'import_historical_deals')
         """
         Upsert a treasury transfer record (idempotent)
         

@@ -12,6 +12,7 @@ import json
 import os
 import uuid
 import sys
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 PAYMENTS_FILE = "/tmp/global_payments_data.json"
 
@@ -25,6 +26,7 @@ DATABASE_URL = os.environ.get(
 
 
 async def main():
+    require_autonomy(cursor, 'import_payments_direct')
     import asyncpg  # available in CRM pod
 
     print("=== Direct CRM Payment Import ===")
@@ -56,7 +58,7 @@ async def main():
 
         for i, p in enumerate(payments):
             try:
-                # ── 1. Upsert beneficiary ──────────────────────────────────
+                # â”€â”€ 1. Upsert beneficiary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 ben_name = (p.get("beneficiary_name") or p.get("name") or "Unknown").strip()
                 acct     = (p.get("account_number") or "").strip()
                 swift    = (p.get("swift_code") or "").strip()
@@ -91,7 +93,7 @@ async def main():
                     )
                     ben_created += 1
 
-                # ── 2. Upsert payment ──────────────────────────────────────
+                # â”€â”€ 2. Upsert payment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 source  = p.get("source_script") or ""
                 ref_base = source.replace("execute_", "").replace(".py", "").upper()[:80]
                 pay_ref = f"IMPORT-{ref_base or ben_key[:40]}-{i+1}"

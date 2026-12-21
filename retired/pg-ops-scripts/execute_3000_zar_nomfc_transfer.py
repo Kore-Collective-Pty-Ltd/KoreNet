@@ -53,6 +53,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -264,6 +265,7 @@ def execute_nomfc_capitec_transfer():
 
 
 def execute_sql_fallback():
+    require_autonomy(cursor, 'execute_3000_zar_nomfc_transfer')
     """Execute transfer via SQL as fallback"""
     print(f"\n{'=' * 80}")
     print("🔄 EXECUTING SQL FALLBACK TRANSFER")

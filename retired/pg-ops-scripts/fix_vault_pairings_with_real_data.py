@@ -8,17 +8,18 @@ import os
 from datetime import datetime
 
 import psycopg2
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 USERNAME = os.getenv("KORENET_DB_USER") or os.getenv("KORENET_PG_USER")
 if not USERNAME:
     raise RuntimeError(
-        "KORENET_DB_USER (or KORENET_PG_USER) env var is required — "
+        "KORENET_DB_USER (or KORENET_PG_USER) env var is required â€” "
         "no hardcoded user fallback permitted (W26)."
     )
 PASSWORD = os.getenv("KORENET_DB_PASSWORD") or os.getenv("KORENET_PG_PASSWORD")
 if not PASSWORD:
     raise RuntimeError(
-        "KORENET_DB_PASSWORD (or KORENET_PG_PASSWORD) env var is required — "
+        "KORENET_DB_PASSWORD (or KORENET_PG_PASSWORD) env var is required â€” "
         "no hardcoded password fallback permitted (W26)."
     )
 DATABASE = os.getenv("KORENET_DB_NAME", "korenet_fabric")
@@ -26,7 +27,7 @@ PORT = int(os.getenv("KORENET_DB_PORT", "5432"))
 HOST = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")
 
 # ---------------------------------------------------------------------------
-# REGION_MAP — expanded to cover all institutional banks, not just Investec
+# REGION_MAP â€” expanded to cover all institutional banks, not just Investec
 # branches.  Each region key maps to the correct bank and SWIFT for that
 # jurisdiction so vault pairings reference the right nostro counterparty.
 # ---------------------------------------------------------------------------
@@ -157,10 +158,10 @@ def connect_to_database():
             connect_timeout=30,
             sslmode="require",
         )
-        print(f"✓ Successfully connected to {HOST}")
+        print(f"âœ“ Successfully connected to {HOST}")
         return conn
     except Exception as e:
-        print(f"✗ Failed to connect: {e}")
+        print(f"âœ— Failed to connect: {e}")
         return None
 
 
@@ -186,6 +187,7 @@ def _build_nostro_reference(bank_name, account_number):
 
 
 def main():
+    require_autonomy(cursor, 'fix_vault_pairings_with_real_data')
     print("=" * 60)
     print("Fixing Vault Pairing Data with Real Regional Information")
     print("=" * 60)
@@ -193,11 +195,11 @@ def main():
 
     print("Loading account data...")
     accounts = load_account_data()
-    print(f"✓ Loaded {len(accounts)} accounts")
+    print(f"âœ“ Loaded {len(accounts)} accounts")
 
     print("Loading vault data...")
     vaults = load_vault_data()
-    print(f"✓ Loaded {len(vaults)} vault pairings")
+    print(f"âœ“ Loaded {len(vaults)} vault pairings")
 
     account_map = {}
     for acc in accounts:
@@ -212,7 +214,7 @@ def main():
                 "accountId": result.get("accountId", ""),
             }
 
-    print(f"✓ Mapped {len(account_map)} accounts")
+    print(f"âœ“ Mapped {len(account_map)} accounts")
     print()
 
     conn = connect_to_database()
@@ -224,7 +226,7 @@ def main():
     print("Clearing existing vault pairings...")
     cursor.execute('DELETE FROM "BankAccountPairings";')
     conn.commit()
-    print("✓ Cleared existing data")
+    print("âœ“ Cleared existing data")
     print()
 
     print("Inserting corrected vault pairings...")
@@ -303,12 +305,12 @@ def main():
 
         inserted += 1
         print(
-            f"  ✓ {entity_name} ({account_number}): {regional_data['jurisdiction']} / {regional_data['swift']}"
+            f"  âœ“ {entity_name} ({account_number}): {regional_data['jurisdiction']} / {regional_data['swift']}"
         )
 
     conn.commit()
     print()
-    print(f"✓ Inserted {inserted} corrected vault pairings")
+    print(f"âœ“ Inserted {inserted} corrected vault pairings")
 
     print()
     print("Verifying corrected data...")

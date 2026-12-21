@@ -43,6 +43,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -468,6 +469,7 @@ class VaultCreator:
             return False, str(e)
     
     def create_vault(self, vault_config: Dict[str, Any]) -> bool:
+        require_autonomy(cursor, 'create_vaults_direct_db')
         """Create a single vault in the database"""
         vault_id = vault_config['id']
         print(f"\n{'='*80}")

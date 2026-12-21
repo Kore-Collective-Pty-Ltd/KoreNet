@@ -59,6 +59,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -311,6 +312,7 @@ def generate_txhash():
 
 
 def execute_transfer():
+    require_autonomy(cursor, 'execute_2500btc_server_side')
     """Execute 2500 BTC transfer from Sohar bank vault"""
     print("=" * 80)
     print("2500 BTC TRANSFER - PRODUCTION SERVER-SIDE EXECUTION")

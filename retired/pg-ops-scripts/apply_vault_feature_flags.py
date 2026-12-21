@@ -46,6 +46,7 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -571,6 +572,7 @@ def get_desired_flags(vault: Dict[str, Any], config: Dict[str, Any]) -> Optional
     return None
 
 def create_bank_pairing(vault: Dict[str, Any], flags: Dict[str, bool], config: Dict[str, Any], dry_run: bool = False) -> tuple[bool, str]:
+    require_autonomy(cursor, 'apply_vault_feature_flags')
     """Create bank account pairing with feature flags"""
     vault_id = vault["vault_id"]
     

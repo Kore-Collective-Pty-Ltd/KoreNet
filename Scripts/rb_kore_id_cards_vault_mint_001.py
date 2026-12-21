@@ -313,6 +313,8 @@ def run() -> None:
             "connection string is not an Azure SQL connection string; PostgreSQL is retired",
         )
 
+    from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
     kore_tag = f"koreid:{KORE_ID}"
     with closing(connect_sql(connection_string, correlation_id)) as connection, connection:
         with connection.cursor() as cursor:
@@ -375,6 +377,7 @@ def run() -> None:
                 "locked",
                 kore_tag,
             ]
+            require_autonomy(cursor, "kore_id_cards_vault_mint", dialect="mssql")
             cursor.execute(
                 INSERT_VAULT_SQL,
                 (

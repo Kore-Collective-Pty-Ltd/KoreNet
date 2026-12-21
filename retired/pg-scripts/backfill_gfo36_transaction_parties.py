@@ -23,6 +23,7 @@ from gfo36_transaction_parties import (  # noqa: E402
     transaction_column_values,
     transaction_data_payload,
 )
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _PG_SECRET_KEYS = (
     "KORENET_PG_CONNECTION_STRING",
@@ -78,6 +79,7 @@ def _resolve_pg() -> str:
 
 
 def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
+    require_autonomy(cursor, 'backfill_gfo36_transaction_parties')
     from korenet_infrastructure.persistence.sync_ledger_schema import (
         pyodbc_connect,
         sync_ledger_database_name,

@@ -13,6 +13,7 @@ import sys
 from datetime import datetime, timezone
 
 import psycopg2
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 RUNBOOK_ID = "RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001"
 VAULT_ID = "FNB-ZAR-VAULT-TREASURY-627921"
@@ -60,6 +61,7 @@ def connect_postgres(raw: str):
 
 
 def main() -> None:
+    require_autonomy(cursor, 'rb_fnb_kore_collective_account_pair_sync_001')
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     intent = parameters.get("executionIntentObject") or {}
     expected = {
