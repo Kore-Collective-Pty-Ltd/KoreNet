@@ -147,11 +147,6 @@ EF_PROJECTS = [
         "context": "EscrowDbContext",
     },
     {
-        "id": "efcore-fabricdbcontext",
-        "rel_path": "Fabric.Data/Fabric.Data.csproj",
-        "context": "FabricDbContext",
-    },
-    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
@@ -285,6 +280,10 @@ EF_PROJECTS = [
 
 # Directories holding EF migrations that intentionally have no entry above.
 EF_PROJECTS_EXEMPT = {
+    # Fabric drift is real production schema/history divergence. FabricDbContext
+    # is bulk-migrated only by the dedicated remediation program documented in
+    # docs/architecture/fabric-dbcontext-drift-remediation.md, never this runner.
+    "Fabric.Data",
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
@@ -331,24 +330,27 @@ EF_PROJECTS_EXEMPT = {
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
-SQL_MIGRATION_SOURCES = [
-    "ops/scripts",
-    "db/migrations",
-    "symbolic/migrations",
-    "Fabric.Data/Migrations",
-    "korenet_infrastructure/scripts",
-    "ops/db",
-    "artifacts/genesis_preprep",
-    "KoreNet.Governance/Migrations",
-    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
-    "Infrastructure/k8s/migrations",
-    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
-]
+SQL_MIGRATION_SOURCES = []
 
 # SQL migration directories deliberately not scanned, each with the reason. Nothing may
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # Former raw-script inventory. It mixed PostgreSQL DDL, Fabric-owned schema,
+    # arbitrary operations orchestrators and card/payment business mutations;
+    # unordered bulk execution would violate the additive-only production rail,
+    # so nothing here is executed by this runner.
+    "ops/scripts": "mixed PostgreSQL/operations script inventory - deferred; additive-only production rail forbids unordered bulk execution",
+    "db/migrations": "mixed-dialect migration inventory - deferred pending per-source ownership review",
+    "symbolic/migrations": "unowned migration scripts - deferred pending ownership review",
+    "Fabric.Data/Migrations": "Fabric-owned schema under the dedicated drift remediation program (docs/architecture/fabric-dbcontext-drift-remediation.md); never bulk-executed",
+    "korenet_infrastructure/scripts": "infrastructure script inventory - deferred pending ownership review",
+    "ops/db": "operations database scripts - deferred pending ownership review",
+    "artifacts/genesis_preprep": "generated pre-prep artifacts, not migration sources - deferred",
+    "KoreNet.Governance/Migrations": "governance schema owned by KoreNet.Governance deployment - deferred",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations": "payment business mutations owned by the Payments.SA service deployment; excluded from unordered bulk execution",
+    "Infrastructure/k8s/migrations": "infrastructure-owned k8s migration scripts - deferred",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "sentinel worker schema owned by its service deployment - deferred",
     # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
     # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
     # path owns its ordering and execution.
@@ -1639,6 +1641,28 @@ def reconcile_ef_migration_history(
         result["historyTable"] = f"{history_schema}.{history_table}"
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
+        planned_ids = {mig["id"] for mig in plan}
+        first_unverified = next(
+            (
+                mig
+                for mig in migrations
+                if mig["id"] not in applied and mig["id"] not in planned_ids
+            ),
+            None,
+        )
+        if first_unverified is not None:
+            result["firstUnverifiedMigration"] = first_unverified["id"]
+            missing_tables = [
+                table
+                for table in first_unverified["tables"]
+                if table not in existing
+            ]
+            result["missingTables"] = missing_tables
+            result["firstUnverifiedReason"] = (
+                "created tables missing from live schema"
+                if missing_tables
+                else "migration creates no verifiable tables"
+            )
         if not plan:
             result["reason"] = "no verifiable drifted migration prefix found"
             log.warning(
@@ -1702,6 +1726,7 @@ def _generate_ef_idempotent_script(
         context,
         "--output",
         out_file,
+        "--no-build",
     ]
     try:
         proc = subprocess.run(
@@ -1957,7 +1982,7 @@ def execute_ef_migrations(
                     context,
                     "--output-dir",
                     out_dir,
-
+                    "--no-build",
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
