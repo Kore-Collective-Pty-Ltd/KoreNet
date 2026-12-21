@@ -1,5 +1,5 @@
 -- Insert Tyme card into production database using correct PascalCase table names
--- Card: 4847956084075078, Vault: 550e8400-e29b-41d4-a716-446655440000
+-- Card: 484795XXXXXX5078, Vault: 550e8400-e29b-41d4-a716-446655440000
 
 -- Insert card record
 INSERT INTO "CardRecords" (
@@ -35,7 +35,7 @@ INSERT INTO "CardRecords" (
     true,
     NOW(),
     NOW(),
-    '{"provider":"TymeBank","cardholderName":"Bryan Maiden","expiryDate":"08/28","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct"}'
+    '{"provider":"TymeBank","cardholderName":"Bryan Maiden","expiryDate":"[REDACTED]","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct"}'
 ) ON CONFLICT ("Id") DO UPDATE SET
     "CardLast4" = '5078',
     "CardNetwork" = 'TymeBank',
@@ -45,7 +45,7 @@ INSERT INTO "CardRecords" (
     "AvailableBalance" = 5000000.00,
     "IsActive" = true,
     "LastModified" = NOW(),
-    "AuditTrail" = '{"provider":"TymeBank","cardholderName":"Bryan Maiden","expiryDate":"08/28","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct"}';
+    "AuditTrail" = '{"provider":"TymeBank","cardholderName":"Bryan Maiden","expiryDate":"[REDACTED]","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct"}';
 
 -- Insert card-vault pairing
 INSERT INTO "CardVaultPairings" (

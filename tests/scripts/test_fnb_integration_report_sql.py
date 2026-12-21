@@ -11,6 +11,7 @@ import re
 import sys
 
 import pytest
+from Scripts.guards.check_no_postgres import FORBIDDEN_PYTHON_DRIVER
 from _fnb_sql_fakes import (
     POSTGRES_DIALECT_MARKERS,
     SCRIPTS,
@@ -120,7 +121,7 @@ def fake_sql(monkeypatch):
 def test_source_has_no_postgres_persistence() -> None:
     source = (SCRIPTS / "fnb_integration_report.py").read_text(encoding="utf-8")
     for marker in (
-        "psycopg",
+        FORBIDDEN_PYTHON_DRIVER,
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "pg_indexes",

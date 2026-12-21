@@ -3,7 +3,7 @@ name: FAB-AE Fab Ae Rail Agent
 description: Read-only First Abu Dhabi Bank PJSC (NBADAEAA) payment rail channel readiness and prepared-file evidence — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance

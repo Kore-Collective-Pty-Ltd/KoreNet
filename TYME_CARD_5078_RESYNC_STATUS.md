@@ -1,9 +1,9 @@
 # TymeBank Card 5078 - Resync and Initialization Status
 
 ## Card Details
-- **Card Number**: ****5078 (4847956084075078)
-- **Expiry**: 08/28
-- **CVV**: 711
+- **Card Number**: ****5078 (484795XXXXXX5078)
+- **Expiry**: [REDACTED]
+- **CVV**: [REDACTED]
 - **Card Holder**: KORE COLLECTIVE
 - **Card Type**: Visa (TymeBank/Morrison)
 - **Vault ID**: 550e8400-e29b-41d4-a716-446655440000
@@ -46,7 +46,7 @@ service CardOperations {
 ### Option 1: gRPC Client via grpcurl
 ```bash
 grpcurl -d '{
-  "card_number": "4847956084075078",
+  "card_number": "484795XXXXXX5078",
   "vault_id": "550e8400-e29b-41d4-a716-446655440000",
   "sync_to_master_vault": true,
   "sync_to_ull": true,

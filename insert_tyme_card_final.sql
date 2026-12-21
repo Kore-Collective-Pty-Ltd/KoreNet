@@ -1,5 +1,5 @@
 -- Insert Tyme card into production database with correct schema
--- Card: 4847956084075078, Vault: 550e8400-e29b-41d4-a716-446655440000
+-- Card: 484795XXXXXX5078, Vault: 550e8400-e29b-41d4-a716-446655440000
 
 -- Insert card record with correct column names
 INSERT INTO "CardRecords" (
@@ -20,7 +20,7 @@ INSERT INTO "CardRecords" (
     updated_at
 ) VALUES (
     'cc521f3a-77a3-434c-80c7-13174fa91b2d'::uuid,
-    '4847956084075078',
+    '484795XXXXXX5078',
     'Bryan Maiden',
     'Active',
     'TymeBank',
@@ -31,7 +31,7 @@ INSERT INTO "CardRecords" (
     5000000.00,
     'ZAR',
     '{"threeDSecureEnabled":true,"contactlessEnabled":true,"onlineTransactionsEnabled":true,"internationalTransactionsEnabled":true,"atmWithdrawalsEnabled":true,"ledgerSyncEnabled":true,"balanceSyncEnabled":true}'::jsonb,
-    '{"provider":"TymeBank","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","cardNumberHash":"WYgDgGfzAQFh9SI57Xx1zBzna1tY8vKBZhx6kErcV/c=","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct","expiryDate":"08/28","cvv":"***"}'::jsonb,
+    '{"provider":"TymeBank","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","cardNumberHash":"WYgDgGfzAQFh9SI57Xx1zBzna1tY8vKBZhx6kErcV/c=","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct","expiryDate":"[REDACTED]","cvv":"***"}'::jsonb,
     NOW(),
     NOW()
 ) ON CONFLICT (card_number) DO UPDATE SET
@@ -40,7 +40,7 @@ INSERT INTO "CardRecords" (
     issuer = 'TymeBank',
     card_type = 'TymeBank Debit',
     available_balance = 5000000.00,
-    metadata = '{"provider":"TymeBank","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","cardNumberHash":"WYgDgGfzAQFh9SI57Xx1zBzna1tY8vKBZhx6kErcV/c=","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct","expiryDate":"08/28","cvv":"***"}'::jsonb,
+    metadata = '{"provider":"TymeBank","bankAccount":"53000838161","threeDSecurePhone":"+27738555959","cardNumberHash":"WYgDgGfzAQFh9SI57Xx1zBzna1tY8vKBZhx6kErcV/c=","pairedAt":"2025-10-29T01:56:00Z","pairedBy":"database-direct","expiryDate":"[REDACTED]","cvv":"***"}'::jsonb,
     updated_at = NOW();
 
 -- Insert card-vault pairing with correct column names
@@ -77,7 +77,7 @@ SELECT
     card_id, card_number, card_holder_name, issuer, card_type, 
     available_balance, currency, card_status
 FROM "CardRecords" 
-WHERE card_number = '4847956084075078';
+WHERE card_number = '484795XXXXXX5078';
 
 SELECT 
     pairing_id, card_id, vault_id, vault_account_number, 

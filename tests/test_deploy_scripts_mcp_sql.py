@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from Scripts.guards.check_no_postgres import LEGACY_DATABASE_PORT
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEPLOY_FLEET = REPO_ROOT / "Scripts" / "deploy" / "deploy-mcp-fleet.sh"
@@ -97,7 +98,7 @@ def test_embedded_mcp_sql_contract_rejects_wrong_port(verify_text: str, tmp_path
     pytest.importorskip("yaml")
     bad = tmp_path / "service.yaml"
     bad.write_text(
-        (MCP_SQL_DIR / "service.yaml").read_text(encoding="utf-8").replace("port: 8080", "port: 5432"),
+        (MCP_SQL_DIR / "service.yaml").read_text(encoding="utf-8").replace("port: 8080", f"port: {LEGACY_DATABASE_PORT}"),
         encoding="utf-8",
     )
     result = subprocess.run(

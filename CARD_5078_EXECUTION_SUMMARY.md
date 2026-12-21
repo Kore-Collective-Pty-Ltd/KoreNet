@@ -6,9 +6,9 @@
 **Session**: baa741d63bfb4e1ab89f450ae17d6d6f
 
 ## Card Details
-- **Card Number**: ****5078 (4847956084075078)
-- **Expiry**: 08/28
-- **CVV**: 711
+- **Card Number**: ****5078 (484795XXXXXX5078)
+- **Expiry**: [REDACTED]
+- **CVV**: [REDACTED]
 - **Card Holder**: KORE COLLECTIVE
 - **Card Type**: Visa (TymeBank/Morrison)
 - **Vault ID**: 550e8400-e29b-41d4-a716-446655440000

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from Scripts.guards.check_no_postgres import FORBIDDEN_PYTHON_DRIVER
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "Scripts" / "apply_bank_rail_migration.py"
@@ -117,7 +118,7 @@ def _wire(monkeypatch, mod, db):
 
 def test_no_postgres_driver_or_secret_reference():
     text = SCRIPT.read_text(encoding="utf-8")
-    assert "psycopg" not in text
+    assert FORBIDDEN_PYTHON_DRIVER not in text
     assert "mcp-postgres-db" not in text
     assert "POSTGRES_CONNECTION_STRING" not in text
     assert "to_regclass" not in text and "pg_indexes" not in text

@@ -3,7 +3,7 @@ name: DIB-AE Dib Ae Edge Agent
 description: Read-only Dubai Islamic Bank PJSC (DUIBAEAD) edge/transport reachability, certificate and egress-pin integrity — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance
