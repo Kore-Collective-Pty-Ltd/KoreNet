@@ -49,7 +49,7 @@ echo ">> 1. MCP Server Fleet (17 servers)"
 MCP_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle postgres redis fabric-proxy
+  ull koreoracle sql redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
 )
 
@@ -99,7 +99,7 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-  "deploy/k8s/mcp-postgres-crm/ingress.yaml"
+  "deploy/k8s/mcp-sql-crm/ingress.yaml"
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 
@@ -135,7 +135,15 @@ for doc in docs:
         # Documented exemption: ingress deliberately serves callers that cannot
         # present client certs (e.g. Graph webhook, ChatGPT MCP plugin bearer).
         continue
-    if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
+    verify_client = ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client")
+    if verify_client == "optional":
+        # Owner-directed posture (PR #9398): client certs verified when
+        # presented but not required — callers authenticate upstream
+        # (Entra bearer / plugin auth). Must be documented per-ingress.
+        if ann.get("korenet.cloud/mtls-mode") != "optional":
+            bad.append(f"{ns}/{name}: verify-client=optional without korenet.cloud/mtls-mode=optional annotation")
+            continue
+    elif verify_client != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
         continue
     secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
