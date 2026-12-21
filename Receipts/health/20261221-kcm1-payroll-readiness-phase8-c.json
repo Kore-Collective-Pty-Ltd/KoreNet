@@ -1,0 +1,70 @@
+{
+  "runbookId": "RB-KCM1-PAYROLL-READINESS-001",
+  "mode": "READINESS_VERIFICATION_ONLY",
+  "moneyMoved": false,
+  "payrollExecuted": false,
+  "correlationId": "phase8-crm-funding-repair-20261221",
+  "ranAt": "2026-12-21T03:00:55.630132+00:00",
+  "verdict": "PASS",
+  "blockingDependencies": [],
+  "dependencies": {
+    "kcm1-health": {
+      "readyCondition": "KCM1 reachable AND not returning 503",
+      "status": "READY",
+      "detail": "GET https://kcm1.korenet.cloud/health -> 200",
+      "stopOnFailure": true
+    },
+    "payroll-dependency": {
+      "readyCondition": "KCM1 payroll dependency check passes OR approved contingency exists",
+      "status": "READY",
+      "detail": "5/5 CRM payroll probes returned 200 JSON",
+      "stopOnFailure": true
+    },
+    "payroll-package": {
+      "readyCondition": "payroll package/paperwork prepared and validated; taxes calculated/pending",
+      "status": "READY",
+      "detail": "payroll_config_locked=True",
+      "stopOnFailure": true
+    },
+    "employee-records": {
+      "readyCondition": "employee record checker passes for the payroll set",
+      "status": "READY",
+      "detail": "302 active CRM payroll employee record(s)",
+      "stopOnFailure": true
+    },
+    "benefits-links": {
+      "readyCondition": "benefits link checker passes; benefits verified before payroll",
+      "status": "READY",
+      "detail": "29 active CRM benefit scheme(s)",
+      "stopOnFailure": true
+    },
+    "insurance-verification": {
+      "readyCondition": "insurance verified before payroll where applicable",
+      "status": "READY",
+      "detail": "insurance scheme present in benefits summary",
+      "stopOnFailure": true
+    },
+    "mailer-readiness": {
+      "readyCondition": "mailer readiness validated before payroll communication",
+      "status": "READY",
+      "detail": "302 provisioned, 0 pending in CRM M365 status",
+      "stopOnFailure": true
+    },
+    "audit-receipt-chain": {
+      "readyCondition": "audit, receipts, and correlation IDs generated for payroll workflow records",
+      "status": "READY",
+      "detail": "4 CRM payroll run audit record(s) retained",
+      "stopOnFailure": true
+    },
+    "fabric-reporting-backend": {
+      "readyCondition": "Fabric reporting backbone verified when relied upon",
+      "status": "NOT_EVALUATED",
+      "detail": "no unauthenticated Fabric health probe configured; warn-only per spec",
+      "stopOnFailure": false
+    }
+  },
+  "stopCondition": {
+    "kcm1UnavailableOr503": false,
+    "rule": "KCM1 unavailable or 503 => payroll readiness BLOCKED until restore or approved contingency"
+  }
+}
