@@ -18,10 +18,10 @@ namespace KoreNet.API.Controllers
     public class FabricUllController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
-        private readonly Common.Fabric.Services.IKoreIdService _koreIdService;
+        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
         private readonly ILogger<FabricUllController> _logger;
 
-        public FabricUllController(FabricDbContext dbContext, Common.Fabric.Services.IKoreIdService koreIdService, ILogger<FabricUllController> logger)
+        public FabricUllController(FabricDbContext dbContext, global::Common.Fabric.Services.IKoreIdService koreIdService, ILogger<FabricUllController> logger)
         {
             _dbContext = dbContext;
             _koreIdService = koreIdService;
