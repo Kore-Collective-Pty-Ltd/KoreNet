@@ -3832,3 +3832,24 @@ usettl-control-plane:
   memberRegistrySecret:
     name: ""
     key: members.json
+tenant-provisioning:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
