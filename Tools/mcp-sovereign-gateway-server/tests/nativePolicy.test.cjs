@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const source = fs.readFileSync(path.resolve(__dirname, '../../../config/usettl/native-routing.json'), 'utf8');
+const source = fs.readFileSync(path.resolve(__dirname, '../../../config/native-settlement/native-routing.json'), 'utf8');
 const { nativeCrossingArgs, nativePolicyStatus } = require(
   process.env.TEST_NATIVE_TYPESCRIPT ? '../src/nativePolicy.ts' : '../dist/nativePolicy.js'
 );

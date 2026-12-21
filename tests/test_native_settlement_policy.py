@@ -16,7 +16,7 @@ from unified_settlement import korenet_wiring
 from unified_settlement.native_policy import NativePolicyError, resolve_native_route
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "config/usettl/native-routing.json"
+SOURCE = ROOT / "config/native-settlement/native-routing.json"
 BASE = "/api/unified-settlement"
 
 

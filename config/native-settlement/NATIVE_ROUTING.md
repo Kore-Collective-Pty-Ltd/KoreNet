@@ -1,6 +1,6 @@
 # Native routing control plane
 
-Edit `config/usettl/native-routing.json` through Git review. Each installed system has an ID, kind, aliases, adapter binding, scope and enabled flag. Names are case insensitive and spaces, underscores and hyphens are equivalent. A definition by itself permits no combination. A request needs all three enabled components and an exact network, pipeline, engine and mode row in `allowedCombinations`. Empty lists deny all. Wildcards, extra keys, arbitrary adapters and bank aliases are invalid. To add another supported mode, review a separate full row for that mode. Additional systems require a tested adapter in both consumers.
+Edit `config/native-settlement/native-routing.json` through Git review. Each installed system has an ID, kind, aliases, adapter binding, scope and enabled flag. Names are case insensitive and spaces, underscores and hyphens are equivalent. A definition by itself permits no combination. A request needs all three enabled components and an exact network, pipeline, engine and mode row in `allowedCombinations`. Empty lists deny all. Wildcards, extra keys, arbitrary adapters and bank aliases are invalid. To add another supported mode, review a separate full row for that mode. Additional systems require a tested adapter in both consumers.
 
 ## Agent contract
 
@@ -33,8 +33,8 @@ Use the intersection of a verified principal's mandate and this allowlist. A fut
 Run from repository root with the existing FastAPI dependencies, PyYAML and Node 24.
 
 ```sh
-python config/usettl/render_native_routing.py
-python config/usettl/render_native_routing.py --check
+python config/native-settlement/render_native_routing.py
+python config/native-settlement/render_native_routing.py --check
 python -m unittest discover -s tests -p test_native_settlement_policy.py
 TEST_NATIVE_TYPESCRIPT=1 node --test Tools/mcp-sovereign-gateway-server/tests/nativePolicy.test.cjs
 ```
