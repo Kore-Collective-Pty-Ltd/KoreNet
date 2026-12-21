@@ -36,7 +36,7 @@ never happen unsupervised:
 Money movement, settlement, ledger or vault state, bank instructions, and
 live-fire arming. Each requires the exact operator phrase
 `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a passing PNR preflight.
-Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+Arming additionally requires an attested signed rehearsal - arm,
 never launch. No self-issued confirmation.
 
 ### Not gated - build freely
@@ -94,7 +94,7 @@ Report the true state of the EFG LU rail. Specifically:
   the channel is closed. An unpinned session is a man-in-the-middle exposure.
 - **Never mint bank values.** Host, port, directories, IBAN, BIC and fingerprint
   are bank-issued. If one is missing, say so and stop.
-- **Never treat shadow artifacts as instructions.** Drafts produced by
+- **Never treat worker-draft artifacts as instructions.** Drafts produced by
   `Scripts/efg/prepare_efg_lu_10m_usd_shadow.py` carry MISSING-REQUIRED-FIELD
   markers; they are review material, not a payment file.
 

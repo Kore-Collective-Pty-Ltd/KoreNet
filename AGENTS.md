@@ -236,7 +236,7 @@ hardcoded in manifests, code, or env values.
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
-| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Shadow-mode liquidity monitoring and rebalancing proposals |
+| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Liquidity monitoring and rebalancing proposals |
 | Liquidity Oracle Agent | `.github/agents/liquidity-oracle-agent.agent.md` | Read-only liquidity, reserves, market, and provenance intelligence |
 | Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
@@ -271,7 +271,7 @@ provisioned live identity. They do not count toward the 56-agent production quor
 |---|---|---|
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
-| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; read-only evidence mode only |
 | Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
 | Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
@@ -742,14 +742,14 @@ and emits an event carrying `correlationId` / `causationId` / `timestampUtc` /
 |---|---|---|---|
 | `memory-mcp` | 9116 | HIGH | Knowledge Memory Fabric (episodic/semantic/procedural/economic/collective); pgvector recall, confidence, reinforcement, lineage, immutable audit anchors |
 | `genesis-mcp` | 9117 | HIGH | Genesis Block 07 canonical truth anchoring over an immutable SHA-256 hash chain; snapshots, provenance, chain verification |
-| `economic-brain-mcp` | 9118 | HIGH | SHADOW-MODE monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
+| `economic-brain-mcp` | 9118 | HIGH | reasoning-only monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
 | `dream-mcp` | 9119 | MEDIUM | Recursive vector-memory evolution over the Memory Fabric; decay/reinforce/distill/train; `dryRun`-default |
 | `coordinator-mcp` | 9120 | HIGH | Fleet cognition: capability directory, task board (atomic claim), load-aware routing, quorum voting |
 | `knowledge-graph-mcp` | 9121 | MEDIUM | Entity/relation graph; recursive traversal + shortest-path; soft-delete only |
 | `presence-mcp` | 9122 | MEDIUM | Real-time fleet awareness: heartbeats, attention, environment, situational snapshot |
 | `intent-mcp` | 9123 | MEDIUM | Intent modelling: declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed) |
 | `sovereign-signing-mcp` | 9124 | CRITICAL | Quantum-resistant hybrid signing (LICK HMAC-SHA256 + Ed25519, PQC-pluggable); keys Key Vault-backed, anti-replay; errors → `korenet-vault-errors` |
-| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; shadow/compute, no execution |
+| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; compute-only, no execution |
 
 ### Tool posture summary
 
@@ -762,7 +762,7 @@ READ  : memory_search / memory_get / memory_recent / memory_lineage / memory_sta
 WRITE : genesis_anchor / genesis_snapshot                                    (append-only immutable)
 READ  : genesis_verifyChain / genesis_getAnchor / genesis_listAnchors / genesis_getProvenance / genesis_getRoot
 
-# Economic Brain MCP — SHADOW-MODE reasoning (no execution surface)
+# Economic Brain MCP — reasoning-only (no execution surface)
 WRITE : econ_recordSignal (+ analyses persisted by the reasoning tools)
 READ  : econ_getSignals / econ_analyzeLiquidity / econ_simulatePolicy / econ_optimizeCapital / econ_reasonCorridor / econ_getAnalyses
 
@@ -791,7 +791,7 @@ SIGN  : sign_lick / sign_hybrid
 VERIFY: verify_lick / verify_hybrid
 READ  : sign_getIdentity
 
-# Simulation MCP — deterministic counterfactual engine (shadow/compute only)
+# Simulation MCP — deterministic counterfactual engine (compute only)
 WRITE : sim_defineScenario / sim_run                     (scenario + run persistence; NOT financial)
 READ  : sim_runAdHoc / sim_compare / sim_getScenario / sim_listScenarios / sim_getRuns
 ```
