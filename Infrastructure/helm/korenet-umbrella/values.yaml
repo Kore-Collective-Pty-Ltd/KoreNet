@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 10
 ufg:
   enabled: true
@@ -2967,7 +2967,7 @@ migrationRunnerCron:
   suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261220-c417dded-v2"
+    tag: "20261221-d712b5d1-fabricrepair"
 
 workflow-job:
   enabled: true
@@ -3555,7 +3555,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
     digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-    tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
+    tag: "77.7.7"
     pullPolicy: Always
   serviceAccount:
     create: false
@@ -3832,24 +3832,3 @@ usettl-control-plane:
   memberRegistrySecret:
     name: ""
     key: members.json
-tenant-provisioning:
-  enabled: true
-
-tenant-identity:
-  enabled: true
-
-module-registry:
-  enabled: true
-
-reporting-platform:
-  enabled: true
-
-sentinel-chat:
-  enabled: true
-
-teams-integration:
-  enabled: true
-
-sre-monitoring:
-  enabled: true
-
