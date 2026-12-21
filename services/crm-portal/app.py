@@ -16827,12 +16827,20 @@ _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 # denominated and best-funded first. Deterministic; no updated_at lottery.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
+    "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "
     "WHERE v.status='ACTIVE' "
-    "AND v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT','VAULT_PAYROLL') "
+    "AND ("
+    "v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') "
+    "OR ("
+    "v.vault_type='VAULT_PAYROLL' "
+    "AND i.status='ACTIVE' "
+    "AND (i.instrument_type LIKE 'CARD_%' "
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING'))"
+    ")"
+    ") "
     "ORDER BY "
-    "CASE WHEN v.vault_type='VAULT_PAYROLL' THEN 0 ELSE 1 END, "
-    "CASE WHEN UPPER(v.currency)='USD' THEN 0 ELSE 1 END, "
-    "v.balance DESC NULLS LAST, v.updated_at DESC NULLS LAST, v.created_at DESC "
+    "CASE WHEN v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') THEN 0 ELSE 1 END, "
+    "v.updated_at DESC NULLS LAST, v.created_at DESC "
     "LIMIT 1"
 )
 

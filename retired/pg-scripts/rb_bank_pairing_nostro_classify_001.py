@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # W17-TRUTH: asserted payment/settlement statuses in operator/report
-# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED â€” this
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
@@ -16,12 +16,15 @@ because pairings carrying `AccountNumber = 'PENDING-ASSIGNMENT'` normalise to
 zero digits and cross-join every zero-digit link row, which manufactures a false
 multi-role match. Rows that cannot be derived are left untyped and reported.
 """
+
 import json
 import os
 import sys
 from datetime import datetime, timezone
 
 import psycopg2
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 RUNBOOK_ID = "RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"
 REQUESTED_ACTION = "CLASSIFY_UNTYPED_NOSTRO_BANK_PAIRINGS"
@@ -67,6 +70,7 @@ UNTYPED_NOSTRO = (
 
 
 def main() -> None:
+    require_autonomy(cursor, "rb_bank_pairing_nostro_classify_001")
     if os.environ.get("RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY") == "true":
         fail("runbook is disabled by RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY")
 
