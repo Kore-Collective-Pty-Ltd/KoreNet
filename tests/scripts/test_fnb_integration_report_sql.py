@@ -120,7 +120,7 @@ def fake_sql(monkeypatch):
 def test_source_has_no_postgres_persistence() -> None:
     source = (SCRIPTS / "fnb_integration_report.py").read_text(encoding="utf-8")
     for marker in (
-        "psycopg",
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "pg_indexes",

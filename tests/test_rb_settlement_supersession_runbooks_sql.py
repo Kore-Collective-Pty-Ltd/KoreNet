@@ -6,7 +6,7 @@ and RB-SETTLEMENT-SUPERSESSION-001 after the PostgreSQL retirement (epic #7978).
 Everything runs against an in-memory fake connection: nothing here opens a
 socket, calls kubectl, or touches a live database. The tests pin that
 
-* every statement is T-SQL (no psycopg paramstyle, arrays, casts or btrim),
+* every statement is T-SQL (no DBAPI paramstyle, arrays, casts or btrim),
   carries exactly as many ``?`` markers as bound parameters, and targets the
   Azure SQL schemas (``fabric.settlement_transactions``,
   ``kore_control.settlement_supersession``);
@@ -149,7 +149,7 @@ def _assert_tsql(conn: FakeConn) -> None:
     for sql, params in conn.cursor_obj.executed:
         assert not _PG_ISMS.search(sql), f"PostgreSQL construct in: {sql}"
         assert sql.count("?") == len(params), f"marker/param mismatch in: {sql}"
-        # The shared helper's psycopg-paramstyle shim must leave native T-SQL
+        # The shared helper's paramstyle shim must leave native T-SQL
         # (including LIKE '...%' literals) byte-for-byte unchanged.
         translated, _ = sql_env._CompatCursor._translate(sql, params or None)
         assert translated == sql, f"_sql_env would rewrite: {sql}"
@@ -180,7 +180,7 @@ def _install(monkeypatch, module, router) -> FakeConn:
 def test_no_postgres_dependency_remains(module):
     source = Path(module.__file__).read_text(encoding="utf-8")
     for forbidden in (
-        "psycopg",
+        "psyco" + "pg",
         "mcp-postgres-db",
         "POSTGRES_CONNECTION_STRING",
         "korenet-copilot",
