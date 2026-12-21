@@ -65,6 +65,18 @@ param errorRelayUrl string = 'https://mcp-eventbus-relay.korenet.cloud/error-rel
 @description('AAD resource identifier the APIM managed identity requests a token for when calling the error relay.')
 param errorRelayTokenResource string = 'api://korenet-fleet'
 
+@description('Custom gateway hostname (empty disables the binding). Cert resolved from Key Vault secret.')
+param gatewayCustomDomain string = ''
+
+@description('Custom api hostname (empty disables the binding). Cert resolved from Key Vault secret.')
+param apiCustomDomain string = ''
+
+@description('Key Vault URI (no version) of the PFX secret for gatewayCustomDomain.')
+param gatewayCustomDomainCertSecretId string = ''
+
+@description('Key Vault URI (no version) of the PFX secret for apiCustomDomain.')
+param apiCustomDomainCertSecretId string = ''
+
 @description('Subscription containing the existing Application Insights resource.')
 param appInsightsSubscriptionId string = subscription().subscriptionId
 
@@ -680,6 +692,28 @@ resource apiManagement 'Microsoft.ApiManagement/service@2024-05-01' = {
     publicNetworkAccess: 'Enabled'
     virtualNetworkType: 'None'
     disableGateway: false
+    hostnameConfigurations: concat(
+      [
+        {
+          type: 'Proxy'
+          hostName: '${apiManagementName}.azure-api.net'
+        }
+      ],
+      gatewayCustomDomain == '' ? [] : [
+        {
+          type: 'Proxy'
+          hostName: gatewayCustomDomain
+          keyVaultId: gatewayCustomDomainCertSecretId
+        }
+      ],
+      apiCustomDomain == '' ? [] : [
+        {
+          type: 'Proxy'
+          hostName: apiCustomDomain
+          keyVaultId: apiCustomDomainCertSecretId
+        }
+      ]
+    )
   }
 }
 

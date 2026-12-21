@@ -73,6 +73,18 @@
     },
     "errorRelayTokenResource": {
       "value": "api://korenet-fleet"
+    },
+    "gatewayCustomDomain": {
+      "value": "gateway.korenet.cloud"
+    },
+    "apiCustomDomain": {
+      "value": "api.korenet.cloud"
+    },
+    "gatewayCustomDomainCertSecretId": {
+      "value": "https://koreconfigsa.vault.azure.net/secrets/apim-gateway-korenet-cloud-cert"
+    },
+    "apiCustomDomainCertSecretId": {
+      "value": "https://koreconfigsa.vault.azure.net/secrets/apim-wildcard-korenet-cloud-cert"
     }
   }
 }

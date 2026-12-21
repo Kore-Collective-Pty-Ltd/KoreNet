@@ -32,3 +32,10 @@ param diagnosticSamplingPercentage = 25
 // (api/v1/gateway/error-relay -> korenet-infrastructure-errors).
 param errorRelayUrl = 'https://mcp-eventbus-relay.korenet.cloud/error-relay'
 param errorRelayTokenResource = 'api://korenet-fleet'
+
+// Custom domains (Phase 5): cert PFX secrets live in koreconfigsa; APIM MI
+// holds Key Vault Secrets User + Certificate User on that vault.
+param gatewayCustomDomain = 'gateway.korenet.cloud'
+param apiCustomDomain = 'api.korenet.cloud'
+param gatewayCustomDomainCertSecretId = 'https://koreconfigsa.vault.azure.net/secrets/apim-gateway-korenet-cloud-cert'
+param apiCustomDomainCertSecretId = 'https://koreconfigsa.vault.azure.net/secrets/apim-wildcard-korenet-cloud-cert'

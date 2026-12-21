@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "9470805444947283527"
+      "templateHash": "7388649735488308257"
     }
   },
   "definitions": {
@@ -159,6 +159,34 @@
       "defaultValue": "api://korenet-fleet",
       "metadata": {
         "description": "AAD resource identifier the APIM managed identity requests a token for when calling the error relay."
+      }
+    },
+    "gatewayCustomDomain": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Custom gateway hostname (empty disables the binding). Cert resolved from Key Vault secret."
+      }
+    },
+    "apiCustomDomain": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Custom api hostname (empty disables the binding). Cert resolved from Key Vault secret."
+      }
+    },
+    "gatewayCustomDomainCertSecretId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Key Vault URI (no version) of the PFX secret for gatewayCustomDomain."
+      }
+    },
+    "apiCustomDomainCertSecretId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Key Vault URI (no version) of the PFX secret for apiCustomDomain."
       }
     },
     "appInsightsSubscriptionId": {
@@ -2033,7 +2061,8 @@
         "publisherName": "[parameters('publisherName')]",
         "publicNetworkAccess": "Enabled",
         "virtualNetworkType": "None",
-        "disableGateway": false
+        "disableGateway": false,
+        "hostnameConfigurations": "[concat(createArray(createObject('type', 'Proxy', 'hostName', format('{0}.azure-api.net', parameters('apiManagementName')))), if(equals(parameters('gatewayCustomDomain'), ''), createArray(), createArray(createObject('type', 'Proxy', 'hostName', parameters('gatewayCustomDomain'), 'keyVaultId', parameters('gatewayCustomDomainCertSecretId')))), if(equals(parameters('apiCustomDomain'), ''), createArray(), createArray(createObject('type', 'Proxy', 'hostName', parameters('apiCustomDomain'), 'keyVaultId', parameters('apiCustomDomainCertSecretId')))))]"
       }
     },
     "appInsights": {
