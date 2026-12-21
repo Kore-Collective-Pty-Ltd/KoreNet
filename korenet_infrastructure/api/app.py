@@ -18747,12 +18747,22 @@ async def api_request_logger_dashboard():
     return api_request_logger.get_dashboard()
 
 
-@app.get("/api/v1/payment-links/dashboard")
+# Payment-link creation and management visibility are merchant-side,
+# money-movement-adjacent surfaces and must never be served without an
+# authenticated, permission-checked principal. No payer redemption route is
+# implemented on this API surface.
+_paylink_auth = app.state.auth_middleware
+
+_PAYLINK_READ_DEPS = [Depends(_paylink_auth.require_permission("payment:read"))]
+_PAYLINK_WRITE_DEPS = [Depends(_paylink_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/payment-links/dashboard", dependencies=_PAYLINK_READ_DEPS)
 async def payment_links_dashboard():
     return payment_link_mgr.get_dashboard()
 
 
-@app.post("/api/v1/payment-links")
+@app.post("/api/v1/payment-links", dependencies=_PAYLINK_WRITE_DEPS)
 async def create_payment_link(request: Request):
     body = await request.json()
     link = payment_link_mgr.create_link(
