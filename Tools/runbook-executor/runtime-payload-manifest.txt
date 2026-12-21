@@ -4906,6 +4906,8 @@ config/banks/central-bank-kenya.yaml|config/banks/central-bank-kenya.yaml
 config/banks/central-bank-nigeria.yaml|config/banks/central-bank-nigeria.yaml
 config/banks/cbe-ethiopia.yaml|config/banks/cbe-ethiopia.yaml
 
+Scripts/generate_node_desk_evidence_pdf.py|Scripts/generate_node_desk_evidence_pdf.py
+Scripts/rb_capitec_treasury_korecollective_nodedesk_001.py|Scripts/rb_capitec_treasury_korecollective_nodedesk_001.py
 config/banks/idbi-bank.yaml|config/banks/idbi-bank.yaml
 config/banks/bangladesh-bank.yaml|config/banks/bangladesh-bank.yaml
 config/banks/state-bank-pakistan.yaml|config/banks/state-bank-pakistan.yaml
@@ -4916,6 +4918,8 @@ config/runbooks/RB-ONBOARD-IBKLINBB-001.yaml|config/runbooks/RB-ONBOARD-IBKLINBB
 config/runbooks/RB-ONBOARD-RBISINBB-001.yaml|config/runbooks/RB-ONBOARD-RBISINBB-001.yaml
 config/runbooks/RB-ONBOARD-BBLBBDDH-001.yaml|config/runbooks/RB-ONBOARD-BBLBBDDH-001.yaml
 config/runbooks/RB-ONBOARD-SBPPPKKA-001.yaml|config/runbooks/RB-ONBOARD-SBPPPKKA-001.yaml
+config/runbooks/rb-capitec-treasury-korecollective-zar7777777-001.yaml|config/runbooks/rb-capitec-treasury-korecollective-zar7777777-001.yaml
+config/runbooks/specs/rb-capitec-treasury-korecollective-zar7777777-001.spec.yaml|config/runbooks/specs/rb-capitec-treasury-korecollective-zar7777777-001.spec.yaml
 config/usettl/pairing-manifests/standard-bank-eswatini.json|config/usettl/pairing-manifests/standard-bank-eswatini.json
 config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json|config/usettl/pairing-manifests/sdsbszmb-swazi-bank.json
 config/usettl/pairing-manifests/sbs-eswatini.json|config/usettl/pairing-manifests/sbs-eswatini.json
