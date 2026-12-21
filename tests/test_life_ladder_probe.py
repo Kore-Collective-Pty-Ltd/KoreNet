@@ -96,6 +96,8 @@ def test_life_ladder_all_green(
         if url.endswith("/api/v1/LifeBridge/health"):
             assert kwargs.get("method", "GET") == "GET"
             return bridge_code, bridge_body, ""
+        if url.endswith("/api/v1/fleet/agents/heartbeats"):
+            return 200, {"agents": [{"livenessClass": "agent-reported", "ageSeconds": 5}]}, ""
         assert url.endswith("/api/v1/fleet/governance/status-check/dry-run")
         assert kwargs["method"] == "POST"
         return governance_response
