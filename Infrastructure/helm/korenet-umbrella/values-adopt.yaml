@@ -23200,6 +23200,8 @@ korenet-api:
     apiOrigin:
       enabled: true
       host: api-origin.korenet.cloud
+    sovereignExternal:
+      enabled: false
   readinessProbe:
     httpGet:
       path: /health/ready
@@ -23740,6 +23742,8 @@ node-management:
   image:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 nodedesk:
+  ingress:
+    apiPaths: []
   image:
     digest: sha256:16d85f62d51e6d6db4b90c0eec617925395abfac6f2854bed8610cc89801dc20
 nostro-management:
