@@ -74680,13 +74680,23 @@ def _get_payshap():
     return _payshap
 
 
-@app.get("/api/v1/payshap/dashboard")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. PayShap surfaces handle
+# live instant-payment data and money movement; they must never be served
+# without an authenticated, permission-checked principal.
+_payshap_auth = app.state.auth_middleware
+
+_PAYSHAP_READ_DEPS = [Depends(_payshap_auth.require_permission("payment:read"))]
+_PAYSHAP_WRITE_DEPS = [Depends(_payshap_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/payshap/dashboard", dependencies=_PAYSHAP_READ_DEPS)
 async def payshap_dashboard():
     """PayShap engine dashboard."""
     return _get_payshap().get_dashboard()
 
 
-@app.post("/api/v1/payshap/send")
+@app.post("/api/v1/payshap/send", dependencies=_PAYSHAP_WRITE_DEPS)
 async def payshap_send(payload: dict = {}):
     """Send a PayShap instant payment via the real rail pipeline."""
     p = _rail_submit_payload(payload)
@@ -74706,7 +74716,7 @@ async def payshap_send(payload: dict = {}):
     )
 
 
-@app.post("/api/v1/payshap/rtp/create")
+@app.post("/api/v1/payshap/rtp/create", dependencies=_PAYSHAP_WRITE_DEPS)
 async def payshap_create_rtp(payload: dict = {}):
     """Create a PayShap Request to Pay."""
     return _get_payshap().create_rtp(
@@ -74720,7 +74730,7 @@ async def payshap_create_rtp(payload: dict = {}):
     )
 
 
-@app.post("/api/v1/payshap/rtp/approve")
+@app.post("/api/v1/payshap/rtp/approve", dependencies=_PAYSHAP_WRITE_DEPS)
 async def payshap_approve_rtp(payload: dict = {}):
     """Approve a PayShap RTP and execute it via the real rail pipeline."""
     engine = _get_payshap()
@@ -74731,7 +74741,7 @@ async def payshap_approve_rtp(payload: dict = {}):
     )
 
 
-@app.post("/api/v1/payshap/proxy/register")
+@app.post("/api/v1/payshap/proxy/register", dependencies=_PAYSHAP_WRITE_DEPS)
 async def payshap_register_proxy(payload: dict = {}):
     """Register a PayShap proxy (phone/email -> account)."""
     return _get_payshap().register_proxy(
@@ -74744,13 +74754,13 @@ async def payshap_register_proxy(payload: dict = {}):
     )
 
 
-@app.get("/api/v1/payshap/proxy/resolve/{proxy_value}")
+@app.get("/api/v1/payshap/proxy/resolve/{proxy_value}", dependencies=_PAYSHAP_READ_DEPS)
 async def payshap_resolve_proxy(proxy_value: str):
     """Resolve a PayShap proxy."""
     return _get_payshap().resolve_proxy(proxy_value)
 
 
-@app.post("/api/v1/payshap/qr/generate")
+@app.post("/api/v1/payshap/qr/generate", dependencies=_PAYSHAP_WRITE_DEPS)
 async def payshap_generate_qr(payload: dict = {}):
     """Generate a PayShap QR code payment."""
     return _get_payshap().generate_qr_payment(
@@ -74762,7 +74772,7 @@ async def payshap_generate_qr(payload: dict = {}):
     )
 
 
-@app.get("/api/v1/payshap/transactions")
+@app.get("/api/v1/payshap/transactions", dependencies=_PAYSHAP_READ_DEPS)
 async def payshap_list_transactions():
     """List all PayShap transactions."""
     return _get_payshap().list_transactions()
