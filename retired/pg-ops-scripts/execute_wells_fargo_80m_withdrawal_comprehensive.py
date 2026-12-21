@@ -1163,7 +1163,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll ull bro
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+                "Authorization": f"Bearer {os.environ['KORENET_PROD_TOKEN']}",
                 "Content-Type": "application/json",
                 "X-Verification-Type": "BALANCE_CHECK",
                 "X-Settlement-ID": self.settlement_id,
