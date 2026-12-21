@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "citibank-ny-agent-node"
@@ -49,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/citibank.json",
+      "pairingId": "BAP-CITIUS33-KORE-TREASURY-US-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,13 +70,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/21"
     },
     {
+      "ref": "config/usettl/pairing-manifests/citibank.json",
+      "sha256": "66243bc741d99a66ef75a8d32ffef38eb8ffaaba187e6d965799b8100ff990b2",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=citibank-ny-agent-node]"
     }
@@ -84,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "citibank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "9800077e-d2bb-5ae4-8e7f-85212509607f",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "9f2f3321231217c45fb1e5bc35b946a23bbfe36c5969885efe5246339f4c021a"
+  "eventId": "ef9d4ebe-9e4f-5b33-bc50-5e783e54c932",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "9b50ec9de2b4323600cdfba78c42df58e5518ea0b76a3cc79e2b14ebca662914"
 }

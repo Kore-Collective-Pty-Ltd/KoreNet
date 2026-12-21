@@ -71,18 +71,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/29"
     },
     {
       "ref": "config/usettl/pairing-manifests/ecb.json",
-      "sha256": "dde04abff78a88d45f1aea0d06baeccc84d6a10ad498e1ac7354e4768ea6f0d7",
+      "sha256": "d9c2860918e54967bd677f3f4b6dfb27220c3451808767238fb72931138c05d2",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=ecb-agent-node]"
     }
@@ -97,15 +97,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "ecb",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "410f272f-089a-5a82-83a8-633ddbd0e061",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "8d7e13465d4c529f8a59b10b044cf32e9679569872b05a20e908925c722e0f6a"
+  "eventId": "374e980f-f59c-5b3b-acfc-4d9e9dceb291",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "1d8c7c93985446266fb1a00818e68d727eefdf58dfa5ea81a3ff70ad1e7173a5"
 }

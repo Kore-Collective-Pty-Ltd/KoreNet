@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "smbc-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,13 +69,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/61"
     },
     {
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "sha256": "0b1de9606296c544a46a72e6d1d6c5b5a8d16a95b7ce4e0f6f7460f20be62f30",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-japanwest.banks.json",
-      "sha256": "52ee50806368d4d5f3b5ce1f3811e6824b6de10cc818505069a934bb14f83622",
+      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=smbc-agent-node]"
     }
@@ -84,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "smbc",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "2d8fd122a628fe3e06f6b0777df59bcf2b688ed82710ca17c5985328cb844fa7"
+  "eventId": "9a494b87-16cd-5386-bb23-ffe17c5d3373",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "b294ede5442bbcde70e99f8ffba245606b441a3f9a5162796ffee994aebca987"
 }

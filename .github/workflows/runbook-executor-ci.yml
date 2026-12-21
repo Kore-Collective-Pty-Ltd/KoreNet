@@ -115,6 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -133,6 +134,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -213,6 +215,10 @@ jobs:
       - name: Every executable runbook has a handler in the repo and in the image
         working-directory: ${{ github.workspace }}
         run: python Scripts/check_runbook_handlers_present.py
+
+      - name: Every registered runbook resolves to a reachable handler (G-P1-004)
+        working-directory: ${{ github.workspace }}
+        run: python Scripts/check_runbook_dispatch_coverage.py
 
       - name: Test split-brain convergence and payroll recovery
         working-directory: ${{ github.workspace }}

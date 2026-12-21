@@ -29,7 +29,8 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "rabobank-agent-node"
@@ -49,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/rabobank.json",
+      "pairingId": "BAP-RABONL2U-KORE-TREASURY-NL-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,13 +70,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/55"
     },
     {
+      "ref": "config/usettl/pairing-manifests/rabobank.json",
+      "sha256": "e9ad0bb4a9a05645f1f2250c4ef883ae17afb16d7da686dc51c05c2f097b2ba0",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=rabobank-agent-node]"
     }
@@ -84,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "rabobank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2d3a94d1-adf4-569e-833b-a30f1b98a9ca",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "17659870d5bf7199293501df061f9ece131e73a3be7d6dac1abe07835234ee68"
+  "eventId": "76114f72-3b9b-504e-af4a-31fff6df7c8b",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "6554497950dc5f20e2e0006ea7fea46022416a1cd0e5b44887afe147cf752976"
 }

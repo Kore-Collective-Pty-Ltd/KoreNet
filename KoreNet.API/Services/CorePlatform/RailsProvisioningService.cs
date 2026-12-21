@@ -8,11 +8,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.CorePlatform;
+using KoreNet.API.Models.CorePlatform;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Common;
 
 namespace KoreNet.API.Services.CorePlatform
 {
     public interface IRailsProvisioningService
     {
+        Task<int> UpsertBankAgentNodesAsync(IEnumerable<BankAgentNodeRowDto> rows, string correlationId);
         Task<RailProvisionEntity> ProvisionRailAsync(string tenantId, string railType, string railName, bool uipPropagation, bool uetrPropagation, bool universalLedgerMapping, bool realTimeSync, bool backfillSync, bool reconciliation, bool driftDetection, bool replay, bool idempotency);
         Task<RailProvisionEntity?> GetRailAsync(string railId);
         Task<RailProvisionEntity[]> ListRailsAsync(string tenantId, string? railType = null);
@@ -69,6 +74,98 @@ namespace KoreNet.API.Services.CorePlatform
 
             _logger.LogInformation("Rail provisioned: {RailId} type={RailType} for tenant {TenantId}", railId, railType, tenantId);
             return rail;
+        }
+
+        /// <summary>
+        /// Governed registry write for shadow-onboard runbooks: upserts rows into
+        /// railsync.bank_agent_node inside a single transaction. This is the ONLY
+        /// sanctioned write path for the table (runbook specs set
+        /// directSqlForbidden: true). Values are written exactly as supplied —
+        /// the approval envelope in the runbook is what guarantees
+        /// production_enabled=false during shadow onboarding.
+        /// </summary>
+        public async Task<int> UpsertBankAgentNodesAsync(IEnumerable<BankAgentNodeRowDto> rows, string correlationId)
+        {
+            var conn = _db.Database.GetDbConnection();
+            var openedHere = conn.State != ConnectionState.Open;
+            if (openedHere) await conn.OpenAsync();
+            await using var tx = await conn.BeginTransactionAsync();
+            var count = 0;
+            try
+            {
+                foreach (var row in rows)
+                {
+                    await using var cmd = conn.CreateCommand();
+                    cmd.Transaction = (DbTransaction)tx;
+                    cmd.CommandText = @"
+UPDATE railsync.bank_agent_node WITH (UPDLOCK, HOLDLOCK)
+SET bank_id=@bank_id, bank_name=@bank_name, bank_swift=@bank_swift,
+    node_side=@node_side, environment=@environment, region=@region,
+    tenant_id=@tenant_id, cluster=@cluster, namespace=@namespace,
+    protocol=@protocol, api_version=@api_version,
+    capabilities=@capabilities, schema_versions=@schema_versions,
+    endpoint_host=@endpoint_host, credential_reference=@credential_reference,
+    certificate_reference=@certificate_reference,
+    enabled=@enabled, production_enabled=@production_enabled
+WHERE node_id=@node_id;
+IF @@ROWCOUNT = 0
+INSERT INTO railsync.bank_agent_node (
+    node_id, bank_id, bank_name, bank_swift, node_side, environment,
+    region, tenant_id, cluster, namespace, protocol, api_version,
+    capabilities, schema_versions, endpoint_host, credential_reference,
+    certificate_reference, enabled, production_enabled, registered_at
+) VALUES (
+    @node_id, @bank_id, @bank_name, @bank_swift, @node_side, @environment,
+    @region, @tenant_id, @cluster, @namespace, @protocol, @api_version,
+    @capabilities, @schema_versions, @endpoint_host, @credential_reference,
+    @certificate_reference, @enabled, @production_enabled, SYSUTCDATETIME()
+);";
+                    var caps = JsonSerializer.Serialize(row.Capabilities ?? Array.Empty<string>());
+                    var schemaVersions = JsonSerializer.Serialize(row.SchemaVersions ?? Array.Empty<string>());
+                    AddNodeParam(cmd, "@node_id", row.NodeId);
+                    AddNodeParam(cmd, "@bank_id", row.BankId);
+                    AddNodeParam(cmd, "@bank_name", row.BankName);
+                    AddNodeParam(cmd, "@bank_swift", (object?)row.BankSwift ?? DBNull.Value);
+                    AddNodeParam(cmd, "@node_side", row.NodeSide);
+                    AddNodeParam(cmd, "@environment", row.Environment);
+                    AddNodeParam(cmd, "@region", row.Region);
+                    AddNodeParam(cmd, "@tenant_id", row.TenantId);
+                    AddNodeParam(cmd, "@cluster", (object?)row.Cluster ?? DBNull.Value);
+                    AddNodeParam(cmd, "@namespace", (object?)row.Namespace ?? DBNull.Value);
+                    AddNodeParam(cmd, "@protocol", row.Protocol);
+                    AddNodeParam(cmd, "@api_version", row.ApiVersion);
+                    AddNodeParam(cmd, "@capabilities", caps);
+                    AddNodeParam(cmd, "@schema_versions", schemaVersions);
+                    AddNodeParam(cmd, "@endpoint_host", (object?)row.EndpointHost ?? DBNull.Value);
+                    AddNodeParam(cmd, "@credential_reference", (object?)row.CredentialReference ?? DBNull.Value);
+                    AddNodeParam(cmd, "@certificate_reference", (object?)row.CertificateReference ?? DBNull.Value);
+                    AddNodeParam(cmd, "@enabled", row.Enabled);
+                    AddNodeParam(cmd, "@production_enabled", row.ProductionEnabled);
+                    count += await cmd.ExecuteNonQueryAsync();
+                }
+                await tx.CommitAsync();
+                _logger.LogInformation(
+                    "bank-agent-node registry upsert committed: rows={Count} correlationId={CorrelationId}",
+                    count, correlationId);
+                return count;
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+            finally
+            {
+                if (openedHere) await conn.CloseAsync();
+            }
+        }
+
+        private static void AddNodeParam(DbCommand cmd, string name, object value)
+        {
+            var p = cmd.CreateParameter();
+            p.ParameterName = name;
+            p.Value = value;
+            cmd.Parameters.Add(p);
         }
 
         public async Task<RailProvisionEntity?> GetRailAsync(string railId)

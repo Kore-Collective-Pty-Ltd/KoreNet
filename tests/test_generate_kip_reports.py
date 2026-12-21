@@ -1,14 +1,14 @@
 import os, sys
 import json
 import pandas as pd
-import PyPDF2
+import pypdf as PyPDF2
 from openpyxl import load_workbook
 import pytest
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
-from scripts.generate_kip_reports import generate_reports
+from Scripts.generate_kip_reports import generate_reports
 
 
 @pytest.mark.parametrize(

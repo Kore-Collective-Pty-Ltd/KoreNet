@@ -324,11 +324,11 @@ def scan_artifact(path: str) -> Artifact:
         try:
             import logging
             logging.getLogger("pypdf").setLevel(logging.CRITICAL)
-            logging.getLogger("PyPDF2").setLevel(logging.CRITICAL)
+            logging.getLogger("pypdf").setLevel(logging.CRITICAL)
             try:
                 from pypdf import PdfReader
             except ImportError:
-                from PyPDF2 import PdfReader  # type: ignore
+                from pypdf import PdfReader  # type: ignore
             import io, contextlib
             with contextlib.redirect_stderr(io.StringIO()):
                 reader = PdfReader(path)

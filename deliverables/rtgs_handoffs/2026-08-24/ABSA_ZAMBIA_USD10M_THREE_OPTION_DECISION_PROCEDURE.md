@@ -1,9 +1,9 @@
 # ABSA Zambia USD 10 Million - Three-Option Decision and Operating Procedure
 
-**Document reference:** `KRN-ABSA-ZM-USD10M-OPTIONS-20260824-001`  
-**Version:** 1.0  
-**Date:** 2026-08-24  
-**Classification:** Confidential - transaction planning  
+**Document reference:** `KRN-ABSA-ZM-USD10M-OPTIONS-20260824-001`
+**Version:** 1.0
+**Date:** 2026-08-24
+**Classification:** Confidential - transaction planning
 **Status:** DECISION PROCEDURE - NOT A PAYMENT INSTRUCTION OR PROOF OF PAYMENT
 
 ## 1. Purpose

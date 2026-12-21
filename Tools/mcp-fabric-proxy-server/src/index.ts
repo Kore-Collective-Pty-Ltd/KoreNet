@@ -19,6 +19,7 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { lickHeadersForBody } from './lickSigning.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -31,6 +32,11 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 const REQUEST_TIMEOUT_MS = parseInt(process.env['FABRIC_TIMEOUT_MS'] ?? '15000', 10);
 const KORENET_API_HEALTH_PATH = process.env['KORENET_API_HEALTH_PATH'] ?? '/health';
+// LICK machine-caller auth (x-lick-sig/x-lick-ts). The KoreNet API ServiceCaller
+// accepts ServiceAuth OR LICK; Workload Identity bearer alone is rejected (401)
+// on /internal/fabric/execute. Key material comes from the korenet-secrets
+// secret (UNIVERSAL_LICK_HMAC_KEY) injected as LICK__HmacKey — never inline.
+const LICK_HMAC_KEY = process.env['LICK__HmacKey'] ?? process.env['LICK_HMAC_KEY'] ?? '';
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 
 // PNR preflight (fail-closed write gate, mirrors mcp-koreoracle-server). The
@@ -167,16 +173,34 @@ async function routeError(correlationId: string, errorCode: string, message: str
 async function apiRequest(method: 'GET' | 'POST', path: string, body: Record<string, unknown> | undefined, correlationId: string): Promise<{ status: number; body: unknown }> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL (or KORENET_API_URL) is required');
   const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
+  // Serialize the body exactly once — the LICK signature must cover the exact
+  // bytes sent on the wire (canonicalJson(body) + '\n' + unix timestamp).
+  const serializedBody = body ? JSON.stringify(body) : '';
   if (body) headers['Content-Type'] = 'application/json';
+  if (LICK_HMAC_KEY) {
+    Object.assign(headers, lickHeadersForBody(serializedBody, LICK_HMAC_KEY, SERVICE_NAME));
+  }
   if (KORENET_API_SCOPE) {
-    const token = await credential.getToken(KORENET_API_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-    headers['Authorization'] = `Bearer ${token.token}`;
+    // Azure bearer is best-effort: token acquisition failure must not defeat
+    // LICK auth, which is the scheme the internal Fabric endpoints accept.
+    try {
+      const token = await credential.getToken(KORENET_API_SCOPE);
+      if (token?.token) {
+        headers['Authorization'] = `Bearer ${token.token}`;
+      } else if (!LICK_HMAC_KEY) {
+        throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+      } else {
+        log(correlationId, 'MEDIUM', `Token acquisition returned empty for scope ${KORENET_API_SCOPE}; relying on LICK auth`);
+      }
+    } catch (err) {
+      if (!LICK_HMAC_KEY) throw err;
+      log(correlationId, 'MEDIUM', `Token acquisition failed (${err instanceof Error ? err.message : String(err)}); relying on LICK auth`);
+    }
   }
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method,
     headers,
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...(body ? { body: serializedBody } : {}),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const text = await response.text();
@@ -212,7 +236,9 @@ function createMcpServer(): McpServer {
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
   {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const _rawTool = (mcpServer.tool as any).bind(mcpServer);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (mcpServer as any).tool = (toolName: string, ...rest: unknown[]) => {
       const compliant = toolName.replace(/\./g, '_');
       const registration = _rawTool(compliant, ...rest);
@@ -278,19 +304,19 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'fabric.postgresExecute',
-    'Execute a PostgreSQL write (INSERT/UPDATE/DELETE/DDL) via the Fabric gateway. Reads are blocked; use the postgres MCP for SELECTs.',
+    'fabric.sqlExecute',
+    'Execute a T-SQL write (INSERT/UPDATE/DELETE/MERGE) via the Fabric gateway against the Azure SQL database. Reads are blocked; use fabric.query for SELECTs. The legacy postgres.execute operation is decommissioned.',
     { sql: z.string().min(1), parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]), agentId: z.string().default('unknown'), correlationId: z.string().uuid().optional() },
     async ({ sql, parameters, agentId, correlationId }: { sql: string; parameters: unknown[]; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('fabric.postgresExecute', corrId, async () => {
+      return tool('fabric.sqlExecute', corrId, async () => {
         await pnrPreflight(corrId);
         const trimmed = sql.trim();
         if (trimmed.toUpperCase().startsWith('SELECT')) {
-          throw new Error('postgresExecute is write-only; use the postgres MCP or fabric.query for reads');
+          throw new Error('sqlExecute is write-only; use fabric.query for reads');
         }
         const ts = new Date().toISOString();
-        const res = await apiRequest('POST', '/internal/fabric/execute', { operation: 'postgres.execute', entityId: agentId, payload: { sql: trimmed, parameters }, correlationId: corrId, agentId, timestamp: ts }, corrId);
+        const res = await apiRequest('POST', '/internal/fabric/execute', { operation: 'sql.execute', entityId: agentId, payload: { sql: trimmed, parameters }, correlationId: corrId, agentId, timestamp: ts }, corrId);
         return { correlationId: corrId, timestamp: ts, routedVia: 'fabric-gateway', fabricResponse: res.body, httpStatus: res.status };
       }, { agentId });
     }

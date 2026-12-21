@@ -158,7 +158,7 @@ public sealed record GbpApprovalProposalAssessment(
     public bool CheckerIdentityVerified => false;
     public bool FinancialExecution => false;
     public IReadOnlyList<string> ProposedCheckerNames { get; } = Array.AsReadOnly(
-        new[] { "Guy", "Millicent", "Bryan", "Buddy", "Zaheer" });
+        new[] { "Bryan", "Buddy", "Zaheer" });
 }
 
 public sealed record GbpValuationQuote(

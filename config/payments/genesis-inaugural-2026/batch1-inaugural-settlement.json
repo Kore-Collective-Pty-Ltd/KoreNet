@@ -1,0 +1,666 @@
+{
+ "batchId": "GENESIS-INAUGURAL-SETTLEMENT-001",
+ "title": "Inaugural settlement batch \u2014 first post-seal settlement on chain 7777",
+ "version": "1.0.0",
+ "status": "PREPARED-NOT-EXECUTED",
+ "preparedAtUtc": "2026-12-17T00:51:56Z",
+ "provenance": {
+  "genesisCommitment": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+  "genesisSeal": "deployments/sovereign_evidence/genesis-block07-ceremony/block07-sealed-envelope-SIGNED.json",
+  "chain": 7777,
+  "anchorBlock": 7,
+  "note": "Every leg in this batch is provenance-chained to the sealed Block 07 genesis. The batch does not exist independently of the seal."
+ },
+ "executionPosture": {
+  "movesMoney": true,
+  "executable": false,
+  "blockingGates": [
+   "owner confirmation phrase per batch",
+   "PNR preflight",
+   "maker/checker dual approval",
+   "bank-confirmed prefunding where the leg draws on a corridor vault (DECLARED entries do NOT satisfy release gates)",
+   "all OWNER-INPUT-REQUIRED slots filled \u2014 no placeholder may execute"
+  ],
+  "idempotency": "every leg carries a deterministic UETR; re-preparation yields identical identifiers, re-execution is safe-duplicate"
+ },
+ "settlementEngine": "USETTLE",
+ "railPreference": [
+  "unified",
+  "slt",
+  "dlt-broadcast"
+ ],
+ "legs": [
+  {
+   "legId": "INAU-ZAR-001",
+   "uetr": "2efac18a-8e02-596f-a593-372ca0266326",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Kore Collective (Pty) Ltd",
+    "bic": "FIRNZAJJ",
+    "account_ref": "FNB account per sealed register",
+    "kyc_note": "CORPORATE - existing precedent RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-ZAR-002",
+   "uetr": "262ac3f4-59d9-5ca3-a83e-33bee751b43d",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Kore Chain",
+    "bic": "FIRNZAJJ",
+    "account_ref": "FNB account per sealed register",
+    "kyc_note": "CORPORATE - existing precedent RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-ZAR-003",
+   "uetr": "d89c1447-276b-564c-90e8-53ea334d422f",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "BW Maiden",
+    "bic": "ABSAZAJJ",
+    "account_ref": "ABSA Omega777 nostro cheque",
+    "kyc_note": "INDIVIDUAL - superseded to KoreNet cheque from ABSA Omega777 nostro per RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-ZAR-004",
+   "uetr": "4e42c1e3-deb2-55f5-923b-fae667052f5d",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Francis H. van Heerden",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL - KoreOne black card holder"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-005",
+   "uetr": "f881e5f4-4c5a-54cf-b5b0-3a16b7bcb8c0",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Christiaan Sklar",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-006",
+   "uetr": "063b4192-728e-5c1e-b5a1-b900586aaab5",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Philip Sklar",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-007",
+   "uetr": "4f5616b5-b5ab-5b2b-bed2-9a1a0e3a9577",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "David A. Ford",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-008",
+   "uetr": "de802386-385c-5fc0-9e57-9e200e6bffd8",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Dawn Ford",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-009",
+   "uetr": "e5361cab-f6c7-5d59-b43c-1fd48185e1a8",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Thabiso Mokoena",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL",
+    "resolution_note": "SEPARATE personal leg retained per owner listing - if this duplicates the Ambient Morrison leg, owner to strike one"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-010",
+   "uetr": "1e9ee75a-5246-5a81-af61-01056e6f551f",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Thabiso Mokoena (as 'Ambient Morrison' per owner directive 2026-12-16)",
+    "accounts": [
+     {
+      "bank": "FNB",
+      "bic": "FIRNZAJJ",
+      "account_ref": "PENDING_ACCOUNT_NUMBER"
+     },
+     {
+      "bank": "Nedbank",
+      "bic": "NEDSZAJJ",
+      "account_ref": "PENDING_ACCOUNT_NUMBER"
+     }
+    ],
+    "resolution_note": "owner resolved: Ambient Morrison = Thabiso Mokoena; pays into BOTH FNB and Nedbank accounts - split ratio OWNER-INPUT-REQUIRED, recommend 50/50"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "OWNER-DIRECTED - split across FNB+Nedbank pending ratio confirmation",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-ZAR-011",
+   "uetr": "c58e8294-d24d-57c2-af22-2531ea2a850d",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Ambient Resources",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "CORPORATE? - confirm registered entity name"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-ZAR-012",
+   "uetr": "c8df7bde-44e3-526f-b094-809ef0cb1669",
+   "purpose": "genesis inaugural settlement - owner-directed beneficiary",
+   "debtor": {
+    "entity": "KoreNet Treasury via Investec nostro",
+    "bic": "IVESZAJJ",
+    "account": "50023258486"
+   },
+   "creditor": {
+    "entity": "Zintoe Mokoena",
+    "bic": "PENDING",
+    "account_ref": "PENDING_BANK_CONFIRMATION",
+    "kyc_note": "INDIVIDUAL"
+   },
+   "amount": 7777777,
+   "currency": "ZAR",
+   "amountStatus": "RECOMMENDED-PENDING-OWNER-CONFIRMATION",
+   "rail": "SAMOS_RTGS",
+   "valueDate": "OWNER-INPUT-REQUIRED",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+   "disbursementPosture": "PROVISIONED-NOT-DISBURSED - provision recorded in full, disbursement blocked until account coordinates confirmed (owner directive: make provision but not disbursed)"
+  },
+  {
+   "legId": "INAU-CSRB-KOICHI-100T",
+   "uetr": "74ef6058-e96d-5a19-a993-dd61df4c5247",
+   "purpose": "Koichi - total position 100T, immediate in full",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Koichi (individual - owner-designated)",
+    "bank": "Sumitomo Mitsui Banking Corporation",
+    "bic": "SMBCJPJT",
+    "accountNumber": "PENDING_BANK_CONFIRMATION"
+   },
+   "amount": 100000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 100000000000000,
+   "tranche": "FULL - total reached in one payment",
+   "rail": "SWIFT_MT103",
+   "railCaveat": "instruction recording only - no live cross-border USD endpoint; operator-at-bank placement",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-CSRB-MARINE-T1-10T",
+   "uetr": "38b200ce-3fc4-51bd-953b-6186f6f97124",
+   "purpose": "Marine Foundation - first tranche 10T of 100T total",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Marine Foundation",
+    "bank": "Sumitomo Mitsui Banking Corporation",
+    "bic": "SMBCJPJT",
+    "accountNumber": "226-PENDING_FULL_ACCOUNT_CONFIRMATION"
+   },
+   "amount": 10000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 100000000000000,
+   "tranche": "T1: 10T now; 90T scheduled pending owner tranche directive",
+   "rail": "SWIFT_MT103",
+   "railCaveat": "instruction recording only - no live cross-border USD endpoint; operator-at-bank placement",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-CSRB-BOJ-T1-10T",
+   "uetr": "b0a7d0e6-d82a-55dd-8ad6-56ba79e2ee5d",
+   "purpose": "Bank of Japan - first tranche 10T of 50T total",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Bank of Japan",
+    "bank": "Bank of Japan",
+    "bic": "BOJPJPJT",
+    "accountNumber": "PENDING_BANK_CONFIRMATION"
+   },
+   "amount": 10000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 50000000000000,
+   "tranche": "T1: 10T now; 40T scheduled",
+   "rail": "SWIFT_MT103",
+   "railCaveat": "instruction recording only - no live cross-border USD endpoint; operator-at-bank placement",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-CSRB-MOFJ-T1-10T",
+   "uetr": "c7af6425-707d-5784-a05e-1610297ca552",
+   "purpose": "Japan Ministry of Finance - first tranche 10T of 50T total",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Japan Ministry of Finance",
+    "bank": "Sumitomo Mitsui Banking Corporation",
+    "bic": "SMBCJPJT",
+    "accountNumber": "PENDING_BANK_CONFIRMATION"
+   },
+   "amount": 10000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 50000000000000,
+   "tranche": "T1: 10T now; 40T scheduled",
+   "rail": "SWIFT_MT103",
+   "railCaveat": "instruction recording only - no live cross-border USD endpoint; operator-at-bank placement",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-KORECOLLECTIVE-100T",
+   "uetr": "203e933a-dac2-5f8a-a0fb-bc3c6859da73",
+   "purpose": "Kore Collective new account capitalization - 100T",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Kore Collective (Pty) Ltd - NEW ACCOUNT",
+    "bank": "PENDING - owner designates banking home",
+    "bic": null,
+    "accountNumber": "NEW_ACCOUNT_PENDING"
+   },
+   "amount": 100000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 100000000000000,
+   "tranche": "FULL - single capitalization",
+   "rail": "INTERNAL-TRANSFER",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-KORENATION-30T",
+   "uetr": "7c14905e-066c-53c5-9686-0b1a28b0be83",
+   "purpose": "Kore Nation - 30T allocation",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Kore Nation",
+    "bank": "PENDING - entity banking home unconfirmed",
+    "bic": null,
+    "accountNumber": "PENDING"
+   },
+   "amount": 30000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 30000000000000,
+   "tranche": "FULL per total directive - PROVISIONED-NOT-DISBURSED until entity coordinates confirmed",
+   "rail": "INTERNAL-TRANSFER",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-KORESOCIETY-10T",
+   "uetr": "c8c3a109-c881-55c5-914b-ec4bea636ab1",
+   "purpose": "Kore Society - 10T allocation",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault",
+    "bic": "SBZAZAJJ"
+   },
+   "creditor": {
+    "entity": "Kore Society",
+    "bank": "PENDING - entity banking home unconfirmed",
+    "bic": null,
+    "accountNumber": "PENDING"
+   },
+   "amount": 10000000000000,
+   "currency": "USD",
+   "amountStatus": "OWNER-DIRECTED-2026-12-16-TOTALS",
+   "beneficiaryTotal": 10000000000000,
+   "tranche": "FULL per total directive - PROVISIONED-NOT-DISBURSED until entity coordinates confirmed",
+   "rail": "INTERNAL-TRANSFER",
+   "valueDate": "IMMEDIATE per owner directive",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-INV-AZTEK-HUI-3M",
+   "uetr": "4b951e5e-c37f-538f-8a51-369c11680e77",
+   "purpose": "Debit Note KORE_COLL/AHUI_AZTEKZ/DN.1/PF14122026 - professional charges (management consultancy + business development), partial payment invoice",
+   "evidence": "DN-1. PF.14122026. AHui_AztekZ + BryanM_Kore Collective. Copy.pdf (invoice dated 2026-12-14)",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd"
+   },
+   "creditor": {
+    "entity": "Anshuman Hui",
+    "bank": "Axis Bank Limited",
+    "bic": "AXISINBBA43",
+    "accountNumber": "920020057331550",
+    "accountType": "CA - Business Advantage",
+    "address": "Pune 411021, Maharashtra, India"
+   },
+   "intermediary": {
+    "EUR": {
+     "bank": "J.P. Morgan Chase Frankfurt",
+     "bic": "CHASDEFX",
+     "account": "6231605392"
+    },
+    "USD": {
+     "bank": "Citibank NY",
+     "bic": "CITIUS33",
+     "account": "36245544"
+    }
+   },
+   "amount": 3000000,
+   "currency": "EUR",
+   "amountStatus": "OWNER-DIRECTED-URGENT-2026-12-17",
+   "rail": "SWIFT_MT103",
+   "verificationFlags": [
+    "invoice addressed to Kore Collective but payable to individual personal account - standard for consultancy but noted",
+    "partial payment allowed per invoice terms",
+    "beneficiary KYC evidence not yet in platform"
+   ],
+   "disbursementPosture": "PROVISIONED-URGENT - first in queue once EUR hydration + gates clear",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-INV-MICHAEL-DRUR-RAIFFEISEN",
+   "uetr": "c47d0412-f696-5d58-9352-ab7760bba980",
+   "purpose": "Michael Drur at Raiffeisen Bank - owner-directed payment, urgent",
+   "debtor": {
+    "entity": "Kore Collective (Pty) Ltd"
+   },
+   "creditor": {
+    "entity": "Michael Drur",
+    "bank": "Raiffeisen Bank",
+    "bic": "PENDING - Raiffeisen entities exist in AT/CH/CZ/RO and others; confirm which",
+    "accountNumber": "PENDING_BANK_CONFIRMATION"
+   },
+   "amount": 3500000,
+   "currency": "EUR",
+   "amountStatus": "OWNER-CORRECTED-2026-12-19 - approx 3.5M; EUR per Raiffeisen corridor - correct if USD intended",
+   "disbursementPosture": "PROVISIONED-URGENT - amount now set; still blocked on Raiffeisen entity + account coordinates",
+   "provenanceBinding": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8"
+  },
+  {
+   "legId": "INAU-PAYROLL-12M-PROVISION",
+   "type": "payroll-provision",
+   "beneficiary": "314 active employees \u2014 per imported schedule",
+   "amount": 200291245.8,
+   "currency": "USD",
+   "status": "PROVISIONED-NOT-DISBURSED",
+   "reference": "payroll-12m-provision.json",
+   "schedule_sha256": "ebe0c0bdf07627facbd5b160debfd8a881902960ec352bad772ada36f2ae6de5",
+   "notes": "12-month salary provision per owner directive. Valued from live CRM payroll table. Execution blocked on hydration evidence + 54 coordinate gaps + 5 KYC blocks. Per-employee disbursement mechanics require kore_id completion."
+  }
+ ],
+ "notes": [
+  "Two opening legs scaffolded \u2014 extend legs[] freely; UETRs regenerate deterministically from legId.",
+  "No leg executes until every OWNER-INPUT-REQUIRED slot is filled and the owner signs off with the batch confirmation phrase."
+ ],
+ "recommendationBasis": {
+  "zarLegAmount": 7777777,
+  "rationale": "ZAR 7,777,777 per beneficiary - the established platform precedent amount. Uniform across all twelve per owner directive. Total ZAR outlay 93,333,324.",
+  "totalZarOutlay": 93333324,
+  "recommendedSource": "Investec nostro 50023258486 (IVESZAJJ); BW Maiden leg per its superseding cheque instruction",
+  "rail": "SAMOS_RTGS for ZAR domestic legs"
+ },
+ "ownerDirectiveResolution": {
+  "finalTotals": "Koichi 100T / Marine 100T / BOJ 50T / MoF 50T / Kore Collective 100T / Kore Nation 30T / Kore Society 10T",
+  "allPriorInterpretations": "RETIRED - this table is the authority",
+  "centralBankDirective": "'ensure all central banks receive' - recorded as priority: central bank allocations in batch 3 (SARB/ACB/AFRA/EACB + BOJ/MoF here) are priority-gated for completion once amounts/entities confirm; they are provisioned so nothing structural blocks receipt"
+ },
+ "hydrationRequirements": {
+  "directive": "ensure all sources are sufficiently hydrated - all settlement, nostro and vostro accounts",
+  "requiredBeforeExecution": {
+   "csrbMasterVault": {
+    "need": "USD 270T immediate outlay + coverage to 440T beneficiary-total cap as scheduled tranches complete",
+    "evidence": "vault ledger hydration lines, not assertions"
+   },
+   "settlementAccounts": "USETTLE settlement accounts at each rail endpoint must carry covering balances BEFORE release, verified by ledger sync evidence not DECLARED posture",
+   "nostro": "nostro accounts per corridor must be hydrated to cover the ZAR wave (R93.33m batch-1 + R1.4bn batch-2 prefunding) plus the USD instruction volume",
+   "vostro": "vostro positions mirrored - correspondent-side balances evidenced by statement or MT940/950, not assumption"
+  },
+  "status": "UNVERIFIED - no hydration evidence has been collected yet; this is a hard pre-execution gate",
+  "usdtLiquidity": {
+   "requirement": "minimum 15,000,000,000 (15B) USDT available",
+   "note": "owner directive 2026-12-16 - required as stablecoin liquidity reserve; existing USDT surfaces in the platform are beneficiary-level (manny-usdt-erc20, binance-erc20-5d0) - a 15B USDT treasury position is a hydration gate item",
+   "status": "UNVERIFIED - no evidence of any USDT treasury balance exists"
+  }
+ },
+ "salaryProvision": {
+  "directive": "12 month salary for all",
+  "employeeCount": 306,
+  "structure": "per employee: 12 x monthly salary, provisioned in full",
+  "amountStatus": "BLOCKED-ON-INPUT - payroll manifest carries identity records only (306 employees), no salary amounts anywhere in the platform; the payroll schedule (per-employee monthly amounts) is required before any figure can be provisioned",
+  "posture": "PROVISIONED-NOT-DISBURSED per owner directive - no salary leg may disburse to unconfirmed coordinates",
+  "manifestRef": "config/sovereign/payroll-employee-treaty-manifest.json"
+ },
+ "aceTeamInvoices": {
+  "evidence": "26.12.01 INVOICE OVERVIEW ACE TEAM.numbers-INVOICE OVERVIEW.pdf (payable invoices overview dated 01.12.2026) + 26.08.31 OUTSTANDING INVOICES OVERVIEW ACE TEAM.pdf",
+  "allocationContext": "ALLOC-002 ACE Global EUR 3T confirmed intentional for power construction/energy/crisis-hub projects (register v1.11)",
+  "beneficiaries": [
+   {
+    "name": "Erwin Mulder",
+    "bank": "Rabobank",
+    "iban": "NL39RABO0340523867",
+    "bic": "RABONL2U",
+    "totalEur": 4233840.0,
+    "uetr": "8c19f3fb-2cf0-5494-8aff-3c6a1d664d95",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Jan Willem de Boer",
+    "bank": "Rabobank",
+    "iban": "NL27RABO0353021660",
+    "bic": "RABONL2U",
+    "totalEur": 2021416.2,
+    "uetr": "aa528f69-df77-5bb6-a368-612363af6377",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Monique Mulder",
+    "bank": "Rabobank",
+    "iban": "NL28RABO0145541649",
+    "bic": "RABONL2U",
+    "totalEur": 1958530.0,
+    "uetr": "82233a1e-6f76-5f4d-b0cf-ff8f33103242",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Suzanne Juliet Felix",
+    "bank": "Rabobank",
+    "iban": "NL05RABO0383162963",
+    "bic": "RABONL2U",
+    "totalEur": 1887270.0,
+    "uetr": "78f8874a-5f09-5dfa-a4e6-4619344a8a13",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Frans M.J. van Rijn",
+    "bank": "Revolut",
+    "iban": "NL70REVO0496692194",
+    "bic": "REVONL22",
+    "totalEur": 1947506.75,
+    "uetr": "8cbd5692-ecb7-5a82-892e-428cff9933e5",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Lois van den Bedem",
+    "bank": "Revolut",
+    "iban": "LT543250007492018749",
+    "bic": "REVOLT21",
+    "totalEur": 964168.0,
+    "uetr": "679e0d72-1402-55de-aa75-3b1511c52b20",
+    "status": "OWNER-DIRECTED-URGENT-2026-12-17"
+   },
+   {
+    "name": "Willem Jan Scheele",
+    "bank": "Rabobank",
+    "iban": "PENDING - truncated in source PDF",
+    "bic": "RABONL2U",
+    "totalEur": null,
+    "uetr": "0b0be38b-51a1-5b96-8e37-0911b0a8ec6e",
+    "status": "AMOUNT-TRUNCATED-IN-SOURCE - need full overview for Scheele + any further rows"
+   }
+  ],
+  "knownTotal": 13012730.95,
+  "note": "amounts are per-beneficiary totals across 5 invoice rows each (Apr/Jun/Jul/Aug/Nov 2026). PDF extraction truncated row 7 - re-read or supply the numbers file for exactness",
+  "disbursementPosture": "PROVISIONED-URGENT per owner directive"
+ }
+}

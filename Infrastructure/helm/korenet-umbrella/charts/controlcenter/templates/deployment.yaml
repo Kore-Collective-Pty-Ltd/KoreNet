@@ -5,7 +5,6 @@ metadata:
   labels: {{ include "controlcenter.labels" . | nindent 4 }}
     app: controlcenter-frontend
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -32,7 +31,7 @@ spec:
         - name: {{ .Chart.Name }}-frontend
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}-frontend:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}-frontend{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -76,11 +75,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
+            {{- if ($.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- end }}
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

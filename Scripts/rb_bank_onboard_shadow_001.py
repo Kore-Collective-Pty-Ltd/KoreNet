@@ -38,6 +38,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,7 +82,7 @@ BANKS: dict[str, dict[str, Any]] = {
         "agentBankKey": "SBS",
         "edgeNodeId": "sbs-eswatini-agent-node",
         "pairingManifest": "config/usettl/pairing-manifests/sbs-eswatini.json",
-        "legalName": "SBS Bank Eswatini",
+        "legalName": "SBS Bank Eswatini (formerly Swaziland Building Society)",
         "namespace": "bank-sbswszmb", "createNamespace": False,
         "gatewayHost": "sbs.edge.korenet.cloud",
         "requestedAction": "ACTIVATE_SBSWSZMB_SHADOW",
@@ -110,6 +111,90 @@ BANKS: dict[str, dict[str, Any]] = {
             "edge.sbicszmx.production.southafricanorth",
             "bankface.sbicszmx.production.southafricanorth",
             "korenet.bank-rail.sbicszmx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-IBKLINBB-001": {
+        "slug": "ibklinbb",
+        "bic": "IBKLINBB",
+        "bankCode": "IDBI",
+        "agentBankKey": "IDBI",
+        "edgeNodeId": "agent-idbi",
+        "pairingManifest": "config/usettl/pairing-manifests/idbi.json",
+        "legalName": "IDBI Bank Limited",
+        "namespace": "bank-ibklinbb",
+        "createNamespace": True,
+        "gatewayHost": "ibklinbb.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_IBKLINBB_SHADOW",
+        "sbSubscription": "idbi-ledger-sync",
+        "tlsSecret": "ibklinbb-client-cert",
+        "clientCaSecret": "ibklinbb-client-cert",
+        "nodeIds": [
+            "edge.ibklinbb.production.southafricanorth",
+            "bankface.ibklinbb.production.southafricanorth",
+            "korenet.bank-rail.ibklinbb.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-RBISINBB-001": {
+        "slug": "rbisinbb",
+        "bic": "RBISINBB",
+        "bankCode": "RBI",
+        "agentBankKey": "RBI",
+        "edgeNodeId": "reserve-bank-india-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/reserve-bank-india.json",
+        "legalName": "Reserve Bank of India",
+        "namespace": "bank-rbisinbb",
+        "createNamespace": True,
+        "gatewayHost": "rbisinbb.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_RBISINBB_SHADOW",
+        "sbSubscription": "reserve-bank-india-ledger-sync",
+        "tlsSecret": "rbisinbb-client-cert",
+        "clientCaSecret": "rbisinbb-client-cert",
+        "nodeIds": [
+            "edge.rbisinbb.production.southafricanorth",
+            "bankface.rbisinbb.production.southafricanorth",
+            "korenet.bank-rail.rbisinbb.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BBLBBDDH-001": {
+        "slug": "bblbbddh",
+        "bic": "BBLBBDDH",
+        "bankCode": "BB",
+        "agentBankKey": "BB",
+        "edgeNodeId": "agent-bangladesh-bank",
+        "pairingManifest": "config/usettl/pairing-manifests/bangladesh-bank.json",
+        "legalName": "Bangladesh Bank",
+        "namespace": "bank-bblbbddh",
+        "createNamespace": True,
+        "gatewayHost": "bblbbddh.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BBLBBDDH_SHADOW",
+        "sbSubscription": "bangladesh-bank-ledger-sync",
+        "tlsSecret": "bblbbddh-client-cert",
+        "clientCaSecret": "bblbbddh-client-cert",
+        "nodeIds": [
+            "edge.bblbbddh.production.southafricanorth",
+            "bankface.bblbbddh.production.southafricanorth",
+            "korenet.bank-rail.bblbbddh.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-SBPPPKKA-001": {
+        "slug": "sbpppkka",
+        "bic": "SBPPPKKA",
+        "bankCode": "SBP",
+        "agentBankKey": "SBP",
+        "edgeNodeId": "agent-state-bank-pakistan",
+        "pairingManifest": None,
+        "legalName": "State Bank of Pakistan",
+        "namespace": "bank-sbpppkka",
+        "createNamespace": True,
+        "gatewayHost": "sbpppkka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_SBPPPKKA_SHADOW",
+        "sbSubscription": "state-bank-pakistan-ledger-sync",
+        "tlsSecret": "sbpppkka-client-cert",
+        "clientCaSecret": "sbpppkka-client-cert",
+        "nodeIds": [
+            "edge.sbpppkka.production.southafricanorth",
+            "bankface.sbpppkka.production.southafricanorth",
+            "korenet.bank-rail.sbpppkka.production.southafricanorth",
         ],
     },
     "RB-ONBOARD-REVOGB21-001": {
@@ -141,6 +226,187 @@ BANKS: dict[str, dict[str, Any]] = {
             "edge.bbvaesmm.production.westeurope",
             "bankface.bbvaesmm.production.westeurope",
             "korenet.bank-rail.bbvaesmm.production.westeurope",
+        ],
+    },
+
+    "RB-ONBOARD-SBICUGKX-001": {
+        "slug": "sbicugkx", "bic": "SBICUGKX", "bankCode": "STANBIC_UG",
+        "agentBankKey": "SBUG",
+        "edgeNodeId": "agent-stanbic-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/stanbic-uganda.json",
+        "legalName": "Stanbic Bank Uganda Limited",
+        "namespace": "bank-sbicugkx", "createNamespace": True,
+        "gatewayHost": "sbicugkx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_SBICUGKX_SHADOW",
+        "sbSubscription": "stanbic-uganda-ledger-sync",
+        "tlsSecret": "sbicugkx-client-cert",
+        "clientCaSecret": "sbicugkx-client-cert",
+        "nodeIds": [
+            "edge.sbicugkx.production.southafricanorth",
+            "bankface.sbicugkx.production.southafricanorth",
+            "korenet.bank-rail.sbicugkx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BARCUGKX-001": {
+        "slug": "barcugkx", "bic": "BARCUGKX", "bankCode": "ABSA_UG",
+        "agentBankKey": "AUG",
+        "edgeNodeId": "agent-absa-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/absa-uganda.json",
+        "legalName": "Absa Bank Uganda Limited",
+        "namespace": "bank-barcugkx", "createNamespace": True,
+        "gatewayHost": "barcugkx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BARCUGKX_SHADOW",
+        "sbSubscription": "absa-uganda-ledger-sync",
+        "tlsSecret": "barcugkx-client-cert",
+        "clientCaSecret": "barcugkx-client-cert",
+        "nodeIds": [
+            "edge.barcugkx.production.southafricanorth",
+            "bankface.barcugkx.production.southafricanorth",
+            "korenet.bank-rail.barcugkx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-UGBAUGKA-001": {
+        "slug": "ugbaugka", "bic": "UGBAUGKA", "bankCode": "BOU",
+        "agentBankKey": "BOU",
+        "edgeNodeId": "agent-bank-of-uganda",
+        "pairingManifest": "config/usettl/pairing-manifests/bank-of-uganda.json",
+        "legalName": "Bank of Uganda",
+        "namespace": "bank-ugbaugka", "createNamespace": True,
+        "gatewayHost": "ugbaugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_UGBAUGKA_SHADOW",
+        "sbSubscription": "bank-of-uganda-ledger-sync",
+        "tlsSecret": "ugbaugka-client-cert",
+        "clientCaSecret": "ugbaugka-client-cert",
+        "nodeIds": [
+            "edge.ugbaugka.production.southafricanorth",
+            "bankface.ugbaugka.production.southafricanorth",
+            "korenet.bank-rail.ugbaugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CITIUGKA-001": {
+        "slug": "citiugka", "bic": "CITIUGKA", "bankCode": "CITI_UG",
+        "agentBankKey": "CUG",
+        "edgeNodeId": "citibank-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/citibank-uganda.json",
+        "legalName": "Citibank Uganda Limited",
+        "namespace": "bank-citiugka", "createNamespace": True,
+        "gatewayHost": "citiugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CITIUGKA_SHADOW",
+        "sbSubscription": "citibank-uganda-ledger-sync",
+        "tlsSecret": "citiugka-client-cert",
+        "clientCaSecret": "citiugka-client-cert",
+        "nodeIds": [
+            "edge.citiugka.production.southafricanorth",
+            "bankface.citiugka.production.southafricanorth",
+            "korenet.bank-rail.citiugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-DFCUUGKA-001": {
+        "slug": "dfcuugka", "bic": "DFCUUGKA", "bankCode": "DFCU_UG",
+        "agentBankKey": "DFC",
+        "edgeNodeId": "dfcu-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/dfcu-uganda.json",
+        "legalName": "dfcu Bank Limited",
+        "namespace": "bank-dfcuugka", "createNamespace": True,
+        "gatewayHost": "dfcuugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_DFCUUGKA_SHADOW",
+        "sbSubscription": "dfcu-uganda-ledger-sync",
+        "tlsSecret": "dfcuugka-client-cert",
+        "clientCaSecret": "dfcuugka-client-cert",
+        "nodeIds": [
+            "edge.dfcuugka.production.southafricanorth",
+            "bankface.dfcuugka.production.southafricanorth",
+            "korenet.bank-rail.dfcuugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-EQBLUGKA-001": {
+        "slug": "eqblugka", "bic": "EQBLUGKA", "bankCode": "EQUITY_UG",
+        "agentBankKey": "EQB",
+        "edgeNodeId": "equity-uganda-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/equity-uganda.json",
+        "legalName": "Equity Bank Uganda Limited",
+        "namespace": "bank-eqblugka", "createNamespace": True,
+        "gatewayHost": "eqblugka.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_EQBLUGKA_SHADOW",
+        "sbSubscription": "equity-uganda-ledger-sync",
+        "tlsSecret": "eqblugka-client-cert",
+        "clientCaSecret": "eqblugka-client-cert",
+        "nodeIds": [
+            "edge.eqblugka.production.southafricanorth",
+            "bankface.eqblugka.production.southafricanorth",
+            "korenet.bank-rail.eqblugka.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BAGHGHAC-001": {
+        "slug": "baghghac", "bic": "BAGHGHAC", "bankCode": "BOG",
+        "agentBankKey": "BOG",
+        "edgeNodeId": "bank-of-ghana-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/bank-of-ghana.json",
+        "legalName": "Bank of Ghana",
+        "namespace": "bank-baghghac", "createNamespace": True,
+        "gatewayHost": "baghghac.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BAGHGHAC_SHADOW",
+        "sbSubscription": "bank-of-ghana-ledger-sync",
+        "tlsSecret": "baghghac-client-cert",
+        "clientCaSecret": "baghghac-client-cert",
+        "nodeIds": [
+            "edge.baghghac.production.southafricanorth",
+            "bankface.baghghac.production.southafricanorth",
+            "korenet.bank-rail.baghghac.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBKEKENX-001": {
+        "slug": "cbkekenx", "bic": "CBKEKENX", "bankCode": "CBK",
+        "agentBankKey": "CBK",
+        "edgeNodeId": "central-bank-kenya-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/central-bank-kenya.json",
+        "legalName": "Central Bank of Kenya",
+        "namespace": "bank-cbkekenx", "createNamespace": True,
+        "gatewayHost": "cbkekenx.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBKEKENX_SHADOW",
+        "sbSubscription": "central-bank-kenya-ledger-sync",
+        "tlsSecret": "cbkekenx-client-cert",
+        "clientCaSecret": "cbkekenx-client-cert",
+        "nodeIds": [
+            "edge.cbkekenx.production.southafricanorth",
+            "bankface.cbkekenx.production.southafricanorth",
+            "korenet.bank-rail.cbkekenx.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBNINGLA-001": {
+        "slug": "cbningla", "bic": "CBNINGLA", "bankCode": "CBN",
+        "agentBankKey": "CBN",
+        "edgeNodeId": "central-bank-nigeria-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/central-bank-nigeria.json",
+        "legalName": "Central Bank of Nigeria",
+        "namespace": "bank-cbningla", "createNamespace": True,
+        "gatewayHost": "cbningla.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBNINGLA_SHADOW",
+        "sbSubscription": "central-bank-nigeria-ledger-sync",
+        "tlsSecret": "cbningla-client-cert",
+        "clientCaSecret": "cbningla-client-cert",
+        "nodeIds": [
+            "edge.cbningla.production.southafricanorth",
+            "bankface.cbningla.production.southafricanorth",
+            "korenet.bank-rail.cbningla.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-CBETETAA-001": {
+        "slug": "cbetetaa", "bic": "CBETETAA", "bankCode": "CBE_ET",
+        "agentBankKey": "CBE",
+        "edgeNodeId": "cbe-ethiopia-agent-node",
+        "pairingManifest": "config/usettl/pairing-manifests/cbe-ethiopia.json",
+        "legalName": "Commercial Bank of Ethiopia",
+        "namespace": "bank-cbetetaa", "createNamespace": True,
+        "gatewayHost": "cbetetaa.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_CBETETAA_SHADOW",
+        "sbSubscription": "cbe-ethiopia-ledger-sync",
+        "tlsSecret": "cbetetaa-client-cert",
+        "clientCaSecret": "cbetetaa-client-cert",
+        "nodeIds": [
+            "edge.cbetetaa.production.southafricanorth",
+            "bankface.cbetetaa.production.southafricanorth",
+            "korenet.bank-rail.cbetetaa.production.southafricanorth",
         ],
     },
 }
@@ -434,6 +700,11 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         "korenet.io/component": "mtls-gateway",
         "korenet.io/canonical": "true",
     }
+    agent_pod_labels = dict(agent_labels)
+    gateway_pod_labels = dict(gateway_labels)
+    if workload_identity:
+        agent_pod_labels["azure.workload.identity/use"] = "true"
+        gateway_pod_labels["azure.workload.identity/use"] = "true"
 
     sa_annotations = {}
     if workload_identity:
@@ -497,7 +768,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
             "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
             "template": {
                 "metadata": {
-                    "labels": agent_labels,
+                    "labels": agent_pod_labels,
                     "annotations": {"prometheus.io/scrape": "true", "prometheus.io/port": "8080"},
                 },
                 "spec": {
@@ -588,13 +859,82 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
         {"name": "KORENET_BANK_NAME", "value": bank["legalName"]},
         {"name": "ICI_WEBHOOK_URL", "value": "http://inward-confirmation-ingestor.default.svc.cluster.local"},
         _secret_env("ICI_WEBHOOK_SECRET", agent_secret, "iciWebhookSecret"),
-        {"name": f"{bank_key}_COLLECTION_ENABLED", "value": "true"},
+        {"name": f"{bank_key}_COLLECTION_ENABLED", "value": "false"},
     ]
     if pairing_config is not None:
         gateway_env.append({"name": "KORENET_PAIRING_MANIFEST", "value": "/etc/korenet/pairing/pairing.json"})
 
+    nginx_conf = f"""pid /tmp/nginx.pid;
+error_log /dev/stderr notice;
+worker_processes 1;
+
+events {{
+  worker_connections 1024;
+}}
+
+http {{
+  access_log /dev/stdout combined;
+  client_body_temp_path /tmp/client_temp;
+  proxy_temp_path /tmp/proxy_temp;
+  fastcgi_temp_path /tmp/fastcgi_temp;
+  uwsgi_temp_path /tmp/uwsgi_temp;
+  scgi_temp_path /tmp/scgi_temp;
+
+  server {{
+    listen 8081;
+    location = /healthz {{
+      access_log off;
+      return 200 "healthy\\n";
+    }}
+    location / {{
+      return 404;
+    }}
+  }}
+
+  server {{
+    listen 8443 ssl;
+    server_name {bank["gatewayHost"]};
+
+    ssl_certificate /etc/korenet/tls/tls.crt;
+    ssl_certificate_key /etc/korenet/tls/tls.key;
+    ssl_client_certificate /etc/korenet/client-ca/ca.crt;
+    ssl_verify_client on;
+    ssl_verify_depth 2;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {{
+      resolver 10.0.0.10 valid=5s ipv6=off;
+      set $korenet_upstream http://{agent_name}:8080;
+      proxy_pass $korenet_upstream;
+      proxy_http_version 1.1;
+      proxy_buffering off;
+      proxy_read_timeout 3600s;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_set_header X-Client-Certificate $ssl_client_escaped_cert;
+    }}
+  }}
+}}
+"""
+    gateway_config = {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {
+            "name": f"{gateway_name}-nginx",
+            "namespace": ns,
+            "labels": gateway_labels,
+        },
+        "data": {"nginx.conf": nginx_conf},
+    }
+
     gateway_volumes = [
         {"name": "tmp", "emptyDir": {"sizeLimit": "128Mi"}},
+        {"name": "config", "configMap": {"name": f"{gateway_name}-nginx"}},
         {"name": "tls", "secret": {"secretName": tls_secret, "items": [
             {"key": "tls.crt", "path": "tls.crt"},
             {"key": "tls.key", "path": "tls.key"},
@@ -605,6 +945,8 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     ]
     gateway_mounts = [
         {"name": "tmp", "mountPath": "/tmp"},
+        {"name": "config", "mountPath": "/etc/nginx/nginx.conf",
+         "subPath": "nginx.conf", "readOnly": True},
         {"name": "tls", "mountPath": "/etc/korenet/tls", "readOnly": True},
         {"name": "client-ca", "mountPath": "/etc/korenet/client-ca", "readOnly": True},
     ]
@@ -636,7 +978,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
             "selector": {"matchLabels": gateway_labels},
             "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
             "template": {
-                "metadata": {"labels": gateway_labels},
+                "metadata": {"labels": gateway_pod_labels},
                 "spec": {
                     "serviceAccountName": service_account,
                     "automountServiceAccountToken": False,
@@ -651,14 +993,6 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
                         "name": "edge-gateway",
                         "image": resolved["edgeGatewayImage"],
                         "imagePullPolicy": "IfNotPresent",
-                        "command": [
-                            "uvicorn", "edge_gateway.app:app",
-                            "--host", "0.0.0.0", "--port", "8443",
-                            "--ssl-certfile", "/etc/korenet/tls/tls.crt",
-                            "--ssl-keyfile", "/etc/korenet/tls/tls.key",
-                            "--ssl-ca-certs", "/etc/korenet/client-ca/ca.crt",
-                            "--ssl-cert-reqs", "2",
-                        ],
                         "env": gateway_env,
                         "securityContext": {
                             "allowPrivilegeEscalation": False,
@@ -713,7 +1047,7 @@ def onboarding_manifests(bank: dict[str, Any], resolved: dict[str, Any],
     ]
     if pairing_config is not None:
         manifests.append(pairing_config)
-    manifests.extend([gateway_deployment, gateway_service])
+    manifests.extend([gateway_config, gateway_deployment, gateway_service])
     return manifests
 
 
@@ -799,7 +1133,57 @@ def verify_rollout(kubeconfig: Path, namespace: str, deployment: str) -> dict[st
     addresses = [a for group in ready for a in (group or [])]
     if not addresses:
         raise RuntimeError(f"service {deployment} has no ready EndpointSlice addresses")
-    return {"deployment": deployment, "readyAddresses": addresses}
+
+    deployment_doc = kubectl_json(
+        kubeconfig, "get", "deployment", deployment, "-n", namespace
+    )
+    match_labels = deployment_doc.get("spec", {}).get("selector", {}).get("matchLabels", {})
+    selector = ",".join(f"{key}={value}" for key, value in sorted(match_labels.items()))
+    pods = kubectl_json(kubeconfig, "get", "pods", "-n", namespace, "-l", selector)
+    pod_items = pods.get("items", [])
+    restarts = sum(
+        int(container.get("restartCount") or 0)
+        for pod in pod_items
+        for container in pod.get("status", {}).get("containerStatuses", [])
+    )
+    if restarts:
+        raise RuntimeError(f"deployment {deployment} pods have {restarts} container restarts")
+    return {
+        "deployment": deployment,
+        "readyAddresses": addresses,
+        "pods": len(pod_items),
+        "containerRestarts": restarts,
+    }
+
+
+def verify_bank_agent_health(kubeconfig: Path, namespace: str, service: str) -> dict[str, object]:
+    evidence: dict[str, object] = {"service": service}
+    for path in ("health", "readyz"):
+        result = run(kubectl_arguments(
+            kubeconfig,
+            "get",
+            "--raw",
+            f"/api/v1/namespaces/{namespace}/services/http:{service}:8080/proxy/{path}",
+        ), timeout=30)
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"{namespace}/{service} {path} proxy failed: {result.stderr[-800:]}"
+            )
+        try:
+            payload = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"{namespace}/{service} {path} did not return JSON") from exc
+        status = payload.get("status")
+        if path == "health" and status != "ok":
+            raise RuntimeError(f"{namespace}/{service} health status is {status!r}")
+        if path == "readyz" and status not in ("ready", "degraded"):
+            raise RuntimeError(f"{namespace}/{service} readiness status is {status!r}")
+        evidence[path] = {
+            "status": status,
+            "degraded": payload.get("degraded"),
+            "unmetRequirements": payload.get("unmetRequirements"),
+        }
+    return evidence
 
 
 def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
@@ -810,16 +1194,71 @@ def dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     )
 
 
-def write_dns_a_record(token: str, dns_zone_resource_id: str, host: str, ipv4: str) -> None:
+def read_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> dict[str, Any] | None:
     request = Request(
         dns_record_url(dns_zone_resource_id, host),
-        data=json.dumps({"properties": {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]}}).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {token}"}, method="GET",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise RuntimeError(f"Azure DNS read failed for {host}: HTTP {exc.code}") from exc
+    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Azure DNS read failed for {host}") from exc
+
+
+def put_dns_a_record(
+    token: str,
+    dns_zone_resource_id: str,
+    host: str,
+    properties: dict[str, Any],
+    *,
+    etag: str | None,
+) -> None:
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "If-Match" if etag else "If-None-Match": etag or "*",
+    }
+    request = Request(
+        dns_record_url(dns_zone_resource_id, host),
+        data=json.dumps({"properties": properties}).encode(),
+        headers=headers,
         method="PUT",
     )
-    with urlopen(request, timeout=30) as response:
-        if response.status not in (200, 201):
-            raise RuntimeError(f"DNS A record PUT returned {response.status}")
+    try:
+        with urlopen(request, timeout=30) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError(f"DNS A record PUT returned {response.status}")
+    except HTTPError as exc:
+        raise RuntimeError(f"Azure DNS write failed for {host}: HTTP {exc.code}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise RuntimeError(f"Azure DNS write failed for {host}") from exc
+
+
+def write_dns_a_record(
+    token: str,
+    dns_zone_resource_id: str,
+    host: str,
+    ipv4: str,
+    *,
+    previous: dict[str, Any] | None,
+) -> None:
+    etag = previous.get("etag") if previous else None
+    put_dns_a_record(
+        token,
+        dns_zone_resource_id,
+        host,
+        {"TTL": 300, "ARecords": [{"ipv4Address": ipv4}]},
+        etag=etag or None,
+    )
+    written = read_dns_a_record(token, dns_zone_resource_id, host)
+    records = (written or {}).get("properties", {}).get("ARecords", [])
+    if not any(record.get("ipv4Address") == ipv4 for record in records):
+        raise RuntimeError(f"Azure DNS verification failed for {host}")
 
 
 def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> None:
@@ -836,19 +1275,34 @@ def delete_dns_a_record(token: str, dns_zone_resource_id: str, host: str) -> Non
 
 
 def gateway_load_balancer_ipv4(kubeconfig: Path, namespace: str, service: str) -> str:
-    doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
-    ingress = (
-        doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
-    )
-    for item in ingress:
-        if item.get("ip"):
-            return item["ip"]
-    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 yet")
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        doc = kubectl_json(kubeconfig, "get", "service", service, "-n", namespace)
+        ingress = (
+            doc.get("status", {}).get("loadBalancer", {}).get("ingress") or []
+        )
+        for item in ingress:
+            if item.get("ip"):
+                return item["ip"]
+        time.sleep(10)
+    raise RuntimeError(f"service {service} has no LoadBalancer IPv4 after 300s")
 
 
 def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                             correlation_id: str) -> dict[str, object]:
-    """Insert railsync.bank_agent_node rows via rails-provisioning service only."""
+    """Insert railsync.bank_agent_node rows via rails-provisioning service only.
+
+    Authenticates with the ServiceAuth scheme (X-Service-Name/X-Service-Key);
+    the key is read from the executor environment and never logged. Fails
+    closed when the credential is absent — registry writes never go out
+    unauthenticated.
+    """
+    service_name = os.environ.get("RAILS_PROVISIONING_SERVICE_NAME", "runbook-executor")
+    service_key = os.environ.get("RAILS_PROVISIONING_SERVICE_KEY", "")
+    if not service_key:
+        raise RuntimeError(
+            "RAILS_PROVISIONING_SERVICE_KEY is not configured on the executor — "
+            "registry provisioning refuses to call rails-provisioning unauthenticated")
     body = {
         "runbookId": next(k for k, v in BANKS.items() if v is bank),
         "correlationId": correlation_id,
@@ -862,14 +1316,19 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
                 "enabled": True,
                 "production_enabled": False,
                 "endpoint_host": None,
-                "bank_id": bank["bankCode"].split("_")[0],
+                "bank_id": bank.get("agentBankKey", bank["bankCode"].split("_")[0]),
                 "bank_name": bank["legalName"],
                 "bank_swift": bank["bic"],
+                "environment": "production",
+                "region": "southafricanorth",
+                "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+                "cluster": os.environ.get("SA_BANK_AKS_CLUSTER_NAME", DEFAULT_CLUSTER_NAME),
                 "namespace": bank["namespace"],
                 "capabilities": [
                     "OBSERVE_TRANSACTION", "RETRIEVE_STATEMENT",
                     "RETRIEVE_BALANCE", "ACKNOWLEDGE_EVENT", "RECONCILE",
                 ],
+                "schema_versions": ["rail.v1"],
                 "credential_reference": None,
                 "certificate_reference": None,
             }
@@ -877,9 +1336,13 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
         ],
     }
     request = Request(
-        f"{endpoint.rstrip('/')}/rails/bank-agent-nodes",
+        f"{endpoint.rstrip('/')}/api/rails/bank-agent-nodes",
         data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "X-Service-Name": service_name,
+            "X-Service-Key": service_key,
+        },
         method="POST",
     )
     try:
@@ -895,6 +1358,10 @@ def provision_registry_rows(endpoint: str, bank: dict[str, Any],
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "")
+    if not correlation_id:
+        emit(runbook_id or "UNKNOWN", "FAILED", "missing-correlation-id",
+             "KORENET_CORRELATION_ID is required")
+        return 2
     bank = BANKS.get(runbook_id)
     if bank is None:
         emit(runbook_id or "UNKNOWN", "FAILED", correlation_id,
@@ -944,6 +1411,8 @@ def main() -> int:
         kubeconfig = acquire_aks_user_kubeconfig(workdir_path / "kubeconfig")
         mutations: list[str] = []
         dns_token: str | None = None
+        dns_previous: dict[str, Any] | None = None
+        dns_record_existed = False
         try:
             preexisting_namespace = run(
                 kubectl_arguments(kubeconfig, "get", "namespace", ns),
@@ -994,15 +1463,27 @@ def main() -> int:
                 verify_rollout(kubeconfig, ns, agent_deploy),
                 verify_rollout(kubeconfig, ns, gateway_deploy),
             ]
+            evidence["bankAgentHealth"] = verify_bank_agent_health(
+                kubeconfig, ns, agent_deploy
+            )
             ipv4 = gateway_load_balancer_ipv4(kubeconfig, ns, gateway_deploy)
             dns_token = get_azure_management_token()
-            write_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                               bank["gatewayHost"], ipv4)
+            dns_previous = read_dns_a_record(
+                dns_token, resolved["dnsZoneResourceId"], bank["gatewayHost"]
+            )
+            dns_record_existed = dns_previous is not None
+            write_dns_a_record(
+                dns_token,
+                resolved["dnsZoneResourceId"],
+                bank["gatewayHost"],
+                ipv4,
+                previous=dns_previous,
+            )
             mutations.append("dns")
             evidence["gatewayHost"] = {
                 "host": bank["gatewayHost"],
                 "ipv4": ipv4,
-                "tlsTermination": "edge-gateway-uvicorn",
+                "tlsTermination": "edge-gateway-nginx-mtls",
                 "clientCaSecret": _binding_secret(
                     resolved["bindings"], "clientCa", bank.get("clientCaSecret")
                 ),
@@ -1027,9 +1508,19 @@ def main() -> int:
                             "--ignore-not-found"), timeout=300)
                         rollback_notes.append("onboarding manifests removed")
                     elif item == "dns" and dns_token:
-                        delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
-                                            bank["gatewayHost"])
-                        rollback_notes.append("dns record removed")
+                        if dns_record_existed and dns_previous is not None:
+                            put_dns_a_record(
+                                dns_token,
+                                resolved["dnsZoneResourceId"],
+                                bank["gatewayHost"],
+                                dns_previous["properties"],
+                                etag="*",
+                            )
+                            rollback_notes.append("dns record restored")
+                        else:
+                            delete_dns_a_record(dns_token, resolved["dnsZoneResourceId"],
+                                                bank["gatewayHost"])
+                            rollback_notes.append("dns record removed")
                     elif item == "namespace":
                         run(kubectl_arguments(kubeconfig, "delete", "namespace", ns), timeout=300)
                         rollback_notes.append("namespace removed")

@@ -20,6 +20,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gap_catalog import FAMILY_OWNERSHIP  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "discovery.json"
 
@@ -407,8 +410,10 @@ def main() -> int:
         # Only a component that carries source can compete for an identity. A
         # source-less directory holding just a Dockerfile or a chart is the
         # packaging for a module, named after it deliberately, not a rival
-        # implementation of it.
-        if ev["sourceFiles"] > 0:
+        # implementation of it. A directory whose only source files are tests
+        # (e.g. charts/*/tests/test_*_smoke.py) is likewise packaging evidence,
+        # not an implementation — it must not mint a competing identity.
+        if ev["sourceFiles"] > ev["testFiles"]:
             name_index[canonical].append(rel)
 
     components.sort(key=lambda c: (c["primaryFamily"], c["componentName"].lower()))
@@ -426,7 +431,7 @@ def main() -> int:
     family_rollup: dict[str, dict] = {}
     for fid, fname, _ in FAMILIES:
         members = [c for c in components if fid in c["families"]]
-        family_rollup[fid] = {
+        rollup = {
             "familyId": fid,
             "familyName": fname,
             "componentCount": len(members),
@@ -437,6 +442,20 @@ def main() -> int:
             "sourceFiles": sum(c["sourceFiles"] for c in members),
             "statusCounts": dict(Counter(c["status"] for c in members)),
         }
+        # Curated ownership decisions (G-P2-001): for families the path-keyword
+        # rule cannot see, gap_catalog.FAMILY_OWNERSHIP records whether the capability
+        # has a de-facto owner or intentionally stays embedded. This is a
+        # decision record only — it does not change componentCount.
+        decision = FAMILY_OWNERSHIP.get(fid)
+        if decision:
+            rollup["ownershipDecision"] = {
+                "decision": decision["decision"],
+                "implementingComponents": decision["implementingComponents"],
+                "rationale": decision["rationale"],
+                "evidence": decision["evidence"],
+                "gap": decision["gap"],
+            }
+        family_rollup[fid] = rollup
 
     payload = {
         "repository": REPO.name,

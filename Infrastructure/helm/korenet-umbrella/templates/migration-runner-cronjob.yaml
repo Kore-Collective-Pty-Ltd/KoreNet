@@ -36,6 +36,10 @@ spec:
                 - configMapRef:
                     name: migration-runner-config
               env:
+                - name: MIGRATION_AUTO_ADD
+                  value: "true"
+                - name: MIGRATION_ARTIFACT_CONTAINER
+                  value: "migration-artifacts"
                 - name: DATABASE_CONNECTION_STRING
                   valueFrom:
                     secretKeyRef:
@@ -311,10 +315,10 @@ spec:
               resources:
                 limits:
                   cpu: "2"
-                  memory: 4Gi
+                  memory: 24Gi
                 requests:
                   cpu: 500m
-                  memory: 1Gi
+                  memory: 4Gi
               livenessProbe:
                 httpGet:
                   path: /live

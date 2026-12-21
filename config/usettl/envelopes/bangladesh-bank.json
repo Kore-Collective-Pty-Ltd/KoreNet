@@ -69,18 +69,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "1067a94ae0c9637de8afe86a64b505fbd20e1ca0b081b11ee84545fbc3cb3bf4",
       "kind": "usettl-member-registry",
       "pointer": "/members/5"
     },
     {
       "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
-      "sha256": "8d54db1638472e6d051b8dc7e1403fe4326a3848f80daf46848197a5bf1484e0",
+      "sha256": "d0b32cdf5da4051de74f63c58b9247b49f21c3637b8a10db10acbd025a37259c",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "2fe3af6213587f2ecc6604b1ad77836e5077b0f373fefd1d8a6a0f3fe83434b1",
+      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bangladesh-bank-agent-node]"
     }
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bangladesh-bank",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "03ba9f33-1db5-5ba7-91d8-cbe3aff64707",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "eb9c9cf81b412b9fa8bcb05ec0ebf80152b0b853f3c3bdf2021736dc8e7b7318"
+  "eventId": "6d1e67bb-ad76-5d5b-ba30-d007bfbd3df7",
+  "eventTimeUtc": "2026-12-21T04:49:40Z",
+  "correlationId": "3c821442-d376-511a-9a59-59ada11ebca2",
+  "runId": "ebfd82a2-6a95-5fb5-b8d1-8b2ead04a09c",
+  "idempotencyKey": "3e0dfcfd6cd6a061dd98abcb1ea5528b6e4a8a8e17e169dba3ac8ff33b8eff91"
 }

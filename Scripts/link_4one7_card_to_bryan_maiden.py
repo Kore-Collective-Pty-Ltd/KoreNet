@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Apply 4one7 FNB virtual card link to bryan@korenet.cloud (Fabric DB migration SQL)."""
 from __future__ import annotations
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import argparse
 import os

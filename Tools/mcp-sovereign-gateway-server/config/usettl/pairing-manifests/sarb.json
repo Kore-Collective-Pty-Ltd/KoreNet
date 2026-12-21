@@ -3,7 +3,7 @@
   "revocationState": "Active",
   "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
   "bankNodeId": "sarb",
-  "edgeNodeId": "agent-sarb",
+  "edgeNodeId": "sarb-agent-node",
   "bankTenantId": "SARBZAJP-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-SARBZAJP-KORE-ZA-001",

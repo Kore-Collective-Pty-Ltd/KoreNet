@@ -7,7 +7,7 @@ Combines all payment documentation into a single comprehensive PDF per payment
 import os
 import json
 import datetime
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 
 def main():
     print("\n" + "="*100)

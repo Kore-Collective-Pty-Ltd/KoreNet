@@ -22,6 +22,7 @@ bank:
   swiftBic: ""
   sarbLicense: ""
   tier: "standard"  # standard | premium
+  region: "southafricanorth"  # regional cluster; canonical service names render edge-/bank-/agent-<slug>-<region>
 
 shadowMode:
   enabled: true
@@ -69,13 +70,13 @@ bankAgent:
   replicas: 2
   image:
     repository: korenetsacr.azurecr.io/bank-agent-node
-    digest: "sha256:c3c34e49cb687761d966238ab3454606be54bb6596b97c126647051a15225317"
+    digest: ""
     pullPolicy: IfNotPresent
   ingestorUrl: "http://inward-confirmation-ingestor.default.svc.cluster.local"
-  ingestorSecret: "edge-gateway-secrets"
-  ingestorSecretKey: "iciWebhookSecret"
-  serviceBusConnectionSecret: "edge-gateway-secrets"
-  serviceBusConnectionSecretKey: "serviceBusConnection"
+  ingestorSecret: ""
+  ingestorSecretKey: "webhook-secret"
+  serviceBusConnectionSecret: ""
+  serviceBusConnectionSecretKey: "connection-string"
   serviceBusTopic: "rail-events"
   serviceBusSubscription: ""
   universalSettlementUrl: "http://universal-settlement.korenet.svc.cluster.local:8080"

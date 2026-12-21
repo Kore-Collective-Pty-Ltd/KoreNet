@@ -1453,6 +1453,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/node-management
   condition: node-management.enabled
+- name: nodedesk
+  version: 7.7.7
+  repository: file://./charts/nodedesk
+  condition: nodedesk.enabled
 - name: unified-account-view
   version: 7.7.7
   repository: file://./charts/unified-account-view

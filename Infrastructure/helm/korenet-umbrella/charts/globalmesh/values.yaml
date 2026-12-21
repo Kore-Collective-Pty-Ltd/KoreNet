@@ -29,7 +29,7 @@ service:
   targetPort: 5023
   name: http
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -37,10 +37,6 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-  - host: globalmesh.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
@@ -75,6 +71,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

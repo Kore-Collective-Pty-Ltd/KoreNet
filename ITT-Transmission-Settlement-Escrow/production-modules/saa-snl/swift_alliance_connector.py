@@ -19,6 +19,7 @@ from enum import Enum
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 import hashlib
+import secrets
 import hmac
 import base64
 
@@ -183,7 +184,7 @@ class SWIFTAllianceConnector:
     def _build_auth_message(self) -> str:
         """Build authentication message"""
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-        nonce = hashlib.sha256(f"{timestamp}{self.connection_config.username}".encode()).hexdigest()[:16]
+        nonce = secrets.token_hex(8)
         
         auth_data = {
             "username": self.connection_config.username,

@@ -32,7 +32,7 @@ data:
   NET_LATENCY_FAIL_MULTIPLIER: "2.0"
   NET_TREAT_UNEXPECTED_ALLOW_AS_FAIL: "false"
   NET_UPSTREAM_TIMEOUT_SECONDS: "15"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
   HEALTH_PORT: "8080"
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -60,7 +60,7 @@ spec:
           objectName: net-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: teams-webhook-url
@@ -75,8 +75,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: net-lick-key
           key: NET_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: teams-webhook-url
           key: TEAMS_WEBHOOK_URL
 ---
@@ -235,7 +235,7 @@ spec:
             - name: NET_API_BASE_URL
               value: "http://omega20-network-intelligence.default.svc.cluster.local"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
           envFrom:

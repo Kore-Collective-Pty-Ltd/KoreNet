@@ -62,16 +62,63 @@ tiers:
     prohibited: true
     description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
 
+  REVIEW_REQUIRED:
+    exposed: false
+    prohibited: true
+    description: Declared gateway tools awaiting explicit access and data-entitlement review.
+
 # Every tool the upstream gateway registers must be classified here; the test
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  executor.readiness: READ
+  executor.requirements: READ
+  sentinel.health: READ
+  sentinel.overview: READ
+  finality.requirements: READ
+  finality.overview: READ
+  ledger.truth: READ
+  cards.health: READ
+  atomic.metrics: READ
+  atomic.health: READ
+  nodedesk.management: READ
+  gateways.convergence: READ
+  cases.requirements: READ
+  incidents.requirements: READ
+  cards.requirements: READ
+  vale.requirements: READ
+  settlement.posting_requirements: READ
+  agents.inbound_requirements: READ
+  payments.metrics: READ
+  payments.overview: READ
+  vaults.overview: READ
+  vaults.status: READ
+  liquidity.metrics: READ
+  liquidity.status: READ
+  bank.management_status: READ
+  bank.metrics: READ
+  ledger.reporting: READ
+  ledger.finality: READ
+  bridges.health: READ
+  bridges.sovereign_stack: READ
+  crypto.health: READ
+  bonds.health: READ
+  gateways.inventory: READ
+  management.dashboard: READ
+  management.report: READ
+  omega.catalogue: READ
+  omega.live_catalogue: READ
+  omega.endstate: READ
+  omega.lights: READ
+  omega.probe: READ
+  governance.mqsga_requirements: READ
   korenet.system_status: READ
   korenet.service_health: READ
   agents.discover: READ
   treasury.transaction_status: READ
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
+  treasury.finality_status: READ
   treasury.reconciliation: READ
   treasury.exceptions: READ
   treasury.sla_status: READ
@@ -126,6 +173,15 @@ tools:
   nodedesk.crossing_create: WORKFLOW_INITIATION
   nodedesk.crossing_status: READ
   nodedesk.crossings_list: READ
+  nodedesk.crossing_evidence: READ
+  nodedesk.crossing_match: WORKFLOW_INITIATION
+  # State transitions that move or reserve value; rule XX.12 keeps these
+  # away from ChatGPT.
+  nodedesk.crossing_settle: FINANCIAL_EXECUTION
+  nodedesk.ledger_post: FINANCIAL_EXECUTION
+  nodedesk.ledger_sync: FINANCIAL_EXECUTION
+  nodedesk.reservation_create: FINANCIAL_EXECUTION
+  nodedesk.settlement_register: FINANCIAL_EXECUTION
   nodedesk.sovereign_status: READ
   nodedesk.sovereign_call: UNBOUNDED_PROXY
   nodedesk.controlplane_call: UNBOUNDED_PROXY
@@ -147,3 +203,26 @@ tools:
   fabric.query: READ
   fabric.health: READ
   fabric.repair: READ
+  # --- Microsoft 365 read surface (Work IQ fleet servers via gateway) ---
+  # Structural lists are READ; anything returning message/file/search content
+  # is READ_SENSITIVE (opened to ChatGPT by owner decision 2026-11-29).
+  m365.teams_list: READ
+  m365.teams_get: READ
+  m365.teams_channels: READ
+  m365.teams_members: READ
+  m365.teams_channel_messages: READ_SENSITIVE
+  m365.teams_search: READ_SENSITIVE
+  m365.onedrive_drive: READ
+  m365.onedrive_children: READ_SENSITIVE
+  m365.onedrive_item: READ_SENSITIVE
+  m365.onedrive_search: READ_SENSITIVE
+  m365.onedrive_recent: READ_SENSITIVE
+  m365.sharepoint_sites: READ
+  m365.sharepoint_site: READ
+  m365.sharepoint_drives: READ
+  m365.sharepoint_lists: READ
+  m365.sharepoint_search: READ_SENSITIVE
+  m365.copilot_search: READ_SENSITIVE
+  m365.copilot_used: READ_SENSITIVE
+  m365.copilot_trending: READ_SENSITIVE
+  m365.copilot_shared: READ_SENSITIVE

@@ -50,6 +50,7 @@ namespace Fabric.Data.Data
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
         public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
         public DbSet<SettlementTransactionEntity> SettlementTransactions { get; set; }
+        public DbSet<GlAccountMappingEntity> GlAccountMappings { get; set; }
         public DbSet<TransferHoldEntity> TransferHolds { get; set; }
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
@@ -835,6 +836,15 @@ namespace Fabric.Data.Data
 
             model.Entity<NostroAccountEntity>()
                 .HasIndex(n => new { n.VaultId, n.Currency });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.MappingType, g.Currency, g.IsActive });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.PaymentReference, g.Currency, g.IsActive });
+
+            model.Entity<GlAccountMappingEntity>()
+                .HasIndex(g => new { g.BankCode, g.Currency, g.IsActive });
 
             model.Entity<NostroPaymentAuthorizationEntity>()
                 .HasKey(a => a.AuthorizationId);

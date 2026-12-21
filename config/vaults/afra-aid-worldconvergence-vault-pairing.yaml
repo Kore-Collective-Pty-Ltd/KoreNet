@@ -2,7 +2,7 @@ pairingId: PAIR-AFRAIDZX
 generatedAt: '2026-12-11T14:30:55+00:00'
 generatedBy: world-convergence-generator 2026-12-11
 bank:
-  name: AFRA-AID — owner-named sovereign institution (details pending)
+  name: African Financial Regulatory Authority
   swiftCode: AFRAIDZX
   institutionClass: COMMERCIAL_BANK
 posture: fail-closed
@@ -13,6 +13,11 @@ omega777:
   lickSigning: required
   uvAttestation: required
   omnivision: enabled
+genesis07:
+  anchor: BLOCK07_GENESIS
+  ceremonyRunbook: RB-BLOCK07-SOVEREIGN-CEREMONY-001
+  verifyRunbook: RB-BLOCK07-CANONICAL-VERIFY-001
+  dayZeroAnchor: required
 vaults:
 - vaultId: AFRAIDZX-KORECOL-SOV-001
   entity: Kore Collective Pty Ltd

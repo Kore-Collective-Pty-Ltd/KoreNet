@@ -37,6 +37,15 @@ public sealed record AutonomyLatch(
     string ChangedBy,
     string? Reason)
 {
+    /// <summary>
+    /// Test seam for non-relational providers. Every production context is
+    /// relational and reads the live latch row under FOR SHARE/HOLDLOCK; a
+    /// non-relational context (EF InMemory in tests) cannot execute that SQL.
+    /// Tests may install a provider returning the latch state under test;
+    /// unset → fail closed, same as an absent row.
+    /// </summary>
+    public static Func<CancellationToken, Task<AutonomyLatch?>>? NonRelationalLatchProvider { get; set; }
+
     /// <summary>Autonomy is enabled in exactly one state.</summary>
     public bool AutonomyEnabled => State == LatchState.Armed;
 
@@ -69,6 +78,14 @@ public sealed record AutonomyLatch(
     public static async Task<AutonomyLatch> ReadAsync(
         DbContext context, CancellationToken cancellationToken = default)
     {
+        if (!context.Database.IsRelational())
+        {
+            var provided = NonRelationalLatchProvider is { } provider
+                ? await provider(cancellationToken)
+                : null;
+            return provided ?? throw new AutonomyHaltedException(LatchState.Activated, "read_latch");
+        }
+
         var connection = context.Database.GetDbConnection();
         var opened = false;
         if (connection.State != ConnectionState.Open)

@@ -11,6 +11,8 @@ into canonical koreconfigsa.
 - Skips vaults in unreachable regions / without network path (logs and moves on)
 """
 from __future__ import annotations
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import hashlib
 import hmac

@@ -11,6 +11,6 @@ resources:
   - ingress.yaml
   - pvc.yaml
 images:
-  - name: korenetsaacr.azurecr.io/korenet-portal
+  - name: korenetsacr.azurecr.io/korenet-portal
     newTag: 77.7.7
     digest: sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3

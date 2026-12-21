@@ -30,7 +30,7 @@
       "value": "korenet-redis"
     },
     "serviceBusNamespaceName": {
-      "value": "korenet-servicebus"
+      "value": "korenet-servicebus-premium"
     },
     "storageAccountName": {
       "value": "korenetstorage"

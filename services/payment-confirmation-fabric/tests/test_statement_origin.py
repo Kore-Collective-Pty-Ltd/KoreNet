@@ -2,7 +2,7 @@
 
 Migration imports (PG_MIGRATION) never prove a leg. Owner uploads
 (OWNER_UPLOAD) can refute a claimed credit but never confirm one. The
-adapter reads the production tables (settlement.bank_statement_entries,
+adapter reads the production tables (settlement.inward_statement_entries,
 railsync.reversal.original_payment_id) and reports unreadable sources.
 """
 
@@ -22,6 +22,7 @@ PAYMENT = {
     "kore_id": "K-1",
     "amount": "7777777.77",
     "receiving_account": "10277185279",
+    "payee_account": "10277185279",
     "value_date_expected": "2026-10-02",
 }
 DEFAULT = PROFILES["default"]
@@ -34,6 +35,7 @@ def _entry(channel, side="C", **kw):
         "credit_debit": side,
         "amount": "7777777.77",
         "uetr": UETR,
+        "account": "10277185279",
         "account_servicer_reference": "STMT-SBSA-UETR-202610020924160518-V3",
         "value_date": "2026-10-02",
         "source_channel": channel,
@@ -116,9 +118,13 @@ def test_production_schema_names():
         + " ".join(mssql_source.EVIDENCE_SQL.values())
         + mssql_source.RECENT_ENTRIES_SQL
     )
-    assert "inward_statement_entries" not in sql
+    # Runtime-verified 2026-12-04: settlement.inward_statements /
+    # inward_statement_entries are the live bank.api evidence tables;
+    # bank_statements/bank_statement_entries contain only PG_MIGRATION or
+    # OWNER_UPLOAD rows and therefore cannot prove a bank leg.
+    assert "settlement.inward_statement_entries" in sql
+    assert "settlement.inward_statements" in sql
     assert "canonical_payment_id" not in sql
-    assert "settlement.bank_statement_entries" in sql
     assert "original_payment_id" in mssql_source.EVIDENCE_SQL["reversals"]
     assert "source_channel" in mssql_source.EVIDENCE_SQL["statement_entries"]
 

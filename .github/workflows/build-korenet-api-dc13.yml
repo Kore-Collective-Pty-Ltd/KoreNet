@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /AtomicSettlement.Module/
             /Common.Fabric/
@@ -38,6 +39,7 @@ jobs:
             /KoreAegis.Module/
             /KoreChain.Validators/
             /KoreLedger.Module/
+            /KoreNation.Module/
             /KoreNet.API/
             /KoreNet.BankingLayers/
             /KoreNet.Common/

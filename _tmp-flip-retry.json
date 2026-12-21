@@ -1,0 +1,337 @@
+[
+ {
+  "context": "aks-korenet-banks-southeastasia",
+  "namespace": "bank-dbsssgsg",
+  "deployment": "dbs-agent-node",
+  "bank_id": "DBS",
+  "bank_swift": "DBSSSGSG",
+  "rows": [
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "DBS",
+    "bank_name": "dbs",
+    "bank_swift": "DBSSSGSG",
+    "environment": "production",
+    "region": "southeastasia",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-southeastasia",
+    "namespace": "bank-dbsssgsg",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "bankface.dbsssgsg.dbs.production.southeastasia",
+    "node_side": "BANK_FACING"
+   },
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "DBS",
+    "bank_name": "dbs",
+    "bank_swift": "DBSSSGSG",
+    "environment": "production",
+    "region": "southeastasia",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-southeastasia",
+    "namespace": "bank-dbsssgsg",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "korenet.bank-rail.dbsssgsg.dbs.production.southeastasia",
+    "node_side": "KORENET"
+   }
+  ]
+ },
+ {
+  "context": "aks-korenet-banks-southeastasia",
+  "namespace": "bank-mbtcphmm",
+  "deployment": "metrobank-agent-node",
+  "bank_id": "METROBANK",
+  "bank_swift": "MBTCPHMM",
+  "rows": [
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "METROBANK",
+    "bank_name": "metrobank",
+    "bank_swift": "MBTCPHMM",
+    "environment": "production",
+    "region": "southeastasia",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-southeastasia",
+    "namespace": "bank-mbtcphmm",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "bankface.mbtcphmm.metrobank.production.southeastasia",
+    "node_side": "BANK_FACING"
+   },
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "METROBANK",
+    "bank_name": "metrobank",
+    "bank_swift": "MBTCPHMM",
+    "environment": "production",
+    "region": "southeastasia",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-southeastasia",
+    "namespace": "bank-mbtcphmm",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "korenet.bank-rail.mbtcphmm.metrobank.production.southeastasia",
+    "node_side": "KORENET"
+   }
+  ]
+ },
+ {
+  "context": "aks-korenet-banks-uaenorth",
+  "namespace": "bank-bmusomrx",
+  "deployment": "bankmuscat-agent-node",
+  "bank_id": "BANKMUSCAT",
+  "bank_swift": "BMUSOMRX",
+  "rows": [
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "BANKMUSCAT",
+    "bank_name": "bankmuscat",
+    "bank_swift": "BMUSOMRX",
+    "environment": "production",
+    "region": "uaenorth",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-uaenorth",
+    "namespace": "bank-bmusomrx",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "bankface.bmusomrx.bankmuscat.production.uaenorth",
+    "node_side": "BANK_FACING"
+   },
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "BANKMUSCAT",
+    "bank_name": "bankmuscat",
+    "bank_swift": "BMUSOMRX",
+    "environment": "production",
+    "region": "uaenorth",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-uaenorth",
+    "namespace": "bank-bmusomrx",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "korenet.bank-rail.bmusomrx.bankmuscat.production.uaenorth",
+    "node_side": "KORENET"
+   }
+  ]
+ },
+ {
+  "context": "aks-korenet-banks-uaenorth",
+  "namespace": "bank-bomlaead",
+  "deployment": "mashreq-agent-node",
+  "bank_id": "MASHREQ",
+  "bank_swift": "BOMLAEAD",
+  "rows": [
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "MASHREQ",
+    "bank_name": "mashreq",
+    "bank_swift": "BOMLAEAD",
+    "environment": "production",
+    "region": "uaenorth",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-uaenorth",
+    "namespace": "bank-bomlaead",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "bankface.bomlaead.mashreq.production.uaenorth",
+    "node_side": "BANK_FACING"
+   },
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "MASHREQ",
+    "bank_name": "mashreq",
+    "bank_swift": "BOMLAEAD",
+    "environment": "production",
+    "region": "uaenorth",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "aks-korenet-banks-uaenorth",
+    "namespace": "bank-bomlaead",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "korenet.bank-rail.bomlaead.mashreq.production.uaenorth",
+    "node_side": "KORENET"
+   }
+  ]
+ },
+ {
+  "context": "akskoreneet",
+  "namespace": "korenet",
+  "deployment": "emirates-nbd-agent-node",
+  "bank_id": "EMIRATES_NBD",
+  "bank_swift": "EBILAEAD",
+  "rows": [
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "EMIRATES_NBD",
+    "bank_name": "emirates-nbd",
+    "bank_swift": "EBILAEAD",
+    "environment": "production",
+    "region": "eastus",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "akskoreneet",
+    "namespace": "korenet",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "bankface.emirates-nbd.emirates-nbd.production.eastus",
+    "node_side": "BANK_FACING"
+   },
+   {
+    "protocol": "korenet.bank-rail",
+    "api_version": "v1",
+    "enabled": true,
+    "production_enabled": true,
+    "endpoint_host": "api.korenet.cloud",
+    "bank_id": "EMIRATES_NBD",
+    "bank_name": "emirates-nbd",
+    "bank_swift": "EBILAEAD",
+    "environment": "production",
+    "region": "eastus",
+    "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "cluster": "akskoreneet",
+    "namespace": "korenet",
+    "capabilities": [
+     "OBSERVE_TRANSACTION",
+     "RETRIEVE_STATEMENT",
+     "RETRIEVE_BALANCE",
+     "ACKNOWLEDGE_EVENT",
+     "RECONCILE"
+    ],
+    "schema_versions": [
+     "rail.v1"
+    ],
+    "credential_reference": null,
+    "certificate_reference": null,
+    "node_id": "korenet.bank-rail.emirates-nbd.emirates-nbd.production.eastus",
+    "node_side": "KORENET"
+   }
+  ]
+ }
+]
