@@ -32,6 +32,11 @@ from qsm_relay.handoff_matrix import (
     get_matrix,
 )
 
+try:
+    import agent_self_heartbeat as _agent_self_heartbeat
+except ImportError:  # pragma: no cover - copied into the production image
+    _agent_self_heartbeat = None
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("qsm-relay")
 
@@ -39,6 +44,11 @@ E2E_PATH = "/api/v1/e2e/envelope"
 _TIMEOUT = float(os.environ.get("EDGE_TO_EDGE_TIMEOUT_S", "10"))
 
 app = FastAPI(title="KoreNet QSM Relay", version=__version__)
+
+if _agent_self_heartbeat is not None:
+    _agent_self_heartbeat.start_agent_self_heartbeat(
+        "quantum-satellite-mesh", logger=logger
+    )
 
 
 @app.middleware("http")
