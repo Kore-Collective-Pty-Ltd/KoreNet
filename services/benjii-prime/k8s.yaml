@@ -71,6 +71,19 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+            # Production live posture (owner decision 2026-12-21): no shadow-only
+            # mode, no simulations; money movement stays runbook-gated downstream
+            # (confirmation phrase + PNR preflight + kill-switch supreme).
+            - name: RUNTIME_ENV
+              value: "production"
+            - name: SAFE_MODE
+              value: "false"
+            - name: BENJII_LIVE_CONNECTORS
+              value: "true"
+            - name: BENJII_SIMULATIONS_ENABLED
+              value: "false"
+            - name: NO_SIMULATION
+              value: "true"
             # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
             # ClusterIP service — the public ingress requires client mTLS that
             # this reader does not present. SqlMcpReader reads SQL_MCP_URL.

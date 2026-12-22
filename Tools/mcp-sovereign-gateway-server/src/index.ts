@@ -213,7 +213,7 @@ const GENERAL_BENJII_JWT_KEY = process.env['GENERAL_BENJII_JWT_KEY'] ?? '';
 // in-cluster. Everything it returns is stamped AUTHORIZED_DELEGATE, never
 // GLOBAL_ORIGINAL: it is a governed interface, not the original system.
 const BENJII_DELEGATE_URL = (process.env['BENJII_DELEGATE_URL'] ?? 'http://benjii-prime.default.svc.cluster.local').replace(/\/+$/, '');
-const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT_MS'] ?? '20000', 10);
+const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT_MS'] ?? '45000', 10);
 
 // QUEST signing material — the same contract services/shared/quest_security.py
 // enforces on Benjii Prime's state-changing paths: HS256 fleet JWT
@@ -1037,6 +1037,57 @@ function gateRequired(corrId: string, tool: string, phrase: string): unknown {
 
 function nodeDeskGateRequired(corrId: string, tool: string, phrase: string): unknown {
   return gateRequired(corrId, tool, phrase);
+}
+
+type FabricWriteOperation = 'execute' | 'confirmRoute' | 'sqlExecute';
+
+const FABRIC_WRITE_UPSTREAM: Record<FabricWriteOperation, string> = {
+  execute: 'fabric_execute',
+  confirmRoute: 'fabric_confirmRoute',
+  sqlExecute: 'fabric_sqlExecute',
+};
+
+function fabricRunbookPhrase(runbookId: unknown): string {
+  return `CONFIRM RUNBOOK EXECUTION: ${String(runbookId ?? '').trim()}`;
+}
+
+function fabricGateRejection(corrId: string, toolName: string, runbookId: unknown): unknown {
+  const id = String(runbookId ?? '').trim();
+  if (!id) {
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'gate', 'CONFIRMATION_REQUIRED',
+      'state-changing Fabric operation — runbookId plus exact confirmation phrase required; never weakened',
+      { status: 'AWAITING_CONFIRMATION', missing: ['runbookId'], requiredPhrase: 'CONFIRM RUNBOOK EXECUTION: <runbookId>', note: 'Re-submit with runbookId and confirm set to the exact phrase. No paraphrase is accepted.' });
+  }
+  return gateRequired(corrId, toolName, fabricRunbookPhrase(id));
+}
+
+function fabricWriteUpstreamArgs(operation: FabricWriteOperation, args: Record<string, unknown>, corrId: string): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...args, correlationId: corrId };
+  delete out['runbookId'];
+  delete out['confirm'];
+  delete out['args'];
+  if (!out['agentId']) out['agentId'] = 'mcp-sovereign-gateway';
+  if (operation === 'execute') {
+    if (!String(out['operation'] ?? '').trim() || !String(out['entityId'] ?? '').trim()) throw new Error('fabric.execute requires non-empty operation and entityId');
+    if (out['payload'] == null || typeof out['payload'] !== 'object' || Array.isArray(out['payload'])) out['payload'] = {};
+  }
+  if (operation === 'confirmRoute' && !String(out['routeId'] ?? '').trim()) throw new Error('fabric.confirmRoute requires a non-empty routeId');
+  if (operation === 'sqlExecute') {
+    if (!String(out['sql'] ?? '').trim()) throw new Error('fabric.sqlExecute requires non-empty sql');
+    if (!Array.isArray(out['parameters'])) out['parameters'] = [];
+  }
+  return out;
+}
+
+async function fabricGatedWrite(corrId: string, toolName: string, operation: FabricWriteOperation, args: Record<string, unknown>): Promise<unknown> {
+  const phrase = fabricRunbookPhrase(args['runbookId']);
+  if (args['confirm'] !== phrase) return fabricGateRejection(corrId, toolName, args['runbookId']);
+  const upstreamArgs = fabricWriteUpstreamArgs(operation, args, corrId);
+  const upstreamTool = FABRIC_WRITE_UPSTREAM[operation];
+  const result = await fleetMcpCall('fabric-proxy', upstreamTool, upstreamArgs, corrId);
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-fabric-proxy', fleetMcpUrl('fabric-proxy'), 'ALLOW_WRITE',
+    `exact runbook confirmation accepted; governed Fabric write forwarded to ${upstreamTool}; PNR preflight and kill-switch remain enforced downstream`,
+    { upstreamTool, forwardedArgs: { ...upstreamArgs, sql: operation === 'sqlExecute' ? '[redacted-sql-text]' : undefined }, result });
 }
 
 function confirmationDigest(value: unknown): string {
@@ -2622,7 +2673,7 @@ function createMcpServer(): McpServer {
           benjiiDelegateRequest('GET', '/health', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
           benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
           benjiiDelegateRequest('GET', '/api/v1/prime/autonomy-policy', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
-          benjiiDelegateRequest('GET', '/api/v1/mesh/stats', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
+          benjiiDelegateGet('/api/v1/mesh/stats', corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
         ]);
         return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', BENJII_DELEGATE_URL, 'ALLOW_READ', 'live delegate reads (open QUEST paths)', {
           health: health.payload,
@@ -2977,6 +3028,63 @@ function createMcpServer(): McpServer {
       }
     );
   }
+
+  // First-class Fabric write/execute gate. These are intentionally separate
+  // from the read-only FLEET_TOOLS loop: every call is bound to an approved
+  // runbook by the exact owner confirmation phrase, then forwarded to the
+  // fabric-proxy where PNR preflight + kill-switch are enforced fail-closed.
+  (mcpServer.tool as any)(
+    'fabric.execute',
+    'STATE-CHANGING — execute a Fabric-gated write operation through the mandatory Fabric proxy. Requires runbookId plus exact confirm: "CONFIRM RUNBOOK EXECUTION: <runbookId>". PNR preflight and kill-switch remain enforced downstream.',
+    {
+      operation: z.string().min(1),
+      entityId: z.string().min(1),
+      payload: z.record(z.unknown()).default({}),
+      agentId: z.string().optional(),
+      runbookId: z.string().min(3).max(180),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ operation, entityId, payload, agentId, runbookId, confirm, correlationId }: { operation: string; entityId: string; payload?: Record<string, unknown>; agentId?: string; runbookId: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('fabric.execute', corrId, async () => fabricGatedWrite(corrId, 'fabric.execute', 'execute', { operation, entityId, payload: payload ?? {}, ...(agentId ? { agentId } : {}), runbookId, confirm }), { operation, entityId, runbookId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'fabric.confirmRoute',
+    'STATE-CHANGING — confirm fleet routeToAgent delivery through the Fabric transaction store. Requires runbookId plus exact confirm: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
+    {
+      routeId: z.string().min(1),
+      deliveryNote: z.string().optional(),
+      runbookId: z.string().min(3).max(180),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ routeId, deliveryNote, runbookId, confirm, correlationId }: { routeId: string; deliveryNote?: string; runbookId: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('fabric.confirmRoute', corrId, async () => fabricGatedWrite(corrId, 'fabric.confirmRoute', 'confirmRoute', { routeId, ...(deliveryNote ? { deliveryNote } : {}), runbookId, confirm }), { routeId, runbookId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'fabric.sqlExecute',
+    'STATE-CHANGING — execute a T-SQL INSERT/UPDATE/DELETE/MERGE through the Fabric gateway. Reads are blocked downstream. Requires runbookId plus exact confirm: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
+    {
+      sql: z.string().min(1),
+      parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]),
+      agentId: z.string().optional(),
+      runbookId: z.string().min(3).max(180),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ sql, parameters, agentId, runbookId, confirm, correlationId }: { sql: string; parameters?: Array<string | number | boolean | null>; agentId?: string; runbookId: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('fabric.sqlExecute', corrId, async () => fabricGatedWrite(corrId, 'fabric.sqlExecute', 'sqlExecute', { sql, parameters: parameters ?? [], ...(agentId ? { agentId } : {}), runbookId, confirm }), { runbookId, sqlHash: confirmationDigest(sql) });
+    }
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
@@ -3430,7 +3538,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
         benjiiDelegateRequest('GET', '/health', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
         benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
         benjiiDelegateRequest('GET', '/api/v1/prime/autonomy-policy', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
-        benjiiDelegateRequest('GET', '/api/v1/mesh/stats', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateGet('/api/v1/mesh/stats', corrId).catch(e => ({ payload: { error: (e as Error).message } })),
       ]);
       return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', BENJII_DELEGATE_URL, 'ALLOW_READ', 'live delegate reads (open QUEST paths)',
         { health: health.payload, primeStatus: status.payload, autonomyPolicy: policy.payload, meshStats: stats.payload });
@@ -3439,7 +3547,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'delegate mesh memory; source-of-truth stays with benjii-prime',
         (await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${args.verifiedOnly ?? true}`, null, corrId)).payload);
     case 'benjii.ask': {
-      const body = { objective: args.objective, steps: args.steps ?? [] };
+      const body = { objective: args.objective, steps: args.steps ?? [], correlation_id: corrId };
       try {
         const result = questConfigured()
           ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
@@ -3507,6 +3615,9 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       if (name === 'nodedesk.sovereign_call') return nodeDeskSovereignCall(corrId, String(args['toolName'] ?? ''), (args['args'] as Record<string, unknown>) ?? {});
       if (name === 'nodedesk.controlplane_call') return nodeDeskControlplaneCall(corrId, String(args['plane'] ?? ''), args['path'] as string | undefined);
       if (name === 'nodedesk.teams_notify') return nodeDeskTeamsNotify(corrId, String(args['message'] ?? ''), args['confirm'] as string | undefined);
+      if (name === 'fabric.execute') return fabricGatedWrite(corrId, name, 'execute', args);
+      if (name === 'fabric.confirmRoute') return fabricGatedWrite(corrId, name, 'confirmRoute', args);
+      if (name === 'fabric.sqlExecute') return fabricGatedWrite(corrId, name, 'sqlExecute', args);
       if (name.startsWith('korenet.mcp_tools')) {
         const url = fleetMcpUrl(String(args.server));
         const result = await fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId));
@@ -3590,6 +3701,7 @@ const REST_TOOLS = [
   'nodedesk.reservation_create', 'nodedesk.crossing_match', 'nodedesk.crossing_settle', 'nodedesk.ledger_post',
   'nodedesk.settlement_register', 'nodedesk.ledger_sync', 'nodedesk.crossing_evidence',
   'nodedesk.sovereign_status', 'nodedesk.sovereign_call', 'nodedesk.controlplane_call', 'nodedesk.teams_notify',
+  'fabric.execute', 'fabric.confirmRoute', 'fabric.sqlExecute',
   'identity.passport',
   'payroll.roster_summary', 'payroll.policy_summary', 'payroll.gross_preview',
   'payroll.reconcile_statutory_draft', 'payroll.evidence_checklist',
@@ -3899,6 +4011,9 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'fabric.query': { desc: 'Query the Fabric transaction store by UETR (read-only). Pass upstream args inside args, e.g. {"args":{"uetr":"..."}} — ROUTE-{routeId} works for fleet routes', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_query arguments, e.g. {"uetr":"..."}' } } },
   'fabric.health': { desc: 'Deep health of the Fabric write gate (read-only)', props: { args: { type: 'object', additionalProperties: true } } },
   'fabric.repair': { desc: 'Diagnose a Fabric-gate fault and propose a remediation (propose-only, never executes)', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_repair arguments (fault description/diagnostics)' } } },
+  'fabric.execute': { desc: 'STATE-CHANGING — execute a Fabric-gated write through the mandatory proxy. Requires runbookId plus exact confirm: "CONFIRM RUNBOOK EXECUTION: <runbookId>"; PNR/kill-switch stay enforced downstream', props: { operation: { type: 'string' }, entityId: { type: 'string' }, payload: { type: 'object', additionalProperties: true }, agentId: { type: 'string' }, runbookId: { type: 'string' }, confirm: { type: 'string' } }, required: ['operation', 'entityId', 'runbookId'] },
+  'fabric.confirmRoute': { desc: 'STATE-CHANGING — confirm fleet route delivery in the Fabric transaction store. Requires runbookId plus exact runbook confirmation phrase', props: { routeId: { type: 'string' }, deliveryNote: { type: 'string' }, runbookId: { type: 'string' }, confirm: { type: 'string' } }, required: ['routeId', 'runbookId'] },
+  'fabric.sqlExecute': { desc: 'STATE-CHANGING — execute T-SQL INSERT/UPDATE/DELETE/MERGE via Fabric. Reads blocked downstream. Requires runbookId plus exact runbook confirmation phrase', props: { sql: { type: 'string' }, parameters: { type: 'array', items: { type: ['string', 'number', 'boolean', 'null'] } }, agentId: { type: 'string' }, runbookId: { type: 'string' }, confirm: { type: 'string' } }, required: ['sql', 'runbookId'] },
   'm365.teams_list': { desc: 'List Microsoft 365 groups that are Teams (read). Pass upstream args inside args, e.g. {"args":{"top":25}}', props: { args: { type: 'object', additionalProperties: true } } },
   'm365.teams_get': { desc: 'Get a single team by id (read)', props: { args: { type: 'object', additionalProperties: true } } },
   'm365.teams_channels': { desc: 'List channels in a team (read)', props: { args: { type: 'object', additionalProperties: true } } },

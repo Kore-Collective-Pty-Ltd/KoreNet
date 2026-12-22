@@ -58,18 +58,21 @@ def _agent_env_suffix(agent_key: str) -> str:
 
 
 def _decode_lick_key(raw: str) -> Optional[bytes]:
+    """Decode exactly like the fleet receiver (.NET LickHmac / lickSigning.ts):
+    strict base64 (alphabet-clean, length divisible by 4) is decoded; anything
+    else is the secret's raw utf-8 bytes. Operators have provisioned both forms
+    historically — mirroring the receiver is the only way the same secret text
+    produces the same key bytes on both sides."""
     value = (raw or "").strip()
     if not value:
         return None
-    if value.startswith("0x"):
+    compact = re.sub(r"\s+", "", value)
+    if len(compact) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", compact):
         try:
-            return bytes.fromhex(value[2:])
-        except ValueError:
+            return base64.b64decode(compact, validate=True)
+        except Exception:
             pass
-    try:
-        return base64.b64decode(value, validate=True)
-    except Exception:
-        return value.encode("utf-8")
+    return value.encode("utf-8")
 
 
 def _canonical_json(body: Optional[Dict[str, Any]]) -> str:
@@ -198,16 +201,21 @@ class AgentSelfHeartbeatEmitter:
             return {}
         canonical = _canonical_json(body)
         timestamp = str(int(time.time()))
+        nonce = uuid.uuid4().hex
+        # Fleet API (korenet-api) LICK contract — probe-verified against the live
+        # /internal/fabric endpoint: HMAC-SHA256 over "{canonical}\n{timestamp}",
+        # hex lowercase. The nonce is still sent for replay protection telemetry
+        # but is not part of the signed message (the receiver's contract).
         signature = hmac.new(
             self.config.lick_key,
             f"{canonical}\n{timestamp}".encode("utf-8"),
             hashlib.sha256,
         ).hexdigest().lower()
-        nonce = uuid.uuid4().hex
         return {
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
             "x-lick-signer": self.config.identity.agent_key,
+            "X-Kore-Agent-Id": self.config.identity.agent_key,
             "X-Kore-LICK-Signature": signature,
             "X-Kore-LICK-Timestamp": timestamp,
             "X-Kore-LICK-Nonce": nonce,
@@ -414,6 +422,7 @@ def load_config_from_env(
             values,
             "LICK__HmacKey",
             "LICK_HMAC_KEY",
+            "KORENET_LICK_HMAC_KEY",
             "KORE_LICK_HMAC_KEY",
             "UNIVERSAL_LICK_HMAC_KEY",
         )
