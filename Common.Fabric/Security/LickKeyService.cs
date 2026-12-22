@@ -213,7 +213,11 @@ namespace Common.Fabric.Security
             try
             {
                 var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
-                var bytes = DecodeKey(secret.Value.Value.Trim());
+                // Decode must match the emitter contract exactly (see
+                // FleetHeartbeatReporterService.DecodeLickKey): a 64-char hex
+                // string is raw hex key material, NOT base64 — decoding it as
+                // base64 yields different bytes and validation never matches.
+                var bytes = DecodeAgentKey(secret.Value.Value.Trim());
                 _agentKeyCache[secretName] = (bytes, now.AddMinutes(30));
                 return bytes;
             }
@@ -221,6 +225,25 @@ namespace Common.Fabric.Security
             {
                 return null;
             }
+        }
+
+        private static byte[] DecodeAgentKey(string value)
+        {
+            if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                try { return Convert.FromHexString(value[2..]); }
+                catch { }
+            }
+            if (value.Length == 64 && value.All(Uri.IsHexDigit))
+                return Convert.FromHexString(value);
+            try
+            {
+                var decoded = Convert.FromBase64String(value);
+                if (decoded.Length > 0)
+                    return decoded;
+            }
+            catch { }
+            return System.Text.Encoding.UTF8.GetBytes(value);
         }
 
         private static byte[] DecodeKey(string key)
