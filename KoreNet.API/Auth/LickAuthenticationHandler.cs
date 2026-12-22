@@ -31,15 +31,18 @@ namespace KoreNet.API.Auth
         public const string SchemeName = "Lick";
 
         private readonly ILickSigner _lickSigner;
+        private readonly ILickKeyService _lickKeyService;
 
         public LickAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
             ILoggerFactory logger,
             System.Text.Encodings.Web.UrlEncoder encoder,
-            ILickSigner lickSigner)
+            ILickSigner lickSigner,
+            ILickKeyService lickKeyService)
             : base(options, logger, encoder)
         {
             _lickSigner = lickSigner;
+            _lickKeyService = lickKeyService;
         }
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -53,7 +56,20 @@ namespace KoreNet.API.Auth
                 return AuthenticateResult.Fail("LICK timestamp is not a unix-seconds integer.");
 
             var body = await ReadBodyAsync();
-            if (!_lickSigner.Verify(body, ts, sig))
+            // Per-agent validation repair (2026-12-22): agents sign with their own
+            // per-agent vault keys. ILickSigner.Verify only knows the universal key,
+            // so per-agent posts passed the ingress middleware (which validates via
+            // ILickKeyService) yet failed authorization here — uniform bare 401s.
+            // Validate through the same multi-candidate service as the middleware;
+            // ILickSigner remains as fallback for any signer the service cannot resolve.
+            var signerId = Request.Headers["x-lick-signer"].FirstOrDefault()
+                ?? Request.Headers["x-lick-agent"].FirstOrDefault()
+                ?? "bryan-maiden";
+            var valid = await _lickKeyService.ValidateLickSignatureAsync(
+                body, sig, tsRaw, signerId, Request.HttpContext.RequestAborted);
+            if (!valid)
+                valid = _lickSigner.Verify(body, ts, sig);
+            if (!valid)
                 return AuthenticateResult.Fail("LICK signature verification failed.");
 
             var agent = Request.Headers["x-lick-agent"].FirstOrDefault()
