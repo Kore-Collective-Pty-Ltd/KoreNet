@@ -108,10 +108,26 @@ def run_gates() -> Dict[str, Any]:
     # producing HTTP 403 -> registry RED + dry-run RED even when governance
     # was healthy (verified live: correct key -> HTTP 200 HEALTHY).
     if not (os.getenv("Fleet__GovernanceProbeKey") or os.getenv("FLEET_GOVERNANCE_PROBE_KEY")):
-        pk = kubectl(["get", "deploy", "korenet-korenet-api", "-n", "default",
-                      "-o", "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='Fleet__GovernanceProbeKey')].value}"])
-        if pk.get("ok") and pk.get("out"):
-            os.environ["Fleet__GovernanceProbeKey"] = pk["out"]
+        # Post-rotation (2026-12-22): carriers migrated from plain env values to
+        # secretKeyRef — resolve through the reference into the cluster secret.
+        refkey = kubectl(["get", "deploy", "korenet-korenet-api", "-n", "default",
+                          "-o", "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='Fleet__GovernanceProbeKey')].valueFrom.secretKeyRef.key}"])
+        refname = kubectl(["get", "deploy", "korenet-korenet-api", "-n", "default",
+                           "-o", "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='Fleet__GovernanceProbeKey')].valueFrom.secretKeyRef.name}"])
+        if refkey.get("ok") and refkey.get("out") and refname.get("ok") and refname.get("out"):
+            import base64 as _b64pk
+            sv = kubectl(["get", "secret", refname["out"], "-n", "default",
+                          "-o", "jsonpath={.data." + refkey["out"] + "}"])
+            if sv.get("ok") and sv.get("out"):
+                try:
+                    os.environ["Fleet__GovernanceProbeKey"] = _b64pk.b64decode(sv["out"]).decode().strip()
+                except Exception:
+                    os.environ["Fleet__GovernanceProbeKey"] = sv["out"].strip()
+        if not os.getenv("Fleet__GovernanceProbeKey"):
+            pk = kubectl(["get", "deploy", "korenet-korenet-api", "-n", "default",
+                          "-o", "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='Fleet__GovernanceProbeKey')].value}"])
+            if pk.get("ok") and pk.get("out"):
+                os.environ["Fleet__GovernanceProbeKey"] = pk["out"]
 
     def rec(g):
         results.append(g)
