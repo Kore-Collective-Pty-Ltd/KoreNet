@@ -386,21 +386,6 @@ builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options
 });
 builder.Services.AddApplicationInsightsTelemetry();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
-{
-    // Per-agent validation repair (2026-12-22): map signerId (botId GUID) to the
-    // agent's vault secret name via the fleet registry so per-agent LICK
-    // signatures can actually validate over HTTP. Unknown signers resolve null.
-    var registry = sp.GetService<KoreNet.API.Services.Fleet.IFleetRegistry>();
-    Func<string, string?> resolver = signerId =>
-    {
-        var agent = registry?.Agents.FirstOrDefault(a =>
-            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
-        return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
-    };
-    var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
-    return new global::Common.Fabric.Security.LickKeyService(eventHub, resolver);
-});
 builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
@@ -2700,6 +2685,21 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.ReportingService>(
 builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>();
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
+{
+    // Per-agent validation repair (2026-12-22): map signerId (botId GUID) to the
+    // agent's vault secret name via the fleet registry so per-agent LICK
+    // signatures can actually validate over HTTP. Unknown signers resolve null.
+    var registry = sp.GetService<KoreNet.API.Services.Fleet.IFleetRegistry>();
+    Func<string, string?> resolver = signerId =>
+    {
+        var agent = registry?.Agents.FirstOrDefault(a =>
+            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
+        return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
+    };
+    var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
+    return new global::Common.Fabric.Security.LickKeyService(eventHub, resolver);
+});
 // Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
 // the other root dependencies these services need, so it is the host that opts in.
 builder.Services.AddSurvivableFinancialOS();
