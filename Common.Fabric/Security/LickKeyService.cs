@@ -137,6 +137,10 @@ namespace Common.Fabric.Security
                 "UNIVERSAL_LICK_HMAC_KEY",
                 "KORE_LICK_HMAC_KEY",
                 "LICK_HMAC_KEY",
+                // Rotation window (2026-12-22): the outgoing universal key, wired
+                // from UNIVERSAL_LICK_HMAC_KEY_PREVIOUS — accepted for validation
+                // only, never signing. Remove the env var to close the window.
+                "LICK__HmacKeyPrevious",
             })
             {
                 AddCandidate(envName);
