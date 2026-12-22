@@ -2250,7 +2250,7 @@ def verify_lick():
         return jsonify(
             {
                 "valid": is_valid,
-                "verified": datetime.now(timezone.utc).isoformat() + "Z",
+                "verified": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                 "timestamp": timestamp,
                 "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
                 "signature_match": is_valid,
