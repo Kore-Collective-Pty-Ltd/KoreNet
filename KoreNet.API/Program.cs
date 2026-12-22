@@ -386,7 +386,21 @@ builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options
 });
 builder.Services.AddApplicationInsightsTelemetry();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService, global::Common.Fabric.Security.LickKeyService>();
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
+{
+    // Per-agent validation repair (2026-12-22): map signerId (botId GUID) to the
+    // agent's vault secret name via the fleet registry so per-agent LICK
+    // signatures can actually validate over HTTP. Unknown signers resolve null.
+    var registry = sp.GetService<KoreNet.API.Services.Fleet.IFleetRegistry>();
+    Func<string, string?> resolver = signerId =>
+    {
+        var agent = registry?.Agents.FirstOrDefault(a =>
+            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
+        return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
+    };
+    var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
+    return new global::Common.Fabric.Security.LickKeyService(eventHub, resolver);
+});
 builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
@@ -3498,7 +3512,8 @@ app.Use(async (context, next) =>
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault()
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
-    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault()
+        ?? context.Request.Headers["x-lick-agent"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
