@@ -259,21 +259,24 @@ def test_wave2_deployments_carry_canonical_registry_identity_and_lick_reference(
         "deploy/k8s/livinci-orchestrator.yaml": (
             "livinci-codex",
             "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+            "livinci-orchestrator:77.7.7@sha256:",
         ),
         "deploy/k8s/qsm-relay.yaml": (
             "quantum-satellite-mesh",
             "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
+            "qsm-relay:1.2.0@sha256:",
         ),
         "services/teams-inbound-responder/k8s/deployment.yaml": (
             "graph-agent",
             "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+            "life-wave2-20261211@sha256:",
         ),
     }
 
-    for relative, (agent_key, agent_id) in expectations.items():
+    for relative, (agent_key, agent_id, canonical_image) in expectations.items():
         manifest = (repo / relative).read_text(encoding="utf-8")
         assert f'value: "{agent_key}"' in manifest
         assert f'value: "{agent_id}"' in manifest
         assert "FLEET_API_BASE_URL" in manifest
         assert "KORE_LICK_HMAC_KEY" in manifest
-        assert "life-wave2-20261211@sha256:" in manifest
+        assert canonical_image in manifest
