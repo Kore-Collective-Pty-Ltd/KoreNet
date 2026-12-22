@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support.",
+  "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support. Owner designation 2026-12-21: Bryan and Guy elevated to dual (treasury+legal); Millicent granted dual signing; Brett's treasury designation withdrawn (replaced by Bryan).",
   "signers": [
     {
       "signerId": "bryan@korenet.cloud",
       "keyName": "escrow-signing-bryan-maiden",
       "entraObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
-      "role": "legal_alternate"
+      "role": "dual"
     },
     {
       "signerId": "buddyf@korenet.cloud",
@@ -20,15 +20,10 @@
       "entraObjectId": "2c51d303-fd86-4d83-a6a5-25d4139031c5"
     },
     {
-      "signerId": "luke@korenet.cloud",
-      "keyName": "escrow-signing-luke-lee",
-      "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
-    },
-    {
       "signerId": "guy@korenet.cloud",
       "keyName": "escrow-signing-guy-vandal",
       "entraObjectId": "69b0f065-3a97-4fe7-b644-bbfbe25d466e",
-      "role": "legal_primary"
+      "role": "dual"
     },
     {
       "signerId": "millicent@korenet.cloud",
@@ -45,8 +40,7 @@
     {
       "signerId": "brett@korenet.cloud",
       "keyName": "escrow-signing-brett-riley",
-      "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba",
-      "role": "treasury_support"
+      "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba"
     },
     {
       "signerId": "francis@korenet.cloud",
@@ -82,11 +76,6 @@
       "signerId": "thabiso.mokoena@korenet.cloud",
       "keyName": "escrow-signing-thabiso-mokoena",
       "entraObjectId": "6c94c699-56d5-4ecb-9f60-e5e84a26edb7"
-    },
-    {
-      "signerId": "luke.maiden@korenet.cloud",
-      "keyName": "escrow-signing-luke-maiden",
-      "role": "dual"
     }
   ]
 }
