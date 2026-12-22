@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
@@ -61,11 +61,13 @@ def _decode_lick_key(raw: str) -> Optional[bytes]:
     value = (raw or "").strip()
     if not value:
         return None
-    if value.startswith("0x"):
+    if value.lower().startswith("0x"):
         try:
-            return bytes.fromhex(value[2:])
+            return bytes.fromhex(value[2:]) or None
         except ValueError:
-            pass
+            return None
+    if re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        return bytes.fromhex(value)
     try:
         return base64.b64decode(value, validate=True)
     except Exception:
@@ -460,3 +462,133 @@ def start_agent_self_heartbeat(
     emitter = AgentSelfHeartbeatEmitter.from_env(service_name, env=env, logger=logger)
     emitter.start()
     return emitter
+
+
+# Compatibility contract retained for existing integrations and regression tests.
+# These helpers perform no delivery; the live emitter above remains authoritative.
+class HeartbeatConfigurationError(RuntimeError):
+    """The heartbeat identity or signing configuration is incomplete."""
+
+
+@dataclass(frozen=True)
+class AgentHeartbeatConfig:
+    """Legacy configuration-only interface for self-heartbeat callers."""
+
+    agent_id: str
+    api_base: str = "http://korenet-api.default.svc.cluster.local:8080"
+    interval_seconds: int = 60
+    timeout_seconds: float = 10.0
+    lick_key: str = field(default="", repr=False)
+    servicebus_connection_string: str = field(default="", repr=False)
+    heartbeat_topic: str = "sentinel-events"
+    error_count: int = 0
+    current_load: float = 0.0
+    verify_tls: bool = True
+    client_cert: str = ""
+    client_key: str = field(default="", repr=False)
+    lick_key_vault_secret_name: str = ""
+    key_vault_url: str = ""
+
+    @classmethod
+    def from_environment(
+        cls,
+        env: Optional[Mapping[str, str]] = None,
+        *,
+        agent_id: str = "",
+    ) -> "AgentHeartbeatConfig":
+        e = os.environ if env is None else env
+        return cls(
+            agent_id=(
+                agent_id or _first_env(e, "FLEET_AGENT_ID", "KORENET_AGENT_ID", "AGENT_ID")
+            ).strip(),
+            api_base=_first_env(
+                e, "KORENET_API_BASE", "FLEET_API_BASE_URL", default=cls.api_base
+            ).rstrip("/"),
+            interval_seconds=int(
+                _first_env(e, "FLEET_HEARTBEAT_INTERVAL_SECONDS", default="60")
+            ),
+            timeout_seconds=float(
+                _first_env(e, "FLEET_HEARTBEAT_TIMEOUT_SECONDS", default="10.0")
+            ),
+            lick_key=_first_env(
+                e,
+                "KORE_LICK_HMAC_KEY",
+                "UNIVERSAL_LICK_HMAC_KEY",
+                "LICK_HMAC_KEY",
+                "LICK_HMAC_SECRET",
+                "LICK__HmacKey",
+            ),
+            servicebus_connection_string=_first_env(
+                e,
+                "FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICEBUS_BOND_CONNECTION_STRING",
+                "SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICE_BUS_CONNECTION_STRING",
+                "SERVICE_BUS_CONNECTION_STRING",
+            ),
+            heartbeat_topic=_first_env(
+                e, "FLEET_HEARTBEAT_TOPIC", default="sentinel-events"
+            ),
+            error_count=int(_first_env(e, "FLEET_AGENT_ERROR_COUNT", default="0")),
+            current_load=float(_first_env(e, "FLEET_AGENT_CURRENT_LOAD", default="0")),
+            client_cert=_first_env(e, "FLEET_HEARTBEAT_CLIENT_CERT"),
+            client_key=_first_env(e, "FLEET_HEARTBEAT_CLIENT_KEY"),
+            lick_key_vault_secret_name=_first_env(
+                e, "FLEET_LICK_KEYVAULT_SECRET_NAME", "LICK_KEYVAULT_SECRET_NAME"
+            ),
+            key_vault_url=_first_env(e, "AZURE_KEYVAULT_URL", "AZURE_KEYVAULT_URI"),
+        )
+
+    def validate(self) -> None:
+        if not self.agent_id.strip():
+            raise HeartbeatConfigurationError(
+                "FLEET_AGENT_ID/KORENET_AGENT_ID/AGENT_ID is required"
+            )
+        if not self.lick_key and not self.lick_key_vault_secret_name:
+            raise HeartbeatConfigurationError(
+                "A per-agent LICK HMAC key or Key Vault reference is required"
+            )
+        if self.interval_seconds < 15:
+            raise HeartbeatConfigurationError("heartbeat interval must be at least 15 seconds")
+        if not self.verify_tls:
+            raise HeartbeatConfigurationError("TLS verification cannot be disabled")
+
+
+def decode_lick_key(secret: str) -> bytes:
+    """Decode raw, Base64, or hex LICK material with a fail-closed empty key."""
+    key = _decode_lick_key(secret)
+    if not key:
+        raise HeartbeatConfigurationError("LICK HMAC key is empty or invalid")
+    return key
+
+
+def lick_headers_for_empty_body(
+    secret: str, agent_id: str, *, timestamp: Optional[int] = None
+) -> Dict[str, str]:
+    """Return the historical empty-body LICK canonical signature headers."""
+    ts = int(time.time()) if timestamp is None else int(timestamp)
+    if not agent_id.strip():
+        raise HeartbeatConfigurationError("AGENT_ID is required")
+    signature = hmac.new(
+        decode_lick_key(secret), f"\n{ts}".encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {
+        "x-lick-sig": signature,
+        "x-lick-ts": str(ts),
+        "x-lick-agent": agent_id,
+    }
+
+
+def heartbeat_envelope(
+    config: AgentHeartbeatConfig, correlation_id: str
+) -> Dict[str, Any]:
+    """Construct legacy self-reported telemetry; never emit or attest delivery."""
+    return {
+        "agentId": config.agent_id,
+        "source": f"agent-self:{config.agent_id}",
+        "errorCount": config.error_count,
+        "currentLoad": config.current_load,
+        "reportedAt": _utcnow_iso(),
+        "correlationId": correlation_id,
+    }

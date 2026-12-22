@@ -62,12 +62,12 @@ INSERT INTO "CardVaultPairings" (
 ) ON CONFLICT ("Id") DO NOTHING;
 
 -- Verify insertion
-SELECT 
+SELECT
     "Id", "CardLast4", "CardNetwork", "VaultId", "Balance", "Currency", "IsActive"
-FROM "CardRecords" 
+FROM "CardRecords"
 WHERE "Id" = 'cc521f3a-77a3-434c-80c7-13174fa91b2d';
 
-SELECT 
+SELECT
     "Id", "CardId", "VaultId", "PairingStatus", "IsPrimaryFunding"
-FROM "CardVaultPairings" 
+FROM "CardVaultPairings"
 WHERE "CardId" = 'cc521f3a-77a3-434c-80c7-13174fa91b2d';

@@ -60,11 +60,38 @@ PATTERNS = [
     (re.compile(r"port[=: ]+5432\b|Port=5432|:5432"), "port 5432"),
     (re.compile(r"korenet-postgresql"), "in-cluster PG service"),
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
+    (re.compile(r"Microsoft\.DBforPostgreSQL", re.I), "Azure PG ARM resource type"),
 ]
+
+
+EXACT_NON_PERSISTENCE_LINES = {
+    # Frozen, anchored evidence: narrates the fail-closed psycopg attempt and its
+    # SQL remediation. Not a PG dependency; evidence cannot be edited.
+    (
+        "evidence/bank-vault-creation-usd-20261219.json",
+        '  "remediationNote": "First execution attempt (2026-12-19 ~07:4xZ) fail-closed correctly: script used psycopg2/PostgreSQL against public.\\"Vaults\\" but the fleet canonical store is Azure SQL fabric.Vaults. Remediated in commit 0d2c642b (pyodbc + canonical fabric schema, 15/15 harness tests), executor image rebuilt (ACR dfcs9) and rolled out 6/6 before this successful execution.",',
+    ),
+    (
+        "Scripts/dr_readiness_snapshot.py",
+        '        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"',
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
+    ),
+}
+
+EXACT_NON_PERSISTENCE_PATHS = {path for path, _ in EXACT_NON_PERSISTENCE_LINES}
 
 
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if p in EXACT_NON_PERSISTENCE_PATHS:
+        return (p, line.rstrip("\r\n")) in EXACT_NON_PERSISTENCE_LINES
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
