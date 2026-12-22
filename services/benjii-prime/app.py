@@ -962,8 +962,11 @@ def _fabric_mirror(
     outcome: Dict[str, Any] = {}
 
     def _do_mirror() -> None:
-        res = FABRIC.execute(
-            entity, "upsert", payload, correlation_id=correlation_id, required=False
+        entity_id = str(
+            payload.get("koreId") or payload.get("planId") or correlation_id
+        )
+        res = FABRIC.mirror_write(
+            entity, entity_id, payload, correlation_id=correlation_id, required=False
         )
         outcome["result"] = res
         _event_sink(
