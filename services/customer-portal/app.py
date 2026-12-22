@@ -341,7 +341,7 @@ def generate_mt103_pdf(payment_data):
     return {
         "pdf_path": f"/documents/mt103_{payment_data['reference']}.pdf",
         "pdf_url": f"https://api.korenet.cloud/documents/mt103_{payment_data['reference']}.pdf",
-        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
     }
 
 
@@ -1509,7 +1509,7 @@ def create_bank_payment():
             "bank_name": data.get("bank_name"),
             "currency": data.get("currency"),
             "amount": float(data.get("amount")),
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
         # Truthful blocked behaviour: no bank-rail dispatch is wired behind
@@ -1522,7 +1522,7 @@ def create_bank_payment():
                 "status": "NOT_DISPATCHED",
                 "error": "no bank-rail dispatch configured (missing payment submission dependency)",
                 "documentation": documentation,
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             }
         ), 503
     except Exception as e:
@@ -1541,7 +1541,7 @@ def create_bond_operation():
                 "reference": reference,
                 "status": "NOT_DISPATCHED",
                 "error": "no bond-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             }
         ), 503
     except Exception as e:
@@ -1560,7 +1560,7 @@ def create_card_operation():
                 "reference": reference,
                 "status": "NOT_DISPATCHED",
                 "error": "no card-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             }
         ), 503
     except Exception as e:
@@ -1579,7 +1579,7 @@ def create_crypto_payment():
                 "reference": reference,
                 "status": "NOT_DISPATCHED",
                 "error": "no crypto-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
             }
         ), 503
     except Exception as e:
