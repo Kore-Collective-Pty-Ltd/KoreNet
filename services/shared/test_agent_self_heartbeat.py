@@ -57,8 +57,8 @@ def test_manifest_identity_reads_teams_manifest_bot_id(tmp_path):
 
 
 def test_config_prefers_per_agent_lick_key():
-    per_agent = base64.b64encode(b"agent-key").decode()
-    shared = base64.b64encode(b"shared-key").decode()
+    per_agent = "agent-key"
+    shared = "shared-key"
     cfg = ash.load_config_from_env(
         "benjii-prime",
         env={
@@ -159,7 +159,7 @@ def test_http_post_sends_self_and_valid_lick_headers(monkeypatch):
         return _Resp(b"{}")
 
     monkeypatch.setattr(ash.urllib.request, "urlopen", fake_urlopen)
-    key = base64.b64encode(b"agent-key").decode()
+    key = "agent-key"
     cfg = ash.load_config_from_env(
         "benjii-prime",
         env={
@@ -184,6 +184,7 @@ def test_http_post_sends_self_and_valid_lick_headers(monkeypatch):
         f"{canonical}\n{headers['x-lick-ts']}".encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
+    assert headers["x-kore-agent-id"] == "benjii-prime"
     assert headers["x-lick-sig"] == expected
     assert headers["x-kore-lick-signature"] == expected
     assert headers["x-kore-lick-nonce"]
