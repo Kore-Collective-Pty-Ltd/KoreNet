@@ -91,6 +91,10 @@ spec:
           value: "https://koreconfigsa.vault.azure.net"
         - name: QUORUM_SIGNATURE_REGISTRY
           value: "/data/quorum-signatures"
+        # Signing-site administrators (owner designation): appended to the
+        # built-in superadmin list; grants admin/superadmin/portal_admin roles.
+        - name: AUTH_SUPERADMIN_EXTRA_EMAILS
+          value: "guy@korenet.cloud,millicent@korenet.cloud"
         # Shared Flask portal session secret — MUST be identical across
         # replicas; korenet_auth fails closed if unset (PR #4892).
         - name: AUTH_SESSION_SECRET

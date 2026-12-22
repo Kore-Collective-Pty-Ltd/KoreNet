@@ -9,7 +9,7 @@ public sealed class AzureAdSsoApprovalRolesTests
     {
         "bryan@korenet.cloud", "zaheer@korenet.cloud", "buddyf@korenet.cloud", "guy@korenet.cloud",
         "lara@korenet.cloud", "luke@korenet.cloud", "sarah@korenet.cloud", "corne@korenet.cloud",
-        "brett@korenet.cloud", "francis@korenet.cloud", "shaun@korenet.cloud",
+        "brett@korenet.cloud", "millicent@korenet.cloud", "francis@korenet.cloud", "shaun@korenet.cloud",
         "thabiso.mokoena@korenet.cloud",
     };
 
@@ -17,7 +17,7 @@ public sealed class AzureAdSsoApprovalRolesTests
 
     public static readonly TheoryData<string> NonApprovers = new()
     {
-        "millicent@korenet.cloud", "kris@korenet.cloud", "michael@korenet.cloud",
+        "kris@korenet.cloud", "michael@korenet.cloud",
         "buddy@korenet.cloud", "cornevt@korenet.cloud", "lara.lavi@korenet.cloud",
         "morrisonbank@korenet.cloud", "thabiso@korenet.cloud",
         "bryan@korenet.cloud.evil.test", "someone@korenet.cloud", "",
@@ -50,7 +50,7 @@ public sealed class AzureAdSsoApprovalRolesTests
     }
 
     [Fact]
-    public void ApproverRoster_IsExactlyTheOwnerSetTen()
+    public void ApproverRoster_MatchesOwnerSetList()
     {
         Assert.Equal(ApproverEmails.Length, AzureAdSsoService.ApprovalAuthorityEmails.Count);
         foreach (var email in ApproverEmails)
