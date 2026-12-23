@@ -208,7 +208,7 @@ def render_manifest(client_id: str) -> str:
         .decode("utf-8")
         .replace("__MORRISON_BANK_WORKLOAD_IDENTITY_CLIENT_ID__", client_id)
     )
-    if "__MORRISON-BANK_" in rendered:
+    if "__MORRISON_BANK_" in rendered:
         raise RunbookError("Morrison Bank manifest contains unresolved placeholders")
     return rendered
 

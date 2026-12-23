@@ -34,12 +34,18 @@ class Connection:
     def execute(self, sql, *parameters):
         self.statements.append((sql, parameters))
         self.row = self.prior if "SELECT RecordId" in sql else self.current
+        self.rows = []
+        if "sys.check_constraints" in sql:
+            self.rows = [("([Domain] IN ('TRANSACTION_TWIN','CASE_STATE','PAYMENT_COVERAGE','FAILED_RESPONSE_INCIDENT'))",)]
         if self.fail and "INSERT pcf.StateHistory" in sql:
             raise RuntimeError("offline injected failure")
         return self
 
     def fetchone(self):
         return self.row
+
+    def fetchall(self):
+        return self.rows
 
     def commit(self):
         self.commits += 1
@@ -441,7 +447,25 @@ def test_operational_sql_readiness_verifies_database_and_both_schema_surfaces():
     statements = [statement for statement, _ in connection.statements]
     assert statements == ["SELECT DB_NAME()",
                           "SELECT TOP (0) TenantId,Domain,RecordId,Version,Payload FROM pcf.StateRecords",
-                          "SELECT TOP (0) TenantId,Domain,RecordId,Version,OperationId,CorrelationId,PayloadHash,Payload FROM pcf.StateHistory"]
+                          "SELECT TOP (0) TenantId,Domain,RecordId,Version,OperationId,CorrelationId,PayloadHash,Payload FROM pcf.StateHistory",
+                          statements[-1]]
+    assert "sys.check_constraints" in statements[-1]
+
+
+def test_operational_sql_readiness_rejects_state_schema_without_v14_domains():
+    connection = Connection(current=("state-test",))
+    original_execute = connection.execute
+
+    def execute(sql, *parameters):
+        result = original_execute(sql, *parameters)
+        if "sys.check_constraints" in sql:
+            connection.rows = [("([Domain] IN ('TRANSACTION_TWIN','CASE_STATE'))",)]
+        return result
+
+    connection.execute = execute
+    store = MssqlStateStore(lambda: connection, "tenant-1", lambda *args: None, expected_database="state-test")
+    with pytest.raises(RuntimeError, match="v1.4 state domains"):
+        store.assert_ready()
 
 
 def test_operational_sql_readiness_rejects_the_wrong_database_before_schema_reads():

@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
       "pointer": "/members/7"
     },
     {
       "ref": "config/usettl/pairing-manifests/bank-of-ceylon-london.json",
-      "sha256": "085abdefb5054f89d1274f75126333ff0a577b588792c3f555bebb409b901dbe",
+      "sha256": "ab39eb3c70165da33b3a53db16230a7cd145c6246af5c834d0bc9237e3450719",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "f8a9ffb4-77b8-5f5a-8e4e-3fc6c024d9db",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "f84d805f84594d64dcf853e766244be8d550444d7ef2ea072c4253645b636734"
+  "eventId": "0917bcb0-5e4d-553c-b02e-3e07e25414df",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "ad3d18149985a3edf6bdb2c1b36abdf8898ef9fe1d815d1a00a21e161187f9c1"
 }

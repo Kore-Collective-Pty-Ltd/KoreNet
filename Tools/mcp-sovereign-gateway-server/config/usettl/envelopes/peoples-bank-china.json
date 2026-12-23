@@ -3,15 +3,15 @@
   "eventType": "usettl.member.node.state",
   "eventVersion": 1,
   "sourceSystem": "usettl",
-  "sourceRecordId": "deutsche-bank-deutdeff:BAP-DEUTDEFF-KORE-DE-001",
+  "sourceRecordId": "peoples-bank-china:BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
   "sourceRecordType": "usettl-member-bank-root",
   "category": "usettl-membership",
   "subcategory": "member-node-state",
-  "entityOrCustomerId": "DEUTDEFF",
+  "entityOrCustomerId": "PBOCCNBJ",
   "koreId": null,
   "relationshipIds": [
-    "BAP-DEUTDEFF-KORE-DE-001",
-    "DEUTDEFF"
+    "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+    "PBOCCNBJ"
   ],
   "projectId": "usettl-member-registry",
   "releaseId": "777.1.1",
@@ -22,67 +22,61 @@
   "evidenceState": "WAITING_FOR_SOURCE",
   "memberNode": {
     "state": "BLOCKED",
-    "institutionId": "DEUTDEFF",
-    "nodeId": "deutsche-bank-deutdeff",
-    "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
+    "institutionId": "PBOCCNBJ",
+    "nodeId": "peoples-bank-china",
+    "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
     "signoffEvidenceRefs": [],
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
       "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_AGENT_NODE_DESK_DECLARED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
-    ],
-    "agentNode": "deutsche-bank-agent-node"
+    ]
   },
   "payload": {
     "member": {
-      "bankNodeId": "deutsche-bank-deutdeff",
-      "bic": "DEUTDEFF",
-      "bankName": "Deutsche Bank Deutdeff",
-      "jurisdiction": "DE",
+      "bankNodeId": "peoples-bank-china",
+      "bic": "PBOCCNBJ",
+      "bankName": "People's Bank of China",
+      "jurisdiction": "CN",
       "membership": "ADMITTED",
-      "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
+      "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
       "routes": [
         "SWIFT",
         "RTGS"
       ],
-      "registryEvidenceLabel": "signed-manifest"
+      "registryEvidenceLabel": "unsigned-manifest"
     },
     "pairingManifest": {
       "present": true,
-      "ref": "config/usettl/pairing-manifests/deutsche-bank-deutdeff.json",
-      "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
-      "issuedAt": "2026-11-15T00:00:00Z",
-      "expiresAt": "2027-11-15T00:00:00Z",
+      "ref": "config/usettl/pairing-manifests/peoples-bank-china.json",
+      "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
       "bankSignaturePresent": false,
       "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
-      "declared": true,
-      "name": "deutsche-bank-agent-node",
-      "namespace": "bank-deutdeff",
-      "cluster": "aks-korenet-banks-westeurope",
-      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "declared": false,
+      "name": null,
+      "namespace": null,
+      "cluster": null,
+      "deploymentEvidence": "NONE",
       "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
     }
   },
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
-      "pointer": "/members/25"
+      "pointer": "/members/52"
     },
     {
-      "ref": "config/usettl/pairing-manifests/deutsche-bank-deutdeff.json",
-      "sha256": "66c458dfc9ba85547016ce3cae6524c47a908b55d8c60673153dcd5f3390e294",
+      "ref": "config/usettl/pairing-manifests/peoples-bank-china.json",
+      "sha256": "0d69d9ea4ca66545e49fc0fe01ae22e53fa47673a97886ba6d97884ba8e380a4",
       "kind": "ksscp-pairing-manifest"
-    },
-    {
-      "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
-      "kind": "desired-state-bank-desk",
-      "pointer": "Components[Name=deutsche-bank-agent-node]"
     }
   ],
   "receiptRefs": [],
@@ -94,16 +88,16 @@
   },
   "routing": {
     "subject": "usettl.member.node.state",
-    "partitionKey": "deutsche-bank-deutdeff",
+    "partitionKey": "peoples-bank-china",
     "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "0effbf1d-71e1-54cc-84e6-6c2eadd40217",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "e475c7bbc1d43beb1552a466067231d3682f9fce770c01752f7cc84a0950f748"
+  "eventId": "6804a800-5130-51da-8edd-07d1779eed1d",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "8d3bd7dcc6db826b727b0782fb0d49d531955b96cc1474feb8ae867881fda34a"
 }

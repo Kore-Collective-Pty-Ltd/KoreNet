@@ -443,6 +443,7 @@ _EVIDENCE_PARAMS = {
 OPEN_PAYMENTS_SQL = """
 SELECT TOP (?) * FROM railsync.canonical_payment
 WHERE updated_at > DATEADD(hour, -1 * ?, SYSUTCDATETIME())
+   OR finality_state IS NULL
    OR finality_state NOT IN ('END_TO_END_RECONCILED', 'CLOSED')
 ORDER BY updated_at DESC
 """

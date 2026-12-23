@@ -59,6 +59,18 @@ class MssqlStateStore:
                 raise RuntimeError("PCF operational state database identity mismatch")
             cursor.execute("SELECT TOP (0) TenantId,Domain,RecordId,Version,Payload FROM pcf.StateRecords")
             cursor.execute("SELECT TOP (0) TenantId,Domain,RecordId,Version,OperationId,CorrelationId,PayloadHash,Payload FROM pcf.StateHistory")
+            rows = cursor.execute(
+                "SELECT cc.definition "
+                "FROM sys.check_constraints cc "
+                "JOIN sys.tables t ON t.object_id = cc.parent_object_id "
+                "JOIN sys.schemas s ON s.schema_id = t.schema_id "
+                "JOIN sys.columns c ON c.object_id = t.object_id AND c.column_id = cc.parent_column_id "
+                "WHERE s.name = 'pcf' AND t.name = 'StateRecords' AND c.name = 'Domain'"
+            ).fetchall()
+            required = ("TRANSACTION_TWIN", "CASE_STATE", "PAYMENT_COVERAGE", "FAILED_RESPONSE_INCIDENT")
+            definitions = [str(row[0]).upper() for row in rows]
+            if not any(all(domain in definition for domain in required) for definition in definitions):
+                raise RuntimeError("pcf.StateRecords Domain constraint does not admit the v1.4 state domains")
         finally:
             cursor.close()
 
@@ -126,7 +138,8 @@ class MssqlStateStore:
 
     def save(self, domain: str, record_id: str, payload: dict, *, expected_version: int,
              operation_id: str, correlation_id: str) -> int:
-        if domain not in ("TRANSACTION_TWIN", "CASE_STATE") or not record_id or not operation_id or not correlation_id or expected_version < 0:
+        allowed_domains = ("TRANSACTION_TWIN", "CASE_STATE", "PAYMENT_COVERAGE", "FAILED_RESPONSE_INCIDENT")
+        if domain not in allowed_domains or not record_id or not operation_id or not correlation_id or expected_version < 0:
             raise ValueError("Invalid PCF state write contract")
         body = encode(payload)
         digest = hashlib.sha256(body.encode()).hexdigest()
