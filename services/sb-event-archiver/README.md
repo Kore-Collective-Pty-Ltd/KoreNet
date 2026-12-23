@@ -20,6 +20,13 @@ and JSON validation. No PostgreSQL source data is copied by this change.
   with a SAS connection string; the SAS endpoint must match.
 - `ARCHIVE_TARGETS`: existing `topic:subscription` entries; `|DLQ` remains a
   separate archive identity. Bind these subscriptions to the configured tenant.
+- `ARCHIVE_QUEUE_TARGETS`: optional queue names for the same lossless archive
+  path; `|DLQ` archives that queue's dead-letter subqueue. Queue evidence uses
+  the reserved archive entity prefix `queue:` so it cannot collide with topic
+  subscription keys.
+- `SQL_CONNECT_TIMEOUT_SECONDS` / `SQL_STATEMENT_TIMEOUT_SECONDS`: optional
+  timeout overrides for saturated login gateways and large archive batches;
+  the defaults are 60 and 120 seconds. `SQL_CONNECT_PARALLELISM` bounds concurrent SQL logins inside one replica (default 2) so mass receiver startup cannot create a login storm.
 - `ARCHIVER_TEAMS_WEBHOOK_URL`: optional approved HTTPS notification secret.
   Missing/failed routing is visibly logged. Diagnostics go to
   `korenet-infrastructure-errors`; marked diagnostics do not republish failures

@@ -219,6 +219,7 @@ def test_workload_identity_token_binding(archiver):
     assert "Authentication=" not in call.args[0]
     assert "UID=" not in call.args[0] and "PWD=" not in call.args[0]
     assert call.kwargs["autocommit"] is False
+    assert call.kwargs["timeout"] == archiver.SQL_CONNECT_TIMEOUT
     packed = call.kwargs["attrs_before"][1256]
     assert struct.unpack("<I", packed[:4])[0] == len(packed[4:])
     assert packed[4:].decode("utf-16-le") == "offline-test-token"
@@ -262,6 +263,30 @@ def test_receiver_is_peek_locked_without_prefetch(archiver):
     assert options["sub_queue"] == "dlq"
     assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
     archiver.AutoLockRenewer.assert_called_once_with(max_lock_renewal_duration=300)
+    receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
+
+
+@pytest.mark.parametrize("target", ["", ":name", "queue|typo", "bad:queue"])
+def test_bad_queue_target_rejected(archiver, target):
+    with pytest.raises(ValueError):
+        archiver._queue_target(target)
+
+
+def test_queue_receiver_is_peek_locked_without_prefetch(archiver):
+    client = MagicMock()
+    client.__enter__.return_value = client
+    receiver = client.get_queue_receiver.return_value.__enter__.return_value
+    receiver.receive_messages.side_effect = KeyboardInterrupt
+    archiver._sb_client = Mock(return_value=client)
+    archiver.AutoLockRenewer = MagicMock()
+    with pytest.raises(KeyboardInterrupt):
+        archiver._consume_queue("operations|DLQ")
+    options = client.get_queue_receiver.call_args.kwargs
+    assert options["queue_name"] == "operations"
+    assert options["receive_mode"] == "peek-lock"
+    assert options["prefetch_count"] == 0
+    assert options["sub_queue"] == "dlq"
+    assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
     receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
 
 
