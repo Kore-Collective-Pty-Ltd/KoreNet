@@ -144,6 +144,7 @@ def health() -> Dict[str, Any]:
     # The relay cannot verify a single envelope without the HMAC secret and
     # cannot reach a peer without a pattern — either missing means not ready.
     hmac_ok = bool(_secret())
+    matrix_error = ""
     try:
         matrix = get_matrix()
         peers_ok = bool(
@@ -151,7 +152,11 @@ def health() -> Dict[str, Any]:
             or os.environ.get("EDGE_PEER_PATTERN")
             or matrix.defaults.get("peerPatterns")
         )
-    except HandoffMatrixError:
+    except HandoffMatrixError as exc:
+        # A declared routing authority that cannot be read is a fault, never
+        # a silent fallback to guessing peers — report not ready even when
+        # legacy peer patterns would otherwise carry traffic.
+        matrix_error = str(exc)
         peers_ok = False
     if not (hmac_ok and peers_ok):
         return JSONResponse(
@@ -160,6 +165,8 @@ def health() -> Dict[str, Any]:
                 "service": "qsm-relay",
                 "hmacConfigured": hmac_ok,
                 "peerPattern": peers_ok,
+                "matrixConfigured": True,
+                "matrixError": matrix_error or None,
             },
             status_code=503,
         )
