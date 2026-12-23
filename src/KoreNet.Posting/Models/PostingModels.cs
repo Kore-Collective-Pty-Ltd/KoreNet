@@ -5,7 +5,7 @@ namespace KoreNet.Posting.Models;
 /// <summary>
 /// Phase 2: Posting Engine Models
 /// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
-/// 
+///
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining
 /// Supports currencies: EUR, USD, ZAR, CAD, GBP, AED, USDT, USDC, BTC, ETH, BNB, SOL

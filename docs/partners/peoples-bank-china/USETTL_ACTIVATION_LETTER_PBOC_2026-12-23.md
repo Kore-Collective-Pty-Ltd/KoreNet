@@ -2,21 +2,21 @@
 
 **DRAFT — FOR OWNER REVIEW. NOT SENT.**
 
-**KORE COLLECTIVE (PTY) LTD**  
-Registration: 2020/118214/07  
+**KORE COLLECTIVE (PTY) LTD**
+Registration: 2020/118214/07
 bryan@korecollective.co.za | +27 73 855 5959
 
 23 December 2026
 
-People's Bank of China  
-No. 32 Chengfang Street  
-Xicheng District  
-Beijing 100800  
+People's Bank of China
+No. 32 Chengfang Street
+Xicheng District
+Beijing 100800
 People's Republic of China
 
 SWIFT/BIC: **PBOCCNBJ**
 
-Attention: **The Governor**  
+Attention: **The Governor**
 Cc: **International Department / Payment Systems / Financial Institutions / Treasury Operations**
 
 Dear Governor and officials of the People's Bank of China,

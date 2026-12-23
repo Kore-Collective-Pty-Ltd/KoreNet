@@ -379,8 +379,13 @@ def test_queue_receiver_is_peek_locked_without_prefetch(archiver):
     assert options["receive_mode"] == "peek-lock"
     assert options["prefetch_count"] == 0
     assert options["sub_queue"] == "dlq"
-    assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
-    receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
+    assert (
+        options["auto_lock_renewer"]
+        is archiver.AutoLockRenewer.return_value.__enter__.return_value
+    )
+    receiver.receive_messages.assert_called_once_with(
+        max_message_count=archiver.WRITE_CHUNK, max_wait_time=10
+    )
 
 
 def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
