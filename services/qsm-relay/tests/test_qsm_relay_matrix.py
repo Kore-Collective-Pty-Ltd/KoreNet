@@ -50,6 +50,9 @@ class _FastAPI:
     def post(self, *a, **k):
         return lambda fn: fn
 
+    def middleware(self, *a, **k):
+        return lambda fn: fn
+
 
 class _Request:
     def __init__(self, body: bytes, headers=None):
