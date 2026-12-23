@@ -135,7 +135,7 @@ jobs:
             'QUEST_ENFORCE true' \
             'SQGA_ENFORCE true' \
             'RUNTIME_ENV production' \
-            'SAFE_MODE true'; do
+            'SAFE_MODE false'; do
             name="${setting%% *}"
             value="${setting#* }"
             grep -A1 -- "- name: ${name}" /tmp/benjii-production.yaml \
@@ -353,7 +353,7 @@ jobs:
             'QUEST_ENFORCE true' \
             'SQGA_ENFORCE true' \
             'RUNTIME_ENV production' \
-            'SAFE_MODE true'; do
+            'SAFE_MODE false'; do
             name="${setting%% *}"
             expected="${setting#* }"
             actual="$(kubectl get deploy/${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} -o jsonpath="{.spec.template.spec.containers[0].env[?(@.name=='${name}')].value}")"
