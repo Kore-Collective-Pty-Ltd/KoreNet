@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "capitec:BAP-CABLZAJJ-KORE-ZA-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "CABLZAJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-CABLZAJJ-KORE-ZA-001",
+    "CABLZAJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "CABLZAJJ",
+    "nodeId": "capitec",
+    "pairingId": "BAP-CABLZAJJ-KORE-ZA-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "capitec-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "capitec",
+      "bic": "CABLZAJJ",
+      "bankName": "Capitec",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-CABLZAJJ-KORE-ZA-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/capitec.json",
+      "pairingId": "BAP-CABLZAJJ-KORE-TREASURY-ZA-001",
+      "issuedAt": "2026-12-11T14:28:05+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "capitec-agent-node",
+      "namespace": "bank-cablzajj",
+      "cluster": "aks-korenet-banks-southafricanorth",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/16"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/capitec.json",
+      "sha256": "e868ca35b61d7981304d403bde6a82d70c6acd86305ac5e0c5e186a6e48c011e",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
+      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=capitec-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "capitec",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "3c05d09d-9f77-51d8-bc09-07ad7f2923e0",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "a88a15e8bb889addce14451bc624c1aa3286f6d2d766335177d914ed650a9254"
+}
