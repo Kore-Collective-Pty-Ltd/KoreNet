@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RUNBOOK_ID = "RB-ROYAL_SIKHOMO-BANK-TENANT-ONBOARD-001"
+RUNBOOK_ID = "RB-ROYAL-SIKHOMO-BANK-TENANT-ONBOARD-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 APPLICATION_ID = "TENANT-ROYAL-SIKHOMO-BANK"
 INSTITUTION_NAME = "Royal Sikhomo Bank"
@@ -208,7 +208,7 @@ def render_manifest(client_id: str) -> str:
         .decode("utf-8")
         .replace("__ROYAL_SIKHOMO_BANK_WORKLOAD_IDENTITY_CLIENT_ID__", client_id)
     )
-    if "__ROYAL-SIKHOMO-BANK_" in rendered:
+    if "__ROYAL_SIKHOMO_BANK_" in rendered:
         raise RunbookError("Royal Sikhomo Bank manifest contains unresolved placeholders")
     return rendered
 
