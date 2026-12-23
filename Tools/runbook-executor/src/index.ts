@@ -394,6 +394,8 @@ import {
   executeMlgIoltaWfAch,
   type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
+import { korechainIngressHttpRepairRegistration, KORECHAIN_INGRESS_HTTP_REPAIR_RUNBOOK_ID, KORECHAIN_INGRESS_HTTP_REPAIR_SCRIPT } from './korechainIngressHttpRepairRegistration';
+import { workloadIdentityEnvRealignRegistration, WORKLOAD_IDENTITY_ENVREALIGN_RUNBOOK_ID, WORKLOAD_IDENTITY_ENVREALIGN_SCRIPT } from './workloadIdentityEnvRealignRegistration';
 import {
   defaultK777Deps,
   executeK777Runbook,
@@ -3119,8 +3121,8 @@ type RunbookRegistration = {
   risk?: Severity;
   note?: string;
   specPath?: string;
-  registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION';
-  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT';
+  registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED' | 'DISABLED';
+  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED';
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -6502,7 +6504,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
     title: 'Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777', false),
+    disabledForExecution: true,
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -6514,8 +6516,8 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: true,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
+    registrationStatus: 'DISABLED',
+    implementationStatus: 'BLOCKED_SOURCE_ACCOUNT_REMOVED',
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-SB-NOSTRO-001 pairing and BEN-SBZA-10277185279 onboarding. Source is Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR) — per 2026-10-09 owner directive this leg is the Standard Bank-sourced payment. Repeat of the 2026-10-02 instruction (prior UETR 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync -> USETTLE -> RTN (bank-standard-bank-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
@@ -6622,7 +6624,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: 'RB-ZAR-BATCH-RAIL-DISPATCH-001',
     title: 'ZAR batch rail dispatch — six approved legs via real bank connectors',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001', false),
+    disabledForExecution: true,
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -6634,8 +6636,8 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: true,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/rb-zar-batch-rail-dispatch-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
+    registrationStatus: 'DISABLED',
+    implementationStatus: 'BLOCKED_SOURCE_ACCOUNT_REMOVED',
     note: 'TRANSMITS real bank instructions — unlike the sealed-register disbursement runbooks this dispatches the five remaining owner-approved 2026-10-07 batch legs through the BankingRail connectors (Investec/StandardBank/Citibank) once every gate passes. Fail-closed on: missing owner+treasury signoff evidence pack, missing production connector credentials, KORENET_PRODUCTION unset. Idempotent per leg on the sealed UETR (RUNBOOK:UETR idempotency keys). 2026-10-10 owner directive: the BW Maiden FNB leg (UETR 6f382472) is SUPERSEDED and removed — it is now issued as a KoreNet cheque from the ABSA Omega777 nostro under RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001. USETTLE/RTN correlation rows registered by Scripts/register_zar_batch_usetrtn_pipeline.py.',
   },
   {
@@ -9683,6 +9685,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ...bobExecutorKeyvaultMountRegistration(),
   },
   {
+    ...korechainIngressHttpRepairRegistration(),
+  },
+  {
+    ...workloadIdentityEnvRealignRegistration(),
+  },
+  {
     ...bryanApprovalTableReaderRegistration(),
   },
   {
@@ -10028,6 +10036,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // for inventory and governance visibility only; entries duplicated by the main
 // registry (bound dispatchers on main) were dropped during the origin/main merge.
 const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: 'RB-KORE-ID-CARDS-VAULT-MINT-001',
+    title: 'Mint Kore ID Cards Vault (Card-Program Operational Vault)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORE_ID_CARDS_VAULT_MINT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_kore_id_cards_vault_mint_001.py',
+    requiredParams: ['executionIntentObject', 'operatorCurrency', 'operatorAmountOrZero'],
+    optionalParams: ['correlationId', 'dryRun', 'execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KORE-ID-CARDS-VAULT-MINT-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Mints exactly one operational cards vault (KORE-VLT-CARDS-*) locked at zero balance into the canonical Vaults/VaultBalances tables under SERIALIZABLE, after the compulsory KoreID gate issues the vault identity. Refuses any nonzero amount, any unlock/limit parameter, currency mismatch vs the recorded operator decision in koreid-vault-provisioning.proposal.yaml, and reuse of an existing KORE-VLT-CARDS-* id. Dry-run by default.',
+  },
   {
     runbookId: 'RB-CSOB-SK-MULTICASH-SUBMIT-001',
     title: 'CSOB Slovakia MultiCash pain.001 Submission',
@@ -13215,6 +13248,12 @@ function createMcpServer(): McpServer {
             },
             {
               ...bobExecutorKeyvaultMountRegistration(),
+            },
+            {
+              ...korechainIngressHttpRepairRegistration(),
+            },
+            {
+              ...workloadIdentityEnvRealignRegistration(),
             },
             {
               ...bryanApprovalTableReaderRegistration(),
@@ -17861,6 +17900,36 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
         });
         throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
+      }
+    } else if (runbookId === KORECHAIN_INGRESS_HTTP_REPAIR_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        KORECHAIN_INGRESS_HTTP_REPAIR_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile korechain ingress repair and rollback diagnostics`);
+      }
+    } else if (runbookId === WORKLOAD_IDENTITY_ENVREALIGN_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        WORKLOAD_IDENTITY_ENVREALIGN_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile workload identity realignment and rollback diagnostics`);
       }
     } else if (runbookId === GADGET_BACKEND_REPAIR_ID) {
       const authority = getTrustedAuthorities().find(
