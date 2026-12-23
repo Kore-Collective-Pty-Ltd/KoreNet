@@ -67,6 +67,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CONVERT(datetimeoffset(7), ?, 127
 # 13 parameters per row; SQL Server caps a statement at 2100 parameters,
 # so chunks of 100 rows (1300 parameters) stay well under the ceiling.
 WRITE_CHUNK = 100
+SQL_CONNECT_TIMEOUT = int(os.environ.get("SQL_CONNECT_TIMEOUT_SECONDS", "60"))
+SQL_STATEMENT_TIMEOUT = int(os.environ.get("SQL_STATEMENT_TIMEOUT_SECONDS", "120"))
+SQL_CONNECT_PARALLELISM = int(os.environ.get("SQL_CONNECT_PARALLELISM", "2"))
+_sql_connect_semaphore = threading.BoundedSemaphore(SQL_CONNECT_PARALLELISM)
 
 # One set-based round trip per chunk instead of a SELECT+INSERT pair per row.
 # The correlated NOT EXISTS probe keeps the write idempotent under redelivery;
@@ -162,7 +166,7 @@ def _sql_dsn():
 
 def _connect_sql():
     dsn = _sql_dsn()
-    options = {"autocommit": False, "timeout": 15}
+    options = {"autocommit": False, "timeout": SQL_CONNECT_TIMEOUT}
     if (
         os.environ.get("SQL_AUTHENTICATION", "ActiveDirectoryToken")
         == "ActiveDirectoryToken"
@@ -171,7 +175,8 @@ def _connect_sql():
             "https://database.windows.net/.default"
         ).token.encode("utf-16-le")
         options["attrs_before"] = {1256: struct.pack("<I", len(token)) + token}
-    return pyodbc.connect(dsn, **options)
+    with _sql_connect_semaphore:
+        return pyodbc.connect(dsn, **options)
 
 
 def _tenant_id():
@@ -301,7 +306,7 @@ def _sql_connection():
     connection = getattr(_sql_local, "connection", None)
     if connection is None:
         connection = _connect_sql()
-        connection.timeout = 60
+        connection.timeout = SQL_STATEMENT_TIMEOUT
         _sql_local.connection = connection
     return connection
 
@@ -414,6 +419,12 @@ def _safe_error_details(error):
                 if int(code) in recognized
             )
     details["sqlNativeCodes"] = sorted(native_codes)
+    if details.get("sqlState") == "HYT00":
+        text = " ".join(str(value).lower() for value in args)
+        if "login timeout" in text:
+            details["sqlTimeoutPhase"] = "login"
+        elif "query timeout" in text or "execution timeout" in text:
+            details["sqlTimeoutPhase"] = "query"
     return details
 
 
@@ -538,9 +549,7 @@ def _target(target):
     return topic, subscription, bool(suffix_separator)
 
 
-def _consume(target):
-    topic, subscription, is_dlq = _target(target)
-    archive_sub = subscription + ("|DLQ" if is_dlq else "")
+def _pump(receiver_factory, topic, archive_sub):
     label = topic + "/" + archive_sub
     with stats_lock:
         stats[label] = 0
@@ -549,15 +558,7 @@ def _consume(target):
         try:
             with _sb_client() as sb:
                 with AutoLockRenewer(max_lock_renewal_duration=300) as renewer:
-                    with sb.get_subscription_receiver(
-                        topic_name=topic,
-                        subscription_name=subscription,
-                        sub_queue=ServiceBusSubQueue.DEAD_LETTER if is_dlq else None,
-                        receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
-                        max_wait_time=10,
-                        prefetch_count=0,
-                        auto_lock_renewer=renewer,
-                    ) as receiver:
+                    with receiver_factory(sb, renewer) as receiver:
                         while True:
                             batch = receiver.receive_messages(
                                 max_message_count=WRITE_CHUNK, max_wait_time=10
@@ -580,6 +581,55 @@ def _consume(target):
                 subscription=archive_sub,
             )
             time.sleep(15)
+
+
+def _consume(target):
+    topic, subscription, is_dlq = _target(target)
+    archive_sub = subscription + ("|DLQ" if is_dlq else "")
+
+    def receiver_factory(sb, renewer):
+        return sb.get_subscription_receiver(
+            topic_name=topic,
+            subscription_name=subscription,
+            sub_queue=ServiceBusSubQueue.DEAD_LETTER if is_dlq else None,
+            receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
+            max_wait_time=10,
+            prefetch_count=0,
+            auto_lock_renewer=renewer,
+        )
+
+    _pump(receiver_factory, topic, archive_sub)
+
+
+def _queue_target(target):
+    queue, separator, suffix = target.partition("|")
+    if (
+        not queue
+        or ":" in queue
+        or len(queue) > 240
+        or queue != queue.strip()
+        or (separator and suffix.upper() != "DLQ")
+    ):
+        raise ValueError("invalid ARCHIVE_QUEUE_TARGETS entry")
+    return queue, bool(separator)
+
+
+def _consume_queue(target):
+    queue, is_dlq = _queue_target(target)
+    topic = "queue:" + queue
+    archive_sub = "queue" + ("|DLQ" if is_dlq else "")
+
+    def receiver_factory(sb, renewer):
+        return sb.get_queue_receiver(
+            queue_name=queue,
+            sub_queue=ServiceBusSubQueue.DEAD_LETTER if is_dlq else None,
+            receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
+            max_wait_time=10,
+            prefetch_count=0,
+            auto_lock_renewer=renewer,
+        )
+
+    _pump(receiver_factory, topic, archive_sub)
 
 
 def _heartbeat():
@@ -630,11 +680,41 @@ def main():
             cursor.close()
     finally:
         connection.close()
+    queue_targets = list(
+        dict.fromkeys(
+            target.strip()
+            for target in os.environ.get("ARCHIVE_QUEUE_TARGETS", "")
+            .replace("\n", ";")
+            .split(";")
+            if target.strip()
+        )
+    )
+    for target in queue_targets:
+        _queue_target(target)
+
+    def delayed_consume(target):
+        delay = (int(hashlib.sha256(target.encode()).hexdigest()[:4], 16) % 100) / 10
+        time.sleep(delay)
+        _consume(target)
+
+    def delayed_consume_queue(target):
+        delay = (
+            int(hashlib.sha256(("queue:" + target).encode()).hexdigest()[:4], 16) % 100
+        ) / 10
+        time.sleep(delay)
+        _consume_queue(target)
+
     for target in targets:
-        threading.Thread(target=_consume, args=(target,), daemon=True).start()
+        threading.Thread(target=delayed_consume, args=(target,), daemon=True).start()
+    for target in queue_targets:
+        threading.Thread(
+            target=delayed_consume_queue, args=(target,), daemon=True
+        ).start()
     threading.Thread(target=_heartbeat, daemon=True).start()
     with open(READY_FILE, "w") as marker:
-        marker.write(f"{SERVICE_NAME} targets={len(targets)}\n")
+        marker.write(
+            f"{SERVICE_NAME} targets={len(targets)} queueTargets={len(queue_targets)}\n"
+        )
     threading.Event().wait()
 
 

@@ -70,6 +70,7 @@ import { createRunbookFailureResult, serializeRunbookErrorChain } from './runboo
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { verifyDualApproval } from './dualApproval';
 import { resolveDualApprovalRequirement } from './dualApprovalSpec';
+import { dedupeRunbookRegistrations } from './runbookRegistryDedupe';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
@@ -536,6 +537,10 @@ const SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID =
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
 const PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID =
   'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001';
+const PAYMENT_RESPONSE_V14_IMAGE_BUILD_RUNBOOK_ID =
+  'RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001';
+const PAYMENT_RESPONSE_V14_ROLLOUT_RUNBOOK_ID =
+  'RB-PAYMENT-RESPONSE-V14-ROLLOUT-001';
 const SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID = 'RB-SELFHOSTED-IMAGE-BUILD-001';
 const KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-IMAGES-BUILD-001';
 const MISSING_IMAGE_REMEDIATION_RUNBOOK_ID = 'RB-MISSING-IMAGE-REMEDIATION-001';
@@ -544,6 +549,7 @@ const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
 const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
+const FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID = 'RB-FLEET-LIFE-WAVE2-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
@@ -3123,6 +3129,8 @@ type RunbookRegistration = {
   specPath?: string;
   registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED' | 'DISABLED';
   implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED';
+  retiredReason?: string;
+  supersededBy?: string;
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -4356,7 +4364,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: true,
     directExecutionSupported: false,
     risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-investec-za-payment-test-001.yaml',
+    specPath: 'config/runbooks/RB-INVESTEC-ZA-PAYMENT-TEST-001.yaml',
     registrationStatus: 'PENDING_IMPLEMENTATION',
     implementationStatus: 'PENDING',
     note: 'REGISTRATION-ONLY. investec-client-id/-client-secret/-api-key are present and distinct (not placeholders) but a live read-only OAuth token request returned HTTP 401 (production) and HTTP 500 (sandbox) on 2026-08-16. Separately, InvestecOpenBankingService.InitiatePaymentAsync currently targets the same-owner transfermultiple endpoint rather than the paymultiple beneficiary-payment endpoint this third-party payment requires. A ZAR 25,000 test payment carries the full Tier-2 gate.',
@@ -8146,13 +8154,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
     title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
     registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_BOOTSTRAP',
-      false
-    ),
+    disabledForExecution: true,
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    executable: true,
+    executable: false,
     executionPath: 'python-script',
     requiredParams: [
       'postgresHost',
@@ -8163,35 +8168,36 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
-    directExecutionSupported: true,
+    directExecutionSupported: false,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
+    registrationStatus: 'RETIRED',
+    implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+    retiredReason: 'MSSQL conversion — PostgreSQL bootstrap implementation intentionally removed.',
+    supersededBy: 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
+    note: 'RETIRED. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001 after the MSSQL conversion; the PostgreSQL implementation was intentionally removed and this legacy runbook must not execute.',
   },
   {
       runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
       title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
       registered: true,
-      disabledForExecution: parseBooleanEnv(
-        'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_INFRA',
-        false
-      ),
+      disabledForExecution: true,
       eligibleOnlyAfterArming: true,
       executionIntentRequired: true,
-      executable: true,
+      executable: false,
       executionPath: 'python-script',
       requiredParams: ['terraformVariables', 'executionIntentObject'],
       optionalParams: ['execute'],
       movesMoney: false,
       setsCustomerVisible: false,
-      directExecutionSupported: true,
+      directExecutionSupported: false,
       risk: 'HIGH',
       specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml',
-      registrationStatus: 'ACTIVE',
-      implementationStatus: 'READY',
-      note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, PostgreSQL, and monitoring allowlist. Applies only the reviewed binary plan.',
+      registrationStatus: 'RETIRED',
+      implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+      retiredReason: 'MSSQL conversion — PostgreSQL infrastructure implementation intentionally removed.',
+      supersededBy: 'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+      note: 'RETIRED. Superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001 after the MSSQL conversion; the PostgreSQL implementation was intentionally removed and this legacy runbook must not execute.',
     },
   {
     runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
@@ -8410,6 +8416,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Builds the exact-current-main PaymentReconciliation image, validates a correlation-bound immutable digest receipt, and exposes no deployment API.',
   },
   {
+    runbookId: PAYMENT_RESPONSE_V14_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'Payment Response v1.4 Images Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYMENT_RESPONSE_V14_IMAGE_BUILD',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds exact-current-main immutable PCF and Teams dispatcher images, validates correlation-bound digest receipts, and exposes no deployment API.',
+  },
+  {
     runbookId: SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Single Immutable Image Build Only',
     registered: true,
@@ -8532,6 +8561,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
+  },
+  {
+    runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
+    title: 'Fleet LIFE Wave 2 Scoped Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['units', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    autoRollbackOnFailure: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound least-privilege rollout of the wave-2 LIFE heartbeat contract. Applies only strategic-merge container image and wave-2 env patches to existing livinci-orchestrator, qsm-relay, and teams-inbound-responder Deployments; never applies Ingress, Service, PDB, SecretProviderClass, Secrets, volumes, or unrelated live drift. Server-side dry-run first, health-gated, snapshot rollback on failure.',
   },
   {
     runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
@@ -9364,6 +9418,34 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Creates only the future-only teams-dispatcher-live-v2 subscription, rolls default/msteams-notification to an immutable digest, and never reads or mutates the four historical subscriptions.',
   },
   {
+    runbookId: PAYMENT_RESPONSE_V14_ROLLOUT_RUNBOOK_ID,
+    title: 'Payment Response v1.4 Governed Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYMENT_RESPONSE_V14_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'paymentConfirmationFabricImage',
+      'teamsNotificationImage',
+      'migrationSha256',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PAYMENT-RESPONSE-V14-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Applies only the hash-bound v1.4 state-domain migration, creates/validates future-only Teams subscriptions, rolls two immutable digests, never reads historical subscriptions, and never resends payments.',
+  },
+  {
     runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
     title: 'KoreOracle Entra and MCP Repair',
     registered: true,
@@ -9487,15 +9569,15 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
-    title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
+    title: 'Azure SQL CRM Schema Alignment (002 + 004 + 008 + 009, Optional 005/007)',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_SCHEMA_ALIGN', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
-    requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
-    optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256'],
+    requiredParams: ['migration002Sha256', 'migration004Sha256', 'migration008Sha256', 'migration009Sha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256', 'migration007Sha256'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: true,
@@ -9503,7 +9585,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002 and 004, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
+    note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002, 004, 008 and 009, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches, and card-PCI migration 007 only when includeCardPciConstraints=true and migration007Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -10036,6 +10118,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // for inventory and governance visibility only; entries duplicated by the main
 // registry (bound dispatchers on main) were dropped during the origin/main merge.
 const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: 'RB-KORE-ID-CARDS-VAULT-MINT-001',
+    title: 'Mint Kore ID Cards Vault (Card-Program Operational Vault)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORE_ID_CARDS_VAULT_MINT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_kore_id_cards_vault_mint_001.py',
+    requiredParams: ['executionIntentObject', 'operatorCurrency', 'operatorAmountOrZero'],
+    optionalParams: ['execute', 'dryRun'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KORE-ID-CARDS-VAULT-MINT-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Mints the Kore ID Cards operational vault through the compulsory KoreID gate. Zero-balance mint only: operatorAmountOrZero must be exactly 0 and currency must match the operator-confirmed proposal value. Vault is created locked; no balance, credit or funding above zero is permitted. Dry-run default, rollback on failure.',
+  },
   {
     runbookId: 'RB-CSOB-SK-MULTICASH-SUBMIT-001',
     title: 'CSOB Slovakia MultiCash pain.001 Submission',
@@ -10637,18 +10744,12 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     note: 'Promoted per owner directive 2026-11-30. Verifies every approvalChain gate at runtime and appends a SPINE_VERIFIED evidence record; it approves and signs nothing — approval stays human-operated.',
   },
 ];
-// Specifications authored deliberately INERT or registration-only. These are
-// not "pending implementation" — the spec itself prohibits an agent-bound
-// dispatcher (authoredInert / proposeOnly / REGISTRATION_ONLY / DRAFT_UNRATIFIED
-// / Tier-2 "never agent-liftable"). They are registered for inventory and
-// governance visibility only. No executor exists and none may be added by an
-// agent; a future owner directive could amend the spec itself, but that is a
-// governance change, not a code change.
-const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
-  // (none) — the three former authored-inert specs were promoted to executable
-  // posture with fail-closed handlers per owner directive 2026-11-30.
-
-];
+// Specifications authored deliberately INERT or registration-only. The three
+// former entries were promoted to fail-closed executable handlers by owner
+// directive 2026-11-30 and now live only in PROMOTED_SPEC_RUNBOOKS. This
+// registry slice intentionally remains empty so stale inert shadows cannot
+// contradict the promoted canonical registrations.
+const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [];
 
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
@@ -11494,7 +11595,6 @@ function createMcpServer(): McpServer {
             ...AUTHORED_INERT_SPEC_RUNBOOKS,
             ...PROMOTED_SPEC_RUNBOOKS,
             ...PENDING_SPEC_RUNBOOKS,
-            ...AUTHORED_INERT_SPEC_RUNBOOKS,
             ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
             {
               runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
@@ -12337,7 +12437,7 @@ function createMcpServer(): McpServer {
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
                           title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
-                          executable: true,
+                          executable: false,
                           executionPath: 'python-script',
                           scriptPath: 'Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py',
                           confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
@@ -12348,6 +12448,11 @@ function createMcpServer(): McpServer {
                             'executionIntentObject',
                           ],
                           optionalParams: ['execute'],
+                          directExecutionSupported: false,
+                          registrationStatus: 'RETIRED',
+                          implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+                          retiredReason: 'MSSQL conversion — PostgreSQL implementation intentionally removed.',
+                          supersededBy: 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                           movesMoney: false,
                           setsCustomerVisible: false,
                           idempotent: true,
@@ -12357,17 +12462,22 @@ function createMcpServer(): McpServer {
                           approvalEnvelopeRequired: true,
                           exactIdentityObjectIdsRequired: true,
                           risk: 'HIGH',
-                          note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+                          note: 'RETIRED historical binding. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001; the referenced PostgreSQL script was intentionally removed and must not execute.',
                         },
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
                           title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
-                          executable: true,
+                          executable: false,
                           executionPath: 'python-script',
                           scriptPath: 'Scripts/rb_sa_bank_edge_postgres_infra_001.py',
                           confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
                           requiredParams: ['terraformVariables', 'executionIntentObject'],
                           optionalParams: ['execute'],
+                          directExecutionSupported: false,
+                          registrationStatus: 'RETIRED',
+                          implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+                          retiredReason: 'MSSQL conversion — PostgreSQL implementation intentionally removed.',
+                          supersededBy: 'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
                           movesMoney: false,
                           setsCustomerVisible: false,
                           idempotent: true,
@@ -12378,7 +12488,7 @@ function createMcpServer(): McpServer {
                           pnrPreflightRequired: true,
                           approvalEnvelopeRequired: true,
                           risk: 'HIGH',
-                          note: 'Runs fmt/init/validate/plan, parses the plan JSON, rejects delete/replace or unapproved resource types, and applies only the reviewed binary plan. Creates one private passwordless PostgreSQL server, seven databases, seven federated identities, private DNS/networking, pgaudit, and monitoring outputs.',
+                          note: 'RETIRED historical binding. Superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001; the referenced PostgreSQL script was intentionally removed and must not execute.',
                         },
             {
               runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
@@ -12528,6 +12638,24 @@ function createMcpServer(): McpServer {
               deploymentPerformed: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies the immutable PaymentReconciliation digest. No deployment API is available.',
+            },
+            {
+              runbookId: PAYMENT_RESPONSE_V14_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'Payment Response v1.4 Images Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_payment_response_v14_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies immutable PCF and Teams digests. No deployment API is available.',
             },
             {
               runbookId: SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID,
@@ -12709,6 +12837,29 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Creates a future-only Teams subscription and rolls out the immutable dispatcher without touching historical subscriptions.',
             },
             {
+              runbookId: PAYMENT_RESPONSE_V14_ROLLOUT_RUNBOOK_ID,
+              title: 'Payment Response v1.4 Governed Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_payment_response_v14_rollout_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RESPONSE-V14-ROLLOUT-001',
+              requiredParams: [
+                'paymentConfirmationFabricImage',
+                'teamsNotificationImage',
+                'migrationSha256',
+                'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Hash-bound v1.4 migration, future-only Teams subscriptions, immutable PCF/Teams rollout, no historical reads and no payment resend.',
+            },
+            {
               runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
               title: 'OMEGA Control Plane Images Build Only',
               executable: true,
@@ -12738,6 +12889,24 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
+            },
+            {
+              runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
+              title: 'Fleet LIFE Wave 2 Scoped Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_fleet_life_wave2_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
+              requiredParams: ['units', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Scoped image plus wave-2 env strategic-merge patch for existing deployments only; health-gated with exact snapshot rollback.',
             },
             {
               runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
@@ -13189,13 +13358,13 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
-              title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
+              title: 'Azure SQL CRM Schema Alignment (002 + 004 + 008 + 009, Optional 005/007)',
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_crm_sql_schema_align_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001',
-              requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
-              optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256'],
+              requiredParams: ['migration002Sha256', 'migration004Sha256', 'migration008Sha256', 'migration009Sha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256', 'migration007Sha256'],
               movesMoney: false,
               setsCustomerVisible: false,
               idempotent: true,
@@ -13203,7 +13372,7 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'Exact-hash additive CRM migrations 002 then 004; migration 005 requires explicit includeOauthEphemera=true intent and its packaged hash. Target, legacy-table, row-count and anchor-shape verification remain mandatory; rollback preserves OAuth records.',
+              note: 'Exact-hash additive CRM migrations 002, 004, 008 then 009; migration 005 requires explicit includeOauthEphemera=true intent and its packaged hash, and migration 007 requires includeCardPciConstraints=true intent and its packaged hash. Target, legacy-table, row-count and anchor-shape verification remain mandatory; rollback preserves OAuth records.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -13638,9 +13807,15 @@ function createMcpServer(): McpServer {
             return entry;
           });
 
+          const canonicalRegistry = dedupeRunbookRegistrations(annotatedRunbooks);
           return {
-            runbooks: annotatedRunbooks,
-            count: annotatedRunbooks.length,
+            runbooks: canonicalRegistry.runbooks,
+            count: canonicalRegistry.runbooks.length,
+            registryCanonicalization: {
+              duplicateRunbookIds: canonicalRegistry.duplicateRunbookIds,
+              suppressedRegistrationCount: canonicalRegistry.suppressedRegistrationCount,
+              suppressedDuplicates: canonicalRegistry.suppressedDuplicates,
+            },
           };
         })()),
       },
@@ -17629,25 +17804,9 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review all-bank SA edge-stack reconciliation diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
-      }
+      throw new Error('[RUNBOOK] RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001 is RETIRED and superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001; PostgreSQL execution is disabled.');
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Terraform plan/apply diagnostics.`);
-      }
+      throw new Error('[RUNBOOK] RB-SA-BANK-EDGE-POSTGRES-INFRA-001 is RETIRED and superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001; PostgreSQL execution is disabled.');
     } else if (runbookId === SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sbs_eswatini_edge_observer_rollout_001.py'), corrId,
@@ -17728,6 +17887,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PaymentReconciliation image-build diagnostics.`);
       }
+    } else if (runbookId === PAYMENT_RESPONSE_V14_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_payment_response_v14_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review payment-response v1.4 image-build diagnostics.`);
+      }
     } else if (runbookId === SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_selfhosted_image_build_001.py'), corrId,
@@ -17777,6 +17946,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
+      }
+    } else if (runbookId === FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_fleet_life_wave2_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fleet LIFE wave-2 rollout diagnostics.`);
       }
     } else if (runbookId === TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
@@ -18231,6 +18410,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review future-only Teams dispatcher rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === PAYMENT_RESPONSE_V14_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_payment_response_v14_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review payment-response v1.4 migration, subscription, rollout, and rollback diagnostics.`);
       }
     } else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

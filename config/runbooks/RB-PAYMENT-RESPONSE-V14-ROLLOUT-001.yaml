@@ -1,0 +1,102 @@
+runbookId: RB-PAYMENT-RESPONSE-V14-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Payment Response v1.4 Governed Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RESPONSE-V14-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  mutatesPaymentState: false
+  resendsPayments: false
+  setsCustomerVisible: true
+  idempotent: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  executablePosture: live-production
+
+requiredParameters:
+  - paymentConfirmationFabricImage
+  - teamsNotificationImage
+  - migrationSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-PAYMENT-RESPONSE-V14-ROLLOUT-001
+  requestedAction: ROLLOUT_PAYMENT_RESPONSE_V14
+  movesMoney: false
+  setsCustomerVisible: true
+
+fixedScope:
+  sql:
+    server: korenet-sql-san-prod.database.windows.net
+    database: KoreNetProd
+    migration: services/payment-confirmation-fabric/pcf/migrations/20261223_failed_response_state_domains.sql
+    object: pcf.StateRecords
+    stateDomains:
+      - TRANSACTION_TWIN
+      - CASE_STATE
+      - PAYMENT_COVERAGE
+      - FAILED_RESPONSE_INCIDENT
+  serviceBus:
+    resourceGroup: korenetprod
+    namespace: korenet-servicebus-premium
+    subscriptions:
+      korenet-infrastructure-events: teams-dispatcher-live-v2
+      korenet-payment-errors: teams-dispatcher-v14-payment-errors
+      korenet-settlement-errors: teams-dispatcher-v14-settlement-errors
+      korenet-infrastructure-errors: teams-dispatcher-v14-infrastructure-errors
+  kubernetes:
+    namespace: default
+    teamsDeployment: msteams-notification
+    paymentConfirmationDeployment: payment-confirmation-ledger-bridge
+  teamsRouting:
+    korenet-payment-errors: payment-errors
+    korenet-settlement-errors: settlement-errors
+    korenet-infrastructure-errors: infrastructure-errors
+
+verification:
+  - migrationSha256MatchesBundledMigration
+  - sqlDatabaseIdentityAndAlterPermission
+  - stateDomainConstraintAdmitsV14Domains
+  - immutableImageDigestBinding
+  - futureOnlySubscriptionSafetyContract
+  - noHistoricalSubscriptionReadOrMutation
+  - rolloutCompletesWithinTimeout
+  - teamsGraphSecretReferencesPresentWithoutReadingSecrets
+  - redisDedupeSecretReferencePresentWithoutReadingSecret
+  - canonicalPaymentSettlementInfrastructureErrorChannels
+  - postRolloutDeploymentEnvironmentVerification
+
+rollback:
+  kubernetes: restore prior pod templates and wait for rollout
+  serviceBus: delete only subscriptions created by this execution
+  sqlMigration: left in place because widening the domain constraint is backward-compatible; rollback is not attempted after v1.4 state may exist
+
+prohibitions:
+  - no payment resend or reconstruction
+  - no payment, ledger, balance, settlement or bank instruction mutation
+  - no historical Service Bus message read
+  - no mutation of the four legacy historical subscriptions
+  - no secret value read or output
+  - no synthetic failed-payment incident or fabricated Graph receipt
+  - no image tag mutation; immutable digest references only
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_payment_response_v14_rollout_001.py
+  disableEnv: RUNBOOK_DISABLE_PAYMENT_RESPONSE_V14_ROLLOUT
+
+audit:
+  eventsTo: stdout + korenet-infrastructure-errors
+  correlationId: required
+  neverPrintSecrets: true

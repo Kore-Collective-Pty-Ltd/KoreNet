@@ -335,9 +335,7 @@ def validate_apim_scope(body: dict[str, Any]) -> None:
             "Existing APIM location does not match immutable scope", "location"
         )
     if body.get("sku", {}).get("name") != APIM_SKU:
-        raise _scope_error(
-            "Existing APIM SKU does not match immutable scope", "sku"
-        )
+        raise _scope_error("Existing APIM SKU does not match immutable scope", "sku")
 
 
 def apim_exists(client: ArmClient) -> bool:

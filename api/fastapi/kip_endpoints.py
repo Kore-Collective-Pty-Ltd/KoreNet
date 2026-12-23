@@ -110,7 +110,7 @@ def generate_kip_documentation(
         "payment_reference": payment_reference,
         "amount": amount,
         "currency": currency,
-        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
         "sections": {},
     }
 
@@ -137,7 +137,7 @@ def generate_kip_documentation(
             },
             "pacs008": {
                 "message_id": f"PACS-{uuid4().hex[:16].upper()}",
-                "creation_date_time": datetime.now(timezone.utc).isoformat() + "Z",
+                "creation_date_time": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                 "instructed_amount": amount,
                 "currency": currency,
             },
@@ -159,12 +159,12 @@ def generate_kip_documentation(
             "approvals": [
                 {
                     "approver": "Treasury Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                     "status": "UNVERIFIED",
                 },
                 {
                     "approver": "Compliance Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                     "status": "UNVERIFIED",
                 },
             ],
@@ -286,6 +286,6 @@ async def get_kip_pack(kip_pack_id: str):
         "status": "AVAILABLE",
         "format": "PDF",
         "size_bytes": 2457600,  # ~2.4 MB
-        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
         "download_url": f"/kip/packs/{kip_pack_id}/download",
     }

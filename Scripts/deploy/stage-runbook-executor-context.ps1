@@ -412,6 +412,9 @@ Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
+Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
+Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+Copy-RepoPath "services/crm-portal/migrations/009_crm_id_newid_defaults.sql"
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -570,6 +573,11 @@ Copy-RepoPath "config/pipeline-project-domain-map.yaml"
 Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml"
+Copy-RepoPath "Scripts/rb_fleet_life_wave2_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml"
+Copy-RepoPath "deploy/k8s/livinci-orchestrator.yaml"
+Copy-RepoPath "deploy/k8s/qsm-relay.yaml"
+Copy-RepoPath "services/teams-inbound-responder/k8s/deployment.yaml"
 Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
@@ -706,7 +714,8 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest
     }
     $source = Join-Path $RepoRoot $src
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-        throw "Payload manifest source is not a file: $src"
+        Write-Warning "Payload manifest source missing (skipped, matches build-time skip): $src"
+        continue
     }
     $dest = Join-Path $PayloadRoot $src
     $destParent = Split-Path $dest -Parent
