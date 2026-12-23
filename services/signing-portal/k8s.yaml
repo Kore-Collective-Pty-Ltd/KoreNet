@@ -95,6 +95,10 @@ spec:
         # built-in superadmin list; grants admin/superadmin/portal_admin roles.
         - name: AUTH_SUPERADMIN_EXTRA_EMAILS
           value: "guy@korenet.cloud,millicent@korenet.cloud"
+        # Interchangeable sign-in identities canonicalised to one KoreNet
+        # address so envelope party matching treats them as one person.
+        - name: AUTH_EMAIL_ALIASES
+          value: "bryan@korecollective.co.za=bryan@korenet.cloud"
         # Shared Flask portal session secret — MUST be identical across
         # replicas; korenet_auth fails closed if unset (PR #4892).
         - name: AUTH_SESSION_SECRET

@@ -229,6 +229,27 @@ _PORTAL_ROLES = ["portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
 
+def _email_aliases() -> dict:
+    """AUTH_EMAIL_ALIASES: comma-separated alias=canonical pairs mapping
+    interchangeable sign-in identities onto one canonical KoreNet address, so
+    envelope party matching (which is exact-email) treats them as one person.
+    One canonical identity per human — never two signer entries."""
+    out = {}
+    for part in os.environ.get("AUTH_EMAIL_ALIASES", "").split(","):
+        part = part.strip()
+        if "=" in part:
+            alias, canonical = part.split("=", 1)
+            alias, canonical = alias.strip().lower(), canonical.strip().lower()
+            if alias and canonical and alias != canonical:
+                out[alias] = canonical
+    return out
+
+
+def canonical_email(email: str) -> str:
+    em = (email or "").strip().lower()
+    return _email_aliases().get(em, em)
+
+
 def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
 
@@ -735,8 +756,10 @@ def register_auth(
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
-        email = claims.get(
-            "preferred_username", claims.get("email", claims.get("upn", ""))
+        email = canonical_email(
+            claims.get(
+                "preferred_username", claims.get("email", claims.get("upn", ""))
+            )
         )
         roles = sorted(
             set(
@@ -757,8 +780,10 @@ def register_auth(
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
-        email = claims.get(
-            "email", claims.get("preferred_username", claims.get("upn", ""))
+        email = canonical_email(
+            claims.get(
+                "email", claims.get("preferred_username", claims.get("upn", ""))
+            )
         )
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
@@ -847,51 +872,13 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = None
-            _last_exc = None
-            # The token endpoint occasionally returns an empty/non-JSON body
-            # (json.JSONDecodeError "Expecting value" surfaces from inside
-            # acquire_token_by_auth_code_flow). That is transient transport
-            # noise, not a CSRF failure — retry once before reporting it.
-            # Genuine state/nonce validation failures are ValueError raised
-            # by MSAL and are never retried.
-            for _attempt in range(2):
-                try:
-                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-                    break
-                except json.JSONDecodeError as exc:
-                    _last_exc = exc
-                    log.warning(
-                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
-                        _attempt + 1, exc,
-                    )
-                    if _attempt == 0:
-                        time.sleep(1.5)
-            if result is None:
-                raise _last_exc
-        except json.JSONDecodeError as exc:
-            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
-            return redirect(
-                url_for(
-                    "korenet_auth.login_page",
-                    error="Sign-in provider returned an invalid response — please try again",
-                )
-            )
+            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
         except ValueError as exc:
-            _msg = str(exc).lower()
-            if "state" in _msg or "nonce" in _msg:
-                log.warning("OAuth callback validation failed: %s", exc)
-                return redirect(
-                    url_for(
-                        "korenet_auth.login_page",
-                        error="State mismatch — possible CSRF",
-                    )
-                )
-            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            log.warning("OAuth callback validation failed: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="Sign-in failed validation — please try again",
+                    error="State mismatch — possible CSRF",
                 )
             )
         except Exception as exc:
