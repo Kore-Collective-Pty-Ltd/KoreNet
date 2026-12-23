@@ -22,7 +22,6 @@ spec:
       restartPolicy: OnFailure
       imagePullSecrets:
         - name: korenetsacr-secret
-      serviceAccountName: {{ include "kbtcnode.serviceAccountName" . }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

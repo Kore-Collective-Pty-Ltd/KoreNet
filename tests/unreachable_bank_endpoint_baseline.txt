@@ -29,6 +29,7 @@ Sentinel/Core/Services/CapitecService.cs::api.capitecbank.co.za
 SentinelWebApi/appsettings.json::api.capitecbank.co.za
 advanced_bank_orchestration.py::api.capitecbank.co.za
 advanced_bank_orchestration.py::api.standardbank.co.za
+bank_api_activation_20260326_002813/bank_api_activation_manifest_20260326_002813.json::api.capitecbank.co.za
 charts/korenet-bank-overlay/values.yaml::api.capitecbank.co.za
 charts/korenet-bank-overlay/values.yaml::api.standardbank.co.za
 config/banking/bank-activation-gates.v1.yaml::api.bankzero.co.za

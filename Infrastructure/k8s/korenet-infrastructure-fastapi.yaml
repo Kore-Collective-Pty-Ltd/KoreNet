@@ -1,3 +1,14 @@
+# BEGIN generated native settlement policy
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-native-routing-9ded84f7c6ff
+  namespace: korenet
+immutable: true
+data:
+  policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
+---
+# END generated native settlement policy
 # korenet-infrastructure-fastapi (legacy compatibility upstream — scaled to 0)
 #
 # Previously deployed the FastAPI service backing korenet_infrastructure/api/app.py.
@@ -79,6 +90,12 @@ spec:
           name: http
           protocol: TCP
         env:
+        - name: KORENET_NATIVE_POLICY
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-native-routing-9ded84f7c6ff
+              key: policy.json
+              optional: false
         - name: PYTHONUNBUFFERED
           value: '1'
         - name: PYTHONPATH

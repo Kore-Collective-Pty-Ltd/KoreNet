@@ -26,7 +26,7 @@ def pair_capitec_card_to_vault():
     card_details = {
         "cardNumber": "5284973503663678",
         "expiryDate": "12/29",
-        "cvv": "000",  # CVV not visible in image, value pending confirmation
+        "cvv": "***",  # CVV not visible in image, value pending confirmation
         "cardholderName": "MRS M HAMMAN",
         "savingsAccount": "1700079873",
         "bankName": "Capitec",

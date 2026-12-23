@@ -3,7 +3,7 @@ auth:
 bank:
   code: STD
   name: Standard Bank
-  sarbLicense: SARB/PA/BL/2026/043394F77434
+  sarbLicense: ""
   slug: standard-bank
   swiftBic: SBZAZAJJ
   tier: premium
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: 2fa8364a-9a04-41d7-931f-78a4ce30e55b
   apiTokenSecretKey: api-token
 database:
-  host: sql-sa-bank-observers-prod.database.windows.net
+  host: ""
   name: edge_ledger_standard_bank
-  username: edge-standard-bank-observer
+  username: ""
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud
