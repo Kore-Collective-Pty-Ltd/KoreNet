@@ -1,12 +1,12 @@
 """Contract tests for QSM relay handover-matrix target resolution.
 
-When HANDOVER_MATRIX_PATH is configured the global bank handover matrix is
+When QSM_HANDOFF_MATRIX_PATH is configured the global bank handover matrix is
 the relay's authoritative target directory:
 
 * a target absent from the matrix is refused (422), never relayed on a guess
 * the matrix's edgeSlug fills a missing targetSlug
-* a member whose declared transports exclude qsm is refused — the mesh must
-  not carry traffic the owner pinned to terrestrial routes
+* a member whose handoffState is not active is refused — the mesh must
+  not carry traffic the owner pinned away from it
 * a configured-but-unreadable matrix reports not ready (503), never a
   silent fallback to guessing peers
 * without a matrix the relay behaves exactly as before
@@ -82,25 +82,29 @@ sys.modules.setdefault("fastapi.responses", _responses)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qsm_relay import app as relay_app  # noqa: E402
+from qsm_relay.handoff_matrix import clear_matrix_cache  # noqa: E402
 
 SECRET = "test-hmac-secret"
 
 
 def _matrix(rows):
     return {
-        "schema": "korenet.bank-handover-matrix.v1",
-        "members": rows,
+        "schema": "korenet.qsm-handoff-matrix.v1",
+        "version": "test",
+        "defaults": {"unknownBankPolicy": "deny"},
+        "banks": rows,
     }
 
 
-def _row(node="capitec", bic="CABLZAJJ", transports=None):
+def _row(node="capitec", bic="CABLZAJJ", handoff_state="active"):
     return {
-        "bankNodeId": node,
+        "bankKey": node.upper(),
+        "bankName": node,
         "bic": bic,
-        "edgeSlug": node,
-        "handover": {
-            "transports": ["direct", "qsm"] if transports is None else transports
-        },
+        "slug": node,
+        "region": "AFRICA_SOUTH",
+        "handoffState": handoff_state,
+        "ingressEnabled": True,
     }
 
 
@@ -128,7 +132,7 @@ def matrix_path(monkeypatch, tmp_path):
         "ICI_WEBHOOK_SECRET",
         "EDGE_PEER_PATTERNS",
         "EDGE_PEER_PATTERN",
-        "HANDOVER_MATRIX_PATH",
+        "QSM_HANDOFF_MATRIX_PATH",
     ):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("ICI_WEBHOOK_SECRET", SECRET)
@@ -138,14 +142,14 @@ def matrix_path(monkeypatch, tmp_path):
         "https://{slug}.edge.korenet.cloud",
     )
     matrix_path = tmp_path / "matrix.json"
-    monkeypatch.setenv("HANDOVER_MATRIX_PATH", str(matrix_path))
-    relay_app._matrix_cache.update({"path": None, "mtime": None, "doc": None})
+    monkeypatch.setenv("QSM_HANDOFF_MATRIX_PATH", str(matrix_path))
+    clear_matrix_cache()
     relay_app._state.relays_ok = 0
     relay_app._state.relays_failed = 0
     relay_app._state.rejected = 0
     relay_app._state.last_error = None
     yield matrix_path
-    relay_app._matrix_cache.update({"path": None, "mtime": None, "doc": None})
+    clear_matrix_cache()
 
 
 def _write_matrix(path, doc):
@@ -178,16 +182,16 @@ def test_unknown_target_refused(matrix_path, monkeypatch):
     _write_matrix(matrix_path, _matrix([_row(node="absa", bic="ABSAZAJJ")]))
     monkeypatch.setattr(relay_app.httpx, "post", _unpatched_post)
     resp = asyncio.run(relay_app.relay(_signed_request(_envelope())))
-    assert resp.status_code == 422
-    assert "E2E_TARGET_UNKNOWN" in resp.content["error"]
+    assert resp.status_code == 409
+    assert "BANK_NOT_IN_HANDOFF_MATRIX" in resp.content["error"]
 
 
-def test_qsm_disallowed_member_refused(matrix_path, monkeypatch):
-    _write_matrix(matrix_path, _matrix([_row(transports=["direct"])]))
+def test_disabled_member_refused(matrix_path, monkeypatch):
+    _write_matrix(matrix_path, _matrix([_row(handoff_state="terrestrial-only")]))
     monkeypatch.setattr(relay_app.httpx, "post", _unpatched_post)
     resp = asyncio.run(relay_app.relay(_signed_request(_envelope())))
-    assert resp.status_code == 422
-    assert "E2E_TRANSPORT_DISALLOWED" in resp.content["error"]
+    assert resp.status_code == 409
+    assert "HANDOFF_DISABLED" in resp.content["error"]
 
 
 def test_unreadable_matrix_not_ready(matrix_path):
@@ -202,13 +206,12 @@ def test_unreadable_matrix_not_ready(matrix_path):
 def test_status_reports_matrix(matrix_path):
     _write_matrix(matrix_path, _matrix([_row(), _row(node="absa", bic="ABSAZAJJ")]))
     body = relay_app.status()
-    assert body["matrix"]["configured"] is True
-    assert body["matrix"]["loaded"] is True
-    assert body["matrix"]["members"] == 2
+    assert body["handoffMatrix"]["banks"] == 2
+    assert body["handoffMatrix"]["unknownBankPolicy"] == "deny"
 
 
 def test_without_matrix_env_patterns_still_work(matrix_path, monkeypatch):
-    monkeypatch.delenv("HANDOVER_MATRIX_PATH")
+    monkeypatch.delenv("QSM_HANDOFF_MATRIX_PATH")
     seen = {}
 
     def fake_post(url, content=None, headers=None, timeout=None):
@@ -228,4 +231,4 @@ def test_matrix_unreadable_relay_fails_closed(matrix_path, monkeypatch):
     monkeypatch.setattr(relay_app.httpx, "post", _unpatched_post)
     resp = asyncio.run(relay_app.relay(_signed_request(_envelope())))
     assert resp.status_code == 502
-    assert "unreadable" in resp.content["error"]
+    assert "not found" in resp.content["error"]
