@@ -57,8 +57,13 @@ public static class BeneficiaryRulesEngine
 
         var hasIban = Str(payload, "iban") is not null || Str(payload, "bank.iban") is not null;
         var hasAccount = Str(payload, "accountNumber") is not null || Str(payload, "bank.accountNumber") is not null;
-        var hasBic = Str(payload, "bic") is not null || Str(payload, "swift") is not null
-                     || Str(payload, "bank.bic") is not null;
+        var codes = BankCodes(payload);
+        var hasBic = codes.Length > 0;
+        if (codes.Length > 1)
+            errors.Add("conflicting bank identifier codes");
+        if (Str(payload, "swiftCode") is { } legacyCode &&
+            !System.Text.RegularExpressions.Regex.IsMatch(legacyCode, @"\A[a-zA-Z]{6}[a-zA-Z0-9]{2}([a-zA-Z0-9]{3})?\z"))
+            errors.Add("swiftCode must be an 8 or 11 character BIC");
         var hasWallet = WalletAddress(payload) is not null;
         if (!hasIban && !(hasAccount && hasBic) && !hasWallet)
             errors.Add("payment instrument required: provide iban, accountNumber+bic, or wallet");
@@ -81,7 +86,7 @@ public static class BeneficiaryRulesEngine
     {
         var account = Str(payload, "iban") ?? Str(payload, "bank.iban")
                       ?? Str(payload, "accountNumber") ?? Str(payload, "bank.accountNumber") ?? string.Empty;
-        var bic = Str(payload, "bic") ?? Str(payload, "swift") ?? Str(payload, "bank.bic") ?? string.Empty;
+        var bic = BankCodes(payload).FirstOrDefault() ?? string.Empty;
         var wallet = WalletAddress(payload) ?? string.Empty;
         var material = $"{account}|{bic}|{wallet}".ToLowerInvariant();
         return DsmHasher.HashCanonical(material);
@@ -108,6 +113,15 @@ public static class BeneficiaryRulesEngine
 
         return "LOW";
     }
+
+    // The v1 intake calls this field swiftCode. Use the same aliases during
+    // validation and duplicate detection. A routing number is not a BIC.
+    private static string[] BankCodes(JsonObject payload) =>
+        new[] { "bic", "swift", "bank.bic", "swiftCode" }
+            .Select(key => Str(payload, key)).OfType<string>()
+            .Select(code => code.Length == 11 && code.EndsWith("XXX", StringComparison.OrdinalIgnoreCase)
+                ? code[..8] : code)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
     /// <summary>Extract a non-empty trimmed string at a dotted path, else null.</summary>
     private static string? Str(JsonObject node, string path)

@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.LedgerLayers.Interfaces;
+using Fabric.Data.Gates;
 using global::Common.Fabric.LedgerLayers.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -105,6 +106,7 @@ namespace KoreNet.API.Controllers
                     .AnyAsync(t => t.TransferId == transferId, ct);
                 if (!existing)
                 {
+                    await AutonomyLatch.RequireAutonomyAsync(fabricDb, "core_ledger_transfer_registration", ct);
                     fabricDb.TreasuryTransfers.Add(new global::Fabric.Data.Data.Models.TreasuryTransfer
                     {
                         TransferId = transferId,
