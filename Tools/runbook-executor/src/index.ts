@@ -370,6 +370,7 @@ import {
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
   POSTING_ROLLOUT_RUNBOOK_ID,
   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+  MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
   MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
   WATCHDOG_ROLLOUT_RUNBOOK_ID,
   WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -7263,6 +7264,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Exact target korenet-copilot/mcp-settlement only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
   },
   {
+    runbookId: MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
+    title: 'Sovereign Gateway MCP Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_SOVEREIGN_GATEWAY_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-sovereign-gateway only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
+  },
+  {
     runbookId: MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
     title: 'Control Plane MCP Immutable Digest Rollout',
     registered: true,
@@ -11767,9 +11791,9 @@ function createMcpServer(): McpServer {
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
+              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               requiredParams: [],
               optionalParams: ['apiBase', 'pnrBase', 'authToken', 'pnrToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic', 'window'],
-              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'LOW',
@@ -16860,6 +16884,7 @@ function createMcpServer(): McpServer {
       || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
       || runbookId === POSTING_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID
       || runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
