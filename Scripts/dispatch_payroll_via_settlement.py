@@ -70,10 +70,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # settlement instruction is claimed on its deterministic koreId
 # (KORE-PAYROLL-{payPeriod}-{employeeId}) BEFORE send — a rerun never
 # double-dispatches, and an ambiguous prior attempt fails closed.
-from payment_idempotency import (  # noqa: E402
-    PaymentGuard,
-    record_script_decision,
-)
+from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 
 _RUNBOOK_GUARD: Optional[PaymentGuard] = None
 
@@ -83,6 +80,7 @@ def _get_guard() -> PaymentGuard:
     if _RUNBOOK_GUARD is None:
         _RUNBOOK_GUARD = PaymentGuard()
     return _RUNBOOK_GUARD
+
 
 RUNBOOK_ID = "RB-PAYROLL-SETTLEMENT-DISPATCH-001"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -458,8 +456,9 @@ def main() -> int:
         payment_id = str(body.get("koreId") or "")
         instruction = body
         try:
-            claim = _get_guard().claim(payment_id, instruction,
-                                       channel="universal-settlement")
+            claim = _get_guard().claim(
+                payment_id, instruction, channel="universal-settlement"
+            )
         except Exception as exc:  # PaymentConflict etc. — fail closed
             return {
                 "employeeId": emp,
@@ -481,9 +480,7 @@ def main() -> int:
                 "httpStatus": None,
                 "dispatched": False,
                 "idempotencyBlocked": "DuplicateSubmission",
-                "errorBody": (
-                    "already dispatched and acknowledged — not resubmitted"
-                ),
+                "errorBody": ("already dispatched and acknowledged — not resubmitted"),
                 "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
             }
         if claim.status == "indeterminate":
@@ -518,8 +515,9 @@ def main() -> int:
         else:
             _outcome = "indeterminate"
         try:
-            _get_guard().finish(payment_id, instruction, _outcome,
-                                detail=f"HTTP {_status}")
+            _get_guard().finish(
+                payment_id, instruction, _outcome, detail=f"HTTP {_status}"
+            )
         except Exception:
             pass
         ok = (
@@ -598,9 +596,7 @@ def main() -> int:
     }
 
     # W6-PY-EXEC: durable internal outcome decision for this dispatch run.
-    _idem_blocked = sum(
-        1 for r in results if r.get("idempotencyBlocked")
-    )
+    _idem_blocked = sum(1 for r in results if r.get("idempotencyBlocked"))
     record_script_decision(
         scope=f"{RUNBOOK_ID}:{pay_period}",
         decision=(
@@ -617,6 +613,42 @@ def main() -> int:
         ),
         service="dispatch_payroll_via_settlement",
     )
+    # Emit the batch sign-off manifest consumed by
+    # Scripts/payroll_batch_envelope.py — one envelope covering every
+    # dispatched leg instead of one envelope per employee.
+    row_by_emp = {employee_id_of(r): r for r in todo}
+    manifest_items = []
+    for r in results:
+        if not r["dispatched"]:
+            continue
+        row = row_by_emp.get(r["employeeId"]) or {}
+        manifest_items.append(
+            {
+                "employeeId": r["employeeId"],
+                "beneficiary": str(
+                    row.get("destinationAccountHolder") or r["employeeId"]
+                ),
+                "amount": r["amount"],
+                "currency": r["currency"],
+                "reference": (r.get("escrowResult") or {}).get("escrowId")
+                or r["koreId"],
+            }
+        )
+    if manifest_items:
+        manifest = {
+            "runId": f"PAYROLL-{pay_period}",
+            "correlationId": correlation_id,
+            "items": manifest_items,
+        }
+        manifest_path = (
+            EVIDENCE_DIR / pay_period / f"payroll-run-{pay_period}.manifest.json"
+        )
+        try:
+            manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            evidence["batchSignOffManifest"] = str(manifest_path)
+        except OSError as exc:
+            evidence["batchSignOffManifestError"] = str(exc)
+
     pack = EVIDENCE_DIR / f"payroll-dispatch-{pay_period}-{correlation_id[:8]}.json"
     pack.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
     evidence["evidencePack"] = str(pack)
