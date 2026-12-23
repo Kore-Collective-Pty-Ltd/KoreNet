@@ -3122,7 +3122,7 @@ type RunbookRegistration = {
   note?: string;
   specPath?: string;
   registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED' | 'DISABLED';
-  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED';
+  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED' | 'READY_IN_SOURCE';
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -6499,6 +6499,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
+    title: 'CSRB Imperial Japan SMBC Joint Escrow Delivery — ALLOC-212 and ALLOC-213',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['allocationRegisterRef', 'pairingManifestRef', 'beneficiaryRef'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml',
+    registrationStatus: 'DISABLED',
+    implementationStatus: 'READY_IN_SOURCE',
+    note: 'Owner-amended 2026-12-04: disabledForExecution — preparation approved, execution NOT approved. Delivers two escrow holds (ALLOC-212/ALLOC-213) to the bank-side SMBC subledger through the BANK_DELEGATED SMBC bank agent; not a beneficiary payout, escrow release, or SWIFT/Fedwire/Zengin dispatch. Live execution requires the executor image rebuilt with the script, sealed v1.28 register hash verified, SMBC pairing Active, PNR armed, kill-switch clear, exact confirmation phrase, execution intent, and a parameter-bound RS256 approval envelope. Registered inert — no dispatch wiring until the owner authorises execution.',
   },
   {
     runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
@@ -10036,6 +10056,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // for inventory and governance visibility only; entries duplicated by the main
 // registry (bound dispatchers on main) were dropped during the origin/main merge.
 const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: 'RB-KORE-ID-CARDS-VAULT-MINT-001',
+    title: 'Mint Kore ID Cards Vault (Card-Program Operational Vault)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORE_ID_CARDS_VAULT_MINT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_kore_id_cards_vault_mint_001.py',
+    requiredParams: ['executionIntentObject', 'operatorCurrency', 'operatorAmountOrZero'],
+    optionalParams: ['correlationId', 'dryRun', 'execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KORE-ID-CARDS-VAULT-MINT-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Mints exactly one operational cards vault (KORE-VLT-CARDS-*) locked at zero balance into the canonical Vaults/VaultBalances tables under SERIALIZABLE, after the compulsory KoreID gate issues the vault identity. Refuses any nonzero amount, any unlock/limit parameter, currency mismatch vs the recorded operator decision in koreid-vault-provisioning.proposal.yaml, and reuse of an existing KORE-VLT-CARDS-* id. Dry-run by default.',
+  },
   {
     runbookId: 'RB-CSOB-SK-MULTICASH-SUBMIT-001',
     title: 'CSOB Slovakia MultiCash pain.001 Submission',
