@@ -359,6 +359,30 @@ def test_queue_receiver_is_peek_locked_without_prefetch(archiver):
     )
 
 
+@pytest.mark.parametrize("target", ["", ":name", "queue|typo", "bad:queue"])
+def test_bad_queue_target_rejected(archiver, target):
+    with pytest.raises(ValueError):
+        archiver._queue_target(target)
+
+
+def test_queue_receiver_is_peek_locked_without_prefetch(archiver):
+    client = MagicMock()
+    client.__enter__.return_value = client
+    receiver = client.get_queue_receiver.return_value.__enter__.return_value
+    receiver.receive_messages.side_effect = KeyboardInterrupt
+    archiver._sb_client = Mock(return_value=client)
+    archiver.AutoLockRenewer = MagicMock()
+    with pytest.raises(KeyboardInterrupt):
+        archiver._consume_queue("operations|DLQ")
+    options = client.get_queue_receiver.call_args.kwargs
+    assert options["queue_name"] == "operations"
+    assert options["receive_mode"] == "peek-lock"
+    assert options["prefetch_count"] == 0
+    assert options["sub_queue"] == "dlq"
+    assert options["auto_lock_renewer"] is archiver.AutoLockRenewer.return_value.__enter__.return_value
+    receiver.receive_messages.assert_called_once_with(max_message_count=archiver.WRITE_CHUNK, max_wait_time=10)
+
+
 def test_later_batch_conflict_rolls_back_without_any_ack(archiver):
     first, second = message(), message(sequence_number=43)
     connection, cursor = database(archiver)
