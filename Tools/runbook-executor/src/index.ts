@@ -35,10 +35,7 @@ import { dispatchEibIntegrationRolloutRunbookAsync, eibIntegrationRolloutInputSc
   type EibIntegrationRolloutResult } from './eibIntegrationRolloutRunbook';
 import { PCF_PRESERVATION_STORAGE_ID, pcfPreservationStorageRegistration,
   pcfPreservationKube, dispatchPcfPreservationStorage } from './pcfPreservationStorageRunbook';
-import { dispatchGadgetAuditBackendRepair, dispatchPrimeSqlDiagnostics, GADGET_BACKEND_REPAIR_ID, gadgetAuditBackendRepairRegistration, PRIME_SQL_DIAGNOSTICS_ID, primeSqlDiagnosticsRegistration } from './gadgetAuditBackendRepair';
 import { ingressAtomicRolloutRegistration, INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID, INGRESS_ATOMIC_ROLLOUT_SCRIPT } from './ingressAtomicRolloutRegistration';
-import { korechainIngressHttpRepairRegistration, KORECHAIN_INGRESS_HTTP_REPAIR_RUNBOOK_ID, KORECHAIN_INGRESS_HTTP_REPAIR_SCRIPT } from './korechainIngressHttpRepairRegistration';
-import { workloadIdentityEnvRealignRegistration, WORKLOAD_IDENTITY_ENVREALIGN_RUNBOOK_ID, WORKLOAD_IDENTITY_ENVREALIGN_SCRIPT } from './workloadIdentityEnvRealignRegistration';
 import { bobExecutorKeyvaultMountRegistration, BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID, BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT } from './bobExecutorKeyvaultMountRegistration';
 import { bryanApprovalTableReaderRegistration, BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID, dispatchBryanApprovalTableReaderRunbook } from './bryanApprovalTableReaderRunbook';
 import { startEvidenceSharePointSync } from './sharepointEvidence';
@@ -410,14 +407,6 @@ import {
 } from './k777Runbooks';
 import { k777Requirement, loadK777Policy, verifyK777Approval } from './k777ApprovalBands';
 import {
-  defaultK777Deps,
-  executeK777Runbook,
-  isK777RunbookId,
-  k777RunbookRegistrations,
-  type K777RunbookResult,
-} from './k777Runbooks';
-import { k777Requirement, loadK777Policy, verifyK777Approval } from './k777ApprovalBands';
-import {
   GLOBALPI_OUTBOUND_SPECS,
   executeGlobalPiOutbound,
   type GlobalPiOutboundResult,
@@ -704,10 +693,6 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
-const GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS = {
-  apiBase: 'http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000',
-  pnrBase: 'http://koreops-pnr.korenet.svc.cluster.local:8080',
-} as const;
 // ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
 // Cluster-local endpoint defaults for the readiness validator. These are runbook
 // parameters rather than pod environment because the Python handler intentionally
@@ -19618,72 +19603,6 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated shared ingress rollout and rollback diagnostics`);
-      }
-    } else if (runbookId === KORECHAIN_INGRESS_HTTP_REPAIR_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        KORECHAIN_INGRESS_HTTP_REPAIR_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile korechain ingress repair and rollback diagnostics`);
-      }
-    } else if (runbookId === WORKLOAD_IDENTITY_ENVREALIGN_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        WORKLOAD_IDENTITY_ENVREALIGN_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile workload identity realignment and rollback diagnostics`);
-      }
-    } else if (runbookId === GADGET_BACKEND_REPAIR_ID) {
-      const repairAuthorities = loadTrustedAuthoritiesFromEnv();
-      const authority = repairAuthorities.find((entry) => entry.authorityId === approvalEnvelope.authorityId);
-      if (!authority?.enabled) throw new Error('[RUNBOOK] gadget audit backend repair authority unavailable');
-      const dispatched = await dispatchGadgetAuditBackendRepair(
-        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile audit backend repair and rollback diagnostics`);
-      }
-    } else if (runbookId === PRIME_SQL_DIAGNOSTICS_ID) {
-      const diagnosticAuthorities = loadTrustedAuthoritiesFromEnv();
-      const authority = diagnosticAuthorities.find((entry) => entry.authorityId === approvalEnvelope.authorityId);
-      if (!authority?.enabled) throw new Error('[RUNBOOK] prime sql diagnostics authority unavailable');
-      const dispatched = await dispatchPrimeSqlDiagnostics(
-        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile prime sql diagnostic installation diagnostics`);
       }
     } else if (runbookId === 'RB-MCP-REDIS-ROLLOUT-001') {
       const dispatched = await dispatchSimplePythonRunbookAsync(
