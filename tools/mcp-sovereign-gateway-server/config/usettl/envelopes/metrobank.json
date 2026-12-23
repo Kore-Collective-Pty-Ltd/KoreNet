@@ -63,9 +63,9 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
-      "pointer": "/members/49"
+      "pointer": "/members/48"
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "018128ff-5f8e-5009-8a05-2a5599e53c88",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "86454446272f8462ad78cf836d3829de64d008230f8a9d36f8b78e45cf8bfd46"
+  "eventId": "e6440b61-4c7c-5140-8c46-691ada6c0655",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "54badf1b027a3d7f0fe122bd6d144443b1b86166dcf3a8132092664934a2c846"
 }

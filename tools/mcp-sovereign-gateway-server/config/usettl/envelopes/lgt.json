@@ -63,9 +63,9 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
-      "pointer": "/members/45"
+      "pointer": "/members/44"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "81340689-e6c0-54ad-be35-8a9c53d36af7",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "d286603ab51f16603f1407d2f21fd04f4bf92259c47d7a0778901cd836e41a42"
+  "eventId": "8b59ac83-b724-5996-a1be-705ced337d6e",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "fa1be842a2f726bc20de39b156f26a676eac5e78c6d00e1235b08f4e61f47bb9"
 }
