@@ -46,6 +46,7 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
+COPY Scripts/rb_fleet_life_wave2_rollout_001.py /payload/Scripts/rb_fleet_life_wave2_rollout_001.py
 RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
 
 # --- payload manifest mirror (assembled by payload-assembler from
@@ -3732,6 +3733,9 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlement_m365_deploy_001.py
 # COPY Scripts/rb_fx_image_build_001.py ./Scripts/rb_fx_image_build_001.py
 # COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY Scripts/rb_gadget_audit_read_prerequisites_001.py ./Scripts/rb_gadget_audit_read_prerequisites_001.py
 # COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
 # COPY Scripts/rb_generic_spec_handler.py ./Scripts/rb_generic_spec_handler.py

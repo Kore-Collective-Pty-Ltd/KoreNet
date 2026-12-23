@@ -267,4 +267,5 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-TRUELAYER-PAYMENT-INITIATE-001': 'Scripts/rb_truelayer_payment_initiate_001.py',
   'RB-ABNAMRO-SWIFT-INITIATE-001': 'Scripts/rb_abnamro_swift_initiate_001.py',
   'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+  'RB-WORKLOAD-IDENTITY-ENV-REALIGN-001': 'Scripts/rb_workload_identity_env_realign_001.py',
 };
