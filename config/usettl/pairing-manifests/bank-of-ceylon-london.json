@@ -1,7 +1,9 @@
 {
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
   "bankNodeId": "bank-of-ceylon-london",
-  "edgeNodeId": "agent-bank-of-ceylon-london",
+  "edgeNodeId": "bank-of-ceylon-london-agent-node",
   "bankTenantId": "BCEYGB2L-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-BCEYGB2L-KORE-LDN-USD-001",

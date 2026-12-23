@@ -1,0 +1,53 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-BOKRKRSE-KORE-TREASURY-KR-001",
+  "bankNodeId": "bank-of-korea",
+  "edgeNodeId": "bank-of-korea-agent-node",
+  "bankTenantId": "BOKRKRSE-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-BOKRKRSE-KORE-TREASURY-KR-001",
+  "mandateId": "MANDATE-BOKRKRSE-WORLDCONV-001",
+  "delegationId": "DEL-BAP-BOKRKRSE-KORE-TREASURY-KR-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-BOKRKRSE-KORE-TREASURY-KR-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "KR",
+  "issuedAt": "2026-12-11T14:30:55+00:00",
+  "expiresAt": "2027-12-11T00:00:00Z"
+}

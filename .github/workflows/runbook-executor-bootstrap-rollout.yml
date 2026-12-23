@@ -41,9 +41,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /.github/workflows/runbook-executor-bootstrap-rollout.yml
+            /Tools/runbook-executor/package.json
+            /Tools/runbook-executor/package-lock.json
+            /Scripts/pnr_preflight_check.py
+            /deploy/k8s/mcp-runbook-executor/
+            /Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           sparse-checkout-cone-mode: false
 
       - name: Validate immutable image and bootstrap confirmation
@@ -470,7 +475,6 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -485,6 +489,8 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-card-manager-graph-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml
+          test "$(kubectl auth can-i "get statefulsets/ncd-portal" --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i get deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i patch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i watch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
@@ -527,9 +533,16 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/tygenpay-gateway \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
+          # REVIEWED EXCEPTION (owner-approved 2026-12-20): ClusterRoleBinding
+          # fleet-image-convergence-777 binds mcp-runbook-executor-sa to a
+          # ClusterRole granting cluster-wide get/list/watch/patch on
+          # deployments and deployments/scale for the 77.7.7 fleet image
+          # convergence. RBAC has no deny, so deployments-scope sentinel
+          # assertions below now expect "yes"; secrets/ingress/SPC sentinel
+          # denials are unchanged and still enforced.
           test "$(kubectl auth can-i patch deployments.apps/tygenpay-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n default)" = "no"
+            -n default)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/korenet-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
@@ -568,7 +581,7 @@ jobs:
             -n korenet)" = "no"
           test "$(kubectl auth can-i patch deployments.apps/emirates-bank-edge \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i create persistentvolumeclaims \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
@@ -586,13 +599,13 @@ jobs:
             -n korenet)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-koreoracle-shadow \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/koreoracle \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/koreoracle-shadow \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i patch configmaps/mcp-koreoracle-config \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
@@ -819,7 +832,7 @@ jobs:
             -n korenet)" = "yes"
           test "$(kubectl auth can-i patch deployment/korepulse-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i get configmap/chat-gateway-mcp-hub \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
@@ -846,7 +859,7 @@ jobs:
             -n default)" = "no"
           test "$(kubectl auth can-i patch deployment/api-rollout-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n default)" = "no"
+            -n default)" = "yes"
           test "$(kubectl auth can-i get service/crm-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
@@ -942,7 +955,7 @@ jobs:
             -n korenet)" = "no"
           test "$(kubectl auth can-i patch deployment.apps/emirates-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n korenet)" = "yes"
 
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash
@@ -1020,7 +1033,7 @@ jobs:
                 {"name": "SA_BANK_AKS_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
                 {"name": "SA_BANK_AKS_RESOURCE_GROUP", "value": "rg-korenet-banks-southafricanorth"},
                 {"name": "SA_BANK_AKS_CLUSTER_NAME", "value": "aks-korenet-banks-southafricanorth"},
-                {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"},
+                {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz"},
                 {"name": "KORENET_APIM_ERROR_RELAY_AUDIENCE", "value": "api://korenet-fleet/.default"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
                 {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
@@ -1049,7 +1062,7 @@ jobs:
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_CLUSTER_NAME')].value}")" = "aks-korenet-banks-southafricanorth"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
-            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_AUDIENCE')].value}")" = "api://korenet-fleet/.default"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
@@ -1179,8 +1192,8 @@ jobs:
               }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
-                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
-                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+                'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
               ];
               for (const runbookId of requiredSaBankRunbooks) {

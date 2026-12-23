@@ -7,7 +7,7 @@ A lifecycle stage is `PASS` only when the registry or an OBSERVED
 cluster placement carries the evidence the factory names for it.
 Topology edges are desired state, not observed connectivity.
 
-**Nodes:** 33. **Active (all onboarding stages passed):** 0. **By current stage:** CLASSIFICATION 19, NOT_STARTED 1, REGISTRATION 13.
+**Nodes:** 40. **Active (all onboarding stages passed):** 0. **By current stage:** CLASSIFICATION 26, NOT_STARTED 1, REGISTRATION 13.
 
 ## Lifecycle (Part IV onboarding stages)
 
@@ -26,6 +26,13 @@ Topology edges are desired state, not observed connectivity.
 | SN-BANK-ZA-ITHALA | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
 | SN-BANK-ZA-TYMEBANK | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
 | SN-BANK-ZA-BANKZERO | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-RMB | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-DISCOVERY | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-GRINDROD | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-SASFIN | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-UBANK | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-EML-MUTUAL | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
+| SN-BANK-ZA-STANLIB | D | PASS | PASS | FAIL | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
 | SN-BANK-SK-CSOB | D | PASS | PASS | NOT_EVIDENCED | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
 | SN-BANK-LU-EFG | D | PASS | PASS | NOT_EVIDENCED | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
 | SN-BANK-BH-SGBD | D | PASS | PASS | NOT_EVIDENCED | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED |
@@ -64,6 +71,13 @@ Topology edges are desired state, not observed connectivity.
 | SN-BANK-ZA-ITHALA | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
 | SN-BANK-ZA-TYMEBANK | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
 | SN-BANK-ZA-BANKZERO | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-RMB | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-DISCOVERY | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-GRINDROD | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-SASFIN | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-UBANK | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-EML-MUTUAL | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
+| SN-BANK-ZA-STANLIB | CLASSIFICATION | PROVISIONING | Engineering | no connector exists |
 | SN-BANK-SK-CSOB | CLASSIFICATION | PROVISIONING | Engineering | no observed workload, probe or bank data |
 | SN-BANK-LU-EFG | CLASSIFICATION | PROVISIONING | Engineering | no observed workload, probe or bank data |
 | SN-BANK-BH-SGBD | CLASSIFICATION | PROVISIONING | Engineering | no observed workload, probe or bank data |
@@ -87,7 +101,7 @@ Topology edges are desired state, not observed connectivity.
 
 ## Federation topology (Part II, hierarchical)
 
-Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points: `CP-KOREFABRIC-WRITE-GATE`. Edges: 51 (0 observed). Forbidden-edge violations: 0.
+Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points: `CP-KOREFABRIC-WRITE-GATE`. Edges: 59 (0 observed). Forbidden-edge violations: 0.
 
 | From | To | Kind | Observed |
 |---|---|---|---|
@@ -117,6 +131,14 @@ Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points:
 | SN-BANK-ZA-TYMEBANK | CP-KOREFABRIC-WRITE-GATE | WRITE_GATE | False |
 | SN-BANK-ZA-BANKZERO | SN-CORE-KOREMESH | COORDINATED_BY | False |
 | SN-BANK-ZA-BANKZERO | CP-KOREFABRIC-WRITE-GATE | WRITE_GATE | False |
+| SN-BANK-ZA-RMB | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-RMB | CP-KOREFABRIC-WRITE-GATE | WRITE_GATE | False |
+| SN-BANK-ZA-DISCOVERY | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-GRINDROD | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-SASFIN | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-UBANK | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-EML-MUTUAL | SN-CORE-KOREMESH | COORDINATED_BY | False |
+| SN-BANK-ZA-STANLIB | SN-CORE-KOREMESH | COORDINATED_BY | False |
 | SN-BANK-SK-CSOB | SN-CORE-KOREMESH | COORDINATED_BY | False |
 | SN-BANK-SK-CSOB | CP-KOREFABRIC-WRITE-GATE | WRITE_GATE | False |
 | SN-BANK-LU-EFG | SN-CORE-KOREMESH | COORDINATED_BY | False |
@@ -160,6 +182,13 @@ Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points:
 | SN-BANK-ZA-ITHALA | no class C/B SuperNode registered; falls back to root |
 | SN-BANK-ZA-TYMEBANK | no class C/B SuperNode registered; falls back to root |
 | SN-BANK-ZA-BANKZERO | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-RMB | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-DISCOVERY | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-GRINDROD | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-SASFIN | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-UBANK | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-EML-MUTUAL | no class C/B SuperNode registered; falls back to root |
+| SN-BANK-ZA-STANLIB | no class C/B SuperNode registered; falls back to root |
 | SN-BANK-SK-CSOB | no class C/B SuperNode registered; falls back to root |
 | SN-BANK-LU-EFG | no class C/B SuperNode registered; falls back to root |
 | SN-BANK-BH-SGBD | no class C/B SuperNode registered; falls back to root |
@@ -195,19 +224,24 @@ Root: `SN-CORE-KOREMESH`. AI orchestrator: `SN-AI-BENJII-PRIME`. Control points:
 | antiAffinity | ENFORCED_BY_FACTORY | preferred pod anti-affinity on hostname |  |  |
 | multiZone | ENFORCED_BY_FACTORY | topologySpreadConstraints on topology.kubernetes.io/zone |  |  |
 | automatedHealthGates | ENFORCED_BY_FACTORY | readiness, liveness and startup probes on every node |  |  |
-| networkPolicy | ENFORCED_BY_FACTORY | default-deny NetworkPolicy derived from the federation topology |  |  |
+| networkPolicy | ENFORCED_BY_FACTORY | default-deny NetworkPolicy derived from the federation topology plus the feature namespaces |  |  |
+| dataPlaneEgress | ENFORCED_BY_FACTORY | port-scoped egress rule for fleet data-plane ports (SQL 1433, ServiceBus 5671/5672/9354, Redis 6380) to public or Private Link destinations; workloads' health checks reach their backends |  |  |
 | workloadIdentity | ENFORCED_BY_FACTORY | ServiceAccount with azure.workload.identity client-id; no inline secrets |  |  |
 | dependencyAwareDeployments | ENFORCED_BY_FACTORY | plan orders nodes coordinator-first from the topology |  |  |
-| sbom | PARTIAL | syft SBOM is non-blocking and not attached to the image | .github/workflows/build-and-push.yml | Engineering |
-| signedArtifacts | NOT_IMPLEMENTED | cosign signing is a disabled phase-2 note; no ACR signature policy | .github/workflows/policy-ci.yml | Engineering |
-| canaryReleases | PARTIAL | Flagger documented for one service; not installed for SuperNodes | Infrastructure/helm/README-flagger-setup.md | Engineering |
-| blueGreen | NOT_IMPLEMENTED |  |  | Engineering |
-| rollback | PARTIAL | health-gated rollout with auto-rollback exists via the governed runbook-executor | .agents/skills/golive-orchestration | Engineering |
-| geographicFailover | NOT_IMPLEMENTED | only one cluster is observed; see cluster-placement.v1.yaml |  | Engineering |
-| disasterRecovery | NOT_IMPLEMENTED |  |  | Engineering |
-| backupValidation | NOT_IMPLEMENTED |  |  | Engineering |
-| restorationTesting | NOT_IMPLEMENTED |  |  | Engineering |
+| mutualTls | ENFORCED_BY_FACTORY | cert-manager Certificate per node from ClusterIssuer korenet-mtls-ca-g3, mounted at /tls (server+client auth) |  |  |
+| keyVaultSecrets | ENFORCED_BY_FACTORY | SecretProviderClass (provider azure) per node; JWT signing key and LICK HMAC key referenced by vault object name, never inline |  |  |
+| metricsScrape | ENFORCED_BY_FACTORY | azmonitoring.coreos.com/v1 ServiceMonitor per node on /metrics |  |  |
+| sbom | PARTIAL | CycloneDX SBOM ConfigMap of the rendered manifest set emitted on every render; this is desired-state provenance only, not a verified image SBOM. An image SBOM artifact ref can be bound with --sbom-ref |  | Engineering |
+| signedArtifacts | PARTIAL | --signature-ref binds a cosign signature digest into the render record; cluster admission enforcement (Ratify/cosign policy) is not installed on akskoreneet | .github/workflows/policy-ci.yml | Engineering |
+| canaryReleases | ENFORCED_BY_FACTORY | flagger.app/v1beta1 Canary rendered for every node; --release-strategy canary (default) |  |  |
+| blueGreen | PARTIAL | --release-strategy bluegreen renders a Flagger iterations-based blue/green rollout, but blue/green is opt-in rather than enforced for every node |  | Engineering |
+| rollback | ENFORCED_BY_FACTORY | Flagger analysis auto-rollback on threshold breach, revisionHistoryLimit=5 and kubernetes.io/change-cause annotation |  |  |
+| geographicFailover | PARTIAL | --all-clusters renders one desired-state bundle per OBSERVED+DECLARED placement cluster; traffic failover, replicated runtime state and recovery validation are not implemented |  | Engineering |
+| externalIngress | PARTIAL | opt-in via --with-ingress for nodes with a declared host; live korenet.cloud hosts already carry existing ingress routes | config/supernodes/supernode-registry.v1.yaml | Engineering |
+| disasterRecovery | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
+| backupValidation | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
+| restorationTesting | NOT_IMPLEMENTED | no backup/restore CRD (Velero or equivalent) is installed on akskoreneet |  | Engineering |
 
 ## Dependency-aware deployment order
 
-`SN-CORE-KOREMESH`, `SN-AI-BENJII-PRIME`, `SN-AI-INSPECTOR-GADGET`, `SN-BANK-BH-SGBD`, `SN-BANK-LU-EFG`, `SN-BANK-SK-CSOB`, `SN-BANK-US-CITI`, `SN-BANK-ZA-ABSA`, `SN-BANK-ZA-AFRICANBANK`, `SN-BANK-ZA-BANKZERO`, `SN-BANK-ZA-BIDVEST`, `SN-BANK-ZA-CAPITEC`, `SN-BANK-ZA-CAPITEC-BUSINESS`, `SN-BANK-ZA-FNB`, `SN-BANK-ZA-INVESTEC`, `SN-BANK-ZA-ITHALA`, `SN-BANK-ZA-NEDBANK`, `SN-BANK-ZA-STANDARDBANK`, `SN-BANK-ZA-TYMEBANK`, `SN-CHAIN-KORECHAIN`, `SN-CORE-KOREID`, `SN-CORE-KOREORACLE`, `SN-CORE-OMEGA-ENDSTATE`, `SN-CORE-OMEGAPRIME`, `SN-CORE-OMNIVIEW`, `SN-CORE-SENTINEL`, `SN-SETTLE-PCF`, `SN-TREASURY-KOREVAULTS`, `SN-AI-BENJII-MIRROR`, `SN-AI-VECTORMESH`
+`SN-CORE-KOREMESH`, `SN-AI-BENJII-PRIME`, `SN-AI-INSPECTOR-GADGET`, `SN-BANK-BH-SGBD`, `SN-BANK-LU-EFG`, `SN-BANK-SK-CSOB`, `SN-BANK-US-CITI`, `SN-BANK-ZA-ABSA`, `SN-BANK-ZA-AFRICANBANK`, `SN-BANK-ZA-BANKZERO`, `SN-BANK-ZA-BIDVEST`, `SN-BANK-ZA-CAPITEC`, `SN-BANK-ZA-CAPITEC-BUSINESS`, `SN-BANK-ZA-DISCOVERY`, `SN-BANK-ZA-EML-MUTUAL`, `SN-BANK-ZA-FNB`, `SN-BANK-ZA-GRINDROD`, `SN-BANK-ZA-INVESTEC`, `SN-BANK-ZA-ITHALA`, `SN-BANK-ZA-NEDBANK`, `SN-BANK-ZA-RMB`, `SN-BANK-ZA-SASFIN`, `SN-BANK-ZA-STANDARDBANK`, `SN-BANK-ZA-STANLIB`, `SN-BANK-ZA-TYMEBANK`, `SN-BANK-ZA-UBANK`, `SN-CHAIN-KORECHAIN`, `SN-CORE-KOREID`, `SN-CORE-KOREORACLE`, `SN-CORE-OMEGA-ENDSTATE`, `SN-CORE-OMEGAPRIME`, `SN-CORE-OMNIVIEW`, `SN-CORE-SENTINEL`, `SN-SETTLE-PCF`, `SN-TREASURY-KOREVAULTS`, `SN-AI-BENJII-MIRROR`, `SN-AI-VECTORMESH`

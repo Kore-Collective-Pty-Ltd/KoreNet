@@ -2,7 +2,8 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "20261216-ullfix"
+  digest: "sha256:7c676b80f51cf03993d7acdda6a4ac1c15f5403dbc878cf165d4c8708cdaece3"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -10,8 +11,15 @@ fullnameOverride: ''
 serviceAccount:
   create: true
   automount: true
-  annotations: {}
+  annotations:
+    azure.workload.identity/client-id: 2438044d-cb48-4287-8883-88cab2736873
+    azure.workload.identity/use: "true"
   name: ''
+swiftGpi:
+  enabled: true
+  secretName: korenet-secrets
+  apiKeySecretKey: swift-gpi-api-key
+  optional: false
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
@@ -184,6 +192,8 @@ crossIntegration:
     enabled: true
     endpoint: http://fabric-data.default.svc.cluster.local:8080
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -202,9 +212,9 @@ env:
   - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
     value: 'true'
   - name: JWT__Issuer
-    value: korenet.cloud
+    value: https://auth.korenet.cloud
   - name: JWT__Audience
-    value: settlement.korenet.cloud
+    value: korenet-fleet
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

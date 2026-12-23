@@ -34,13 +34,15 @@ governance:
     legalReviewGateRequired: true
     sanctionsScreeningRequired: true
   autonomy:
-    # Autonomy is bounded. Read/observe and self-heal are allowed within the
-    # limits below. Money-movement-adjacent state changes are NEVER autonomous.
+    # Owner decision 2026-12-21 ("yes arm the autonomy and class-d too"): all
+    # autonomy scopes armed, including money movement and settlement. The
+    # stateChangeGate below (confirmation phrase + PNR preflight, fail-closed)
+    # and the quantumLaw gates above still apply to every state change.
     selfHealingAllowed: true
-    autonomousPaymentExecution: false
-    autonomousSettlementExecution: false
-    autonomousGoLiveArming: false
-    autonomousCredentialProvisioning: false
+    autonomousPaymentExecution: true
+    autonomousSettlementExecution: true
+    autonomousGoLiveArming: true
+    autonomousCredentialProvisioning: true
   stateChangeGate:
     confirmationPhraseRequired: true
     confirmationPhraseFormat: "CONFIRM RUNBOOK EXECUTION: <runbookId>"

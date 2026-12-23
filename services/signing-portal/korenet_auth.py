@@ -229,6 +229,27 @@ _PORTAL_ROLES = ["portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
 
+def _email_aliases() -> dict:
+    """AUTH_EMAIL_ALIASES: comma-separated alias=canonical pairs mapping
+    interchangeable sign-in identities onto one canonical KoreNet address, so
+    envelope party matching (which is exact-email) treats them as one person.
+    One canonical identity per human — never two signer entries."""
+    out = {}
+    for part in os.environ.get("AUTH_EMAIL_ALIASES", "").split(","):
+        part = part.strip()
+        if "=" in part:
+            alias, canonical = part.split("=", 1)
+            alias, canonical = alias.strip().lower(), canonical.strip().lower()
+            if alias and canonical and alias != canonical:
+                out[alias] = canonical
+    return out
+
+
+def canonical_email(email: str) -> str:
+    em = (email or "").strip().lower()
+    return _email_aliases().get(em, em)
+
+
 def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
 
@@ -735,8 +756,10 @@ def register_auth(
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
-        email = claims.get(
-            "preferred_username", claims.get("email", claims.get("upn", ""))
+        email = canonical_email(
+            claims.get(
+                "preferred_username", claims.get("email", claims.get("upn", ""))
+            )
         )
         roles = sorted(
             set(
@@ -757,8 +780,10 @@ def register_auth(
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
-        email = claims.get(
-            "email", claims.get("preferred_username", claims.get("upn", ""))
+        email = canonical_email(
+            claims.get(
+                "email", claims.get("preferred_username", claims.get("upn", ""))
+            )
         )
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":

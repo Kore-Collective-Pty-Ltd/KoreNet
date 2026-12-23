@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: af530ce4ef54274d242b55d667e14dd8806317fe
+        targetRevision: 6327506d42aa26a73f1c9520c2428e345db4f5bb
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -65,6 +65,7 @@ spec:
         - group: apps
           kind: Deployment
           jqPathExpressions:
+            - .spec.template.metadata.labels
             - .spec.template.spec.containers[].env
             - .spec.template.spec.containers[].envFrom
             - .spec.template.spec.containers[].livenessProbe
@@ -125,9 +126,7 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
-          - ServerSideApply=true
           - PrunePropagationPolicy=foreground
-          - Force=true
           - RespectIgnoreDifferences=true
         retry:
           limit: 3

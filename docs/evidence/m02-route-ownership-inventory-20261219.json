@@ -1,0 +1,3095 @@
+{
+ "generated": "2026-12-19",
+ "host": "api.korenet.cloud",
+ "evidence": "live ingress render, post-#9364",
+ "classes": {},
+ "routes": [
+  {
+   "path": "/",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/agent-config.html",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/api/Auth",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/AutoApproval",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/BankBridge",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/BankRegistration",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/CreditLineActivation",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/KRPTCleanup",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/KoreNetTools",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/LiquidityCard",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/Onboarding",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/Payment",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/Transfer/iban-transfer",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/Unify",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/UniversalLiquidityLedger",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/Vault",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/VaultPairing",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/accounts/v1",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/bank-dashboard",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/bank-docs",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/bank-documentation",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/bankconnector",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/broadcast",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/cards",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/escrow-db",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "universal-settlement-korenet-xns",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/gbcc",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/identity",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/intake",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/onboard",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/open-banking",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/open-banking/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/payment-rails",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/payments/v1",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/quantumhandshake",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/settlement",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/swift/v1/messages",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/treasury/journal",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/universal/ledger",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "universal-settlement-korenet-xns",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/BankBridge",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/SaharaSands",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/cross-integration/status",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/dashboard",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/metrics",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/readiness",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/status",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/SaharaSands/tradex/status",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/access/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/acknowledgment",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/admin",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/admin/treasury",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/agents/posture",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/aml",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/aml/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/apicontract/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/approvals",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/azure",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/bank-root-raci",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/bofa/journal-entry",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/broadcast",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/capacity/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/carbon/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/certification",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/churn/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/citidirect",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/client-apps",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/compliance",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/configdrift/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/confirmation",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/connectors/",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "bank-core-gateway",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "bank-core-gateway",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/controlplane",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/corridor/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/counterparty/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/credit",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/crm",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/crypto",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/cx/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/dataquality/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/delivery/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/dr-readiness/inventory",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/edge",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/entra",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/eventgrid",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/events",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/finalize",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/finops/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/fleet/agents",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/cognition/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/governance",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/observability/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/signals/recent",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fleet/sovereign",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fnb",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/fraud/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/gateway",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "corebanking-connectors",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "corebanking-connectors",
+     "port": 8080
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/gbcc",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/gbcc/automation",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/gbcc/compliance",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/gbcc/handover",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/gbcc/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/gfo",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/github",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/incident-pattern/history",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/index",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/integration",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/intel/snapshots",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/korenet",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/korenet/compliance/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/kors",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/krpt",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "sentinel-krpt-api",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "sentinel-krpt-api",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/kyc/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/ledger",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/lineage/inventory",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/liquidity/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/mcp",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/memory",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/mesh",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api-sovgw",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/migration/orchestration",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/network/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/node",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/obs-coverage/inventory",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/open-banking",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/operator",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/payment",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/payments",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/platform/health/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/pmo",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/posting",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/projects",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/rails",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/recon/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/reconciliation",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/releasetrain/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/residency/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/resilience/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sa-topology",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sanc",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sanc/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/secrets/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sentinel",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/settlement",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/settlement/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/settlements",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/slo/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sovereign",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sovereign/ecosystem",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/sovereign/stack",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/supplychain/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/surveillance/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/swift-pacs",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/swift-pacs/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/swift-pacs/metrics",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/swift-pacs/readiness",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/trade-finance",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-fastapi",
+     "port": 8080
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": false
+  },
+  {
+   "path": "/api/v1/transfers",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/treasury/journal-entry",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/treasuryefficiency/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/uetr/monitoring",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/universal-ledger/blockchain-bridge",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vault",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vault-ecosystem",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vault/",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vaults",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vaults/withdraw",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vector-zulu/proposals",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/vendor/snapshot",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-infrastructure-fastapi",
+     "port": 8000
+    }
+   ],
+   "classification": "FASTAPI_RETAINED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/visibility",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/v1/zero-trust",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/api/vault",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/cards-dashboard.html",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/eventbus-dashboard.html",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/health",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/health/live",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/health/ready",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/overdrafts-dashboard.html",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "teams-static-tabs",
+     "port": 80
+    }
+   ],
+   "classification": "NON_API_RELOCATE",
+   "contested": true
+  },
+  {
+   "path": "/payment-omega777-fnb-seal-r221",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-bank-doc-fastapi",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  },
+  {
+   "path": "/swagger",
+   "backends": [
+    {
+     "ingress": "korenet-akskoreneet-korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    },
+    {
+     "ingress": "korenet-api-edge-fanout",
+     "service": "korenet-api",
+     "port": 8080
+    }
+   ],
+   "classification": "DOTNET_PORT_REQUIRED",
+   "contested": true
+  }
+ ],
+ "summary": {
+  "DOTNET_PORT_REQUIRED": 120,
+  "NON_API_RELOCATE": 7,
+  "FASTAPI_RETAINED": 56,
+  "contested_paths": 154
+ }
+}

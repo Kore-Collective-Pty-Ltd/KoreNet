@@ -50,6 +50,7 @@ namespace KoreNet.API.Controllers
         private readonly global::PaymentFinality.Module.Services.IRtnFinalityProjectionService _rtnProjection;
         private readonly global::KoreNet.Qgm.Truth.IBankTruthRoot? _bankTruth;
         private readonly global::Common.Fabric.Messaging.IMessageBus? _messageBus;
+        private readonly KoreNet.API.Services.BankSideSettlementService? _bankSide;
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
             IAuditTrail auditTrail,
@@ -61,7 +62,8 @@ namespace KoreNet.API.Controllers
             IRtnFinalityProjectionService rtnFinalityProjection,
             ISettlementLedgerPostingService ledgerPostings,
             global::KoreNet.Qgm.Truth.IBankTruthRoot? bankTruth = null,
-            global::Common.Fabric.Messaging.IMessageBus? messageBus = null)
+            global::Common.Fabric.Messaging.IMessageBus? messageBus = null,
+            KoreNet.API.Services.BankSideSettlementService? bankSide = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -75,6 +77,7 @@ namespace KoreNet.API.Controllers
             _rtnProjection = rtnFinalityProjection;
             _bankTruth = bankTruth;
             _messageBus = messageBus;
+            _bankSide = bankSide;
         }
         /// <summary>
         /// Logic Apps Callback.
@@ -88,7 +91,7 @@ namespace KoreNet.API.Controllers
         [RequireWebhookSignature]
         [HttpPost("logicapps")]
         [Authorize(AuthenticationSchemes = "Bearer")]
-        public async Task<IActionResult> LogicAppsCallback([FromBody] LogicAppsCallbackRequest request)
+        public async Task<IActionResult> LogicAppsCallback([FromBody] LogicAppsCallbackRequest request, CancellationToken ct = default)
         {
             try
             {
@@ -126,6 +129,52 @@ namespace KoreNet.API.Controllers
                         requiredFields = new[] { "evidenceRef", "bankReference", "confirmationRef", "providerReference" }
                     });
                 }
+                // Bank-side settlement contract: on a COMPLETED callback with
+                // verified bank-issued ack evidence, post the bank credit
+                // (settlement-in-transit → beneficiary) onto the bank's own
+                // ledger BEFORE the transfer status advances. An indeterminate
+                // posting outcome fails the callback closed — the transfer is
+                // not marked completed on an unproven bank-side position.
+                // Provider-confirmed settlements without bank ack evidence take
+                // the external-settlement path: no bank-core credit is claimed.
+                KoreNet.API.Services.BankSidePostingReceipt? bankCredit = null;
+                if (_bankSide is not null
+                    && string.Equals(request.Status, Fabric.Data.Data.Models.TransferStatus.Completed, StringComparison.Ordinal))
+                {
+                    var transferForCredit = await _treasuryTransferService.GetTransferAsync(request.TransferId);
+                    if (transferForCredit is not null)
+                    {
+                        var instruction = new KoreNet.API.Services.BankSideSettlementInstruction
+                        {
+                            PaymentId = request.KoreId ?? transferForCredit.TransferId,
+                            CorrelationId = request.Uetr ?? transferForCredit.Uetr ?? request.TransferId,
+                            IdempotencyKey = $"callback-{request.TransferId}",
+                            Amount = transferForCredit.Amount,
+                            Currency = transferForCredit.Currency,
+                            Uetr = request.Uetr ?? transferForCredit.Uetr,
+                            ExternalReference = request.Uetr ?? transferForCredit.Uetr,
+                            CounterpartyName = transferForCredit.ToRecipientCode
+                        };
+                        var ack = await _bankSide.GetVerifiedAckAsync(instruction, ct);
+                        if (ack is not null)
+                        {
+                            bankCredit = await _bankSide.PostBankCreditAsync(instruction, ack, ct);
+                            await _auditTrail.LogAsync("SettlementBankCreditPosted", new
+                            {
+                                transferId = request.TransferId,
+                                paymentId = instruction.PaymentId,
+                                uetr = instruction.Uetr,
+                                channel = bankCredit.Channel,
+                                postingId = bankCredit.PostingId,
+                                reference = bankCredit.Reference,
+                                ackChannel = ack.Channel,
+                                bankReference = ack.BankReference,
+                                timestamp = DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+
                 var transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                     request.TransferId,
                     request.Status,
@@ -160,6 +209,8 @@ namespace KoreNet.API.Controllers
                     success = true,
                     transferId = request.TransferId,
                     status = request.Status,
+                    bankCreditChannel = bankCredit?.Channel,
+                    bankCreditReference = bankCredit?.Reference,
                     message = "Callback processed successfully"
                 });
             }

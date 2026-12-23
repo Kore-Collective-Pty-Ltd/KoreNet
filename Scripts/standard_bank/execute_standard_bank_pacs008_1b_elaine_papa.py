@@ -54,9 +54,9 @@ from korenet_infrastructure.models.kore_id import (  # noqa: E402
     KoreIdGenerator,
     KoreIdType,
 )
-from korenet_infrastructure.persistence.pg_database import (  # noqa: E402
+from korenet_infrastructure.persistence.sql_database import (  # noqa: E402
     DB_PERSISTENCE,
-    KoreNetPGDatabase,
+    KoreNetSqlDatabase,
 )
 
 # W8-PACS008: durable idempotency for the pacs.008 dispatch leg.
@@ -65,10 +65,7 @@ _SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 try:
-    from payment_idempotency import (  # noqa: E402
-        PaymentGuard,
-        record_script_decision,
-    )
+    from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 except ImportError:  # pragma: no cover - shared module absent
     PaymentGuard = None  # type: ignore[assignment]
     record_script_decision = None  # type: ignore[assignment]
@@ -246,14 +243,14 @@ def build_uetr() -> str:
     return generate_uuid4_uetr()
 
 
-def require_postgres() -> KoreNetPGDatabase:
-    db = KoreNetPGDatabase(database=DB_PERSISTENCE)
-    if not db.is_pg:
+def require_sql_persistence() -> KoreNetSqlDatabase:
+    db = KoreNetSqlDatabase(database=DB_PERSISTENCE)
+    if not db.is_sql:
         fail_gate(
-            "PostgreSQL persistence unavailable",
+            "SQL Server persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
+                "required": "Azure SQL via KORENET_SQL_CONNECTION_STRING",
             },
         )
     return db
@@ -453,17 +450,17 @@ async def execute() -> None:
         )
     )
 
-    # Gate 7: PostgreSQL ledger sync
+    # Gate 7: SQL Server ledger sync
     try:
-        db = require_postgres()
-        pg_ok = True
+        db = require_sql_persistence()
+        sql_ok = True
     except SystemExit:
-        pg_ok = False
+        sql_ok = False
     gates.append(
         GateResult(
-            "ledger_sync_postgres",
-            pg_ok,
-            {"required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING"},
+            "ledger_sync_sql",
+            sql_ok,
+            {"required": "Azure SQL via KORENET_SQL_CONNECTION_STRING"},
         )
     )
 
@@ -734,8 +731,7 @@ async def execute() -> None:
                 decision="accept_for_purpose",
                 rule_id="PACS008_BANK_API_ACK",
                 evidence_ref=(
-                    "rail-ack:"
-                    f"{response.rail_payment_id or response.rail_reference}"
+                    "rail-ack:" f"{response.rail_payment_id or response.rail_reference}"
                 ),
                 next_authorised_action=(
                     "await bank-issued pacs.002/camt.053 settlement "

@@ -1,0 +1,16 @@
+bankCode: SBP
+bankName: State Bank of Pakistan
+swiftCode: SBPPPKKA
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: PK
+  regulator: SBP
+  region: APAC
+  timezone: Asia/Karachi
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-19
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

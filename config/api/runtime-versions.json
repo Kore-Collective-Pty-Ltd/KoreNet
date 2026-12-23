@@ -11,7 +11,7 @@
   "python": {
     "runtime": "3.11",
     "dockerfile": "korenet_infrastructure/api/Dockerfile",
-    "runtimeImage": "python:3.11-slim"
+    "runtimeImage": "python:3.11-slim-bookworm"
   },
   "apiManagement": {
     "template": "Infrastructure/apim/korenet-api-gateway/main.bicep",
@@ -36,7 +36,7 @@
     "liveDeploymentBlocked": true,
     "blockers": [
       "Provision DNS and TLS for the approved api-origin.korenet.cloud backend origin",
-      "Provide an APIM managed-identity error relay to korenet-infrastructure-errors",
+      "Deploy the mcp-eventbus error relay image and bind APIM_ERROR_RELAY_CLIENT_IDS to the APIM managed identity after RB-DEPLOY-001 provisions it",
       "Register and approve RB-DEPLOY-001 after the implementation PR is merged"
     ]
   },

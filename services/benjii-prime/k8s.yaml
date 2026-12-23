@@ -71,13 +71,23 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+            # Production live posture (owner decision 2026-12-21): no shadow-only
+            # mode, no simulations; money movement stays runbook-gated downstream
+            # (confirmation phrase + PNR preflight + kill-switch supreme).
+            - name: RUNTIME_ENV
+              value: "production"
+            - name: SAFE_MODE
+              value: "false"
+            - name: BENJII_LIVE_CONNECTORS
+              value: "true"
+            - name: BENJII_SIMULATIONS_ENABLED
+              value: "false"
+            - name: NO_SIMULATION
+              value: "true"
             # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
             # ClusterIP service — the public ingress requires client mTLS that
-            # this reader does not present. SqlMcpReader reads SQL_MCP_URL;
-            # POSTGRES_MCP_URL kept for the pre-rename image.
+            # this reader does not present. SqlMcpReader reads SQL_MCP_URL.
             - name: SQL_MCP_URL
-              value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
-            - name: POSTGRES_MCP_URL
               value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
             # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
             # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
@@ -102,7 +112,7 @@ spec:
             # so no additional RBAC is required — only this FQDN. With it set, the
             # /api/v1/controlplane/bindings EventBus target reports connected=True.
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-sbus-alias.servicebus.windows.net"
             # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
             # "infrastructure_status"). Overrides the app's sentinel-events default so
             # _event_sink publishes here; the topic carries the fleet-standard consumer

@@ -158,12 +158,14 @@ def _sentinel_bearer_auth(bearer: str, api_key: str) -> Optional[Dict[str, Any]]
 def _get_lick_key_bytes() -> bytes:
     """Get LICK HMAC key bytes from environment.
 
-    Checks KORE_LICK_HMAC_KEY and LICK_HMAC_SECRET env vars.
+    Checks the fleet LICK key aliases (KORE/KORENET/UNIVERSAL/LICK) env vars.
     Attempts base64 decode first, falls back to UTF-8 encoding.
     """
     secret = (
         os.environ.get("KORE_LICK_HMAC_KEY")
         or os.environ.get("KORE-LICK-HMAC-KEY")
+        or os.environ.get("KORENET_LICK_HMAC_KEY")
+        or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("LICK_HMAC_KEY")
         or os.environ.get("LICK_HMAC_SECRET")
         or os.environ.get("LICK__HmacKey")
@@ -530,6 +532,25 @@ class AuthMiddleware:
             if lick_key:
                 body_bytes = await request.body()
                 if _validate_lick_signature(body_bytes, lick_sig, lick_ts, lick_key):
+                    # Replay protection: the fleet signature covers only
+                    # canonical_json(body) + timestamp — the x-lick-nonce
+                    # header is unsigned, so it cannot be trusted as a
+                    # replay key. The signature itself is the only value an
+                    # attacker cannot vary, so it is single-use: exact
+                    # re-presentation of an already-accepted signature is
+                    # rejected for the lifetime of the timestamp window.
+                    consume = getattr(
+                        self._auth, "consume_fleet_lick_signature", None
+                    )
+                    if callable(consume) and not consume(lick_sig):
+                        logger.warning(
+                            "LICK replay rejected (signature already consumed): path=%s",
+                            request.url.path,
+                        )
+                        raise HTTPException(
+                            status_code=401,
+                            detail="LICK signature replay detected",
+                        )
                     lick_variant = request.headers.get("x-lick-variant", "unknown")
                     logger.info(
                         "LICK auth accepted: variant=%s path=%s",
@@ -550,6 +571,7 @@ class AuthMiddleware:
                             "alert:acknowledge", "alert:resolve",
                             "audit:read", "audit:export",
                             "user:manage",
+                            "nexus:admin",
                         ],
                         "auth_method": "lick",
                         "lick_variant": lick_variant,

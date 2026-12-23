@@ -1,0 +1,84 @@
+watchSpec: SENTINEL-NOSTRO-PICKUP-WATCH
+activatedAt: '2026-12-13'
+activatedBy: owner directive — sentinel should start monitoring for the pickup from the nostro on all of them
+agent: sentinel
+purpose: >-
+  Monitor every active bank-side nostro/settlement position LEG BY LEG —
+  watch for funds LEAVING each position AND for funds ARRIVING at each leg.
+  Every departure and every arrival is a watched, alerted event: movement
+  out of the source nostro, arrival at the settlement/nostro position,
+  movement out of that position, arrival at the FFC beneficiary application.
+  Non-pickup aging and drift alerts to the ops channel.
+legLevelWatch:
+  mechanism: >-
+    RTN CHAIN per owner directive 2026-12-13 — RTNs are carried on through
+    every leg to final destination: each leg movement (departure or arrival)
+    issues a new RTN chained to the crossing's reference family. Sentinel
+    therefore watches for ANY NEW RTN — the RTN stream IS the leg-level
+    movement feed. No bespoke leg logic required.
+  timing:
+    ackOfReceipt: seconds — acknowledgement of receipt is expected within seconds of notification dispatch; absence beyond seconds-scale latency is itself reportable
+    maxRtnChainInterval: 2 hours — owner directive 2026-12-13 — maximum 2 hours per future RTN in the chain; a leg that produces no follow-on RTN within 2 hours is a stalled chain and raises the primary alert
+  selfHealing:
+    directive: owner directive 2026-12-13 — if a TRN does not get an RTN, Sentinel retries delivery of the notification message itself, maximum 3 attempts
+    retryPolicy:
+      trigger: TRN present with no corresponding RTN within the timing window
+      action: redeliver the bank-side notification message (TRN-bearing payload) through the available fanout transports
+      maxAttempts: 3
+      exhaustion: after 3 failed attempts the chain is declared broken — critical alert to owner with full attempt log; no silent retry beyond the cap
+    advanceAndSettle:
+      directive: owner directive 2026-12-13 — if after 4 hours there is still no RTN/ack, the funds/crossing moves to the NEXT LEG and the cycle starts again there; and if credentials are available, it settles it
+      trigger: 4 hours elapsed with no RTN/ack despite self-heal retries
+      action: advance the crossing to the next leg, restart the notify-watch-retry cycle at that leg; where settlement credentials are available for the leg, execute settlement directly
+      record: every advance is itself an RTN-chained event with full reason trail — never silent
+  rule: any new RTN against a watched crossing = immediate report with leg detail; no follow-on RTN within 2 hours = stalled-chain alert + self-heal retry begins; any RTN indicating movement out of a HELD position without owner release = critical alert
+  rtinChaining:
+    format: RTN-<corridor>-<date>-<currency>-<amount>-LEG<n>-<seq>
+    continuity: each leg's RTN references the parent crossing and prior leg RTN — unbroken chain to final destination
+    ackGating: >-
+      owner directive 2026-12-13 — the chain is acknowledgement-gated: the
+      next-leg RTN issues ONLY on acknowledgement of the prior leg's receipt.
+      No ack means NO further RTNs — the chain stalls, and the stall is the
+      deliberate signal that the bank leg never engaged. A chain that advanced
+      without acks would fabricate progress; the break is the truth made
+      visible. Sentinel treats a stalled chain (placement RTN present, no
+      follow-on RTN within one business day) as a primary alert — it means
+      the receiving side never acknowledged.
+watchTargets:
+  - crossing: NDX-DBSMBC-BOJ-MARINE-USD100T-003
+    position: BOJ-BANKSIDE-NOSTRO-FFC-MARINE-FOUNDATION
+    amount: "100000000000000.00"
+    currency: USD
+    pickupDefinition: HELD AT BOJ per owner directive — no onward application expected; alert if any movement OUT of the BOJ position occurs without owner release instruction on record
+  - crossing: NDX-DBSMBC-SMBC-EMPEROR226-USD100T-003
+    position: SMBC-BANKSIDE-NOSTRO-FFC-EMPEROR-226
+    amount: "100000000000000.00"
+    currency: USD
+    pickupDefinition: Emperor 226 branch account credit application at SMBC
+  - crossing: NDX-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-007
+    position: SBSA-SETTLEMENT-ACCOUNT-AT-SARB-BANKSIDE
+    amount: "500000.00"
+    currency: ZAR
+    pickupDefinition: Bryan Wayne Maiden 10277185279 branch 051001 credit application at Standard Bank
+  - crossing: NDX-INVESTEC-SENDERSETTLE-BWMAIDEN-ZAR400000-001
+    position: INVESTEC-SETTLEMENT-ACCOUNT-AT-SARB-SENDER-SIDE
+    amount: "400000.00"
+    currency: ZAR
+    pickupDefinition: Bryan Wayne Maiden 10277185279 branch 051001 credit application — FFC embedded at sender settlement placement
+  - crossing: NDX-INVESTEC-ATINVESTEC-BWMAIDEN-ZAR300000-001
+    position: INVESTEC-SETTLEMENT-ACCOUNT-AT-INVESTEC
+    amount: "300000.00"
+    currency: ZAR
+    pickupDefinition: Bryan Wayne Maiden 10277185279 branch 051001 credit application — FFC embedded at Investec settlement placement
+watchScope: ALL positions where funds were dropped — every active crossing placement is watched continuously, not just pickup events
+alerting:
+  pickupDetected: immediate owner + ops notification with evidence reference
+  agingThreshold: T+1 — alert if no pickup evidence after one business day
+  route: teams-ops + owner
+evidenceHonesty: >-
+  Sentinel can observe internal ledger state and any ingested bank evidence;
+  it cannot see bank-core systems directly. Pickup confirmation requires
+  bank-side evidence ingestion (statement, advice, or gpi) — the watch
+  reports PENDING_BANK_EVIDENCE until such evidence exists, never asserts
+  pickup without it.
+state: ACTIVE

@@ -1,0 +1,16 @@
+bankCode: ECB
+bankName: European Central Bank
+swiftCode: ECBFDEFF
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: DE
+  regulator: ECB
+  region: EMEA
+  timezone: Europe/Frankfurt
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

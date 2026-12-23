@@ -8,7 +8,7 @@ namespace KoreNet.Posting.Models;
 /// 
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining
-/// Supports currencies: EUR, USD, ZAR, USDT, USDC, BTC, ETH, BNB, SOL
+/// Supports currencies: EUR, USD, ZAR, CAD, GBP, AED, USDT, USDC, BTC, ETH, BNB, SOL
 /// </summary>
 
 public enum PostingType
@@ -28,6 +28,7 @@ public enum PostingAdmissibility
     SIGNATURE_REQUIRED,
     ACTIVATION_REQUIRED,
     CURRENCY_MISMATCH,
+    DUPLICATE_REFERENCE,
     REJECTED
 }
 
@@ -44,7 +45,7 @@ public enum ReconciliationStatus
 /// </summary>
 public static class SupportedCurrencies
 {
-    public static readonly string[] All = { "EUR", "USD", "ZAR", "CAD", "GBP", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
+    public static readonly string[] All = { "EUR", "USD", "ZAR", "CAD", "GBP", "AED", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
 
     public static bool IsSupported(string currency) =>
         All.Contains(currency.ToUpperInvariant());

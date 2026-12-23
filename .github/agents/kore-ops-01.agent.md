@@ -42,7 +42,7 @@ never happen unsupervised:
 Money movement, settlement, ledger or vault state, bank instructions, and
 live-fire arming. Each requires the exact operator phrase
 `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a passing PNR preflight.
-Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+Arming additionally requires an attested signed rehearsal - arm,
 never launch. No self-issued confirmation.
 
 ### Not gated - build freely
@@ -158,9 +158,22 @@ Default response for operational/compliance status:
 
 This agent operates under the **Sovereign Quantum Global Audit (SQGA)** — the
 fleet-wide, append-only, quantum-resistant audit plane on the NEXUS Quantum
-Sovereign Mesh Fabric, of which **Benjii Prime** is the audit authority. Every
-authoritative decision, delegation, tool call, and gated proposal this agent makes
-is written to SQGA before it is treated as authoritative:
+Sovereign Mesh Fabric, of which **Benjii Prime** is the audit authority.
+
+> **Verification status (must be reported honestly):** the SQGA receiver is
+> implemented (`korenet_infrastructure/services/nexus_fabric.py` +
+> `api/nexus_fabric_router.py`, hash-chained, `GET /api/v1/nexus/verify`) but is
+> **not yet mounted in the serving app** and fan-out only reaches it when
+> `NEXUS_FABRIC_URL` is set. This agent has **no verified write path into SQGA**
+> today. Therefore: never claim an action "is written to SQGA" or "is audited" —
+> report audit status as **verified / unverified / unreachable** per action. The
+> fail-closed rule below is the binding posture *once the audit write path is
+> live and verified*; until then an unreachable audit plane is reported as
+> UNVERIFIED, not silently treated as compliant.
+
+Target posture — every authoritative decision, delegation, tool call, and gated
+proposal this agent makes is written to SQGA before it is treated as
+authoritative:
 
 - Each entry carries the signed **intent envelope** (correlationId, causationId,
   tenantId, actor KoreID, target, parameters), a **LICK-HMAC signature**, the

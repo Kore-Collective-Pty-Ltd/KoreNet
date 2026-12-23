@@ -157,8 +157,8 @@ async def health() -> dict[str, object]:
     return {
         "status": "degraded" if startup_error else "healthy",
         "service": "globalpipelines",
-        "shadowMode": True,
-        "armed": False,
+        "shadowMode": not getattr(orchestrator, "_live_effect", False),
+        "armed": getattr(orchestrator, "_live_effect", False),
         "initializing": not orchestrator.status()["running"],
         "startupError": startup_error is not None,
     }
@@ -213,7 +213,7 @@ async def readiness() -> JSONResponse:
             "not-ready" if fatal else ("degraded" if degraded_checks else "ready")
         ),
         "service": "globalpipelines",
-        "shadowMode": True,
+        "shadowMode": not getattr(orchestrator, "_live_effect", False),
         "initializing": not status["running"] and startup_error is None,
         "startupError": startup_error is not None,
         "cycleCount": status["cycle_count"],

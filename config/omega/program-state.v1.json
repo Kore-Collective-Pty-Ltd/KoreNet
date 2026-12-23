@@ -1,7 +1,7 @@
 {
   "schema": "korenet/omega-program-state/v1",
-  "generatedAt": "2026-10-20T09:57:18Z",
-  "correlationId": "corr-omega-7c663b2453e7",
+  "generatedAt": "2026-12-02T21:03:02Z",
+  "correlationId": "corr-omega-86051bc28eb6",
   "integrity": {
     "rule": "NO CLAIM WITHOUT EVIDENCE \u2014 every tier, verdict and wave assignment is computed from discovery.json + capability_probe.json + gap_catalog.py measured against this repository checkout",
     "inputs": {
@@ -2092,11 +2092,13 @@
       "currentTier": 1,
       "tierName": "TIER 1 FOUNDATION",
       "rawTier": 1,
-      "tierCap": 14,
-      "openGapIds": [],
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
       "p0": 0,
       "p1": 0,
-      "p2": 0,
+      "p2": 1,
       "p3": 0,
       "p4": 0
     },
@@ -3862,7 +3864,8 @@
         "Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)",
         "Tools/seed_nostro_and_payments.py \u2014 the seeding source",
         "config/accounts/_bank_accounts_*.yaml \u2014 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)",
-        "Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision"
+        "Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision",
+        "Live re-measure 2026-12-20 (bank.api feed live since 2026-11-25): 924 nostro_accounts rows, 417 is_reconciled=true (no longer blanket), 658 distinct account_number (row ratio ~1.40, still duplicated), 103 currency values incl. null-balance crypto placeholders (BTC/ETH/ADA), placeholder-format account numbers still present (LLOYDS-VOSTRO-GBP-001, MACQ-CORR-HUB-AUD-001), USD naive total 562,373,297,222.23 across duplicates — FINDING REMAINS OPEN: 0/1143 statements carry closing_balance so is_reconciled cannot yet derive from a bank-originated statement line"
       ]
     },
     {
@@ -3893,7 +3896,8 @@
       "evidence": [
         "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
         "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py \u2014 ingestion is faithful but has no live source feeding it",
-        "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0"
+        "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0",
+        "Live re-measure 2026-12-20: settlement.inward_statements=1143 rows and settlement.inward_statement_entries=1143 rows, all with raw_payload + raw_payload_hash populated; source=bank.api across 80 bank names; ~420 of 1143 are LEDGER_ENTRY_OBSERVED messages (agent-node self-observation carrying BANK_DELEGATED pairing + trust-anchor evidence), remainder are dated statement captures — feed is live but is agent-observed, not a bank channel (0 SWIFT MT940/camt.053, 0 closing_balance rows) — FINDING REMAINS OPEN pending a genuinely bank-originated channel"
       ]
     },
     {
@@ -4129,7 +4133,7 @@
     },
     {
       "id": "G-P2-001",
-      "title": "16 families have no owning component directory",
+      "title": "17 families have no owning component directory",
       "severity": "P2",
       "state": "OPEN",
       "wave": 3,
@@ -4137,6 +4141,7 @@
         "F16",
         "F17",
         "F22",
+        "F28",
         "F29",
         "F30",
         "F40",
@@ -4164,16 +4169,16 @@
       "mode": "REFACTOR",
       "complexity": "HIGH",
       "validation": [
-        "Each of the 16 has either an owning component or a recorded decision that it stays embedded"
+        "Each of the 17 has either an owning component or a recorded decision that it stays embedded"
       ],
       "evidence": [
-        "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-10-20, 30,415 source files scanned)",
-        "Scripts/omega_gap_matrix/discovery.json \u2014 componentCount=0 for each of the 16"
+        "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)",
+        "Scripts/omega_gap_matrix/discovery.json \u2014 componentCount=0 for each of the 17"
       ]
     },
     {
       "id": "G-P2-002",
-      "title": "Four components carry a build manifest with no source (was 52; the rest was packaging)",
+      "title": "Three components carry a build manifest with no source (was 52; the rest was packaging)",
       "severity": "P2",
       "state": "PARTIAL",
       "wave": 3,
@@ -4194,7 +4199,7 @@
         "Each remaining UNKNOWN resolved to a real component, a config artifact, or removed"
       ],
       "evidence": [
-        "Scripts/omega_gap_matrix/discovery.json \u2014 status counts after the fix: PACKAGING 60, UNKNOWN 4",
+        "Scripts/omega_gap_matrix/discovery.json \u2014 status counts after the fix: PACKAGING 60, UNKNOWN 3",
         "Scripts/omega_gap_matrix/discover.py \u2014 packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN",
         "Scripts/omega_gap_matrix/generate.py \u2014 PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns"
       ]
@@ -4894,7 +4899,7 @@
     }
   ],
   "artifactSha256": {
-    "masterAudit": "197d62a365714daf817567ba02d9e5c1c67b6c0f82f7b08c0520923eaafe2247",
-    "waveWorkOrder": "76f95f43ca08db496b6aec9e9038729d981e438b4cf3f307d527f4741ba3e9ed"
+    "masterAudit": "cfaded68034ee63f0c0928cdc4bc3954526aced42a8e7a65fdfae457c7903205",
+    "waveWorkOrder": "58d9dcc658dd48227c01661f100d4dfa8557fed99049d82faa5536995a4d7dc5"
   }
 }

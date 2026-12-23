@@ -1,0 +1,72 @@
+{
+  "requestId": "QUORUM-RB-FLEET-AUTONOMOUS-ARMING-001",
+  "runbookId": "RB-FLEET-AUTONOMOUS-ARMING-001",
+  "status": "QUORUM_REACHED",
+  "createdUtc": "2026-12-03T00:00:00Z",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true,
+    "note": "Fleet autonomous arming under owner instruction 'remove all shadow runs and arm the agents autonomously' (2026-12-03). Arms ONLY class-B engineering/orchestration agents (21 manifests) via flag+audit after live PNR preflight and kill-switch check. EXCLUDES all class-D financial-execution agents (admiral-togo, captain-balto, emperor-satoshi, eternal-dragon-kingdom, the-commander, king-kong, liquidity-agent, lord-vader) and mesh autonomy flags \u00e2\u20ac\u201d those require separate per-domain owner decisions. Attested rehearsal precondition satisfied by SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z (LICK-signed, all steps PASS/SHADOW). Class-C MCP servers (~113 without LICK enforcement) are NOT armed \u00e2\u20ac\u201d they require middleware first. Every armed action still flows through quorum + PNR preflight + confirmation phrase + kill-switch; rollback is audit-replay."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [
+    {
+      "signerId": "zaheer",
+      "signatureB64": "zbdWsIVfqR5JKQdBX/wq6aPrUuFlADeM6cEcG6idis4LE7mHhR4ztSRBbG7XLMsmO0Q2lLFBOrP+oS5dPznpDg==",
+      "signedUtc": "2026-12-04T19:22:15Z",
+      "signedVia": "signing-portal/env-quorum-bridge"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "NTNJb/IabNP5hVOyhjaqWxuUaBZxhp/WDq6+kj5jHbNQeS2byLAK3AediRyUDeKIOa0K9Vl2K1FMDgHJhUR/Dg==",
+      "signedUtc": "2026-12-04T19:39:21Z",
+      "signedVia": "signing-portal/env-quorum-bridge"
+    },
+    {
+      "signerId": "buddy",
+      "signatureB64": "FEBSMFAe0sC/s/lX4qYBAFMrFK79gtZpo8oY9a42IN224XWkwqxDcC8iP1smoEdYItc/8VJSHAskNu3ITMVMCA==",
+      "signedUtc": "2026-12-04T20:02:45Z",
+      "signedVia": "signing-portal/env-quorum-bridge"
+    }
+  ],
+  "currentState": {
+    "signaturesPresent": 3,
+    "signaturesRequired": 3,
+    "quorumObtained": true
+  }
+}

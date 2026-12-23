@@ -27,6 +27,13 @@ requiredParameters:
 optionalParameters:
   - execute
 
+executionIntent:
+  requestedAction: BOOTSTRAP_CBE_ESWATINI_EDGE_MSSQL
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py

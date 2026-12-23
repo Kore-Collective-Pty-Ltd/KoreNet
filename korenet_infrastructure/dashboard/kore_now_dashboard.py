@@ -911,6 +911,19 @@ def generate_dashboard_html(
                     </div>
                 </div>
             </div>
+
+            <!-- SQL Round 4 Persistence Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">SQL Round 4 Persistence</span>
+                    <span class="card-badge" id="sql-round4-status">SQL Server</span>
+                </div>
+                <div class="card-body" id="sql-round4-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No persistence data yet
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="grid-full">
@@ -1215,6 +1228,7 @@ def generate_dashboard_html(
             // Round 5 panels
             updateRedisBackendPanel(data.redis_rate_backend || {{}});
             updatePGRound4Panel(data.pg_round4 || {{}});
+            updateSqlRound4Panel(data.sql_round4 || {{}});
             updateWebhookRetryWorkerPanel(data.webhook_retry || {{}});
             updateGrpcRuntimePanel(data.grpc_runtime || {{}});
             updateTenantMWPanel(data.tenant_middleware || {{}});
@@ -1795,6 +1809,19 @@ def generate_dashboard_html(
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (pg.total_records || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Records</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pg.tables_count || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Tables</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (pg.total_queries || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Queries</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateSqlRound4Panel(sql) {{
+            const panel = document.getElementById('sql-round4-panel');
+            const statusEl = document.getElementById('sql-round4-status');
+            if (!panel || !sql) return;
+            statusEl.textContent = sql.backend || 'SQL Server';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (sql.total_records || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Records</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (sql.total_reads || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Reads</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (sql.total_writes || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Writes</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}

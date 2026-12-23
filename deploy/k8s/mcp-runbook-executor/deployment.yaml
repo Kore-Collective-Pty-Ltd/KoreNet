@@ -52,7 +52,7 @@ spec:
           # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
           # Phase-0 artifact construction only when that env is "true"
           # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:65136a40aa25ba40a7d50de4ad3a23a3d41cec88f67aad5b90bf872ce5fc6795"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:19ab6ab2c337b8a041b171143c4729a034a5ce9e64138631dfe575d8c1c28b27"
           imagePullPolicy: Always
 
           ports:
@@ -83,7 +83,7 @@ spec:
             - name: SA_BANK_AKS_CLUSTER_NAME
               value: "aks-korenet-banks-southafricanorth"
             - name: KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL
-              value: "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+              value: "https://mcp-eventbus-relay.korenet.cloud/error-relay/readyz"
             - name: KORENET_APIM_ERROR_RELAY_AUDIENCE
               value: "api://korenet-fleet/.default"
             - name: GITHUB_APP_ID
@@ -244,6 +244,16 @@ spec:
                 secretKeyRef:
                   name: runbook-executor-sql
                   key: EXECUTOR_SQL_CONNECTION_STRING
+            # Ported Python runbook handlers resolve SQL via Scripts/_sql_env.py
+            # (_CONN_VARS, first entry KORENET_SQL_CONNECTION_STRING) and inherit
+            # this env through dispatchSimplePythonRunbook*({...process.env}).
+            # Same CSI-synced secret as EXECUTOR_SQL_CONNECTION_STRING (Key Vault
+            # koreconfigsa/korenet-sql-connection-string via runbook-executor-sql SPC).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
             - name: EXECUTOR_SQL_DATABASE
               value: KoreNetProd
             # Required non-secret, versioned Key Vault key URI. Populate the
@@ -304,12 +314,17 @@ spec:
               value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
             - name: FNB_FOURONE7_ALLOWED_HOSTS
               value: "korenet-korenet-api.default.svc.cluster.local"
+            # Sign with the SAME key material the KoreNet API verifier uses
+            # (korenet-secrets/UNIVERSAL_LICK_HMAC_KEY, mirrored into this
+            # namespace). The legacy kore-lick-hmac secret held stale,
+            # double-base64-encoded material from 2026-05-28 — every LICK-signed
+            # dispatch failed 401 invalid-signature at the API auth middleware.
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
                 secretKeyRef:
-                  name: kore-lick-hmac
-                  key: KORE_LICK_HMAC_KEY
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
             # --- LIFE ladder F (Finality) rung ---
             # Use the in-cluster governance dry-run URL so the probe bypasses the
             # nginx edge mTLS requirement (the cause of the "400 No required SSL
@@ -373,6 +388,22 @@ spec:
             - name: RUNBOOK_DISABLE_RESERVE_ATTESTATION
               value: "false"
 
+            # Eligibility only for the reviewed, hash-bound Bob executor
+            # Key Vault mount adapter. Execution still requires signed approval,
+            # exact confirmation, PNR preflight, and the reviewed artifact hashes.
+            - name: RUNBOOK_ENABLE_BOB_EXECUTOR_KEYVAULT_MOUNT
+              value: "true"
+
+            # Existing cert-manager-issued client identity for the exact-target
+            # Bob rollout health gate. The files are mounted read-only below;
+            # no certificate or private-key material is inline.
+            - name: BOB_ROLLOUT_CLIENT_CERT_FILE
+              value: "/mnt/bob-rollout-mtls/tls.crt"
+            - name: BOB_ROLLOUT_CLIENT_KEY_FILE
+              value: "/mnt/bob-rollout-mtls/tls.key"
+            - name: BOB_ROLLOUT_CA_FILE
+              value: "/mnt/bob-rollout-mtls/ca.crt"
+
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -418,6 +449,9 @@ spec:
             - name: fnb-r1-binding
               mountPath: /mnt/fnb-r1
               readOnly: true
+            - name: bob-rollout-mtls
+              mountPath: /mnt/bob-rollout-mtls
+              readOnly: true
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
             - name: runbook-executor-sql-kv
@@ -446,6 +480,17 @@ spec:
             items:
               - key: binding.json
                 path: binding.json
+        - name: bob-rollout-mtls
+          secret:
+            secretName: github-actions-runbook-ci-mtls
+            defaultMode: 288
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+              - key: ca.crt
+                path: ca.crt
         - name: sovereign-evidence
           persistentVolumeClaim:
             claimName: runbook-executor-evidence

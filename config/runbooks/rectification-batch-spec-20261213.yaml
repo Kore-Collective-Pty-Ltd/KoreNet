@@ -1,0 +1,86 @@
+rectificationBatch:
+  directive: put it in the bank side — rectify all payments to bank-side settlement with FFC embedded, not internal ledger
+  issuedAt: '2026-12-13'
+  standard: omega777/MQSGA — parameterized reference generation only, no clone-patch labels
+  pattern: per crossing — reverse original (contra-entry, audit preserved), re-execute with leg2 settling to the bank-side settlement destination with FFC embedded in the same instruction, final application the bank's job
+  completedTemplate: RB-INVESTEC-SBSA-BWMAIDEN-RECTIFY-SARB-007 (executed exit 0)
+  queue:
+    saPayments:
+      spec: >-
+        FINAL per owner 2026-12-13 — in SA the placement is EITHER
+        (1) the receiving bank's settlement account at SARB, OR
+        (2) the sending bank's settlement account at the sender —
+        BOTH with FFC embedded in the same instruction. No third form.
+      items: all remaining SA crossings in the crossings store (investec/capitec/absa/fnb/nedbank corridors), each reversed and re-executed under the -007 pattern
+    mlgLaraLavi:
+      spec: leg2 settles to the bank-side nostro of the paying bank with FFC embedded to the MLG IOLTA trust accounts
+      beneficiaryOfRecord:
+        legalName: Media Law Group Inc
+        accountTitle: Media Law Group IOLTA Account
+        accountClass: CLIENT_TRUST_SEGREGATED
+        responsibleAttorney: Laura Ann Lavi, Esq.
+        accounts:
+          - bank: Bank of America
+            account: "138135116634"
+          - bank: Wells Fargo
+            account: "2861998850"
+      existingRunbooks:
+        - RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001
+        - RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001
+      amountBand: USD 7,777,777 per existing runbook specs
+    japanStatus: COMPLETE internally — NDX-DBSMBC-BOJ-MARINE-USD100T-003 + NDX-DBSMBC-SMBC-EMPEROR226-USD100T-003 active, all prior dissolved/reversed
+  externalToSA:
+    spec: >-
+      FINAL per owner 2026-12-13 — for payments external to SA the placement
+      is EITHER the correspondent OR the Mercantile nostro, and in both cases
+      it is the RECEIVER'S nostro, FFC embedded in the same instruction.
+      No third form.
+  fallbackRule: >-
+    owner directive 2026-12-13 — if the nostro/vostro positioning does not land
+    in SA, the payment is placed into the SENDING bank's settlement account
+    instead (sending-bank-side settlement), FFC embedded in the same instruction.
+    Fallback order: (1) bank-side nostro/vostro at receiving bank,
+    (2) sending bank settlement account, FFC always embedded either way.
+  usettlStandardPipeline:
+    directive: >-
+      owner 2026-12-13 — every position must carry the full USETTL standard:
+      service bus publication, DLT anchoring, universal settlement registration,
+      reservation posted, core ledger posted, ULL broadcast, TRN and RTN
+      throughout — AND the receiving bank must receive AND acknowledge
+      notification of the FFC. Acknowledgement is required, not just dispatch.
+    currentStatus20261213:
+      reservationPosted: WORKING — all crossings carry full-value reservations
+      universalSettlementRegistration: WORKING — registered on every crossing
+      coreLedgerPosted: WORKING — balanced DEBIT/CREDIT pairs on every crossing
+      trnRtn: WORKING — issued per crossing, generator parameterized
+      ullBroadcast: PARTIAL — returned ok on latest runs
+      memberNodeOracle: PARTIAL — returned ok on latest runs
+      serviceBus: UNVERIFIED — no publication evidence captured in run outputs
+      dltAnchoring: FAILING — controlplane 404/502, unreachable
+      bankNotificationAck: FAILING — bankAgent controlplane unreachable; and no
+        acknowledgement artifact can exist without a live bank channel — this
+        is the critical gap, recorded not hidden
+    blocker: controlplane endpoints 404/502 — bank notification + DLT path broken; repair required before the standard can complete
+  notificationFanout:
+    directive: >-
+      owner 2026-12-13 — notification of every placement must fan out through
+      EVERY available transport: service bus, oracle, TRN issuance, ULL
+      broadcast, member node, bank agent, DLT anchor, QSM (quantum satellite
+      mesh), ExpressRoute relay to edge — basically any telemetry path.
+      Bank/member awareness is the goal; every channel that exists must carry it.
+    diagnostic20261213:
+      controlplaneTargets: no controlplane/bank-agent service or deployment
+        found in-cluster — the 404/502 failures are because the target
+        services appear absent, not just unreachable. Repair means deploying
+        or correctly routing to them, not just fixing a URL.
+      requiredBuild: controlplane/bank-agent service presence, service bus
+        publication wiring, DLT anchor path, QSM relay binding, ExpressRoute
+        edge relay binding — the full fanout implemented, no stubs.
+  bankSideNotification:
+    directive: >-
+      owner 2026-12-13 — notify the bank side of EACH placement and pass the
+      TRN so they can trace. Every bank-facing notification payload must carry
+      the crossing TRN as the tracing key; the bank's acknowledgement
+      references the same TRN, closing the loop with the ack-gated RTN chain.
+    requiredPayload: crossing TRN, RTN chain head, amount, currency, FFC beneficiary detail, placement position
+  truthNote: rectification corrects ledger mechanics to bank-side addressing per signed-manifest admission chain; no SWIFT/SAMOS/Fedwire transmission exists at any point — bank-confirmed evidence remains impossible until a live bank channel is built

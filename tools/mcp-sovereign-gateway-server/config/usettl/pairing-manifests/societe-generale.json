@@ -1,0 +1,53 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-SOGEFRPP-KORE-TREASURY-FR-001",
+  "bankNodeId": "societe-generale",
+  "edgeNodeId": "societe-generale-agent-node",
+  "bankTenantId": "SOGEFRPP-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-SOGEFRPP-KORE-TREASURY-FR-001",
+  "mandateId": "MANDATE-SOGEFRPP-WORLDCONV-001",
+  "delegationId": "DEL-BAP-SOGEFRPP-KORE-TREASURY-FR-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-SOGEFRPP-KORE-TREASURY-FR-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "FR",
+  "issuedAt": "2026-12-11T14:30:55+00:00",
+  "expiresAt": "2027-12-11T00:00:00Z"
+}

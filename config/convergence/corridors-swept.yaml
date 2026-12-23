@@ -1,0 +1,9 @@
+generatedAt: '2026-12-11T16:09:09+00:00'
+generatedBy: world-convergence-fanout-layer — owner-directed 2026-12-11
+plane: CORRIDORS_SWEPT
+sweep:
+  agent: corridor-agent — read-only corridor scoring and route-decision evidence
+  sniffSniff: anomaly forensics across payment/settlement streams
+  scope: all registered corridors (config/corridors/corridor-definitions.yaml)
+  cadence: continuous
+  state: SWEEPING_REGISTRY_LEVEL

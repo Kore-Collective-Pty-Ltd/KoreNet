@@ -67,7 +67,7 @@ spec:
     resourceGroup: korenetprod
     deploymentName: rb-deploy-001-apim
     apimName: apim-korenet-prod
-    artifactSha256: 815cd059931eec3673809768709a5d7c1102bc2171b7bd0e1b5402c9bc6e3818
+    artifactSha256: 550c2efb783daf65591604f19a85ba1fdbead4b8cffba1cb414ecfe1010b79b2
     phase: APIM_PHASE_1_ONLY
   prerequisites:
     - id: implementation-merged
@@ -80,7 +80,7 @@ spec:
       status: READY_IN_IAC
       requirement: APIM diagnostics target the verified korenetai Application Insights resource without body capture or client-IP logging.
     - id: managed-identity-error-relay
-      status: PENDING_IMPLEMENTATION
+      status: READY_IN_SOURCE
       requirement: APIM system-assigned identity can publish gateway failures to korenet-infrastructure-errors through an approved authenticated relay.
     - id: asynchronous-approval-api
       status: OUT_OF_SCOPE_PHASE_1

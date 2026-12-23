@@ -669,7 +669,9 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
 
 def _use_lick_signing(headers: Dict[str, str], path: str) -> bool:
     # Welcome-pack core onboarding must carry LICK through ingress even when JWT is present.
-    if path.startswith("/api/onboard") or path.startswith("/api/intake"):
+    # Open-banking reads also require LICK headers server-side (401 lick_auth_required without them).
+    if (path.startswith("/api/onboard") or path.startswith("/api/intake")
+            or path.startswith("/api/open-banking") or path.startswith("/api/v1/open-banking")):
         return True
     if headers.get("Authorization"):
         return False
@@ -708,7 +710,14 @@ def _req(
         else:
 
             payload = body or {}
-            resp = _w12_post(url, headers=signed, json=payload, timeout=timeout, verify=_verify_ssl())
+            # Transmit the exact canonical bytes the signature covers. The server
+            # validates HMAC over canonicalize(body-without-signature); letting
+            # requests re-serialize with default spacing would break byte identity
+            # with the signed form. Canonical bytes are canonical by construction.
+            canonical_bytes = canonicalize_body(payload).encode("utf-8")
+            wire_headers = dict(signed)
+            wire_headers.setdefault("Content-Type", "application/json")
+            resp = _w12_post(url, headers=wire_headers, data=canonical_bytes, timeout=timeout, verify=_verify_ssl())
 
         try:
 
@@ -928,6 +937,10 @@ def _institutional_body(bank: Dict[str, Any]) -> Dict[str, Any]:
 
     }
 
+    # Signature contract (fixed server-side in PR #9390): the server validates
+    # HMAC-SHA256 hex over canonicalize(wire-body-minus-signature) + "\n" +
+    # timestamp, using the LICK HMAC key. _sign_body produces exactly that
+    # signature and _req transmits the canonical bytes it covers.
     body["signature"] = _sign_body(body, ts)
 
     return body
@@ -1062,7 +1075,9 @@ def _unified_case_flow(bank: Dict[str, Any], headers: Dict[str, str]) -> Dict[st
 
     }
 
-    create_body["signature"] = _sign_body(create_body, ts)
+    # The unified onboarding contract signs the payload sub-object only — the
+    # server canonicalizes the payload exactly as it arrived on the wire.
+    create_body["signature"] = _sign_body(create_body["payload"], ts)
 
     out: Dict[str, Any] = {"steps": UNIVERSAL_PIPELINE_STEPS}
 
@@ -1070,7 +1085,9 @@ def _unified_case_flow(bank: Dict[str, Any], headers: Dict[str, str]) -> Dict[st
 
     out["createCase"] = r_create
 
-    case_id = (r_create.get("body") or {}).get("caseId") if r_create.get("ok") else None
+    # 409 idempotent replay still returns the existing caseId — reuse it so the
+    # lifecycle steps can proceed against the already-created case.
+    case_id = (r_create.get("body") or {}).get("caseId") if (r_create.get("ok") or r_create.get("status_code") == 409) else None
 
     if not case_id:
 

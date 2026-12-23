@@ -16,7 +16,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER
-from PyPDF2 import PdfMerger
+from pypdf import PdfWriter as PdfMerger
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/standard_bank_treasury_payments_20260119_090118"
 

@@ -155,7 +155,7 @@ function Create-EnvironmentFile {
     $envContent = @"
 # KoreNet Settlement Infrastructure Environment
 BITCOIN_RPC_USER=korenet
-BITCOIN_RPC_PASSWORD=korenet_bitcoin_2025
+BITCOIN_RPC_PASSWORD=REDACTED_ROTATE
 JWT_SECRET=korenet-settlement-infrastructure-secret-2025
 ASPNETCORE_ENVIRONMENT=Production
 BLOCKCHAIN_MODE=PRODUCTION
