@@ -974,6 +974,18 @@
     "accountName": "sarb beneficiary nostro at Mercantile (PA0009525 USD)",
     "accountType": "NOSTRO",
     "currency": "USD"
+   },
+   "777-226-5267429-USD": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-777-226-5267429-USD",
+    "accountName": "smbc beneficiary nostro at Mercantile (226-5267429 USD)",
+    "accountType": "NOSTRO",
+    "currency": "USD"
+   },
+   "777-226-5267429-EUR": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-777-226-5267429-EUR",
+    "accountName": "smbc beneficiary nostro at Mercantile (226-5267429 EUR)",
+    "accountType": "NOSTRO",
+    "currency": "EUR"
    }
   }
  },
