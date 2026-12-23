@@ -962,6 +962,18 @@
     "accountName": "sarb beneficiary nostro at Mercantile (PA0009525)",
     "accountType": "NOSTRO",
     "currency": "ZAR"
+   },
+   "777-PA0009525-EUR": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-777-PA0009525-EUR",
+    "accountName": "sarb beneficiary nostro at Mercantile (PA0009525 EUR)",
+    "accountType": "NOSTRO",
+    "currency": "EUR"
+   },
+   "777-PA0009525-USD": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-777-PA0009525-USD",
+    "accountName": "sarb beneficiary nostro at Mercantile (PA0009525 USD)",
+    "accountType": "NOSTRO",
+    "currency": "USD"
    }
   }
  },
@@ -1068,6 +1080,18 @@
     "accountName": "Prudential Authority",
     "accountType": "CUSTOMER",
     "currency": "ZAR"
+   },
+   "PA0009525-EUR": {
+    "vaultId": "SARBZAJP-TENANT-ACC-PA0009525-EUR",
+    "accountName": "Prudential Authority EUR",
+    "accountType": "CUSTOMER",
+    "currency": "EUR"
+   },
+   "PA0009525-USD": {
+    "vaultId": "SARBZAJP-TENANT-ACC-PA0009525-USD",
+    "accountName": "Prudential Authority USD",
+    "accountType": "CUSTOMER",
+    "currency": "USD"
    }
   }
  },
