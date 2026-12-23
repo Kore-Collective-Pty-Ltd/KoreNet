@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Tickets;
+using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
@@ -35,12 +36,38 @@ builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplySe
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// KoreOps Comms outbound notifier: posts new Adaptive Card activities through
-// a configured Bot Framework identity. Every successful post mirrors to
-// Sentinel via SentinelCardAuditPublisher.
-builder.Services.AddHttpClient<IKoreOpsCommsNotifier, KoreOpsCommsNotifier>(client =>
+// KoreOps Comms outbound notifier. Teams incident routing defaults to the
+// Microsoft Graph channel-message API because its accepted chatMessage resource
+// is the required delivery receipt. Bot Connector remains available only as an
+// explicitly configured compatibility mode, never as a silent fallback.
+builder.Services.AddHttpClient("KoreOpsCommsGraph", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddHttpClient("KoreOpsCommsBot", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddSingleton<IKoreOpsCommsNotifier>(sp =>
+{
+    var configuration = sp.GetRequiredService<IConfiguration>();
+    var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
+    var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+    var sentinelAudit = sp.GetService<SentinelCardAuditPublisher>();
+    var useGraph = configuration.GetValue("TeamsEventBus:UseMicrosoftGraph", true);
+    if (useGraph)
+    {
+        return new GraphTeamsChannelNotifier(
+            httpFactory.CreateClient("KoreOpsCommsGraph"),
+            configuration,
+            loggerFactory.CreateLogger<GraphTeamsChannelNotifier>(),
+            sentinelAudit);
+    }
+    return new KoreOpsCommsNotifier(
+        httpFactory.CreateClient("KoreOpsCommsBot"),
+        configuration,
+        loggerFactory.CreateLogger<KoreOpsCommsNotifier>(),
+        sentinelAudit);
 });
 
 // Linear ticketing: typed HttpClient via IHttpClientFactory (transient
@@ -85,6 +112,8 @@ if (string.IsNullOrEmpty(redisCs))
         "[PRODUCTION-ENFORCEMENT] Redis connection string is required (ConnectionStrings:Redis / REDIS_CONNECTION_STRING). " +
         "In-memory distributed cache is not permitted in production.");
 builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
+builder.Services.AddSingleton<ITeamsAlertDeduplication, RedisTeamsAlertDeduplication>();
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
