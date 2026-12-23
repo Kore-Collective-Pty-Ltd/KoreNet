@@ -15,7 +15,7 @@
     "customerDueDiligencePolicy",
     "securityAndCompliance"
   ],
-  "state": "PREPARED_NOT_SUBMITTED",
+  "state": "PORTAL_FORM_COMPLETE_AWAITING_OWNER_CAPTCHA_SUBMIT",
   "preparedAt": "2026-11-21",
   "submittedAt": null,
   "authorityReference": null,
@@ -28,5 +28,5 @@
     "sars-tcs-pin-bw-maiden-2026-07-10.pdf",
     "investec-10012696544-hawman-statement-2026-10-31.pdf"
   ],
-  "notes": " 2026-12-04: SARS TCS compliant + MLCO identity details supplied; still REQUIRED-OWNER: alternate compliance officer, certified CIPC/ID copies, board-approved RMCP doc, proof of address, organogram, CO appointment letter. goAML submission is a human signatory act."
+  "notes": "2026-12-18: all six owner-required evidence items located in config/certification/regulatory/fic-registration-evidence/ - RMCP and MLCO appointment letter exist SIGNED. Caveat: MLCO ID is a photo of ID card; commissioner-of-oaths certification still required per index.json. goAML portal registration initiated electronically 2026-12-18 and parked at step 1 (Reporting entity) pending owner decision on Schedule 1 business-type classification: portal taxonomy (post-amendment) does not carry the cheat-sheet Item 12 label; nearest current matches are the S1I19 money/value transfer services categories, whose subtypes (bank agents / banks / authorised dealers / informal alternate MVTS) do not cleanly fit a non-bank non-authorised-dealer payment platform. Classification is a compliance decision - MLCO/owner to confirm. Portal session live at goweb.fic.gov.za; form not submitted. 2026-12-22: goAML production registration form completed end-to-end in browser (reportValid) - S1I23 Designated Clearing System Participant (Non-Bank); administrator Bryan Wayne Maiden, username bryan.maiden.korecollective; attachments uploaded: certified director ID copy + registrant authorisation letter (e-signed per owner authorisation 2026-12-22, letter at docs/bank-onboarding/goaml-registrant-authorisation-letter-unsigned.pdf; signed copy in ~/.goaml-uploads/). Portal captcha + final submit click are the owner's human attestation step - form parked at step 4 Preview and submit in the live browser session."
 }

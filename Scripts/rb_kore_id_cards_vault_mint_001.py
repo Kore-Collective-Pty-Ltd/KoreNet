@@ -109,6 +109,7 @@ SELECT v.[Balance], v.[IsLocked], v.[Currency], v.[DailyLimit], v.[PerTxLimit],
  WHERE v.[Id] COLLATE Latin1_General_100_BIN2 = ?
 """
 
+
 def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
     print(
         json.dumps(
@@ -206,13 +207,17 @@ def resolve_currency(parameters: dict[str, Any], correlation_id: str) -> str:
 
     proposal_path = REPO_ROOT / PROPOSAL_REF
     if not proposal_path.is_file():
-        fail(correlation_id, "provisioning proposal not found", proposalRef=PROPOSAL_REF)
+        fail(
+            correlation_id, "provisioning proposal not found", proposalRef=PROPOSAL_REF
+        )
     try:
         import yaml
 
         proposal = yaml.safe_load(proposal_path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - fail closed on unreadable proposal
-        fail(correlation_id, "provisioning proposal could not be parsed", error=str(exc))
+        fail(
+            correlation_id, "provisioning proposal could not be parsed", error=str(exc)
+        )
     declared = [
         entry
         for entry in (proposal or {}).get("operationalMapping", [])
@@ -294,7 +299,11 @@ def issue_koreid(correlation_id: str, vault_id: str):
             },
         )
     except Exception as exc:  # noqa: BLE001 - fail closed
-        fail(correlation_id, "KoreID gate failed — vault must not mint without receipt", error=str(exc))
+        fail(
+            correlation_id,
+            "KoreID gate failed — vault must not mint without receipt",
+            error=str(exc),
+        )
     return record.identity_id, record.evidence_path
 
 
@@ -313,8 +322,12 @@ def run() -> None:
             "connection string is not an Azure SQL connection string; PostgreSQL is retired",
         )
 
+    from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
     kore_tag = f"koreid:{KORE_ID}"
-    with closing(connect_sql(connection_string, correlation_id)) as connection, connection:
+    with closing(
+        connect_sql(connection_string, correlation_id)
+    ) as connection, connection:
         with connection.cursor() as cursor:
             cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cursor.execute(EXISTING_SQL, (VAULT_NAME, '"' + kore_tag + '"'))
@@ -375,6 +388,7 @@ def run() -> None:
                 "locked",
                 kore_tag,
             ]
+            require_autonomy(cursor, "kore_id_cards_vault_mint", dialect="mssql")
             cursor.execute(
                 INSERT_VAULT_SQL,
                 (

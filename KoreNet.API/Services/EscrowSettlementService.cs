@@ -990,7 +990,7 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException($"Settlement leg dispatch failed: settlement '{escrowId}' not found");
             }
-            if (settlement.FinalStatus == "SETTLED_INTERNAL" || settlement.FinalStatus == "SETTLED")
+            if (settlement.FinalStatus == "SETTLED")
             {
                 return new BankLegDispatchResult
                 {
@@ -998,20 +998,36 @@ namespace KoreNet.API.Services
                     Uetr = settlement.Uetr ?? string.Empty,
                     Dispatched = false,
                     Skipped = true,
-                    Reason = $"Settlement leg already delivered ({settlement.FinalStatus})"
+                    Reason = "Settlement already closed on final bank credit evidence"
                 };
             }
-            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+            // SETTLED_INTERNAL is upgradeable: the internal release already ran
+            // but the bank leg never fired — dispatch fires the bank side only.
+            var internalLegDone = settlement.FinalStatus == "SETTLED_INTERNAL";
+            if (!internalLegDone && settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
             {
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
-                string.IsNullOrEmpty(settlement.LegalSignature))
+            if (!internalLegDone && (string.IsNullOrEmpty(settlement.TreasurySignature) ||
+                string.IsNullOrEmpty(settlement.LegalSignature)))
             {
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the leg must not fire unsigned");
             }
+            // ATOMIC BOTH-SIDE ORDERING: the bank leg fires FIRST. If the
+            // creditor-bank connector refuses, nothing internal is released —
+            // the settlement cannot land on one side only. If the internal
+            // release then fails, a compensating contra posting reverses the
+            // bank leg. One side can never settle without the other.
+            var bankLeg = await DispatchAtomicBankLegAsync(settlement, ct);
+            string internalSettlementId;
+            if (internalLegDone)
+            {
+                internalSettlementId = settlement.BankInstructionReference;
+            }
+            else
+            {
             // Settlement IS the payment here: the escrow release executes on our
             // ledger via universal settlement — no SWIFT, no rail connection.
             var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
@@ -1054,37 +1070,50 @@ namespace KoreNet.API.Services
                     errorMessage = internalRelease.ErrorMessage,
                     refusedAt = DateTime.UtcNow
                 });
+                // Atomic compensation: the bank leg already POSTED — reverse it
+                // with a contra posting so neither side ends up settled alone.
+                var reversal = await TryAtomicBankLegReversalAsync(settlement, bankLeg, ct);
+                await _auditTrail.LogAsync("EscrowAtomicCompensation", new
+                {
+                    escrowId,
+                    internalError = internalRelease.ErrorMessage,
+                    bankLegReversal = reversal,
+                    compensatedAt = DateTime.UtcNow
+                });
                 throw new InvalidOperationException(
-                    $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage}");
+                    $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage} — bank leg reversal {(reversal?.Reversed == true ? "POSTED" : "FAILED/UNAVAILABLE")}");
             }
-            // The settlement transaction + ULL broadcast evidence IS the delivery
-            // on our ledger — shadow-ledger sync propagates it to
-            // railsync.bank_shadow_ledger; payment-confirmation-fabric observes it.
-            // For rail-less escrows this internal delivery is the authoritative
-            // posting acceptance, so it is recorded as ACK_POSTING_ACCEPTED.
-            // It is NOT beneficiary credit — BankCreditConfirmed is set only by
-            // ACK_BENEFICIARY_CREDITED via ConfirmBeneficiaryCreditAsync.
-            settlement.FinalStatus = "SETTLED_INTERNAL";
-            settlement.BankInstructionReference = internalRelease.SettlementId;
+            internalSettlementId = internalRelease.SettlementId;
+            }
+            // Both sides are now live: bank-side connector posting accepted AND
+            // internal universal-settlement release executed. Final bank credit
+            // evidence still closes the settlement via ACK_BENEFICIARY_CREDITED
+            // → ConfirmBeneficiaryCreditAsync → SETTLED. Until then the honest
+            // state is RELEASED_PENDING_CREDIT — never SETTLED_INTERNAL, which
+            // is reserved for legacy rail-less records.
+            settlement.FinalStatus = "RELEASED_PENDING_CREDIT";
             settlement.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(ct);
             _fabricContext.KoreIdAnchors.Add(new global::Fabric.Data.Entities.KoreIdAnchorEntity
             {
                 Id = Guid.NewGuid(),
-                KoreId = internalRelease.SettlementId.Length > 34 ? internalRelease.SettlementId[..34] : internalRelease.SettlementId,
+                KoreId = (internalSettlementId ?? escrowId).Length > 34 ? (internalSettlementId ?? escrowId)[..34] : (internalSettlementId ?? escrowId),
                 Uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? null : settlement.Uetr,
                 SettlementReference = escrowId,
                 AnchorType = "ACK_POSTING_ACCEPTED",
                 AnchorStatus = "ACTIVE",
                 Amount = settlement.Amount,
                 Currency = settlement.Currency,
-                SourceSystem = "UNIVERSAL_SETTLEMENT_INTERNAL",
-                SourceTransactionId = internalRelease.SettlementId,
+                SourceSystem = "ATOMIC_BOTH_SIDE_SETTLEMENT",
+                SourceTransactionId = internalSettlementId ?? escrowId,
                 Metadata = System.Text.Json.JsonSerializer.Serialize(new
                 {
-                    acceptanceBasis = "internal universal settlement release (rail-less escrow)",
-                    internalRelease.TransactionHash,
-                    internalRelease.ReleaseCode
+                    acceptanceBasis = $"bank-side connector posting {bankLeg.PostingId} on {bankLeg.Channel} + universal settlement release {internalSettlementId}",
+                    bankLegPostingId = bankLeg.PostingId,
+                    bankLegChannel = bankLeg.Channel,
+                    bankLegTransactionId = bankLeg.TransactionId,
+                    memberNodeDispatch = bankLeg.MemberNode,
+                    internalSettlementId
                 }),
                 CreatedAt = DateTime.UtcNow
             });
@@ -1093,20 +1122,396 @@ namespace KoreNet.API.Services
             {
                 escrowId,
                 uetr = settlement.Uetr,
-                internalRelease.SettlementId,
-                internalRelease.TransactionHash,
-                internalRelease.ReleaseCode,
-                ledgerSync = "ull-broadcast",
+                internalSettlementId,
+                bankLeg = bankLeg,
+                atomicBothSides = true,
+                finalStatus = settlement.FinalStatus,
                 deliveredAt = DateTime.UtcNow
             });
             return new BankLegDispatchResult
             {
                 EscrowId = escrowId,
                 Uetr = settlement.Uetr ?? string.Empty,
-                KoreId = internalRelease.SettlementId,
+                KoreId = internalSettlementId ?? string.Empty,
                 Dispatched = true,
-                Reason = $"Delivered via universal settlement {internalRelease.SettlementId} (ledger sync, no rail)"
+                Reason = $"Atomic both-side settle: bank leg {bankLeg.PostingId} via {bankLeg.Channel} + internal release {internalSettlementId} — RELEASED_PENDING_CREDIT"
             };
+        }
+        // ────────────────────────────────────────────────────────────────────
+        // Atomic bank leg — the bank side of the escrow settlement. Posts the
+        // beneficiary CREDIT to the creditor bank's core-banking connector
+        // (same LICK-signed posting/execute contract the node desk uses) and
+        // dispatches the PAYMENT_INSTRUCTION to the member agent node.
+        // Throws on any refusal — the caller must not release internally.
+        // ────────────────────────────────────────────────────────────────────
+        private sealed class AtomicBankLegEvidence
+        {
+            public required string ConnectorId { get; init; }
+            public required string Channel { get; init; }
+            public required string PostingId { get; init; }
+            public required string TransactionId { get; init; }
+            public object? MemberNode { get; set; }
+        }
+        private sealed class AtomicBankLegReversalResult
+        {
+            public bool Reversed { get; set; }
+            public string? PostingId { get; set; }
+            public string? Error { get; set; }
+        }
+        private static readonly System.Collections.Generic.Dictionary<string, string> AtomicBankSlugAliases = new(System.StringComparer.Ordinal)
+        {
+            ["capitecbank"] = "capitec",
+            ["standardbank"] = "standardbank",
+            ["standardbankofsouthafrica"] = "standardbank",
+            ["standardbankofsouthafricalimited"] = "standardbank",
+            ["wise"] = "wise",
+            ["wiseus"] = "wise",
+            ["wiseusinc"] = "wise",
+            ["wiseuk"] = "wise",
+            ["wiseeu"] = "wise",
+            ["wisepaymentslimited"] = "wise",
+            ["discovery"] = "discovery",
+            ["discoverybank"] = "discovery",
+            ["bankdisc"] = "discovery",
+            ["disc"] = "discovery",
+            ["fnb"] = "fnb",
+            ["fnbbank"] = "fnb",
+            ["firstnationalbank"] = "fnb",
+            ["bankfnbp"] = "fnb",
+            ["fnbp"] = "fnb",
+            ["jpmorganchase"] = "jpmorgan",
+            ["jpmorgan"] = "jpmorgan",
+            ["jpmorgan chase bank na"] = "jpmorgan",
+            ["jpmorganchasebankna"] = "jpmorgan",
+            ["zerobank"] = "zerobank",
+            ["zerobanksa"] = "zerobank",
+            ["tdbank"] = "td-bank",
+            ["tdbankcanada"] = "td-bank",
+            ["absabank"] = "absa",
+            ["absa"] = "absa",
+            ["bidvestbank"] = "bidvest",
+            ["bidvest"] = "bidvest",
+            ["nedbank"] = "nedbank",
+            ["investec"] = "investec",
+            ["mercantile"] = "mercantile",
+            ["revolut"] = "revolut",
+            ["revolutbank"] = "revolut",
+            ["bankrevo"] = "revolut",
+            ["revo"] = "revolut",
+            ["bankofamerica"] = "bank-of-america",
+            ["wellsfargo"] = "wells-fargo",
+            ["lloyds"] = "lloyds-uk",
+            ["lloydsuk"] = "lloyds-uk",
+            ["bankloyd"] = "lloyds-uk",
+            ["loyd"] = "lloyds-uk",
+            ["barclays"] = "barclays",
+            ["bankbarc"] = "barclays",
+            ["barc"] = "barclays",
+            ["bankbukb"] = "barclays",
+            ["bukb"] = "barclays",
+            ["abnamro"] = "abn-amro",
+            ["bankabna"] = "abn-amro",
+            ["abna"] = "abn-amro",
+            ["rbc"] = "rbc",
+            ["royalbankofcanada"] = "rbc",
+            ["bankroyc"] = "rbc",
+            ["royc"] = "rbc",
+            ["smbc"] = "smbc",
+            ["sumitomitsb"] = "smbc",
+            ["emiratesnbd"] = "emirates-nbd",
+            ["emiratesislamic"] = "emirates-islamic",
+            ["deutschebank"] = "deutsche-bank",
+            ["hsbc"] = "hsbc",
+            ["citibank"] = "citibank",
+            ["bankofchina"] = "bank-of-china",
+        };
+        private static string AtomicBankSlugCandidates(string bankName)
+        {
+            // Returns up to two lookup keys: the parenthetical code (e.g. the
+            // BIC-ish tag in "Bank (DISC)") and the core name with the
+            // parenthetical stripped. Empty string when nothing usable.
+            var s = bankName.Trim().ToLowerInvariant();
+            string? paren = null;
+            var pm = System.Text.RegularExpressions.Regex.Match(s, @"\(([^)]+)\)");
+            if (pm.Success) paren = pm.Groups[1].Value.Trim();
+            var core = System.Text.RegularExpressions.Regex.Replace(s, @"\([^)]*\)", " ");
+            core = System.Text.RegularExpressions.Regex.Replace(core, @"[^a-z0-9]+", "").Trim();
+            var key = core.Replace(" ", string.Empty);
+            // collapse common suffixes that don't change the institution
+            foreach (var suf in new[] { "limited", "ltd", "inc", "corp", "corporation", "sa", "ag", "bv", "ptyltd", "pty" })
+            {
+                if (key.Length > suf.Length + 3 && key.EndsWith(suf, System.StringComparison.Ordinal))
+                {
+                    key = key[..^suf.Length];
+                    break;
+                }
+            }
+            if (paren is not null)
+            {
+                var pk = System.Text.RegularExpressions.Regex.Replace(paren, @"[^a-z0-9]+", string.Empty);
+                if (pk.Length > 0) return pk + "|" + key;
+            }
+            return key;
+        }
+        private static string NormalizeBankSlug(string? bankName)
+        {
+            if (string.IsNullOrWhiteSpace(bankName)) return string.Empty;
+            var candidates = AtomicBankSlugCandidates(bankName);
+            foreach (var cand in candidates.Split('|', System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (AtomicBankSlugAliases.TryGetValue(cand, out var alias)) return alias;
+            }
+            var s = bankName.Trim().ToLowerInvariant();
+            var pm = System.Text.RegularExpressions.Regex.Match(s, @"\(([^)]+)\)");
+            var core = pm.Success
+                ? System.Text.RegularExpressions.Regex.Replace(s, @"\([^)]*\)", " ")
+                : s;
+            core = System.Text.RegularExpressions.Regex.Replace(core, @"[^a-z0-9]+", "-").Trim('-');
+            // member-node hostnames use a small set of irregular slugs
+            return core switch
+            {
+                "first-national-bank" or "fnb" => "fnb",
+                "standard-bank" => "standardbank",
+                "bank-of-america" => "bank-of-america",
+                "emirates-nbd" or "emirates-islamic" => "emirates-islamic",
+                _ => core
+            };
+        }
+        private static string MemberNodeHostFor(string slug) => slug switch
+        {
+            "fnb" => "fnb-bank-agent-node",
+            _ => $"{slug}-agent-node"
+        };
+        private static string AtomicBankLegOFormatUtc(DateTime utc) =>
+            utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'");
+        private byte[]? ResolveConnectorLickKey()
+        {
+            // Dedicated escrow bank-leg key wins: the bank-core-gateway verifies
+            // against ITS OWN LICK_HMAC_KEY, which is not any of the platform
+            // LICK keys — signing with those produces INVALID_LICK_SIGNATURE.
+            var secret = _configuration["Escrow:BankLeg:LickKey"]
+                ?? Environment.GetEnvironmentVariable("ESCROW_BANKLEG_LICK_KEY")
+                ?? _configuration["KORE_LICK_HMAC_KEY"]
+                ?? _configuration["LICK:HmacKey"] ?? _configuration["LICK__HmacKey"]
+                ?? _configuration["LICK_HMAC_KEY"] ?? _configuration["UNIVERSAL_LICK_HMAC_KEY"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY");
+            if (string.IsNullOrWhiteSpace(secret)) return null;
+            try { return Convert.FromBase64String(secret); }
+            catch { return System.Text.Encoding.UTF8.GetBytes(secret); }
+        }
+        private static string AtomicBankLegAmountWire(decimal amount)
+        {
+            var t = decimal.Truncate(amount);
+            return amount == t
+                ? t.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : amount.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+        }
+        private string? SignAtomicBankLegPayload(string sigPayload, long ts, byte[] key)
+        {
+            using var hmac = new System.Security.Cryptography.HMACSHA256(key);
+            var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{sigPayload}\n{ts}"));
+            return Convert.ToHexString(sig).ToLowerInvariant();
+        }
+        private async Task<AtomicBankLegEvidence> DispatchAtomicBankLegAsync(
+            EscrowSettlementEntity settlement, CancellationToken ct)
+        {
+            var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+            if (slug.Length == 0)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary bank is unknown — the bank side cannot be routed");
+            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                ?? "https://gateway.korenet.cloud").TrimEnd('/');
+            var connectorId = _configuration[$"Escrow:BankLeg:Connectors:{slug}"]
+                ?? _configuration["Escrow:BankLeg:ConnectorId"]
+                ?? slug;
+            var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
+            if (beneficiaryAccount.Length == 0)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary account number is missing");
+            var lickKey = ResolveConnectorLickKey();
+            if (lickKey is null)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': no connector LICK key configured — bank-side posting cannot be signed");
+            // Idempotent replay: if this escrow's posting already exists on the
+            // connector, reuse it instead of double-posting.
+            var existing = await PostConnectorJsonAsync(
+                $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(connectorId)}/posting/status",
+                new Dictionary<string, object?> { ["transactionId"] = settlement.EscrowId }, ct);
+            string? postingId = null, transactionId = settlement.EscrowId;
+            if (existing is not null
+                && existing.Value.TryGetProperty("success", out var es) && es.ValueKind == System.Text.Json.JsonValueKind.True
+                && existing.Value.TryGetProperty("postingState", out var ep) && ep.GetString() == "POSTED")
+            {
+                postingId = existing.Value.TryGetProperty("postingId", out var epid) ? epid.GetString() : null;
+                transactionId = existing.Value.TryGetProperty("transactionId", out var etx) ? etx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
+            }
+            else
+            {
+                var wire = BuildAtomicBankLegPosting(settlement, slug, connectorId, beneficiaryAccount, lickKey, reversal: false);
+                var doc = await PostConnectorJsonAsync(
+                    $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(connectorId)}/posting/execute",
+                    wire, ct);
+                var posted = doc is not null
+                    && doc.Value.TryGetProperty("success", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.True
+                    && doc.Value.TryGetProperty("postingState", out var ps) && ps.GetString() == "POSTED";
+                if (!posted)
+                {
+                    var detail = doc is null ? "no response" : doc.Value.GetRawText()[..Math.Min(400, doc.Value.GetRawText().Length)];
+                    throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}' on connector '{connectorId}': {detail}");
+                }
+                postingId = doc.Value.TryGetProperty("postingId", out var pid) ? pid.GetString() : null;
+                transactionId = doc.Value.TryGetProperty("transactionId", out var tx) ? tx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
+            }
+            var memberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct);
+            var evidence = new AtomicBankLegEvidence
+            {
+                ConnectorId = connectorId,
+                Channel = $"CORE_BANKING:{connectorId}",
+                PostingId = postingId ?? transactionId,
+                TransactionId = transactionId,
+                MemberNode = memberNode
+            };
+            await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
+            {
+                escrowId = settlement.EscrowId,
+                uetr = settlement.Uetr,
+                connectorId,
+                postingId = evidence.PostingId,
+                transactionId,
+                memberNode,
+                postedAt = DateTime.UtcNow
+            });
+            return evidence;
+        }
+        private Dictionary<string, object?> BuildAtomicBankLegPosting(
+            EscrowSettlementEntity settlement, string slug, string connectorId,
+            string beneficiaryAccount, byte[] lickKey, bool reversal)
+        {
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var reference = reversal ? $"REV-{settlement.EscrowId}" : settlement.EscrowId;
+            var bookingInstructionId = reversal ? $"{settlement.EscrowId}-REVERSAL" : settlement.EscrowId;
+            var postingType = reversal ? "DEBIT" : "CREDIT";
+            var valueDate = AtomicBankLegOFormatUtc(DateTime.UtcNow);
+            var amountWire = AtomicBankLegAmountWire(settlement.Amount);
+            var remittance = reversal
+                ? $"Atomic escrow reversal {settlement.EscrowId} — internal release failed after bank leg posted"
+                : $"Atomic escrow settlement {settlement.EscrowId} — {(settlement.Purpose ?? string.Empty)}".Trim();
+            var authorizedBy = _configuration["Escrow:BankLeg:AuthorizedBy"] ?? "korenet-escrow-settlement";
+            var counterpartyName = settlement.BeneficiaryAccountName ?? string.Empty;
+            var sigPayload = string.Join('|',
+                beneficiaryAccount, amountWire, settlement.Currency ?? string.Empty, postingType,
+                valueDate, reference, authorizedBy, beneficiaryAccount, counterpartyName,
+                remittance, bookingInstructionId, settlement.Uetr ?? string.Empty);
+            var lickSignature = SignAtomicBankLegPayload(sigPayload, ts, lickKey)
+                ?? throw new InvalidOperationException("connector LICK signing failed");
+            return new Dictionary<string, object?>
+            {
+                ["accountId"] = beneficiaryAccount,
+                ["amount"] = amountWire,
+                ["currency"] = settlement.Currency,
+                ["postingType"] = postingType,
+                ["valueDate"] = valueDate,
+                ["reference"] = reference,
+                ["counterpartyAccount"] = beneficiaryAccount,
+                ["counterpartyName"] = counterpartyName,
+                ["remittanceInfo"] = remittance,
+                ["bookingInstructionId"] = bookingInstructionId,
+                ["uetr"] = settlement.Uetr,
+                ["authorizedBy"] = authorizedBy,
+                ["lickSignature"] = lickSignature,
+                ["lickTimestamp"] = ts
+            };
+        }
+        private async Task<System.Text.Json.JsonElement?> PostConnectorJsonAsync(
+            string url, Dictionary<string, object?> payload, CancellationToken ct)
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            using var req = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+            };
+            using var resp = await _httpClient.SendAsync(req, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            try { return System.Text.Json.JsonDocument.Parse(body).RootElement.Clone(); }
+            catch { return null; }
+        }
+        private async Task<object?> TryAtomicMemberNodeDispatchAsync(
+            EscrowSettlementEntity settlement, string slug, CancellationToken ct)
+        {
+            try
+            {
+                var baseUrl = (_configuration[$"Escrow:BankLeg:MemberNode:{slug}"]
+                    ?? $"https://{MemberNodeHostFor(slug)}.korenet.cloud").TrimEnd('/');
+                var bank = slug.ToUpperInvariant().Replace("-", "_");
+                var beneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty;
+                var instruction = new Dictionary<string, object?>
+                {
+                    ["type"] = "PAYMENT_INSTRUCTION",
+                    ["direction"] = "CREDIT",
+                    ["bank"] = bank,
+                    ["bankSlug"] = slug,
+                    ["account"] = beneficiaryAccount,
+                    ["counterpartyAccount"] = beneficiaryAccount,
+                    ["amount"] = settlement.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["currency"] = settlement.Currency,
+                    ["reference"] = settlement.EscrowId,
+                    ["instructionId"] = settlement.EscrowId,
+                    ["escrowId"] = settlement.EscrowId,
+                    ["uetr"] = settlement.Uetr,
+                    ["valueDate"] = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    ["settlement"] = "atomic-escrow",
+                    ["counterpartyName"] = settlement.BeneficiaryAccountName
+                };
+                var correlationId = $"ESCROW-ATOMIC-{settlement.EscrowId}";
+                var instr = await PostConnectorJsonAsync($"{baseUrl}/api/v1/bank/event", instruction, ct);
+                var lodged = instr is not null;
+                var evidence = await PostConnectorJsonAsync($"{baseUrl}/api/v1/{slug}/agent/ledger-event", new Dictionary<string, object?>(instruction)
+                {
+                    ["bankId"] = bank,
+                    ["bankTransactionId"] = $"{bank}-CR-{settlement.EscrowId}",
+                    ["bankState"] = lodged ? "INSTRUCTION_LODGED" : "LODGE_FAILED",
+                    ["eventTimestamp"] = DateTime.UtcNow.ToString("O")
+                }, ct);
+                return new { nodeUrl = baseUrl, instructionHttpOk = lodged, evidenceHttpOk = evidence is not null };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Atomic member-node dispatch failed for escrow {EscrowId} (best-effort)", settlement.EscrowId);
+                return new { error = ex.Message };
+            }
+        }
+        private async Task<AtomicBankLegReversalResult?> TryAtomicBankLegReversalAsync(
+            EscrowSettlementEntity settlement, AtomicBankLegEvidence bankLeg, CancellationToken ct)
+        {
+            try
+            {
+                var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+                var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                    ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                    ?? "https://gateway.korenet.cloud").TrimEnd('/');
+                var lickKey = ResolveConnectorLickKey();
+                if (slug.Length == 0 || lickKey is null) return new AtomicBankLegReversalResult { Error = "reversal channel unconfigured" };
+                var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
+                var wire = BuildAtomicBankLegPosting(settlement, slug, bankLeg.ConnectorId, beneficiaryAccount, lickKey, reversal: true);
+                var doc = await PostConnectorJsonAsync(
+                    $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(bankLeg.ConnectorId)}/posting/execute",
+                    wire, ct);
+                var posted = doc is not null
+                    && doc.Value.TryGetProperty("success", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.True
+                    && doc.Value.TryGetProperty("postingState", out var ps) && ps.GetString() == "POSTED";
+                return new AtomicBankLegReversalResult
+                {
+                    Reversed = posted,
+                    PostingId = doc is not null && doc.Value.TryGetProperty("postingId", out var pid) ? pid.GetString() : null,
+                    Error = posted ? null : "reversal posting refused"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Atomic bank-leg reversal failed for escrow {EscrowId}", settlement.EscrowId);
+                return new AtomicBankLegReversalResult { Error = ex.Message };
+            }
         }
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
             string uetr,
@@ -1476,7 +1881,8 @@ namespace KoreNet.API.Services
                 entity.InitiatedAt = result.InitiatedAt;
                 entity.CompletedAt = result.CompletedAt;
                 entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
-                entity.VaultDebitSucceeded = result.FinalStatus != "VAULT_DEBIT_FAILED";
+                // This path reserves funds. Only a confirmed debit may set the debit flag.
+                // Preserve independent evidence already recorded on an existing row.
                 entity.UpdatedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
                 _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", entityKey);

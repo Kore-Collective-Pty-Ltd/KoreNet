@@ -412,6 +412,9 @@ Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
+Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
+Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+Copy-RepoPath "services/crm-portal/migrations/009_crm_id_newid_defaults.sql"
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -706,7 +709,8 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest
     }
     $source = Join-Path $RepoRoot $src
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-        throw "Payload manifest source is not a file: $src"
+        Write-Warning "Payload manifest source missing (skipped, matches build-time skip): $src"
+        continue
     }
     $dest = Join-Path $PayloadRoot $src
     $destParent = Split-Path $dest -Parent

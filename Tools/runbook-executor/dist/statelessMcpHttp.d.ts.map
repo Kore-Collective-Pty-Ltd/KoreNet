@@ -1,0 +1,1 @@
+{"version":3,"file":"statelessMcpHttp.d.ts","sourceRoot":"","sources":["../src/statelessMcpHttp.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,SAAS,EAAE,MAAM,yCAAyC,CAAC;AAEzE,OAAO,KAAK,EAAE,OAAO,EAAE,QAAQ,EAAE,MAAM,SAAS,CAAC;AAEjD,wBAAsB,6BAA6B,CACjD,YAAY,EAAE,MAAM,SAAS,EAC7B,GAAG,EAAE,OAAO,EACZ,GAAG,EAAE,QAAQ,GACZ,OAAO,CAAC,IAAI,CAAC,CAqBf"}

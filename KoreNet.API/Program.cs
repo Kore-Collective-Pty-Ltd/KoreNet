@@ -386,7 +386,6 @@ builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options
 });
 builder.Services.AddApplicationInsightsTelemetry();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService, global::Common.Fabric.Security.LickKeyService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
@@ -729,6 +728,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService,
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CanonicalAtomicSettlementService, CanonicalAtomicSettlementImplementation>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddHttpClient("SettlementGateway", client =>
@@ -1543,6 +1543,19 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var ledgerOpts = new KoreChainOptions();
+    cfg.GetSection("KoreChain").Bind(ledgerOpts);
+    return ledgerOpts;
+});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient<global::KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, global::KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -2064,6 +2077,7 @@ builder.Services.AddScoped<KoreNet.API.Services.Integration.IKoreBridgeCrossChai
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainLockRelayerService, KoreNet.API.Services.KoreChain.KoreChainLockRelayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainControllerRelocateService, KoreNet.API.Services.KoreChain.KoreChainControllerRelocateService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainCrossChainOrchestrator, KoreNet.API.Services.KoreChain.KoreChainCrossChainOrchestrator>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 // Real on-chain anchoring for EconomicFinalityService; absent this, anchoring fails closed.
 builder.Services.AddScoped<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter, KoreNet.API.Services.KoreChain.KoreChainAnchorSubmitter>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlockchainAtomicSwapService, KoreNet.API.Services.BlockchainAtomicSwapService>();
@@ -2671,6 +2685,21 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.ReportingService>(
 builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>();
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
+{
+    // Per-agent validation repair (2026-12-22): map signerId (botId GUID) to the
+    // agent's vault secret name via the fleet registry so per-agent LICK
+    // signatures can actually validate over HTTP. Unknown signers resolve null.
+    var registry = sp.GetService<KoreNet.API.Services.Fleet.IFleetRegistry>();
+    Func<string, string?> resolver = signerId =>
+    {
+        var agent = registry?.Agents.FirstOrDefault(a =>
+            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
+        return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
+    };
+    var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
+    return new global::Common.Fabric.Security.LickKeyService(eventHub, resolver);
+});
 // Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
 // the other root dependencies these services need, so it is the host that opts in.
 builder.Services.AddSurvivableFinancialOS();
@@ -3497,7 +3526,8 @@ app.Use(async (context, next) =>
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault()
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
-    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault()
+        ?? context.Request.Headers["x-lick-agent"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.

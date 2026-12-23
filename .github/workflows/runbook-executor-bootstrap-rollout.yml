@@ -484,11 +484,20 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-payment-response-v14-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-card-manager-graph-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          for deployment in msteams-notification payment-confirmation-ledger-bridge; do
+            for verb in get watch patch; do
+              test "$(kubectl auth can-i "${verb}" "deployment/${deployment}" --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+            done
+          done
+          test "$(kubectl auth can-i get configmap/teams-eventbus-channels --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n ${NAMESPACE})" = "yes"
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml
+          test "$(kubectl auth can-i "get statefulsets/ncd-portal" --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i get deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i patch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i watch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"

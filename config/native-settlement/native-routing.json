@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "definitions": [
+    {
+      "id": "USETTL",
+      "kind": "network",
+      "aliases": ["USETTLE"],
+      "binding": "USETTL",
+      "scope": "MEMBER_LEDGER_ONLY",
+      "enabled": true
+    },
+    {
+      "id": "UNIVERSAL_SETTLEMENT",
+      "kind": "pipeline",
+      "aliases": [],
+      "binding": "universal-settlement",
+      "scope": "MEMBER_LEDGER_ONLY",
+      "enabled": true
+    },
+    {
+      "id": "UNIFIED_SETTLEMENT",
+      "kind": "engine",
+      "aliases": ["UNIFIED"],
+      "binding": "unified",
+      "scope": "MEMBER_LEDGER_ONLY",
+      "enabled": true
+    }
+  ],
+  "allowedCombinations": [
+    {
+      "network": "USETTL",
+      "pipeline": "UNIVERSAL_SETTLEMENT",
+      "engine": "UNIFIED_SETTLEMENT",
+      "mode": "unified"
+    }
+  ]
+}

@@ -1,3 +1,9 @@
+# Current package migration notice
+
+The canonical private gateway endpoint for this package is `https://mcp-sovereign.korenet.cloud/mcp`. The restored `.app.json`, `.mcp.json` and `mcp.json` are the current stored private release declarations; the separate Gateway remains the canonical service. The older Entra-edge endpoint and scope references in the historical material below are not current configuration instructions. Host-level independent authentication and tool discovery still require verification; repository packaging does not publish or activate the plugin.
+
+---
+
 # KoreNet Sovereign Intelligence — 0.20.5
 
 Connection declarations are mapped in capability-status.json and explained in CONNECTION_SETUP.md. Sovereign Gateway OAuth replaces the former edge configuration. The duplicate OAuth MCP entry is removed. Direct service endpoints are configured separately where source evidence exists; module-only aliases remain on the gateway.

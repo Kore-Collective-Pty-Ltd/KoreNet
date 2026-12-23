@@ -494,3 +494,6 @@ config/*
 !config/krpt/**
 !config/vaults/
 !config/vaults/**
+
+# stray execution worktrees — never build inputs
+kn-*

@@ -51,7 +51,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 from zipfile import ZipFile
 
-from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.routing import APIRoute
@@ -18747,12 +18747,22 @@ async def api_request_logger_dashboard():
     return api_request_logger.get_dashboard()
 
 
-@app.get("/api/v1/payment-links/dashboard")
+# Payment-link creation and management visibility are merchant-side,
+# money-movement-adjacent surfaces and must never be served without an
+# authenticated, permission-checked principal. No payer redemption route is
+# implemented on this API surface.
+_paylink_auth = app.state.auth_middleware
+
+_PAYLINK_READ_DEPS = [Depends(_paylink_auth.require_permission("payment:read"))]
+_PAYLINK_WRITE_DEPS = [Depends(_paylink_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/payment-links/dashboard", dependencies=_PAYLINK_READ_DEPS)
 async def payment_links_dashboard():
     return payment_link_mgr.get_dashboard()
 
 
-@app.post("/api/v1/payment-links")
+@app.post("/api/v1/payment-links", dependencies=_PAYLINK_WRITE_DEPS)
 async def create_payment_link(request: Request):
     body = await request.json()
     link = payment_link_mgr.create_link(
@@ -74162,13 +74172,23 @@ def sovereign_uetr_dashboard():
     return _sovereign_uetr_tracker.get_dashboard()
 
 
-@app.get("/sovereign/ledger")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. Sovereign ledger and
+# pipeline surfaces expose treasury/payment orchestration and must never be
+# served without an authenticated, permission-checked principal.
+_sov_auth = app.state.auth_middleware
+
+_SOV_READ_DEPS = [Depends(_sov_auth.require_permission("payment:read"))]
+_SOV_WRITE_DEPS = [Depends(_sov_auth.require_permission("payment:create"))]
+
+
+@app.get("/sovereign/ledger", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger():
     """List all ledger entries — immutable, globally synced."""
     return [e.to_dict() for e in _sovereign_ledger_sync.list_all()]
 
 
-@app.get("/sovereign/ledger/{country_iso2}")
+@app.get("/sovereign/ledger/{country_iso2}", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger_by_country(country_iso2: str):
     """Get ledger entries for a specific country."""
     return [
@@ -74177,25 +74197,25 @@ def sovereign_ledger_by_country(country_iso2: str):
     ]
 
 
-@app.post("/sovereign/ledger/sync")
+@app.post("/sovereign/ledger/sync", dependencies=_SOV_WRITE_DEPS)
 def sovereign_ledger_sync():
     """Trigger global ledger synchronization."""
     return _sovereign_ledger_sync.sync_all()
 
 
-@app.get("/sovereign/ledger-dashboard")
+@app.get("/sovereign/ledger-dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_ledger_dashboard():
     """Get global ledger sync dashboard."""
     return _sovereign_ledger_sync.get_dashboard()
 
 
-@app.get("/sovereign/broadcasts")
+@app.get("/sovereign/broadcasts", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcasts():
     """List all broadcast messages."""
     return [b.to_dict() for b in _sovereign_broadcast_engine.list_all()]
 
 
-@app.get("/sovereign/broadcasts/{country_iso2}")
+@app.get("/sovereign/broadcasts/{country_iso2}", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcasts_by_country(country_iso2: str):
     """Get broadcasts for a specific country."""
     return [
@@ -74204,85 +74224,85 @@ def sovereign_broadcasts_by_country(country_iso2: str):
     ]
 
 
-@app.get("/sovereign/broadcast-dashboard")
+@app.get("/sovereign/broadcast-dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_broadcast_dashboard():
     """Get broadcast engine dashboard."""
     return _sovereign_broadcast_engine.get_dashboard()
 
 
-@app.post("/sovereign/pipeline/run")
+@app.post("/sovereign/pipeline/run", dependencies=_SOV_WRITE_DEPS)
 def sovereign_pipeline_run():
     """Run the full Africa orchestration pipeline (all 11 phases)."""
     return _africa_pipeline.run_full_pipeline()
 
 
-@app.get("/sovereign/pipeline/dashboard")
+@app.get("/sovereign/pipeline/dashboard", dependencies=_SOV_READ_DEPS)
 def sovereign_pipeline_dashboard():
     """Get Africa orchestration pipeline dashboard."""
     return _africa_pipeline.get_dashboard()
 
 
-@app.post("/sovereign/pipeline/pre-genesis")
+@app.post("/sovereign/pipeline/pre-genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_pre_genesis():
     """Run Pre-Genesis phase only."""
     return _africa_pipeline.pre_genesis.run()
 
 
-@app.post("/sovereign/pipeline/genesis")
+@app.post("/sovereign/pipeline/genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_genesis():
     """Run Genesis phase for Africa."""
     return _africa_pipeline.genesis.run()
 
 
-@app.post("/sovereign/pipeline/global-sync")
+@app.post("/sovereign/pipeline/global-sync", dependencies=_SOV_WRITE_DEPS)
 def sovereign_global_sync():
     """Run Global Merge & Sync Orchestrator."""
     return _africa_pipeline.global_sync.run()
 
 
-@app.post("/sovereign/pipeline/post-genesis")
+@app.post("/sovereign/pipeline/post-genesis", dependencies=_SOV_WRITE_DEPS)
 def sovereign_post_genesis():
     """Run Post-Genesis phase."""
     return _africa_pipeline.post_genesis.run()
 
 
-@app.post("/sovereign/pipeline/omnivision")
+@app.post("/sovereign/pipeline/omnivision", dependencies=_SOV_WRITE_DEPS)
 def sovereign_omnivision():
     """Activate OmniVision GodMode."""
     return _africa_pipeline.omnivision.activate()
 
 
-@app.post("/sovereign/pipeline/celestial-release")
+@app.post("/sovereign/pipeline/celestial-release", dependencies=_SOV_WRITE_DEPS)
 def sovereign_celestial_release():
     """Execute Celestial Genesis Global Release."""
     return _africa_pipeline.celestial.release()
 
 
-@app.post("/sovereign/pipeline/repair")
+@app.post("/sovereign/pipeline/repair", dependencies=_SOV_WRITE_DEPS)
 def sovereign_repair():
     """Run Repair All."""
     return _africa_pipeline.repair.repair_all()
 
 
-@app.post("/sovereign/pipeline/remediate-sweep")
+@app.post("/sovereign/pipeline/remediate-sweep", dependencies=_SOV_WRITE_DEPS)
 def sovereign_remediate_sweep():
     """Run Remediate All & Sweep."""
     return _africa_pipeline.remediation.remediate_and_sweep()
 
 
-@app.post("/sovereign/pipeline/force-local-post")
+@app.post("/sovereign/pipeline/force-local-post", dependencies=_SOV_WRITE_DEPS)
 def sovereign_force_local_post():
     """Force Local Post for all nations."""
     return _africa_pipeline.local_post.force_local_post()
 
 
-@app.post("/sovereign/pipeline/bank-slips-gfo")
+@app.post("/sovereign/pipeline/bank-slips-gfo", dependencies=_SOV_WRITE_DEPS)
 def sovereign_bank_slips_gfo():
     """Generate Bank Request Slips & GFO confirmations."""
     return _africa_pipeline.bank_slips.generate_all()
 
 
-@app.post("/sovereign/pipeline/account-orchestrator")
+@app.post("/sovereign/pipeline/account-orchestrator", dependencies=_SOV_WRITE_DEPS)
 def sovereign_account_orchestrator():
     """Run Account Orchestrator — ensure all accounts registered, activated, node-connected."""
     return _africa_pipeline.account_orch.orchestrate()
@@ -74393,38 +74413,48 @@ def _get_kors():
     return _kors
 
 
-@app.get("/api/v1/kors/dashboard")
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. Kors enforcement
+# surfaces command sovereign enforcement / settlement finality — they must
+# never be served without an authenticated, permission-checked principal.
+_kors_auth = app.state.auth_middleware
+
+_KORS_READ_DEPS = [Depends(_kors_auth.require_permission("payment:read"))]
+_KORS_WRITE_DEPS = [Depends(_kors_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/kors/dashboard", dependencies=_KORS_READ_DEPS)
 async def kors_autonomous_dashboard():
     """Kors dashboard — sovereign enforcement engine."""
     return _get_kors().get_dashboard()
 
 
-@app.post("/api/v1/kors/enforce-settlement")
+@app.post("/api/v1/kors/enforce-settlement", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_settlement(payload: dict = {}):
     """Enforce settlement finality."""
     country_iso2 = payload.get("country_iso2", "")
     return _get_kors().enforce_settlement_finality(country_iso2)
 
 
-@app.post("/api/v1/kors/enforce-lock-in")
+@app.post("/api/v1/kors/enforce-lock-in", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_lock_in():
     """Enforce immutable lock-in across all 54 nations."""
     return _get_kors().enforce_immutable_lock_in()
 
 
-@app.post("/api/v1/kors/compliance-sweep")
+@app.post("/api/v1/kors/compliance-sweep", dependencies=_KORS_WRITE_DEPS)
 async def kors_compliance_sweep():
     """Run compliance sweep across all 54 nations."""
     return _get_kors().run_compliance_sweep()
 
 
-@app.post("/api/v1/kors/enforce-sovereignty")
+@app.post("/api/v1/kors/enforce-sovereignty", dependencies=_KORS_WRITE_DEPS)
 async def kors_enforce_sovereignty():
     """Enforce sovereignty across all 54 nations."""
     return _get_kors().enforce_sovereignty()
 
 
-@app.get("/api/v1/kors/enforcement-nodes")
+@app.get("/api/v1/kors/enforcement-nodes", dependencies=_KORS_READ_DEPS)
 async def kors_enforcement_nodes():
     """List all enforcement nodes."""
     return _get_kors().list_enforcement_nodes()
@@ -77783,49 +77813,337 @@ def _get_sa_topology():
     return _sa_topology
 
 
-@app.get("/api/v1/sa-topology/dashboard")
+@app.get(
+    "/api/v1/sql/schemas",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def sql_schemas():
+    """List non-system Azure SQL (KoreNetProd) schemas via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql_listSchemas``.
+    """
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("sql-mcp"),
+            "sql_listSchemas",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schemas": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("sql", "INFRA_SQL_SCHEMAS_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"SQL schemas failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get(
+    "/api/v1/sql/tables",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
+    """List Azure SQL tables and views within a schema via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql_listTables``; ``schema`` defaults
+    to ``dbo``.
+    """
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("sql-mcp"),
+            "sql_listTables",
+            {"schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schema": schema, "tables": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("sql", "INFRA_SQL_TABLES_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"SQL tables failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get(
+    "/api/v1/sql/table",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def sql_describe(
+    table: str = Query(..., min_length=1),
+    schema: str = Query(default="dbo", min_length=1),
+):
+    """Describe an Azure SQL table (columns + indexes) via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql_describeTable``; ``schema``
+    defaults to ``dbo``.
+    """
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("sql-mcp"),
+            "sql_describeTable",
+            {"table": table, "schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {
+            "correlationId": correlation_id,
+            "schema": schema,
+            "table": table,
+            "definition": result,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("sql", "INFRA_SQL_DESCRIBE_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"SQL describe failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post(
+    "/api/v1/sql/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query on Azure SQL via sql-mcp.
+
+    READ-ONLY. Calls the canonical sql-mcp tool ``sql_query``. Body: ``sql``
+    (or ``query``), optional ``params`` (ordered array), ``maxRows`` (clamped
+    to 1..1000, default 100) and ``correlationId``. No DDL/DML/stored
+    procedures — sql-mcp enforces this server-side.
+    """
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    sql = payload.get("sql") or payload.get("query")
+    if not sql:
+        raise HTTPException(status_code=400, detail="sql is required")
+    max_rows = int(payload.get("maxRows", 100))
+    max_rows = max(1, min(max_rows, 1000))
+    params = payload.get("params") or []
+    try:
+        result = _mcp_call(
+            _mcp_url_for("sql-mcp"),
+            "sql_query",
+            {
+                "sql": sql,
+                "params": params,
+                "maxRows": max_rows,
+                "correlationId": correlation_id,
+            },
+            correlation_id,
+            timeout=30,
+        )
+        return {"correlationId": correlation_id, "rows": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("sql", "INFRA_SQL_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"SQL query failed. Error published: {exc}"
+        ) from exc
+
+
+# ── postgres/* — DEPRECATED compatibility aliases for sql/* ──────────
+# Published Teams app packages still call /api/v1/postgres/* until they are
+# republished with the listSql*/describeSqlTable/runSqlQuery operations. The
+# aliases are hidden from OpenAPI, keep the same plugin auth, delegate to the
+# sql/* handlers and advertise the successor route via Deprecation + Link.
+_LEGACY_PG_DEFAULT_SCHEMA = "public"
+_SQL_DEFAULT_SCHEMA = "dbo"
+
+
+def _legacy_pg_schema_to_sql(schema: str) -> str:
+    """Map exactly the legacy PostgreSQL default schema ``public`` to ``dbo``.
+
+    ``public`` does not exist on Azure SQL; every other value passes through
+    unchanged (no other input rewriting).
+    """
+    if schema == _LEGACY_PG_DEFAULT_SCHEMA:
+        return _SQL_DEFAULT_SCHEMA
+    return schema
+
+
+def _deprecation_headers(successor_path: str) -> Dict[str, str]:
+    return {
+        "Deprecation": "true",
+        "Link": f'<{successor_path}>; rel="successor-version"',
+    }
+
+
+async def _delegate_deprecated_alias(
+    response: Response, successor_path: str, handler_call: Any
+) -> Any:
+    """Await a sql/* handler, stamping deprecation headers on success and error."""
+    headers = _deprecation_headers(successor_path)
+    try:
+        result = await handler_call
+    except HTTPException as exc:
+        exc.headers = {**(exc.headers or {}), **headers}
+        raise
+    response.headers.update(headers)
+    return result
+
+
+@app.get(
+    "/api/v1/postgres/schemas",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_schemas(response: Response):
+    """DEPRECATED alias of ``GET /api/v1/sql/schemas`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_schemas`; responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response, "/api/v1/sql/schemas", sql_schemas()
+    )
+
+
+@app.get(
+    "/api/v1/postgres/tables",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_tables(
+    response: Response,
+    schema: str = Query(default=_SQL_DEFAULT_SCHEMA, min_length=1),
+):
+    """DEPRECATED alias of ``GET /api/v1/sql/tables`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_tables`. The legacy PostgreSQL default
+    schema ``public`` (absent on Azure SQL) is mapped to ``dbo``; the effective
+    schema is returned in the response ``schema`` field. Responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response,
+        "/api/v1/sql/tables",
+        sql_tables(schema=_legacy_pg_schema_to_sql(schema)),
+    )
+
+
+@app.get(
+    "/api/v1/postgres/table",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_describe(
+    response: Response,
+    table: str = Query(..., min_length=1),
+    schema: str = Query(default=_SQL_DEFAULT_SCHEMA, min_length=1),
+):
+    """DEPRECATED alias of ``GET /api/v1/sql/table`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_describe`. The legacy PostgreSQL
+    default schema ``public`` (absent on Azure SQL) is mapped to ``dbo``; the
+    effective schema is returned in the response ``schema`` field. Responds
+    with ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response,
+        "/api/v1/sql/table",
+        sql_describe(table=table, schema=_legacy_pg_schema_to_sql(schema)),
+    )
+
+
+@app.post(
+    "/api/v1/postgres/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_query_route(
+    response: Response, payload: Dict[str, Any] = Body(default_factory=dict)
+):
+    """DEPRECATED alias of ``POST /api/v1/sql/query`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_query_route` with the body unchanged
+    (no SQL rewriting — queries must be T-SQL). Responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response, "/api/v1/sql/query", sql_query_route(payload)
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════
+# SA Bank Topology Deployer — Deploy, Hydrate, Sync Ledgers, ULL Broadcast
+# ═══════════════════════════════════════════════════════════════════
+_sa_topology = None
+
+
+def _get_sa_topology():
+    global _sa_topology
+    if _sa_topology is None:
+        from korenet_infrastructure.sovereign.sa_bank_topology import (
+            SABankTopologyDeployer,
+        )
+
+        _sa_topology = SABankTopologyDeployer()
+    return _sa_topology
+
+
+# Module-level endpoints are defined after ``app = create_app()`` executes, so
+# the auth middleware is already bound on ``app.state``. SA topology surfaces
+# orchestrate infrastructure deployment, vault hydration, and ledger
+# synchronisation across all 18 SA banks; they must never be served without an
+# authenticated, permission-checked principal.
+_satop_auth = app.state.auth_middleware
+
+_SATOP_READ_DEPS = [Depends(_satop_auth.require_permission("payment:read"))]
+_SATOP_WRITE_DEPS = [Depends(_satop_auth.require_permission("payment:create"))]
+
+
+@app.get("/api/v1/sa-topology/dashboard", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_dashboard():
     """SA Bank Topology Deployer dashboard."""
     return _get_sa_topology().get_dashboard()
 
 
-@app.post("/api/v1/sa-topology/deploy")
+@app.post("/api/v1/sa-topology/deploy", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_deploy():
     """Deploy topology to all 18 SA banks."""
     return _get_sa_topology().deploy_topology()
 
 
-@app.post("/api/v1/sa-topology/hydrate")
+@app.post("/api/v1/sa-topology/hydrate", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_hydrate():
     """Hydrate all SA bank vaults."""
     return _get_sa_topology().hydrate_all()
 
 
-@app.post("/api/v1/sa-topology/sync-ledgers")
+@app.post("/api/v1/sa-topology/sync-ledgers", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_sync_ledgers():
     """Sync and merge all ledgers and subledgers."""
     return _get_sa_topology().sync_all_ledgers()
 
 
-@app.post("/api/v1/sa-topology/broadcast-ull")
+@app.post("/api/v1/sa-topology/broadcast-ull", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_broadcast_ull():
     """Broadcast over ULL (Ultra Low Latency)."""
     return _get_sa_topology().broadcast_over_ull()
 
 
-@app.post("/api/v1/sa-topology/execute-full")
+@app.post("/api/v1/sa-topology/execute-full", dependencies=_SATOP_WRITE_DEPS)
 async def sa_topology_execute_full():
     """Execute full pipeline: deploy → hydrate → sync → broadcast."""
     return _get_sa_topology().execute_full_pipeline()
 
 
-@app.get("/api/v1/sa-topology/nodes")
+@app.get("/api/v1/sa-topology/nodes", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_list_nodes():
     """List all topology nodes."""
     return [n.to_dict() for n in _get_sa_topology().list_nodes()]
 
 
-@app.get("/api/v1/sa-topology/node/{bank_key}")
+@app.get("/api/v1/sa-topology/node/{bank_key}", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_get_node(bank_key: str):
     """Get a specific topology node."""
     node = _get_sa_topology().get_node(bank_key)
@@ -77834,21 +78152,21 @@ async def sa_topology_get_node(bank_key: str):
     return node.to_dict()
 
 
-@app.get("/api/v1/sa-topology/ledger-entries")
+@app.get("/api/v1/sa-topology/ledger-entries", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_ledger_entries(bank_key: str = ""):
     """List ledger entries, optionally filtered by bank."""
     entries = _get_sa_topology().list_ledger_entries(bank_key if bank_key else None)
     return [e.to_dict() for e in entries]
 
 
-@app.get("/api/v1/sa-topology/subledger-entries")
+@app.get("/api/v1/sa-topology/subledger-entries", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_subledger_entries(bank_key: str = ""):
     """List subledger entries, optionally filtered by bank."""
     entries = _get_sa_topology().list_subledger_entries(bank_key if bank_key else None)
     return [e.to_dict() for e in entries]
 
 
-@app.get("/api/v1/sa-topology/ull-broadcasts")
+@app.get("/api/v1/sa-topology/ull-broadcasts", dependencies=_SATOP_READ_DEPS)
 async def sa_topology_ull_broadcasts():
     """List all ULL broadcasts."""
     return [b.to_dict() for b in _get_sa_topology().list_ull_broadcasts()]

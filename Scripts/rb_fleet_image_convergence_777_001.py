@@ -53,8 +53,8 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
     )
 
 
-def run(args: list[str], timeout: int = 300) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+def run(args: list[str], timeout: int = 300, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, input=stdin)
 
 
 def repo_of(image: str) -> str | None:
@@ -96,6 +96,62 @@ def pod_digests(deploy: dict[str, Any]) -> set[str]:
             if "@sha256:" in image_id:
                 digests.add(image_id.split("@", 1)[1])
     return digests
+
+
+CHECKPOINT_NS = "korenet-copilot"
+TERMINAL_STATES = {"converged", "rolled-back", "failed-set-image"}
+
+
+def checkpoint_name(parameters: dict[str, Any], manifest_sha: str) -> str:
+    key_obj = {
+        "o": parameters.get("batchOffset"),
+        "s": parameters.get("batchSize"),
+        "x": sorted(parameters.get("excludeDeployments") or []),
+        "m": manifest_sha,
+    }
+    digest = hashlib.sha256(json.dumps(key_obj, sort_keys=True).encode()).hexdigest()[:16]
+    return f"rb777-ckpt-{digest}"
+
+
+def ckpt_load(name: str) -> dict[str, Any]:
+    result = run(["kubectl", "get", "configmap", name, "-n", CHECKPOINT_NS, "-o", "json"], timeout=60)
+    if result.returncode != 0:
+        return {}
+    try:
+        raw = json.loads(result.stdout).get("data", {}).get("checkpoint.json", "{}")
+        state = json.loads(raw)
+        return state if isinstance(state, dict) else {}
+    except (ValueError, TypeError):
+        return {}
+
+
+def ckpt_save(name: str, state: dict[str, Any]) -> None:
+    state["updatedUtc"] = datetime.now(timezone.utc).isoformat()
+    cm = {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {"name": name, "namespace": CHECKPOINT_NS},
+        "data": {"checkpoint.json": json.dumps(state)},
+    }
+    run(["kubectl", "apply", "-f", "-"], timeout=60, stdin=json.dumps(cm))
+
+
+def live_images_of(ns: str, name: str) -> dict[str, str]:
+    result = run(["kubectl", "get", "deploy", name, "-n", ns, "-o", "json"], timeout=60)
+    if result.returncode != 0:
+        return {}
+    try:
+        live = json.loads(result.stdout)
+    except ValueError:
+        return {}
+    return {c.get("name"): c.get("image") for c in containers_of(live)}
+
+
+def rollback_to(ns: str, name: str, before: dict[str, str]) -> None:
+    restore = ["kubectl", "set", "image", f"deployment/{name}", "-n", ns]
+    restore += [f"{c}={img}" for c, img in before.items() if img]
+    if len(restore) > 4:
+        run(restore)
 
 
 def main() -> int:
@@ -250,15 +306,59 @@ def main() -> int:
         return 0
 
     failures: list[str] = []
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    ckpt_name = checkpoint_name(parameters, manifest_sha)
+    ckpt = ckpt_load(ckpt_name)
+    entries: dict[str, Any] = ckpt.setdefault("entries", {})
+    ckpt.setdefault("correlationIds", [])
+    if correlation_id and correlation_id not in ckpt["correlationIds"]:
+        ckpt["correlationIds"].append(correlation_id)
+
+    # Reconcile whatever a previously killed execution left mid-rollout: its
+    # auto-rollback never fired, so finish the rollout or roll back now.
+    resumed = 0
+    for key, entry in list(entries.items()):
+        if entry.get("state") != "patching":
+            continue
+        rns, rname = key.split("/", 1)
+        live = live_images_of(rns, rname)
+        target = entry.get("target") or {}
+        if live and all(live.get(c) == img for c, img in target.items()):
+            rollout = run(
+                ["kubectl", "rollout", "status", f"deployment/{rname}", "-n", rns, f"--timeout={ROLLOUT_TIMEOUT}"],
+                timeout=500,
+            )
+            if rollout.returncode == 0:
+                entry["state"] = "converged"
+            else:
+                rollback_to(rns, rname, entry.get("before") or {})
+                entry["state"] = "rolled-back"
+                resumed += 1
+        else:
+            entry["state"] = "pending"
+    ckpt_save(ckpt_name, ckpt)
+    if resumed:
+        emit("RESUMED", correlation_id, "Reconciled killed mid-rollout deployments", resumedRollbacks=resumed, checkpoint=ckpt_name)
+
     for t in batch:
         ns, name = t["ns"], t["name"]
         key = f"{ns}/{name}"
+        prior = entries.get(key) or {}
+        if prior.get("state") in TERMINAL_STATES:
+            report["results"].append(
+                {"deployment": key, "status": "SKIPPED_CHECKPOINT", "priorState": prior.get("state")}
+            )
+            continue
         before = {c.get("name"): c.get("image") for c in containers_of(t["deploy"])}
+        entries[key] = {"state": "patching", "before": before, "target": t["images"]}
+        ckpt_save(ckpt_name, ckpt)
         set_args = ["kubectl", "set", "image", f"deployment/{name}", "-n", ns]
         set_args += [f"{c}={img}" for c, img in t["images"].items()]
         result = run(set_args)
         if result.returncode != 0:
             failures.append(key)
+            entries[key]["state"] = "failed-set-image"
+            ckpt_save(ckpt_name, ckpt)
             report["results"].append(
                 {"deployment": key, "status": "FAILED", "stage": "set-image", "stderr": result.stderr.strip()[:500]}
             )
@@ -291,14 +391,16 @@ def main() -> int:
                 ready = live.get("status", {}).get("readyReplicas") or 0
                 ok = spec_match and ready >= spec_replicas
         if ok:
+            entries[key]["state"] = "converged"
+            ckpt_save(ckpt_name, ckpt)
             report["results"].append(
                 {"deployment": key, "status": "CONVERGED", "imageBefore": before, "imageAfter": t["images"]}
             )
             continue
         failures.append(key)
-        restore = ["kubectl", "set", "image", f"deployment/{name}", "-n", ns]
-        restore += [f"{c}={img}" for c, img in before.items() if img]
-        run(restore)
+        rollback_to(ns, name, before)
+        entries[key]["state"] = "rolled-back"
+        ckpt_save(ckpt_name, ckpt)
         report["results"].append(
             {
                 "deployment": key,
@@ -326,6 +428,10 @@ def main() -> int:
     report["scaledToOne"] = scaled
     report["scaleFailed"] = scale_failed
     report_path.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    # Durable evidence: pod tmpfs dies with the pod, the checkpoint CM does not.
+    if correlation_id:
+        ckpt[f"report-{correlation_id}"] = json.dumps(report)[:900000]
+        ckpt_save(ckpt_name, ckpt)
 
     if failures:
         emit(

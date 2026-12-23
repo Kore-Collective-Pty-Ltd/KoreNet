@@ -1,0 +1,22 @@
+{
+  "gap": "G-P0-012",
+  "closedUtc": "2026-12-12T20:35:00Z",
+  "finalState": {
+    "vaultsTotal": 28,
+    "vaultsWired": 28,
+    "setting": "korenet-tenant-audit (AuditEvent, AzureDiagnostics mode)",
+    "workspace": "korenet-kv (korenetprod, eastus2) — retention raised 30d -> 365d",
+    "legacyDuplicatesRetired": "korenet-keyvault-audit removed from 27 vaults; KeyVaultLogging removed from 2; single canonical stream everywhere",
+    "locksRemoved": "AppServiceCertificateLock (CanNotDelete) deleted on koreconfigsa + korenet-kv per owner instruction; config backed up in locks-backup evidence"
+  },
+  "ingestionValidation": {
+    "lag": "~76 seconds end-to-end on the proven pipeline",
+    "evidence": "SecretList test reads on kv-edge-absa/kv-edge-fnb visible within minutes; koreconfigsa+korenet-kv stream at 67,589 SecretGet events in a 15-minute window post-repoint"
+  },
+  "keyFindings": [
+    "law-korenet-tenant-audit (southafricanorth) accepted diagnostic settings but NEVER ingested a single Key Vault event in 6h across both Dedicated and AzureDiagnostics modes, while ingesting 17.5M AAD signin rows/day — destination-specific delivery failure, root cause undetermined; abandoned in favour of the proven pipeline",
+    "the pre-existing legacy stream into korenet-kv workspace was live and near-real-time all along; its only deficiency was 30-day retention, now raised to 365d",
+    "audit data immediately answers the gap's core question: 5 distinct principals read koreconfigsa secrets 85k-230k times each per 3h window",
+    "az CLI 2.87 on Windows: MSYS path conversion mangles /subscriptions/... arguments in bash invocations — all creates must use python subprocess or MSYS_NO_PATHCONV=1; diagnostic-settings list/delete/show reject bare --resource IDs in this version"
+  ]
+}

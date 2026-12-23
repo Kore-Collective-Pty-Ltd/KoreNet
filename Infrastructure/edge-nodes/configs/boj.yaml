@@ -8,6 +8,7 @@ bank:
   swiftBic: "BOJPJPJT"
   sarbLicense: "BOJ-CHARTER"  # central-bank charter reference; no SARB/FSA licence exists
   tier: "premium"
+  region: "japanwest"
 
 replicaCount: 2
 

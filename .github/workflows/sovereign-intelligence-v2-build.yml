@@ -40,7 +40,7 @@ jobs:
         run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
       - name: Test amount-bearing Node Desk and USETTL registry boundary
         working-directory: Tools/mcp-sovereign-gateway-server
-        run: node --test tests/nodeDeskSettlement.test.cjs tests/nodeDeskAmountBearing.integration.test.cjs tests/usettlRegistryBundle.test.cjs tests/usettlKsscpRegistry.test.cjs
+        run: node --test tests/nodeDeskSettlement.test.cjs tests/nodeDeskAmountBearing.integration.test.cjs tests/usettlRegistryBundle.test.cjs tests/usettlKsscpRegistry.test.cjs tests/nativePolicy.test.cjs tests/nodeDeskPassport.test.cjs
       - name: Validate plugin identity and package
         run: |
           python - <<'PY'
@@ -51,15 +51,35 @@ jobs:
           manifest = json.loads((root / 'plugin.json').read_text())
           mcp = json.loads((root / 'mcp.json').read_text())
           assert manifest['name'] == 'korenet-sovereign-intelligence'
-          assert mcp['mcpServers']['korenet-sovereign'] == {
-              'type': 'streamable-http',
-              'url': 'https://mcp-sovereign-entra.korenet.cloud/mcp',
-          }
-          auth = manifest['extensions']['com.openai']['mcpServers']['korenet-sovereign']['auth']
+          modern = json.loads((root / '.mcp.json').read_text())
+          codex = json.loads((root / '.codex-plugin/plugin.json').read_text())
+          app = json.loads((root / '.app.json').read_text())
+          assert codex['name'] == manifest['name']
+          assert codex['version'] == manifest['version']
+          assert codex['mcpServers'] == './.mcp.json'
+          assert codex['apps'] == manifest['extensions']['com.openai']['apps'] == './.app.json'
+          assert app['apps']['sovereign-gateway']['id'].startswith('asdk_app_')
+          assert set(modern['mcpServers']) == set(mcp['mcpServers'])
+          for key, entry in modern['mcpServers'].items():
+              assert {k: v for k, v in entry.items() if k != 'headers'} == mcp['mcpServers'][key]
+              assert not entry.get('headers')
+              configured_auth = entry.get('extensions', {}).get('com.openai', {}).get('auth', {})
+              assert 'clientSecret' not in configured_auth.get('client', {})
+          canonical = modern['mcpServers']['korenet-sovereign']
+          assert canonical['type'] == 'streamable-http'
+          assert canonical['url'] == 'https://mcp-sovereign.korenet.cloud/mcp'
+          auth = canonical['extensions']['com.openai']['auth']
           assert auth['type'] == 'oauth'
           assert auth['client']['mode'] == 'provided'
+          assert auth['client']['tokenEndpointAuthMethod'] == 'none'
           assert 'clientSecret' not in auth['client']
-          assert 'https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation' in auth['baseScopes']
+          assert auth['authorizationUrl'].startswith('https://login.microsoftonline.com/')
+          assert auth['tokenUrl'] == 'https://mcp-sovereign.korenet.cloud/oauth/token'
+          audience = 'api://' + auth['client']['clientId'] + '/'
+          for scopes in ('baseScopes', 'defaultScopes'):
+              assert {audience + 'KoreNet.Read', audience + 'KoreNet.Write'} <= set(auth[scopes])
+          for alias in ('node-desk', 'payroll', 'sovereign-bridge', 'mcp-hub'):
+              assert modern['mcpServers'][alias] == canonical
           for key in ('composerIcon', 'logo'):
               assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
           for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor'):

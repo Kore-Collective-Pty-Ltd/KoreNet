@@ -4,7 +4,7 @@ generatedBy: world-convergence-generator 2026-12-11
 bank:
   name: People's Bank of China
   swiftCode: PBOCCNBJ
-  institutionClass: COMMERCIAL_BANK
+  institutionClass: CENTRAL_BANK
 posture: fail-closed
 omega777:
   tier: omega777
@@ -71,3 +71,15 @@ vaults:
       basis: OWNER_DECLARED_REGISTRY_SEED
       bankConfirmed: false
 evidenceNote: Registry-declared vault pairing; bank-side confirmation not evidenced.
+reconciliationNote:
+  ruledAt: '2026-12-21T00:00:00Z'
+  ruling: >-
+    M08 reconciliation 2026-12-21: this pairing is the standard world-convergence
+    4-entity topology (treasury 100B / nostro 20B CNY owner-declared seeds). It is
+    NOT the China grant vault. The grant vault is the distinct extraordinary
+    owner-confirmed declaration PBOCCNBJ-GRANT-VAULT-001 (115T USD-equivalent CNY,
+    2026-12-11) recorded in config/vaults/peoples-bank-china-grant-vault.yaml and
+    config/convergence/china-grant-vault-hydration.yaml — two views of ONE vaultId,
+    not duplicates. All amounts everywhere are OWNER_DECLARED_REGISTRY_SEED,
+    bankConfirmed: false. institutionClass corrected COMMERCIAL_BANK -> CENTRAL_BANK.
+

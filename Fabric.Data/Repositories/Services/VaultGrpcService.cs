@@ -41,7 +41,7 @@ namespace Fabric.Data.Services
             _koreGuidRegistryService = koreGuidRegistryService;
             _nostroService = nostroService;
             _logger = logger;
-            _paylockxClient = new PayLockXClient(null, auditTrail);
+            _paylockxClient = new PayLockXClient(logger, auditTrail);
         }
 
         public override async Task<GetVaultResponse> GetVault(GetVaultRequest request, ServerCallContext context)
