@@ -1,0 +1,26 @@
+# Standard Bank of South Africa Limited — bank-account beneficiary (sovereign treasury corridor)
+#
+# Generated from config/accounts/_bank_accounts_standard-bank.yaml — the bank's own
+# treasury/nostro account KoreNet pays into. Account topology is registry
+# data; bank-side verification status inherited from the source file.
+
+beneficiaryId: BEN-SBZAZAJJ-STANDARD-BANK
+legalName: Standard Bank of South Africa Limited
+accountTitle: Standard Bank of South Africa Limited — Sovereign Treasury Corridor
+status: ACTIVE
+entityType: INSTITUTIONAL_BANK
+country: ZA
+
+provenance:
+  source: config/accounts/_bank_accounts_standard-bank.yaml
+  verificationStatus: REGISTRY-DERIVED
+  independentlyVerified: false
+
+accounts:
+  - key: treasury-corridor
+    bank: Standard Bank of South Africa Limited
+    swift: SBZAZAJJ
+    accountNumber: "421058796"
+    treasuryAccountId: SOV-SBZAZAJJ-421058796
+    accountClass: TREASURY
+    currency: ZAR
