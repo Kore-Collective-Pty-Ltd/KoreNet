@@ -145,7 +145,7 @@ FAMILIES: list[tuple[str, str, list[str]]] = [
     ("F71", "IDENTITY SECURITY", ["identity", "koreveritas", "korerecognition"]),
     ("F72", "KEY MANAGEMENT", ["keyvault", "lick", "licksovereign", "sovereignenvelope", "koresafe"]),
     ("F73", "HSM", ["hsm", "signing-gateway"]),
-    ("F74", "POST-QUANTUM SECURITY", ["quantum", "korequantum", "satellitemesh", "quantumsovereign"]),
+    ("F74", "POST-QUANTUM SECURITY", ["quantum", "korequantum", "satellitemesh", "quantumsovereign", "qsm-relay"]),
     ("F75", "ZERO TRUST", ["zerotrust", "zero-trust", "mtls"]),
     ("F76", "OBSERVABILITY", ["monitoring", "observability", "omniview", "prometheus", "metrics", "koreperformance"]),
     ("F77", "SRE", ["watchdog", "koredoctor", "autoheal", "selfheal", "hachiko"]),
