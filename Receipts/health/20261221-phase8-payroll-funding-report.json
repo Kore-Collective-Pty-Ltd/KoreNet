@@ -1,0 +1,98 @@
+{
+  "phase": "PHASE-8",
+  "ranAt": "2026-12-21T02:35:00Z",
+  "correlationId": "phase8-funding-3e5fa4f5-629c-4a37-9e31-18739128730e",
+  "fundingAccount": {
+    "vaultId": "KV-FIAT-008",
+    "name": "Fiat Vault SGD",
+    "currency": "SGD",
+    "balance": 5000000000.0,
+    "status": "ACTIVE",
+    "note": "currency-mismatched vs payroll currencies; retained per owner decision"
+  },
+  "payroll": {
+    "activeEmployees": 304,
+    "totalMonthlySalaryUsd": 197185875.9,
+    "currencySplit": {
+      "ZAR": {
+        "n": 215,
+        "salaryUsd": 190826292.4
+      },
+      "USD": {
+        "n": 67,
+        "salaryUsd": 4782897.43
+      },
+      "GBP": {
+        "n": 12,
+        "salaryUsd": 988011.0
+      },
+      "EUR": {
+        "n": 6,
+        "salaryUsd": 372212.0
+      },
+      "CAD": {
+        "n": 4,
+        "salaryUsd": 216463.07
+      }
+    },
+    "benefitsMonthlyUsdAllSchemes": 161642700.72,
+    "benefitsRecurringUsd": 23612587.59
+  },
+  "requirement": {
+    "netPayrollUsd": 197185875.9,
+    "employerObligationsUsd": 161642700.72,
+    "totalUsd": 358828576.62,
+    "fx": "frankfurter.dev 2026-12-21",
+    "perCurrency": {
+      "ZAR": {
+        "reqUsd": 347255738.13,
+        "reqNative": 6153406405.16,
+        "ccy": "ZAR",
+        "vault": "KV-FIAT-004",
+        "vaultBal": 50000000000.0,
+        "shortfall": 0
+      },
+      "USD": {
+        "reqUsd": 8703667.39,
+        "reqNative": 8703667.39,
+        "ccy": "USD",
+        "vault": "KV-FIAT-001",
+        "vaultBal": 25000000000.0,
+        "shortfall": 0
+      },
+      "GBP": {
+        "reqUsd": 1797930.91,
+        "reqNative": 1405011.09,
+        "ccy": "GBP",
+        "vault": "KV-FIAT-003",
+        "vaultBal": 10000000000.0,
+        "shortfall": 0
+      },
+      "EUR": {
+        "reqUsd": 677331.99,
+        "reqNative": 632783.87,
+        "ccy": "EUR",
+        "vault": "KV-FIAT-002",
+        "vaultBal": 25000000000.0,
+        "shortfall": 0
+      },
+      "CAD": {
+        "reqUsd": 393908.21,
+        "reqNative": 568685.28,
+        "ccy": "CAD",
+        "vaults": "13x CAD treasury vaults @1B",
+        "shortfall": 0
+      }
+    }
+  },
+  "fundingShortfall": 0,
+  "fundingInstruction": "NONE REQUIRED - vault balances exceed requirement",
+  "fundsMoved": false,
+  "kcm1": {
+    "health": 200,
+    "readinessVerdict": "BLOCKED",
+    "blockingDependency": "mailer-readiness (2 pending M365: EMP-146495, EMP-241680)",
+    "receipt": "Receipts/health/20261221-kcm1-payroll-readiness-phase8-f.json"
+  },
+  "finalStatus": "FUNDED (CRM-ledger basis; bank-side unencumbered verification partial - USD 5B/EUR ~6/ZAR ~10k-FNB-float ledger evidence vs larger CRM claims)"
+}
