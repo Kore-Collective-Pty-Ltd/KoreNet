@@ -85,9 +85,10 @@ def validate_parameters(
             raise RunbookError(f"Duplicate expectedDeployments entry for {name}")
         if not isinstance(entry["uid"], str) or not entry["uid"]:
             raise RunbookError(f"{name}: uid must be a non-empty string")
-        if not isinstance(entry["resourceVersion"], str) or not entry[
-            "resourceVersion"
-        ].isdigit():
+        if (
+            not isinstance(entry["resourceVersion"], str)
+            or not entry["resourceVersion"].isdigit()
+        ):
             raise RunbookError(f"{name}: resourceVersion must be a numeric string")
         if not isinstance(entry["templateSha256"], str) or not HEX64.fullmatch(
             entry["templateSha256"]
@@ -106,7 +107,9 @@ def validate_parameters(
             "executionIntentObject must contain runbookId, requestedAction and movesMoney"
         )
     if intent.get("runbookId") != RUNBOOK_ID:
-        raise RunbookError("executionIntentObject runbookId does not match this handler")
+        raise RunbookError(
+            "executionIntentObject runbookId does not match this handler"
+        )
     if intent.get("requestedAction") != REQUIRED_ACTION:
         raise RunbookError("executionIntentObject requestedAction does not match")
     for flag in ("movesMoney", "changesSecrets", "changesPermissions"):
@@ -153,10 +156,7 @@ def get_json(kind: str, name: str) -> dict[str, Any]:
 
 def container_of(deployment: dict[str, Any], name: str) -> dict[str, Any]:
     containers = (
-        deployment.get("spec", {})
-        .get("template", {})
-        .get("spec", {})
-        .get("containers")
+        deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers")
     )
     if not isinstance(containers, list) or len(containers) != 1:
         raise RunbookError(f"{name}: deployment must have exactly one container")
@@ -219,9 +219,7 @@ def selector_for(deployment: dict[str, Any]) -> str:
 
 def verify_pods(deployment: dict[str, Any], name: str, client_id: str) -> int:
     selector = selector_for(deployment)
-    completed = kubectl(
-        ["-n", NAMESPACE, "get", "pods", "-l", selector, "-o", "json"]
-    )
+    completed = kubectl(["-n", NAMESPACE, "get", "pods", "-l", selector, "-o", "json"])
     try:
         pod_list = json.loads(completed.stdout)
     except json.JSONDecodeError as error:
@@ -247,8 +245,10 @@ def verify_pods(deployment: dict[str, Any], name: str, client_id: str) -> int:
             for entry in container.get("env") or []:
                 if entry.get("name") == "AZURE_CLIENT_ID":
                     env_client_ids.append(str(entry.get("value")))
-        if projected and env_client_ids and all(
-            value == client_id for value in env_client_ids
+        if (
+            projected
+            and env_client_ids
+            and all(value == client_id for value in env_client_ids)
         ):
             verified += 1
         elif not env_client_ids:
@@ -286,9 +286,7 @@ def main() -> int:
 
     captured: dict[str, dict[str, Any]] = {}
     for name in TARGET_DEPLOYMENTS:
-        deployment, service_account, client_id = verify_deployment(
-            name, expected[name]
-        )
+        deployment, service_account, client_id = verify_deployment(name, expected[name])
         container = container_of(deployment, name)
         original_env = container.get("env")
         new_env, removed = realigned_env(original_env)
@@ -377,9 +375,7 @@ def main() -> int:
             if live.get("metadata", {}).get("uid") != expected[name]["uid"]:
                 raise RunbookError(f"{name}: deployment UID changed during rollout")
             verify_template_env_absent(live, name)
-            pods_verified[name] = verify_pods(
-                live, name, captured[name]["clientId"]
-            )
+            pods_verified[name] = verify_pods(live, name, captured[name]["clientId"])
     except Exception:
         rollback_results: dict[str, str] = {}
         for name in patched:

@@ -209,7 +209,9 @@ def render_manifest(client_id: str) -> str:
         .replace("__ROYAL_SIKHOMO_BANK_WORKLOAD_IDENTITY_CLIENT_ID__", client_id)
     )
     if "__ROYAL_SIKHOMO_BANK_" in rendered:
-        raise RunbookError("Royal Sikhomo Bank manifest contains unresolved placeholders")
+        raise RunbookError(
+            "Royal Sikhomo Bank manifest contains unresolved placeholders"
+        )
     return rendered
 
 
@@ -232,7 +234,15 @@ def kubectl(
 def verify_gateway() -> None:
     deployment = json.loads(
         kubectl(
-            ["-n", "default", "get", "deployment", "royal-sikhomo-bank-gateway", "-o", "json"]
+            [
+                "-n",
+                "default",
+                "get",
+                "deployment",
+                "royal-sikhomo-bank-gateway",
+                "-o",
+                "json",
+            ]
         ).stdout
     )
     containers = deployment["spec"]["template"]["spec"]["containers"]
@@ -253,7 +263,13 @@ def rollback_manifest(rendered: str, deployment_existed: bool) -> None:
     try:
         if deployment_existed:
             kubectl(
-                ["-n", "default", "rollout", "undo", "deployment/royal-sikhomo-bank-gateway"],
+                [
+                    "-n",
+                    "default",
+                    "rollout",
+                    "undo",
+                    "deployment/royal-sikhomo-bank-gateway",
+                ],
                 check=False,
             )
         else:
@@ -361,5 +377,7 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except RunbookError as error:
-        emit("CRITICAL", "Royal Sikhomo Bank tenant onboarding refused", error=str(error))
+        emit(
+            "CRITICAL", "Royal Sikhomo Bank tenant onboarding refused", error=str(error)
+        )
         raise SystemExit(2) from error

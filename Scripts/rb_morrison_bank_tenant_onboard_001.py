@@ -93,9 +93,7 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[str, str, str]:
     }
     for name, expected in fixed_values.items():
         if parameters.get(name) != expected:
-            raise RunbookError(
-                f"{name} is outside the fixed Morrison Bank allow-list"
-            )
+            raise RunbookError(f"{name} is outside the fixed Morrison Bank allow-list")
 
     operator_email = parameters.get("operatorEmail")
     if not isinstance(operator_email, str) or not EMAIL_PATTERN.fullmatch(
@@ -232,7 +230,15 @@ def kubectl(
 def verify_gateway() -> None:
     deployment = json.loads(
         kubectl(
-            ["-n", "default", "get", "deployment", "morrison-bank-gateway", "-o", "json"]
+            [
+                "-n",
+                "default",
+                "get",
+                "deployment",
+                "morrison-bank-gateway",
+                "-o",
+                "json",
+            ]
         ).stdout
     )
     containers = deployment["spec"]["template"]["spec"]["containers"]
@@ -242,9 +248,7 @@ def verify_gateway() -> None:
         deployment["spec"]["template"]["spec"].get("serviceAccountName")
         != "morrison-bank-gateway"
     ):
-        raise RunbookError(
-            "Morrison Bank gateway service account verification failed"
-        )
+        raise RunbookError("Morrison Bank gateway service account verification failed")
     if deployment.get("status", {}).get("readyReplicas") != 2:
         raise RunbookError("Morrison Bank gateway is not 2/2 ready")
 
@@ -253,7 +257,13 @@ def rollback_manifest(rendered: str, deployment_existed: bool) -> None:
     try:
         if deployment_existed:
             kubectl(
-                ["-n", "default", "rollout", "undo", "deployment/morrison-bank-gateway"],
+                [
+                    "-n",
+                    "default",
+                    "rollout",
+                    "undo",
+                    "deployment/morrison-bank-gateway",
+                ],
                 check=False,
             )
         else:

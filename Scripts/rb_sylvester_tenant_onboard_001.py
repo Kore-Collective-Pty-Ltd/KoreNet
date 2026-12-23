@@ -76,9 +76,7 @@ def manifest_bytes() -> bytes:
     try:
         return MANIFEST_PATH.read_bytes()
     except OSError as error:
-        raise RunbookError(
-            "Sylvester deployment manifest is unavailable"
-        ) from error
+        raise RunbookError("Sylvester deployment manifest is unavailable") from error
 
 
 def manifest_digest() -> str:
@@ -93,9 +91,7 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[str, str, str]:
     }
     for name, expected in fixed_values.items():
         if parameters.get(name) != expected:
-            raise RunbookError(
-                f"{name} is outside the fixed Sylvester allow-list"
-            )
+            raise RunbookError(f"{name} is outside the fixed Sylvester allow-list")
 
     operator_email = parameters.get("operatorEmail")
     if not isinstance(operator_email, str) or not EMAIL_PATTERN.fullmatch(
@@ -242,9 +238,7 @@ def verify_gateway() -> None:
         deployment["spec"]["template"]["spec"].get("serviceAccountName")
         != "sylvester-gateway"
     ):
-        raise RunbookError(
-            "Sylvester gateway service account verification failed"
-        )
+        raise RunbookError("Sylvester gateway service account verification failed")
     if deployment.get("status", {}).get("readyReplicas") != 2:
         raise RunbookError("Sylvester gateway is not 2/2 ready")
 

@@ -88,9 +88,13 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[str, str, str]:
             "executionIntentObject must contain runbookId, requestedAction and movesMoney"
         )
     if intent.get("runbookId") != RUNBOOK_ID:
-        raise RunbookError("executionIntentObject runbookId does not match this handler")
+        raise RunbookError(
+            "executionIntentObject runbookId does not match this handler"
+        )
     if intent.get("requestedAction") != "REPAIR_KORECHAIN_INGRESS_HTTP_BACKEND":
-        raise RunbookError("executionIntentObject requestedAction does not match this repair")
+        raise RunbookError(
+            "executionIntentObject requestedAction does not match this repair"
+        )
     for flag in ("movesMoney", "changesSecrets", "changesPermissions"):
         if intent.get(flag) is not False:
             raise RunbookError(f"executionIntentObject {flag} must be false")
@@ -123,9 +127,7 @@ def kubectl(
 
 
 def read_ingress() -> dict[str, Any]:
-    completed = kubectl(
-        ["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"]
-    )
+    completed = kubectl(["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"])
     try:
         ingress = json.loads(completed.stdout)
     except json.JSONDecodeError as error:
@@ -156,9 +158,7 @@ def locate_root_path(ingress: dict[str, Any]) -> tuple[int, int, dict[str, Any]]
     path_index = root_indexes[0]
     backend = paths[path_index].get("backend", {}).get("service", {})
     if backend.get("name") != SERVICE_NAME:
-        raise RunbookError(
-            f"Root path backend service is not {SERVICE_NAME}"
-        )
+        raise RunbookError(f"Root path backend service is not {SERVICE_NAME}")
     return rule_index, path_index, backend
 
 
