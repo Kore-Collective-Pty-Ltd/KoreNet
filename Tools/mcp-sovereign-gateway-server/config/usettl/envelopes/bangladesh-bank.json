@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
-      "sha256": "195248f5fdaae1bfa0fbcdd6b21dbc465e68927882ba2b2709176286a1731775",
+      "sha256": "8376d8e74088e369ab18639259d79f464f8e7c1cf1156db59ddc1402927f2f81",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "50c72105-5b5f-55b4-8223-367ccd4f66d3",
-  "eventTimeUtc": "2026-12-08T05:23:33Z",
-  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
-  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
-  "idempotencyKey": "f2bc88f3165521c125fecf4fe812ceb277469d31e4cfdf6a7e6ed8fbb7809cc2"
+  "eventId": "7e166723-3fbb-58b7-afb1-f0334bdda931",
+  "eventTimeUtc": "2026-12-18T04:22:56Z",
+  "correlationId": "02ea1dd8-82a9-544c-b8ba-28eafe44501d",
+  "runId": "76cc7c42-2db9-567e-8697-01832f558108",
+  "idempotencyKey": "fb27c2a0fc096c4a96b42179c295518ecafb55828fe50bbb8e536eabfed8efae"
 }
