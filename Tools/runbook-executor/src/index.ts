@@ -549,6 +549,7 @@ const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
 const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
+const FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID = 'RB-FLEET-LIFE-WAVE2-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
@@ -8562,6 +8563,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
   },
   {
+    runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
+    title: 'Fleet LIFE Wave 2 Scoped Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['units', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    autoRollbackOnFailure: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound least-privilege rollout of the wave-2 LIFE heartbeat contract. Applies only strategic-merge container image and wave-2 env patches to existing livinci-orchestrator, qsm-relay, and teams-inbound-responder Deployments; never applies Ingress, Service, PDB, SecretProviderClass, Secrets, volumes, or unrelated live drift. Server-side dry-run first, health-gated, snapshot rollback on failure.',
+  },
+  {
     runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Tier One Trading Platform Image Build Only',
     registered: true,
@@ -12863,6 +12889,24 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
+            },
+            {
+              runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
+              title: 'Fleet LIFE Wave 2 Scoped Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_fleet_life_wave2_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
+              requiredParams: ['units', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Scoped image plus wave-2 env strategic-merge patch for existing deployments only; health-gated with exact snapshot rollback.',
             },
             {
               runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
@@ -17902,6 +17946,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
+      }
+    } else if (runbookId === FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_fleet_life_wave2_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fleet LIFE wave-2 rollout diagnostics.`);
       }
     } else if (runbookId === TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
