@@ -480,3 +480,8 @@ docs/runbooks/registration/signer/*.exe
 
 # shell-redirect artifacts accidentally committed at repo root
 %TEMP%*
+
+# Generated Kubernetes diagnostics can include live configuration; keep local only.
+/_tmp-deploy.json
+/_tmp_deploys.json
+/_tmp_pods.json

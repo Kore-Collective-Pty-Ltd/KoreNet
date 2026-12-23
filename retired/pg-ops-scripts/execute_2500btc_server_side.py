@@ -5,7 +5,9 @@ Executes from within Kubernetes cluster using Fabric database
 """
 
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 
 import hashlib
 import hmac
@@ -60,6 +62,8 @@ import json as _w12_json
 import os as _w12_os
 import re as _w12_re
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
 _W12_VOLATILE_KEY = _w12_re.compile(
@@ -85,18 +89,43 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
 # assert a funds outcome is left intact.
 # ---------------------------------------------------------------------------
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -129,9 +158,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -143,26 +181,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -184,6 +245,7 @@ def _w12_defabricate(obj, _path=""):
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -225,7 +287,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -253,7 +316,9 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -271,25 +336,43 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
+
 
 DB_CONN = os.getenv(
     "KORENET_PG_CONNECTION_STRING",
@@ -311,6 +394,7 @@ def generate_txhash():
 
 
 def execute_transfer():
+    require_autonomy(cursor, "execute_2500btc_server_side")
     """Execute 2500 BTC transfer from Sohar bank vault"""
     print("=" * 80)
     print("2500 BTC TRANSFER - PRODUCTION SERVER-SIDE EXECUTION")
@@ -487,14 +571,15 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",

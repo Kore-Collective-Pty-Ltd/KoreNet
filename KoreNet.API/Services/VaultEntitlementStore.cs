@@ -24,29 +24,27 @@ public interface IVaultEntitlementStore
 /// </summary>
 public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
 {
-    // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
-    private const string SourceDb = "korenet_fabric";
+    // Native Azure SQL. Do not translate a second row limit into an existing TOP.
     private const string Sql = """
         SELECT TOP 1 1
-        FROM treasury_vault_entitlements
+        FROM fabric.treasury_vault_entitlements
         WHERE tenant_id = @tenant
           AND principal_id = @principal
           AND vault_id = @vault
           AND currency = @currency
-          AND is_active = true
+          AND is_active = 1
           AND max_amount >= @amount
           AND (expires_at_utc IS NULL OR expires_at_utc > SYSUTCDATETIME())
         """;
     private const string BeneficiarySql = """
         SELECT TOP 1 1
-        FROM treasury_vault_beneficiaries
+        FROM fabric.treasury_vault_beneficiaries
         WHERE tenant_id = @tenant
           AND vault_id = @vault
           AND beneficiary_account = @beneficiary
           AND currency = @currency
-          AND is_active = true
-          AND (expires_at_utc IS NULL OR expires_at_utc > now())
-        LIMIT 1
+          AND is_active = 1
+          AND (expires_at_utc IS NULL OR expires_at_utc > SYSUTCDATETIME())
         """;
     private readonly string _connectionString;
     private readonly ILogger<SqlVaultEntitlementStore> _logger;
@@ -65,17 +63,11 @@ public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
         if (!await KoreDb.RelationExistsAsync(
-                connection, isSqlServer ? "fabric" : "public", "treasury_vault_entitlements",
+                connection, "fabric", "treasury_vault_entitlements",
                 cancellationToken, transaction))
-            return false;
-        if (!isSqlServer)
-        {
-            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
-                await readOnly.ExecuteNonQueryAsync(cancellationToken);
-        }
-        await using var command = connection.Command(KoreDb.Sql(Sql, null, SourceDb), transaction);
+            throw new InvalidOperationException("Vault permission source unavailable.");
+        await using var command = connection.Command(Sql, transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("principal", principalId);
         command.AddParam("vault", vaultId);
@@ -99,17 +91,11 @@ public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
         if (!await KoreDb.RelationExistsAsync(
-                connection, isSqlServer ? "fabric" : "public", "treasury_vault_beneficiaries",
+                connection, "fabric", "treasury_vault_beneficiaries",
                 cancellationToken, transaction))
-            return false;
-        if (!isSqlServer)
-        {
-            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
-                await readOnly.ExecuteNonQueryAsync(cancellationToken);
-        }
-        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, SourceDb), transaction);
+            throw new InvalidOperationException("Vault permission source unavailable.");
+        await using var command = connection.Command(BeneficiarySql, transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("vault", vaultId);
         command.AddParam("beneficiary", beneficiaryAccount);

@@ -34,6 +34,12 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
         }
+        // Legacy rows inferred debit success from the absence of a failure status.
+        // A hold is a reservation. It is not an independently evidenced debit.
+        [NonAction]
+        public static bool? DebitEvidence(string? status) =>
+            status == "VAULT_DEBIT_FAILED" ? false : null;
+
         [HttpGet("settlement/status")]
         [AllowAnonymous]
         public async Task<IActionResult> GetSettlementStatus(
@@ -69,7 +75,8 @@ namespace KoreNet.API.Controllers
                     currency = entity.Currency,
                     beneficiaryAccountName = entity.BeneficiaryAccountName,
                     beneficiaryBankName = entity.BeneficiaryBankName,
-                    vaultDebitSucceeded = entity.VaultDebitSucceeded,
+                    treasuryHoldRecorded = !string.IsNullOrWhiteSpace(entity.TreasuryHoldId),
+                    vaultDebitSucceeded = DebitEvidence(entity.FinalStatus),
                     swiftDispatchSucceeded = entity.SwiftDispatchSucceeded,
                     bankCreditConfirmed = entity.BankCreditConfirmed,
                     treasurySignerName = entity.TreasurySignerName,
@@ -115,7 +122,8 @@ namespace KoreNet.API.Controllers
                         beneficiaryAccountName = e.BeneficiaryAccountName,
                         beneficiaryBankName = e.BeneficiaryBankName,
                         bankInstructionReference = e.BankInstructionReference,
-                        vaultDebitSucceeded = e.VaultDebitSucceeded,
+                        treasuryHoldRecorded = !string.IsNullOrWhiteSpace(e.TreasuryHoldId),
+                        vaultDebitSucceeded = DebitEvidence(e.FinalStatus),
                         swiftDispatchSucceeded = e.SwiftDispatchSucceeded,
                         bankCreditConfirmed = e.BankCreditConfirmed,
                         initiatedAt = e.InitiatedAt,

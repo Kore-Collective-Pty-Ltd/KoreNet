@@ -237,11 +237,13 @@ def _member_bank_roots() -> List[BankRoot]:
         bic = str(m.get("bic") or "").upper()
         if len(bic) != 8:
             continue
-        routes = [
-            r
-            for r in (m.get("routes") or ["SWIFT"])
-            if r in {"SWIFT", "ACH", "FEDWIRE", "EFT", "RTGS", "SEPA"}
-        ]
+        declared = m.get("routes")
+        if not isinstance(declared, list):
+            continue
+        routes = [r for r in declared if isinstance(r, str) and r in BANK_ROUTE_TYPES]
+        if not routes:
+            # Empty bank routes would otherwise become all bank routes in bank_candidates.
+            continue
         roots.append(
             BankRoot(
                 bank_bic=bic,
@@ -251,7 +253,7 @@ def _member_bank_roots() -> List[BankRoot]:
                 route_verified=True,
                 compliance_approved=True,
                 routing_enabled=True,
-                routes=routes or ["SWIFT"],
+                routes=routes,
                 jurisdiction=m.get("jurisdiction") or "",
                 transaction_limit="1000000.00",
                 liquidity_score=0.5,
@@ -1407,9 +1409,8 @@ class BankSidePresettlerAdapter:
         amount = getattr(instruction, "expected_amount", "") or getattr(
             tx, "amount", "0"
         )
-        currency = (
-            getattr(instruction, "expected_currency_or_asset", "")
-            or getattr(tx, "currency", "")
+        currency = getattr(instruction, "expected_currency_or_asset", "") or getattr(
+            tx, "currency", ""
         )
         beneficiary_account = (
             getattr(account, "account_id", "")
@@ -2329,12 +2330,10 @@ class RailDispatcherBankGateway:
             "FEDWIRE": "FEDWIRE",
         }
         rail_type_name = rail_map.get(str(candidate.route_type or "").upper(), "")
-        rail_type = None
-        if rail_type_name:
-            try:
-                rail_type = BankingRailType(rail_type_name)
-            except ValueError:
-                rail_type = None
+        try:
+            rail_type = BankingRailType(rail_type_name)
+        except ValueError:
+            return reject("UNMAPPED_BANK_ROUTE", "no explicit bank rail mapping")
         request = PaymentRequest(
             kore_id=instruction.payment_id,
             uetr=instruction.uetr or instruction.payment_id,
@@ -2363,7 +2362,7 @@ class RailDispatcherBankGateway:
                 or instruction.payment_id
             ),
             remittance_info=(instruction.end_to_end_id or instruction.payment_id),
-            rail_type=rail_type or BankingRailType.PASA_EFT,
+            rail_type=rail_type,
             transport=str(
                 candidate.attributes.get("rail_transport")
                 or candidate.attributes.get("transport")

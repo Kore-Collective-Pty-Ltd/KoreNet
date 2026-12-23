@@ -3,7 +3,7 @@ name: ADCB-AE Adcb Ae Edge Agent
 description: Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) edge/transport reachability, certificate and egress-pin integrity — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'sql-mcp/*', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/fabric_query', 'fabric-proxy-mcp/fabric_health', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance

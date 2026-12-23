@@ -285,6 +285,10 @@ EF_PROJECTS = [
 
 # Directories holding EF migrations that intentionally have no entry above.
 EF_PROJECTS_EXEMPT = {
+    # Fabric.Data is intentionally NOT exempt: the December 2026 model-resync
+    # repair migration (20261221053000_FabricModelResyncRepair) converged the EF
+    # model with production schema additively (37 creates, zero drops), so the
+    # runner is once again the correct vehicle for Fabric migration application.
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
@@ -328,27 +332,37 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
+    # Compile-rotted modules: their projects no longer build after the December
+    # tree-restoration damage (missing types, broken references). Their builds
+    # poison every context in the shared compile chain, so they stay out of the
+    # runner until the modules themselves are repaired. Evidence: NU1107/CS
+    # error chains documented in the 2026-12-20 verification passes.
+    "ALIE.Module",
+    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
-SQL_MIGRATION_SOURCES = [
-    "ops/scripts",
-    "db/migrations",
-    "symbolic/migrations",
-    "Fabric.Data/Migrations",
-    "korenet_infrastructure/scripts",
-    "ops/db",
-    "artifacts/genesis_preprep",
-    "KoreNet.Governance/Migrations",
-    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
-    "Infrastructure/k8s/migrations",
-    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
-]
+SQL_MIGRATION_SOURCES = []
 
 # SQL migration directories deliberately not scanned, each with the reason. Nothing may
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # Former raw-script inventory. It mixed PostgreSQL DDL, Fabric-owned schema,
+    # arbitrary operations orchestrators and card/payment business mutations;
+    # unordered bulk execution would violate the additive-only production rail,
+    # so nothing here is executed by this runner.
+    "ops/scripts": "mixed PostgreSQL/operations script inventory - deferred; additive-only production rail forbids unordered bulk execution",
+    "db/migrations": "mixed-dialect migration inventory - deferred pending per-source ownership review",
+    "symbolic/migrations": "unowned migration scripts - deferred pending ownership review",
+    "Fabric.Data/Migrations": "Fabric-owned schema under the dedicated drift remediation program (docs/architecture/fabric-dbcontext-drift-remediation.md); never bulk-executed",
+    "korenet_infrastructure/scripts": "infrastructure script inventory - deferred pending ownership review",
+    "ops/db": "operations database scripts - deferred pending ownership review",
+    "artifacts/genesis_preprep": "generated pre-prep artifacts, not migration sources - deferred",
+    "KoreNet.Governance/Migrations": "governance schema owned by KoreNet.Governance deployment - deferred",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations": "payment business mutations owned by the Payments.SA service deployment; excluded from unordered bulk execution",
+    "Infrastructure/k8s/migrations": "infrastructure-owned k8s migration scripts - deferred",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "sentinel worker schema owned by its service deployment - deferred",
     # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
     # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
     # path owns its ordering and execution.
@@ -979,9 +993,7 @@ def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
         port = conn_parts.get("port", "1433")
         server = f"{host},{port}" if port else host
     database = (
-        conn_parts.get("database")
-        or conn_parts.get("initial catalog")
-        or "korenet"
+        conn_parts.get("database") or conn_parts.get("initial catalog") or "korenet"
     )
     user = (
         conn_parts.get("user id")
@@ -1078,7 +1090,6 @@ def _blob_container():
                 timeout=300,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1639,6 +1650,28 @@ def reconcile_ef_migration_history(
         result["historyTable"] = f"{history_schema}.{history_table}"
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
+        planned_ids = {mig["id"] for mig in plan}
+        first_unverified = next(
+            (
+                mig
+                for mig in migrations
+                if mig["id"] not in applied and mig["id"] not in planned_ids
+            ),
+            None,
+        )
+        if first_unverified is not None:
+            result["firstUnverifiedMigration"] = first_unverified["id"]
+            missing_tables = [
+                table
+                for table in first_unverified["tables"]
+                if table not in existing
+            ]
+            result["missingTables"] = missing_tables
+            result["firstUnverifiedReason"] = (
+                "created tables missing from live schema"
+                if missing_tables
+                else "migration creates no verifiable tables"
+            )
         if not plan:
             result["reason"] = "no verifiable drifted migration prefix found"
             log.warning(
@@ -1702,6 +1735,7 @@ def _generate_ef_idempotent_script(
         context,
         "--output",
         out_file,
+        "--no-build",
     ]
     try:
         proc = subprocess.run(
@@ -1721,7 +1755,6 @@ def _generate_ef_idempotent_script(
             os.remove(out_file)
         except OSError:
             pass
-
 
 
 def execute_ef_migrations(
@@ -1841,14 +1874,39 @@ def execute_ef_migrations(
             # (dotnet ef builds at quiet verbosity and hides them), then ef runs
             # with --no-build so its internal rebuild quirks cannot bite.
             build_proc = subprocess.run(
-                ["dotnet", "build", proj_path, "--no-restore", "--nologo", "-v", "m", "/p:PublishAot=false"],
-                capture_output=True, text=True, timeout=1200, env=env,
+                [
+                    "dotnet",
+                    "build",
+                    proj_path,
+                    "--no-restore",
+                    "--nologo",
+                    "-v",
+                    "m",
+                    "/p:PublishAot=false",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=1200,
+                env=env,
             )
-            build_output = ((build_proc.stdout or "") + (build_proc.stderr or "")).strip()
+            build_output = (
+                (build_proc.stdout or "") + (build_proc.stderr or "")
+            ).strip()
             if build_proc.returncode != 0:
-                err_lines = [l for l in build_output.splitlines() if "error CS" in l or "error MSB" in l or "error NETSDK" in l or " error " in l]
-                first_errors = "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
-                proj_result["error"] = f"dotnet build failed (exit {build_proc.returncode})"
+                err_lines = [
+                    l
+                    for l in build_output.splitlines()
+                    if "error CS" in l
+                    or "error MSB" in l
+                    or "error NETSDK" in l
+                    or " error " in l
+                ]
+                first_errors = (
+                    "\n".join(err_lines[:6]) if err_lines else build_output[-500:]
+                )
+                proj_result["error"] = (
+                    f"dotnet build failed (exit {build_proc.returncode})"
+                )
                 proj_result["output"] = build_output[-3000:]
                 logger.error(
                     "[EF] FAIL %s (build exit %s): %s",
@@ -1856,7 +1914,9 @@ def execute_ef_migrations(
                     build_proc.returncode,
                     first_errors[-500:],
                 )
-                summary_lines.append(f"  FAIL  {context}: build exit {build_proc.returncode}")
+                summary_lines.append(
+                    f"  FAIL  {context}: build exit {build_proc.returncode}"
+                )
                 aggregate["Projects"].append(proj_result)
                 continue
 
@@ -1926,7 +1986,6 @@ def execute_ef_migrations(
                         "idempotent script generation failed ---"
                     )
 
-
             # PendingModelChangesWarning: the model drifted from the snapshot.
             # Scaffold a migration, retry update once, then persist the
             # generated files to blob so the next run hydrates them.
@@ -1957,7 +2016,7 @@ def execute_ef_migrations(
                     context,
                     "--output-dir",
                     out_dir,
-
+                    "--no-build",
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1973,7 +2032,6 @@ def execute_ef_migrations(
                         context,
                         add_proc.returncode,
                         add_output[-400:],
-
                     )
                 else:
                     # Safety gate: never auto-apply a scaffolded migration that
@@ -1985,20 +2043,32 @@ def execute_ef_migrations(
                     destructive = False
                     scaffolded_files = []
                     try:
-                        scan_dir = os.path.join(proj_path and os.path.dirname(proj_path) or ".", out_dir)
+                        scan_dir = os.path.join(
+                            proj_path and os.path.dirname(proj_path) or ".", out_dir
+                        )
                         if not os.path.isdir(scan_dir):
                             scan_dir = os.path.dirname(proj_path)
                         for fn in os.listdir(scan_dir):
-                            if mig_name in fn and fn.endswith(".cs") and not fn.endswith(".Designer.cs"):
+                            if (
+                                mig_name in fn
+                                and fn.endswith(".cs")
+                                and not fn.endswith(".Designer.cs")
+                            ):
                                 scaffolded_files.append(os.path.join(scan_dir, fn))
                     except OSError:
                         pass
                     for sf in scaffolded_files:
                         try:
-                            with open(sf, "r", encoding="utf-8", errors="replace") as fh:
+                            with open(
+                                sf, "r", encoding="utf-8", errors="replace"
+                            ) as fh:
                                 mig_src = fh.read()
-                            if ("DropTable(" in mig_src or "DropColumn(" in mig_src
-                                    or ".DropTable" in mig_src or ".DropColumn" in mig_src):
+                            if (
+                                "DropTable(" in mig_src
+                                or "DropColumn(" in mig_src
+                                or ".DropTable" in mig_src
+                                or ".DropColumn" in mig_src
+                            ):
                                 destructive = True
                         except OSError:
                             pass
@@ -2008,9 +2078,9 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                         )
-                        proj_result["output"] += (
-                            f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
-                        )
+                        proj_result[
+                            "output"
+                        ] += f"\n--- auto migration {mig_name} REFUSED: destructive operations detected ---\n"
                         summary_lines.append(
                             f"  FAIL  {context} (destructive auto-migration refused)"
                         )
@@ -2034,7 +2104,6 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                             uploaded,
-
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -2046,7 +2115,6 @@ def execute_ef_migrations(
                         context,
                         retry.returncode,
                         retry_output[-400:],
-
                     )
 
             if proc.returncode == 0:
@@ -2123,9 +2191,13 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    standalone_files = [
-        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
-    ]
+    # deploy_ull_schema.sql removed from standalone execution: it is a
+    # PostgreSQL-dialect schema (uuid-ossp/JSONB/TIMESTAMPTZ) targeting the
+    # retired korenetprog postgres estate, which no longer exists - every run
+    # failed with EOF and failed the whole tick despite 31/31 EF green.
+    # Current ULL state is Redis-backed (RedisULLStateStore) with SQL Server
+    # snapshots owned by Fabric.Data migrations, not this script.
+    standalone_files: list = []
 
     for directory in search_dirs:
         if os.path.isdir(directory):

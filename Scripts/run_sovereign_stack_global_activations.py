@@ -1358,7 +1358,7 @@ def _phase_cards_for_account(acct: Dict[str, str], headers: Dict[str, str]) -> D
             {
                 "cardNumber": card_tail,
                 "expiryDate": "12/30",
-                "cvv": "000",
+                "cvv": "***",
                 "cardholderName": bank_name,
             },
         ),
