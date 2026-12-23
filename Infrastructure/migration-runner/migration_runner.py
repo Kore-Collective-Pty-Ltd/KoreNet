@@ -2191,9 +2191,13 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    standalone_files = [
-        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
-    ]
+    # deploy_ull_schema.sql removed from standalone execution: it is a
+    # PostgreSQL-dialect schema (uuid-ossp/JSONB/TIMESTAMPTZ) targeting the
+    # retired korenetprog postgres estate, which no longer exists - every run
+    # failed with EOF and failed the whole tick despite 31/31 EF green.
+    # Current ULL state is Redis-backed (RedisULLStateStore) with SQL Server
+    # snapshots owned by Fabric.Data migrations, not this script.
+    standalone_files: list = []
 
     for directory in search_dirs:
         if os.path.isdir(directory):
