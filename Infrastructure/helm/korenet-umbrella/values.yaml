@@ -536,7 +536,7 @@ lickcli:
   # (ImagePullBackOff: not found). Override with a known-good published tag.
   # (SOV-FIX-IMGTAG-20260624)
   image:
-    repository: korenetsacr.azurecr.io/korenet-lick
+    repository: korenetsacr.azurecr.io/lickcli
     tag: "77.7.7"
 onofframp:
   enabled: true
@@ -548,7 +548,7 @@ ull:
   # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
   # (immutable selector conflict) and only kept the app OutOfSync.
   enabled: false
-  replicaCount: 2
+  replicaCount: 1
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 10
 ufg:
   enabled: true
@@ -646,6 +646,8 @@ security:
 smartcontract:
   enabled: true
 treasury:
+  enabled: true
+nodedesk:
   enabled: true
 sentinel:
   enabled: true
@@ -825,7 +827,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7-lick"
+    tag: "svc-jwt-20261027"
   autoscaling:
     enabled: false
   service:
@@ -1139,10 +1141,6 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
-    - name: KORE_DB_PROVIDER
-      value: "sqlserver"
-    - name: FABRIC_DB_PROVIDER
-      value: "sqlserver"
     - name: CONNECTIONSTRINGS__FABRICSQLDB
       valueFrom:
         secretKeyRef:
@@ -1253,7 +1251,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: "7.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1858,7 +1856,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "sql-latest"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2701,29 +2699,6 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
-# Tier-1 central platform families. These are enabled by default to preserve
-# existing umbrella behavior; regional edge overlays may set them to false.
-tenant-provisioning:
-  enabled: true
-
-tenant-identity:
-  enabled: true
-
-module-registry:
-  enabled: true
-
-reporting-platform:
-  enabled: true
-
-sentinel-chat:
-  enabled: true
-
-teams-integration:
-  enabled: true
-
-sre-monitoring:
-  enabled: true
-
 security-enforcement:
   enabled: true
   replicaCount: 1
@@ -2984,15 +2959,15 @@ migration-runner:
 # Nightly migration CronJob + its config ConfigMap — previously applied
 # manually (kubectl) and untracked by GitOps. Templates live at
 # templates/migration-runner-{cronjob,config}.yaml and replicate the live
-# spec exactly (schedule 0 2 * * *, envFrom migration-runner-config).
-# Set enabled: false to stop managing.
+# spec exactly (schedule 0 2 * * *, image migration-runner:20261220-6c4e7c84-production
+# envFrom migration-runner-config). Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
-  suspend: true
   schedule: "0 2 * * *"
+  suspend: false
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261203-e42e202af7-sqlserver"
+    tag: "20261221-57fae99c-fabricrepair4"
 
 workflow-job:
   enabled: true
@@ -3731,11 +3706,9 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
-  enabled: true
   ingress:
     enabled: false
 orchestration:
-  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
@@ -3769,10 +3742,6 @@ korenet-api:
     claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
-    - host: api-origin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     - host: openbanking.korenet.cloud
       paths:
       - path: /
@@ -3820,15 +3789,9 @@ korenet-api:
     tls:
     - secretName: wildcardcloudcert-fullchain
       hosts:
-      - api-origin.korenet.cloud
       - openbanking.korenet.cloud
       - fnb.korenet.cloud
       - boa.korenet.cloud
-    # *.korenet.cloud cannot cover second-level names; ingress-nginx would serve
-    # the default certificate for these hosts. cert-manager issues this secret
-    # (deploy/k8s/tls/bank-hosts-tls-anchor.yaml).
-    - secretName: bank-wildcard-korenet-cloud-tls
-      hosts:
       - dstar.bank.korenet.cloud
       - nvc.bank.korenet.cloud
       - bhb.bank.korenet.cloud

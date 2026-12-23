@@ -49,6 +49,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Regional suffix for canonical edge/bank/agent service names
+(edge-/bank-/agent-<slug>-<region>). Defaults to the original
+southafricanorth naming so existing SA releases render unchanged.
+*/}}
+{{- define "korenet-edge.bankRegion" -}}
+{{- .Values.bank.region | default "southafricanorth" -}}
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "korenet-edge.serviceAccountName" -}}

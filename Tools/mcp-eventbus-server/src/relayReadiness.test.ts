@@ -1,7 +1,9 @@
 import {
+  authorizeRelayIngest,
   createEntraTokenVerifier,
   evaluateRelayReadiness,
   INFRASTRUCTURE_ERROR_TOPIC,
+  type RelayIngestDependencies,
   type RelayReadinessDependencies,
 } from './relayReadiness';
 
@@ -97,5 +99,104 @@ describe('evaluateRelayReadiness', () => {
       status: 200,
       body: { ready: true, topic: INFRASTRUCTURE_ERROR_TOPIC, correlationId },
     });
+  });
+});
+
+function ingestDependencies(
+  overrides: Partial<RelayIngestDependencies> = {}
+): RelayIngestDependencies {
+  return {
+    configured: true,
+    verifyToken: jest.fn().mockResolvedValue({ azp: 'apim-client-id' }),
+    allowedClientIds: [],
+    recordFailure: jest.fn(),
+    ...overrides,
+  };
+}
+
+describe('authorizeRelayIngest', () => {
+  const correlationId = '2b61b333-4536-4ef3-a1c7-10cfc31e20ef';
+
+  it('fails closed when Entra authentication is not configured', async () => {
+    const deps = ingestDependencies({ configured: false });
+
+    const result = await authorizeRelayIngest('Bearer token', correlationId, deps);
+
+    expect(result.status).toBe(503);
+    expect(result.body).toEqual({
+      accepted: false,
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      correlationId,
+      reason: 'relay-not-configured',
+    });
+    expect(deps.verifyToken).not.toHaveBeenCalled();
+  });
+
+  it('rejects requests without a bearer token', async () => {
+    const deps = ingestDependencies();
+
+    const result = await authorizeRelayIngest(undefined, correlationId, deps);
+
+    expect(result.status).toBe(401);
+    expect(deps.verifyToken).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid bearer token', async () => {
+    const deps = ingestDependencies({
+      verifyToken: jest.fn().mockRejectedValue(new Error('invalid signature')),
+    });
+
+    const result = await authorizeRelayIngest('Bearer invalid', correlationId, deps);
+
+    expect(result.status).toBe(401);
+    expect(result.body.reason).toBe('unauthorized');
+  });
+
+  it('accepts a verified caller when no allowlist is configured', async () => {
+    const deps = ingestDependencies();
+
+    const result = await authorizeRelayIngest('Bearer token', correlationId, deps);
+
+    expect(result.status).toBe(200);
+    expect(result.body.accepted).toBe(true);
+    expect(result.callerId).toBe('apim-client-id');
+  });
+
+  it('accepts an allowlisted caller id case-insensitively', async () => {
+    const deps = ingestDependencies({
+      allowedClientIds: ['APIM-CLIENT-ID'],
+    });
+
+    const result = await authorizeRelayIngest('Bearer token', correlationId, deps);
+
+    expect(result.status).toBe(200);
+    expect(result.callerId).toBe('apim-client-id');
+  });
+
+  it('rejects a verified caller that is not allowlisted', async () => {
+    const deps = ingestDependencies({
+      allowedClientIds: ['other-client-id'],
+    });
+
+    const result = await authorizeRelayIngest('Bearer token', correlationId, deps);
+
+    expect(result.status).toBe(403);
+    expect(result.body).toEqual({
+      accepted: false,
+      topic: INFRASTRUCTURE_ERROR_TOPIC,
+      correlationId,
+      reason: 'forbidden',
+    });
+  });
+
+  it('rejects an allowlisted check when the token carries no caller claim', async () => {
+    const deps = ingestDependencies({
+      verifyToken: jest.fn().mockResolvedValue({ sub: 'no-appid' }),
+      allowedClientIds: ['apim-client-id'],
+    });
+
+    const result = await authorizeRelayIngest('Bearer token', correlationId, deps);
+
+    expect(result.status).toBe(403);
   });
 });

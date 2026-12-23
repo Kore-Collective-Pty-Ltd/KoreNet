@@ -5,7 +5,7 @@ The orchestration brain of the KoreNet Sovereign Enterprise OS. It:
   * maintains a fleet agent registry,
   * plans multi-agent work (shadow-mode: it PROPOSES, it never executes),
   * owns the Unified Agent Memory Fabric (capability #2) with real Redis /
-    Postgres backends and Azure OpenAI embedding-based semantic recall,
+    SQL Server backends and Azure OpenAI embedding-based semantic recall,
   * proposes workflows/runbooks through the gated runbook-executor path
     (capability #8) — it NEVER executes, approves, or reverses a payment,
     settlement, or any state change on its own.
@@ -17,7 +17,7 @@ Doctrine (governed by AGENTS.md / copilot-instructions.md / shadow-mode-governan
   * Tier-2 (money/settlement/arming) is PROPOSE-ONLY here; execution is gated by
     `CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight in runbook-executor.
 
-Backends activate from environment (Redis/Postgres/Azure OpenAI). With none set,
+Backends activate from environment (Redis/SQL Server/Azure OpenAI). With none set,
 the service still runs on an in-memory fallback with lexical recall.
 """
 
@@ -70,15 +70,17 @@ import db
 # advances workflow — each is preceded by a durable InternalOutcomeDecision.
 # This service NEVER executes payments/settlements (propose-only by doctrine);
 # proposal responses carry canonicalEvidenceClass=None.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
+_shared_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
 if _shared_dir not in sys.path:
     sys.path.insert(0, _shared_dir)
 try:
     import truth_wiring as _tw
 except ImportError:  # pragma: no cover - shared not shipped in image
     _tw = None
+try:
+    import agent_self_heartbeat as _agent_hb
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _agent_hb = None
 
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
@@ -112,8 +114,7 @@ _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
 _DECISIONS = (
     _tw.DecisionRecorder(
         SERVICE,
-        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip()
-        or None,
+        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip() or None,
         decider="korenet:korenet-prime",
     )
     if _tw is not None
@@ -461,6 +462,11 @@ class CorrelationRequest(BaseModel):
 
 # ---------------------------------------------------------------- app
 app = FastAPI(title="KoreNet Prime — Agent OS", version=VERSION)
+_SELF_HEARTBEAT = (
+    _agent_hb.start_agent_self_heartbeat(SERVICE, logger=_log)
+    if _agent_hb is not None
+    else None
+)
 _audit_heartbeat: Optional[asyncio.Task] = None
 
 
@@ -654,9 +660,7 @@ def orchestrate(
         "plan": plan,
         "executed": False,  # shadow-mode: the brain never executes directly
         "canonicalEvidenceClass": None,
-        "truthNote": (
-            "shadow plan only — no settlement evidence class is asserted"
-        ),
+        "truthNote": ("shadow plan only — no settlement evidence class is asserted"),
         "correlationId": cid,
     }
     _emit(
@@ -691,7 +695,8 @@ def orchestrate_dispatch(
     cid = _cid(x_correlation_id)
     steps = req.steps or [req.objective]
     tier2_hits = [
-        s for s in [req.objective, *steps]
+        s
+        for s in [req.objective, *steps]
         if any(m in s.lower() for m in _TIER2_MARKERS)
     ]
     if tier2_hits:
@@ -726,8 +731,7 @@ def orchestrate_dispatch(
             mission_id=mission_id,
             mission_name=req.objective[:256],
             description=(
-                f"KoreNet Prime orchestration dispatch ({cid}). "
-                f"Steps: {len(steps)}"
+                f"KoreNet Prime orchestration dispatch ({cid}). " f"Steps: {len(steps)}"
             ),
             requested_by=req.requestedBy,
             accountable_owner=req.accountableOwner,
@@ -740,23 +744,34 @@ def orchestrate_dispatch(
             correlation_id=cid,
         )
         _omegaprime.transition(
-            mission_id, "VALIDATED",
-            actor="korenet-prime", reason="orchestration dispatch validated", correlation_id=cid,
+            mission_id,
+            "VALIDATED",
+            actor="korenet-prime",
+            reason="orchestration dispatch validated",
+            correlation_id=cid,
         )
         _omegaprime.transition(
-            mission_id, "AWAITING_APPROVAL",
-            actor="korenet-prime", reason="staged for authorised approval", correlation_id=cid,
+            mission_id,
+            "AWAITING_APPROVAL",
+            actor="korenet-prime",
+            reason="staged for authorised approval",
+            correlation_id=cid,
         )
     except OmegaPrimeConflict:
         _emit(
             "korenet_prime.orchestration.dispatch_conflict",
-            cid, {"missionId": mission_id}, severity="LOW",
+            cid,
+            {"missionId": mission_id},
+            severity="LOW",
         )
-        raise HTTPException(status_code=409, detail=f"mission {mission_id} already exists")
+        raise HTTPException(
+            status_code=409, detail=f"mission {mission_id} already exists"
+        )
     except OmegaPrimeBridgeError as exc:
         _emit(
             "korenet_prime.orchestration.dispatch_failed",
-            cid, {"missionId": mission_id, "reason": str(exc)},
+            cid,
+            {"missionId": mission_id, "reason": str(exc)},
             severity="HIGH",
         )
         raise HTTPException(status_code=502, detail=f"omegaprime bridge error: {exc}")

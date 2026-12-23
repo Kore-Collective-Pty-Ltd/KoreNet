@@ -208,7 +208,7 @@ BANKS = {
   ccy="ZAR", total="ZAR 56,175,000,000 + USD 5,000,000,000 + EUR 5,000,000,000",
   rails="SWIFT · SAMOS/RTGS · PayShap · EFT", ),
  "STANDARD BANK": dict(bic="SBZAZAJJ", name="The Standard Bank of South Africa — Johannesburg",
-  instruments=[("Corridor treasury","421058796","ZAR","0"),("OMEGA777 nostro","0010012345","ZAR","207,972,172"),
+  instruments=[("Corridor treasury","REMOVED-PENDING-REONBOARDING","ZAR","0"),("OMEGA777 nostro","0010012345","ZAR","207,972,172"),
    ("Nostro 10277185279","10277185279","ZAR","9,500,000"),("Inotrah nostro","020739273","ZAR","2,720,007,000"),
    ("Treasury reserve","STDB-TREAS-ZAR-RESERVE","ZAR","5,000,000,000"),("RTGS settlement","STDB-SETTLE-RTGS-001","ZAR","5,000,000,000"),
    ("Account 05100727463","05100727463","ZAR","1,000,000,000"),("Account 000405161","000405161","ZAR","500,000,000"),

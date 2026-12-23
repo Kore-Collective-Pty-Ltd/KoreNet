@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ANF-20260118_181656-437CE197",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ANF",
+    "name": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET",
+    "swift": "ABFIGB21",
+    "region": "EUROPE_WEST",
+    "currency": "GBP"
+  },
+  "internal_responsibility_domain": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET Treasury",
+    "compliance": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET Compliance",
+    "operations": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-E958F11DB9B1B8ABD9EB347C3612FF3E",
+  "confirmation_hash": "475e8e825fd18783070f427c26a35c61ae68209a395cc4da23105653c76954b8"
+}

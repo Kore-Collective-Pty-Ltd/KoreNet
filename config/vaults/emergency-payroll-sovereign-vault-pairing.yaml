@@ -81,7 +81,6 @@ vaults:
     rails:
       - RTGS
       - EFT
-    liquidity_pool_id: POOL-ABSAZAJJ
     overdraft_limit_zar: 50000000
 
   - vault_id: CITIUS33_CORRIDOR
@@ -633,7 +632,7 @@ rails:
 coreLedgerPairing:
   signatoryName: Bryan Maiden
   signatureAccountId: KORE-OPS-1-STD
-  treasuryAccountId: SOV-SBZAZAJJ-421058796
+  treasuryAccountId: ""
   treasuryVaultId: STANDBANK_ZAR_CORRIDOR
   swiftCode: SBZAZAJJ
   pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml

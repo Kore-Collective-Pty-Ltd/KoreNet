@@ -130,6 +130,8 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
 
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
+    signal: AbortSignal.timeout(8000),
+    redirect: 'error',
     headers: {
       Authorization: `Bearer ${token}`,
       'x-correlation-id': correlationId,
@@ -138,7 +140,8 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   });
 
   if (!response.ok) {
-    throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
+    await response.body?.cancel();
+    throw new Error(`KoreNet API error ${response.status} for ${path.split('?')[0]}`);
   }
 
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.

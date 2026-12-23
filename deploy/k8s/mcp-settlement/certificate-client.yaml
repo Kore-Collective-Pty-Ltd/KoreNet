@@ -1,0 +1,30 @@
+# G3-issued mTLS client certificate for the mcp-settlement-client MCP server.
+# Repair 2026-12-18: replaces the SuperAdmin Universal CA client cert, which the
+# api.korenet.cloud ingress trust bundle (G1+G2+G3 anchors) does not trust —
+# every upstream KoreNet API call was rejected with "400 The SSL certificate error".
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mcp-settlement-client
+  namespace: korenet-copilot
+  labels:
+    korenet.cloud/repair: settlement-mtls-g3-binding-20261218
+spec:
+  commonName: mcp-settlement-client.korenet-copilot.svc.cluster.local
+  dnsNames:
+  - mcp-settlement-client.korenet-copilot.svc.cluster.local
+  duration: 2160h0m0s
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: korenet-mtls-ca-g3
+  privateKey:
+    algorithm: RSA
+    rotationPolicy: Always
+    size: 3072
+  renewBefore: 360h0m0s
+  secretName: mcp-settlement-client-mtls
+  usages:
+  - digital signature
+  - key encipherment
+  - client auth

@@ -3,7 +3,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
-"""Standard Bank sovereign treasury originator KYC reference PDF (account 421058796)."""
+"""Standard Bank sovereign treasury originator KYC reference PDF."""
+
+raise RuntimeError("RETIRED: Standard Bank treasury source account removed pending re-onboarding; this generator is disabled.")
 
 import hashlib
 import json
@@ -29,8 +31,8 @@ LEDGER = {
 }
 
 KYC = {
-    "accountId": "SOV-SBZAZAJJ-421058796",
-    "accountNumber": "421058796",
+    "accountId": "SOV-SBZAZAJJ-REMOVED-PENDING-REONBOARDING",
+    "accountNumber": "REMOVED-PENDING-REONBOARDING",
     "accountName": "Kore Collective (Pty) Ltd - Sovereign Global",
     "accountType": "VOSTRO",
     "accountTier": "SOVEREIGN_CORRIDOR",
@@ -246,7 +248,7 @@ def build_pdf(out_path: Path) -> str:
             [
                 ["Config", "config/coreledger/bryan-maiden-standard-treasury-pairing.yaml"],
                 ["Accounts", "config/accounts/_bank_accounts_standard-bank.yaml"],
-                ["API registry", "KoreNet.API/appsettings.json (SOV-SBZAZAJJ-421058796)"],
+                ["API registry", "KoreNet.API/appsettings.json (SOV-SBZAZAJJ-REMOVED-PENDING-REONBOARDING)"],
                 ["Sovereign activation", "SOV-STANDARDBANK-FULL-20260521"],
             ]
         )

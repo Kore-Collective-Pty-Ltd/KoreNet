@@ -1,6 +1,6 @@
 # customer-portal
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 

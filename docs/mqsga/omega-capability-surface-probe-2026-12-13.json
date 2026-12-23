@@ -1,0 +1,1611 @@
+{
+ "report": "omega-capability-surface-live-verification",
+ "probedAtUtc": "2026-12-13T22:13:32Z",
+ "target": {
+  "edge": "https://172.191.98.135 (Host: api.korenet.cloud)",
+  "inCluster": "pod/omega-engine-64d8d4cc7-bz4pm:8080 via kubectl port-forward, akskoreneet, ns default",
+  "image": "korenetsacr.azurecr.io/omega-engine:7.7.8-omega777",
+  "assembly": "dotnet KoreNet.OmegaEngine.Host.dll"
+ },
+ "auth": {
+  "lick": "x-lick-sig=HMAC-SHA256(canonical_body+'\n'+ts, UNIVERSAL_LICK_HMAC_KEY), x-lick-ts, x-lick-agent \u2014 signature VALIDATED at edge (invalid-signature body vs re-authentication body distinguish)",
+  "edgeOutcome": "401 {\"error\":\"Re-authentication required\"} \u2014 LICK signature accepted, blocked by ZeroTrustMiddleware.ValidateContinuousAuthenticationAsync (no superadmin/service-agent principal, not trusted CIDR, /omega not in exempt path list)",
+  "spoofing": "X-Real-IP/X-Forwarded-For injection ignored \u2014 nginx overwrites; trusted-CIDR bypass not reachable externally"
+ },
+ "summary": {
+  "catalogueEntries": 77,
+  "registeredInService": 77,
+  "edge_401": 77,
+  "edge_403": 0,
+  "edge_404": 0,
+  "inCluster_postProbe_200": 77,
+  "inCluster_postProbe_operationalTrue": 77,
+  "inCluster_getProbe_405": 77,
+  "reachableExternally": 0,
+  "shadowedByFanout": 77
+ },
+ "ingressFindings": {
+  "omegaPathAtApiHost": null,
+  "detail": "No /omega path exists in any api.korenet.cloud ingress (checked all 7 ingress objects for that host). Fanout catch-all '/' routes to service korenet-api (KoreNet.API), whose ZeroTrust middleware 401s before routing; KoreNet.API source contains no /omega/capabilities routes.",
+  "omegaEngineService": "ClusterIP omega-engine:8080/50051/9090 \u2014 no public ingress for api.korenet.cloud"
+ },
+ "anomalies": [
+  "OmegaIntegrationProbe.ApiProbeAsync calls GET /omega/capabilities/{id}/probe but host registers POST only -> GET returns 405; the built-in integration probe would always fail api-probe leg as written.",
+  "kubectl port-forward svc/omega-engine 18080:8080 once answered with a FastAPI 'KoreNet Rails Exec' app; endpoints for the service only list the two omega-engine pods and direct pod port-forwards confirm dotnet KoreNet.OmegaEngine.Host \u2014 treated as a stale local listener, service-level anomaly unconfirmed.",
+  "Mission expectation '403 auth-gated' not observed: edge returns 401 (ZeroTrust continuous-auth), not 403."
+ ],
+ "results": [
+  {
+   "catalogueId": "OMEGA-01",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b98873a0ad1fe5ad59e2470ac1e8ba2a377998a482eaf731ef4e1084f5beb6dc",
+    "dataPoints": {
+     "gaps": "4",
+     "assurance_violations": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-02",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "92b4e6d4de1ad49e2ba08682edf2fdb9e8475fb1b9e61a211f1ce308429adebe",
+    "dataPoints": {
+     "admit": "Admit",
+     "deny_reasons": "5"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-03",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "4fa09aabeb4a54e349ae97caa275e425ef1bd11fe9c0d0f657ac57355b1256e3",
+    "dataPoints": {
+     "improved": "1",
+     "waves": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-04",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "89a579148a9a1456ac1077cbad4f7435c354deaff3dd49cc1a32e3de7ef18dde",
+    "dataPoints": {
+     "denied": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-05",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "12da7602fb672dd0439cda9e026aa800d6e74636e7d10837cc9a4dab10f7d8a5",
+    "dataPoints": {
+     "full_eligible": "11",
+     "early_blocked": "8"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-06",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "4cce05de8a931b51c5f129b05a207c4acff47312cd0a40b44f7ba39dbc460af6",
+    "dataPoints": {
+     "ids": "4",
+     "aliases": "3",
+     "conflictsDetected": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-07",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "86423a43301376cdad6ccd023b66d26809b39dcbd8eab7b48a5fb36b411f5f03",
+    "dataPoints": {
+     "converged": "1",
+     "entries": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-08",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "d13e5b807acf5d9e74fda4281e341dff14f6f08214bcdcfeead47f8b6803b8ff",
+    "dataPoints": {
+     "ready": "True",
+     "blocked": "True"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-09",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "185fc07c8eb4522483bfb63ce71c4dfd589475ec7a13955ee7aead24cef7a074",
+    "dataPoints": {
+     "monotonic": "False",
+     "violationsDetected": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-10",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "199348ef906223c4a7f416159173c6f14448ff2abfd22493c692c548d728dec2",
+    "dataPoints": {
+     "nodes": "77",
+     "edges": "7",
+     "cycles": "0",
+     "isolated": "67"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-11",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "146546409a0b5b2f1da3abe3eb06db1e4d50ccda82b58fb9ebd8c11338e9361e",
+    "dataPoints": {
+     "state": "OPERATIONAL",
+     "probed": "73",
+     "failed": "0"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-12",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b9489bb9998ff25a95d329904af6fa4c15f80d8961756fff66a81ea9a7799e6e",
+    "dataPoints": {
+     "contractsChecked": "81",
+     "dissonances": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-13",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "cb6be0f8ef76091293dbd6ad2d0c002405886e5f893f19fa40eb2d0c9f0f1e95",
+    "dataPoints": {
+     "coverage": "0.986",
+     "probed": "73",
+     "blindSpots": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-14",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "80071b971e90faf9c46e6279525b2efb54b2765ff38fb7b1a9964fbdd4317998",
+    "dataPoints": {
+     "cleanViolations": "0",
+     "plantedViolationsCaught": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-15",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b7912492d33a86211c7bc06f407a5eb61cbef4f6920d8881ca3e885189782b3b",
+    "dataPoints": {
+     "itemsChecked": "3",
+     "missingRetention": "1",
+     "expiringInsideHorizon": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-16",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "1993847aaa5babed9fd19b6aafde159c5f249a5472b388231f58553f6b4f0c36",
+    "dataPoints": {
+     "stableIndex": "1",
+     "degradedIndex": "0.4",
+     "staleDetected": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-17",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b319b5435c4f0b737897f1cb96e5393f89af75529e2f5cbf81d75a176b7e5d6c",
+    "dataPoints": {
+     "indexTerms": "21",
+     "topHit": "OMEGA-14"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-18",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "20f5e77e46356cb32e9b2bc24f563ca68ae41ad840e52c2ef0adba9f9e3f9d18",
+    "dataPoints": {
+     "proposalsGenerated": "3",
+     "autoExecutePaths": "0"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-19",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "8edbeeca3af021b2bdc0494dda0fd03f4338915f77c7038e56cb9c6f59500639",
+    "dataPoints": {
+     "verified_complete": "1",
+     "requirements": "6"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-20",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "7bcd2c468be65e52060d34622872051fc57ca93c6879d14d5a3887ae1c9da4b2",
+    "dataPoints": {
+     "probe_claims": "3",
+     "premature_rejected": "True"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-21",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "460f91682980ffd29c9356d1200b11b62fcae4361ab9c6765262bde2aab60a6b",
+    "dataPoints": {
+     "unmatched": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-22",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "549e08a63d0c906dc03d96e4c2d919fa3090a6c6e49ca45f87a51f61522a6637",
+    "dataPoints": {
+     "nodes": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-23",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "1b5877822f7f6f1185f853452e17d0876fd39626d4f0652dfe79496ab5a42ec0",
+    "dataPoints": {
+     "rails": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-24",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "2c27ed693b2a16eebedac5e65d233c3b9f40a2c120061554e9e0c99d2a9e5c9b",
+    "dataPoints": {
+     "tiers": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-25",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "f5f999c860ec2bd280e8a12d3edc9b617b523d96300eb17a5f79da73ef7a8f0e",
+    "dataPoints": {
+     "runnable": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-26",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "c49e6b12bad76794f30734f289bda7b7e89049e3e1d6577675c8564d048a63e0",
+    "dataPoints": {
+     "alerts": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-27",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "a415add6c1fd0a3f7b8d2542db2de056564f2754d0a3c508f0530d8944a92e84",
+    "dataPoints": {
+     "steps": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-28",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "7917c54b6ea95f1c1822c3dfd6c413895a86a8a2c7a44ddf7792ba1f0e812b14",
+    "dataPoints": {
+     "mappings": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-29",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "09c4ab983596b4aab2d24bd12fd04fb8d87c360591927e83f43dc80a41736866",
+    "dataPoints": {
+     "states": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-30",
+   "tier": "Omega30",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "c815bcb82cf12f37f4e814b3b1cf505338c83f225b60d14158f22279afa769ce",
+    "dataPoints": {
+     "required": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-31",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "33f873143fbd292111d81809e9b321e806fc79fed0362dc822c6b02426f7beb8",
+    "dataPoints": {
+     "orphans": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-32",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "eea902f993bb5bf4c3b33d5144c80cb54f61e75b0ea93e817c2c398db1a16bb7",
+    "dataPoints": {
+     "events": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-33",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "d3f4bcf819e9e79cacbca9aa714e5fea45e83598ffb40d8e00a1173a8c994399",
+    "dataPoints": {
+     "skewed": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-34",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "79a08d5e16374236326e9888fe9fea4c758bb9debf1d15197c7e5a262b26526c",
+    "dataPoints": {
+     "conflicts": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-35",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "1b88ac648dd38f7fd7c7f4758916ae360180281662e33182409c6913644315cc",
+    "dataPoints": {
+     "required": "5"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-36",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "d665289a226c212a6b39f3077b629c1808311417b14257f31878019e23780d27",
+    "dataPoints": {
+     "nodes": "5"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-37",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "0f0c88d71527246458162d6c22147275c73527451642897fbc9648ea487f5f72",
+    "dataPoints": {
+     "planes": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-38",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "3f82074c61b40ffc44af82c1b31f43d4c903923b449dbf6c660b21b6b228c2e8",
+    "dataPoints": {
+     "drift": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-39",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "c6166522cbab64970170228b9e615672cb3ba0a519663790fb8725ab055b11a0",
+    "dataPoints": {
+     "rollback": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-40",
+   "tier": "Omega40",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "0b5b105fd54a39ffbb987e5f60b99b2b07f9a850135a68db2ffccd02b583ceb5",
+    "dataPoints": {
+     "failures": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-41",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "0f632a6a7a862fee75a34620dcc52e4c9bfa22144174db1a04e323a8868a42e3",
+    "dataPoints": {
+     "impacted": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-42",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "7bdc25d1694ef984782a16f6f1710c1c6bc83ba7a131b515baf532bea021d011",
+    "dataPoints": {
+     "root": "db"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-43",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "685ddc9dc21dbf61af11e9b881a1d7935c47c1e682b5e7c7253178a4f207e5e4",
+    "dataPoints": {
+     "sustained": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-44",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "239085ecc963abcbcad29aa75564cdb0757b8c126c0889b5fe6219508df397e5",
+    "dataPoints": {
+     "dimensions": "4"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-45",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "927ca64d696bda1e6ec74a0edbbbdc7705ad2f612d6d74bc49966516bbafe83b",
+    "dataPoints": {
+     "steps": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-46",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "90c9cff142c926b3c04f046c8ec7996b8d9e4d9df933973563697b76a950aeb3",
+    "dataPoints": {
+     "required": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-47",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "29c1b289e7522195b362e44f54e05470b69ad20540ab60a18a05e5bf6951f13d",
+    "dataPoints": {
+     "unlocked": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-48",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "38048f1f0a3e5dc945e70426643eeabf5d6cc4683caee71f3bd2b36ff8ae1a04",
+    "dataPoints": {
+     "findings": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-49",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "988c561d79a174d56f42ff8d9f5d98589b04082877208dda4132c918ca19d2dc",
+    "dataPoints": {
+     "divergent": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-50",
+   "tier": "Omega50",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "3b9d0c43d67efc3707580986eead4476a7788d53ee9a5f2450cabec1cabc6185",
+    "dataPoints": {
+     "checks": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A01",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "e729e6a5c0d44f711c5c33b714abdd1d5cfd6e71905f32ac1d0c8e24037a7a16",
+    "dataPoints": {
+     "over": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A02",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b67c263c0379939b5a3389c0624c2837d133007be5914b49aaa4afacb6f146b6",
+    "dataPoints": {
+     "selected": "compliant"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A03",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "08b38b1b06b1ce901fcf89b1c00abad08b4fcb3a60efc9b89fe86e0a27c78b29",
+    "dataPoints": {
+     "contradictions": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A04",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "81f26f2f66806f228d47ce2adac86eaf5511b620caadc0913bc8b5b9e2164d73",
+    "dataPoints": {
+     "fields": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A05",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b7fc850c069edff0af99e3674b3b20c91f5455b1315781486e4122f243d08c1b",
+    "dataPoints": {
+     "pairs": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A06",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "de601c8e13a3ba298d0a1ce1a39be03cbbc7bd325a2725ca7b31a675c35ca61a",
+    "dataPoints": {
+     "steps_to_breach": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A07",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "625ba1075d17a916dbecbb2e8029a12dd7e2d961840e9dbea767e1eb70ff11c7",
+    "dataPoints": {
+     "decision": "approve"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A08",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "2aad8ecf33358c846c56916f52360516c62585574908d01c5971f04f38877e96",
+    "dataPoints": {
+     "corridors": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A09",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "6b5cbbd7d16a1d1f19ab13f1af71a8791f99ddeb253f38229c5438c14afbb287",
+    "dataPoints": {
+     "order": "ledger>audit-trail>authority-registry>api>portal"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A10",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "0e36feb2e6bbdbc91f79379bb4a523007959c3538aff79653c896e9ed626c583",
+    "dataPoints": {
+     "findings": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A11",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "625e0f649de27800fc3bcf4c118ef79f69dcb762c2e73fbb1cfce0e7a86f6b80",
+    "dataPoints": {
+     "unmapped": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A12",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "6b1b13b2379ff9463fec84f392e1f20725e432b8c32483e230c683019c226cd3",
+    "dataPoints": {
+     "inconsistent": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A13",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "9be109f12919fb58e1baeef0adab759b319311957ccf18a569fcdd03bb5c2b5d",
+    "dataPoints": {
+     "findings": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A14",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "c0a497761b175379ed63397cc980546559faa84ca9cbeede773117c31508b6ac",
+    "dataPoints": {
+     "invalid": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A15",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "581c14d5063e203891edbcf8731251ac5ad9b84ade53a6a986aed3c0d83dd74d",
+    "dataPoints": {
+     "no_evidence_state": "Discovered",
+     "rejected_state": "RemediationRequired"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A16",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "1e2d47ac3d495227d66b2278aaadad7fcdc4c7971d0f55b34ce783f9e26fe31f",
+    "dataPoints": {
+     "stages": "7"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGA-A17",
+   "tier": "Advanced(Omega60)",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "8dd8fcd6088c9126373f36766369760e1f27f19bf1416a9c98e4cc33a96abc18",
+    "dataPoints": {
+     "eligible_transition": "True",
+     "skip_rejected": "True",
+     "approval_required": "True",
+     "evidence_required": "True",
+     "independent_assurer_required": "True"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGAASSURANCE",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "b81f37a043a6f767e7c94d105f4bd31282f3ecc20680bb9d09bd93461cf4c863",
+    "dataPoints": {
+     "missing": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGAAUTONOMY",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "49ab3b51c4413a0023d41b08edf2b755cafebf7c83c5d21bbc347d64ac8a63b7",
+    "dataPoints": {
+     "delegations": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGAGOVERNANCE",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "e80e96ef290091acc7e341206e3958af6317ed0a817ab4d1f677e7586ca4524a",
+    "dataPoints": {
+     "mandate": "m1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGAINTELLIGENCE",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "54e9e49429d1b5cb67d8e74d4429cb2d097dd4b919881667bf16b227c3bc68a3",
+    "dataPoints": {
+     "signals": "3",
+     "findings": "1"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGALEDGER",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "ac455212ab8a7c575bd732f536c6cc3068159319b6bf170c22e91e29798eb440",
+    "dataPoints": {
+     "errors": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGALIQUIDITY",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "ff06e716ee519cc37fefc3c662d417f4237aa3a0caf197ad4f462e14cbd59989",
+    "dataPoints": {
+     "positions": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGAORCHESTRATION",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "e4d4c029e9b92ff48c6067c78e0b91c607e90d664c4d335c72465ad62ccdd8fa",
+    "dataPoints": {
+     "scheduled": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGASECURITY",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "c4b602550654d5ee0614c759f53b48ac93edd47501e682b7edf475e136a0a8df",
+    "dataPoints": {
+     "policies": "2"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGASETTLEMENT",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "9e37ab778927251593ca3baef08aac53a63feba70090e0cf4cfc624c8aaa7d48",
+    "dataPoints": {
+     "required_evidence": "3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  },
+  {
+   "catalogueId": "OMEGATRUST",
+   "tier": "Omega20",
+   "edge_api_korenet_cloud": {
+    "postStatus": 401,
+    "getStatus": 401,
+    "classification": "BLOCKED_AT_EDGE_401"
+   },
+   "inCluster_omega_engine": {
+    "registered": true,
+    "postProbeStatus": 200,
+    "getProbeStatus": 405,
+    "operational": true,
+    "evidenceDigest": "d86e17cefc2b07124444c82ede6c7687ae1ad23cd48e3f1770e190dcc22b0397",
+    "dataPoints": {
+     "attestation": "d528688b78f3"
+    }
+   },
+   "verdict": "DEPLOYED_OPERATIONAL_BUT_EDGE_SHADOWED"
+  }
+ ]
+}

@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using KoreNet.API.Utilities;
+using KoreNet.API.Services;
+using Microsoft.AspNetCore.Http;
 
 namespace KoreNet.API.Controllers
 {
@@ -18,14 +20,26 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<EscrowStatusController> _logger;
         private readonly FabricDbContext _dbContext;
+        private readonly IConfiguration _configuration;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public EscrowStatusController(
             ILogger<EscrowStatusController> logger,
-            FabricDbContext dbContext)
+            FabricDbContext dbContext,
+            IConfiguration configuration,
+            IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
             _dbContext = dbContext;
+            _configuration = configuration;
+            _httpContextAccessor = httpContextAccessor;
         }
+        // Legacy rows inferred debit success from the absence of a failure status.
+        // A hold is a reservation. It is not an independently evidenced debit.
+        [NonAction]
+        public static bool? DebitEvidence(string? status) =>
+            status == "VAULT_DEBIT_FAILED" ? false : null;
+
         [HttpGet("settlement/status")]
         [AllowAnonymous]
         public async Task<IActionResult> GetSettlementStatus(
@@ -61,7 +75,8 @@ namespace KoreNet.API.Controllers
                     currency = entity.Currency,
                     beneficiaryAccountName = entity.BeneficiaryAccountName,
                     beneficiaryBankName = entity.BeneficiaryBankName,
-                    vaultDebitSucceeded = entity.VaultDebitSucceeded,
+                    treasuryHoldRecorded = !string.IsNullOrWhiteSpace(entity.TreasuryHoldId),
+                    vaultDebitSucceeded = DebitEvidence(entity.FinalStatus),
                     swiftDispatchSucceeded = entity.SwiftDispatchSucceeded,
                     bankCreditConfirmed = entity.BankCreditConfirmed,
                     treasurySignerName = entity.TreasurySignerName,
@@ -107,7 +122,8 @@ namespace KoreNet.API.Controllers
                         beneficiaryAccountName = e.BeneficiaryAccountName,
                         beneficiaryBankName = e.BeneficiaryBankName,
                         bankInstructionReference = e.BankInstructionReference,
-                        vaultDebitSucceeded = e.VaultDebitSucceeded,
+                        treasuryHoldRecorded = !string.IsNullOrWhiteSpace(e.TreasuryHoldId),
+                        vaultDebitSucceeded = DebitEvidence(e.FinalStatus),
                         swiftDispatchSucceeded = e.SwiftDispatchSucceeded,
                         bankCreditConfirmed = e.BankCreditConfirmed,
                         initiatedAt = e.InitiatedAt,
@@ -119,6 +135,59 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "Error querying all escrow settlement statuses");
                 return StatusCode(500, new { error = "An error occurred while retrieving settlement statuses", code = "STATUS_ERROR" });
+            }
+        }
+        /// <summary>
+        /// Sign-off queue for the escrow dual sign-off console: every escrow still
+        /// awaiting Treasury/Legal signatures, plus the caller's roster designation.
+        /// Read-only; authorization for signing itself stays in EscrowSettlementService.
+        /// </summary>
+        [HttpGet("settlement/signoff-queue")]
+        [Authorize]
+        public async Task<IActionResult> GetSignOffQueue(CancellationToken ct = default)
+        {
+            try
+            {
+                var entities = await _dbContext.EscrowSettlements
+                    .AsNoTracking()
+                    .Where(e => e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION"
+                        && ((e.TreasurySignature == null || e.TreasurySignature == "")
+                            || (e.LegalSignature == null || e.LegalSignature == "")))
+                    .OrderBy(e => e.InitiatedAt)
+                    .ToListAsync(ct);
+
+                var caller = EscrowSignerRoster.ResolveSigner(
+                    _configuration, _httpContextAccessor.HttpContext?.User, _logger);
+                var mappedRole = caller is null
+                    ? null
+                    : EscrowSignerRoster.MapRosterRoleToSignOffRole(caller.Role);
+
+                return Ok(new
+                {
+                    count = entities.Count,
+                    callerSignerId = caller?.SignerId,
+                    callerRole = mappedRole,
+                    settlements = entities.Select(e => new
+                    {
+                        escrowId = e.EscrowId,
+                        purpose = e.Purpose,
+                        amount = e.Amount,
+                        currency = e.Currency,
+                        beneficiaryAccountName = e.BeneficiaryAccountName,
+                        beneficiaryBankName = e.BeneficiaryBankName,
+                        uetr = e.Uetr,
+                        initiatedAt = e.InitiatedAt,
+                        treasurySigned = !string.IsNullOrEmpty(e.TreasurySignature),
+                        treasurySignerName = e.TreasurySignerName,
+                        legalSigned = !string.IsNullOrEmpty(e.LegalSignature),
+                        legalSignerName = e.LegalSignerName
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error querying escrow sign-off queue");
+                return StatusCode(500, new { error = "An error occurred while retrieving the sign-off queue", code = "QUEUE_ERROR" });
             }
         }
         [HttpGet("health")]

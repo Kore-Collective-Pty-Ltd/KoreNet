@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-KORE-GRANT-ECB-20260501-C0D7CAEA-20260501_225957</MsgId>
+      <CreDtTm>2026-05-01T22:59:57</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-GRANT-ECB-20260501-C0D7CAEA</InstrId>
+        <EndToEndId>e90118d6-7231-44a6-afc8-f4f35d351351</EndToEndId>
+        <UETR>e90118d6-7231-44a6-afc8-f4f35d351351</UETR>
+        <TxId>TRN-KORE-ECB-GRANT-20260501225957</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">1700000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-05-01</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <Dbtr>
+        <Nm>Kore Nation Sovereign Treasury</Nm>
+        <PstlAdr>
+          <StrtNm>70 Kruger Street</StrtNm>
+          <TwnNm>Midrand</TwnNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORE-SOVEREIGN-TREASURY-GENESIS-07</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORENATNXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>European Central Bank</Nm>
+        <PstlAdr>
+          <StrtNm>Sonnemannstrasse 20</StrtNm>
+          <TwnNm>Frankfurt am Main</TwnNm>
+          <Ctry>DE</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>ECB-TREASURY-EUR-SOVEREIGN-001</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ECBFDEFFXXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <RmtInf>
+        <Ustrd>Sovereign Grant KORE-GRANT-ECB-20260501-C0D7CAEA — Founding Partner Allocation — Block 07 Genesis — KORE-TXN-ECB-20260501225957-63E692B7</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -25,7 +25,8 @@ dispatch.
 >
 > - **(a) a direct SAMOS participant**, or
 > - **(b) a sponsored participant** under an agreement with a licensed settlement
->   bank `[REQUIRED — OWNER: sponsoring bank name]`.
+>   bank — **Standard Bank of South Africa Ltd** (sponsored path selected per
+>   owner decision 2026-12-05).
 >
 > We are applying for:
 >
@@ -44,16 +45,16 @@ dispatch.
 > key and our `correlationId`; we operate a strict no-blind-retry policy and
 > reconcile unknown settlement outcomes before any resubmission.
 >
-> **Settlement account (if direct participation):** `[REQUIRED — OWNER]`
-> **Sponsoring bank (if sponsored path):** `[REQUIRED — OWNER]`
-> **Estimated daily volumes / values:** `[REQUIRED — OWNER]`
-> **Requested admission window:** `[REQUIRED — OWNER]`
+> **Settlement account (if direct participation):** not applicable — sponsored path; settlement through the sponsor bank's SAMOS participation
+> **Sponsoring bank (if sponsored path):** Standard Bank — or direct participation where eligible
+> **Estimated daily volumes / values:** R2.5bn (indicative, per owner declaration 2026-12-02)
+> **Requested admission window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Technical contact:** `[REQUIRED — OWNER]`
+> **Technical contact:** Bryan Wayne Maiden — bryan@korenet.cloud, +27738555959
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory (if required): Millicent Abigail Boseman, Director
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ---
 
@@ -63,11 +64,11 @@ dispatch.
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| Entity type / licence status | `[REQUIRED — OWNER: e.g. bank, mutual bank, non-bank PSP — determines direct vs sponsored eligibility]` |
+| Entity type / licence status | Sovereign Central Bank / PSP (owner-declared) — direct vs sponsored eligibility to be confirmed by SARB |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| FICA/RMCP status | `[REQUIRED — OWNER]` |
-| BIC / participant identifiers (if held) | `[REQUIRED — OWNER]` |
-| Sponsoring settlement bank (if indirect) | `[REQUIRED — OWNER]` |
+| FICA/RMCP status | Item 12 (money transfers) — registration in preparation |
+| BIC / participant identifiers (if held) | BIC: LISAZAJJ |
+| Sponsoring settlement bank (if indirect) | Standard Bank — or direct participation where eligible |
 
 ## Annexure B — Technical profile requested
 
@@ -96,7 +97,7 @@ dispatch.
 |---|---|
 | Prepared | 2026-11-20 |
 | Prepared by | KoreNet engineering (config-level) |
-| Submitted to | `[PENDING — SARB NPSD or sponsoring bank]` |
+| Submitted to | `[PENDING — Standard Bank onboarding (sponsored path), via H2H relationship channel (Phemelo) — owner action]` |
 | Submitted at | `[PENDING]` |
 | Authority reference | `[PENDING]` |
 | Participation/sponsor agreement reference | `[PENDING — closes AUTHORIZED_PARTICIPANT_OR_SPONSORED_PATH]` |

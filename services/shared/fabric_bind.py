@@ -251,6 +251,61 @@ class FabricBinding:
                 raise
             return {"ok": False, "correlationId": cid, "error": str(exc)}
 
+    # Upsert (MERGE) against the orchestration-evidence mirror table. The
+    # execution plane wires only ``sql.execute`` — legacy entity operations such
+    # as ``upsert`` are not implemented upstream — so mirror persistence routes
+    # a single parameterized MERGE through ``fabric.sqlExecute``. Parameters are
+    # positional ``$1..$N`` per the execution-plane contract. DDL never passes
+    # this path; the table is provisioned out-of-band.
+    _MIRROR_SQL = (
+        "MERGE fabric.benjii_orchestration_mirror AS target "
+        "USING (SELECT $1 AS EntityKind, $2 AS EntityId) AS src "
+        "ON target.EntityKind = src.EntityKind AND target.EntityId = src.EntityId "
+        "WHEN MATCHED THEN UPDATE SET PayloadJson=$3, CorrelationId=$4, "
+        "UpdatedAtUtc=SYSUTCDATETIME() "
+        "WHEN NOT MATCHED THEN INSERT (EntityKind, EntityId, PayloadJson, "
+        "CorrelationId, SourceAgent) VALUES ($1, $2, $3, $4, 'benjii-prime');"
+    )
+
+    def mirror_write(
+        self,
+        entity_kind: str,
+        entity_id: str,
+        payload: Dict[str, Any],
+        *,
+        correlation_id: Optional[str] = None,
+        required: bool = False,
+    ) -> Dict[str, Any]:
+        """Mirror authoritative evidence into fabric.benjii_orchestration_mirror.
+
+        Same fail-closed/best-effort semantics as ``execute``: required writes
+        raise FabricBindingError, mirror writes return a structured error dict.
+        """
+        cid = correlation_id or str(uuid.uuid4())
+        try:
+            proxy_cid = str(uuid.UUID(cid))
+        except ValueError:
+            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
+        args = {
+            "sql": self._MIRROR_SQL,
+            "parameters": [
+                entity_kind[:64],
+                entity_id[:128],
+                json.dumps(payload, separators=(",", ":"), default=str),
+                cid[:128],
+            ],
+            "agentId": self.source,
+            "correlationId": proxy_cid,
+        }
+        try:
+            with self._session_lock:
+                result = self._rpc("fabric.sqlExecute", args, cid)
+            return {"ok": True, "correlationId": cid, "result": result}
+        except FabricBindingError as exc:
+            if required:
+                raise
+            return {"ok": False, "correlationId": cid, "error": str(exc)}
+
 
 def _text_of(result: Dict[str, Any]) -> str:
     """Extract the first text content block from an MCP tool result."""

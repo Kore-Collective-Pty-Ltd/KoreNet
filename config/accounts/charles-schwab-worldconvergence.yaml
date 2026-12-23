@@ -1,0 +1,1103 @@
+version: 1.0.0
+generatedAt: '2026-12-11T14:30:55+00:00'
+generatedBy: world-convergence-generator — owner-directed global onboarding 2026-12-11
+bankCode: CSCH_US
+swiftCode: CSCHUS6S
+institutionClass: COMMERCIAL_BANK
+profiles:
+- profileId: KORE-PROFILE-KORE-COLLECTIVE
+  profileType: ENTITY
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  koreId:
+    koreIdRef: KOREID-KORECOL
+    wiring: koreid-portal
+    verificationState: REGISTERED_PENDING_FULL_KYC
+  entityName: Kore Collective Pty Ltd
+  registrationNumber: 2020/118214/07
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+- profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  profileType: INDIVIDUAL
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  koreId:
+    koreIdRef: KOREID-BWM
+    wiring: koreid-portal
+    verificationState: REGISTERED_PENDING_FULL_KYC
+  fullName: Bryan Wayne Maiden
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  roles:
+    mandateBeneficiary: true
+    signatory: true
+    owner: true
+    director: true
+    directorOf: Kore Collective Pty Ltd
+  vaultId: CSCHUS6S-BWM-SOV-001
+- profileId: KORE-PROFILE-KORENATION
+  profileType: ENTITY
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  koreId:
+    koreIdRef: KOREID-KORENATION
+    wiring: koreid-portal
+    verificationState: REGISTERED_PENDING_FULL_KYC
+  entityName: KoreNation
+  registrationNumber: PENDING_OWNER_DETAILS
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+- profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  profileType: ENTITY
+  status: ACTIVE
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+  emailVerification: VERIFIED
+  koreId:
+    koreIdRef: KOREID-KORESOC
+    wiring: koreid-portal
+    verificationState: REGISTERED_PENDING_FULL_KYC
+  entityName: Kore Society Sovereign DAO Cooperative
+  registrationNumber: PENDING_OWNER_DETAILS
+  email: bryan@korecollective.co.za
+  phone: '+27738555959'
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+accounts:
+- accountId: CSCHUS6S-KORECOL-TREASURY
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Treasury Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: TREASURY
+  accountType: TREASURY
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '100000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared treasury hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORECOL-CORRESPONDENT
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Correspondent Nostro Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: CORRESPONDENT
+  accountType: CORRESPONDENT
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: true
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '20000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORECOL-COMMERCIAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Commercial Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: COMMERCIAL
+  accountType: COMMERCIAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORECOL-OPERATIONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Operational Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: OPERATIONAL
+  accountType: OPERATIONAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORECOL-SUSPENSE
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Suspense Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: SUSPENSE
+  accountType: SUSPENSE
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORECOL-POSTING
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Collective Pty Ltd - Posting Account
+  accountHolder: Kore Collective Pty Ltd
+  profileId: KORE-PROFILE-KORE-COLLECTIVE
+  accountClass: POSTING
+  accountType: POSTING
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORECOL-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Collective Pty Ltd
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-BWM-TREASURY
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Treasury Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: TREASURY
+  accountType: TREASURY
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '100000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared treasury hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-BWM-CORRESPONDENT
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Correspondent Nostro Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: CORRESPONDENT
+  accountType: CORRESPONDENT
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: true
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '20000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-BWM-COMMERCIAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Commercial Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: COMMERCIAL
+  accountType: COMMERCIAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-BWM-PERSONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Personal Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: PERSONAL
+  accountType: PERSONAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-BWM-OPERATIONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Operational Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: OPERATIONAL
+  accountType: OPERATIONAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-BWM-SUSPENSE
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Suspense Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: SUSPENSE
+  accountType: SUSPENSE
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-BWM-POSTING
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Bryan Wayne Maiden - Posting Account
+  accountHolder: Bryan Wayne Maiden
+  profileId: KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+  accountClass: POSTING
+  accountType: POSTING
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-BWM-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Bryan Wayne Maiden
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORENATION-TREASURY
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Treasury Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: TREASURY
+  accountType: TREASURY
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '100000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared treasury hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORENATION-CORRESPONDENT
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Correspondent Nostro Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: CORRESPONDENT
+  accountType: CORRESPONDENT
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: true
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '20000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORENATION-COMMERCIAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Commercial Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: COMMERCIAL
+  accountType: COMMERCIAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORENATION-OPERATIONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Operational Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: OPERATIONAL
+  accountType: OPERATIONAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORENATION-SUSPENSE
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Suspense Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: SUSPENSE
+  accountType: SUSPENSE
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORENATION-POSTING
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: KoreNation - Posting Account
+  accountHolder: KoreNation
+  profileId: KORE-PROFILE-KORENATION
+  accountClass: POSTING
+  accountType: POSTING
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORENATION-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: KoreNation
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORESOC-TREASURY
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Treasury Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: TREASURY
+  accountType: TREASURY
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '100000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared treasury hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORESOC-CORRESPONDENT
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Correspondent Nostro Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: CORRESPONDENT
+  accountType: CORRESPONDENT
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: true
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+  declaredBalance:
+    amount: '20000000000'
+    currency: USD
+    basis: OWNER_DECLARED_REGISTRY_SEED
+    bankConfirmed: false
+    note: Owner-declared nostro hydration (registry-seeded; not bank-confirmed).
+- accountId: CSCHUS6S-KORESOC-COMMERCIAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Commercial Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: COMMERCIAL
+  accountType: COMMERCIAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORESOC-OPERATIONAL
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Operational Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: OPERATIONAL
+  accountType: OPERATIONAL
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORESOC-SUSPENSE
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Suspense Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: SUSPENSE
+  accountType: SUSPENSE
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+- accountId: CSCHUS6S-KORESOC-POSTING
+  accountNumber: PENDING_BANK_ISSUE
+  accountNumberBasis: PENDING_BANK_ISSUE
+  accountName: Kore Society Sovereign DAO Cooperative - Posting Account
+  accountHolder: Kore Society Sovereign DAO Cooperative
+  profileId: KORE-PROFILE-KORE-SOCIETY-DAO
+  accountClass: POSTING
+  accountType: POSTING
+  bankName: Charles Schwab & Co., Inc.
+  swiftCode: CSCHUS6S
+  currency: USD
+  jurisdiction: US
+  vaultId: CSCHUS6S-KORESOC-SOV-001
+  isNostroAccount: false
+  authorizedSigners:
+  - Bryan Wayne Maiden
+  roles:
+    mandateBeneficiary: Bryan Wayne Maiden
+    signatory: Bryan Wayne Maiden
+    owner: Kore Society Sovereign DAO Cooperative
+    director: Bryan Wayne Maiden
+    beneficialOwner: Bryan Wayne Maiden
+  contact:
+    email: bryan@korecollective.co.za
+    phone: '+27738555959'
+  status: ACTIVE
+  kycStatus: PENDING
+  emailVerification: VERIFIED
+  escrowEnabled: true
+  ledgerSyncEnabled: true
+  stpEnabled: true
+  productionMode: true
+  apoState: NOT_EVIDENCED
+  bankConfirmation: NOT_EVIDENCED
+  truthNote: KoreNet internal ledger account record; bank-side confirmation not evidenced. All account numbers PENDING_BANK_ISSUE until the bank
+    issues them through its own onboarding process.
+mandate:
+  mandateId: MANDATE-CSCHUS6S-WORLDCONV-001
+  mandateType: FULL_OPERATING_MANDATE
+  entities:
+  - Kore Collective Pty Ltd
+  - Bryan Wayne Maiden
+  - KoreNation
+  - Kore Society Sovereign DAO Cooperative
+  signatories:
+  - name: Bryan Wayne Maiden
+    role: DIRECTOR_AND_BENEFICIAL_OWNER
+    signingPower: UNLIMITED_WITHIN_MANDATE
+    contact:
+      email: bryan@korecollective.co.za
+      phone: '+27738555959'
+  beneficiaries:
+  - name: Bryan Wayne Maiden
+    relationship: BENEFICIAL_OWNER
+    contact:
+      email: bryan@korecollective.co.za
+      phone: '+27738555959'
+  - name: Lara
+    relationship: BENEFICIARY — owner-directed, details PENDING_OWNER_DETAILS
+    contact:
+      email: bryan@korecollective.co.za
+      phone: '+27738555959'
+  issuedAt: '2026-12-11T14:30:55+00:00'
+  evidenceNote: Registry-declared mandate; bank-side confirmation not evidenced.
+compliance:
+  complianceFrameworks:
+  - FATF
+  - OFAC
+  - AML
+  - KYC
+  regulator: FINRA / SEC
+  screening:
+    kyc: PENDING
+    aml: PENDING
+    sanctions: PENDING
+    pep: PENDING
+    fatca_crs: PENDING
+  koreIdWiring:
+    portal: koreid-portal
+    state: REGISTERED_PENDING_FULL_KYC
+    entitiesRegistered:
+    - KORE-PROFILE-KORE-COLLECTIVE
+    - KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+    - KORE-PROFILE-KORENATION
+    - KORE-PROFILE-KORE-SOCIETY-DAO
+  mqsga:
+    tier: omega777
+    quantumSafePosture: MQSGA-remediated boundary (2026-12-10 wave)
+    lickSigning: required-per-agent HMAC-SHA256 via Key Vault
+    uvAttestation: universal-verifier attestation required on state-changing operations
+omega777:
+  vaultIntegration: omega777-tier custody wiring
+  capabilities: all 91 omega-tier capabilities inherit through the sovereign stack mesh
+  masterquantumHandshake: activation referenced in config/convergence/masterquantum-handshake.activation.yaml
+  omnivision: enabled
+  onekore: unified

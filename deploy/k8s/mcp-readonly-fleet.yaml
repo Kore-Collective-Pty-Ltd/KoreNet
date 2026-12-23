@@ -36,7 +36,7 @@ metadata:
 data:
   MCP_HTTP_ENABLED: "true"
   HEALTH_PORT: "8080"
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-bus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus-premium.servicebus.windows.net"
 
 # ---- kors ----
 ---
@@ -1170,7 +1170,7 @@ spec:
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
           env:
-            - { name: FASTAPI_URL, value: "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000" }
+            - { name: KORENET_API_URL, value: "http://korenet-api.default.svc.cluster.local:8080" }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }

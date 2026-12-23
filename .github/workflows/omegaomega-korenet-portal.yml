@@ -29,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -57,7 +58,7 @@ jobs:
           seed = json.loads(Path("Scripts/mqsga/omega_catalogue_snapshot.json").read_text())
           expected = sorted((entry["catalogueId"], entry["name"]) for entry in source)
           actual = sorted((entry["id"], entry["name"]) for entry in seed)
-          assert len(set(key for key, _ in expected)) == len(actual) == 77 and actual == expected
+          assert len(set(key for key, _ in expected)) == len(actual) == 94 and actual == expected
           PY
       - name: Test all registered Omega capabilities and their probes
         run: dotnet test KoreNet.OmegaEngine.Tests/KoreNet.OmegaEngine.Tests.csproj --configuration Release --filter FullyQualifiedName~OmegaCapabilityTests
@@ -76,9 +77,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /Directory.Build.props
+            /Directory.Build.targets
+            /Directory.Packages.props
+            /NuGet.config
+            /global.json
+            /KoreNet.Common/
+            /KoreNet.Shared/
+            /KoreNet.Config/
+            /KoreNet.Auth/
+            /KoreNet.Governance/
+            /KoreNet.OmegaEngine/
+            /KoreNet.Sentinel.Contracts/
+            /RailSync.Contracts/
+            /Fabric.Data/
+            /Common.Fabric/
+            /src/
+            /OmegaOmega.KoreNet.PortalModule/
           sparse-checkout-cone-mode: false
       - name: Azure Login
         uses: azure/login@v2
@@ -104,6 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -166,10 +184,13 @@ jobs:
             --image "omegaomega-korenet-portal:$GITHUB_SHA" --query digest -o tsv)
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           mkdir -p "$RUNNER_TEMP/omega-release-evidence"
-          jq -n --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
+          probe_count=$(jq -er '.operationalCapabilityProbes' "$RUNNER_TEMP/omega-release-evidence/capability-probes.json")
+          requirement_count=$(jq -er '.servedIds | length' "$RUNNER_TEMP/omega-release-evidence/capability-probes.json")
+          test "$probe_count" = "$requirement_count"
+          jq -n --argjson probeCount "$probe_count" --argjson requirementCount "$requirement_count" --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
             --arg registryDigest "$digest" --arg runId "$GITHUB_RUN_ID" \
             --arg observedAt "$(date -u +%FT%TZ)" \
-            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,operationalCapabilityProbes:77,independentCertification:false}' \
+            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,canonicalRequirements:$requirementCount,operationalCapabilityProbes:$probeCount,unimplementedRequirements:0,independentCertification:false}' \
             > "$RUNNER_TEMP/omega-release-evidence/deployment-receipt.json"
       - name: Retain deployment receipt
         if: always()
@@ -189,6 +210,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

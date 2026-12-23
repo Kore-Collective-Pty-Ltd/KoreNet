@@ -30,7 +30,8 @@ image:
   # Built from services/banking-portal/ current source. The previous digest
   # predated the startup guard rework and crash-looped on a required env var
   # that current source no longer asks for.
-  tag: "sql-latest"
+  tag: "77.7.8-authfix"
+  digest: "sha256:f93645d1690f8e94e2a09d062d25fd019949318f01760e17b2466e1ebd9e0fe3"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -609,6 +610,6 @@ omniversalIntegration:
     redis: true
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

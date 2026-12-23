@@ -1,0 +1,16 @@
+bankCode: BOC
+bankName: Bank of Canada
+swiftCode: BCANCATT
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: CA
+  regulator: BOC
+  region: AMERICAS
+  timezone: America/Ottawa
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

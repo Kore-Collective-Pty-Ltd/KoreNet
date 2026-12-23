@@ -12,11 +12,10 @@ spec:
   template:
     metadata:
       labels: {{ include "shadow-balancing.selectorLabels" . | nindent 8 }}
-        azure.workload.identity/use: "true"
     spec:
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -63,6 +62,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
+            {{- end }}
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:

@@ -1,0 +1,62 @@
+{
+  "document_id": "ESC-AAM1-20260118_181656-69D93317",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AAM1",
+    "name": "ARGON ASSET MANAGEMENT (PTY) LIMITED",
+    "swift": "AREMZAJ1",
+    "region": "AFRICA_SOUTH",
+    "currency": "ZAR"
+  },
+  "internal_responsibility_domain": "ARGON ASSET MANAGEMENT (PTY) LIMITED Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ARGON ASSET MANAGEMENT (PTY) LIMITED Treasury",
+    "compliance": "ARGON ASSET MANAGEMENT (PTY) LIMITED Compliance",
+    "operations": "ARGON ASSET MANAGEMENT (PTY) LIMITED Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "SARB",
+    "FSCA"
+  ],
+  "lick_signature": "LICK-0EE716A7DA1E2A70316C1307A5401A9D",
+  "confirmation_hash": "80ede7c2fa4773508c3786b3af5f966732ef08567c903da74cffa1ba965afdc0"
+}

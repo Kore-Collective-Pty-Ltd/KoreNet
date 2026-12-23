@@ -250,6 +250,9 @@ class PaymentRequest:
     created_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
+    # Per-transaction rail transport override: direct | agent-node | hybrid.
+    # Empty means "use the dispatcher policy" (KORENET_RAIL_TRANSPORT).
+    transport: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -279,6 +282,7 @@ class PaymentRequest:
             "urgency": self.urgency,
             "metadata": self.metadata,
             "created_at": self.created_at,
+            "transport": self.transport,
         }
 
 
@@ -299,6 +303,7 @@ class PaymentResponse:
 
     # Settlement
     rail_type: BankingRailType = BankingRailType.PASA_EFT
+    transport: str = ""  # actual transport used: direct | agent-node | ...
     settlement_date: str = ""
     settlement_reference: str = ""
     sarb_reference: str = ""  # SARB/SAMOS reference for RTGS
@@ -333,6 +338,7 @@ class PaymentResponse:
             "rail_status": self.rail_status,
             "status_message": self.status_message,
             "rail_type": self.rail_type.value,
+            "transport": self.transport,
             "settlement_date": self.settlement_date,
             "settlement_reference": self.settlement_reference,
             "sarb_reference": self.sarb_reference,
@@ -915,7 +921,8 @@ class BankingRailConnector(ABC):
         """HMAC-SHA256 LICK signature.
 
         Canonical string: compact sorted JSON + "\\n" + unix timestamp (integer seconds).
-        Key resolution order: UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET.
+        Key resolution order: UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY /
+        LICK_HMAC_SECRET / LICK_HMAC_KEY (the name nostro-rails-exec injects).
         Key encoding: base64 bytes tried first; falls back to raw UTF-8 string.
         Returns the hex-encoded HMAC-SHA256 digest.
         """
@@ -929,6 +936,7 @@ class BankingRailConnector(ABC):
             _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
             or _os.environ.get("KORE_LICK_HMAC_KEY")
             or _os.environ.get("LICK_HMAC_SECRET")
+            or _os.environ.get("LICK_HMAC_KEY")
         )
         if not key_str:
             logger.critical(

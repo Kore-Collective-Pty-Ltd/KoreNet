@@ -6,6 +6,7 @@ bank:
   swiftBic: "BOTKJPJT"
   sarbLicense: "FSA-JP-REGISTERED"  # FSA Japan registered bank; field name retained for chart schema
   tier: "premium"
+  region: "japanwest"
 
 replicaCount: 2
 

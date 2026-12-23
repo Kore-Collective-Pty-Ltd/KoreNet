@@ -24,7 +24,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: mcp-sovereign-signing
-          image: korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:a2e9cf84166798d8a4d10226aafc4201ab9f5cf7b9c723e356be25390abf0251
+          image: korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:bd2f4fe6ada4a432cb26fa0d9f7eb737efe501d454aecc21bd2917429b8898b3
           env:
             - name: SIGNING_APPROVAL_ENABLED
               value: "true"

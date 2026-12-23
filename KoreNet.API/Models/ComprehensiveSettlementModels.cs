@@ -30,6 +30,26 @@ namespace KoreNet.API.Models
         public List<string> ReportsGenerated { get; set; } = new List<string>();
         public List<string> CertificatesGenerated { get; set; } = new List<string>();
         public List<string> Errors { get; set; } = new List<string>();
+        public BankSideSettlementInfo? BankSideSettlement { get; set; }
+    }
+
+    /// <summary>
+    /// Bank-side settlement evidence recorded during orchestration: the
+    /// infinity presettlement receipt (channel + posting reference) and the
+    /// Eternal Dragon Kingdom / Emperor Satoshi orchestration manifest.
+    /// </summary>
+    public class BankSideSettlementInfo
+    {
+        public string? PresettlementKind { get; set; }
+        public string? PresettlementChannel { get; set; }
+        public string? PresettlementPostingId { get; set; }
+        public string? PresettlementReference { get; set; }
+        public string? PresettlementFacilityAccountId { get; set; }
+        public string? PresettlementSettlementAccountId { get; set; }
+        public string[] SettlementOrchestrators { get; set; } = Array.Empty<string>();
+        public string? OrchestrationDeliveryMode { get; set; }
+        public string? DragonDirectiveRef { get; set; }
+        public string? SatoshiDirectiveRef { get; set; }
     }
 
     public class LedgerSettlementResult

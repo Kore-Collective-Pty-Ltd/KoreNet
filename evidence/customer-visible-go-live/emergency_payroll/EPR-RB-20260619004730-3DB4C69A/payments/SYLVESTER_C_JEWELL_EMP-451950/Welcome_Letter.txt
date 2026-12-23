@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: sylvester.c.jewell@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    4916 6487 3934 9620
-  CVV:            446
+  Card Number:    491664XXXXXX9620
+  CVV:            ***
   Expiry:         03/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    4917 6489 2321 8291
-  CVV:            625
+  Card Number:    491764XXXXXX8291
+  CVV:            ***
   Expiry:         03/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

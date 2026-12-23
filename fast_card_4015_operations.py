@@ -18,7 +18,7 @@ class FastCard4015Operations:
         self.card_number = "4015000013075456"
         self.card_last_four = "5456"
         self.expiry = "05/30"
-        self.cvv = "835"
+        self.cvv = "***"
         self.account_number = "1053597150"
         self.vault_id = "1560706447"
         self.operation_id = f"FAST_CARD_4015_{int(time.time())}"

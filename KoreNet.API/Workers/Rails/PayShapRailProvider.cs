@@ -11,15 +11,14 @@ namespace KoreNet.API.Workers.Rails;
 /// <summary>
 /// Movement rail provider for PayShap (South Africa's instant payment rail, PASA-managed).
 /// Handles ZAR transfers with Provider == "PayShap" or Method == "PAYSHAP"/"RTP".
-/// PASA regulatory limit: R3 000 per transaction.
+/// PASA scheme ceiling: R56 000 per transaction (owner instruction 2026-12-20).
 /// </summary>
 public sealed class PayShapRailProvider : IMovementRailProvider
 {
     /// <summary>
-    /// PASA per-transaction ceiling for PayShap, in ZAR. This is a constraint of the
-    /// rail, not a KoreNet policy, so it is respected rather than configured away.
+    /// PASA per-transaction ceiling for PayShap, in ZAR.
     /// </summary>
-    public const decimal PerTransactionLimitZar = 3000m;
+    public const decimal PerTransactionLimitZar = 56000m;
 
     private readonly IPayShapService _payShap;
     private readonly ILogger<PayShapRailProvider> _logger;

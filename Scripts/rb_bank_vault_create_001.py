@@ -11,17 +11,43 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
+from contextlib import closing
 from datetime import datetime, timezone
 from typing import Any
+
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
 
 RUNBOOK_ID = "RB-BANK-VAULT-CREATE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "CREATE_DECLARED_BANK_VAULT_ZERO_BALANCE"
 
+# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
+# string naming any other database cannot silently redirect the write.
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+DATABASE = "KoreNetProd"
+
 DECLARATION_ROOT = "config/vaults/"
 VAULT_ID_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9_-]{2,63}$")
 CURRENCY_PATTERN = re.compile(r"^[A-Z]{3}$")
 BIC_PATTERN = re.compile(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$")
+
+# Non-ISO token instruments are not generally accepted. M1 is admitted only
+# when the reviewed declaration binds it to the canonical KoreChain KUSDv2
+# contract, chain and decimals; this prevents a ticker-only token claim.
+CANONICAL_TOKEN_CURRENCIES = {
+    "M1": {
+        "chainId": 7777,
+        "contract": "0x7ac4ed71f628501c596eec7fc7cc367bbe2a6df9",
+        "decimals": 6,
+        "tokenSymbol": "kusdv2",
+    }
+}
 
 # Any of these in the parameter object means the caller is trying to fund or
 # unlock through a creation runbook. Refuse rather than silently ignore.
@@ -49,34 +75,47 @@ VAULT_TYPES = {
     "reserve": 4,
     "perpetual": 5,
     "callable": 6,
+    "operational": 7,
 }
 
+# ``ON CONFLICT ... DO NOTHING`` becomes an existence-guarded INSERT; the
+# key-range lock (UPDLOCK, HOLDLOCK) closes the check-then-insert race exactly
+# as the unique index did, and a case-variant key is skipped (rowcount 0, which
+# fails closed below) rather than duplicated. text[] columns are stored as JSON
+# arrays on Azure SQL, so the empty array literal is '[]'.
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
-    "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
-    "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
-    "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
-    "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
-    "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
-) VALUES (
-    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
-) ON CONFLICT ("Id") DO NOTHING
+INSERT INTO fabric.[Vaults] (
+    [Id], [OwnerId], [Balance], [VaultType], [OrganizationType],
+    [IsPayLockXVault], [MultiSigThreshold], [AuthorizedSigners],
+    [WeeklyLimit], [DailyLimit], [PerTxLimit], [RegulatoryComplianceLevel],
+    [CreatedAt], [LastModified], [AuditTrail], [IsLocked], [Currency],
+    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags]
+)
+SELECT
+    ?, ?, 0, ?, 0, 0, 1, N'[]', 0, 0, 0, N'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[Vaults] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [Id] = ?
+)
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
-    ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
-ON CONFLICT ("VaultId") DO NOTHING
+INSERT INTO fabric.[VaultBalances]
+    ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+SELECT ?, ?, 0, 0, SYSUTCDATETIME()
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric.[VaultBalances] WITH (UPDLOCK, HOLDLOCK)
+    WHERE [VaultId] = ?
+)
 """
 
 VERIFY_SQL = r"""
-SELECT v."Balance", v."IsLocked", v."Currency", v."DailyLimit", v."PerTxLimit",
-       v."WeeklyLimit", b."AvailableBalance", b."ReservedBalance"
-  FROM public."Vaults" v
-  JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
- WHERE v."Id" = %s
+SELECT v.[Balance], v.[IsLocked], v.[Currency], v.[DailyLimit], v.[PerTxLimit],
+       v.[WeeklyLimit], b.[AvailableBalance], b.[ReservedBalance]
+  FROM fabric.[Vaults] v
+  JOIN fabric.[VaultBalances] b ON b.[VaultId] = v.[Id]
+ WHERE v.[Id] COLLATE Latin1_General_100_BIN2 = ?
 """
 
 
@@ -106,6 +145,14 @@ def fail(correlation_id: str, reason: str, **extra: Any) -> None:
     raise SystemExit(1)
 
 
+def connect_sql(raw: str, correlation_id: str):
+    """Open a transactional (autocommit off) Azure SQL connection."""
+    try:
+        return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+    except ImportError as exc:
+        fail(correlation_id, "pyodbc is required", error=str(exc))
+
+
 def parse_parameters(correlation_id: str) -> dict[str, Any]:
     try:
         parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
@@ -114,7 +161,9 @@ def parse_parameters(correlation_id: str) -> dict[str, Any]:
     if not isinstance(parameters, dict):
         fail(correlation_id, "runbook parameters must be an object")
     offending = sorted(
-        key for key in parameters if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
+        key
+        for key in parameters
+        if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
     )
     if offending:
         fail(
@@ -168,6 +217,48 @@ def load_declaration(parameters: dict[str, Any], correlation_id: str) -> dict[st
     return declaration
 
 
+def validate_currency_binding(
+    currency: str, entry: dict[str, Any], correlation_id: str
+) -> None:
+    if CURRENCY_PATTERN.match(currency):
+        if currency == "XXX":
+            fail(
+                correlation_id,
+                "a deliberately created vault must state a real currency",
+            )
+        return
+
+    required = CANONICAL_TOKEN_CURRENCIES.get(currency)
+    if required is None:
+        fail(
+            correlation_id,
+            "currency must be an ISO 4217 alphabetic code or a canonical token instrument",
+            currency=currency,
+        )
+
+    asset = entry.get("asset")
+    if not isinstance(asset, dict):
+        fail(
+            correlation_id,
+            "token currency requires a declared asset binding",
+            currency=currency,
+        )
+    actual = {
+        "chainId": asset.get("chainId"),
+        "contract": str(asset.get("contract") or "").lower(),
+        "decimals": asset.get("decimals"),
+        "tokenSymbol": str(asset.get("tokenSymbol") or "").lower(),
+    }
+    if actual != required:
+        fail(
+            correlation_id,
+            "token currency asset binding is not canonical",
+            currency=currency,
+            required=required,
+            actual=actual,
+        )
+
+
 def resolve_declared_vault(
     declaration: dict[str, Any], parameters: dict[str, Any], correlation_id: str
 ) -> dict[str, Any]:
@@ -199,10 +290,8 @@ def resolve_declared_vault(
     entry = declared[0]
 
     currency = parameters.get("currency") or entry.get("currency")
-    if not isinstance(currency, str) or not CURRENCY_PATTERN.match(currency):
-        fail(correlation_id, "currency must be an ISO 4217 alphabetic code")
-    if currency == "XXX":
-        fail(correlation_id, "a deliberately created vault must state a real currency")
+    if not isinstance(currency, str) or not currency:
+        fail(correlation_id, "currency is required")
     if currency != entry.get("currency"):
         fail(
             correlation_id,
@@ -210,18 +299,28 @@ def resolve_declared_vault(
             requested=currency,
             declared=entry.get("currency"),
         )
+    validate_currency_binding(currency, entry, correlation_id)
 
     type_name = str(entry.get("vault_type") or "standard").strip().lower()
     if type_name not in VAULT_TYPES:
-        fail(correlation_id, "declared vault_type is not recognised", vaultType=type_name)
+        fail(
+            correlation_id, "declared vault_type is not recognised", vaultType=type_name
+        )
 
     return {
         "vaultId": vault_id,
         "bic": bic,
         "currency": currency,
         "vaultType": VAULT_TYPES[type_name],
-        "vaultName": entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
-        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else "",
+        "vaultName": entry.get("vault_name")
+        or entry.get("bank_name")
+        or declaration.get("bank", {}).get("name")
+        or vault_id,
+        "ownerId": (
+            parameters.get("ownerId")
+            if isinstance(parameters.get("ownerId"), str)
+            else ""
+        ),
     }
 
 
@@ -232,21 +331,27 @@ def run() -> None:
     declaration = load_declaration(parameters, correlation_id)
     plan = resolve_declared_vault(declaration, parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt(SQL_ENV_VAR)
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
-    try:
-        import psycopg2
-    except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
-
-    with psycopg2.connect(connection_string) as connection:
-        connection.set_session(
-            isolation_level="SERIALIZABLE", readonly=not should_execute
+        fail(correlation_id, f"{SQL_ENV_VAR} is required")
+    if re.match(r"(?i)^\s*postgres(ql)?://", connection_string):
+        fail(
+            correlation_id,
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired",
         )
+
+    # closing() releases the connection; the inner ``with connection`` commits on
+    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
+    with closing(
+        connect_sql(connection_string, correlation_id)
+    ) as connection, connection:
         with connection.cursor() as cursor:
+            # SERIALIZABLE, as before. SQL Server has no session read-only mode;
+            # the dry-run path issues only a SELECT and always rolls back.
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cursor.execute(
-                'SELECT 1 FROM public."Vaults" WHERE "Id" = %s', (plan["vaultId"],)
+                "SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?",
+                (plan["vaultId"],),
             )
             already_exists = cursor.fetchone() is not None
 
@@ -296,14 +401,18 @@ def run() -> None:
                     audit,
                     plan["currency"],
                     plan["vaultName"],
-                    tags,
+                    json.dumps(tags, separators=(",", ":")),
+                    plan["vaultId"],
                 ),
             )
             if cursor.rowcount != 1:
                 connection.rollback()
                 fail(correlation_id, "vault insert did not affect exactly one row")
 
-            cursor.execute(INSERT_BALANCE_SQL, (plan["vaultId"], plan["currency"]))
+            cursor.execute(
+                INSERT_BALANCE_SQL,
+                (plan["vaultId"], plan["currency"], plan["vaultId"]),
+            )
             if cursor.rowcount != 1:
                 connection.rollback()
                 fail(correlation_id, "balance insert did not affect exactly one row")
@@ -313,7 +422,9 @@ def run() -> None:
             if row is None:
                 connection.rollback()
                 fail(correlation_id, "created vault could not be read back")
-            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
+            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = (
+                row
+            )
             if (
                 balance != 0
                 or available != 0

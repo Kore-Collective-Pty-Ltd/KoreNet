@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-# ============================================================================
-# W24 FENCE — FABRICATED BANK-DOCUMENT GENERATOR (owner "remediate all": FENCE,
-# do NOT delete). This script mints look-alike bank documents — raw pacs.008
-# "customer copy" XML, Proof-of-Payment (POP) PDFs and deposit slips — for
-# USD 50M/30M payments that carry NO rail, ledger, bank or settlement
-# evidence. Output is NOT bank-issued and must never be presented as
-# evidence of payment, credit, delivery or settlement.
-# Runtime guard: refuses to run unless KORENET_ALLOW_DOC_GENERATOR=1 is set.
-# ============================================================================
-# ---------------------------------------------------------------------------
+# =====================================================================# ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
 # NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).

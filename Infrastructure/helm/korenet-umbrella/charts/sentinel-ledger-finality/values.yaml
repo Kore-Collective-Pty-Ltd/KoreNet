@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -65,7 +65,7 @@ ledgerFinality:
   database:
     schema: ledger_finality
   serviceBus:
-    namespace: korenet-servicebus.servicebus.windows.net
+    namespace: korenet-sbus-alias.servicebus.windows.net
     topicName: ledger-finality-events
     subscriptionName: sentinel-ledger-finality
   lick:
@@ -184,6 +184,8 @@ workers:
     enabled: true
     intervalMinutes: 5
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -200,7 +202,7 @@ env:
         key: ledger-finality-db-connection
         optional: true
   - name: ServiceBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: ServiceBus__TopicName
     value: ledger-finality-events
   - name: ServiceBus__SubscriptionName

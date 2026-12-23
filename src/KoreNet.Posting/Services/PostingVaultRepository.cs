@@ -120,6 +120,15 @@ public class PostingVaultRepository : IVaultPostingRepository
         return entities.Select(ToEntry).ToList();
     }
 
+    public async Task<VaultPostingEntry?> FindPostingByExternalReferenceAsync(string vaultId, string epochId, string externalReference, CancellationToken ct = default)
+    {
+        var entity = await _context.VaultPostings
+            .Where(e => e.VaultId == vaultId && e.EpochId == epochId && e.ExternalReference == externalReference)
+            .OrderByDescending(e => e.PostedAtUtc)
+            .FirstOrDefaultAsync(ct);
+        return entity == null ? null : ToEntry(entity);
+    }
+
     private static VaultPostingEntry ToEntry(VaultPostingEntity e) => new()
     {
         Id = e.Id,

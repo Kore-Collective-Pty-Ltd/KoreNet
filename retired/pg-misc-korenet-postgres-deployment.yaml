@@ -1,0 +1,6 @@
+# DO NOT APPLY — the database is Azure SQL (managed).
+# Host: korenet-sql-san-prod.database.windows.net:1433 (Encrypted). Secret: koreconfigsa / sql-connection-string
+#
+# Remove any in-cluster postgres workloads:
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet -l app=postgres --ignore-not-found
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet -l app=postgresql --ignore-not-found

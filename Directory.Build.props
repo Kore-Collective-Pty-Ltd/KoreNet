@@ -7,6 +7,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- MSB3552 glob-crash workaround: backslash-named build artifacts (bin\Debug as a literal
+         Linux directory name, produced during in-image builds) break MSBuild recursive wildcard
+         expansion, failing every subsequent build with error MSB3552 Resource file "**/*.resx"
+         cannot be found. The estate contains zero .resx files, so default resource items are
+         disabled centrally. -->
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Suppress doc-comment, ref-assembly, and obsolete-API noise -->

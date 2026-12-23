@@ -56,7 +56,7 @@ test('Node Desk MCP wrappers use a single generated correlation ID', () => {
   const source = fs.readFileSync(path.join(__dirname, '../src/index.ts'), 'utf8');
   const section = source.slice(source.indexOf("(mcpServer.tool as any)('nodedesk.status'"), source.indexOf('  return mcpServer;'));
   const handlers = section.split("(mcpServer.tool as any)('nodedesk.").slice(1);
-  assert.equal(handlers.length, 11);
+  assert.equal(handlers.length, 18);
   for (const handler of handlers) {
     assert.equal((handler.match(/uuidv4\(\)/g) || []).length, 1);
     assert.match(handler, /return tool\('nodedesk\.[^']+', corrId, async \(\) => nodeDesk\w+\(corrId/);

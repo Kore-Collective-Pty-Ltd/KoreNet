@@ -7,24 +7,31 @@ Import global_payments_data.json directly into CRM PostgreSQL tables:
 Run from inside the CRM pod:
   python3 /tmp/import_payments_direct.py
 """
+
 import asyncio
 import json
 import os
-import uuid
 import sys
+import uuid
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 PAYMENTS_FILE = "/tmp/global_payments_data.json"
 
 # Grab DB URL from environment (same as the CRM app)
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
-    os.environ.get("DB_URL",
-    os.environ.get("POSTGRES_URL",
-    os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", ""))),
+    os.environ.get(
+        "DB_URL",
+        os.environ.get(
+            "POSTGRES_URL", os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+        ),
+    ),
 )
 
 
 async def main():
+    require_autonomy(cursor, "import_payments_direct")
     import asyncpg  # available in CRM pod
 
     print("=== Direct CRM Payment Import ===")
@@ -56,12 +63,14 @@ async def main():
 
         for i, p in enumerate(payments):
             try:
-                # ── 1. Upsert beneficiary ──────────────────────────────────
-                ben_name = (p.get("beneficiary_name") or p.get("name") or "Unknown").strip()
-                acct     = (p.get("account_number") or "").strip()
-                swift    = (p.get("swift_code") or "").strip()
-                bank     = (p.get("bank_name") or "").strip()
-                country  = (p.get("country") or "ZA").strip() or "ZA"
+                # â”€â”€ 1. Upsert beneficiary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                ben_name = (
+                    p.get("beneficiary_name") or p.get("name") or "Unknown"
+                ).strip()
+                acct = (p.get("account_number") or "").strip()
+                swift = (p.get("swift_code") or "").strip()
+                bank = (p.get("bank_name") or "").strip()
+                country = (p.get("country") or "ZA").strip() or "ZA"
                 currency = (p.get("currency") or "ZAR").upper()
 
                 # beneficiary_id key: account_number or name-based slug
@@ -86,19 +95,26 @@ async def main():
                             SET name=EXCLUDED.name
                         RETURNING id
                         """,
-                        ben_key, ben_name, acct or None, swift or None, bank or None,
-                        country, currency,
+                        ben_key,
+                        ben_name,
+                        acct or None,
+                        swift or None,
+                        bank or None,
+                        country,
+                        currency,
                     )
                     ben_created += 1
 
-                # ── 2. Upsert payment ──────────────────────────────────────
-                source  = p.get("source_script") or ""
-                ref_base = source.replace("execute_", "").replace(".py", "").upper()[:80]
+                # â”€â”€ 2. Upsert payment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                source = p.get("source_script") or ""
+                ref_base = (
+                    source.replace("execute_", "").replace(".py", "").upper()[:80]
+                )
                 pay_ref = f"IMPORT-{ref_base or ben_key[:40]}-{i+1}"
 
-                amount  = p.get("amount", 0) or 0
-                p_type  = p.get("transfer_type") or "SWIFT"
-                rail    = p.get("settlement_rail") or ""
+                amount = p.get("amount", 0) or 0
+                p_type = p.get("transfer_type") or "SWIFT"
+                rail = p.get("settlement_rail") or ""
                 narrative = (p.get("name") or "")[:500]
 
                 existing = await conn.fetchval(
@@ -114,13 +130,19 @@ async def main():
                              status, payment_type, narrative)
                         VALUES ($1,$2,$3,$4,'COMPLETED',$5,$6)
                         """,
-                        pay_ref, ben_id, amount, currency,
-                        p_type, narrative,
+                        pay_ref,
+                        ben_id,
+                        amount,
+                        currency,
+                        p_type,
+                        narrative,
                     )
                     pay_created += 1
 
                 if (i + 1) % 50 == 0 or i < 3:
-                    print(f"  [{i+1}/{len(payments)}] ben_id={ben_id} ref={pay_ref[:40]}")
+                    print(
+                        f"  [{i+1}/{len(payments)}] ben_id={ben_id} ref={pay_ref[:40]}"
+                    )
 
             except Exception as ex:
                 errors += 1

@@ -1070,10 +1070,24 @@ def client(monkeypatch):
     monkeypatch.setattr(ledger_api, "REGISTRY", REG)
     monkeypatch.setattr(ledger_api, "_DECISIONS", {})
     monkeypatch.setattr(app_mod.watch, "start", lambda: None)
+    app_mod._reset_sql_probes()
+
+    class StateProbeConnection:
+        def rollback(self):
+            return None
+
+        def close(self):
+            return None
+
+    state_probe_connection = StateProbeConnection()
+    state_store = SimpleNamespace(
+        connect=lambda: state_probe_connection,
+        check_ready=lambda connection: None,
+    )
     monkeypatch.setattr(
         app_mod.OPERATIONAL_STATE,
         "store",
-        lambda: SimpleNamespace(assert_ready=lambda: None),
+        lambda: state_store,
     )
     registry = app_mod.dataestate.ProductionDataAuthorityRegistry(
         [
@@ -1175,6 +1189,7 @@ def test_startup_accepts_configured_sql_and_starts_watch(client, monkeypatch):
         ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []),
     )
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod, "_verify_sql_evidence_store", lambda: None)
     monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
     app_mod._start_watch()
     assert started == [True]
@@ -1229,6 +1244,7 @@ def test_startup_operational_sql_failure_stops_watch_and_is_sanitized(
         ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []),
     )
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod, "_verify_sql_evidence_store", lambda: None)
     monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
 
     def unavailable():
@@ -1247,10 +1263,10 @@ def test_startup_operational_sql_failure_stops_watch_and_is_sanitized(
     assert errors[0][0] == "PCF_STATE_STORAGE_UNAVAILABLE"
 
 
-def test_readiness_surfaces_pending_durable_storage_without_overriding_the_declared_target(
+def test_readiness_surfaces_estate_storage_blockers_without_conflating_dependency_readiness(
     client, monkeypatch
 ):
-    http, _, app_mod = client
+    http, api, app_mod = client
     registry = app_mod.dataestate.ProductionDataAuthorityRegistry(
         [
             app_mod.dataestate.DataAuthorityEntry(
@@ -1262,12 +1278,47 @@ def test_readiness_surfaces_pending_durable_storage_without_overriding_the_decla
     monkeypatch.setattr(
         app_mod.dataestate.ProductionDataAuthorityRegistry, "load", lambda: registry
     )
+    monkeypatch.setattr(
+        api,
+        "health",
+        lambda: {
+            "store": {"persistence": "MSSQL", "readThrough": True},
+            "sources": {"registered": 1},
+            "ingestAuth": "VERIFIED_JWT_REQUIRED",
+            "outbox": {"transport": "SERVICE_BUS"},
+        },
+    )
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+
+    class Database:
+        def cursor(self):
+            return self
+
+        def execute(self, statement):
+            return self
+
+        def nextset(self):
+            return False
+
+        def fetchone(self):
+            return (1,)
+
+        def rollback(self):
+            return None
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(app_mod.source_factory, "connect", lambda timeout_s: Database())
     response = http.get("/readyz")
-    assert response.status_code == 503
+    assert response.status_code == 200
     assert not response.json()["checks"]["storageDeclarationsAligned"]
     assert response.json()["storage"]["blockers"][0]["domain"] == "CASE_STATE"
     assert not response.json()["storage"]["runtimeVerified"]
     assert registry.entries[0].current_authority == "IN_PROCESS:pcf"
+    assert http.get("/healthz").status_code == 200
+    assert http.get("/health/live").status_code == 200
+    assert http.get("/health/ready").status_code == 200
 
 
 def test_readiness_fails_closed_without_production_dependencies(client, monkeypatch):
@@ -1281,16 +1332,15 @@ def test_readiness_fails_closed_without_production_dependencies(client, monkeypa
 
 
 @pytest.mark.parametrize(
-    "database_available,schema_available,cleanup_available",
+    "database_available,schema_available",
     [
-        (True, True, True),
-        (False, True, True),
-        (True, False, True),
-        (True, True, False),
+        (True, True),
+        (False, True),
+        (True, False),
     ],
 )
 def test_readiness_checks_sql_and_sanitizes_failure(
-    client, monkeypatch, database_available, schema_available, cleanup_available
+    client, monkeypatch, database_available, schema_available
 ):
     http, api, app_mod = client
     from pcf import mssql_source
@@ -1314,31 +1364,46 @@ def test_readiness_checks_sql_and_sanitizes_failure(
         },
     )
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setenv("PCF_SQL_READYZ_TIMEOUT_S", "2")
 
-    class Database:
-        closed = False
-        close_calls = 0
-
-        def cursor(self):
-            return self
+    class Cursor:
+        def __init__(self):
+            self.closed = False
 
         def execute(self, statement):
             statements.append(statement)
-            assert statement == "SELECT 1" or statement in mssql_source.READINESS_SQL
-            if not database_available:
+            assert statement in ("SELECT 1", mssql_source.READINESS_BATCH_SQL)
+            if statement == "SELECT 1" and not database_available:
                 raise RuntimeError("connection contains sensitive credentials")
-            if statement in mssql_source.READINESS_SQL and not schema_available:
+            if statement == mssql_source.READINESS_BATCH_SQL and not schema_available:
                 raise RuntimeError("permission denied on private schema")
             return self
+
+        def nextset(self):
+            return False
 
         def fetchone(self):
             return (1,)
 
         def close(self):
             self.closed = True
-            self.close_calls += 1
-            if not cleanup_available and self.close_calls == 2:
-                raise RuntimeError("private connection cleanup error")
+
+    class Database:
+        def __init__(self):
+            self.closed = False
+            self.rollbacks = 0
+            self.cursors = []
+
+        def cursor(self):
+            cursor = Cursor()
+            self.cursors.append(cursor)
+            return cursor
+
+        def rollback(self):
+            self.rollbacks += 1
+
+        def close(self):
+            self.closed = True
 
     database = Database()
 
@@ -1348,19 +1413,175 @@ def test_readiness_checks_sql_and_sanitizes_failure(
 
     monkeypatch.setattr(app_mod.source_factory, "connect", connect)
     response = http.get("/readyz")
-    ready = database_available and schema_available and cleanup_available
+    ready = database_available and schema_available
     assert response.status_code == (200 if ready else 503)
     assert response.json()["checks"]["evidenceDatabaseReachable"] is database_available
     assert response.json()["checks"]["evidenceSchemaReadable"] is ready
-    assert database.closed
+    # Healthy probe connections stay warm; failed probe connections are closed
+    # and discarded so the next probe can establish a clean replacement.
+    assert database.closed is not ready
     assert "sensitive credentials" not in response.text
     assert "private schema" not in response.text
+    expected_statements = ["SELECT 1"]
+    if database_available:
+        expected_statements.append(mssql_source.READINESS_BATCH_SQL)
+    assert statements == expected_statements
     if ready:
-        assert statements == ["SELECT 1", *mssql_source.READINESS_SQL]
+        assert database.rollbacks == 1
     assert len(errors) == (0 if ready else 1)
     if errors:
         assert errors[0][0] == "PCF_SQL_READINESS_FAILED"
         assert errors[0][1]
+
+
+def test_readiness_reuses_warm_evidence_probe_connection(client, monkeypatch):
+    http, api, app_mod = client
+    monkeypatch.setattr(
+        api,
+        "health",
+        lambda: {
+            "store": {"persistence": "MSSQL", "readThrough": True},
+            "sources": {"registered": 1},
+            "ingestAuth": "VERIFIED_JWT_REQUIRED",
+            "outbox": {"transport": "SERVICE_BUS"},
+        },
+    )
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    connections = []
+
+    class Cursor:
+        def execute(self, statement):
+            return self
+
+        def nextset(self):
+            return False
+
+        def fetchone(self):
+            return (1,)
+
+        def close(self):
+            return None
+
+    class Connection:
+        def __init__(self):
+            self.rollbacks = 0
+            self.closed = False
+
+        def cursor(self):
+            return Cursor()
+
+        def rollback(self):
+            self.rollbacks += 1
+
+        def close(self):
+            self.closed = True
+
+    def connect(timeout_s):
+        connection = Connection()
+        connections.append(connection)
+        return connection
+
+    monkeypatch.setattr(app_mod.source_factory, "connect", connect)
+    assert http.get("/readyz").status_code == 200
+    assert http.get("/readyz").status_code == 200
+    assert len(connections) == 1
+    assert connections[0].rollbacks == 2
+    assert not connections[0].closed
+
+
+def test_mssql_schema_batch_is_drained_to_validate_every_statement():
+    from pcf import mssql_source
+
+    class Cursor:
+        def __init__(self):
+            self.statements = []
+            self.nextset_calls = 0
+            self.closed = False
+
+        def execute(self, statement):
+            self.statements.append(statement)
+            return self
+
+        def nextset(self):
+            self.nextset_calls += 1
+            return self.nextset_calls < len(mssql_source.READINESS_SQL)
+
+        def close(self):
+            self.closed = True
+
+    class Connection:
+        def __init__(self):
+            self.cursor_instance = Cursor()
+
+        def cursor(self):
+            return self.cursor_instance
+
+    connection = Connection()
+    mssql_source.check_read_schema(connection)
+    assert connection.cursor_instance.statements == [mssql_source.READINESS_BATCH_SQL]
+    assert connection.cursor_instance.nextset_calls == len(mssql_source.READINESS_SQL)
+    assert connection.cursor_instance.closed
+
+
+def test_mssql_durable_writer_connection_retries_transient_login(monkeypatch):
+    from pcf import ledger_store_mssql
+
+    calls = []
+    connection = object()
+
+    def connect():
+        calls.append(True)
+        if len(calls) < 2:
+            raise RuntimeError("HYT00 login timeout")
+        return connection
+
+    monkeypatch.setenv("PCF_SQL_CONNECT_ATTEMPTS", "3")
+    monkeypatch.setattr(ledger_store_mssql.time, "sleep", lambda seconds: None)
+    assert ledger_store_mssql._connect_with_retry(connect) is connection
+    assert len(calls) == 2
+
+
+def test_mssql_durable_reader_uses_retried_provider_connect(monkeypatch):
+    from pcf import ledger_store_mssql, mssql_source, source_factory
+
+    connection = object()
+    calls = []
+
+    def connect(timeout_s=15):
+        calls.append(timeout_s)
+        return connection
+
+    monkeypatch.setenv("PCF_STATE_TENANT_ID", "tenant-1")
+    monkeypatch.setattr(mssql_source, "resolve_dsn", lambda: "dsn")
+    monkeypatch.setattr(source_factory, "connect", connect)
+    reader = ledger_store_mssql.reader_from_env(lambda *args: None)
+    assert reader.connect() is connection
+    assert calls == [15]
+
+
+def test_mssql_workload_identity_token_is_cached_until_near_expiry(monkeypatch):
+    import time
+    from types import SimpleNamespace
+
+    import azure.identity
+    from pcf import mssql_source
+
+    calls = []
+
+    class Credential:
+        def get_token(self, scope):
+            calls.append(scope)
+            return SimpleNamespace(token="token-1", expires_on=time.time() + 3600)
+
+    monkeypatch.setattr(mssql_source, "_TOKEN_ATTRS", None)
+    monkeypatch.setattr(mssql_source, "_TOKEN_CREDENTIAL", None)
+    monkeypatch.setattr(mssql_source, "_TOKEN_EXPIRES_ON", 0.0)
+    monkeypatch.setattr(azure.identity, "DefaultAzureCredential", lambda: Credential())
+
+    first = mssql_source._token_attrs()
+    second = mssql_source._token_attrs()
+    assert first == second
+    assert calls == [mssql_source._TOKEN_SCOPE]
 
 
 def test_infrastructure_error_routing_is_explicit_without_transport(

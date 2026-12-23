@@ -74,7 +74,7 @@ write_deployment() {
 
 rollback() {
   write_deployment "$PREVIOUS_IMAGE" "$PREVIOUS_RESTART_MARKER" || true
-  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || true
+  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || true
 }
 rollout_failed() {
   rollback
@@ -83,7 +83,7 @@ rollout_failed() {
 
 acquire_lease || exit 1
 write_deployment "$TARGET_IMAGE" "$CORRELATION_ID" || rollout_failed
-kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
 test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
 ACTUAL_RESTART_MARKER="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}")"

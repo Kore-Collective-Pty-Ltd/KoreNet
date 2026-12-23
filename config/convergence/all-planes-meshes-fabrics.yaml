@@ -1,0 +1,78 @@
+generatedAt: "2026-12-11T00:00:00Z"
+generatedBy: world-convergence — all planes complete, owner directive
+plane: ALL_PLANES_MESHES_FABRICS
+
+masterControlPlanes:
+  - id: benjii-prime-master-control-plane
+    authority: master orchestrator — all fleet agents report here (AGENTS.md)
+    scope: orchestration control plane, gate arming, communications infrastructure
+    state: INCLuded
+  - id: owner-kill-switch
+    authority: supreme — Bryan Wayne Maiden; halts every path regardless of any other authority
+    state: SUPREME
+
+controlPlanes:
+  - benjii-prime-control-plane (master orchestration)
+  - korehq-executive-command (executive command centre)
+  - the-commander-tactical (tactical fleet orchestration)
+  - sovereign-cloud-apex (apex cloud control plane)
+  - quest-arming-plane (arming authority — arm never launch)
+  - kcm-upstream (korenet control module upstream)
+  - omega-engine-certification-plane (capability certification evaluation)
+  - koreid-identity-plane (identity registration and verification)
+  - life-ladder-gate-plane (fail-closed admission gate — LIFE = KoreNet)
+
+dataPlanes:
+  - id: settlement-data-plane
+    carries: payment/settlement flows, pacs008, swift-mx, rtn, gpi
+  - id: ledger-data-plane
+    carries: shadow-ledger entries, hash-chain evidence, nostro/vostro state
+  - id: telemetry-data-plane
+    carries: heartbeats, omnivision observability, payment pulse, app-insights
+  - id: evidence-data-plane
+    carries: immutable audit, quest-decision-log, certification evidence
+  - id: communication-data-plane
+    carries: teams/graph messages, agent correspondence, mission requests
+  - id: liquidity-data-plane
+    carries: liquidity oracle intelligence, infinity corridor positioning, hydration state
+
+meshes:
+  - id: sovereign-integration-mesh
+    scope: service-to-service integration across the sovereign stack
+  - id: quantum-sovereign-mesh
+    scope: fleet identity mesh — quantum-sovereign uniform posture (config/fleet/quantum-sovereign-mesh-topology.option3.yaml)
+  - id: sphere-topology-mesh
+    scope: supernodes/nodes/member-nodes convergence topology
+  - id: satellite-mesh
+    scope: out-of-band quantum-resistant relay (quantum-satellite-mesh agent)
+  - id: corridor-mesh
+    scope: all settlement corridors incl. continental bridge intercontinental continuity
+
+fabrics:
+  - id: communication-fabric-v777
+    reference: config/fleet/communication-fabric.v777.yaml
+  - id: servicebus-choreography-fabric
+    scope: sentinel-events, quest-decision-log, settlement/corridor topics
+  - id: hybrid-shared-contract-fabric
+    reference: config/fleet/hybrid-shared-contract.option3.yaml
+  - id: evidence-fabric
+    scope: hash-chain immutable audit across all planes
+  - id: convergence-fabric
+    scope: this convergence — every plane bound into one declarative truth
+
+gatewaysComplete:
+  primaryEdge: api.korenet.cloud edge fanout
+  apimGateway: gateway.korenet.cloud (APIM — the intended single-version unification point)
+  sovereignGateway: korenet-api-sovgw
+  bankCoreGateway: bank-core-gateway connector plane
+  brokerBridge: korenet-broker-bridge identity
+  authGateway: auth.korenet.cloud
+
+bridgesComplete:
+  count: 11
+  reference: config/convergence/all-bridges.yaml (incl. life-vale-bridge, continental-bridge)
+
+note: >-
+  Registry-level topology completion. See the API fragmentation and split-brain
+  findings — the planes are declared here, but production honesty work
+  (drift remediation) determines how much of this is live-traffic real.

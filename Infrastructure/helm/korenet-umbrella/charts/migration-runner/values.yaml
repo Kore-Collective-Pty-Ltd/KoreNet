@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -30,6 +30,8 @@ ingress:
     hosts:
     - migration-runner.korenet.cloud
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:

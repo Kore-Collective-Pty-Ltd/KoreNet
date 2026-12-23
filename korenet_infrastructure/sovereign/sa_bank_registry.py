@@ -36,8 +36,8 @@ SA_BANKS: List[SaBankSpec] = [
         vault_id="FIRNZAJJ_CORRIDOR",
         pairing_id="PAIR-FIRNZAJJ",
         pool_id="POOL-FIRNZAJJ",
-        treasury_account="62792142095",
-        treasury_account_id="SOV-FIRNZAJJ-62792142095",
+        treasury_account="62890547123",
+        treasury_account_id="SOV-FIRNZAJJ-62890547123",
         edge_node_id="edge-fnb-southafricanorth",
         pairing_yaml="config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
         account_profile_yaml="config/accounts/fnb.yaml",
@@ -56,6 +56,7 @@ SA_BANKS: List[SaBankSpec] = [
         edge_node_id="edge-standardbank-southafricanorth",
         pairing_yaml="config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
         account_profile_yaml="config/accounts/standard-bank.yaml",
+        shared_bic_note="Treasury account removed pending re-onboarding; corridor must fail closed until a replacement is authorised.",
     ),
     SaBankSpec(
         key="nedbank",
