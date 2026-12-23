@@ -76,6 +76,16 @@
       "signerId": "thabiso.mokoena@korenet.cloud",
       "keyName": "escrow-signing-thabiso-mokoena",
       "entraObjectId": "6c94c699-56d5-4ecb-9f60-e5e84a26edb7"
+    },
+    {
+      "signerId": "luke@korenet.cloud",
+      "keyName": "escrow-signing-luke-lee",
+      "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
+    },
+    {
+      "signerId": "luke.maiden@korenet.cloud",
+      "keyName": "escrow-signing-luke-maiden",
+      "role": "dual"
     }
   ]
 }

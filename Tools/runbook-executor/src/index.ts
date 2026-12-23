@@ -515,8 +515,12 @@ const UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID =
   'RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001';
 const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
+const SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID =
+  'RB-SA-BANK-EDGE-ALL-RECONCILE-001';
 const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
+const CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
+  'RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
 const SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID =
@@ -681,6 +685,7 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
+// ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
 // Cluster-local endpoint defaults for the readiness validator. These are runbook
 // parameters rather than pod environment because the Python handler intentionally
 // prefers explicit parameters over KORENET_API_BASE / PNR_PREFLIGHT_URL. The
@@ -691,7 +696,7 @@ const GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS: Record<string, unknown> = {
   apiBase: 'http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000',
   pnrBase: 'http://koreops-pnr.korenet.svc.cluster.local:8080',
 };
-// ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
+
 // READ + PUBLISH only; never moves money, never deploys, never merges, never
 // cuts over, never arms/disarms GO-LIVE. Emits a single one_kore.go / one_kore.no_go
 // verdict. Fail-closed: any missing/unverified component => NO_GO.
@@ -772,10 +777,6 @@ const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
   'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
-const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
-  'RB-SMBC-BENEFICIARY-SCREEN-001';
-const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
-  'RB-SMBC-BENEFICIARY-SCREEN-001';
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID =
@@ -1212,6 +1213,7 @@ function dispatchGoliveRemediationValidateRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
+
   // Merge executor-owned defaults only after the signed-envelope verification
   // has bound the caller's exact request. Do not mutate `parameters`: the
   // approval hash, persistence record and provenance must continue to describe
@@ -2104,6 +2106,11 @@ async function dispatchSimplePythonRunbookAsync(
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
   const approvalEnvelopeJson = typeof approvalContext === 'string' ? approvalContext : undefined;
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
+  // The handler-level markBusy uses the generic 30-minute budget, but this
+  // dispatch may carry a longer timeout (e.g. the 2h all-bank reconcile). Re-mark
+  // with the real budget so the liveness sentinel does not report busy-overrun —
+  // and fail the pod's liveness probe — while a legitimately long run is alive.
+  livenessSentinel?.markBusy(runbookId, timeoutMs);
   return normalizeGadgetGrantDispatch(runbookId, correlationId, await runAsyncProcess('python', [scriptPath, ...cliArgs], {
     cwd: REPO_ROOT,
     timeoutMs,
@@ -3771,7 +3778,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
       'amount', 'currency', 'rail', 'corridor', 'purpose',
       'clearedFundsAttested', 'complianceCleared', 'executionIntentObject',
     ],
-    optionalParams: ['riskAttestations', 'sourceVaultId'],
+    optionalParams: ['riskAttestations'],
     movesMoney: true,
     setsCustomerVisible: false,
     directExecutionSupported: true,
@@ -5305,31 +5312,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py. PayShap R500 T+0 — amount hard-capped at the R50,000 PayShap limit; default dry-run; live submission only on explicit execute.',
   },
   {
-    runbookId: 'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
-    title: 'CSRB Imperial Japan SMBC Joint Escrow Delivery — ALLOC-212 and ALLOC-213',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSRB_SMBC_JOINT_ESCROW_DELIVERY', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    scriptPath: 'Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py',
-    requiredParams: ['executionIntentObject'],
-    optionalParams: ['execute', 'correlationId'],
-    movesMoney: true,
-    setsCustomerVisible: false,
-    idempotent: true,
-    pnrPreflightRequired: true,
-    approvalEnvelopeRequired: true,
-    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
-    directExecutionSupported: true,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Bound to Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py. Delivers two DISTINCT Imperial Family in Japan / Koichi Tsuda SMBC joint-escrow holds (ALLOC-212 and ALLOC-213, USD 100T each) to the SMBC bank-agent-node subledger. No beneficiary payout, no escrow release, no external bank-rail dispatch, and no external SMBC core-bank credit assertion. Fixed amounts/counterparties come only from sealed v1.28; conflicting holds fail closed.',
-  },
-  {
     runbookId: 'RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1',
     title: 'Consolidated Crypto and SWIFT Liquidity Delivery Today',
     registered: true,
@@ -5691,7 +5673,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: ['platformImage', 'watchdogImage', 'executionIntentObject'],
-    movesMoney: true,
+    movesMoney: false,
     setsCustomerVisible: true,
     directExecutionSupported: true,
     risk: 'HIGH',
@@ -7979,11 +7961,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_RUNBOOK_EXECUTOR_ROLLOUT', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    movesMoney: true,
-    setsCustomerVisible: false,
-    risk: 'HIGH',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
   },
   {
     runbookId: PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID,
@@ -8141,6 +8118,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Rolls out seven shadow-only EdgeNode observers, seven BIC-scoped read-only bank MCP servers, and seven namespace-local mTLS gateways from immutable ACR digests. Verifies all 21 workloads before transactionally publishing seven A records; DNS and Helm updates roll back on failure.',
   },
   {
+    runbookId: SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID,
+    title: 'Reconcile and Deploy All Twenty-One South African Bank Edge Stacks',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SA_BANK_EDGE_ALL_RECONCILE',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['bindings', 'executionIntentObject'],
+    optionalParams: ['execute', 'context'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-BANK-EDGE-ALL-RECONCILE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Reconciles all 21 South African bank edge stacks in aks-korenet-banks-southafricanorth: validates digest-pinned values files, renders and server-side dry-runs each release, then upgrades per bank with server-side apply and conflict adoption, verifying workloads, images, endpoints and Helm state. Bindings are SHA-256 bound to the packaged values files. No money movement, bank instructions, or public DNS.',
+  },
+  {
     runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
     title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
     registered: true,
@@ -8167,66 +8167,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
-  },
-  {
-    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
-    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: [
-      'beneficiaryId',
-      'accountNumber',
-      'beneficiaryName',
-      'swiftCode',
-      'countryCode',
-      'executionIntentObject',
-    ],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
-  },
-  {
-    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
-    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: [
-      'beneficiaryId',
-      'accountNumber',
-      'beneficiaryName',
-      'swiftCode',
-      'countryCode',
-      'executionIntentObject',
-    ],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
   },
   {
       runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
@@ -8261,8 +8201,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
     executable: true,
     executionPath: 'python-script',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001',
+    scriptPath: 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',
     requiredParams: [
       'image',
       'bankServerImage',
@@ -8275,12 +8219,51 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
+    idempotent: true,
+    autoRollbackOnFailure: true,
     directExecutionSupported: true,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls out the SBS Bank Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the sbs.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
+  },
+  {
+    runbookId: CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
+    title: 'Central Bank of Eswatini Observer, Bank MCP, and mTLS Gateway Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001',
+    scriptPath: 'Scripts/rb_cbe_eswatini_edge_observer_rollout_001.py',
+    requiredParams: [
+      'image',
+      'bankServerImage',
+      'gatewayImage',
+      'serviceBusNamespaceFqdn',
+      'dnsZoneResourceId',
+      'bindings',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    idempotent: true,
+    autoRollbackOnFailure: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Rolls out the Central Bank of Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the cbe.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
   },
   {
     runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
@@ -9502,15 +9485,15 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
-    title: 'Azure SQL CRM Schema Alignment (002 + 004 + Payroll ID Default 008, Optional OAuth 005, Optional Card PCI 007)',
+    title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_SCHEMA_ALIGN', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
-    requiredParams: ['migration002Sha256', 'migration004Sha256', 'migration008Sha256', 'executionIntentObject'],
-    optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256', 'migration007Sha256'],
+    requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: true,
@@ -9518,7 +9501,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002, 004 and payroll employee id NEWID default 008, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches, and card PCI CHECK constraints 007 only when includeCardPciConstraints=true, migration007Sha256 matches and no CVV/full-PAN rows remain. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state, existing employee rows/ids and any OAuth records during rollback.',
+    note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002 and 004, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -10138,6 +10121,300 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
   },
   {
+    runbookId: 'RB-ONBOARD-SBICUGKX-001',
+    title: 'Onboard Stanbic Bank Uganda Limited (SBICUGKX) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_SBICUGKX', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-SBICUGKX-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-BARCUGKX-001',
+    title: 'Onboard Absa Bank Uganda Limited (BARCUGKX) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_BARCUGKX', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-BARCUGKX-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-UGBAUGKA-001',
+    title: 'Onboard Bank of Uganda (UGBAUGKA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_UGBAUGKA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-UGBAUGKA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-CITIUGKA-001',
+    title: 'Onboard Citibank Uganda Limited (CITIUGKA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_CITIUGKA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-CITIUGKA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-DFCUUGKA-001',
+    title: 'Onboard dfcu Bank Limited (DFCUUGKA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_DFCUUGKA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-DFCUUGKA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-EQBLUGKA-001',
+    title: 'Onboard Equity Bank Uganda Limited (EQBLUGKA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_EQBLUGKA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-EQBLUGKA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-BAGHGHAC-001',
+    title: 'Onboard Bank of Ghana (BAGHGHAC) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_BAGHGHAC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-BAGHGHAC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-CBKEKENX-001',
+    title: 'Onboard Central Bank of Kenya (CBKEKENX) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_CBKEKENX', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-CBKEKENX-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-CBNINGLA-001',
+    title: 'Onboard Central Bank of Nigeria (CBNINGLA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_CBNINGLA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-CBNINGLA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-CBETETAA-001',
+    title: 'Onboard Commercial Bank of Ethiopia (CBETETAA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_CBETETAA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-CBETETAA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-IBKLINBB-001',
+    title: 'Onboard IDBI Bank Limited (IBKLINBB) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_IBKLINBB', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-IBKLINBB-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-RBISINBB-001',
+    title: 'Onboard Reserve Bank of India (RBISINBB) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_RBISINBB', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-RBISINBB-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-BBLBBDDH-001',
+    title: 'Onboard Bangladesh Bank (BBLBBDDH) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_BBLBBDDH', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-BBLBBDDH-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-SBPPPKKA-001',
+    title: 'Onboard State Bank of Pakistan (SBPPPKKA) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_SBPPPKKA', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-SBPPPKKA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
     runbookId: 'RB-ONBOARD-REVOGB21-001',
     title: 'Onboard Revolut Ltd (REVOGB21) - namespace, bank-agent node, edge mTLS gateway, registry rows',
     registered: true,
@@ -10356,17 +10633,14 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
 // not "pending implementation" — the spec itself prohibits an agent-bound
 // dispatcher (authoredInert / proposeOnly / REGISTRATION_ONLY / DRAFT_UNRATIFIED
 // / Tier-2 "never agent-liftable"). They are registered for inventory and
-// governance visibility only.
-//
-// Owner directive 2026-11-30 ("ensure they are all executable ... fully
-// implemented with handlers and deployed and executable" + explicit approval of
-// spec amendments): RB-SENTINEL-ARM-001, RB-MULTI-VAULT-CURRENCY-ALLOCATION-001
-// and RB-APPROVAL-SIGNOFF-001 were promoted to executable posture — their specs
-// were amended (authoredInert/proposeOnly removed) and fail-closed handlers
-// bound via SCRIPT_RUNBOOK_SCRIPTS. Every gate sequence declared in each spec
-// is still enforced by its handler; the posture change removes the inert
-// marker only, never a gate.
-const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [];
+// governance visibility only. No executor exists and none may be added by an
+// agent; a future owner directive could amend the spec itself, but that is a
+// governance change, not a code change.
+const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  // (none) — the three former authored-inert specs were promoted to executable
+  // posture with fail-closed handlers per owner directive 2026-11-30.
+
+];
 
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
@@ -12032,6 +12306,27 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Requires exact bindings for ABSA, Standard Bank, FNB, Capitec, Investec, Nedbank, and Bidvest plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer addresses, and transactional korenet.cloud A-record publication for all 21 workloads; any partial update is rolled back.',
             },
             {
+              runbookId: SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID,
+              title: 'Reconcile and Deploy All Twenty-One South African Bank Edge Stacks',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_sa_bank_edge_all_reconcile_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-ALL-RECONCILE-001',
+              requiredParams: ['bindings', 'executionIntentObject'],
+              optionalParams: ['execute', 'context'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              shadowModeOnly: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              minimumReplicasPerBank: 2,
+              workloadsPerBank: 4,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Reconciles all 21 SA bank edge stacks against digest-pinned values files bound by SHA-256; live execution performs atomic per-bank Helm upgrades with server-side apply and verifies workloads, images, endpoints and release state. No money movement, bank instructions, or public DNS.',
+            },
+            {
                           runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
                           title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
                           executable: true,
@@ -12055,56 +12350,6 @@ function createMcpServer(): McpServer {
                           exactIdentityObjectIdsRequired: true,
                           risk: 'HIGH',
                           note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
-                        },
-            {
-                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
-                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
-                          executable: true,
-                          executionPath: 'python-script',
-                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
-                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
-                          requiredParams: [
-                            'beneficiaryId',
-                            'accountNumber',
-                            'beneficiaryName',
-                            'swiftCode',
-                            'countryCode',
-                            'executionIntentObject',
-                          ],
-                          optionalParams: ['execute'],
-                          movesMoney: false,
-                          setsCustomerVisible: false,
-                          idempotent: true,
-                          shadowModeOnly: true,
-                          pnrPreflightRequired: true,
-                          approvalEnvelopeRequired: true,
-                          risk: 'HIGH',
-                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
-                        },
-            {
-                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
-                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
-                          executable: true,
-                          executionPath: 'python-script',
-                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
-                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
-                          requiredParams: [
-                            'beneficiaryId',
-                            'accountNumber',
-                            'beneficiaryName',
-                            'swiftCode',
-                            'countryCode',
-                            'executionIntentObject',
-                          ],
-                          optionalParams: ['execute'],
-                          movesMoney: false,
-                          setsCustomerVisible: false,
-                          idempotent: true,
-                          shadowModeOnly: true,
-                          pnrPreflightRequired: true,
-                          approvalEnvelopeRequired: true,
-                          risk: 'HIGH',
-                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
                         },
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
@@ -12936,13 +13181,13 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
-              title: 'Azure SQL CRM Schema Alignment (002 + 004 + Payroll ID Default 008, Optional OAuth 005, Optional Card PCI 007)',
+              title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_crm_sql_schema_align_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001',
-              requiredParams: ['migration002Sha256', 'migration004Sha256', 'migration008Sha256', 'executionIntentObject'],
-              optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256', 'migration007Sha256'],
+              requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'sqlServer', 'database', 'migration005Sha256'],
               movesMoney: false,
               setsCustomerVisible: false,
               idempotent: true,
@@ -12950,7 +13195,7 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'Exact-hash additive CRM migrations 002, 004 then payroll employee id NEWID default 008; migration 005 requires explicit includeOauthEphemera=true intent and its packaged hash. Target, legacy-table, row-count, employee-id-stability and anchor-shape verification remain mandatory; rollback preserves OAuth records and pre-existing employee identifiers.',
+              note: 'Exact-hash additive CRM migrations 002 then 004; migration 005 requires explicit includeOauthEphemera=true intent and its packaged hash. Target, legacy-table, row-count and anchor-shape verification remain mandatory; rollback preserves OAuth records.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -13190,7 +13435,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_install_777.py',
-              note: 'DISCOVER/INSTALL/VERIFY orchestrator for the Sovereign Bank Connectivity Factory card. validate = read-only discovery; reconcile = reuse healthy components and run the remaining 12 action steps in dependency order, stopping at the first FAILED/AWAITING_INPUT step; reconcile-and-go-live additionally runs the go-live sequence and requires all 12 production gates with verified external evidence, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
+              note: 'DISCOVER/INSTALL/VERIFY boundary for the Sovereign Bank Connectivity Factory card. Go-live mode requires all 12 production gates, verified external evidence per gate, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-BANK-GO-LIVE-777',
@@ -13203,7 +13448,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_go_live_777.py',
-              note: 'Production go-live for bank connectivity. Requires all 12 production gates each backed by verified external evidence, bankProfile/bankEnvironment, azureApimResourceId, operations and exact phrase. Runs PRODUCTION-CERTIFY, then — only if every gate is VERIFIED and every probe reachable — configures the production APIM routes and optionally links the API to apimProductId. Requires PNR preflight + signed approval envelope.',
+              note: 'Production go-live gate for bank connectivity. Requires all 12 production gates plus authenticated evidenceReferences, bankProfile/bankEnvironment and exact phrase. Requires PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-MS-PAIR-777',
@@ -14201,6 +14446,44 @@ function createMcpServer(): McpServer {
             `This runbook moves no money; review script stderr for the gate/recon failure.`
         );
       }
+    } else if (runbookId === DC10_AUTHORITY_CUTOVER_RUNBOOK_ID) {
+      const dc10Endpoint = process.env.DC10_CONTROL_ENDPOINT;
+      const dc10Authorization = process.env.DC10_CONTROL_AUTHORIZATION;
+      if (!dc10Endpoint || !dc10Authorization) {
+        throw new Error(
+          `[RUNBOOK] ${DC10_AUTHORITY_CUTOVER_RUNBOOK_ID} requires DC10_CONTROL_ENDPOINT ` +
+            '(credential-free https) and DC10_CONTROL_AUTHORIZATION env; cutover control plane is not configured.'
+        );
+      }
+      const dc10Outcome = await coordinateDc10Cutover(
+        parameters as unknown as Dc10Parameters,
+        confirmationPhrase,
+        dc10HttpsControls({
+          endpoint: dc10Endpoint,
+          authorization: dc10Authorization,
+          approvalEnvelope: approvalEnvelope as unknown as Record<string, unknown>,
+          audit: async (event) => {
+            await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event);
+          },
+        }),
+        parameters['mode'] === 'rollback' ? 'rollback' : 'cutover'
+      );
+      result = {
+        status: 'COMPLETED',
+        message: `[RUNBOOK] ${runbookId} ${dc10Outcome.status} (${dc10Outcome.evidence.length} phases evidenced)`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: {
+          status: 'COMPLETED',
+          exitCode: 0,
+          stdoutTail: JSON.stringify({
+            outcome: dc10Outcome.status,
+            phases: dc10Outcome.evidence.map((e) => ({ phase: e.phase, evidenceSha256: e.evidenceSha256 })),
+          }),
+          stderrTail: '',
+        },
+      };
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const relScript = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
       const scriptPath = path.join(REPO_ROOT, relScript);
@@ -17321,6 +17604,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review seven-bank edge/bank-server rollout and rollback diagnostics.`);
       }
+    } else if (runbookId === SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_sa_bank_edge_all_reconcile_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 7_200_000
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_ALL_RECONCILE_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review all-bank SA edge-stack reconciliation diagnostics.`);
+      }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
@@ -17330,26 +17623,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
-      }
-    } else if (runbookId === SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_smbc_beneficiary_screen_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review beneficiary screening-registration diagnostics.`);
-      }
-    } else if (runbookId === SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_smbc_beneficiary_screen_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review beneficiary screening-registration diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
@@ -17370,6 +17643,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini edge/bank-server rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_cbe_eswatini_edge_observer_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(CBE_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CBE Eswatini edge/bank-server rollout and rollback diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
@@ -19200,44 +19483,6 @@ function createMcpServer(): McpServer {
             `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
         );
       }
-    } else if (runbookId === DC10_AUTHORITY_CUTOVER_RUNBOOK_ID) {
-      const dc10Endpoint = process.env.DC10_CONTROL_ENDPOINT;
-      const dc10Authorization = process.env.DC10_CONTROL_AUTHORIZATION;
-      if (!dc10Endpoint || !dc10Authorization) {
-        throw new Error(
-          `[RUNBOOK] ${DC10_AUTHORITY_CUTOVER_RUNBOOK_ID} requires DC10_CONTROL_ENDPOINT ` +
-            '(credential-free https) and DC10_CONTROL_AUTHORIZATION env; cutover control plane is not configured.'
-        );
-      }
-      const dc10Outcome = await coordinateDc10Cutover(
-        parameters as unknown as Dc10Parameters,
-        confirmationPhrase,
-        dc10HttpsControls({
-          endpoint: dc10Endpoint,
-          authorization: dc10Authorization,
-          approvalEnvelope: approvalEnvelope as unknown as Record<string, unknown>,
-          audit: async (event) => {
-            await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event);
-          },
-        }),
-        parameters['mode'] === 'rollback' ? 'rollback' : 'cutover'
-      );
-      result = {
-        status: 'COMPLETED',
-        message: `[RUNBOOK] ${runbookId} ${dc10Outcome.status} (${dc10Outcome.evidence.length} phases evidenced)`,
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: {
-          status: 'COMPLETED',
-          exitCode: 0,
-          stdoutTail: JSON.stringify({
-            outcome: dc10Outcome.status,
-            phases: dc10Outcome.evidence.map((e) => ({ phase: e.phase, evidenceSha256: e.evidenceSha256 })),
-          }),
-          stderrTail: '',
-        },
-      };
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const liveWorkflow = scriptRunbookLiveWorkflow(runbookId);
       if (liveWorkflow && parameters.execute === true) {

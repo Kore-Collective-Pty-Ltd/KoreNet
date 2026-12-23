@@ -136,10 +136,21 @@ else:
 """
 
 
-def publish(spec: dict, portal_url: str, token: str, run_id: str, quorum_size: int) -> dict:
+def publish(
+    spec: dict, portal_url: str, token: str, run_id: str, quorum_size: int
+) -> dict:
     url = urlsplit(portal_url)
-    if url.scheme != "https" or not url.netloc or url.username or url.password or url.query or url.fragment:
-        raise ValueError("publish URL must be an HTTPS portal URL without credentials, query or fragment")
+    if (
+        url.scheme != "https"
+        or not url.netloc
+        or url.username
+        or url.password
+        or url.query
+        or url.fragment
+    ):
+        raise ValueError(
+            "publish URL must be an HTTPS portal URL without credentials, query or fragment"
+        )
     if not token.strip():
         raise ValueError("portal bearer token is required")
     body = dict(spec)
@@ -148,12 +159,17 @@ def publish(spec: dict, portal_url: str, token: str, run_id: str, quorum_size: i
     response = requests.post(
         portal_url.rstrip("/") + "/api/envelopes",
         json=body,
-        headers={"Authorization": "Bearer " + token, "Idempotency-Key": "payroll-batch:" + run_id},
+        headers={
+            "Authorization": "Bearer " + token,
+            "Idempotency-Key": "payroll-batch:" + run_id,
+        },
         timeout=30,
         allow_redirects=False,
     )
     if response.status_code != 200:
-        raise ValueError(f"portal rejected batch submission: HTTP {response.status_code}")
+        raise ValueError(
+            f"portal rejected batch submission: HTTP {response.status_code}"
+        )
     result = response.json()
     if not isinstance(result, dict) or not result.get("id"):
         raise ValueError("portal returned an invalid submission receipt")
@@ -180,11 +196,23 @@ def main() -> int:
         if args.publish_url:
             token = os.environ.get(args.token_env, "")
             run_id = json.loads(args.run.read_text(encoding="utf-8"))["runId"]
-            print(json.dumps(publish(spec, args.publish_url, token, run_id, args.quorum_size)))
+            print(
+                json.dumps(
+                    publish(spec, args.publish_url, token, run_id, args.quorum_size)
+                )
+            )
         else:
-            spec["payload"] = spec["payload"].replace("{quorum_size}", str(args.quorum_size))
+            spec["payload"] = spec["payload"].replace(
+                "{quorum_size}", str(args.quorum_size)
+            )
             print(json.dumps(spec, indent=2))
-    except (ValueError, KeyError, OSError, json.JSONDecodeError, requests.RequestException) as exc:
+    except (
+        ValueError,
+        KeyError,
+        OSError,
+        json.JSONDecodeError,
+        requests.RequestException,
+    ) as exc:
         print(f"payroll batch envelope failed: {exc}", file=sys.stderr)
         return 1
     return 0
