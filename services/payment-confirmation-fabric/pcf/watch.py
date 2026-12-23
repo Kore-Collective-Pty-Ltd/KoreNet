@@ -46,19 +46,68 @@ def _is_sweep_leader() -> bool:
         return True
     return _elector.acquire_or_renew()
 
+
 _last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
 _stats = {
     "sweeps": 0,
     "payments": 0,
     "emitted_total": 0,
+    "coverage_processed_total": 0,
+    "coverage_errors_total": 0,
     "last_sweep_at": None,
     "last_error": None,
 }
 
+_RESPONSE_COORDINATOR = None
+
 
 def status() -> dict:
     return dict(_stats, tracked=len(_last))
+
+
+def response_coordinator():
+    """Durable v1.4 failed-response coordinator, fail-closed in production.
+
+    The coordinator is deliberately separate from the payment-state transition
+    publisher: it writes coverage/incident evidence state and publishes the
+    Payment/Settlement Errors incident topics. It has no payment execution or
+    resend authority.
+    """
+    global _RESPONSE_COORDINATOR
+    if os.environ.get("PCF_FAILED_RESPONSE_ENABLED", "true").lower() != "true":
+        return None
+    if _RESPONSE_COORDINATOR is not None:
+        return _RESPONSE_COORDINATOR
+    try:
+        from .payment_response import coordinator_from_env
+        from .state_mssql import STATE as OPERATIONAL_STATE
+
+        discrepancy_register = None
+        try:
+            from .ledger_api import DISCREPANCIES
+
+            discrepancy_register = DISCREPANCIES
+        except Exception as exc:
+            logger.warning(
+                "ledger discrepancy register unavailable for failed-response handling: %s",
+                exc,
+            )
+        _RESPONSE_COORDINATOR = coordinator_from_env(
+            OPERATIONAL_STATE.store(),
+            discrepancy_register=discrepancy_register,
+            case_register=OPERATIONAL_STATE.cases(),
+        )
+        return _RESPONSE_COORDINATOR
+    except Exception as exc:
+        logger.error("failed-payment response coordinator unavailable: %s", exc)
+        return None
+
+
+def reset_response_coordinator() -> None:
+    """Test hook: clear the lazily constructed coordinator."""
+    global _RESPONSE_COORDINATOR
+    _RESPONSE_COORDINATOR = None
 
 
 def _hash(report) -> str:
@@ -110,7 +159,9 @@ def sweep(pub: EventPublisher) -> int:
             "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
         )
         return 0
-    conn = source_factory.connect(timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45")))
+    conn = source_factory.connect(
+        timeout_s=int(os.environ.get("PCF_SQL_CONNECT_TIMEOUT_S", "45"))
+    )
     emitted = 0
     seen = 0
     try:
@@ -124,6 +175,25 @@ def sweep(pub: EventPublisher) -> int:
             except Exception as exc:
                 logger.error("eval failed %s: %s", key, exc)
                 continue
+
+            coordinator = response_coordinator()
+            if coordinator is not None:
+                try:
+                    coordinator.process(payment, ev)
+                    _stats["coverage_processed_total"] += 1
+                except Exception as exc:
+                    _stats["coverage_errors_total"] += 1
+                    _stats["last_error"] = str(exc)
+                    logger.error(
+                        "failed-payment response handling failed %s: %s", key, exc
+                    )
+            else:
+                # In production app startup verifies operational state before the
+                # loop can lead; absence here means local/test configuration or a
+                # startup failure already reflected by readiness. It is counted,
+                # never silently ignored.
+                _stats["coverage_errors_total"] += 1
+
             h = _hash(rep)
             if _last.get(key) != h:
                 prev_nostro = _last_nostro.get(key)
