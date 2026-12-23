@@ -3,34 +3,67 @@
 Fills everything held today; leaves ID number, date of birth and SARS tax reference
 blank for collection. Sage rejects rows without those, so they are the gating fields.
 """
+
 import csv
 import os
 import re
-import subprocess
+import sys
 from decimal import ROUND_HALF_UP, Decimal
 
-import psycopg2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _sql_env import connect as sql_connect  # noqa: E402
 
 OUT = os.path.join("artifacts", "sage_import")
 
 UNIVERSAL_BRANCH = {
-    "first national bank": "250655", "fnb bank": "250655", "fnb": "250655",
-    "capitec bank": "470010", "capitec": "470010", "standard bank": "051001",
-    "nedbank": "198765", "absa bank": "632005", "absa": "632005",
-    "investec": "580105", "discovery bank": "679000",
+    "first national bank": "250655",
+    "fnb bank": "250655",
+    "fnb": "250655",
+    "capitec bank": "470010",
+    "capitec": "470010",
+    "standard bank": "051001",
+    "nedbank": "198765",
+    "absa bank": "632005",
+    "absa": "632005",
+    "investec": "580105",
+    "discovery bank": "679000",
 }
 BRANCH_BY_HINT = {
-    "FIRN": "250655", "FNBP": "250655", "FNBO": "250655", "FRIN": "250655",
-    "DISC": "679000", "IVES": "580105", "BARC": "632005", "NEDS": "198765",
-    "ABSA": "632005", "CABL": "470010",
+    "FIRN": "250655",
+    "FNBP": "250655",
+    "FNBO": "250655",
+    "FRIN": "250655",
+    "DISC": "679000",
+    "IVES": "580105",
+    "BARC": "632005",
+    "NEDS": "198765",
+    "ABSA": "632005",
+    "CABL": "470010",
 }
 
 HEADERS = [
-    "EmployeeCode", "Surname", "FirstNames", "Initials", "IDNumber", "DateOfBirth",
-    "TaxReferenceNumber", "AppointmentDate", "JobTitle", "Department", "PayFrequency",
-    "BasicSalary", "Currency", "BankName", "BranchCode", "AccountNumber",
-    "AccountType", "AccountHolderName", "EmailAddress", "UIFApplicable",
-    "SDLApplicable", "TaxStatus",
+    "EmployeeCode",
+    "Surname",
+    "FirstNames",
+    "Initials",
+    "IDNumber",
+    "DateOfBirth",
+    "TaxReferenceNumber",
+    "AppointmentDate",
+    "JobTitle",
+    "Department",
+    "PayFrequency",
+    "BasicSalary",
+    "Currency",
+    "BankName",
+    "BranchCode",
+    "AccountNumber",
+    "AccountType",
+    "AccountHolderName",
+    "EmailAddress",
+    "UIFApplicable",
+    "SDLApplicable",
+    "TaxStatus",
 ]
 
 
@@ -61,23 +94,13 @@ def branch_for(bank: str, existing: str) -> str:
 
 
 def main() -> None:
-    cs = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, shell=True,
-    ).stdout
-    pw = re.search(r"Password=([^;]+)", cs).group(1)
-    pg_user = re.search(r"Username=([^;]+)", cs)
-
-    conn = psycopg2.connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
-    )
+    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
+    conn = sql_connect(timeout=30)
     cur = conn.cursor()
     cur.execute(
         """SELECT employee_id, full_name, position, department, salary_usd, currency,
                   email, start_date, bank_name, branch_code, account_number
-           FROM public.crm_payroll_employees
+           FROM crm.crm_payroll_employees
            WHERE status = 'ACTIVE' ORDER BY full_name"""
     )
     rows = cur.fetchall()
@@ -97,25 +120,48 @@ def main() -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(HEADERS)
-        for (emp, name, pos, dept, salary, ccy, email, start, bank, br, acct) in records:
+        for emp, name, pos, dept, salary, ccy, email, start, bank, br, acct in records:
             surname, first, initials = split_name(name)
-            w.writerow([
-                emp, surname, first, initials,
-                "",  # IDNumber - COLLECT
-                "",  # DateOfBirth - COLLECT
-                "",  # TaxReferenceNumber - COLLECT
-                start.strftime("%Y-%m-%d") if start else "",
-                pos or "", dept or "", "Monthly",
-                money(salary), ccy or "ZAR",
-                bank or "", branch_for(bank, br), acct or "",
-                "", name or "", email or "", "Y", "Y", "Standard",
-            ])
+            w.writerow(
+                [
+                    emp,
+                    surname,
+                    first,
+                    initials,
+                    "",  # IDNumber - COLLECT
+                    "",  # DateOfBirth - COLLECT
+                    "",  # TaxReferenceNumber - COLLECT
+                    start.strftime("%Y-%m-%d") if start else "",
+                    pos or "",
+                    dept or "",
+                    "Monthly",
+                    money(salary),
+                    ccy or "ZAR",
+                    bank or "",
+                    branch_for(bank, br),
+                    acct or "",
+                    "",
+                    name or "",
+                    email or "",
+                    "Y",
+                    "Y",
+                    "Standard",
+                ]
+            )
 
     gaps = os.path.join(OUT, "SAGE_gating_fields_required.csv")
     with open(gaps, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["EmployeeCode", "FullName", "Email", "IDNumber",
-                    "DateOfBirth", "TaxReferenceNumber"])
+        w.writerow(
+            [
+                "EmployeeCode",
+                "FullName",
+                "Email",
+                "IDNumber",
+                "DateOfBirth",
+                "TaxReferenceNumber",
+            ]
+        )
         for (emp, name, _p, _d, _s, _c, email, *_rest) in records:
             w.writerow([emp, name, email or "", "", "", ""])
 

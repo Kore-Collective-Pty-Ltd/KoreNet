@@ -109,14 +109,15 @@ def confirm_known(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], boo
 
 
 def _connect():
-    import pyodbc
+    """Open the Azure SQL connection (PostgreSQL retired).
 
-    conn_str = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
-    if not conn_str:
-        raise RuntimeError(
-            "KORENET_SQL_CONNECTION_STRING is not set; refusing to guess a target"
-        )
-    return pyodbc.connect(conn_str, autocommit=False)
+    Resolution is ``Scripts/_sql_env.py``: KORENET_SQL_CONNECTION_STRING (or
+    the documented SQL fallbacks), fail-closed when none is set.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _sql_env import connect
+
+    return connect(timeout=30)
 
 
 def reconcile(apply: bool, confirmation: str | None) -> int:
@@ -169,11 +170,11 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
                 continue
 
             with connection.cursor() as cur:
-                assignments = ", ".join(f"[{c}] = ?" for c in columns)
+                assignments = ", ".join(f"[{c}] = %s" for c in columns)
                 for row_id, values in corrections:
                     cur.execute(
-                        f"UPDATE fabric.{table} SET {assignments} WHERE id = ?",
-                        [values[c] for c in columns] + [str(row_id)],
+                        f"UPDATE fabric.{table} SET {assignments} WHERE id = %s",
+                        [values[c] for c in columns] + [row_id],
                     )
             total_corrected += len(corrections)
 

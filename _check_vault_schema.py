@@ -1,137 +1,130 @@
 """Check schema of Vault tables and other historical instrument sources"""
-import asyncio, asyncpg, os
 
-async def main():
-    base = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/', 1)[0]
-    dsn = base + '/korenet_fabric?sslmode=require'
-    conn = await asyncpg.connect(dsn)
+import sys
+from pathlib import Path
 
-    print("=== public.\"Vaults\" COLUMNS ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type, is_nullable
-        FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='Vaults'
-        ORDER BY ordinal_position
-    """)
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
+
+# Azure SQL homes (db/azure-sql/010/012). korenet_fabric had both "Vaults" and
+# snake_case vaults; Azure SQL identifiers are case-insensitive, so only
+# [fabric].[Vaults] exists there and the snake_case vault surface is
+# [korenet].[vaults]. The remaining tables are resolved to the only schema that
+# holds them in the Azure SQL model; liquidity_pools is NOT in the Azure SQL
+# model and is reported as missing rather than invented.
+
+_COLS = """
+    SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA=? AND TABLE_NAME=?
+    ORDER BY ORDINAL_POSITION
+"""
+
+
+def _cols_and_count(conn, schema, table):
+    rows = conn.fetch(_COLS, schema, table)
     for r in rows:
-        print(f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}")
-
-    print()
-    print("=== public.vaults COLUMNS ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type, is_nullable
-        FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='vaults'
-        ORDER BY ordinal_position
-    """)
-    for r in rows:
-        print(f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}")
-
-    print()
-    print("=== Vaults CURRENCY BREAKDOWN ===")
-    rows = await conn.fetch('SELECT "Currency", COUNT(*) FROM public."Vaults" GROUP BY "Currency" ORDER BY COUNT(*) DESC LIMIT 20')
-    for r in rows:
-        print(f"  {r['Currency']}: {r['count']}")
-
-    print()
-    print("=== Vaults CUSTODIAN BREAKDOWN ===")
-    rows = await conn.fetch('SELECT "Custodian", COUNT(*) FROM public."Vaults" GROUP BY "Custodian" ORDER BY COUNT(*) DESC LIMIT 20')
-    for r in rows:
-        print(f"  {r['Custodian']}: {r['count']}")
-
-    print()
-    print("=== Vaults BALANCE TOTAL ===")
-    row = await conn.fetchrow('SELECT SUM("Balance"), MIN("Balance"), MAX("Balance") FROM public."Vaults"')
-    print(f"  sum={row[0]:.2f}  min={row[1]}  max={row[2]}")
-
-    print()
-    print("=== snake vaults CUSTODIAN/OWNER ===")
-    rows = await conn.fetch("SELECT custodian, COUNT(*), SUM(balance) FROM public.vaults GROUP BY custodian ORDER BY COUNT(*) DESC")
-    for r in rows:
-        print(f"  {r['custodian']}: cnt={r['count']} sum={r[2]:.2f}")
-
-    print()
-    print("=== public.proof_of_reserves COLUMNS ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='proof_of_reserves'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.proof_of_reserves")
+        print(f"  {r['column_name']:40s} {r['data_type']}")
+    if not rows:
+        print(f"  ({schema}.{table} not present in the Azure SQL model)")
+        return
+    n = conn.fetchval(f"SELECT COUNT(*) FROM [{schema}].[{table}]")
     print(f"  rows: {n}")
 
-    print()
-    print("=== public.reserve_assets COLUMNS ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='reserve_assets'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.reserve_assets")
-    print(f"  rows: {n}")
 
-    print()
-    print("=== public.sovereign_guarantees COLUMNS + COUNT ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='sovereign_guarantees'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.sovereign_guarantees")
-    print(f"  rows: {n}")
+def main():
+    conn = connect()
+    try:
+        print('=== fabric."Vaults" COLUMNS ===')
+        rows = conn.fetch("""
+            SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, IS_NULLABLE AS is_nullable
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA='fabric' AND TABLE_NAME='Vaults'
+            ORDER BY ORDINAL_POSITION
+        """)
+        for r in rows:
+            print(
+                f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}"
+            )
 
-    print()
-    print("=== public.liquidity_pools + COUNT ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='liquidity_pools'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.liquidity_pools")
-    print(f"  rows: {n}")
+        print()
+        print("=== korenet.vaults COLUMNS ===")
+        rows = conn.fetch("""
+            SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, IS_NULLABLE AS is_nullable
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA='korenet' AND TABLE_NAME='vaults'
+            ORDER BY ORDINAL_POSITION
+        """)
+        for r in rows:
+            print(
+                f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}"
+            )
 
-    print()
-    print("=== public.lolr_facilities + COUNT ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='lolr_facilities'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.lolr_facilities")
-    print(f"  rows: {n}")
+        print()
+        print("=== Vaults CURRENCY BREAKDOWN ===")
+        rows = conn.fetch(
+            "SELECT TOP (20) [Currency], COUNT(*) AS count FROM [fabric].[Vaults] GROUP BY [Currency] ORDER BY COUNT(*) DESC"
+        )
+        for r in rows:
+            print(f"  {r['Currency']}: {r['count']}")
 
-    print()
-    print("=== public.FacilityDrawdowns + COUNT ===")
-    n = await conn.fetchval('SELECT COUNT(*) FROM public."FacilityDrawdowns"')
-    print(f"  rows: {n}")
+        print()
+        print("=== Vaults CUSTODIAN BREAKDOWN ===")
+        rows = conn.fetch(
+            "SELECT TOP (20) [Custodian], COUNT(*) AS count FROM [fabric].[Vaults] GROUP BY [Custodian] ORDER BY COUNT(*) DESC"
+        )
+        for r in rows:
+            print(f"  {r['Custodian']}: {r['count']}")
 
-    print()
-    print("=== public.title_registrations + COUNT ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='title_registrations'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.title_registrations")
-    print(f"  rows: {n}")
+        print()
+        print("=== Vaults BALANCE TOTAL ===")
+        row = conn.fetchrow(
+            "SELECT SUM([Balance]) AS sum_balance, MIN([Balance]) AS min_balance, MAX([Balance]) AS max_balance FROM [fabric].[Vaults]"
+        )
+        print(f"  sum={row[0]:.2f}  min={row[1]}  max={row[2]}")
 
-    print()
-    print("=== public.asset_tokenisation_records COLUMNS + COUNT ===")
-    rows = await conn.fetch("""
-        SELECT column_name, data_type FROM information_schema.columns
-        WHERE table_schema='public' AND table_name='asset_tokenisation_records'
-        ORDER BY ordinal_position
-    """)
-    for r in rows: print(f"  {r['column_name']:40s} {r['data_type']}")
-    n = await conn.fetchval("SELECT COUNT(*) FROM public.asset_tokenisation_records")
-    print(f"  rows: {n}")
+        print()
+        print("=== snake vaults CUSTODIAN/OWNER ===")
+        rows = conn.fetch(
+            "SELECT custodian, COUNT(*) AS count, SUM(balance) AS sum_balance FROM [korenet].[vaults] GROUP BY custodian ORDER BY COUNT(*) DESC"
+        )
+        for r in rows:
+            print(f"  {r['custodian']}: cnt={r['count']} sum={r[2]:.2f}")
 
-    await conn.close()
+        print()
+        print("=== sovereign.proof_of_reserves COLUMNS ===")
+        _cols_and_count(conn, "sovereign", "proof_of_reserves")
 
-asyncio.run(main())
+        print()
+        print("=== sovereign.reserve_assets COLUMNS ===")
+        _cols_and_count(conn, "sovereign", "reserve_assets")
+
+        print()
+        print("=== sovereign.sovereign_guarantees COLUMNS + COUNT ===")
+        _cols_and_count(conn, "sovereign", "sovereign_guarantees")
+
+        print()
+        print("=== fabric.liquidity_pools + COUNT ===")
+        _cols_and_count(conn, "fabric", "liquidity_pools")
+
+        print()
+        print("=== sovereign.lolr_facilities + COUNT ===")
+        _cols_and_count(conn, "sovereign", "lolr_facilities")
+
+        print()
+        print("=== ledger.FacilityDrawdowns + COUNT ===")
+        n = conn.fetchval("SELECT COUNT(*) FROM [ledger].[FacilityDrawdowns]")
+        print(f"  rows: {n}")
+
+        print()
+        print("=== sovereign.title_registrations + COUNT ===")
+        _cols_and_count(conn, "sovereign", "title_registrations")
+
+        print()
+        print("=== fabric.asset_tokenisation_records COLUMNS + COUNT ===")
+        _cols_and_count(conn, "fabric", "asset_tokenisation_records")
+    finally:
+        conn.close()
+
+
+main()
