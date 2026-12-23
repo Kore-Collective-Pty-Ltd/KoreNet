@@ -322,7 +322,7 @@ spec:
             fsGroup: 1000
           containers:
             - name: verdict
-              image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:885b5f7da6bf
+              image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7
               imagePullPolicy: IfNotPresent
               command: ["python3", "/cm/daily_verdict.py"]
               env:
@@ -340,7 +340,6 @@ spec:
                     secretKeyRef:
                       name: omegafinal-read-token
                       key: token
-                      optional: true
 
               volumeMounts:
                 - name: script
