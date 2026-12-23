@@ -55,6 +55,8 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
+from .payment_response import detect_response_conflicts
+
 
 # --------------------------------------------------------------------------
 # Evidence authority (spec §25) — INFERRED can never establish bank truth.
@@ -917,7 +919,8 @@ def _spendable(
 
 
 def _source_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    ev: Mapping[str, List[Mapping[str, Any]]],
+    report: Any,
     payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 SOURCE side: DEBIT/RESERVATION + SETTLEMENT DEPARTURE proven.
@@ -967,7 +970,8 @@ def _source_reconciled(
 
 
 def _destination_reconciled(
-    ev: Mapping[str, List[Mapping[str, Any]]], report: Any,
+    ev: Mapping[str, List[Mapping[str, Any]]],
+    report: Any,
     payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     """§50 DESTINATION side: BANK RECEIPT + GL POST + CUSTOMER CREDIT
@@ -1261,6 +1265,19 @@ def _violations(
     """Impossible/suspicious combinations — spec §15."""
     v: List[ConvergenceViolation] = []
     s = {leg: legs[leg].state for leg in _LEG_ORDER}
+
+    # Omega 7.7.7 v1.4: materially conflicting gpi/pacs.002/statement or
+    # bank-native responses are a finality blocker in their own right. The
+    # evidence rows remain preserved; convergence only records the violation
+    # and fail-closed exception state. It never resolves, suppresses or
+    # automatically resends either side of the contradiction.
+    for conflict in detect_response_conflicts(ev):
+        v.append(
+            ConvergenceViolation(
+                f"CONFLICTING_PAYMENT_RESPONSE_{conflict.kind}",
+                conflict.detail,
+            )
+        )
 
     if (
         s[DeliveryLeg.SPENDABLE] == LegState.PROVEN
