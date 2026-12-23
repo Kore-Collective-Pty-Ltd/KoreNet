@@ -37,6 +37,18 @@ VAULT_ID_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9_-]{2,63}$")
 CURRENCY_PATTERN = re.compile(r"^[A-Z]{3}$")
 BIC_PATTERN = re.compile(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$")
 
+# Non-ISO token instruments are not generally accepted. M1 is admitted only
+# when the reviewed declaration binds it to the canonical KoreChain KUSDv2
+# contract, chain and decimals; this prevents a ticker-only token claim.
+CANONICAL_TOKEN_CURRENCIES = {
+    "M1": {
+        "chainId": 7777,
+        "contract": "0x7ac4ed71f628501c596eec7fc7cc367bbe2a6df9",
+        "decimals": 6,
+        "tokenSymbol": "kusdv2",
+    }
+}
+
 # Any of these in the parameter object means the caller is trying to fund or
 # unlock through a creation runbook. Refuse rather than silently ignore.
 FORBIDDEN_PARAMETER_KEYS = {
@@ -63,6 +75,7 @@ VAULT_TYPES = {
     "reserve": 4,
     "perpetual": 5,
     "callable": 6,
+    "operational": 7,
 }
 
 # ``ON CONFLICT ... DO NOTHING`` becomes an existence-guarded INSERT; the
@@ -148,7 +161,9 @@ def parse_parameters(correlation_id: str) -> dict[str, Any]:
     if not isinstance(parameters, dict):
         fail(correlation_id, "runbook parameters must be an object")
     offending = sorted(
-        key for key in parameters if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
+        key
+        for key in parameters
+        if key.replace("_", "").lower() in FORBIDDEN_PARAMETER_KEYS
     )
     if offending:
         fail(
@@ -202,6 +217,48 @@ def load_declaration(parameters: dict[str, Any], correlation_id: str) -> dict[st
     return declaration
 
 
+def validate_currency_binding(
+    currency: str, entry: dict[str, Any], correlation_id: str
+) -> None:
+    if CURRENCY_PATTERN.match(currency):
+        if currency == "XXX":
+            fail(
+                correlation_id,
+                "a deliberately created vault must state a real currency",
+            )
+        return
+
+    required = CANONICAL_TOKEN_CURRENCIES.get(currency)
+    if required is None:
+        fail(
+            correlation_id,
+            "currency must be an ISO 4217 alphabetic code or a canonical token instrument",
+            currency=currency,
+        )
+
+    asset = entry.get("asset")
+    if not isinstance(asset, dict):
+        fail(
+            correlation_id,
+            "token currency requires a declared asset binding",
+            currency=currency,
+        )
+    actual = {
+        "chainId": asset.get("chainId"),
+        "contract": str(asset.get("contract") or "").lower(),
+        "decimals": asset.get("decimals"),
+        "tokenSymbol": str(asset.get("tokenSymbol") or "").lower(),
+    }
+    if actual != required:
+        fail(
+            correlation_id,
+            "token currency asset binding is not canonical",
+            currency=currency,
+            required=required,
+            actual=actual,
+        )
+
+
 def resolve_declared_vault(
     declaration: dict[str, Any], parameters: dict[str, Any], correlation_id: str
 ) -> dict[str, Any]:
@@ -233,10 +290,8 @@ def resolve_declared_vault(
     entry = declared[0]
 
     currency = parameters.get("currency") or entry.get("currency")
-    if not isinstance(currency, str) or not CURRENCY_PATTERN.match(currency):
-        fail(correlation_id, "currency must be an ISO 4217 alphabetic code")
-    if currency == "XXX":
-        fail(correlation_id, "a deliberately created vault must state a real currency")
+    if not isinstance(currency, str) or not currency:
+        fail(correlation_id, "currency is required")
     if currency != entry.get("currency"):
         fail(
             correlation_id,
@@ -244,18 +299,28 @@ def resolve_declared_vault(
             requested=currency,
             declared=entry.get("currency"),
         )
+    validate_currency_binding(currency, entry, correlation_id)
 
     type_name = str(entry.get("vault_type") or "standard").strip().lower()
     if type_name not in VAULT_TYPES:
-        fail(correlation_id, "declared vault_type is not recognised", vaultType=type_name)
+        fail(
+            correlation_id, "declared vault_type is not recognised", vaultType=type_name
+        )
 
     return {
         "vaultId": vault_id,
         "bic": bic,
         "currency": currency,
         "vaultType": VAULT_TYPES[type_name],
-        "vaultName": entry.get("bank_name") or declaration.get("bank", {}).get("name") or vault_id,
-        "ownerId": parameters.get("ownerId") if isinstance(parameters.get("ownerId"), str) else "",
+        "vaultName": entry.get("vault_name")
+        or entry.get("bank_name")
+        or declaration.get("bank", {}).get("name")
+        or vault_id,
+        "ownerId": (
+            parameters.get("ownerId")
+            if isinstance(parameters.get("ownerId"), str)
+            else ""
+        ),
     }
 
 
@@ -277,13 +342,15 @@ def run() -> None:
 
     # closing() releases the connection; the inner ``with connection`` commits on
     # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(connection_string, correlation_id)) as connection, connection:
+    with closing(
+        connect_sql(connection_string, correlation_id)
+    ) as connection, connection:
         with connection.cursor() as cursor:
             # SERIALIZABLE, as before. SQL Server has no session read-only mode;
             # the dry-run path issues only a SELECT and always rolls back.
             cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cursor.execute(
-                'SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?',
+                "SELECT 1 FROM fabric.[Vaults] WHERE [Id] COLLATE Latin1_General_100_BIN2 = ?",
                 (plan["vaultId"],),
             )
             already_exists = cursor.fetchone() is not None
@@ -355,7 +422,9 @@ def run() -> None:
             if row is None:
                 connection.rollback()
                 fail(correlation_id, "created vault could not be read back")
-            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = row
+            balance, is_locked, currency, daily, per_tx, weekly, available, reserved = (
+                row
+            )
             if (
                 balance != 0
                 or available != 0

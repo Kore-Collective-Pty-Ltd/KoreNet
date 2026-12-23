@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Self-contained Sovereign Stack Orchestrator — runs all 13 cycles in-cluster.
+Self-contained Sovereign Stack Orchestrator â€” runs all 13 cycles in-cluster.
 No external dependencies beyond asyncpg + stdlib.
 Designed to execute via: kubectl exec <pod> -- python3 /tmp/run_all_orch.py
 """
@@ -20,10 +20,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sovereign-orchestrator")
 
-# W26 credential scrub: DSN + LICK HMAC must come from env / Key Vault — fail closed.
+# W26 credential scrub: DSN + LICK HMAC must come from env / Key Vault â€” fail closed.
 PG_DSN = (
     os.environ.get("KORENET_PG_CONNECTION_STRING")
     or os.environ.get("KORENET_PG_DSN")
@@ -32,7 +34,7 @@ PG_DSN = (
 if not PG_DSN:
     raise RuntimeError(
         "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
-        "env var is required — no hardcoded DSN fallback permitted (W26)."
+        "env var is required â€” no hardcoded DSN fallback permitted (W26)."
     )
 _LICK_RAW = (
     os.environ.get("KORE_LICK_HMAC_KEY")
@@ -41,7 +43,7 @@ _LICK_RAW = (
 )
 if not _LICK_RAW:
     raise RuntimeError(
-        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET / LICK_HMAC_KEY) env var is required — "
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET / LICK_HMAC_KEY) env var is required â€” "
         "no hardcoded LICK key fallback permitted (W26)."
     )
 try:
@@ -129,7 +131,7 @@ class CycleResult:
 
 
 async def cycle_migrations() -> CycleResult:
-    """1. Schema migration check — verify all columns exist."""
+    """1. Schema migration check â€” verify all columns exist."""
     r = CycleResult("migrations")
     try:
         import asyncpg
@@ -137,13 +139,11 @@ async def cycle_migrations() -> CycleResult:
         conn = await asyncpg.connect(PG_DSN)
         try:
             # Check critical columns exist
-            cols = await conn.fetch(
-                """
+            cols = await conn.fetch("""
                 SELECT column_name FROM information_schema.columns
                 WHERE table_name = 'transaction_legs'
                 AND column_name IN ('settlement_status','finality_at','reconciled_at','ledger_hash','ledger_truth')
-            """
-            )
+            """)
             r.items_processed = len(cols)
             if len(cols) >= 5:
                 r.status = "OK"
@@ -159,7 +159,7 @@ async def cycle_migrations() -> CycleResult:
 
 
 async def cycle_topology() -> CycleResult:
-    """2. Topology — verify corridor services reachable."""
+    """2. Topology â€” verify corridor services reachable."""
     r = CycleResult("topology")
     services = [
         ("korenet-api", f"{API_BASE}/health"),
@@ -188,7 +188,7 @@ async def cycle_topology() -> CycleResult:
 
 
 async def cycle_aiml() -> CycleResult:
-    """3. AI/ML — verify risk scoring pipeline."""
+    """3. AI/ML â€” verify risk scoring pipeline."""
     r = CycleResult("aiml")
     try:
         import asyncpg
@@ -212,18 +212,16 @@ async def cycle_aiml() -> CycleResult:
 
 
 async def cycle_hydration() -> CycleResult:
-    """4. Hydration — verify account records are hydrated."""
+    """4. Hydration â€” verify account records are hydrated."""
     r = CycleResult("hydration")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            count = await conn.fetchval(
-                """
+            count = await conn.fetchval("""
                 SELECT COUNT(*) FROM member_accounts WHERE "IsActive" = true
-            """
-            )
+            """)
             lba = await conn.fetchval("SELECT COUNT(*) FROM linked_bank_accounts")
             r.items_processed = (count or 0) + (lba or 0)
             r.status = "OK" if r.items_processed > 0 else "WARN"
@@ -236,7 +234,7 @@ async def cycle_hydration() -> CycleResult:
 
 
 async def cycle_ledger_merge() -> CycleResult:
-    """5. Ledger Merge — check ULL sync endpoint."""
+    """5. Ledger Merge â€” check ULL sync endpoint."""
     r = CycleResult("ledger_merge")
     try:
         data = json.dumps(
@@ -265,15 +263,15 @@ async def cycle_ledger_merge() -> CycleResult:
 
 
 async def cycle_uetr() -> CycleResult:
-    """6. UETR — assign missing UETRs."""
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
+    """6. UETR â€” assign missing UETRs."""
     r = CycleResult("uetr")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            repaired = await conn.fetch(
-                """
+            repaired = await conn.fetch("""
                 WITH missing AS (
                     SELECT id FROM transactions
                     WHERE (uetr IS NULL OR uetr = '')
@@ -283,21 +281,18 @@ async def cycle_uetr() -> CycleResult:
                 SET uetr = 'urn:uuid:' || gen_random_uuid()::text
                 FROM missing WHERE t.id = missing.id
                 RETURNING t.id
-            """
-            )
+            """)
             r.items_processed = len(repaired)
 
             # Sync UETR to legs
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transaction_legs tl
                 SET reconciliation_ref = t.uetr
                 FROM transactions t
                 WHERE tl.transaction_id = t.id::text
                   AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                   AND t.uetr IS NOT NULL
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -308,7 +303,7 @@ async def cycle_uetr() -> CycleResult:
 
 
 async def cycle_uv_sync() -> CycleResult:
-    """7. UV Sync — trigger ULL rebalance."""
+    """7. UV Sync â€” trigger ULL rebalance."""
     r = CycleResult("uv_sync")
     try:
         req = urllib.request.Request(
@@ -330,18 +325,16 @@ async def cycle_uv_sync() -> CycleResult:
 
 
 async def cycle_rails() -> CycleResult:
-    """8. Rails — verify transaction_legs routing integrity."""
+    """8. Rails â€” verify transaction_legs routing integrity."""
     r = CycleResult("rails")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            count = await conn.fetchval(
-                """
+            count = await conn.fetchval("""
                 SELECT COUNT(*) FROM transaction_legs WHERE settlement_status IS NOT NULL
-            """
-            )
+            """)
             r.items_processed = count or 0
             r.status = "OK"
         finally:
@@ -353,18 +346,16 @@ async def cycle_rails() -> CycleResult:
 
 
 async def cycle_account_unification() -> CycleResult:
-    """9. Account Unification — merge duplicates."""
+    """9. Account Unification â€” merge duplicates."""
     r = CycleResult("account_unification")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            merged = await conn.fetch(
-                """
+            merged = await conn.fetch("""
                 SELECT COUNT(*) as cnt FROM member_accounts WHERE "IsActive" = true
-            """
-            )
+            """)
             r.items_processed = merged[0]["cnt"] if merged else 0
             r.items_processed = len(merged)
             r.status = "OK"
@@ -377,15 +368,15 @@ async def cycle_account_unification() -> CycleResult:
 
 
 async def cycle_settlement_finalisation() -> CycleResult:
-    """10. Settlement Finalisation — SETTLED→FINALIZED."""
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
+    """10. Settlement Finalisation â€” SETTLEDâ†’FINALIZED."""
     r = CycleResult("settlement_finalisation")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            finalized = await conn.fetch(
-                """
+            finalized = await conn.fetch("""
                 UPDATE transaction_legs
                 SET settlement_status = 'FINALIZED',
                     finality_at       = NOW(),
@@ -395,13 +386,11 @@ async def cycle_settlement_finalisation() -> CycleResult:
                   AND finality_at IS NULL
                   AND created_at < NOW() - INTERVAL '5 minutes'
                 RETURNING id
-            """
-            )
+            """)
             r.items_processed = len(finalized)
 
             # Finalize parent transactions
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transactions t
                 SET current_state = 'FINAL_SETTLED',
                     settled_at    = NOW(),
@@ -413,8 +402,7 @@ async def cycle_settlement_finalisation() -> CycleResult:
                         AND tl.settlement_status NOT IN ('SETTLED','FINALIZED')
                   )
                   AND t.settled_at IS NULL
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -425,15 +413,15 @@ async def cycle_settlement_finalisation() -> CycleResult:
 
 
 async def cycle_reconciliation() -> CycleResult:
-    """11. Reconciliation — set reconciled_at on finalized legs."""
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
+    """11. Reconciliation â€” set reconciled_at on finalized legs."""
     r = CycleResult("reconciliation")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            reconciled = await conn.fetch(
-                """
+            reconciled = await conn.fetch("""
                 UPDATE transaction_legs
                 SET reconciled_at     = NOW(),
                     settlement_cycle  = 'T0',
@@ -442,8 +430,7 @@ async def cycle_reconciliation() -> CycleResult:
                   AND reconciled_at IS NULL
                   AND settlement_status IN ('FINALIZED','SETTLED')
                 RETURNING id
-            """
-            )
+            """)
             r.items_processed = len(reconciled)
             r.status = "OK"
         finally:
@@ -455,22 +442,21 @@ async def cycle_reconciliation() -> CycleResult:
 
 
 async def cycle_ledger_truth() -> CycleResult:
-    """12. Ledger Truth — compute + anchor ledger hashes."""
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
+    """12. Ledger Truth â€” compute + anchor ledger hashes."""
     r = CycleResult("ledger_truth")
     try:
         import asyncpg
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            rows = await conn.fetch(
-                """
+            rows = await conn.fetch("""
                 SELECT id, transaction_id, settlement_status, finality_at
                 FROM transaction_legs
                 WHERE settlement_status = 'FINALIZED'
                   AND (ledger_hash IS NULL OR ledger_hash = '')
                 LIMIT 500
-            """
-            )
+            """)
             for row in rows:
                 raw = f"{row['transaction_id']}:{row['settlement_status']}:{row['finality_at']}"
                 h = hashlib.sha256(raw.encode()).hexdigest()
@@ -483,8 +469,7 @@ async def cycle_ledger_truth() -> CycleResult:
             r.items_processed = len(rows)
 
             # Anchor to Transactions
-            await conn.execute(
-                """
+            await conn.execute("""
                 UPDATE transactions t
                 SET kore_id = tl.ledger_hash,
                     updated_at = NOW()
@@ -496,8 +481,7 @@ async def cycle_ledger_truth() -> CycleResult:
                 ) tl
                 WHERE t.id::text = tl.transaction_id
                   AND (t.kore_id IS NULL OR t.kore_id != tl.ledger_hash)
-            """
-            )
+            """)
             r.status = "OK"
         finally:
             await conn.close()
@@ -508,6 +492,7 @@ async def cycle_ledger_truth() -> CycleResult:
 
 
 async def cycle_instrument_validation() -> CycleResult:
+    require_autonomy(cursor, "pg_misc__run_all_orchestrators")
     """13. ISIN/CUSIP/CINS validation."""
     r = CycleResult("instrument_validation")
     try:
@@ -515,14 +500,12 @@ async def cycle_instrument_validation() -> CycleResult:
 
         conn = await asyncpg.connect(PG_DSN)
         try:
-            rows = await conn.fetch(
-                """
+            rows = await conn.fetch("""
                 SELECT id, isin, cusip, cins
                 FROM ncd_issuances
                 WHERE isin_validated IS NULL OR isin_validated = false
                 LIMIT 500
-            """
-            )
+            """)
             valid = invalid = 0
             for row in rows:
                 isin_ok = _isin_luhn(row["isin"]) if row["isin"] else True
@@ -559,7 +542,7 @@ async def cycle_instrument_validation() -> CycleResult:
 
 async def main():
     t0 = time.monotonic()
-    logger.info("=== SOVEREIGN STACK UNIFIED ORCHESTRATOR — ALL 13 CYCLES ===")
+    logger.info("=== SOVEREIGN STACK UNIFIED ORCHESTRATOR â€” ALL 13 CYCLES ===")
     logger.info(
         "PG: %s...@%s",
         PG_DSN[:25],
@@ -585,7 +568,7 @@ async def main():
     )
 
     print("\n" + "=" * 70)
-    print(" SOVEREIGN STACK ORCHESTRATOR — RESULTS")
+    print(" SOVEREIGN STACK ORCHESTRATOR â€” RESULTS")
     print("=" * 70)
     ok = warn = err = skip = 0
     for r in results:

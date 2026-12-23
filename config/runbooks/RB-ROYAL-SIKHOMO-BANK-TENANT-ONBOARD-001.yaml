@@ -78,7 +78,7 @@ verification:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_royal-sikhomo-bank_tenant_onboard_001.py
+  scriptPath: Scripts/rb_royal_sikhomo_bank_tenant_onboard_001.py
   manifestPath: deploy/k8s/royal-sikhomo-bank-tenant.yaml
 
 outOfScope:

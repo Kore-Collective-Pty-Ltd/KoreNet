@@ -36,7 +36,7 @@ describe('executor self-rollout Job', () => {
     );
     expect(job.spec).toMatchObject({
       backoffLimit: 0,
-      activeDeadlineSeconds: 600,
+      activeDeadlineSeconds: 1800,
       ttlSecondsAfterFinished: 600,
     });
     expect(spec).toMatchObject({
