@@ -78,7 +78,7 @@ verification:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_morrison-bank_tenant_onboard_001.py
+  scriptPath: Scripts/rb_morrison_bank_tenant_onboard_001.py
   manifestPath: deploy/k8s/morrison-bank-tenant.yaml
 
 outOfScope:

@@ -2541,5 +2541,43 @@
     "accountType": "VOSTRO"
    }
   }
+ },
+ "peoples-bank-china": {
+  "tenantVaultId": "PBOCCNBJ-TENANT",
+  "accounts": {
+   "PEOPLESBANKCHINA-TREASURY-USD": {
+    "vaultId": "PEOPLESBANKCHINA-ACC-PEOPLESBANKCHINA-TREASURY-USD",
+    "accountName": "People's Bank of China Treasury USD Account",
+    "accountType": "TREASURY",
+    "currency": "USD",
+    "bic": "PBOCCNBJ"
+   },
+   "PEOPLESBANKCHINA-SETTLEMENT-USD": {
+    "vaultId": "PEOPLESBANKCHINA-ACC-PEOPLESBANKCHINA-SETTLEMENT-USD",
+    "accountName": "People's Bank of China Settlement USD Account",
+    "accountType": "NOSTRO",
+    "currency": "USD",
+    "bic": "PBOCCNBJ"
+   },
+   "KORENET-NOSTRO-CNY": {
+    "vaultId": "PBOCCNBJ-TENANT-ACC-KORENET-NOSTRO-CNY",
+    "accountName": "KoreNet nostro - CNY nostro opened by KoreNet for People's Bank of China",
+    "accountType": "OPERATING",
+    "currency": "CNY",
+    "bic": "PBOCCNBJ",
+    "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+    "evidence": "owner-directed KoreNet nostro mirror registry entry; no bank-side confirmation evidenced"
+   },
+   "SOV-PBOCCNBJ-CNY-VOSTRO": {
+    "vaultId": "PBOCCNBJ-TENANT-ACC-SOV-PBOCCNBJ-CNY-VOSTRO",
+    "accountName": "KoreNet sovereign CNY vostro guarantee mirror for People's Bank of China",
+    "accountType": "VOSTRO",
+    "currency": "CNY",
+    "bic": "PBOCCNBJ",
+    "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+    "purpose": "VOSTRO_GUARANTEE",
+    "evidence": "owner-directed registry pairing 2026-12-23; bank-side confirmation not evidenced"
+   }
+  }
  }
 }

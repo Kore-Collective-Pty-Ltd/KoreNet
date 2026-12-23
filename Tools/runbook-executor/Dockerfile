@@ -4323,6 +4323,9 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/runbooks/RB-FORCE-SETTLEMENT-M365-DEPLOY-001.yaml ./config/runbooks/RB-FORCE-SETTLEMENT-M365-DEPLOY-001.yaml
 # COPY config/runbooks/RB-FX-IMAGE-BUILD-001.yaml ./config/runbooks/RB-FX-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml
 # COPY config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001.yaml ./config/runbooks/RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001.yaml
@@ -5047,6 +5050,7 @@ RUN test -s dist/index.js \
   && test -s dist/bridgeArenaLedgerLiveRunbook.js \
   && test -s config/blockchain/genesis-monetary-layers.v2.json \
   && test -s config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml \
+  && test -s config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml \
   && test -s config/runbooks/rb-ncd-sidecar-port-repair-001.yaml \
   && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
   && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function'); const mesh = require('./dist/universalNodeMeshOmegaFinalRunbook'); assert.equal(mesh.UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID, 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'); const iolta = require('./dist/mlgIoltaSovereignPayoutRunbook'); assert.equal(iolta.MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID, 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001'); const bridge = require('./dist/bridgeArenaLedgerLiveRunbook'); assert.equal(bridge.BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID, 'RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001');"

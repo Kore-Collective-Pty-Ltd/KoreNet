@@ -219,6 +219,8 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py',
   'RB-SA-BANK-EDGE-MSSQL-INFRA-001': 'Scripts/rb_sa_bank_edge_mssql_infra_001.py',
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001': 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',
+  'RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001': 'Scripts/rb_cbe_eswatini_edge_observer_rollout_001.py',
+  'RB-CRONJOB-SUSPEND-UNGATED-WRITER-001': 'Scripts/rb_cronjob_suspend_ungated_writer_001.py',
   'RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py',
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001': 'Scripts/rb_search_discovery_catalog_image_build_001.py',
   'RB-SEARCH-DISCOVERY-CATALOG-INFRA-001': 'Scripts/rb_search_discovery_catalog_infra_001.py',
