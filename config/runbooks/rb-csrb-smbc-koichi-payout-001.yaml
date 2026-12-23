@@ -9,7 +9,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: false
   amendedBy: owner-directive-2026-12-11
   truthBoundary: >-
