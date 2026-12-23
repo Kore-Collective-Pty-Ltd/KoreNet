@@ -1,6 +1,8 @@
 runbookId: RB-LEDGERGRAPH-POSTGRES-001
 version: "1.1.0"
-status: ACTIVE
+status: RETIRED
+retiredReason: "MSSQL conversion — superseded by RB-LEDGERGRAPH-MSSQL-001. PostgreSQL LedgerGraph deployment is not permitted."
+supersededBy: RB-LEDGERGRAPH-MSSQL-001
 title: Deploy deterministic read-only LedgerGraph views to PostgreSQL
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001"
