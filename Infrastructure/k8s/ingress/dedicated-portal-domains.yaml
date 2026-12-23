@@ -6,6 +6,12 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # approvals.korenet.cloud is the authoritative approval surface used by
+    # notification links. No standalone approvals UI exists — the signing
+    # portal IS the approval queue, so all paths land on its root (the
+    # authenticated outstanding-approvals inbox). The korenet-approvals
+    # backend service is the API-side ingestion pipeline, not a web UI.
+    nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
   ingressClassName: nginx
   tls:
@@ -20,7 +26,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-approvals
+                name: signing-portal
                 port:
                   number: 8080
 ---
