@@ -5,6 +5,7 @@ Enforces the owner directive "no PostgreSQL — migrate all to SQL" (epic #7978)
 Sanctioned exception: Blockscout PG. Frozen evidence and retired archives
 cannot be edited and are allowlisted by path.
 """
+
 import re
 import subprocess
 import sys
@@ -62,9 +63,15 @@ PATTERNS = [
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
 ]
 
+# Reviewed non-persistence references are keyed by both repository-relative
+# path and complete source line. No line currently requires an exception.
+EXACT_NON_PERSISTENCE_LINES: frozenset[tuple[str, str]] = frozenset()
+
 
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if (p, line.rstrip("\r\n")) in EXACT_NON_PERSISTENCE_LINES:
+        return True
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
