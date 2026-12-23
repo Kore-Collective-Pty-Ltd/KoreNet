@@ -253,6 +253,7 @@ namespace KoreNet.API.Services
             "sarah@korenet.cloud",
             "corne@korenet.cloud",
             "brett@korenet.cloud",
+            "millicent@korenet.cloud",
             "francis@korenet.cloud",
             "shaun@korenet.cloud",
             "thabiso.mokoena@korenet.cloud",
