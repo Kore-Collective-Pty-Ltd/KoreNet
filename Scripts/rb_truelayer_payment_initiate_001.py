@@ -56,7 +56,7 @@ TIMEOUT_S = 60
 
 # Canonical bus registry (config/messaging/korenet-bus-registry.yaml).
 AUDIT_TOPIC = "korenet-payment-events"
-SB_NAMESPACE = "korenet-servicebus.servicebus.windows.net"
+SB_NAMESPACE = "korenet-sbus-alias.servicebus.windows.net"
 
 REQUIRED_PARAMS = [
     "amountInMinor",

@@ -1,0 +1,246 @@
+{
+  "operation": "ETHEREUM_MAINNET_ESTATE_DEPLOY",
+  "completedUtc": "2026-12-19T15:30:00Z",
+  "chain": {
+    "name": "ethereum-mainnet",
+    "chainId": 1,
+    "rpc": "ethereum-rpc.publicnode.com"
+  },
+  "deployer": {
+    "address": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "keyCustody": "koreconfigsa/KORECHAIN-DEPLOYER-KEY",
+    "priorNonce": 193,
+    "priorDeployments": [
+      "KUSD 0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f",
+      "KORE-MW 0x3c683a3516b0c863580ca1C8470ae915EF581C27"
+    ]
+  },
+  "deployed": {
+    "M1": {
+      "address": "0x7f13cfc7e04cb8e1524c198f75b2dbbf0f7e3ab4",
+      "block": 26665160,
+      "txHash": "0x53feed150a9844f206a52df06ae93cf761f557c4f1aa6512cfac9e70c83a6740"
+    },
+    "KORE-SOV-V2": {
+      "address": "0x0d74924a31799abf2097eb27325f68b0aabec7e1",
+      "block": 26665162,
+      "txHash": "0xc5745e0264c6ad6fc97b94441afad08262a15d6a1125a43b440ef42d94bd3a42"
+    },
+    "KoreTimelock": {
+      "address": "0xed61ebc1e02d7d0d62000ee37bd9402b351778be",
+      "block": 26665163,
+      "txHash": "0xc3fcd7fb12d52fb6977bdc646f5436918f25b6bc2b4bda066f7b0adef3870233"
+    },
+    "DC": {
+      "address": "0xfd4bb6d102d034d679c97337ab0cf3d09016e607",
+      "block": 26665164,
+      "txHash": "0x38140ea37c7198189374b23caad16c7775183419e92fb56da9a5c3b8aee2cf07"
+    },
+    "M1-ML": {
+      "address": "0x7821f60396b2b7b5378ece68ed7ebe1ea2f45032",
+      "block": 26665167,
+      "txHash": "0xc580edb1b9167f3e033deb567bd6491690889a6617121331dab39de2b05c19ac"
+    },
+    "DC-ML": {
+      "address": "0x9ae0b96e4a01bdeda38df283e181876a4cdc160a",
+      "block": 26665170,
+      "txHash": "0x5d0d8f8e7bf2b168885eeecf0998fa5c9a4a316b2226ebde55d08220ddc1a8d1"
+    },
+    "KBTC": {
+      "address": "0x61e8280a71caf6eb321c5a59a6cf266d2cf98e9a",
+      "block": 26665171,
+      "txHash": "0x8460e950d791e975d83f536465433cc86323c30e28d157e3c72eab10f1a6c66a"
+    },
+    "KoreBTCBridge": {
+      "address": "0x228e764f4e54c52c67e2f3d45b0675076155437d",
+      "block": 26665172,
+      "txHash": "0x4d5a75bf47b49ece332ab7447292ce5dda84a008350ee88a2ad86f391b500d3a"
+    },
+    "KoreVault": {
+      "address": "0x1267d6724a5b39fab622ef67f3ab7726cad56bd0",
+      "block": 26665174,
+      "txHash": "0xa30f33b0c60b61f16faba7efabaa64633c6db1e341e62e982a99b20e4c7f1147"
+    },
+    "KoreNow": {
+      "address": "0x78a3721855a6c14a47dbddddd09783fd30187207",
+      "block": 26665175,
+      "txHash": "0x3322f41671f2aa7afa0197fa0329c4d6eb18c9e1814bd7fa3b8236c7e5b42a5b"
+    },
+    "KoreNetIntegrated": {
+      "address": "0xb7a6955e56bf0bee594033864279c8a8de90c9e8",
+      "block": 26665177,
+      "txHash": "0x449eb390872afaa8992c42444462640fec554c5b93cbda21b6b4f2c7fb57fa81"
+    },
+    "MasterWallet": {
+      "address": "0xfabd7dbfee7c8871a3877a5305b4851b3d4f23a5",
+      "block": 26665179,
+      "txHash": "0x873d1d749b4a0188e24ba699df27d30ab89d918a5c2d50f31a9015835f8b4908"
+    },
+    "SplitForwarder": {
+      "address": "0x0497835a43bdcafb8ea5f000df062e9e1c582b10",
+      "block": 26665181,
+      "txHash": "0xeea1d1180dc87dc6f3442f3d067f77dca69e568182686b9ff94e3e3715edeade"
+    },
+    "CentralBankEscrowSystem": {
+      "address": "0xe007108196bd2833e76ea1f5102636443a9c901c",
+      "block": 26665182,
+      "txHash": "0x3c5919b69cb83faa17dddfc40ead77a8908f750f2ceeeb279b688934f9890897"
+    },
+    "EscrowVault": {
+      "address": "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e",
+      "block": 26665183,
+      "txHash": "0x70e5ae2c0f649949d601fedc2480d9b8bc74e5b8b4778619dc9a2fad4f8b2f4f"
+    },
+    "LockMintBridge": {
+      "address": "0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23",
+      "block": 26665186,
+      "txHash": "0x3307a5b658263e05cc88dfeefb8b0d3e3a45f81f2903e4e0391354a69da945d2"
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0x9af963ec2312f598bd118f445e3d85ed9502ee36",
+      "block": 26665188,
+      "txHash": "0x7ae2496fd6ab81db8a9bc55e401c6aa2eedf294e13f4700e755e391899637eba"
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0x216efedd7a9c3c11e9d56ace155a7bc93bdf5278",
+      "block": 26665189,
+      "txHash": "0x03fdf14745b2a656bc3036622d61a773543aa7f322371704e8ce43164a0a2faf"
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "address": "0xbce1ef1d4b8cd694b0d0bfd409a1116b5eb9a81a",
+      "block": 26665191,
+      "txHash": "0x14f66726c0cf57a783428fafd6b5498024e34d3b2416760e09bf7b67baf1df26"
+    },
+    "RegulatoryRegistrationSystem": {
+      "address": "0xa1e0cccf41b673ee58a68312d177ba0c1d444967",
+      "block": 26665193,
+      "txHash": "0x22a5ad10942fdc462a424e9e5e0e4a71f1fea4c999a564c37c5abdf77c25e18b"
+    },
+    "KorePaymentMirror": {
+      "address": "0x97bb0f20f4c6346fe0929e152de0702017c0fe9f",
+      "block": 26665195,
+      "txHash": "0xd3adf34833dfa555423c329a569e38f7f3e5b369c4fb8c152c01af92283a7a4d"
+    },
+    "LedgerSynchronizationSystem": {
+      "address": "0xc641b5ceb29613c55e4a89b63971609339c35ac9",
+      "block": 26665197,
+      "txHash": "0xedb51b7d46fbd4d6add794c5e847ccca1ca75d8e29250d3c57a629d92721701f"
+    },
+    "KoreDAO": {
+      "address": "0x91caf88aae6572f9d9118fd8ced5d9bacc704314",
+      "block": 26665199,
+      "txHash": "0xc4580e278a34f97ce9c4dbdc363f2e157946bb68f0f7c1b41c2f71d74b5299e5"
+    },
+    "KoreSilver": {
+      "address": "0xd0cff7e75b5e8c6ec16e48157ac6b93e787c7114",
+      "block": 26665200,
+      "txHash": "0x2f11baebc9f6f6c9efb1cb6eebd618998146633fccb7062d68cc2be22f716f94"
+    },
+    "KoreSovereignCoin": {
+      "address": "0x5c85bb8b932efa927eeb162143b38630ec845bf7",
+      "block": 26665202,
+      "txHash": "0xc3e69b756baa125b089d68a14a8de05f888784c288e84ce3e64fe8d8c068650f"
+    },
+    "KoreCoin": {
+      "address": "0x3901d9cca370c57e5a794028af5ed71bd5a4b264",
+      "block": 26665203,
+      "txHash": "0xf42b35a2eee9f3d343ad2787d338923b3838c010f62ca86628b1c9c6cd14444a"
+    },
+    "AFRIToken": {
+      "address": "0xe528ca8fa75aaeee38bd93d7d0b66c0a7b20072b",
+      "block": 26665205,
+      "txHash": "0xf0f60d8053ed30682e5661936192f76acd4d819f4ba0c02e684b4e2f9504f5a2"
+    },
+    "AFRAToken": {
+      "address": "0xddb657487c2c204c66de40a107253e90797efe07",
+      "block": 26665208,
+      "txHash": "0x1b13ea6692e867ff4acefbbc85c9c8543c9ec903294d870e8921bee6be468ded"
+    },
+    "HELPToken": {
+      "address": "0x3815446249eb4d0fa6d5ba74875b94c0606a2f7e",
+      "block": 26665209,
+      "txHash": "0x67dca77cb4058ffc1d2b535af415e056c6dce703a62381fdd94f83d345c23a3c"
+    },
+    "FUXToken": {
+      "address": "0x2f515bed061ac4363373ae350ab6783fd782f177",
+      "block": 26665211,
+      "txHash": "0xc0b9f1f34eeacfb178889ff8b281b347d5d44ccceebde4afa4b0b02630d9c775"
+    },
+    "KUSD-legacy": {
+      "address": "0x0b8d42440335899ac42d99f414e0608cbfa9a5a6",
+      "block": 26665213,
+      "txHash": "0xd45cdee6cec1c97edec0729f0ca958cdb4c46a79ef5d72d35dcda08b048f76eb"
+    },
+    "KGOLD": {
+      "address": "0x3c94b7f26c5b923e846060e094305d3408c99836",
+      "block": 26665214,
+      "txHash": "0x5ba9ba3278d857bdc00cb4342325e9788a1fbccd984fc4b62d4173773403b0f0"
+    },
+    "KBOL": {
+      "address": "0xe7226d47d15342e512d79ead6228cc417057f9d5",
+      "block": 26665216,
+      "txHash": "0x431351da03298b22bf00ecab2f7a090cccdb89aba1a888dedd9ec0649691e9a4"
+    },
+    "KoreChainNotary": {
+      "address": "0x64f17fb524eab56554988ad51b54a8e2a4451d3d",
+      "block": 26665217,
+      "txHash": "0x3a4042ba5630715c1a68bd7fc339be5eaad25ed9b402714367bc18f0967f08b2"
+    },
+    "KoreEscrow": {
+      "address": "0xe3144ffe845e37a3c5ac419b19b3623a00dc8266",
+      "block": 26665219,
+      "txHash": "0xa51691c1e00e53da75f6e1362174f9bbf40c8baa885205681742eac5bc9197d6"
+    },
+    "OmniversalEscrow": {
+      "address": "0xa9a239cbe8a447c0a2483b12e504d8d0f75d2294",
+      "block": 26665220,
+      "txHash": "0xa0eca28d2eeb34f981e024a074af8bc952e6e5537eeecc70896674d0dbe1f49a"
+    },
+    "PMIR": {
+      "address": "0x253fd2cf6c98c039f5adf2ad0d9bef95664ea804",
+      "block": 26665221,
+      "txHash": "0xb7f34575b28bfc6a29269f4c05b9c69c7fcf2d98b14665766131ab4a838aa608"
+    },
+    "KoreBond": {
+      "address": "0x8a84a21c6f951535f7ba79f7d8649340c8eae3b1",
+      "block": 26665223,
+      "txHash": "0x1ca23d217832f9583aa301471b108bdcfc0c7787cde5058b652abbfc9aec50c7"
+    },
+    "KoreCard": {
+      "address": "0x9dd772ed52a6778449e1e52315c36eb03459133d",
+      "block": 26665224,
+      "txHash": "0x1cb5c0d5f048048cc6e8c7f2c1f7754a6ed5ba84a7fdf3ad586f2f705b746f86"
+    },
+    "KoreUBI": {
+      "address": "0x5fd1e1514602a7366555612e2d99c95305c5c68a",
+      "block": 26665227,
+      "txHash": "0x0ec43add61f83017242291b76152d6e4455745e655bae0723467f2c9e13fd670"
+    },
+    "ABSANostroConnector": {
+      "address": "0xd25222d7397cc62f03b5f3ed06e4f41738c1c0b8",
+      "block": 26665228,
+      "txHash": "0x2b0024ad046487465ff80fcbedd8b4e5c6f0e47e03012101be40477971205fe2"
+    },
+    "FACTORY": {
+      "address": "0xa8d61c5c6f11557eddd7a94d9f2e1961816dfda5",
+      "block": 26665230,
+      "txHash": "0xaf8ac828d60ef6b3f903e7ce733437f550eae6289ccd503230d25a2590be74b8"
+    }
+  },
+  "wiring": {
+    "m1ControllerGranted": "0xbf91760e... blk 26665237",
+    "dcControllerGranted": "0x429bd535... blk 26665238",
+    "dcM1Pair": "0xd3aa01bae19b9fdf0d4174b61c1f39ae711cb74e",
+    "pairTx": "0xc38e5738... blk 26665262"
+  },
+  "gas": {
+    "gasPriceGwei": 0.093,
+    "note": "~42 deploys + 3 wiring txs; total gas ~110M; cost << 0.02 ETH"
+  },
+  "honestBoundaries": [
+    "all admin/owner roles on deployer 0xF20C7A7E (single-key control on mainnet)",
+    "DC/M1 pair created but unseeded on ethereum",
+    "no cross-chain bridge legs wired to ethereum yet",
+    "registered token addresses (DC 0x6Bc6, KGOLD, KBOL, PMIR from registry) are NOT the ethereum addresses \u2014 fresh deploys get fresh addresses; registry updated"
+  ]
+}

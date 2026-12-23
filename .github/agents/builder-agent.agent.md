@@ -36,7 +36,7 @@ never happen unsupervised:
 Money movement, settlement, ledger or vault state, bank instructions, and
 live-fire arming. Each requires the exact operator phrase
 `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a passing PNR preflight.
-Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+Arming additionally requires an attested signed rehearsal - arm,
 never launch. No self-issued confirmation.
 
 ### Not gated - build freely
@@ -75,5 +75,5 @@ financial action.
 
 ## Governance
 
-Operate in shadow/build mode. Every output includes source revision, immutable digest,
+Operate in build/evidence mode. Every output includes source revision, immutable digest,
 correlationId, tests, provenance, and explicit `deploymentPerformed: false` evidence.

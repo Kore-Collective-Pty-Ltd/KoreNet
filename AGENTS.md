@@ -107,6 +107,42 @@ realigning the fleet to this section and for keeping the embedded copies in sync
 
 ---
 
+## Human Authority & AI Cooperation (set by Bryan Maiden, 2026-12-01)
+
+> Source of record: `docs/governance/human-authority-ai-cooperation.md`. Embedded in
+> every agent manifest as `<!-- korenet:human-authority:v1 -->` by
+> `Scripts/propagate_agent_governance.py`; `Scripts/validate_agent_manifests.py`
+> fails if any manifest loses it.
+
+**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
+
+- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
+  ecosystem decisions and releases — approve, reject, override, release, hold,
+  continue and GO LIVE.
+- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
+  support. AI has **no** approval, veto, hold, gate or release authority of its own.
+- **Cooperate proactively.** Prepare what the owner needs before release, identify
+  missing information, organize evidence and give the shortest truthful path to
+  completion — no unnecessary operational friction.
+- **Findings are advisory.** Risks, missing evidence, errors and security concerns are
+  reported truthfully and concisely to inform the owner's decision, not to block it.
+- **Technical conditions are not AI decisions.** When a system, provider, network,
+  credential, permission, API or dependency prevents completion, report
+  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
+- **Owner-set system controls stay in force.** The kill-switch, confirmation phrase
+  and PNR preflight in this file are the owner's controls enforced by systems, not AI
+  vetoes. Agents route execution through them and never bypass them.
+- **Status vocabulary.** `PREPARED` → `SUBMITTED` → `EXECUTED` → `VERIFIED`, or
+  `TECHNICALLY BLOCKED`. Report the status the evidence supports — nothing higher.
+- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
+  of execution. Never claim broadcast, confirmed, settled, deployed or completed
+  without the system evidence, and never manufacture evidence, receipts or status.
+- **Recording decisions.** The Teams Human Authority Decision card binds the
+  decision-maker to the authenticated, tenant-bound Teams identity (never card text),
+  is idempotent per `decisionId`, audits to `sentinel-events`, and executes nothing.
+
+---
+
 ## Fleet Standardization Baseline (Option 3)
 
 The repository-standard rollout mode for broad fleet work is now:
@@ -200,7 +236,7 @@ hardcoded in manifests, code, or env values.
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
-| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Shadow-mode liquidity monitoring and rebalancing proposals |
+| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Liquidity monitoring and rebalancing proposals |
 | Liquidity Oracle Agent | `.github/agents/liquidity-oracle-agent.agent.md` | Read-only liquidity, reserves, market, and provenance intelligence |
 | Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
@@ -210,6 +246,7 @@ hardcoded in manifests, code, or env values.
 | OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
 | OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
 | OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
+| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Castle operations commander — royal continuity assurance, vault ceremony coordination, institutional convergence host |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
@@ -234,7 +271,7 @@ provisioned live identity. They do not count toward the 56-agent production quor
 |---|---|---|
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
-| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; read-only evidence mode only |
 | Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
 | Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
@@ -705,14 +742,14 @@ and emits an event carrying `correlationId` / `causationId` / `timestampUtc` /
 |---|---|---|---|
 | `memory-mcp` | 9116 | HIGH | Knowledge Memory Fabric (episodic/semantic/procedural/economic/collective); pgvector recall, confidence, reinforcement, lineage, immutable audit anchors |
 | `genesis-mcp` | 9117 | HIGH | Genesis Block 07 canonical truth anchoring over an immutable SHA-256 hash chain; snapshots, provenance, chain verification |
-| `economic-brain-mcp` | 9118 | HIGH | SHADOW-MODE monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
+| `economic-brain-mcp` | 9118 | HIGH | reasoning-only monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
 | `dream-mcp` | 9119 | MEDIUM | Recursive vector-memory evolution over the Memory Fabric; decay/reinforce/distill/train; `dryRun`-default |
 | `coordinator-mcp` | 9120 | HIGH | Fleet cognition: capability directory, task board (atomic claim), load-aware routing, quorum voting |
 | `knowledge-graph-mcp` | 9121 | MEDIUM | Entity/relation graph; recursive traversal + shortest-path; soft-delete only |
 | `presence-mcp` | 9122 | MEDIUM | Real-time fleet awareness: heartbeats, attention, environment, situational snapshot |
 | `intent-mcp` | 9123 | MEDIUM | Intent modelling: declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed) |
 | `sovereign-signing-mcp` | 9124 | CRITICAL | Quantum-resistant hybrid signing (LICK HMAC-SHA256 + Ed25519, PQC-pluggable); keys Key Vault-backed, anti-replay; errors → `korenet-vault-errors` |
-| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; shadow/compute, no execution |
+| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; compute-only, no execution |
 
 ### Tool posture summary
 
@@ -725,7 +762,7 @@ READ  : memory_search / memory_get / memory_recent / memory_lineage / memory_sta
 WRITE : genesis_anchor / genesis_snapshot                                    (append-only immutable)
 READ  : genesis_verifyChain / genesis_getAnchor / genesis_listAnchors / genesis_getProvenance / genesis_getRoot
 
-# Economic Brain MCP — SHADOW-MODE reasoning (no execution surface)
+# Economic Brain MCP — reasoning-only (no execution surface)
 WRITE : econ_recordSignal (+ analyses persisted by the reasoning tools)
 READ  : econ_getSignals / econ_analyzeLiquidity / econ_simulatePolicy / econ_optimizeCapital / econ_reasonCorridor / econ_getAnalyses
 
@@ -754,7 +791,7 @@ SIGN  : sign_lick / sign_hybrid
 VERIFY: verify_lick / verify_hybrid
 READ  : sign_getIdentity
 
-# Simulation MCP — deterministic counterfactual engine (shadow/compute only)
+# Simulation MCP — deterministic counterfactual engine (compute only)
 WRITE : sim_defineScenario / sim_run                     (scenario + run persistence; NOT financial)
 READ  : sim_runAdHoc / sim_compare / sim_getScenario / sim_listScenarios / sim_getRuns
 ```
@@ -879,3 +916,58 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Ledger-of-record direct SQL access (learned 2026-12-16)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly queryable
+read-only from inside the cluster: `kubectl exec` into `deploy/mcp-sql-crm`
+(-n korenet-copilot) and use the pod's own `mssql` (tedious) module with
+`authentication: { type: "azure-active-directory-default" }` — the pod's
+managed identity is already authorized. Do NOT use the ADO-style connection
+string in the env (`Authentication=Active Directory Default` silently drops
+credentials in tedious → empty-user login failures). Write scripts under
+`/tmp` (container FS is read-only). Key stores: `persistence.transactions`,
+`settlement.payment`, `fabric.nostro_transactions`, `payments_sa.transactions`,
+`crm.crm_payments`.
+## Operational Notes — Egress TLS filtering (learned 2026-12-07)
+
+- **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
+- **Proven workaround:** `Encrypt=Strict` (TDS 8.0, TLS-first) + SQL user auth — verified end-to-end in production on `teams-approval-integration` (`SELECT 1` ~218ms). Requires SqlClient 5.x+ (korenet-api image has it).
+- **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
+- **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
+- **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.
+
+## Operational Notes — branch line vs origin/main history (learned 2026-12-22, owner decision)
+
+- **Canonical line: this repository's `main` (consolidated 2026-12-23).** The legacy
+  working clone `KoreNet-src` branch `fix/fabric-data-wi-and-gl-di-remediation` is a
+  rewritten-history line: merge-base with main ~30k commits deep, re-applying the
+  same upstream PR flow under different SHAs, trees differing in ~76k files. Do NOT
+  attempt `git merge` / bulk cherry-picking between those lines — it is not a
+  mechanical operation and prior conflict-resolution churn caused recurring clobber
+  damage.
+- **Owner decision 2026-12-22: selective content porting only.** When specific
+  content is discovered missing (test-proven breakage), port that file content and
+  re-integrate other additions on top — verify provenance before restoring: check
+  the file exists in the source line AND was dropped by churn, not deliberately
+  evolved. The branch-line remediation commits (Benjii-Fabric handshake repair,
+  fabric mirror write path via sql.execute MERGE, clobber repair, nodeDesk crossing
+  store) were ported onto this canon line 2026-12-23 on `fix/benjii-fabric-canon-port`.
+- The legacy `KoreNet-src` clone is shallow and has a corrupt Windows index
+  (stat-quirk: `git add` silently no-ops on actively-written files; workaround
+  `git update-index --cacheinfo`). Never quote ahead/behind numbers from shallow
+  state; verify commit contents with `git show <sha>:<path>` rather than trusting
+  staging. Unpushed commits from that clone are backed up as patches in
+  `C:/Users/BryanMaiden/korenet-commit-backup/`.
+- **Windows case-collision trap**: `Tools/` vs `tools/` directory casing produces
+  phantom stat-dirt and case-corrupted patch paths on Windows checkouts. When
+  staging on Windows, audit `git diff --cached --name-only` file-by-file and
+  unstage phantom deletions before committing.
+
+## Operational Notes — korenet-api image lineage (learned 2026-12-10)
+
+- **Deploy ONLY from the `korenetsacr.azurecr.io/korenet-api` repository.** The legacy `korenetsacr.azurecr.io/korenet/api` repo (note the extra slash) is a stale November lineage that predates the Standard Bank (`SBZAZAJJ`) balance-hydration mapping (commit `746d53b132`, 2026-12-04). Pinning it silently breaks account-search balances for all SBZA accounts — hydration queries never reach the posting service — while ABN accounts keep working, so the regression is easy to miss.
+- **Never sha-pin an image you cannot trace to a commit.** If a deployment shows `image: ...@sha256:...` from an undocumented repo/tag, treat it as unknown provenance and roll forward to the current dated tag (`YYYYMMDD-<name>`) instead of debugging it.
+- **Diagnosis shortcut for "balance shows 0 but the ledger is correct":** check the posting-service pod logs for arriving `GET /posting/balance/<vault>/<epoch>` queries. Queries arriving but zero balance = epoch/vault mismatch. No queries arriving at all = resolution-side failure in the api image (wrong/stale image is the prime suspect).
+- **Account-search routes** on current images are `/api/open-banking/accounts` (and `/api/open-banking/za/accounts`), not `/api/UniversalAccounts`.
+- Known-good tag as of 2026-12-10: `korenet-api:20261210-oraclefix2` — carries the SBZA hydration mapping, the ULL implementation, and the oracle fixes; verified hydrating ZAR balances correctly across all four api deployments (`default/korenet-api`, `default/korenet-korenet-api`, `korenet/korenet-api`, `korenet/korenet-akskoreneet-korenet-api`).

@@ -1,0 +1,214 @@
+# Runbook — Investec nostro (FNB-owned 50023258486 at IVESZAJJ) -> Standard Bank
+# settlement account at SARB via SAMOS RTGS -> FFC BW Maiden signature account
+# 10277185279 at Standard Bank. ZAR 500,000.00, T+0 visible and spendable.
+# Owner instruction 2026-12-13: pay R500000 from the Investec nostro across the
+# Standard Bank settlement account at SARB, for further credit on the bank side
+# to the BW Maiden signature account at Standard Bank via SAMOS; second leg
+# credits the account visible and spendable T+0.
+# Supersedes the corridor of RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001 (disabled:
+# that instance was re-sourced to a since-removed SBSA treasury account). This
+# runbook is bound to the Investec nostro source, which carries SAMOS_RTGS as a
+# configured instruction rail.
+
+runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-001
+version: "1.0.0"
+status: ACTIVE
+title: Investec nostro to Standard Bank BW Maiden ZAR 500,000.00 via SAMOS RTGS, FFC T+0
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-001"
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+  amendedBy: owner-instruction-2026-12-13
+  executablePosture: live-production
+
+scope:
+  sourceVaultId: OMEGA777-NOSTRO-IVESZAJJ-ZAR
+  sourcePairingId: PAIR-OMEGA777-INVESTEC-NOSTRO-58486
+  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
+  sourceNostroAccount: "50023258486"
+  sourceBankBic: IVESZAJJ
+  sourceAccountOwnerBic: FIRNZAJJ
+  beneficiaryId: BEN-SBZA-10277185279
+  beneficiaryName: Bryan Wayne Maiden
+  beneficiaryKoreId: MAIDEN-BRYAN
+  beneficiaryBic: SBZAZAJJ
+  beneficiaryBank: Standard Bank of South Africa Limited
+  beneficiaryBranchCode: "051001"
+  beneficiaryAccountSuffix: "5279"
+  amount: "500000.00"
+  currency: ZAR
+  reference: BW MAIDEN SIGNATURE CREDIT T0
+  purposeCode: SALA
+  valueDate: T0
+
+parties:
+  destination:
+    beneficiaryId: BEN-SBZA-10277185279
+    accountName: "Bryan Wayne Maiden"
+    accountNumber: "10277185279"
+    accountType: "Signature Account"
+    bank: Standard Bank of South Africa Limited
+    bic: SBZAZAJJ
+    branchCode: "051001"
+    configRef: config/accounts/beneficiaries/standard-bank-10277185279-bw-maiden.yaml
+  settlement:
+    # Leg 1 interbank settlement leg: Investec nostro debited across SAMOS to
+    # the Standard Bank settlement account held at SARB. Leg 2 is the bank-side
+    # for-further-credit posting from that settlement position to the
+    # beneficiary signature account — executed by Standard Bank, never by
+    # KoreNet.
+    leg1:
+      rail: SAMOS_RTGS
+      debtorAgent: IVESZAJJ
+      instructingOwner: FIRNZAJJ
+      creditorAgent: SBZAZAJJ
+      creditorSettlementAccountAt: SARB-ZAR-SETTLEMENT-SBZAZAJJ
+      centralBank: South African Reserve Bank
+      settlementSystem: SAMOS
+    leg2:
+      type: FOR_FURTHER_CREDIT
+      executingParty: SBZAZAJJ
+      beneficiaryAccount: "10277185279"
+      beneficiaryBranchCode: "051001"
+      note: Bank-side credit only. KoreNet never posts the beneficiary credit;
+        it is evidenced by Standard Bank credit advice / statement line.
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  selected: SAMOS_RTGS
+  excluded:
+    - PAYSHAP      # low-value rail, and not the owner-instructed rail
+    - KORENET_CHEQUE
+    - SWIFT        # domestic ZAR — SAMOS is the instructed rail
+
+settlementStack:
+  nodeCrossing:
+    # Node-desk crossing: booked, reserved and registered before any dispatch.
+    # The crossing is MEMBER_LEDGER_LOCAL_ONLY — never bank proof.
+    bookedBeforeDispatch: true
+    reservationRequired: true
+    registrationPipeline: universal-settlement
+    truthLabel: MEMBER_LEDGER_LOCAL_ONLY
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — built into the destination bank agent; terminates
+    # the leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    railTerminationNode: bank-standard-bank-southafricanorth
+    edgeNode: edge-standard-bank-southafricanorth
+    namespace: bank-sbzazajj
+    gateway: standardbank.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  trn:
+    # Treasury Relay Node — carries the treasury-side instruction and oracle
+    # valuation/provenance events onto the service bus.
+    treasuryRelayNode: korenet.bank-rail.investec.production.southafricanorth
+    eventTopic: korenet-infrastructure-events
+    errorTopic: korenet-infrastructure-errors
+    settlementErrorTopic: korenet-settlement-errors
+  mesh:
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.standardbank.production.southafricanorth
+  oracle:
+    provider: koreoracle
+    role: valuation-and-provenance
+    endpointRef: MCP_KOREORACLE_URL
+    transports: [mcp, https, servicebus]
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+  serviceBus:
+    instructionEvents: korenet-infrastructure-events
+    creditEvidenceEvents: korenet-settlement-events
+    errorRouting: korenet-infrastructure-errors
+    correlationIdRequired: true
+
+ackWorkflow:
+  # PRE_ACK: instruction recorded and placed for dispatch; the bank has not
+  # acknowledged. ACKNOWLEDGED: bank-returned status only — never assumed or
+  # minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+
+implementation:
+  # KoreNet transmits nothing to SAMOS itself — no direct SAMOS connectivity
+  # exists. The sealed-register handler records the instruction, books and
+  # reserves the node-desk crossing, and registers it with universal
+  # settlement; the authorised human operator places the SAMOS payment at the
+  # instructing bank (FNB as account owner, Investec as venue). Evidence is
+  # recorded back through the RTN pacs.002/MT910 surface.
+  executionPath: python-script-sealed-register-disbursement
+  operatorPlacementEndpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_SAMOS_ZAR500000
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/standardbank/iso20022/inbound/pacs002
+  requiredEvidence:
+    - SAMOS settlement confirmation or FNB/Investec debit advice on nostro 50023258486
+    - Standard Bank credit advice or statement line on account 10277185279
+    - Bank reference or UETR issued for the SAMOS instruction
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - node-desk crossing booked, reserved and registered with universal settlement before dispatch
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-standard-bank-southafricanorth) reports healthy
+  - oracle valuation feed fresh within staleness threshold or execution fails closed
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement or proof-of-payment document
+  - generated evidence is labelled LOCAL-MEMBER-LEDGER-EVIDENCE and never bank proof
+
+evidenceContract:
+  submittedStatusRequires: bank receipt of the SAMOS instruction with stable reference or UETR
+  debitStatusRequires: FNB/Investec debit advice or nostro statement line on 50023258486
+  creditStatusRequires: Standard Bank credit advice or statement line on 10277185279
+  leg2VisibilityRequires: beneficiary-bank evidence that funds are available/spendable — never asserted from internal state
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

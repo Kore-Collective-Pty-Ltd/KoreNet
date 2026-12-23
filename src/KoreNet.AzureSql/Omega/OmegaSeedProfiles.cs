@@ -226,7 +226,7 @@ public static class OmegaSeedProfiles
     }
 
     /// <summary>
-    /// The canonical 77-entry capability catalogue
+    /// The canonical 94-entry capability catalogue
     /// (<see cref="OmegaCapabilityCatalogue"/>) registered as capabilities so
     /// the certification registry covers every probe-able requirement — the
     /// twenty implemented profiles, the directive-numbered OMEGA-21..50

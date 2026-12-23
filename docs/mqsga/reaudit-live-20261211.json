@@ -1,0 +1,459 @@
+{
+ "generatedAtUtc": "2026-12-11T16:03:15.031251+00:00",
+ "sections": {
+  "status_distribution": {
+   "columns": [
+    "current_status",
+    "scope",
+    "n"
+   ],
+   "rowCount": 2,
+   "rows": [
+    [
+     "PARTIALLY_IMPLEMENTED",
+     "ABIF",
+     "1"
+    ],
+    [
+     "PARTIALLY_IMPLEMENTED",
+     "OMEGA",
+     "91"
+    ]
+   ]
+  },
+  "capability_total": {
+   "columns": [
+    "total",
+    "distinct_ids"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "92",
+     "92"
+    ]
+   ]
+  },
+  "certified_rows": {
+   "columns": [
+    "capability_id",
+    "name",
+    "current_status",
+    "version",
+    "quality_score",
+    "dimensions_passing",
+    "gates_passing",
+    "last_evaluated_at"
+   ],
+   "rowCount": 0,
+   "rows": []
+  },
+  "certification_decisions": {
+   "columns": [
+    "decision",
+    "n",
+    "deciders"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "CERTIFIED",
+     "20",
+     "1"
+    ]
+   ]
+  },
+  "self_cert_violations": {
+   "columns": [
+    "n"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "0"
+    ]
+   ]
+  },
+  "seals_summary": {
+   "columns": [
+    "algorithm",
+    "signer",
+    "n",
+    "first_issued",
+    "last_issued"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "HS256",
+     "omega-certification-signer-prod",
+     "20",
+     "2026-10-31T03:45:27.4735900Z",
+     "2026-10-31T03:47:06.7653969Z"
+    ]
+   ]
+  },
+  "work_item_drain": {
+   "columns": [
+    "status",
+    "n"
+   ],
+   "rowCount": 2,
+   "rows": [
+    [
+     "OPEN",
+     "1097"
+    ],
+    [
+     "VERIFIED",
+     "477"
+    ]
+   ]
+  },
+  "work_item_recent_movement": {
+   "columns": [
+    "status",
+    "n",
+    "latest"
+   ],
+   "rowCount": 2,
+   "rows": [
+    [
+     "VERIFIED",
+     "477",
+     "2026-12-10T06:06:15.0728611Z"
+    ],
+    [
+     "OPEN",
+     "1097",
+     "2026-12-09T23:15:30.8569977Z"
+    ]
+   ]
+  },
+  "drift_signals": {
+   "columns": [
+    "severity",
+    "signal_type",
+    "n",
+    "open_n"
+   ],
+   "rowCount": 0,
+   "rows": []
+  },
+  "mqsga_audits": {
+   "columns": [
+    "outcome",
+    "n",
+    "latest"
+   ],
+   "rowCount": 2,
+   "rows": [
+    [
+     "ControlsFailed",
+     "228",
+     "2026-11-16T19:33:52.8670976Z"
+    ],
+    [
+     "ControlsVerified",
+     "77",
+     "2026-12-05T10:33:25.3692603Z"
+    ]
+   ]
+  },
+  "mqsga_audit_trigger_check": {
+   "columns": [
+    "name",
+    "type_desc",
+    "is_disabled"
+   ],
+   "rowCount": 4,
+   "rows": [
+    [
+     "TR_audit_events_append_only",
+     "SQL_TRIGGER",
+     "False"
+    ],
+    [
+     "TR_omega_mqsga_audits_append_only",
+     "SQL_TRIGGER",
+     "False"
+    ],
+    [
+     "trg_audit_append_only",
+     "SQL_TRIGGER",
+     "False"
+    ],
+    [
+     "trg_sniffsniff_trace_receipt_append_only",
+     "SQL_TRIGGER",
+     "False"
+    ]
+   ]
+  },
+  "evidence_coverage": {
+   "columns": [
+    "evidence_items",
+    "capabilities_with_evidence"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "118526",
+     "92"
+    ]
+   ]
+  },
+  "gate_results": {
+   "columns": [
+    "outcome",
+    "n"
+   ],
+   "rowCount": 2,
+   "rows": [
+    [
+     "FAIL",
+     "92"
+    ],
+    [
+     "NOT_EVALUATED",
+     "644"
+    ]
+   ]
+  },
+  "evaluation_recency": {
+   "columns": [
+    "latest_eval",
+    "oldest_eval"
+   ],
+   "rowCount": 1,
+   "rows": [
+    [
+     "2026-12-11T15:41:42.5684590Z",
+     "2026-12-11T15:41:42.5684590Z"
+    ]
+   ]
+  },
+  "recent_status_history": {
+   "columns": [
+    "capability_pk",
+    "from_status",
+    "to_status",
+    "actor",
+    "occurred_at"
+   ],
+   "rowCount": 30,
+   "rows": [
+    [
+     "1",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-01",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "2",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-02",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "3",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-03",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "4",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-04",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "5",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-05",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "6",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-06",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "7",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-07",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "8",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-08",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "9",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-09",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "10",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-10",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "11",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-11",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "12",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-12",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "13",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-13",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "14",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-14",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "15",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-15",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "16",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-16",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "17",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-17",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "18",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-18",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "19",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-19",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "20",
+     "CERTIFIED_PRODUCTION",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-20",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "79",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A18",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "80",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A19",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "81",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A20",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "82",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A21",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "83",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A22",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "84",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A23",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "85",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A24",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "86",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A25",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "87",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A26",
+     "2026-12-10T05:41:44.2282749Z"
+    ],
+    [
+     "88",
+     "DISCOVERED",
+     "PARTIALLY_IMPLEMENTED",
+     "omega-engine:OMEGA-A27",
+     "2026-12-10T05:41:44.2282749Z"
+    ]
+   ]
+  }
+ }
+}

@@ -11,6 +11,13 @@ namespace KoreNet.API.Services
     public interface IStripeWebhookService
     {
         Task<bool> ValidateWebhookSignatureAsync(string payload, string signature);
+        /// <summary>
+        /// Resolves the Stripe webhook signing secret: env STRIPE_WEBHOOK_SECRET,
+        /// then configuration Stripe:WebhookSecret, then Key Vault
+        /// STRIPE-WEBHOOK-SECRET (see KoreNet.API.Auth.WebhookSecretResolver).
+        /// Returns null when nothing is provisioned (fail closed upstream).
+        /// </summary>
+        Task<string?> ResolveWebhookSecretAsync(CancellationToken ct = default);
         Task ProcessWebhookEventAsync(Event stripeEvent, string rawPayload);
         Task<StripePaymentStatus> GetPaymentStatusAsync(string paymentIntentId);
         Task HandlePaymentSucceededAsync(PaymentIntent paymentIntent);
@@ -26,7 +33,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<StripeWebhookService> _logger;
         private readonly IConfiguration _configuration;
         private readonly IBeneficiaryLookupService _beneficiaryLookup;
-        private readonly string _webhookSecret;
+        private string? _webhookSecret;
 
         public StripeWebhookService(
             ISettlementRelayService settlementRelay,
@@ -44,20 +51,54 @@ namespace KoreNet.API.Services
             _logger = logger;
             _configuration = configuration;
             _beneficiaryLookup = beneficiaryLookup;
-            _webhookSecret = configuration["Stripe:WebhookSecret"] ??
-                           Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
-                           throw new InvalidOperationException("Stripe webhook secret not configured"); // Production: operation guard
+            // Secret resolved env -> config now, lazily to Key Vault
+            // (STRIPE-WEBHOOK-SECRET) on first use via ResolveWebhookSecretAsync.
+            // Not thrown here so Key-Vault-only deployments still construct.
+            _webhookSecret = Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
+                           configuration["Stripe:WebhookSecret"];
 
             StripeConfiguration.ApiKey = configuration["Stripe:SecretKey"] ??
                                        Environment.GetEnvironmentVariable("STRIPE_API_KEY") ??
                                        throw new InvalidOperationException("Stripe API key not configured"); // Production: operation guard
         }
 
+        public async Task<string?> ResolveWebhookSecretAsync(CancellationToken ct = default)
+        {
+            if (!string.IsNullOrWhiteSpace(_webhookSecret))
+                return _webhookSecret;
+
+            _webhookSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                "STRIPE_WEBHOOK_SECRET",
+                "Stripe:WebhookSecret",
+                "STRIPE-WEBHOOK-SECRET",
+                _configuration,
+                _logger,
+                ct).ConfigureAwait(false);
+            return _webhookSecret;
+        }
+
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature)
         {
+            var webhookSecret = await ResolveWebhookSecretAsync();
+            if (string.IsNullOrWhiteSpace(webhookSecret))
+            {
+                _logger.LogError(
+                    "Stripe webhook signature cannot be verified: no secret configured " +
+                    "(STRIPE_WEBHOOK_SECRET / Stripe:WebhookSecret / Key Vault STRIPE-WEBHOOK-SECRET)");
+                await _auditTrail.LogAsync("stripe_webhook_signature_validation", new
+                {
+                    isValid = false,
+                    error = "webhook-secret-not-configured",
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+
             try
             {
-                EventUtility.ConstructEvent(payload, signature, _webhookSecret);
+                // Verifies the t=<ts>,v1=<sig> scheme over "{ts}.{payload}" with
+                // a 300s timestamp tolerance (Stripe SDK default).
+                EventUtility.ConstructEvent(payload, signature, webhookSecret);
 
                 await _auditTrail.LogAsync("stripe_webhook_signature_validation", new
                 {
@@ -461,6 +502,8 @@ namespace KoreNet.API.Services
 
         private string ComputeSignature(string payload)
         {
+            if (string.IsNullOrWhiteSpace(_webhookSecret))
+                throw new InvalidOperationException("Stripe webhook secret not configured");
             using var hmac = new System.Security.Cryptography.HMACSHA256(
                 System.Text.Encoding.UTF8.GetBytes(_webhookSecret));
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));

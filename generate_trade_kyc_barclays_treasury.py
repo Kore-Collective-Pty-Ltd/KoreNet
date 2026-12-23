@@ -30,7 +30,7 @@ from reportlab.platypus import (
     Image, PageBreak, Preformatted, KeepTogether
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from PyPDF2 import PdfMerger, PdfReader
+from pypdf import PdfWriter as PdfMerger, PdfReader
 
 # Configuration
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output")
@@ -337,7 +337,7 @@ def create_trade_kyc_pdf():
     director_data = [
         ["Full Name", "Bryan Wayne Maiden"],
         ["Title", "Chief Executive Officer / Director"],
-        ["ID Number", "7506255091083"],
+        ["ID Number", "750625XXX1083"],
         ["Passport Number", "A10475783"],
         ["Citizenship", "South Africa"],
         ["Date of Birth", "25 June 1975"],
@@ -392,9 +392,9 @@ def create_trade_kyc_pdf():
         ["Date of Issue", "21 APR 2023"],
         ["Date of Expiry", "20 APR 2033"],
         ["Authority", "DEPT OF HOME AFFAIRS"],
-        ["ID Number", "7506255091083"],
+        ["ID Number", "750625XXX1083"],
         ["MRZ Line 1", "PAZAFMAIDEN<<BRYAN<WAYNE<<<<<<<<<<<<<<<<<<<<<"],
-        ["MRZ Line 2", "A10475783ZAF7506257M3304204750625509108376"],
+        ["MRZ Line 2", "A10475783ZAF7506257M3304204750625XXX108376"],
     ]
     
     passport_table = Table(passport_details, colWidths=[2*inch, 4.5*inch])

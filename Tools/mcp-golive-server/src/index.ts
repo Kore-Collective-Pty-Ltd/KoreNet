@@ -31,6 +31,8 @@ import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac } from 'crypto';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { deploymentStatusSource } from './deploymentStatusSource.js';
+import { listKubernetesDeployments } from './kubernetesDeploymentStatus.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -78,6 +80,9 @@ const DEPLOYMENT_STATUS_PATH =
   process.env['GOLIVE_DEPLOYMENT_STATUS_PATH'] ?? '/api/v1/fleet/deployments';
 const ROLLOUT_HEALTH_PATH =
   process.env['GOLIVE_ROLLOUT_HEALTH_PATH'] ?? '/api/v1/fleet/deployments';
+const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
+  process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE']
+);
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
@@ -325,6 +330,84 @@ function evaluateHealthGate(d: DeploymentRecord): HealthGate {
   return { healthy: reasons.length === 0, reasons };
 }
 
+interface DeploymentStatusReadResult {
+  deployments: DeploymentRecord[];
+  statusSource: 'api' | 'k8s';
+  attempts?: Array<{ source: 'api' | 'k8s'; outcome: 'ok' | 'error'; error?: string }>;
+}
+
+async function readApiDeploymentRecords(
+  path: string,
+  correlationId: string
+): Promise<DeploymentRecord[]> {
+  const raw = await koreGet<{ deployments?: DeploymentRecord[] } | DeploymentRecord[]>(
+    path,
+    correlationId
+  );
+  return Array.isArray(raw) ? raw : raw.deployments ?? [];
+}
+
+async function readKubernetesDeploymentRecords(service?: string, correlationId = 'startup'): Promise<DeploymentRecord[]> {
+  const deployments = await listKubernetesDeployments(correlationId);
+  if (!service) return deployments;
+  return deployments.filter((d) => d.service === service || d.name === service);
+}
+
+/**
+ * Read deployment truth from the configured authoritative source. Kubernetes is
+ * the default because /api/v1/fleet/deployments is not a guaranteed KoreNet API
+ * contract. AUTO is explicit operator configuration, not a silent fallback: the
+ * selected source and every attempt are returned to callers.
+ */
+async function readDeploymentRecords(
+  path: string,
+  service: string | undefined,
+  correlationId: string
+): Promise<DeploymentStatusReadResult> {
+  await pnrPreflight(correlationId);
+
+  if (DEPLOYMENT_STATUS_SOURCE === 'k8s') {
+    return {
+      deployments: await readKubernetesDeploymentRecords(service, correlationId),
+      statusSource: 'k8s',
+    };
+  }
+
+  if (DEPLOYMENT_STATUS_SOURCE === 'api') {
+    return {
+      deployments: await readApiDeploymentRecords(path, correlationId),
+      statusSource: 'api',
+    };
+  }
+
+  const attempts: NonNullable<DeploymentStatusReadResult['attempts']> = [];
+  try {
+    const deployments = await readKubernetesDeploymentRecords(service, correlationId);
+    attempts.push({ source: 'k8s', outcome: 'ok' });
+    return { deployments, statusSource: 'k8s', attempts };
+  } catch (err) {
+    attempts.push({
+      source: 'k8s',
+      outcome: 'error',
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  try {
+    const deployments = await readApiDeploymentRecords(path, correlationId);
+    attempts.push({ source: 'api', outcome: 'ok' });
+    return { deployments, statusSource: 'api', attempts };
+  } catch (err) {
+    attempts.push({
+      source: 'api',
+      outcome: 'error',
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  throw new Error(`AUTO deployment status source failed closed: ${JSON.stringify(attempts)}`);
+}
+
 // ---------------------------------------------------------------------------
 // MCP server + tools
 // ---------------------------------------------------------------------------
@@ -420,21 +503,25 @@ function createMcpServer(): McpServer {
         const path = service
           ? `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`
           : DEPLOYMENT_STATUS_PATH;
-        const raw = await koreGet<{ deployments?: DeploymentRecord[] } | DeploymentRecord[]>(
-          path,
-          correlationId
-        );
-        const deployments: DeploymentRecord[] = Array.isArray(raw)
-          ? raw
-          : raw.deployments ?? [];
-        const enriched = deployments.map((d) => ({ ...d, healthGate: evaluateHealthGate(d) }));
+        const result = await readDeploymentRecords(path, service, correlationId);
+        const enriched = result.deployments.map((d) => ({ ...d, healthGate: evaluateHealthGate(d) }));
         log(correlationId, 'LOW', 'golive.getDeploymentStatus', {
           service: service ?? '*',
           count: enriched.length,
+          statusSource: result.statusSource,
         });
         return {
           content: [
-            { type: 'text', text: JSON.stringify({ deployments: enriched, correlationId }) },
+            {
+              type: 'text',
+              text: JSON.stringify({
+                deployments: enriched,
+                statusSource: result.statusSource,
+                configuredSource: DEPLOYMENT_STATUS_SOURCE,
+                ...(result.attempts ? { attempts: result.attempts } : {}),
+                correlationId,
+              }),
+            },
           ],
         };
       } catch (err: unknown) {
@@ -456,15 +543,13 @@ function createMcpServer(): McpServer {
     async ({ service }: { service: string }) => {
       const correlationId = uuidv4();
       try {
-        const raw = await koreGet<{ deployments?: DeploymentRecord[] } | DeploymentRecord[]>(
+        const result = await readDeploymentRecords(
           `${ROLLOUT_HEALTH_PATH}?service=${encodeURIComponent(service)}`,
+          service,
           correlationId
         );
-        const deployments: DeploymentRecord[] = Array.isArray(raw)
-          ? raw
-          : raw.deployments ?? [];
         const match =
-          deployments.find((d) => (d.service ?? d.name) === service) ?? deployments[0];
+          result.deployments.find((d) => (d.service ?? d.name) === service) ?? result.deployments[0];
         if (!match) {
           throw new Error(`no deployment record returned for service '${service}' (fail-closed)`);
         }
@@ -483,6 +568,8 @@ function createMcpServer(): McpServer {
                 readyReplicas: match.readyReplicas,
                 updatedReplicas: match.updatedReplicas,
                 availableReplicas: match.availableReplicas,
+                statusSource: result.statusSource,
+                configuredSource: DEPLOYMENT_STATUS_SOURCE,
                 correlationId,
               }),
             },

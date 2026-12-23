@@ -2,13 +2,13 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "20261210-oraclefix1"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  create: true
+  create: false
   annotations: {}
-  name: ''
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -51,6 +51,8 @@ ingress:
       port:
         number: 8080
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

@@ -5,6 +5,7 @@ import {
   hashApprovalParameters,
   approvalSigningPayload,
   InMemoryApprovalNonceStore,
+  verifyApprovalEnvelope,
   type ApprovalEnvelope,
   type TrustedAuthority,
 } from './approvalEnvelope';
@@ -121,6 +122,22 @@ describe('dual approval (maker/checker)', () => {
       expect(result.checker.authorityId).toBe('buddy-ford');
       expect(result.maker.nonceSha256).not.toBe(result.checker.nonceSha256);
     }
+  });
+
+  it('accepts a checker-only authority as the checker and nowhere else', async () => {
+    const zaheer = makeAuthority('zaheer-sheikh');
+    const checkerOnly = { ...zaheer.authority, checkerOnly: true, automated: false } as TrustedAuthority;
+    const authorities = [bryan.authority, checkerOnly];
+    const pair = (maker: ApprovalEnvelope, checker: ApprovalEnvelope) =>
+      verifyDualApproval(maker, checker, authorities, new InMemoryApprovalNonceStore(), context(), receiptSigner);
+
+    expect((await pair(sign(bryan, 'bryan-maiden'), sign(zaheer, 'zaheer-sheikh'))).allowed).toBe(true);
+    expect(await pair(sign(zaheer, 'zaheer-sheikh'), sign(bryan, 'bryan-maiden'))).toMatchObject({
+      allowed: false, reason: 'MAKER_APPROVAL_AUTHORITY_CHECKER_ONLY',
+    });
+    expect(await verifyApprovalEnvelope(
+      sign(zaheer, 'zaheer-sheikh'), authorities, new InMemoryApprovalNonceStore(), context(), receiptSigner,
+    )).toMatchObject({ allowed: false, reason: 'APPROVAL_AUTHORITY_CHECKER_ONLY' });
   });
 
   it('refuses when no checker envelope is supplied', async () => {

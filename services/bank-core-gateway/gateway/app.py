@@ -88,13 +88,55 @@ def _institution(connector_id: str):
     return _INSTITUTIONS.get(connector_id) or _INSTITUTIONS.get(connector_id.lower())
 
 
-def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posting_type: str) -> str | None:
-    acct_key = counterparty_account if posting_type.upper() == "CREDIT" else account_id
-    acct_key = acct_key or account_id or counterparty_account
-    hit = (inst.get("accounts") or {}).get(str(acct_key))
-    if hit and hit.get("vaultId"):
-        return hit["vaultId"]
+def _resolve_vault(
+    inst: dict,
+    account_id: str,
+    counterparty_account: str,
+    posting_type: str,
+    authorized_by: str = "",
+) -> str | None:
+    ptype = posting_type.upper()
+    accounts = inst.get("accounts") or {}
+
+    def _resolve_one(key):
+        hit = accounts.get(str(key))
+        return hit["vaultId"] if hit and hit.get("vaultId") else None
+
+    if ptype == "CREDIT" and authorized_by.strip().lower() == "nodedesk":
+        candidates = [inst.get("postingAccountId") or "", account_id, counterparty_account]
+    elif ptype == "CREDIT":
+        candidates = [counterparty_account, account_id]
+    else:
+        candidates = [account_id]
+
+    # Fail-closed on ambiguous credit targets: when accountId and
+    # counterpartyAccount are both set and resolve to *different* vaults,
+    # the posting target is ambiguous. Historically the counterparty won
+    # silently, which hopped intermediary credit legs into end-beneficiary
+    # vaults — the systemic source of duplicate "-CREDIT" postings.
+    if ptype == "CREDIT" and account_id and counterparty_account:
+        vault_a = _resolve_one(account_id)
+        vault_b = _resolve_one(counterparty_account)
+        if vault_a and vault_b and vault_a != vault_b:
+            raise AmbiguousCreditTarget(account_id, counterparty_account, vault_a, vault_b)
+
+    for acct_key in candidates:
+        vault = _resolve_one(acct_key)
+        if vault:
+            return vault
     return None  # hard block: no tenant-vault fallback on posting execution
+
+
+class AmbiguousCreditTarget(Exception):
+    def __init__(self, account_id, counterparty_account, vault_a, vault_b):
+        super().__init__(
+            f"Ambiguous credit target: accountId '{account_id}' -> {vault_a}, "
+            f"counterpartyAccount '{counterparty_account}' -> {vault_b}"
+        )
+        self.account_id = account_id
+        self.counterparty_account = counterparty_account
+        self.vault_a = vault_a
+        self.vault_b = vault_b
 
 
 def _vault_linkages(inst: dict) -> dict:
@@ -196,9 +238,22 @@ async def execute_posting(connector_id: str, request: Request):
 
     posting_type = str(r.get("postingType") or "")
     ptype = 0 if posting_type.upper() == "DEBIT" else 1
-    vault_id = _resolve_vault(
-        inst, str(r.get("accountId") or ""), str(r.get("counterpartyAccount") or ""), posting_type
-    )
+    try:
+        vault_id = _resolve_vault(
+            inst,
+            str(r.get("accountId") or ""),
+            str(r.get("counterpartyAccount") or ""),
+            posting_type,
+            str(r.get("authorizedBy") or ""),
+        )
+    except AmbiguousCreditTarget as amb:
+        return _err(
+            422,
+            f"Posting blocked: ambiguous credit target — accountId '{amb.account_id}' resolves to "
+            f"{amb.vault_a} but counterpartyAccount '{amb.counterparty_account}' resolves to {amb.vault_b}. "
+            "Pass exactly one target key or make both keys resolve to the same vault.",
+            rejectReason="AMBIGUOUS_CREDIT_TARGET",
+        )
     if not vault_id:
         acct_key = str(r.get("counterpartyAccount") or "") if posting_type.upper() == "CREDIT" else str(r.get("accountId") or "")
         return _err(

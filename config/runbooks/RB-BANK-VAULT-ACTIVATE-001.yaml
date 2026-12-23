@@ -1,0 +1,69 @@
+runbookId: RB-BANK-VAULT-ACTIVATE-001
+version: "1.0.0"
+status: ACTIVE
+title: Activate Declared Bank Vault (Unlock + Limits at Funded Balance)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BANK-VAULT-ACTIVATE-001"
+
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  unlocksVault: true
+  raisesLimits: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-12-19
+  executablePosture: live-production
+  rollbackOnFailure: true
+  directDatabaseWrites: canonical-vault-tables-only
+
+requiredParameters: [executionIntentObject, bankDeclarationRef, vaultId]
+optionalParameters: [execute]
+
+executionIntent:
+  runbookId: RB-BANK-VAULT-ACTIVATE-001
+  requestedAction: ACTIVATE_DECLARED_BANK_VAULT_UNLOCK_LIMITS
+
+activationPolicy:
+  canonicalVaultTable: fabric.Vaults
+  limitSource: declaration-funded-balance-only
+  limitsSetTo: fundedDeclaredBalance
+  compliancePreserved: QUARANTINED
+  # The controlling rules: limits can only ever derive from the reviewed
+  # declaration's funded balance, and QUARANTINED compliance is preserved
+  # because bank-side confirmation (gate F3) remains externally outstanding
+  # even after owner-directed activation.
+  requiresFundedAtDeclaredAmount: true
+  declarationRequired: true
+  declarationRoot: config/vaults/
+
+refuses:
+  - Any parameter naming a balance, amount, credit or limit value.
+  - A vaultId the declaration does not name.
+  - A vault that is not funded at exactly the declared amount.
+  - A vault in a non-QUARANTINED or partially activated unexpected state.
+  - A bankDeclarationRef outside config/vaults/, or containing "..".
+
+postConditions:
+  - IsLocked is false; DailyLimit, PerTxLimit, WeeklyLimit equal the funded balance.
+  - Balance, AvailableBalance and ReservedBalance are unchanged.
+  - RegulatoryComplianceLevel remains QUARANTINED (bank confirmation still pending).
+  - The audit trail gains a BANK_VAULT_ACTIVATED_OWNER_DIRECTIVE event with bankConfirmationPending true.
+  - Any invariant breach rolls the transaction back and fails the runbook.
+
+notThisRunbook:
+  - Asserting bank-side confirmation — an external dependency, separately evidenced.
+  - Moving money — settlement execution is a separate governed operation.
+  - Minting M1 or any on-chain operation.
+  - Leaving QUARANTINED — that transition requires the bank confirmation evidence.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_bank_vault_activate_001.py
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors

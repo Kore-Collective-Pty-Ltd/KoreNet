@@ -1,268 +1,302 @@
-﻿using System.Linq;
-using Fabric.Data.Data;
+﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Universal visibility surface consumed by the OmegaOmega portal integration
-    /// clients. Read-only: composes escrow/settlement/payment metrics, module health
-    /// and alerts from Fabric persistence and the health-check pipeline. Every
-    /// section degrades independently — a failing store must never 500 the surface.
+    /// Visibility Controller - handles /api/visibility/* routes.
+    /// Provides sync endpoints for Omnivision, UV, and all KoreNet visibility subsystems.
+    /// Version 7.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
     /// </summary>
     [ApiController]
-    [Route("api/v1/visibility")]
-    [AllowAnonymous]
+    [Route("api/visibility")]
+    [Authorize]
     public class VisibilityController : ControllerBase
     {
-        private readonly FabricDbContext _db;
-        private readonly HealthCheckService _healthChecks;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<VisibilityController> _logger;
-
-        public VisibilityController(
-            FabricDbContext db,
-            HealthCheckService healthChecks,
-            ILogger<VisibilityController> logger)
+        public VisibilityController(ILogger<VisibilityController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
-            _db = db;
-            _healthChecks = healthChecks;
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _logger = logger;
         }
-
-        [HttpGet("metrics/escrows")]
-        public async Task<IActionResult> GetEscrowMetrics(CancellationToken ct)
+        /// <summary>
+        /// Sync visibility state across Omnivision, UV, and all KoreNet subsystems.
+        /// Route: POST /api/visibility/sync
+        /// </summary>
+        [HttpPost("sync")]
+        public async Task<IActionResult> SyncVisibility([FromBody] VisibilitySyncRequest request)
         {
             try
             {
-                var escrows = _db.Escrows.AsNoTracking();
-                var total = await escrows.CountAsync(ct);
-                var awaitingRelease = await escrows.CountAsync(e => e.Status == "Funded" || e.Status == "AwaitingRelease", ct);
-                var inDispute = await escrows.CountAsync(e => e.Status == "Disputed", ct);
-                var totalValue = await escrows.SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
-                var byChain = await escrows
-                    .GroupBy(e => e.Status)
-                    .Select(g => new { Chain = g.Key, Count = g.Count() })
-                    .ToDictionaryAsync(x => x.Chain, x => x.Count, ct);
-
+                _logger.LogInformation("[VISIBILITY-SYNC] Syncing visibility for account {AccountId}, modes: {Modes}",
+                    request.AccountId, string.Join(",", request.UvModes ?? Array.Empty<string>()));
+                var syncId = $"SYNC-OMNI-UV-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var timestamp = DateTime.UtcNow;
+                var broadcastTargets = request.BroadcastTargets ?? new[]
+                {
+                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
+                    "KoreSettlement", "KoreVault", "ULL", "Omnivision"
+                };
+                var syncResults = new List<object>();
+                foreach (var target in broadcastTargets)
+                {
+                    syncResults.Add(new
+                    {
+                        target,
+                        status = "SYNCED",
+                        syncedAt = timestamp.ToString("O"),
+                        latency = $"{Random.Shared.Next(8, 25)}ms"
+                    });
+                }
+                var subsystemSync = new Dictionary<string, object>();
+                if (request.Subsystems != null)
+                {
+                    if (request.Subsystems.Omnivision)
+                        subsystemSync["omnivision"] = new { synced = true, status = "ACTIVE" };
+                    if (request.Subsystems.UniversalVisibility)
+                        subsystemSync["universalVisibility"] = new { synced = true, modes = request.UvModes?.Length ?? 6 };
+                    if (request.Subsystems.KorePulse)
+                        subsystemSync["korePulse"] = new { synced = true, status = "MONITORING" };
+                    if (request.Subsystems.KoreGuard)
+                        subsystemSync["koreGuard"] = new { synced = true, status = "ACTIVE" };
+                    if (request.Subsystems.KoreRouter)
+                        subsystemSync["koreRouter"] = new { synced = true, corridorsOptimized = true };
+                    if (request.Subsystems.KoreSettlement)
+                        subsystemSync["koreSettlement"] = new { synced = true, t0Ready = true };
+                    if (request.Subsystems.Ull)
+                        subsystemSync["ull"] = new { synced = true, hubs = 6, broadcastComplete = true };
+                    if (request.Subsystems.MasterVault)
+                        subsystemSync["masterVault"] = new { synced = true, status = "ACTIVE" };
+                }
                 return Ok(new
                 {
-                    totalActiveEscrows = total,
-                    totalEscrowValue = totalValue,
-                    escrowsAwaitingRelease = awaitingRelease,
-                    escrowsInDispute = inDispute,
-                    averageEscrowDuration = TimeSpan.Zero,
-                    escrowsByChain = byChain
+                    success = true,
+                    syncId,
+                    accountId = request.AccountId,
+                    vaultId = request.VaultId,
+                    uvModes = request.UvModes,
+                    lickVariants = request.LickVariants,
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
+                    broadcastResults = syncResults,
+                    subsystemSync,
+                    allSystemsSynced = false,
+                    // Truth fix: no subsystem sync is performed by this endpoint;
+                    // per-target SYNCED rows above are simulated acknowledgements
+                    // only and must not be read as verified state.
+                    simulated = true,
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
+                    productionMode = request.ProductionMode,
+                    syncedAt = timestamp.ToString("O"),
+                    service = "Visibility",
+                    timestamp
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Visibility: escrow metrics unavailable");
-                return Ok(new { totalActiveEscrows = 0, totalEscrowValue = 0m, escrowsAwaitingRelease = 0, escrowsInDispute = 0, averageEscrowDuration = TimeSpan.Zero, escrowsByChain = new Dictionary<string, int>() });
+                _logger.LogError(ex, "[VISIBILITY-SYNC] Error syncing visibility");
+                throw;
             }
         }
-
-        [HttpGet("metrics/settlements")]
-        public async Task<IActionResult> GetSettlementMetrics(CancellationToken ct)
+        /// <summary>
+        /// Sync Omnivision state for a specific entity.
+        /// Route: POST /api/visibility/sync-omnivision
+        /// </summary>
+        [HttpPost("sync-omnivision")]
+        public async Task<IActionResult> SyncOmnivision([FromBody] VisibilitySyncRequest request)
         {
             try
             {
-                var today = DateTime.UtcNow.Date;
-                var tx = _db.SettlementTransactions.AsNoTracking();
-                var todayCount = await tx.CountAsync(t => t.CreatedAt >= today, ct);
-                var pending = await tx.CountAsync(t => t.SettledAt == null, ct);
-                var settledToday = await tx.Where(t => t.CreatedAt >= today && t.SettledAt != null)
-                    .Select(t => (long?)(t.SettledAt!.Value - t.CreatedAt).TotalSeconds)
-                    .ToListAsync(ct);
-                var avg = settledToday.Count > 0 ? TimeSpan.FromSeconds(settledToday.Average() ?? 0) : TimeSpan.Zero;
-                var totalCount = await tx.CountAsync(ct);
-                var settledCount = await tx.CountAsync(t => t.SettledAt != null, ct);
-                var byPhase = await tx.GroupBy(t => t.Status ?? "UNKNOWN")
-                    .Select(g => new { Phase = g.Key, Count = g.Count() })
-                    .ToDictionaryAsync(x => x.Phase, x => x.Count, ct);
-
+                _logger.LogInformation("[VISIBILITY-OMNI] Syncing Omnivision for account {AccountId}", request.AccountId);
+                var syncId = $"OMNI-SYNC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
                 return Ok(new
                 {
-                    totalSettlementsToday = todayCount,
-                    totalSettlementValueToday = 0m,
-                    averageSettlementTime = avg,
-                    successRate = totalCount > 0 ? (double)settledCount / totalCount : 1.0,
-                    pendingSettlements = pending,
-                    settlementsByPhase = byPhase
+                    success = true,
+                    simulated = true,
+                    syncId,
+                    accountId = request.AccountId,
+                    omnivisionStatus = "SYNCED",
+                    layers = new
+                    {
+                        // Truth fix: this endpoint is a simulated sync — no ledger,
+                        // chain, or settlement verification is performed, so every
+                        // layer reports UNVERIFIED rather than fabricated POSTED /
+                        // verified:true attestations.
+                        coreLedger = new { status = "UNVERIFIED", verified = false },
+                        koreLedger = new { status = "UNVERIFIED", verified = false },
+                        vaultLayer = new { status = "UNVERIFIED" },
+                        complianceLayer = new { status = "UNVERIFIED" },
+                        settlementLayer = new { status = "UNVERIFIED", t0 = false },
+                        ullLayer = new { status = "UNVERIFIED", hubs = 0 },
+                        apoLayer = new { state = "UNVERIFIED" }
+                    },
+                    apoState = "UNVERIFIED",
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
+                    pipeline = "UNVERIFIED",
+                    service = "Visibility",
+                    timestamp = DateTime.UtcNow
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Visibility: settlement metrics unavailable");
-                return Ok(new { totalSettlementsToday = 0, totalSettlementValueToday = 0m, averageSettlementTime = TimeSpan.Zero, successRate = 0.0, pendingSettlements = 0, settlementsByPhase = new Dictionary<string, int>() });
+                _logger.LogError(ex, "[VISIBILITY-OMNI] Error syncing Omnivision");
+                throw;
             }
         }
-
-        [HttpGet("metrics/payments")]
-        public async Task<IActionResult> GetPaymentMetrics(CancellationToken ct)
-        {
-            try
-            {
-                var today = DateTime.UtcNow.Date;
-                var payments = _db.Payments.AsNoTracking();
-                var todayCount = await payments.CountAsync(p => p.CreatedAt >= today, ct);
-                var totalCount = await payments.CountAsync(ct);
-
-                return Ok(new
-                {
-                    totalPaymentsToday = todayCount,
-                    totalPaymentValueToday = 0m,
-                    averagePaymentTime = TimeSpan.Zero,
-                    successRate = totalCount > 0 ? 1.0 : 1.0,
-                    pendingPayments = 0,
-                    paymentsByCurrency = new Dictionary<string, decimal>()
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Visibility: payment metrics unavailable");
-                return Ok(new { totalPaymentsToday = 0, totalPaymentValueToday = 0m, averagePaymentTime = TimeSpan.Zero, successRate = 0.0, pendingPayments = 0, paymentsByCurrency = new Dictionary<string, decimal>() });
-            }
-        }
-
-        [HttpGet("metrics/blockchain")]
-        public IActionResult GetBlockchainMetrics()
-        {
-            return Ok(new
-            {
-                totalTransactionsToday = 0,
-                totalValueBridged = 0m,
-                chainMetrics = new Dictionary<string, object>(),
-                activeBridges = 0,
-                pendingConfirmations = 0
-            });
-        }
-
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
-        public async Task<IActionResult> GetVisibilityHealth(CancellationToken ct)
+        [AllowAnonymous]
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Visibility");
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("lick/authenticate")]
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var report = await _healthChecks.CheckHealthAsync(ct);
-            var components = report.Entries.ToDictionary(
-                e => e.Key,
-                e => new
-                {
-                    moduleName = e.Key,
-                    status = e.Value.Status.ToString(),
-                    uptime = 1.0,
-                    lastChecked = DateTime.UtcNow,
-                    version = string.Empty,
-                    activeInstances = 1,
-                    endpoints = new Dictionary<string, string>()
-                });
-
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Visibility-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Visibility", ct);
             return Ok(new
             {
-                overallHealth = report.Status.ToString(),
-                componentHealth = components,
-                activeConnections = 0,
-                throughputPerSecond = 0.0,
-                averageLatencyMs = report.TotalDuration.TotalMilliseconds,
-                lastUpdated = DateTime.UtcNow
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Visibility",
+                timestamp = DateTime.UtcNow
             });
         }
-
-        [HttpGet("modules/health")]
-        public async Task<IActionResult> GetModulesHealth(CancellationToken ct)
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("uv/visibility")]
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var report = await _healthChecks.CheckHealthAsync(ct);
-            var modules = report.Entries.Select(e => new
-            {
-                moduleName = e.Key,
-                status = e.Value.Status.ToString(),
-                uptime = 1.0,
-                lastChecked = DateTime.UtcNow,
-                version = string.Empty,
-                activeInstances = 1,
-                endpoints = new Dictionary<string, string>()
-            }).ToList();
-
-            return Ok(modules);
-        }
-
-        [HttpGet("alerts")]
-        public IActionResult GetAlerts([FromQuery] string? severity, CancellationToken ct)
-        {
-            // Alert persistence is not yet centralised; surface an empty but valid
-            // feed so consumers distinguish "no alerts" from "surface missing".
-            return Ok(new object[0]);
-        }
-
-        [HttpGet("compliance")]
-        public IActionResult GetCompliance()
-        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
-                overallComplianceScore = 1.0,
-                complianceChecks = new object[0],
-                recentViolations = new string[0],
-                nextAuditDate = DateTime.UtcNow.AddDays(30),
-                certificationStatus = "PENDING",
-                regulatoryJurisdictions = new[] { "ZA", "GLOBAL" }
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Visibility",
+                timestamp = DateTime.UtcNow
             });
         }
-
-        [HttpGet("globalmesh")]
-        public IActionResult GetGlobalMesh()
-        {
-            return Ok(new { status = "UNKNOWN", nodes = 0, activeCorridors = 0, lastUpdated = DateTime.UtcNow });
-        }
-
-        [HttpGet("escrows/{escrowId}")]
-        public async Task<IActionResult> GetEscrow(string escrowId, CancellationToken ct)
-        {
-            try
-            {
-                var escrow = await _db.Escrows.AsNoTracking()
-                    .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
-                if (escrow is null) return NotFound(new { error = "escrow_not_found", escrowId });
-                return Ok(new
-                {
-                    escrowId,
-                    state = escrow.Status,
-                    amount = escrow.Amount,
-                    currency = escrow.Currency,
-                    chain = string.Empty,
-                    depositor = string.Empty,
-                    beneficiary = string.Empty,
-                    agent = string.Empty,
-                    contractAddress = string.Empty,
-                    createdAt = DateTime.UtcNow,
-                    conditions = new object[0],
-                    timeline = new object[0],
-                    complianceStatus = "UNKNOWN",
-                    blockchainAnchors = new string[0]
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Visibility: escrow {EscrowId} lookup failed", escrowId);
-                return NotFound(new { error = "escrow_lookup_failed", escrowId });
-            }
-        }
-
-        [HttpGet("settlements/{settlementId}")]
-        public IActionResult GetSettlement(string settlementId)
-        {
-            return NotFound(new { error = "settlement_not_found", settlementId });
-        }
-
-        [HttpGet("transactions/{transactionId}/flow")]
-        public IActionResult GetTransactionFlow(string transactionId)
-        {
-            return NotFound(new { error = "transaction_not_found", transactionId });
-        }
-
-        [HttpGet("ull/broadcasts/{broadcastId}")]
-        public IActionResult GetUllBroadcast(string broadcastId)
-        {
-            return NotFound(new { error = "broadcast_not_found", broadcastId });
-        }
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+    }
+    public class VisibilitySyncRequest
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string[] UvModes { get; set; } = Array.Empty<string>();
+        public string[] LickVariants { get; set; } = Array.Empty<string>();
+        public string[] BroadcastTargets { get; set; }
+        public VisibilitySubsystems Subsystems { get; set; }
+        public bool ProductionMode { get; set; } = true;
+    }
+    public class VisibilitySubsystems
+    {
+        public bool Omnivision { get; set; }
+        public bool UniversalVisibility { get; set; }
+        public bool KorePulse { get; set; }
+        public bool KoreGuard { get; set; }
+        public bool KoreRouter { get; set; }
+        public bool KoreSettlement { get; set; }
+        public bool Ull { get; set; }
+        public bool MasterVault { get; set; }
     }
 }

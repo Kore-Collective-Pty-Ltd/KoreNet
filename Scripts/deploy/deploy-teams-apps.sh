@@ -100,10 +100,19 @@ echo "========================================"
 echo ""
 echo ">> Teams Agent Manifests:"
 MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
+if [ ! -d "${MANIFEST_DIR}" ]; then
+  MANIFEST_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
+fi
 if [ -d "${MANIFEST_DIR}" ]; then
-  for ZIP in "${MANIFEST_DIR}"/*.zip; do
+  shopt -s nullglob
+  ZIPS=("${MANIFEST_DIR}"/*.zip)
+  shopt -u nullglob
+  for ZIP in "${ZIPS[@]}"; do
     echo "  Ready: $(basename "${ZIP}")"
   done
+  if [ "${#ZIPS[@]}" -eq 0 ]; then
+    echo "  No Teams agent zip packages found"
+  fi
   echo ""
   echo "To publish: Upload via https://admin.teams.microsoft.com/policies/manage-apps"
 else

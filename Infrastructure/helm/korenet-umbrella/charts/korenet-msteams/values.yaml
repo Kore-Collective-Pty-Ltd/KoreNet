@@ -9,7 +9,11 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: ''
+  # Reuse the existing workload-identity service account carrying the federated
+  # Service Bus credential for the Teams notification workload.
+  name: korenet-msteams-sa
+workloadIdentity:
+  enabled: true
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

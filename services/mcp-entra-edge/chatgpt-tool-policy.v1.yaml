@@ -62,6 +62,11 @@ tiers:
     prohibited: true
     description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
 
+  REVIEW_REQUIRED:
+    exposed: false
+    prohibited: true
+    description: Declared gateway tools awaiting explicit access and data-entitlement review.
+
 # Every tool the upstream gateway registers must be classified here; the test
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
@@ -113,6 +118,7 @@ tools:
   treasury.transaction_status: READ
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
+  treasury.finality_status: READ
   treasury.reconciliation: READ
   treasury.exceptions: READ
   treasury.sla_status: READ
@@ -167,6 +173,15 @@ tools:
   nodedesk.crossing_create: WORKFLOW_INITIATION
   nodedesk.crossing_status: READ
   nodedesk.crossings_list: READ
+  nodedesk.crossing_evidence: READ
+  nodedesk.crossing_match: WORKFLOW_INITIATION
+  # State transitions that move or reserve value; rule XX.12 keeps these
+  # away from ChatGPT.
+  nodedesk.crossing_settle: FINANCIAL_EXECUTION
+  nodedesk.ledger_post: FINANCIAL_EXECUTION
+  nodedesk.ledger_sync: FINANCIAL_EXECUTION
+  nodedesk.reservation_create: FINANCIAL_EXECUTION
+  nodedesk.settlement_register: FINANCIAL_EXECUTION
   nodedesk.sovereign_status: READ
   nodedesk.sovereign_call: UNBOUNDED_PROXY
   nodedesk.controlplane_call: UNBOUNDED_PROXY

@@ -3,7 +3,7 @@ version: "1.0.0"
 ticketType: EMERGENCY-PAYROLL-RELEASE
 priority: CRITICAL
 batchNameDefault: EMERGENCY PAYROLL
-executionMode: AUTOMATED
+executionMode: DISABLED_SOURCE_ACCOUNT_REMOVED
 operatorHandoverRequired: false
 rosterSource: crm
 crmPayrollApiBase: https://crm.korenet.cloud
@@ -20,7 +20,7 @@ sourceAccount:
 corridorAccount:
   label: Standard Bank Operational Account
   vaultId: STANDBANK_ZAR_CORRIDOR
-  accountNumber: "421058796"
+  accountNumber: ""
   nostroRef: NOSTRO-STD-ZAR-001
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
   swiftBic: SBZAZAJJ
@@ -75,4 +75,5 @@ failClosed:
   - no_plaintext_payslips
   - kip_handshake_failed
   - ledger_drift_detected
+  - missing_corridor_account
   - missing_bank_ack

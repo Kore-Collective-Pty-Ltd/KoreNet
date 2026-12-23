@@ -1,0 +1,71 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  annotations:
+      {"apiVersion":"secrets-store.csi.x-k8s.io/v1","kind":"SecretProviderClass","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"korenet-bank-edge"},"name":"barc-gb-swift","namespace":"bank-barcgb22"},"spec":{"parameters":{"keyvaultName":"koreconfigsa","objects":"array:\n  - |\n    objectName: BARC-GB-H2H-HOST\n    objectAlias: BARC_GB_H2H_HOST\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-PORT\n    objectAlias: BARC_GB_H2H_PORT\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-USERNAME\n    objectAlias: BARC_GB_H2H_USERNAME\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-PASSWORD\n    objectAlias: BARC_GB_H2H_PASSWORD\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-HOST-KEY-SHA256\n    objectAlias: BARC_GB_H2H_HOST_KEY_SHA256\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-OUTBOUND-DIR\n    objectAlias: BARC_GB_H2H_OUTBOUND_DIR\n    objectType: secret\n  - |\n    objectName: BARC-GB-H2H-INBOUND-DIR\n    objectAlias: BARC_GB_H2H_INBOUND_DIR\n    objectType: secret\n  - |\n    objectName: BARC-GB-BIC\n    objectAlias: BARC_GB_BIC\n    objectType: secret\n","tenantId":"c44685be-fd01-4433-a3b6-c46d3e11b82c","usePodIdentity":"false","useVMManagedIdentity":"true","userAssignedIdentityID":"71ab2b92-a0c1-4c66-a3c7-868df99a822b"},"provider":"azure","secretObjects":[{"data":[{"key":"BARC_GB_H2H_HOST","objectName":"BARC_GB_H2H_HOST"},{"key":"BARC_GB_H2H_PORT","objectName":"BARC_GB_H2H_PORT"},{"key":"BARC_GB_H2H_USERNAME","objectName":"BARC_GB_H2H_USERNAME"},{"key":"BARC_GB_H2H_PASSWORD","objectName":"BARC_GB_H2H_PASSWORD"},{"key":"BARC_GB_H2H_HOST_KEY_SHA256","objectName":"BARC_GB_H2H_HOST_KEY_SHA256"},{"key":"BARC_GB_H2H_OUTBOUND_DIR","objectName":"BARC_GB_H2H_OUTBOUND_DIR"},{"key":"BARC_GB_H2H_INBOUND_DIR","objectName":"BARC_GB_H2H_INBOUND_DIR"},{"key":"BARC_GB_BIC","objectName":"BARC_GB_BIC"}],"secretName":"barc-gb-swift","type":"Opaque"}]}}
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+  name: barc-gb-swift
+  namespace: bank-barcgb22
+spec:
+  parameters:
+    keyvaultName: koreconfigsa
+    objects: |
+      array:
+        - |
+          objectName: BARC-GB-H2H-HOST
+          objectAlias: BARC_GB_H2H_HOST
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-PORT
+          objectAlias: BARC_GB_H2H_PORT
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-USERNAME
+          objectAlias: BARC_GB_H2H_USERNAME
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-PASSWORD
+          objectAlias: BARC_GB_H2H_PASSWORD
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-HOST-KEY-SHA256
+          objectAlias: BARC_GB_H2H_HOST_KEY_SHA256
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-OUTBOUND-DIR
+          objectAlias: BARC_GB_H2H_OUTBOUND_DIR
+          objectType: secret
+        - |
+          objectName: BARC-GB-H2H-INBOUND-DIR
+          objectAlias: BARC_GB_H2H_INBOUND_DIR
+          objectType: secret
+        - |
+          objectName: BARC-GB-BIC
+          objectAlias: BARC_GB_BIC
+          objectType: secret
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+  provider: azure
+  secretObjects:
+  - data:
+    - key: BARC_GB_H2H_HOST
+      objectName: BARC_GB_H2H_HOST
+    - key: BARC_GB_H2H_PORT
+      objectName: BARC_GB_H2H_PORT
+    - key: BARC_GB_H2H_USERNAME
+      objectName: BARC_GB_H2H_USERNAME
+    - key: BARC_GB_H2H_PASSWORD
+      objectName: BARC_GB_H2H_PASSWORD
+    - key: BARC_GB_H2H_HOST_KEY_SHA256
+      objectName: BARC_GB_H2H_HOST_KEY_SHA256
+    - key: BARC_GB_H2H_OUTBOUND_DIR
+      objectName: BARC_GB_H2H_OUTBOUND_DIR
+    - key: BARC_GB_H2H_INBOUND_DIR
+      objectName: BARC_GB_H2H_INBOUND_DIR
+    - key: BARC_GB_BIC
+      objectName: BARC_GB_BIC
+    secretName: barc-gb-swift
+    type: Opaque

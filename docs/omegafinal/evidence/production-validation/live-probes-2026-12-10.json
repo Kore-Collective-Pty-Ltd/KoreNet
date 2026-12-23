@@ -1,0 +1,353 @@
+{
+  "schema": "korenet.supernode-live-probes/v1",
+  "observedAt": "2026-12-10T19:32:18Z",
+  "observer": "Scripts/supernode_production_validation.py --live",
+  "method": "HTTPS GET only, no credentials, redirects not followed",
+  "controlHost": "zz-production-validation-control.korenet.cloud",
+  "probes": [
+    {
+      "host": "zz-production-validation-control.korenet.cloud",
+      "path": "/health",
+      "status": 404,
+      "bodySha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "zz-production-validation-control.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "zz-production-validation-control.korenet.cloud",
+      "path": "/",
+      "status": 404,
+      "bodySha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjii-prime.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "09a0f599b216024941a814ae6e3bbbf220968086d37454ed7c7c6ec2f7dd8554",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjii-prime.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "51f0222d55ecbf6bf04d9c5db4ec92857fc00811506197fcee42aa92c5e8d152",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjii-prime.korenet.cloud",
+      "path": "/",
+      "status": 200,
+      "bodySha256": "ca7f08cdd30bf2c4ecc0f52ceee41861840e9e73d1d7b72da2c984bf53521902",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjiimirror.korenet.cloud",
+      "path": "/health",
+      "status": null,
+      "error": "gaierror: [Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "benjiimirror.korenet.cloud",
+      "path": "/healthz",
+      "status": null,
+      "error": "gaierror: [Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "benjiimirror.korenet.cloud",
+      "path": "/",
+      "status": null,
+      "error": "gaierror: [Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "benjiiprime.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "0e388b0abd5380c05d7662d4feed26038464029db6f87594a58f2b735cf440fb",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjiiprime.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "291487f09a15455e0b723bf02c4ea08f858762953b764bb2d756655c8583d826",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "benjiiprime.korenet.cloud",
+      "path": "/",
+      "status": 200,
+      "bodySha256": "2b08c9e3d1a9fe9e8e1344caf8251c9bf48407230b4de6df729249608c46fb94",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "gadget.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "9033fa8095f56c6d4466b8ce3fe3fed12a5da3226fae9c2dfba6f7511e4d26aa",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "gadget.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "9033fa8095f56c6d4466b8ce3fe3fed12a5da3226fae9c2dfba6f7511e4d26aa",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "gadget.korenet.cloud",
+      "path": "/",
+      "status": 200,
+      "bodySha256": "2955460cc1e005e3315175eee56be0391b3884602eae705bb36c498966542407",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreid.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "9b3016c91898f518ec10dccb6e47c82a20cf4919d94530263ec1c47c4fc093be",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreid.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "e21de5bccae9fbaeb1d980b9549e6caee94ef2e0349e9e1368c476c614c10c92",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreid.korenet.cloud",
+      "path": "/",
+      "status": 403,
+      "bodySha256": "4d1f9688b60f0263893a74432b17e644adab9b210852ae6b60e18a2850f98622",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreoracle.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "f35b2f6b8ab3e0d33b4a8e81b96cfefec6f50197c567efebaad50a80e312de25",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreoracle.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "97cdfeebed1e6567b6cd349514c8a6b4821ff789070855561d866aec95d76125",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "koreoracle.korenet.cloud",
+      "path": "/",
+      "status": 403,
+      "bodySha256": "4d1f9688b60f0263893a74432b17e644adab9b210852ae6b60e18a2850f98622",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "mcp-vectormesh.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "17ec0540c308756f8f31c15145cb98367950d80b525129250d0a40fdc7fbcfa1",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "mcp-vectormesh.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "473f150ad29d0b68b3b2d677d43406bcebb940c0b2f0a3d476d78ed1150439c0",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "mcp-vectormesh.korenet.cloud",
+      "path": "/",
+      "status": 404,
+      "bodySha256": "52c1e7a2c36be28c42455fe1572d7d7918c3180cad99a2b82daa2a38a7e7bb23",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omega-portal.korenet.cloud",
+      "path": "/health",
+      "status": 403,
+      "bodySha256": "4ea2068ab9ad2c52b297a35ea18c8fe9fdb63291fa5f5b0c08beba716fd48ff2",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omega-portal.korenet.cloud",
+      "path": "/healthz",
+      "status": 403,
+      "bodySha256": "48f2ad9726f79dfb193431ff18d6e819a124ce4a408665d68612cf2684bd337d",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omega-portal.korenet.cloud",
+      "path": "/",
+      "status": 403,
+      "bodySha256": "b0e2b4f44e2bb9c524a84d0e4bea8df3b8e564e636b1a67d1fff6ee2bdff3526",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omniview.korenet.cloud",
+      "path": "/health",
+      "status": 200,
+      "bodySha256": "c0133dbe02151c260c584d45b73c5a6635998226fbe0938e04b441503bb60b08",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omniview.korenet.cloud",
+      "path": "/healthz",
+      "status": 404,
+      "bodySha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "omniview.korenet.cloud",
+      "path": "/",
+      "status": 404,
+      "bodySha256": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "rpc.korenet.cloud",
+      "path": "/health",
+      "status": 404,
+      "bodySha256": "92c52ebd5c1a7deabbe07072b77b48858fb5d72c64797b6e46db5917f8f53cb0",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "rpc.korenet.cloud",
+      "path": "/healthz",
+      "status": 404,
+      "bodySha256": "92c52ebd5c1a7deabbe07072b77b48858fb5d72c64797b6e46db5917f8f53cb0",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "rpc.korenet.cloud",
+      "path": "/",
+      "status": 201,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "vaults.korenet.cloud",
+      "path": "/health",
+      "status": null,
+      "error": "gaierror: [Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "vaults.korenet.cloud",
+      "path": "/healthz",
+      "status": 200,
+      "bodySha256": "d00ab4832ed0cfa5c63e88e7b7a8e8b32676287fa54eb204743a9b270b723ff7",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    },
+    {
+      "host": "vaults.korenet.cloud",
+      "path": "/",
+      "status": 302,
+      "bodySha256": "17a5d77e9d3d8300f6859d6974777de1402e998899fcb49c4a7500829fbd64a1",
+      "tlsVersion": "TLSv1.3",
+      "certNotAfter": "2027-02-14T15:40:08Z",
+      "certIssuer": "GoDaddy.com",
+      "hostnameVerified": true
+    }
+  ]
+}

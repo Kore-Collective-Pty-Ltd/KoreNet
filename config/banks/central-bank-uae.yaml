@@ -1,0 +1,16 @@
+bankCode: CBUAE
+bankName: Central Bank of the UAE
+swiftCode: CBAUAEAA
+institutionClass: CENTRAL_BANK
+jurisdiction:
+  country: AE
+  regulator: CBUAE
+  region: MENA
+  timezone: Asia/Dubai
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FULL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

@@ -90,12 +90,34 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     [HttpPost("withdraw")]
     public async Task<IActionResult> Withdraw([FromBody] SpectraCoinWithdrawRequest request, CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(request.AccountId)
+            || string.IsNullOrWhiteSpace(request.CurrencyCode)
+            || string.IsNullOrWhiteSpace(request.NetworkCode)
+            || string.IsNullOrWhiteSpace(request.ToAddress)
+            || request.Amount <= 0)
+        {
+            return BadRequest(new { success = false, error = "accountId, currencyCode, networkCode, toAddress and a positive amount are required" });
+        }
+
         try
         {
             _logger.LogInformation("SpectraCoin: withdrawal {Amount} {Currency}/{Network} → {Address}", request.Amount, request.CurrencyCode, request.NetworkCode, request.ToAddress);
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var result = await _spectraCoin.WithdrawCryptoAsync(request.AccountId, request.CurrencyCode, request.NetworkCode, request.ToAddress, request.Amount, ct);
+            var result = await _spectraCoin.WithdrawCryptoAsync(
+                request.AccountId, request.CurrencyCode, request.NetworkCode, request.ToAddress,
+                request.Amount, request.ApprovalRequestId, koreId, ct);
             return Ok(new { success = true, koreId, withdrawalId = result.WithdrawalId, currency = result.Currency, network = result.Network, status = result.Status, exchange = "spectracoin", timestamp = result.CreatedAt });
+        }
+        catch (CryptoWithdrawalApprovalRefusedException refused)
+        {
+            _logger.LogWarning("SpectraCoin withdrawal refused by approval gate: {Code}", refused.Decision.Code);
+            return StatusCode(403, new
+            {
+                success = false,
+                code = refused.Decision.Code,
+                reason = refused.Decision.Reason,
+                fundsMoved = false
+            });
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin Withdraw failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
@@ -141,4 +163,7 @@ public class SpectraCoinWithdrawRequest
     public string NetworkCode { get; set; } = "ERC20";
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+
+    /// <summary>Maker-checker approval authorising this exact withdrawal — required.</summary>
+    public string? ApprovalRequestId { get; set; }
 }

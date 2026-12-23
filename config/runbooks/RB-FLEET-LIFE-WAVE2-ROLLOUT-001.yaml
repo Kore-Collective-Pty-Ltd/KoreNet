@@ -1,0 +1,150 @@
+runbookId: RB-FLEET-LIFE-WAVE2-ROLLOUT-001
+version: "1.0.0"
+status: OUTDATED
+title: Fleet LIFE Wave 2 Scoped Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001"
+
+# Deploys the wave-2 self-reported fleet-liveness contract to three existing
+# service workloads. This runbook exists because a plain image-only rollout does
+# not carry the wave-2 FLEET_* / LICK environment contract, while blind full
+# manifest convergence would touch unrelated live drift.
+#
+# Mutation scope is deliberately narrow: for each requested existing Deployment,
+# apply a strategic merge patch limited to the target container image and the
+# wave-2 env entries extracted from the hash-bound reviewed manifest. The
+# runbook does not apply Ingress, Service, PDB, SecretProviderClass, Secret,
+# volume, RBAC, or unrelated Deployment spec changes.
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  idempotent: true
+  additiveOnly: false
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+
+requiredParameters:
+  - units            # non-empty list of {name, manifestSha256, imageDigest}
+  - executionIntentObject
+
+optionalParameters:
+  - execute          # absent/false => server dry-run only, no mutation
+
+executionIntent:
+  requestedAction: DEPLOY_FLEET_LIFE_WAVE2
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+  publishesEndpoints: false
+
+mutationScope:
+  resource: Deployment
+  patchType: strategic-merge
+  fields:
+    - spec.template.spec.containers[name].image
+    - spec.template.spec.containers[name].env[FLEET_AGENT_KEY]
+    - spec.template.spec.containers[name].env[FLEET_AGENT_ID]
+    - spec.template.spec.containers[name].env[FLEET_AGENT_DISPLAY_NAME]
+    - spec.template.spec.containers[name].env[FLEET_API_BASE_URL]
+    - spec.template.spec.containers[name].env[SERVICE_BUS_NAMESPACE_FQDN]
+    - spec.template.spec.containers[name].env[AZURE_SERVICEBUS_CONNECTION_STRING]
+    - spec.template.spec.containers[name].env[KORE_LICK_HMAC_KEY]
+    - spec.template.spec.containers[name].env[LICK_HMAC_KEY]
+
+forbiddenMutations:
+  - ingress
+  - service
+  - podDisruptionBudget
+  - secret
+  - secretProviderClass
+  - volume
+  - credentialValue
+  - vault
+  - paymentRail
+  - financialState
+  - firstInstall
+
+units:
+  - unit: livinci-orchestrator
+    namespace: default
+    deployment: livinci-orchestrator
+    manifest: deploy/k8s/livinci-orchestrator.yaml
+    manifestSha256: 73f7158dafb6a0fae901e1913948c3cb5507b5d1ab69d90904c7bd80523546d2
+    image: korenetsacr.azurecr.io/livinci-orchestrator:life-wave2-20261211@sha256:6809c6e357542f13842bbf2def990f9439636b61a3f5f9a08dd639182ee29b3c
+    imageDigest: sha256:6809c6e357542f13842bbf2def990f9439636b61a3f5f9a08dd639182ee29b3c
+    canonicalAgent: livinci-codex
+    canonicalAgentId: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
+  - unit: qsm-relay
+    namespace: korenet
+    deployment: qsm-relay
+    manifest: deploy/k8s/qsm-relay.yaml
+    manifestSha256: 4010414652c8d2ac8fdb8f90ba20eacb07ddfa904687dfdb07b1958137dae9ed
+    image: korenetsacr.azurecr.io/qsm-relay:life-wave2-20261211@sha256:1178eec8d8ceefbf7bb1b9dfb908bc4d69de7f75038e0e6d149eb743d4dbe9bb
+    imageDigest: sha256:1178eec8d8ceefbf7bb1b9dfb908bc4d69de7f75038e0e6d149eb743d4dbe9bb
+    canonicalAgent: quantum-satellite-mesh
+    canonicalAgentId: ed9e6eda-e675-4a43-aedb-88c094d2c25b
+  - unit: teams-inbound-responder
+    namespace: korenet-copilot
+    deployment: teams-inbound-responder
+    manifest: services/teams-inbound-responder/k8s/deployment.yaml
+    manifestSha256: 4d88948f7151520552c441ac1f1c25acedf115feb4d3d9a014e765fe23eb3eba
+    image: korenetsacr.azurecr.io/korenet/teams-inbound-responder:life-wave2-20261211@sha256:949380ab6560d617bb382ec615eda31b5425f0c6a6f24adbd78ceb677b4f11ba
+    imageDigest: sha256:949380ab6560d617bb382ec615eda31b5425f0c6a6f24adbd78ceb677b4f11ba
+    canonicalAgent: graph-agent
+    canonicalAgentId: ec240c51-f030-4c33-8691-55d7a9dffb0b
+
+preflightEvidence:
+  cluster: akskoreneet
+  resourceGroup: korenetprod
+  liveBaseline: docs/fleet/rollback-20261211/pre-life-wave2-images.txt
+  buildEvidence: docs/fleet/rollback-20261211/life-wave2-image-builds.txt
+  rolloutPreflight: docs/fleet/rollback-20261211/life-wave2-rollout-preflight.txt
+  notes:
+    - Live deployments did not carry the wave-2 FLEET_* env contract on 2026-12-12.
+    - mcp-graph-signing/KORE_LICK_HMAC_KEY was present in korenet-copilot.
+    - korenet-secrets/KORE_LICK_HMAC_KEY and the Service Bus connection-string key were present in default and korenet.
+    - The teams CRM CSI migration remains outside this runbook; CRM-PAYROLL-SERVICE-KEY was not found in koreconfigsa during read-only preflight.
+
+postVerification:
+  heartbeatEndpoint: /api/v1/fleet/agents/heartbeats
+  expected:
+    - self-reported or agent-reported liveness for all requested canonical agents
+    - Service Bus delivery healthy
+    - HTTP plane signed with shared-fallback LICK
+    - LIFE livenessClass and lifeFinality evidence visible
+
+reclassification:
+  status: OUTDATED
+  reclassifiedAt: "2026-12-22"
+  reason: >-
+    Live deployments have moved past the hash-bound wave-2 image targets for
+    two of three units (livinci-orchestrator runs 77.7.7 digest
+    sha256:cdf39d0474263eb85459a544a4d2928ef71e4608d99e79d41262fd390b7feca0;
+    qsm-relay runs sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d).
+    Executing the runbook as written would regress production images. The
+    hash-bound reviewed manifests also drifted through the intentional
+    korenet-servicebus-premium canonicalization (commit 61beacf4f28), so the
+    spec manifestSha256 bindings no longer match the repository.
+  liveEvidenceAtReclassification:
+    qsm-relay: wave-2 env contract 8/8 present; unit complete by other means
+    livinci-orchestrator: 7/8 present; missing LICK_HMAC_KEY
+    teams-inbound-responder: 6/8 present; missing AZURE_SERVICEBUS_CONNECTION_STRING and LICK_HMAC_KEY; image already the wave-2 digest
+  residualGap: >-
+    LICK_HMAC_KEY alias missing on livinci-orchestrator and
+    teams-inbound-responder; AZURE_SERVICEBUS_CONNECTION_STRING missing on
+    teams-inbound-responder. Completion requires a new reviewed runbook
+    version binding current production image digests - an owner release
+    decision, not an autonomous repair.
+  implementationStatus: NOT_IMPLEMENTED_SUPERSEDED

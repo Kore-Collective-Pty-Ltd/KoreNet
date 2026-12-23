@@ -15,7 +15,7 @@ settlements, and ledger writes remain outside its execution scope.
 | Backend origin | `https://api-origin.korenet.cloud` | Approved; DNS/TLS not provisioned |
 | APIM | `apim-korenet-prod`, `StandardV2`, `eastus` | Approved |
 | Diagnostics | Existing `korenetai` Application Insights | Approved and Azure-verified |
-| Error relay | APIM managed identity to `korenet-infrastructure-errors` | Approved; implementation pending |
+| Error relay | APIM managed identity to `korenet-infrastructure-errors` | Implemented (`POST /error-relay` on mcp-eventbus); deploy pending |
 | Pull request | #6217 | Merged |
 | Runbook ID | `RB-DEPLOY-001` | Approved identifier |
 

@@ -72,8 +72,6 @@ MIGRATION_IDS = [
 # PostgreSQL-only artifacts (retired/pg-fabric-migrations and the live mirrors in
 # db/postgres/migrations) are deliberately outside this SQL Server applier.
 STRUCTURAL_BACKFILL = [
-    "20260115_AddTeamsIntegrationSchema",
-    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
     "20260813000001_AddVaultOwnershipStructure",
@@ -88,10 +86,14 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
+    "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",
+    "20260115_AddTeamsIntegrationSchema.mssql": "handled by the governed Teams R1 review release runbook",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
+    "20261011000001_WidenTreasuryTransferId.mssql": "widens treasury transfer identifiers and rebuilds the primary key; requires writer compatibility and deploy-window review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
     "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
     "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",
@@ -111,6 +113,34 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
     "20261126000001_AddPayLocksXStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261126000003_AddAtomicSwapStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000001_AddGlAccountMappings": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261218000002_WidenSettlementGlAccount": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20260105_AddOpsControlPlaneSchema": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "20260107_AddDashboardSchema": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "20260523000001_AddEntitiesSchema": "STALE - PostgreSQL dialect (writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "20260523000002_AddCitibankNySovereignOverrideBackfill": "STALE - PostgreSQL dialect (backfill DML); no SQL Server translation exists; inert on Azure SQL",
+    "20260524000000_FixCreditLinesPrecision": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "20260525173000_Link4one7VirtualCardToBryanMaiden": "STALE - PostgreSQL dialect (writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "20260607000001_SeedRoyalDragonVaults": "STALE - PostgreSQL dialect (seed DML); no SQL Server translation exists; inert on Azure SQL",
+    "20260608200000_LinkBryanVaultsWalletsToBanking": "STALE - PostgreSQL dialect (writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "20260708000001_AddKoreIdRegistryTier2": "STALE - PostgreSQL dialect (writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "20260723021000_AddKoreIdForcedSettlementAttempts": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "20260906000001_ExtendGenesisAnchorColumns": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "20260910000100_KoreIdDurableEntanglements": "STALE - PostgreSQL dialect; the governed .mssql twin is separately deferred pending writer and lifecycle review",
+    "20260910000200_KoreIdEntanglementOutbox": "STALE - PostgreSQL dialect; the governed .mssql twin is separately deferred pending replay and delivery review",
+    "20261031_AddM365UniversalApprovalSchema": "STALE - PostgreSQL dialect; the governed .mssql twin is separately deferred pending approval lifecycle review",
+    "20261220000001_RailsyncBankRailSchemaReconciliation": "already applied directly to KoreNetProd on 2026-12-20 outside EF history (see script header); non-idempotent ALTER reconciliation - recording in __EFMigrationsHistory needs a reviewed history-sync step",
+    "AddUETRGenerationFunctions": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateAuditLedgerReAnchorTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateAuditVisibilityRepairsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateBeneficiariesTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateKoreIdAnchorsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateReAnchorBankAccountPairingsProcedure": "STALE - PostgreSQL dialect (procedure writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "CreateReAnchorLedgerTransactionsProcedure": "STALE - PostgreSQL dialect (procedure writes rows); no SQL Server translation exists; inert on Azure SQL",
+    "CreateSettlementTransactionsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateStagedTransactionsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateULLSnapshotsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
+    "CreateVaultForcedCreditsTable": "STALE - PostgreSQL dialect; no SQL Server translation exists; inert on Azure SQL",
 }
 
 

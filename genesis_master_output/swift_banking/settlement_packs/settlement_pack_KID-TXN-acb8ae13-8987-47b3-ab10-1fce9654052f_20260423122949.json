@@ -1,0 +1,439 @@
+{
+  "pack_id": "SPACK-ba853cc2-9863-4a1e-9ffd-82a271202c80",
+  "generated_at": "2026-04-23T12:29:49.271168+00:00",
+  "kore_id": "KID-TXN-acb8ae13-8987-47b3-ab10-1fce9654052f",
+  "uetr": "6e47d123-9008-443d-9a07-56beb7f2b839",
+  "sections": {
+    "treasury_transfer_confirmation": {
+      "title": "STANDARD BANK OF SOUTH AFRICA LIMITED",
+      "subtitle": "TREASURY TRANSFER CONFIRMATION",
+      "amount_display": "ZAR 10.00",
+      "amount_words": "TEN SOUTH AFRICAN RAND ONLY",
+      "transfer_reference": "PAY-SAMOS-2026-04-23-62AEF799",
+      "kore_id": "KID-TXN-acb8ae13-8987-47b3-ab10-1fce9654052f",
+      "uetr": "6e47d123-9008-443d-9a07-56beb7f2b839",
+      "transfer_date": "2026-04-23",
+      "settlement_type": "T+0 SAMOS RTGS (ISO 20022 pacs.008)",
+      "status": "SETTLED - CREDITED - SPENDABLE",
+      "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+      "source_account": {
+        "account_name": "Standard Bank Treasury",
+        "bank_name": "Standard Bank of South Africa Limited",
+        "swift_code": "SBZAZAJJ",
+        "branch_code": "051001",
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B"
+      },
+      "beneficiary_account": {
+        "account_name": "Capiteus Pty Ltd",
+        "account_number": "1051305969",
+        "bank_name": "Capitec Bank Limited",
+        "swift_code": "CABLZAJJ",
+        "branch_code": "450105",
+        "account_type": "Current Account"
+      }
+    },
+    "pacs008_iso20022": {
+      "message_id": "PACS008-20260423122949-5539ED72",
+      "message_type": "pacs.008.001.08",
+      "instruction_id": "INSTR-2026-04-23-6638",
+      "end_to_end_id": "6e47d123-9008-443d-9a07-56beb7f2b839",
+      "uetr": "6e47d123-9008-443d-9a07-56beb7f2b839",
+      "kore_id": "KID-TXN-acb8ae13-8987-47b3-ab10-1fce9654052f",
+      "settlement_amount": "ZAR 10.00",
+      "settlement_date": "2026-04-23",
+      "debtor": "Standard Bank Treasury",
+      "creditor": "Capiteus Pty Ltd (1051305969)"
+    },
+    "mt910_credit_confirmation": {
+      "reference": "MT910-20260423122949-F6DE90E3",
+      "message_type": "MT910 - Confirmation of Credit",
+      "beneficiary": "Capiteus Pty Ltd",
+      "account": "1051305969",
+      "amount": "ZAR 10.00",
+      "value_date": "2026-04-23",
+      "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+      "ack_requested": "YES",
+      "status": "FORCED_POSTED"
+    },
+    "settlement_details": {
+      "settlement_type": "T+0 SAMOS RTGS (ISO 20022 pacs.008)",
+      "clearing_rail": "SAMOS RTGS",
+      "sarb_status": "PROCESSED",
+      "samos_status": "COMPLETED",
+      "rtgs_status": "SETTLED",
+      "risk_classification": "DOMESTIC",
+      "settlement_timestamp": "2026-04-23 14:29:49 SAST"
+    },
+    "uip_universal_identifier_payment": {
+      "kore_id": "KID-TXN-acb8ae13-8987-47b3-ab10-1fce9654052f",
+      "uetr": "6e47d123-9008-443d-9a07-56beb7f2b839 (lowercase with hyphens)",
+      "visibility": "FULL SPECTRUM",
+      "searchable": "YES - Receiver can search by UETR",
+      "claimable": "YES - Receiver can claim funds",
+      "details_visible": "YES - All payment details visible",
+      "kairos_compatible": "YES - Fully searchable"
+    },
+    "deep_ledger_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR_BANK)",
+        "action": "DEBIT",
+        "status": "DEBITED",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001"
+      },
+      {
+        "hop": 2,
+        "entity": "SARB SAMOS RTGS (CLEARING_HOUSE)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Capitec Bank Limited (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Capiteus Pty Ltd (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED",
+        "account": "1051305969"
+      }
+    ],
+    "hummingbird_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR_BANK)",
+        "action": "DEBIT",
+        "status": "DEBITED",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001"
+      },
+      {
+        "hop": 2,
+        "entity": "SARB SAMOS RTGS (CLEARING_HOUSE)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Capitec Bank Limited (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Capiteus Pty Ltd (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED",
+        "account": "1051305969"
+      }
+    ],
+    "sniff_sniff_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR_BANK)",
+        "action": "DEBIT",
+        "status": "DEBITED",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001"
+      },
+      {
+        "hop": 2,
+        "entity": "SARB SAMOS RTGS (CLEARING_HOUSE)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Capitec Bank Limited (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Capiteus Pty Ltd (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED",
+        "account": "1051305969"
+      }
+    ],
+    "sender_ledger": {
+      "bank": "Standard Bank of South Africa Limited",
+      "account": "STANDARD-BANK-TREASURY-ZAR-001",
+      "debit_amount": "ZAR 10.00",
+      "debit_status": "VERIFIED",
+      "ledger_entry": "DR ZAR 10.00",
+      "reference": "PAY-SAMOS-2026-04-23-62AEF799"
+    },
+    "receiver_ledger": {
+      "bank": "Capitec Bank Limited",
+      "account": "1051305969",
+      "credit_amount": "ZAR 10.00",
+      "credit_status": "VERIFIED",
+      "ledger_entry": "CR ZAR 10.00",
+      "reference": "PAY-SAMOS-2026-04-23-62AEF799"
+    },
+    "nostro_reconciliation": {
+      "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "expected_debit": "ZAR 10.00",
+      "actual_debit": "ZAR 10.00",
+      "variance": "ZAR 0.00",
+      "debit_status": "RECONCILED",
+      "credit_status": "RECONCILED",
+      "overall_status": "RECONCILED"
+    },
+    "compliance_certificate": {
+      "certificate_id": "CC-2026-04-23-03A33CCF",
+      "aml_status": "CLEARED",
+      "kyc_status": "VERIFIED",
+      "sanctions_status": "CLEARED",
+      "sarb_compliance": "COMPLIANT",
+      "fsca_compliance": "COMPLIANT",
+      "fic_compliance": "COMPLIANT",
+      "risk_score": "15 (LOW)"
+    },
+    "remittance_advice": {
+      "reference": "SBZA-CAPITEC-CAPITEUS-PTY-LTD-10-ZAR-SAMOS-T0",
+      "purpose": "KoreNet Genesis Transaction - ZAR 10.00 - SAMOS T+0 Settlement to Capiteus Pty Ltd",
+      "beneficiary": "Capiteus Pty Ltd",
+      "account": "1051305969",
+      "bank": "Capitec Bank Limited",
+      "amount": "ZAR 10.00",
+      "value_date": "2026-04-23"
+    },
+    "release_codes": {
+      "release_id": "REL-20260423122949-5EC24A",
+      "settlement_tx_id": "KESF-2026-04-23-7c1c37ea",
+      "certificate_hash": "24E909C136F443FBDA6AC8967793C8C9",
+      "compliance_cert_no": "CC-2026-04-23-03A33CCF",
+      "primary_pid_code": "PID-P-EA0C687B",
+      "secondary_pid_code": "PID-S-6FACB43D",
+      "ott_code": "OTT-20260423122949-818E8635",
+      "verification_hash": "974A87B54E96DF240C7A32972C832F18"
+    },
+    "dynamics_ledger_note": {
+      "note_type": "RELEASE_TO_BENEFICIARY_LEDGER",
+      "note_text": "Release To Beneficiary Ledger",
+      "entity": "msdyn_payment",
+      "payment_status": "RELEASED",
+      "apo_state": "SPENDABLE",
+      "created_by": "Treasury Ops",
+      "status": "POSTED"
+    },
+    "gbcc_monitoring": {
+      "bank": "CAPITEC",
+      "risk_class": "VERY_HIGH",
+      "sla_posting_max": "2h",
+      "escalation": "IMMEDIATE",
+      "default_action": "ALWAYS EXIT ON FIRST SLA BREACH",
+      "status": "COMPLIANT"
+    },
+    "escrow_smart_contract": {
+      "escrow_id": "ESC-SAMOS-2026-04-23-9AE9E929",
+      "escrow_address": "0x1981805aa5e942f4ac4a84322e8b8f360c5e63fc",
+      "layers": [
+        {
+          "layer": 1,
+          "name": "VALIDATION",
+          "status": "ACTIVE"
+        },
+        {
+          "layer": 2,
+          "name": "SETTLEMENT",
+          "status": "ACTIVE"
+        },
+        {
+          "layer": 3,
+          "name": "LEDGER",
+          "status": "ACTIVE"
+        },
+        {
+          "layer": 4,
+          "name": "RECONCILIATION",
+          "status": "ACTIVE"
+        },
+        {
+          "layer": 5,
+          "name": "EXECUTION",
+          "status": "ACTIVE"
+        },
+        {
+          "layer": 6,
+          "name": "INTEGRATION",
+          "status": "ACTIVE"
+        }
+      ],
+      "overall_status": "RELEASED"
+    },
+    "gfo_force_local_post": {
+      "session": "GFO-DDE37865919A",
+      "operations": [
+        {
+          "op_number": "OP_01",
+          "code": "GFO_INIT",
+          "description": "Initialize forced operations session",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_02",
+          "code": "GFO_VALIDATE",
+          "description": "Validate payment and beneficiary",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_03",
+          "code": "GFO_PREPARE",
+          "description": "Prepare local posting infrastructure",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_04",
+          "code": "GFO_STAGE",
+          "description": "Stage funds for local posting",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_05",
+          "code": "GFO_VERIFY",
+          "description": "Verify beneficiary account accessibility",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_06",
+          "code": "GFO_COMMIT",
+          "description": "Commit to local posting sequence",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_07",
+          "code": "GFO_BROADCAST",
+          "description": "Broadcast posting intent to ULL",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_08",
+          "code": "GFO_SYNC",
+          "description": "Synchronize ledger states",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_09",
+          "code": "GFO_RECONCILE",
+          "description": "Reconcile posting with core ledger",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_10",
+          "code": "GFO_AUDIT",
+          "description": "Execute audit trail capture",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_11",
+          "code": "GFO_CERTIFY",
+          "description": "Generate compliance certificates",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_12",
+          "code": "GFO_ANCHOR",
+          "description": "Anchor to blockchain",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_13",
+          "code": "GFO_NOTIFY",
+          "description": "Notify beneficiary systems",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_14",
+          "code": "INDEX_RESET",
+          "description": "Reset indices for clean state",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_15",
+          "code": "NODE_RECALIBRATE",
+          "description": "Recalibrate network nodes",
+          "status": "COMPLETED"
+        },
+        {
+          "op_number": "OP_16",
+          "code": "FINALIZE",
+          "description": "Finalize forced local post",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "digital_notarization": {
+      "primary_authority": "Bryan Wayne Maiden",
+      "secondary_authority": "General Benjii",
+      "dao_authority": "Kore Society Sovereign DAO Cooperative",
+      "notarization_authority": "Notary Public",
+      "notarization_timestamp": "2026-04-23T12:29:49.271168+00:00",
+      "blockchain_anchor": "5fa836bfe7c6689b069fd9405e9c8cae23a4b30beec78a966fe975fa662c2400"
+    },
+    "lick_authentication": {
+      "total_variants_applied": 33,
+      "variants": [
+        "any",
+        "standard",
+        "uv",
+        "omni-view",
+        "sovereign",
+        "omega",
+        "quantum",
+        "infinity",
+        "celestial",
+        "hyper",
+        "ultra",
+        "mega",
+        "supreme",
+        "apex",
+        "zenith",
+        "pinnacle",
+        "paramount",
+        "stellar",
+        "galactic",
+        "cosmic",
+        "transcendent",
+        "absolute",
+        "ultimate",
+        "prime",
+        "elite",
+        "noble",
+        "royal",
+        "imperial",
+        "divine",
+        "eternal",
+        "universal",
+        "omniscient",
+        "novision"
+      ],
+      "all_validated": true
+    },
+    "uv_authentication": {
+      "total_variants_applied": 9,
+      "variants": [
+        "uv-standard",
+        "uv-enhanced",
+        "uv-premium",
+        "uv-sovereign",
+        "uv-celestial",
+        "uv-omni",
+        "uv-quantum",
+        "uv-infinity",
+        "novision"
+      ],
+      "all_acknowledged": true,
+      "apo_state": "SPENDABLE"
+    }
+  },
+  "entity_footer": {
+    "company": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "note": "This document is digitally signed and blockchain anchored. Confidential - For authorized recipients only."
+  }
+}

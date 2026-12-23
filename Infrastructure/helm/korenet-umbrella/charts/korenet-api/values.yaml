@@ -41,10 +41,10 @@ trueLayerCredentials:
   signingPrivateKeyKey: ''
   signingKeyIdKey: ''
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "20261205-de60d1b42d-full"
-  digest: ''
+  tag: "77.7.61-endpoints"
+  digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -73,10 +73,26 @@ service:
     targetPort: 8080
 ingress:
   enabled: true
+  apiOrigin:
+    enabled: false
+    host: api-origin.korenet.cloud
+    tlsSecret: ""
+    apimSourceIpAllowlist: []
+    annotations: {}
   sovereignExternal:
     enabled: true
     annotations: {}
     paths:
+      - path: /api/v1/sovereign/ecosystem
+        pathType: Prefix
+      - path: /api/v1/vault-ecosystem
+        pathType: Prefix
+      - path: /api/v1/sa-topology
+        pathType: Prefix
+      - path: /api/v1/certification
+        pathType: Prefix
+      - path: /api/payments/v1
+        pathType: Prefix
       - path: /api/v1/treasury
         pathType: Prefix
       - path: /api/v1/treasury/reservations/prepare
@@ -89,8 +105,6 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payment-mirror/mint
         pathType: Exact
-      - path: /api/v1/payment-mirror/
-        pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen
@@ -145,6 +159,8 @@ ingress:
         pathType: Prefix
       - path: /api/ull
         pathType: Prefix
+      - path: /api/v1/korechain
+        pathType: Prefix
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -164,10 +180,6 @@ ingress:
     passCertToUpstream: true
   hosts:
   - host: api.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: api-origin.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -219,13 +231,9 @@ ingress:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - api.korenet.cloud
-    - api-origin.korenet.cloud
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - boa.korenet.cloud
-  # *.korenet.cloud cannot cover second-level names; see umbrella values.yaml.
-  - secretName: bank-wildcard-korenet-cloud-tls
-    hosts:
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
@@ -286,6 +294,8 @@ env:
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+  - name: KORECHAIN_API_ENDPOINT
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/korechain
   - name: UnifiedApi__FastApiUpstreamEnabled
     value: 'true'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
@@ -769,8 +779,6 @@ env:
     value: http://koresettlement.korenet.svc:80
   - name: TREASURY_ENDPOINT
     value: http://treasury.korenet.svc:80
-  - name: ESCROW_ENDPOINT
-    value: http://escrow.korenet.svc:80
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
   - name: UniversalLedger__Endpoint
@@ -939,6 +947,14 @@ paymentTruth:
   accessMode: ReadWriteMany
   storageClass: azurefile-csi
   storageSize: 1Gi
+# ServiceAuth__VaultUri activates the Key Vault tier of WebhookSecretResolver
+# and ServiceAuth key lookup (SERVICE-KEY-* secrets live in koreconfigsa).
+serviceAuth:
+  vaultUri: "https://koreconfigsa.vault.azure.net/"
+# BondPortal__AllowedOrigins activates the CSRF/origin check in
+# BondPortalSessionAuthenticationHandler for mutating verbs.
+bondPortal:
+  allowedOrigins: "https://bonds.korenet.cloud,https://green-bonds.korenet.cloud"
 sentinel:
   enabled: true
   useEmptyDir: true
@@ -1263,3 +1279,635 @@ clientMtls:
 # Guard defaults restored — templates reference these keys; disabled by default.
 pnrGoLiveState:
   enabled: false
+
+edgeFanout:
+  enabled: true
+  namespace: default
+  host: api.korenet.cloud
+  ingressClassName: nginx
+  secretName: wildcardcloudcert-fullchain
+  paths:
+    - path: "/agent-config.html"
+      pathType: Exact
+      service: teams-static-tabs
+      port: 80
+    - path: "/api/Auth"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/AutoApproval"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/BankBridge"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/BankRegistration"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/CreditLineActivation"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/KRPTCleanup"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/api/KoreNetTools"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/LiquidityCard"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/Onboarding"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/Payment"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/Transfer/iban-transfer"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/Unify"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/UniversalLiquidityLedger"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/VaultPairing"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/Vault"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/accounts/v1"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/bank-dashboard"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/bank-docs"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/bank-documentation"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/bankconnector"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/broadcast"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/cards"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/gbcc"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/health"
+      pathType: Exact
+      service: korenet-fastapi
+      port: 8080
+    - path: "/api/identity"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/intake"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/onboard"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/open-banking/health"
+      pathType: Exact
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/open-banking"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/payment-rails"
+      pathType: Exact
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/payments/v1"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/quantumhandshake"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/settlement"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/swift/v1/messages"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/treasury/journal"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/BankBridge"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/access/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/acknowledgment"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/admin/treasury"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/admin"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/agents/posture"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/aml/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/aml"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/api/v1/apicontract/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/approvals"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/azure"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/bofa/journal-entry"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/broadcast"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/capacity/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/carbon/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/certification"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/churn/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/client-apps"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/compliance"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/configdrift/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/confirmation"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/connectors/"
+      pathType: Prefix
+      service: bank-core-gateway
+      port: 80
+    - path: "/api/v1/controlplane"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/corridor/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/counterparty/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/credit"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/crypto"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/cx/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/dataquality/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/delivery/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/dr-readiness/inventory"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/edge"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/api/v1/entra"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/eventgrid"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/events"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/finalize"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/finops/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/fleet/agents"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/fleet/cognition/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/fleet/governance"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/fleet/health"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/fleet/observability/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/fleet/signals/recent"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/fleet/sovereign"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/fnb"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/fraud/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/gateway"
+      pathType: Prefix
+      service: corebanking-connectors
+      port: 8080
+    - path: "/api/v1/gfo"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/github"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/health"
+      pathType: Exact
+      service: korenet-fastapi
+      port: 8080
+    - path: "/api/v1/incident-pattern/history"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/index"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/integration"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/intel/snapshots"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/korenet/compliance/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/korenet"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/krpt"
+      pathType: Prefix
+      service: sentinel-krpt-api
+      port: 80
+    - path: "/api/v1/kyc/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/ledger"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/lineage/inventory"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/liquidity/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/mcp"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/memory"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/mesh"
+      pathType: Prefix
+      service: korenet-api-sovgw
+      port: 8080
+    - path: "/api/v1/migration/orchestration"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/network/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/node"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/obs-coverage/inventory"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/open-banking"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/payments"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/payment"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/platform/health/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/posting"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/rails"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/recon/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/reconciliation"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/releasetrain/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/residency/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/resilience/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/sa-topology"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/sanc/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/sanc"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/api/v1/secrets/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/sentinel"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/api/v1/settlement/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/settlements"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/settlement"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/slo/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/sovereign/ecosystem"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/sovereign/stack"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/sovereign"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/supplychain/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/surveillance/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/swift-pacs"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/transfers"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/treasury/journal-entry"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/treasuryefficiency/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/uetr/monitoring"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/universal-ledger/blockchain-bridge"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vault-ecosystem"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vault/"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance"
+      pathType: Exact
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vaults/withdraw"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vaults"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vault"
+      pathType: Exact
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vector-zulu/proposals"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/vendor/snapshot"
+      pathType: Prefix
+      service: korenet-infrastructure-fastapi
+      port: 8000
+    - path: "/api/v1/visibility"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1/zero-trust"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/api/v1"
+      pathType: Prefix
+      service: korenet-fastapi
+      port: 8080
+    - path: "/api/vault"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/cards-dashboard.html"
+      pathType: Exact
+      service: teams-static-tabs
+      port: 80
+    - path: "/eventbus-dashboard.html"
+      pathType: Exact
+      service: teams-static-tabs
+      port: 80
+    - path: "/health/live"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/health/ready"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/health"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/overdrafts-dashboard.html"
+      pathType: Exact
+      service: teams-static-tabs
+      port: 80
+    - path: "/payment-omega777-fnb-seal-r221"
+      pathType: Prefix
+      service: korenet-korenet-api
+      port: 8080
+    - path: "/swagger"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080
+    - path: "/"
+      pathType: Prefix
+      service: korenet-api
+      port: 8080

@@ -24,13 +24,17 @@ namespace KoreNet.API.Services
             string memo,
             string idempotencyKey,
             bool bypassBitcoinCore,
-            bool useHotWallet);
+            bool useHotWallet,
+            string? approvalRequestId = null);
 
         Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId);
     }
 
     public class CryptoWithdrawalResult
     {
+        /// <summary>Status returned when the maker-checker approval gate refuses the withdrawal — nothing was broadcast or debited.</summary>
+        public const string ApprovalRefusedStatus = "approval_refused";
+
         public bool Success { get; set; }
         public string TransactionId { get; set; } = string.Empty;
         public string TxHash { get; set; } = string.Empty;

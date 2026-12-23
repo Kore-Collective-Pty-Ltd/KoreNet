@@ -1,3 +1,14 @@
+# BEGIN generated native settlement policy
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-native-routing-9ded84f7c6ff
+  namespace: default
+immutable: true
+data:
+  policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
+---
+# END generated native settlement policy
 # korenet-infrastructure-fastapi
 #
 # Deploys the FastAPI service that backs every route in
@@ -62,6 +73,27 @@ spec:
   selector:
     app: korenet-infrastructure-fastapi
 ---
+# Shared NEXUS audit-chain storage. The FastAPI deployment runs multiple pods
+# and uvicorn workers; NexusFabric merges every anchor through this RWX volume
+# so replicas do not fork the hash chain. The volume is small because records
+# contain operational audit metadata only (no customer or payment payloads).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-infrastructure-fastapi-nexus
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
 # Mirrors the live, Ready template (SQL Server persistence, schema created
 # out-of-band: KORENET_SKIP_SQL_SCHEMA_ON_BOOT=1, identity
 # korenet-infra-fastapi-wi). Without the skip flag, pods crash on boot with
@@ -102,6 +134,8 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: 'true'
     spec:
+      securityContext:
+        fsGroup: 1001
       serviceAccountName: korenet-infra-fastapi-wi
       terminationGracePeriodSeconds: 30
       initContainers:
@@ -109,7 +143,7 @@ spec:
         - sh
         - -c
         - set -eu && rm -rf /tmp/fleet-manifests/* && for partdir in /tmp/fleet-manifest-parts/*/; do for f in "$partdir"*__*; do [ -e "$f" ] || continue; base="$(basename "$f")"; folder="${base%%__*}"; key="${base#*__}"; name="${key%_*}.${key##*_}"; mkdir -p "/tmp/fleet-manifests/$folder"; cp "$f" "/tmp/fleet-manifests/$folder/$name"; done; done
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:e90d5d19f4f420ba2561bedf4ef592e05b9ebf238240e0e4ed48a17d80b61f83
         imagePullPolicy: IfNotPresent
         name: sync-fleet-manifests
         volumeMounts:
@@ -132,13 +166,19 @@ spec:
           readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet-infrastructure-fastapi@sha256:67a11e24b3da72119223966da8b89e0af3d819470bdbae1c414bf5f6b9923da8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:e90d5d19f4f420ba2561bedf4ef592e05b9ebf238240e0e4ed48a17d80b61f83
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
           name: http
           protocol: TCP
         env:
+        - name: KORENET_NATIVE_POLICY
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-native-routing-9ded84f7c6ff
+              key: policy.json
+              optional: false
         - name: ConnectionStrings__KoreId
           valueFrom:
             secretKeyRef:
@@ -391,7 +431,7 @@ spec:
               name: korenet-fastapi-governance-probe
               key: FLEET_GOVERNANCE_PROBE_KEY
         - name: KORECHAIN_ANCHOR_URL
-          value: http://korechain-api.default.svc.cluster.local:8080/api/v1/anchor
+          value: http://korechain-api.default.svc.cluster.local:8080
         - name: KORENET_TREASURY_CLEARING_ENABLED
           value: '1'
         - name: KORENET_CORS_ORIGINS
@@ -483,11 +523,6 @@ spec:
           value: fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72,0494b66a-82dc-4ead-a876-d0701cf4e027
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: "true"
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
-              name: korenet-secrets
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -506,8 +541,6 @@ spec:
               key: REDIS_CONNECTION_STRING
               name: korenet-secrets
               optional: true
-        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
-          value: "true"
         - name: KORENET_PRODUCTION
           value: '1'
         - name: NO_STUBS
@@ -657,10 +690,6 @@ spec:
               name: omegafinal-read-token
               key: token
               optional: true
-        - name: OMEGAFINAL_SQL_SERVER
-          value: koresql0001.database.windows.net
-        - name: OMEGAFINAL_SQL_DATABASE
-          value: KoreNetLedgerDb
         - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:
@@ -715,13 +744,82 @@ spec:
             secretKeyRef:
               key: korechain-deployer-key
               name: korenet-secrets
-        - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
-          value: 'true'
+        # NEXUS integration plane. NEXUS_FABRIC_URL and SOVEREIGN_GATEWAY_URL
+        # use the pod-local receiver instead of hairpinning through Service load
+        # balancing: an ingest must never fan out into a mixed-version peer during
+        # a rolling upgrade. Cross-replica coherence comes from the shared RWX
+        # volume below, not from the loopback hop. Hub/federation URLs stay on the
+        # service address because they are discovery/inventory endpoints.
+        - name: BENJII_NEXUS_AUDIT_PATH
+          value: /var/lib/korenet-nexus/nexus-audit.json
+        - name: BENJII_VECTORMESH_PATH
+          value: /var/lib/korenet-nexus/benjii-vectormesh.json
+        - name: BENJII_TWIN_FEDERATION_STATE_PATH
+          value: /var/lib/korenet-nexus/benjii-twin-federation.json
+        - name: SOVEREIGN_GATEWAY_STATE_PATH
+          value: /var/lib/korenet-nexus/sovereign-gateway.json
+        - name: NEXUS_FABRIC_URL
+          value: http://127.0.0.1:8000
+        - name: SOVEREIGN_GATEWAY_URL
+          value: http://127.0.0.1:8000
+        # Knowledge-graph fan-out plane: the omega10 enterprise knowledge graph
+        # is the estate's real graph-memory write surface (/api/v1/ekg/ingest,
+        # JWT service-token + LICK signed). Cross-pod writes are safe: the EKG
+        # is a central graph authority, not a per-pod mirror.
+        - name: KNOWLEDGE_GRAPH_URL
+          value: http://omega10-enterprise-knowledge-graph.default.svc.cluster.local
+        # Dedicated memory replication mesh — the estate's purpose-built memory
+        # plane. Pod-local writes are safe: replicas converge through the mesh's
+        # own shared RWX log, so cross-pod fan-out is correct by design.
+        - name: MEMORY_MESH_URL
+          value: http://memory-mesh.default.svc.cluster.local
+        - name: NEXUS_HUB_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        - name: BENJII_TWIN_FEDERATION_URL
+          value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+        # Canonical internet-facing discovery/receiver base for Benjii twins.
+        # fastapi.korenet.cloud reaches this service directly; the application
+        # still enforces nexus:admin through LICK/JWT/API-key authentication.
+        - name: BENJII_GLOBAL_FEDERATION_URL
+          value: https://fastapi.korenet.cloud/api/v1/benjii/twin
+        - name: NEXUS_HUB_INVENTORY_PATH
+          value: /app/config/fleet/service-inventory.option3.yaml
+        - name: FABRIC_PROXY_URL
+          value: http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp
+        - name: BENJII_PRIME_MESH_URL
+          value: http://benjii-prime.default.svc.cluster.local
+        # Q.U.E.S.T. client material for the write-through bridge into
+        # benjii-prime. These reference the existing benjii-prime secrets in-place;
+        # no secret value is copied into the manifest.
+        - name: BENJII_PRIME_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_JWT_SECRET
+              name: benjii-prime-secrets
+              optional: true
+        - name: BENJII_PRIME_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_LICK_HMAC_KEY
+              name: benjii-prime-secrets
+              optional: true
+        - name: BENJII_PRIME_JWT_ALGORITHM
+          value: HS256
+        - name: BENJII_PRIME_JWT_ISSUER
+          value: https://auth.korenet.cloud
+        - name: BENJII_PRIME_JWT_AUDIENCE
+          value: korenet-fleet
+        - name: AFRI_COMMODITY_NEXUS_URL
+          value: http://korenet-afri-commodity-nexus.default.svc.cluster.local
+        - name: AFRICA_DASHBOARD_URL
+          value: http://africa-dashboard.default.svc.cluster.local
         volumeMounts:
         - mountPath: /app/MSTeamsNotification.Module/TeamsAgentManifests
           name: fleet-manifests-work
         - mountPath: /app/infra/agent-registry
           name: korenet-agent-registry
+        - mountPath: /var/lib/korenet-nexus
+          name: nexus-audit
         resources:
           limits:
             cpu: '1'
@@ -771,6 +869,9 @@ spec:
       volumes:
       - emptyDir: {}
         name: fleet-manifests-work
+      - name: nexus-audit
+        persistentVolumeClaim:
+          claimName: korenet-infrastructure-fastapi-nexus
       - configMap:
           defaultMode: 420
           name: fleet-agent-manifests-1

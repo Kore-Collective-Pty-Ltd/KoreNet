@@ -1,0 +1,52 @@
+name: Fabricated Write Endpoint Audit
+
+# Omega gap G-P0-016: write endpoints must never assert financial outcomes
+# (EXECUTED/SETTLED/CONFIRMED/...) while performing no backend work. This
+# workflow runs Scripts/audit_fabricated_write_endpoints.py across
+# services/, api/, apps/ and portals/ and fails when the finding count
+# exceeds config/audit/fabricated-write-endpoints-baseline.json.
+#
+# The baseline only shrinks: remediation lowers maxFindings, regressions
+# raise the count and fail the build. It is currently 0 — the estate is
+# clean at repo level; live/repo reconciliation for the unsourced
+# superadmin-dashboard image remains a separate tracked item.
+
+on:
+  pull_request:
+    paths:
+      - 'services/**'
+      - 'api/**'
+      - 'apps/**'
+      - 'portals/**'
+      - 'Scripts/audit_fabricated_write_endpoints.py'
+      - 'config/audit/fabricated-write-endpoints-baseline.json'
+      - '.github/workflows/fabricated-write-endpoints-audit.yml'
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Audit write endpoints for fabricated success
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 Scripts/audit_fabricated_write_endpoints.py \
+            --baseline config/audit/fabricated-write-endpoints-baseline.json

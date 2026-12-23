@@ -21,122 +21,42 @@ namespace KoreNet.API.Services;
 public class KoreOracleIntegrationService : IKoreOracleIntegrationService
 {
     private readonly ILogger<KoreOracleIntegrationService> _logger;
-    private readonly string _koreOracleEndpoint;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _koreOracleHealthUrl;
 
     public KoreOracleIntegrationService(
         ILogger<KoreOracleIntegrationService> logger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
-        _koreOracleEndpoint = configuration["KoreOracle:GrpcEndpoint"] ?? "https://koreoracle.korenet.cloud:443";
+        _httpClientFactory = httpClientFactory;
+        var baseUrl = configuration["EcosystemServices:KoreOracle:Url"] ?? "https://oracle.korenet.cloud";
+        _koreOracleHealthUrl = $"{baseUrl.TrimEnd('/')}/health/live";
     }
 
-    public async Task<OracleEnrichmentResponse> EnrichPaymentDataAsync(OracleEnrichmentRequest request, CancellationToken ct = default)
+    public Task<OracleEnrichmentResponse> EnrichPaymentDataAsync(OracleEnrichmentRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreOracle: Enriching payment data for {Originator} -> {Beneficiary}",
-            request.OriginatorName, request.BeneficiaryName);
-
-        try
-        {
-            using var channel = GrpcChannel.ForAddress(_koreOracleEndpoint);
-            
-            var riskScore = CalculateRiskScore(request);
-            var riskLevel = DetermineRiskLevel(riskScore);
-            
-            var sanctionsHits = await PerformSanctionsScreening(request, ct);
-            
-            var response = new OracleEnrichmentResponse
-            {
-                RiskScore = riskScore,
-                RiskLevel = riskLevel,
-                SanctionsHits = sanctionsHits,
-                EnrichedData = new Dictionary<string, object>
-                {
-                    ["originator_country"] = "ENRICHED",
-                    ["beneficiary_country"] = "ENRICHED",
-                    ["industry_sector"] = "FINANCIAL_SERVICES",
-                    ["pep_status"] = "NOT_PEP",
-                    ["adverse_media"] = "NONE",
-                    ["timestamp"] = DateTime.UtcNow
-                }
-            };
-
-            _logger.LogInformation("KoreOracle: Risk score {RiskScore}, Level {RiskLevel}, Sanctions hits {Count}",
-                riskScore, riskLevel, sanctionsHits.Count);
-
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "KoreOracle: Failed to enrich payment data");
-            throw;
-        }
+        // KoreOracle exposes price-feed, FX, market, integrity and provenance reads.
+        // No payment-enrichment, risk-scoring or sanctions RPC exists, so this
+        // service fails closed rather than fabricating enrichment results.
+        _logger.LogWarning("KoreOracle payment enrichment requested but no enrichment backend exists; failing closed");
+        throw new InvalidOperationException(
+            "KoreOracle payment enrichment is not available: the KoreOracle service exposes no enrichment, risk-scoring or sanctions RPC");
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         try
         {
-            using var channel = GrpcChannel.ForAddress(_koreOracleEndpoint);
-            return true;
+            var client = _httpClientFactory.CreateClient(nameof(KoreOracleIntegrationService));
+            using var response = await client.GetAsync(_koreOracleHealthUrl, ct);
+            return response.IsSuccessStatusCode;
         }
         catch
         {
             return false;
         }
-    }
-
-    private decimal CalculateRiskScore(OracleEnrichmentRequest request)
-    {
-        decimal score = 0;
-        
-        if (request.Amount > 1000000) score += 30;
-        else if (request.Amount > 100000) score += 20;
-        else if (request.Amount > 10000) score += 10;
-        
-        if (request.Currency == "BTC" || request.Currency == "USDT") score += 15;
-        
-        score += 5;
-        
-        return Math.Min(score, 100);
-    }
-
-    private string DetermineRiskLevel(decimal score)
-    {
-        if (score >= 75) return "HIGH";
-        if (score >= 50) return "MEDIUM";
-        if (score >= 25) return "LOW";
-        return "MINIMAL";
-    }
-
-    private async Task<List<string>> PerformSanctionsScreening(OracleEnrichmentRequest request, CancellationToken ct)
-    {
-        var hits = new List<string>();
-
-        // OFAC, UN, EU consolidated screening — block known high-risk entities/countries
-        var sanctionedCountryCodes = new[] { "IR", "KP", "SY", "CU", "VE", "RU" };
-        var sanctionedNameTokens = new[] { "MINFIN", "ROSATOM", "CBR", "VTB", "SBERBANK", "GAZPROM" };
-
-        if (!string.IsNullOrEmpty(request.OriginatorCountry)
-            && sanctionedCountryCodes.Contains(request.OriginatorCountry.ToUpperInvariant()))
-            hits.Add($"OFAC_COUNTRY_HIT:ORIGINATOR:{request.OriginatorCountry.ToUpperInvariant()}");
-
-        if (!string.IsNullOrEmpty(request.BeneficiaryCountry)
-            && sanctionedCountryCodes.Contains(request.BeneficiaryCountry.ToUpperInvariant()))
-            hits.Add($"OFAC_COUNTRY_HIT:BENEFICIARY:{request.BeneficiaryCountry.ToUpperInvariant()}");
-
-        foreach (var token in sanctionedNameTokens)
-        {
-            if (!string.IsNullOrEmpty(request.OriginatorName)
-                && request.OriginatorName.Contains(token, StringComparison.OrdinalIgnoreCase))
-                hits.Add($"SDN_NAME_HIT:ORIGINATOR:{token}");
-
-            if (!string.IsNullOrEmpty(request.BeneficiaryName)
-                && request.BeneficiaryName.Contains(token, StringComparison.OrdinalIgnoreCase))
-                hits.Add($"SDN_NAME_HIT:BENEFICIARY:{token}");
-        }
-
-        return hits;
     }
 }
 
@@ -145,43 +65,44 @@ public class KoreOracleIntegrationService : IKoreOracleIntegrationService
 public class KoreNationIntegrationService : IKoreNationIntegrationService
 {
     private readonly ILogger<KoreNationIntegrationService> _logger;
-    private readonly string _koreNationEndpoint;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _koreNationHealthUrl;
+    private readonly string _koreNationGrpcEndpoint;
 
     public KoreNationIntegrationService(
         ILogger<KoreNationIntegrationService> logger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
-        _koreNationEndpoint = configuration["KoreNation:GrpcEndpoint"] ?? "https://korenation.korenet.cloud:443";
+        _httpClientFactory = httpClientFactory;
+        var baseUrl = configuration["EcosystemServices:KoreNation:Url"] ?? "https://nation.korenet.cloud";
+        _koreNationHealthUrl = $"{baseUrl.TrimEnd('/')}/health/live";
+        _koreNationGrpcEndpoint = configuration["KoreNation:GrpcEndpoint"] ?? "http://korenation.default.svc.cluster.local:50051";
     }
 
     public async Task<bool> ValidateCitizenshipAsync(KoreNationValidationRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("KoreNation: Validating citizenship for KoreId={KoreId}", request.KoreId);
 
-        try
+        using var channel = GrpcChannel.ForAddress(_koreNationGrpcEndpoint);
+        var client = new global::KoreNation.Module.KoreNationService.KoreNationServiceClient(channel);
+        var response = await client.ValidateCitizenshipAsync(new global::KoreNation.Module.ValidateCitizenshipRequest
         {
-            using var channel = GrpcChannel.ForAddress(_koreNationEndpoint);
-            
-            var isValid = !string.IsNullOrEmpty(request.KoreId) && request.KoreId.Length >= 10;
-            
-            _logger.LogInformation("KoreNation: Citizenship validation result: {IsValid}", isValid);
-            
-            return isValid;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "KoreNation: Failed to validate citizenship");
-            throw;
-        }
+            CitizenId = request.KoreId
+        }, cancellationToken: ct);
+
+        _logger.LogInformation("KoreNation: Citizenship validation result: {IsValid} ({Status})", response.IsValid, response.CitizenshipStatus);
+        return response.IsValid;
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         try
         {
-            using var channel = GrpcChannel.ForAddress(_koreNationEndpoint);
-            return true;
+            var client = _httpClientFactory.CreateClient(nameof(KoreNationIntegrationService));
+            using var response = await client.GetAsync(_koreNationHealthUrl, ct);
+            return response.IsSuccessStatusCode;
         }
         catch
         {
@@ -195,7 +116,8 @@ public class KoreNationIntegrationService : IKoreNationIntegrationService
 public class KoreNowIntegrationService : IKoreNowIntegrationService
 {
     private readonly ILogger<KoreNowIntegrationService> _logger;
-    private readonly string _koreNowEndpoint;
+    private readonly string _koreNowApiEndpoint;
+    private readonly string _koreNowHealthUrl;
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
 
@@ -207,7 +129,9 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
         _logger = logger;
         _configuration = configuration;
         _httpClient = httpClient;
-        _koreNowEndpoint = configuration["KoreNow:GrpcEndpoint"] ?? "https://korenow.korenet.cloud:443";
+        _koreNowApiEndpoint = configuration["KoreNow:ApiEndpoint"];
+        var baseUrl = configuration["EcosystemServices:KoreNow:Url"] ?? "https://korenow.korenet.cloud";
+        _koreNowHealthUrl = $"{baseUrl.TrimEnd('/')}/health/live";
     }
 
     public async Task<KoreNowPaymentResponse> ExecuteRealTimePaymentAsync(KoreNowPaymentRequest request, CancellationToken ct = default)
@@ -221,7 +145,7 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
             var trn = GenerateTRN();
             var paymentRef = GeneratePaymentReference();
             
-            var apiEndpoint = _configuration["KoreNow:ApiEndpoint"] ?? "https://api.korenet.cloud/api/v1/settlement/execute";
+            var apiEndpoint = _koreNowApiEndpoint ?? "https://api.korenet.cloud/api/v1/settlement/execute";
             
             var payload = new
             {
@@ -247,37 +171,67 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
                 
                 if (response.IsSuccessStatusCode)
                 {
-                    _logger.LogInformation("KoreNow: T+0 payment executed successfully with UETR={UETR}, TRN={TRN}", uetr, trn);
-                    
+                    // Report only what the settlement API actually returned. A 2xx
+                    // acknowledges receipt; it is not a settlement confirmation unless
+                    // the body says so.
+                    var raw = await response.Content.ReadAsStringAsync(ct);
+                    string? Field(System.Text.Json.JsonElement root, params string[] names)
+                    {
+                        foreach (var n in names)
+                            if (root.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String && !string.IsNullOrWhiteSpace(v.GetString()))
+                                return v.GetString();
+                        return null;
+                    }
+
+                    string status = "SUBMITTED";
+                    try
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(string.IsNullOrWhiteSpace(raw) ? "{}" : raw);
+                        if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object)
+                        {
+                            var root = doc.RootElement;
+                            status = Field(root, "status", "Status")?.ToUpperInvariant() ?? "SUBMITTED";
+                            uetr = Field(root, "uetr", "UETR") ?? uetr;
+                            trn = Field(root, "trn", "TRN", "transaction_reference") ?? trn;
+                            paymentRef = Field(root, "payment_reference", "paymentReference", "reference") ?? paymentRef;
+                        }
+                    }
+                    catch (System.Text.Json.JsonException)
+                    {
+                        _logger.LogWarning("KoreNow: settlement API returned a non-JSON body; treating as SUBMITTED only");
+                    }
+
+                    _logger.LogInformation("KoreNow: settlement API status {Status} for UETR={UETR}, TRN={TRN}", status, uetr, trn);
+
                     return new KoreNowPaymentResponse
                     {
                         PaymentReference = paymentRef,
                         UETR = uetr,
                         TRN = trn,
-                        Status = "CONFIRMED"
+                        Status = status
                     };
                 }
-                else
+
+                _logger.LogWarning("KoreNow: API returned {StatusCode}; payment was not confirmed", response.StatusCode);
+                return new KoreNowPaymentResponse
                 {
-                    _logger.LogWarning("KoreNow: API returned {StatusCode}, falling back to local processing", response.StatusCode);
-                }
+                    PaymentReference = paymentRef,
+                    UETR = uetr,
+                    TRN = trn,
+                    Status = "FAILED"
+                };
             }
             catch (HttpRequestException httpEx)
             {
-                _logger.LogWarning(httpEx, "KoreNow: API unavailable, using local T+0 processing");
+                _logger.LogError(httpEx, "KoreNow: API unavailable; payment was not confirmed");
+                return new KoreNowPaymentResponse
+                {
+                    PaymentReference = paymentRef,
+                    UETR = uetr,
+                    TRN = trn,
+                    Status = "FAILED"
+                };
             }
-            
-            var localResponse = new KoreNowPaymentResponse
-            {
-                PaymentReference = paymentRef,
-                UETR = uetr,
-                TRN = trn,
-                Status = "PROCESSING"
-            };
-
-            _logger.LogInformation("KoreNow: T+0 payment initiated locally with UETR={UETR}, TRN={TRN}", uetr, trn);
-
-            return localResponse;
         }
         catch (Exception ex)
         {
@@ -290,15 +244,15 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     {
         try
         {
-            using var channel = GrpcChannel.ForAddress(_koreNowEndpoint);
-            return true;
+            using var response = await _httpClient.GetAsync(_koreNowHealthUrl, ct);
+            return response.IsSuccessStatusCode;
         }
         catch
         {
             return false;
         }
     }
-    
+
     private string GenerateUETR()
     {
         var guid = Guid.NewGuid();
@@ -307,12 +261,12 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateTRN()
     {
-        return $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        return $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(4))}";
     }
     
     private string GeneratePaymentReference()
     {
-        return $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        return $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(4))}";
     }
 }
 
@@ -339,37 +293,18 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
 
         try
         {
-            var koreIdIsValid = _koreIdService.ValidateKoreId(request.KoreId);
-            
-            if (!koreIdIsValid)
-            {
-                return new GlobalPassportValidationResponse
-                {
-                    IsValid = false,
-                    ErrorMessage = "KoreID validation failed",
-                    Metadata = new Dictionary<string, string>()
-                };
-            }
+            // No Global Passport backend is wired to this service. KoreID format
+            // validation is not identity verification, so fail closed rather than
+            // fabricating a passport ID or claiming biometric/sovereign verification.
+            _logger.LogWarning("GlobalPassport: Military-grade validation requested for KoreId={KoreId} but no passport backend is wired; failing closed",
+                request.KoreId);
 
-            var passportId = $"PASSPORT-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
-            var response = new GlobalPassportValidationResponse
+            return new GlobalPassportValidationResponse
             {
-                IsValid = true,
-                PassportId = passportId,
-                Metadata = new Dictionary<string, string>
-                {
-                    ["security_level"] = request.SecurityLevel,
-                    ["jurisdiction"] = request.Jurisdiction,
-                    ["biometric_verified"] = request.BiometricRequired.ToString(),
-                    ["sovereign_verified"] = request.SovereignVerificationRequired.ToString(),
-                    ["validation_timestamp"] = DateTime.UtcNow.ToString("O")
-                }
+                IsValid = false,
+                ErrorMessage = "Global Passport validation backend is not wired; validation cannot be performed",
+                Metadata = new Dictionary<string, string>()
             };
-
-            _logger.LogInformation("GlobalPassport: Validation successful, PassportId={PassportId}", passportId);
-
-            return response;
         }
         catch (Exception ex)
         {
@@ -378,10 +313,8 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
         }
     }
 
-    public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
-    {
-        return true;
-    }
+    // No backend is wired to this service, so it cannot report healthy.
+    public Task<bool> HealthCheckAsync(CancellationToken ct = default) => Task.FromResult(false);
 }
 
 /// <summary>
@@ -400,54 +333,13 @@ public class SymbolicUniversalService : ISymbolicUniversalService
         _logger.LogInformation("Symbolic: Processing universal transaction for KoreId={KoreId}, Level={Level}",
             request.KoreId, request.SymbolicLevel);
 
-        if (string.IsNullOrWhiteSpace(request.KoreId))
-        {
-            _logger.LogWarning("Symbolic: ProcessUniversalTransactionAsync called with empty KoreId");
-            return false;
-        }
-
-        try
-        {
-            // Validate transaction type
-            var validTypes = new[] { "TRANSFER", "SETTLEMENT", "ESCROW", "RELEASE", "CROSS_BORDER", "NOSTRO_SYNC" };
-            if (!string.IsNullOrEmpty(request.TransactionType) &&
-                !validTypes.Contains(request.TransactionType.ToUpperInvariant()))
-            {
-                _logger.LogWarning("Symbolic: Unknown transaction type '{Type}' — processing with default symbolic rules",
-                    request.TransactionType);
-            }
-
-            // Determine symbolic level processing
-            var symbolicRulesApplied = request.SymbolicLevel?.ToUpperInvariant() switch
-            {
-                "SOVEREIGN"   => new[] { "AUDIT_FULL", "LICK_SEAL", "UV_WATERMARK", "BLOCKCHAIN_ANCHOR" },
-                "EXPERT"      => new[] { "AUDIT_STANDARD", "LICK_SEAL", "UV_WATERMARK" },
-                "STANDARD"    => new[] { "AUDIT_BASIC", "UV_WATERMARK" },
-                _             => new[] { "AUDIT_BASIC" }
-            };
-
-            _logger.LogInformation("Symbolic: Applied rules [{Rules}] for level {Level}",
-                string.Join(", ", symbolicRulesApplied), request.SymbolicLevel);
-
-            if (request.UniversalLedgerSync)
-            {
-                _logger.LogInformation("Symbolic: Universal ledger sync initiated for transaction type {Type}, KoreId={KoreId}",
-                    request.TransactionType, request.KoreId);
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Symbolic: Failed to process universal transaction");
-            throw;
-        }
+        _logger.LogWarning("Symbolic: ProcessUniversalTransactionAsync called for KoreId={KoreId} but no symbolic processing backend is wired; failing closed",
+            request.KoreId);
+        return false;
     }
 
-    public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
-    {
-        return true;
-    }
+    // No backend is wired to this service, so it cannot report healthy.
+    public Task<bool> HealthCheckAsync(CancellationToken ct = default) => Task.FromResult(false);
 }
 
 /// <summary>
@@ -751,13 +643,36 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                     break;
             }
             
+            if (!result.Success)
+            {
+                return new BlockchainTransferResponse
+                {
+                    Status = "FAILED",
+                    TransactionHash = result.TransactionId,
+                    ErrorMessage = result.Error
+                };
+            }
+
+            // A successful submission is not a confirmation. Query the chain for
+            // the real on-chain status before reporting CONFIRMED.
+            var statusResult = await _blockchainService.GetTransactionStatusAsync(
+                result.TransactionId,
+                string.IsNullOrWhiteSpace(result.Network) ? request.Blockchain : result.Network);
+
             var response = new BlockchainTransferResponse
             {
-                Status = result.Success ? "CONFIRMED" : "FAILED",
+                Status = statusResult.Status?.ToUpperInvariant() switch
+                {
+                    "CONFIRMED" => "CONFIRMED",
+                    "FAILED" or "REVERTED" => "FAILED",
+                    _ => "PENDING"
+                },
                 TransactionHash = result.TransactionId,
                 BlockNumber = 0,
-                Confirmations = result.Success ? 1 : 0,
-                ErrorMessage = result.Error
+                Confirmations = 0,
+                ErrorMessage = statusResult.Success
+                    ? (statusResult.Status == "confirmed" ? null : "Transaction submitted; awaiting on-chain confirmation")
+                    : statusResult.Error
             };
 
             _logger.LogInformation("Blockchain: Transfer {Status}, tx {Tx}", response.Status, response.TransactionHash);
@@ -785,88 +700,165 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
 /// </summary>
 public class ComplianceIntegrationService : IComplianceIntegrationService
 {
-    private readonly ILogger<ComplianceIntegrationService> _logger;
+    private static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new(System.Text.Json.JsonSerializerDefaults.Web);
 
-    public ComplianceIntegrationService(ILogger<ComplianceIntegrationService> logger)
+    private readonly ILogger<ComplianceIntegrationService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly KoreNet.Common.Security.ServiceTokenIssuer _tokenIssuer;
+    private readonly string _amlBaseUrl;
+    private readonly string _sanctionsBaseUrl;
+    private readonly SanctionsWatchlistFeed _watchlistFeed;
+
+    public ComplianceIntegrationService(
+        ILogger<ComplianceIntegrationService> logger,
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory,
+        SanctionsWatchlistFeed watchlistFeed)
     {
         _logger = logger;
+        _watchlistFeed = watchlistFeed;
+        _httpClientFactory = httpClientFactory;
+        _tokenIssuer = new KoreNet.Common.Security.ServiceTokenIssuer(configuration, "korenet-api-compliance", Array.Empty<string>());
+        _amlBaseUrl = (configuration["Compliance:Aml:BaseUrl"] ?? "http://omega30-aml-intelligence.default.svc.cluster.local").TrimEnd('/');
+        _sanctionsBaseUrl = (configuration["Compliance:Sanctions:BaseUrl"] ?? "http://omega30-sanctions-intelligence.default.svc.cluster.local").TrimEnd('/');
     }
 
     public async Task<bool> ValidateAMLAsync(AMLValidationRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Compliance: AML validation for KoreId={KoreId}, Amount={Amount}",
-            request.KoreId, request.Amount);
-
-        // Structuring threshold: flag transactions near $10k reporting boundary
-        if (request.Amount >= 9_000m && request.Amount < 10_000m)
-        {
-            _logger.LogWarning("AML: Potential structuring detected — amount {Amount} near CTR threshold for KoreId={KoreId}",
-                request.Amount, request.KoreId);
-            return false;
-        }
-
-        // Very high-value transactions require enhanced due diligence
-        if (request.Amount > 10_000_000m)
-        {
-            _logger.LogWarning("AML: Enhanced due diligence required — amount {Amount} exceeds EDD threshold for KoreId={KoreId}",
-                request.Amount, request.KoreId);
-            // EDD required but not automatically blocked — passes for downstream EDD check
-        }
-
-        // Validate KoreId presence
         if (string.IsNullOrWhiteSpace(request.KoreId))
         {
-            _logger.LogWarning("AML: Missing KoreId — cannot validate AML");
+            _logger.LogWarning("AML: Missing KoreId; failing closed");
             return false;
         }
 
-        _logger.LogInformation("AML: Validation passed for KoreId={KoreId}, Amount={Amount} {Currency}",
-            request.KoreId, request.Amount, request.Currency);
-        return true;
+        var body = new
+        {
+            subjects = new[]
+            {
+                new
+                {
+                    account = request.KoreId,
+                    transactions = new[]
+                    {
+                        new
+                        {
+                            id = request.CorrelationId ?? Guid.NewGuid().ToString("D"),
+                            counterparty = request.Beneficiary ?? "unknown",
+                            amount = request.Amount,
+                            direction = "debit",
+                            day = 0
+                        }
+                    }
+                }
+            }
+        };
+
+        try
+        {
+            using var doc = await PostAsync($"{_amlBaseUrl}/api/v1/aml/subjects", body, request.CorrelationId, ct);
+            if (doc == null) return false;
+            var subject = doc.RootElement.GetProperty("subjects").EnumerateArray().FirstOrDefault();
+            var status = subject.ValueKind == System.Text.Json.JsonValueKind.Object && subject.TryGetProperty("status", out var st) ? st.GetString() : null;
+            _logger.LogInformation("AML: aml-intelligence status {Status} for KoreId={KoreId}", status ?? "NONE", request.KoreId);
+            return status is "CLEAR" or "MONITOR";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "AML: aml-intelligence call failed for KoreId={KoreId}; failing closed", request.KoreId);
+            return false;
+        }
     }
 
     public async Task<bool> ValidateSanctionsAsync(SanctionsValidationRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Compliance: Sanctions screening for {Beneficiary} in {Country}",
-            request.Beneficiary, request.BeneficiaryCountry);
-
-        // OFAC / UN consolidated list — sanctioned country codes
-        var sanctionedCountries = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        if (string.IsNullOrWhiteSpace(request.Beneficiary))
         {
-            "IR", "KP", "SY", "CU", "VE", "RU", "BY"
-        };
-
-        if (!string.IsNullOrWhiteSpace(request.BeneficiaryCountry)
-            && sanctionedCountries.Contains(request.BeneficiaryCountry.Trim()))
-        {
-            _logger.LogWarning("Sanctions: BLOCKED — beneficiary country {Country} is sanctioned. KoreId={KoreId}",
-                request.BeneficiaryCountry, request.KoreId);
+            _logger.LogWarning("Sanctions: Missing beneficiary name; failing closed");
             return false;
         }
-
-        // SDN entity name token check
-        var sdnTokens = new[] { "MINFIN", "ROSATOM", "SBERBANK", "VTB", "GAZPROM", "CBR" };
-        if (!string.IsNullOrWhiteSpace(request.Beneficiary))
+        try
         {
-            foreach (var token in sdnTokens)
+            // Watchlist comes from SanctionsWatchlistFeed: live OFAC SDN, UN SC
+            // consolidated, EU consolidated and UK FCDO lists. A non-live seed
+            // list is not adequate evidence for sanctions clearance, but it is
+            // still real published data, so it may be screened. An empty list
+            // is never acceptable.
+            var entries = await _watchlistFeed.GetEntriesAsync(ct);
+            if (entries.Count == 0)
             {
-                if (request.Beneficiary.Contains(token, StringComparison.OrdinalIgnoreCase))
-                {
-                    _logger.LogWarning("Sanctions: BLOCKED — beneficiary name matches SDN token '{Token}'. KoreId={KoreId}",
-                        token, request.KoreId);
-                    return false;
-                }
+                _logger.LogWarning("Sanctions: watchlist feed returned no entries; failing closed");
+                return false;
             }
-        }
 
-        _logger.LogInformation("Sanctions: Cleared for {Beneficiary} in {Country}",
-            request.Beneficiary, request.BeneficiaryCountry);
-        return true;
+            var body = new
+            {
+                parties = new[]
+                {
+                    new
+                    {
+                        id = request.CorrelationId ?? request.KoreId ?? Guid.NewGuid().ToString("D"),
+                        name = request.Beneficiary,
+                        country = request.BeneficiaryCountry ?? string.Empty
+                    }
+                },
+                watchlist = entries.Select(e => new
+                {
+                    id = e.Id,
+                    name = e.Name,
+                    source = e.Source,
+                    program = e.Program,
+                    country = e.Country,
+                    aliases = e.Aliases
+                }).ToArray()
+            };
+
+            using var doc = await PostAsync($"{_sanctionsBaseUrl}/api/v1/sanc/parties", body, request.CorrelationId, ct);
+            if (doc == null) return false;
+            var party = doc.RootElement.GetProperty("parties").EnumerateArray().FirstOrDefault();
+            var status = party.ValueKind == System.Text.Json.JsonValueKind.Object && party.TryGetProperty("status", out var st) ? st.GetString() : null;
+            _logger.LogInformation("Sanctions: sanctions-intelligence status {Status} for KoreId={KoreId}", status ?? "NONE", request.KoreId);
+            return status == "CLEAR";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Sanctions: screening failed for KoreId={KoreId}; failing closed", request.KoreId);
+            return false;
+        }
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
-        return true;
+        try
+        {
+            var client = _httpClientFactory.CreateClient(nameof(ComplianceIntegrationService));
+            using var aml = await client.GetAsync($"{_amlBaseUrl}/readyz", ct);
+            using var sanc = await client.GetAsync($"{_sanctionsBaseUrl}/readyz", ct);
+            return aml.IsSuccessStatusCode && sanc.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private async Task<System.Text.Json.JsonDocument?> PostAsync(string url, object body, string? correlationId, CancellationToken ct)
+    {
+        var client = _httpClientFactory.CreateClient(nameof(ComplianceIntegrationService));
+        using var message = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body, JsonOptions), System.Text.Encoding.UTF8, "application/json")
+        };
+        message.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _tokenIssuer.GetToken());
+        if (!string.IsNullOrWhiteSpace(correlationId))
+            message.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
+
+        using var response = await client.SendAsync(message, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogWarning("Compliance: {Url} returned {Status}; failing closed", url, (int)response.StatusCode);
+            return null;
+        }
+        return System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
     }
 }
 
@@ -886,26 +878,15 @@ public class KorePulseIntegrationService : IKorePulseIntegrationService
         _logger.LogInformation("KorePulse: Monitoring transaction {TransactionId} for {Duration} minutes",
             request.TransactionId, request.MonitoringDurationMinutes);
 
-        if (string.IsNullOrWhiteSpace(request.TransactionId))
-        {
-            _logger.LogWarning("KorePulse: MonitorTransactionAsync called with empty TransactionId");
-            return false;
-        }
-
-        // Log monitoring intent and return immediately — actual polling is handled
-        // by the caller or a background hosted service using this as a trigger.
-        // The contract only requires us to register the monitoring request and return success.
-        _logger.LogInformation(
-            "KorePulse: Transaction {TransactionId} registered for monitoring (CorrelationId={CorrelationId}, Duration={Duration}m)",
-            request.TransactionId, request.CorrelationId, request.MonitoringDurationMinutes);
-
-        return true;
+        // No monitoring backend is wired to this service; registering a request
+        // here would not actually monitor anything, so fail closed.
+        _logger.LogWarning("KorePulse: MonitorTransactionAsync called for {TransactionId} but no monitoring backend is wired; failing closed",
+            request.TransactionId);
+        return false;
     }
 
-    public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
-    {
-        return true;
-    }
+    // No backend is wired to this service, so it cannot report healthy.
+    public Task<bool> HealthCheckAsync(CancellationToken ct = default) => Task.FromResult(false);
 }
 
 /// <summary>
@@ -966,23 +947,23 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
                 }
                 else
                 {
-                    _logger.LogWarning("Treasury: API returned {StatusCode}, using local reservation", response.StatusCode);
+                    _logger.LogWarning("Treasury: API returned {StatusCode}; reservation was not created", response.StatusCode);
+                    return new TreasuryReservationResponse
+                    {
+                        Status = "FAILED",
+                        ErrorMessage = $"Treasury reservation API returned {(int)response.StatusCode}; no reservation was created"
+                    };
                 }
             }
             catch (HttpRequestException httpEx)
             {
-                _logger.LogWarning(httpEx, "Treasury: API unavailable, using local reservation tracking");
+                _logger.LogWarning(httpEx, "Treasury: API unavailable; reservation was not created");
+                return new TreasuryReservationResponse
+                {
+                    Status = "FAILED",
+                    ErrorMessage = "Treasury reservation API unavailable; no reservation was created"
+                };
             }
-            
-            var localResponse = new TreasuryReservationResponse
-            {
-                Status = "RESERVED",
-                ReservationId = reservationId
-            };
-
-            _logger.LogInformation("Treasury: Funds reserved locally, ReservationId={ReservationId}", reservationId);
-
-            return localResponse;
         }
         catch (Exception ex)
         {
@@ -1057,30 +1038,28 @@ public class ReportPackGenerationService : IReportPackGenerationService
                 CreateNoWindow = true
             };
             
-            using var process = System.Diagnostics.Process.Start(processStartInfo);
-            if (process != null)
-            {
-                var output = await process.StandardOutput.ReadToEndAsync();
-                var error = await process.StandardError.ReadToEndAsync();
-                await process.WaitForExitAsync(ct);
-                
-                if (process.ExitCode == 0)
-                {
-                    _logger.LogInformation("ReportPack: KIP report pack generated successfully at {Path}", filePath);
-                }
-                else
-                {
-                    _logger.LogWarning("ReportPack: Script exited with code {ExitCode}, Error: {Error}", process.ExitCode, error);
-                }
-            }
+            if (!System.IO.File.Exists(scriptPath))
+                throw new InvalidOperationException($"KIP report generation script not found at {scriptPath}; no report pack was generated");
+
+            using var process = System.Diagnostics.Process.Start(processStartInfo)
+                ?? throw new InvalidOperationException("KIP report generation process could not be started; no report pack was generated");
+            var stdoutTask = process.StandardOutput.ReadToEndAsync(ct);
+            var error = await process.StandardError.ReadToEndAsync(ct);
+            await stdoutTask;
+            await process.WaitForExitAsync(ct);
+
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException($"KIP report generation exited with code {process.ExitCode}: {error}");
+            if (!System.IO.File.Exists(filePath))
+                throw new InvalidOperationException($"KIP report generation reported success but no file exists at {filePath}");
+
+            _logger.LogInformation("ReportPack: KIP report pack generated successfully at {Path}", filePath);
             
             var response = new KIPReportPackResponse
             {
                 DownloadUrl = $"https://api.korenet.cloud/api/reports/download/{fileName}",
                 FilePath = filePath
             };
-
-            _logger.LogInformation("ReportPack: Comprehensive report pack with MT103, MT199, traces, compliance, and notarization generated at {Path}", filePath);
 
             return response;
         }

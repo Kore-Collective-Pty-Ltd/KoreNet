@@ -52,3 +52,13 @@ variable "acr_name" {
   default = "korenetsacr"
 }
 
+variable "pg_admin_username" {
+  type      = string
+  default   = "esslpgadmin"
+  sensitive = true
+}
+
+variable "pg_admin_password" {
+  type      = string
+  sensitive = true
+}

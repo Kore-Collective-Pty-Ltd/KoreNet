@@ -27,7 +27,7 @@ concurrency:
 env:
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KORETRADEX-INFRA-PROVISION-001'
 
 jobs:
@@ -37,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

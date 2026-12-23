@@ -1,0 +1,16 @@
+bankCode: NFCU
+bankName: Navy Federal Credit Union
+swiftCode: NFCUUS33
+institutionClass: CREDIT_UNION
+jurisdiction:
+  country: US
+  regulator: NCUA
+  region: AMERICAS
+  timezone: America/New_York
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence-generator 2026-12-11
+evidenceNote: Registry-level institution record. No bank-side confirmation evidenced.

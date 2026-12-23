@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 
 service:
@@ -43,6 +43,8 @@ serviceAccount:
   name: "korenet-deploy"
 
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: KORENET_API_URL
     value: "https://api.korenet.cloud/api/v1"
   - name: BLOCKCHAIN_MODE

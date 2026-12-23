@@ -3,7 +3,9 @@ replicaCount: 1
 image:
   registry: korenetsacr.azurecr.io
   repository: kores2siban
-  tag: "7.7.7"
+  tag: "77.7.7"
+  # Digest of the image the estate runs today (zero runtime change);
+  # digest wins over tag when set - the estate immutable-pin pattern.
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret

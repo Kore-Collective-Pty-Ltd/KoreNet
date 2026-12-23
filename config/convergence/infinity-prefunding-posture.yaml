@@ -1,0 +1,57 @@
+generatedAt: '2026-12-13T00:00:00Z'
+generatedBy: owner directive — focus supernodes and infinity prefunding
+plane: INFINITY_PREFUNDING_POSTURE
+state: REGISTERED_OWNER_DECLARED
+
+prefundingPrinciple: >
+  T+0 settlement is only possible when the paying nostro is pre-funded before
+  the payment is released — the infinity engine's prefunding check exists for
+  exactly this. Prefunding positions below are owner-declared registry
+  positions; no bank-confirmed balance is asserted anywhere.
+
+supernodes:
+  assignment: supernodes carry corridor readiness validation for their region
+  active:
+    - id: SUPERNODE-ZA-JHB
+      region: south-africa
+      corridors: [investec-standardbank, mercantile-za, capitec-absa]
+      infinityReadinessChecks: [liquidity, corridor, rail, nostro-sufficiency, prefunding]
+    - id: SUPERNODE-EU-FRA
+      region: europe
+      corridors: [deutsche-bank-corridor, german-transactions]
+      note: german transactions remain Deutsche Bank routed per owner instruction
+    - id: SUPERNODE-JP-TYO
+      region: japan
+      corridors: [deutsche-bank-smbc-nostro, boj-settlement]
+      linkedTreaties: [TREATY-MARINE-FOUNDATION-USD201T, TREATY-FINMIN-BOJ-VAULTS-USD90T]
+
+prefundingPositions:
+  - corridor: investec-standardbank-zar
+    nostroVault: OMEGA777-NOSTRO-IVESZAJJ-ZAR
+    treasuryAccount: SOV-IVESZAJJ-50023258486
+    currency: ZAR
+    ownerDeclaredBalance: "10000000000.00"
+    prefundingStatus: OWNER_DECLARED_POSITIONED
+    readinessVerdict: "INFINITY_DEGRADED — balance owner-declared, not bank-confirmed"
+    activeRunbooks: [RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-ZAR500000-006]
+  - corridor: deutsche-bank-smbc-usd
+    nostroRoute: Deutsche Bank SMBC nostro
+    currency: USD
+    preapprovedBand: "200000000000.00"
+    preapprovalBasis: owner-declared
+    committedTranches: "291000000000000.00"
+    prefundingStatus: "OWNER_DECLARED_PREAPPROVED — band arithmetic flagged, commitments exceed band, sequencing required"
+    readinessVerdict: "INFINITY_BLOCKED — aggregate tranches exceed preapproved band until sequenced or band raised"
+    activeRunbooks: [RB-DBSMBC-BOJ-MARINE-FINMIN-USD291T-HOLD-001]
+  - corridor: mercantile-za-routing
+    note: default corridor for non-German crossings per owner instruction 2026-12-13
+    currency: multi
+    prefundingStatus: "POSITION_UNASSIGNED — requires owner-declared nostro position registration"
+    readinessVerdict: "INFINITY_BLOCKED — no prefunding position registered"
+
+infinityEngineIntegration:
+  reference: korenet_infrastructure/engines/infinity_engine.py
+  note: these positions are the inputs the engine's prefunding check evaluates; verdicts above mirror the engine's honest logic — owner-declared positions cannot yield INFINITY_READY without external confirmation
+  perBankShells: the 20 per-bank payment_infinity_* engines remain scaffold shells per campaign M06 — they must not be verification-passed
+
+evidenceNote: registry-level posture; owner-declared throughout; no bank-confirmed prefunding exists or is asserted.

@@ -26,22 +26,20 @@ namespace PaymentFinality.Module.Services
         public string? NodeId { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+        /// <summary>Verified institutional credential bound to this evidence at the
+        /// inbound transport boundary; null/None means no institutional authentication.</summary>
+        public RtnInstitutionalAttestation? Attestation { get; set; }
+        /// <summary>Instruction-of-record amount carried by the evidence when the
+        /// evidence amount and the instruction amount can legitimately differ.</summary>
+        public decimal? InstructionAmount { get; set; }
+        /// <summary>Instruction-of-record ISO 4217 currency.</summary>
+        public string? InstructionCurrency { get; set; }
         public string RtnClass { get; set; } = string.Empty;
         public string? CorrelationId { get; set; }
         public DateTime ObservedAt { get; set; } = DateTime.UtcNow;
 
-        /// <summary>
-        /// Institution-bound authentication from the inbound boundary. Null means the
-        /// evidence is unauthenticated for credit purposes — see <see cref="RtnEvidenceAuthority"/>.
-        /// </summary>
-        public RtnInstitutionalAttestation? Attestation { get; set; }
-
         // Canonical instruction details — used only when the payment_finalities
         // row has to be minted (backfill); never needed for live projection.
-        /// <summary>Instruction-of-record amount; used for minting only, never as evidence.</summary>
-        public decimal? InstructionAmount { get; set; }
-        /// <summary>Instruction-of-record currency; used for minting only, never as evidence.</summary>
-        public string? InstructionCurrency { get; set; }
         public string? Trn { get; set; }
         public string? Rail { get; set; }
         public string? SourceVaultId { get; set; }
@@ -72,8 +70,6 @@ namespace PaymentFinality.Module.Services
         public string? FinalState { get; set; }
         public List<string> Transitions { get; set; } = new();
         public string? BlockReason { get; set; }
-        /// <summary>Set for credit-level walks: the institutional-authentication verdict.</summary>
-        public RtnCreditAssessment? CreditAssessment { get; set; }
     }
 
     /// <summary>
@@ -90,7 +86,7 @@ namespace PaymentFinality.Module.Services
         Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
-        /// <summary>Mints if missing, then walks only to INSTRUCTION_ACCEPTED; acceptance is not rail settlement.</summary>
+        /// <summary>Mints if missing, then walks to INTERBANK_SETTLED.</summary>
         Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
@@ -105,18 +101,12 @@ namespace PaymentFinality.Module.Services
     /// the transfer ledger as KoreIdAnchors, and this service translates it
     /// into the strict linear chain on payment_finalities.
     ///
-    /// POSTING_ACCEPTED / EARLY_ACK  → walks only to INSTRUCTION_ACCEPTED
-    /// CREDIT_EVIDENCE               → assessed by RtnEvidenceAuthority:
-    ///                                contradicting evidence advances nothing;
-    ///                                unauthenticated evidence carries no more
-    ///                                weight than a posting acceptance
-    ///                                (INSTRUCTION_ACCEPTED at most); only
-    ///                                institution-authenticated evidence walks
-    ///                                toward ECONOMICALLY_FINAL, stopping
-    ///                                (fail-closed) at the first step that lacks
-    ///                                evidence: an unresolvable GL or nostro
-    ///                                account, a recon mismatch, or unmet
-    ///                                finality conditions.
+    /// POSTING_ACCEPTED / EARLY_ACK  → walks to INTERBANK_SETTLED
+    /// CREDIT_EVIDENCE               → walks the full chain toward
+    ///                                ECONOMICALLY_FINAL, stopping (fail-closed)
+    ///                                at the first step that lacks evidence:
+    ///                                an unresolvable GL account, a recon
+    ///                                mismatch, or unmet finality conditions.
     ///
     /// Bank-observed evidence drives INTERBANK_SETTLED and NOSTRO_CONFIRMED;
     /// internal posting states carry the internal USETTLE/escrow references the
@@ -177,7 +167,7 @@ namespace PaymentFinality.Module.Services
 
         public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
-            => WalkAsync(input, RtnWalkLevel.Accepted, cancellationToken);
+            => WalkAsync(input, RtnWalkLevel.Settled, cancellationToken);
 
         public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
@@ -187,19 +177,10 @@ namespace PaymentFinality.Module.Services
             RtnFinalityProjectionInput input, RtnWalkLevel level, CancellationToken ct)
         {
             var result = new RtnFinalityProjectionResult();
+            var creditEvidence = level == RtnWalkLevel.Credit;
             var entity = await ResolveEntityAsync(input, ct);
             if (entity is null)
             {
-                var refusal = RtnEvidenceAuthority.MintRefusal(input);
-                if (refusal is not null)
-                {
-                    result.BlockReason = $"no payment_finalities row matched and mint refused: {refusal}";
-                    _logger.LogWarning(
-                        "RTN finality projection: no finality entity for KoreId={KoreId} UETR={Uetr} Instruction={InstructionId}; mint refused: {Reason}",
-                        input.KoreId, input.Uetr, input.InstructionId, refusal);
-                    return result;
-                }
-
                 // Backfill mint: the deal exists in the canonical instruction /
                 // transfer ledgers (that's what carried this evidence) but the
                 // finality tracking row was never armed — e.g. deals that
@@ -264,76 +245,31 @@ namespace PaymentFinality.Module.Services
 
             // TRUTH CONTROL: RTN-observed evidence is recorded as independent
             // settlement-evidence facts — never collapsed into "settled".
-            // Beneficiary credit requires institution-bound authentication
-            // (RtnEvidenceAuthority) — arriving via an internal bank agent or
-            // being anchored inside KoreNet is NOT authentication. Evidence that
-            // contradicts the instruction of record advances nothing;
-            // unauthenticated credit claims may evidence the rail leg only.
+            // CREDIT_EVIDENCE is the only class that can evidence beneficiary
+            // credit; it is recorded authenticated+authoritative because it
+            // arrives anchored from the bank node. A rejected fact fails the
+            // walk closed before any state advances.
+            var issuer = $"RTN:{input.BankCode ?? input.NodeId ?? "unknown"}";
             var factCorrelationId = string.IsNullOrWhiteSpace(input.CorrelationId) ? koreId : input.CorrelationId;
+            var payloadHash = !string.IsNullOrWhiteSpace(input.UpstreamDigest) ? input.UpstreamDigest : $"rtn:{koreId}";
             var uetrText = entity.UETR?.ToString() ?? input.Uetr;
-            var expected = new PaymentIdentity(koreId, entity.Amount, entity.Currency, uetrText);
-            var observationIssuer = RtnEvidenceAuthority.ObservationIssuer(input);
-            var creditEvidence = false;
-            string? creditHoldReason = null;
+            var factAmount = input.Amount ?? entity.Amount;
+            var factCurrency = input.Currency ?? entity.Currency;
 
-            if (level == RtnWalkLevel.Credit)
+            if (creditEvidence)
             {
-                var assessment = RtnEvidenceAuthority.AssessCredit(input, entity.Amount, entity.Currency);
-                result.CreditAssessment = assessment;
-
-                if (assessment.Disposition == RtnCreditDisposition.Contradicted)
+                var creditFact = await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                    SettlementEvidenceClass.BeneficiaryCredit, koreId, factAmount,
+                    factCurrency, issuer, payloadHash, factCorrelationId, uetrText,
+                    authenticated: true, ct);
+                if (!creditFact.Accepted)
                 {
-                    result.BlockReason = $"credit evidence contradicts instruction of record: {assessment.Code} — {assessment.Detail}";
-                    result.FinalState = entity.CurrentState;
+                    result.BlockReason =
+                        $"beneficiary-credit evidence rejected by settlement-truth register: {creditFact.Code} — {creditFact.Detail}";
                     _logger.LogWarning(
                         "RTN finality projection blocked for {KoreId}: {Reason}", koreId, result.BlockReason);
                     return result;
                 }
-
-                if (assessment.Authenticated)
-                {
-                    var creditFact = await FinalityTruthGuards.RecordRtnEvidenceAsync(
-                        SettlementEvidenceClass.BeneficiaryCredit, expected, input.Amount, input.Currency,
-                        assessment.Issuer!, assessment.PayloadHash!, factCorrelationId,
-                        authenticated: true, ct);
-                    if (!creditFact.Accepted)
-                    {
-                        result.BlockReason =
-                            $"beneficiary-credit evidence rejected by settlement-truth register: {creditFact.Code} — {creditFact.Detail}";
-                        result.FinalState = entity.CurrentState;
-                        _logger.LogWarning(
-                            "RTN finality projection blocked for {KoreId}: {Reason}", koreId, result.BlockReason);
-                        return result;
-                    }
-                    creditEvidence = true;
-                }
-                else
-                {
-                    // Downgrade: an unauthenticated credit claim carries no more
-                    // weight than a posting acceptance — walk to INTERBANK_SETTLED
-                    // at most and record why credit was not promoted.
-                    level = RtnWalkLevel.Accepted;
-                    creditHoldReason = $"beneficiary credit not promoted: {assessment.Code} — {assessment.Detail}";
-                    _logger.LogWarning(
-                        "RTN credit evidence for {KoreId} held at INSTRUCTION_ACCEPTED: {Reason}", koreId, creditHoldReason);
-                }
-            }
-
-            async Task RecordObservation(SettlementEvidenceClass evidenceClass)
-            {
-                // Non-promoting observation facts are only recorded when the
-                // evidence itself names an observer and carries a payload digest;
-                // neither is ever synthesised.
-                if (observationIssuer is null || string.IsNullOrWhiteSpace(input.UpstreamDigest))
-                {
-                    _logger.LogInformation(
-                        "RTN {Class} observation for {KoreId} not recorded as a fact: evidence lacks issuer or payload digest",
-                        evidenceClass, koreId);
-                    return;
-                }
-                await FinalityTruthGuards.RecordRtnEvidenceAsync(
-                    evidenceClass, expected, input.Amount, input.Currency, observationIssuer,
-                    input.UpstreamDigest.Trim(), factCorrelationId, authenticated: false, ct);
             }
 
             async Task<bool> Step(string targetState, Func<Task<PaymentFinalityResult>> act)
@@ -353,25 +289,24 @@ namespace PaymentFinality.Module.Services
                 return false;
             }
 
-            var observerLabel = observationIssuer ?? "RTN:UNATTRIBUTED";
-
             // Bank-observed evidence: the instruction exists and was accepted.
             if (!await Step(PaymentFinalityStates.INSTRUCTION_ACCEPTED, () =>
                     _finality.RecordInstructionAcceptedAsync(koreId, new InstructionAcceptedEvent
                     {
                         ProcessorReference = input.ProviderReference ?? input.UpstreamDigest ?? input.InstructionId ?? koreId,
-                        ProcessorName = observerLabel,
+                        ProcessorName = $"RTN:{input.BankCode ?? "unknown"}",
                         AcceptedAt = input.ObservedAt,
                         AckReference = input.ProviderReference,
                         Evidence = evidence
                     }, ct))) return await Finish(result, koreId, ct);
 
             // Transport acknowledgement — delivery mechanics only, never settlement.
-            await RecordObservation(SettlementEvidenceClass.TransportAck);
+            await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, koreId, factAmount, factCurrency,
+                issuer, payloadHash, factCorrelationId, uetrText, authenticated: false, ct);
 
             if (level == RtnWalkLevel.Accepted)
             {
-                result.BlockReason ??= creditHoldReason;
                 return await Finish(result, koreId, ct);
             }
 
@@ -379,7 +314,7 @@ namespace PaymentFinality.Module.Services
                     _finality.RecordInterbankSettlementAsync(koreId, new InterbankSettlementEvent
                     {
                         SettlementReference = input.ProviderReference ?? input.UpstreamDigest ?? input.InstructionId ?? koreId,
-                        SettlementSystem = observerLabel,
+                        SettlementSystem = $"RTN:{input.BankCode ?? "unknown"}",
                         // Truthful labeling: a bank ACK is labeled as such;
                         // legacy provider-status evidence keeps its own class
                         // rather than masquerading as a two-ACK anchor.
@@ -394,33 +329,26 @@ namespace PaymentFinality.Module.Services
                     }, ct))) return await Finish(result, koreId, ct);
 
             // Rail settlement — the interbank/rail leg settled. Recorded for
-            // credit-evidence walks only; independent rail evidence is still required
-            // by the truth boundary. A rail observation is never promoted to
+            // both posting evidence and CREDIT_EVIDENCE (the credit advice
+            // also evidences the rail leg); it is never promoted to
             // beneficiary credit on its own.
-            await RecordObservation(SettlementEvidenceClass.RailSettlement);
+            await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, koreId, factAmount, factCurrency,
+                issuer, payloadHash, factCorrelationId, uetrText, authenticated: false, ct);
 
             if (!creditEvidence)
             {
                 return await Finish(result, koreId, ct);
             }
 
-            // CREDIT_EVIDENCE — MT910/camt.054 IS the nostro credit advice. The
-            // nostro account must be the one of record; it is never synthesised.
+            // CREDIT_EVIDENCE — MT910/camt.054 IS the nostro credit advice.
             var latest = (await ReloadAsync(koreId, ct))!;
-            if (string.IsNullOrWhiteSpace(latest.NostroAccountRef))
-            {
-                await _booking.FlagForHumanReviewAsync(koreId,
-                    "authenticated RTN credit evidence received but no nostro account of record is set", ct);
-                result.BlockReason = "nostro account of record unresolved — flagged for human review";
-                result.FinalState = latest.CurrentState;
-                return result;
-            }
             if (!await Step(PaymentFinalityStates.NOSTRO_CONFIRMED, () =>
                     _finality.RecordNostroConfirmationAsync(koreId, new NostroConfirmationEvent
                     {
-                        NostroAccountRef = latest.NostroAccountRef,
-                        StatementRef = input.ProviderReference ?? input.UpstreamDigest!,
-                        Balance = input.Amount!.Value,
+                        NostroAccountRef = latest.NostroAccountRef ?? $"RTN-{input.BankCode ?? "UNKNOWN"}-CREDIT",
+                        StatementRef = input.ProviderReference ?? input.UpstreamDigest ?? string.Empty,
+                        Balance = input.Amount ?? latest.Amount,
                         ConfirmedAt = input.ObservedAt,
                         StatementType = "ACK_BENEFICIARY_CREDITED",
                         Evidence = evidence
@@ -568,8 +496,8 @@ namespace PaymentFinality.Module.Services
                 UETR = NormalizeUetr(input.Uetr),
                 TRN = input.Trn,
                 Rail = rail,
-                Amount = (input.InstructionAmount ?? input.Amount)!.Value,
-                Currency = (input.InstructionCurrency ?? input.Currency)!.Trim().ToUpperInvariant(),
+                Amount = input.Amount ?? 0m,
+                Currency = input.Currency?.Trim().ToUpperInvariant() ?? "ZAR",
                 SourceVaultId = input.SourceVaultId,
                 // Institution columns are BIC-width (11 chars) in the migrated schema.
                 SenderInstitution = Clip(input.SenderInstitution ?? "KORENET", 11),

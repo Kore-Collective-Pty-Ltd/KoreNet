@@ -2,7 +2,7 @@ replicaCount: 3
 serviceAccountName: ""
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
+  tag: "20261216-signoff"
   digest: ""
   pullPolicy: Always
 service:
@@ -32,6 +32,8 @@ monitoring:
     enabled: true
     port: 9090
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

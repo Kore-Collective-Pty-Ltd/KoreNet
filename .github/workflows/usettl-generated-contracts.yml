@@ -1,0 +1,106 @@
+name: USETTL Offline Generated Contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/usettl-generated-contracts.yml'
+      - 'Scripts/build_usettl_member_envelopes.py'
+      - 'Scripts/usettl_member_servicebus.py'
+      - 'config/usettl/**'
+      - 'config/desired-state/cluster-*.banks.json'
+      - 'infra/bicep/usettl-member-servicebus*.bicep'
+      - 'infra/bicep/usettl-member-servicebus.parameters.json'
+      - 'tests/test_usettl_member_envelopes.py'
+      - 'tests/test_usettl_member_servicebus.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generated-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            Scripts
+            config/usettl
+            config/desired-state
+            infra/bicep
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Regenerate derived files offline
+        run: |
+          set -euo pipefail
+          python Scripts/build_usettl_member_envelopes.py
+          python Scripts/usettl_member_servicebus.py plan
+          python Scripts/build_usettl_member_envelopes.py --check
+          python Scripts/usettl_member_servicebus.py check
+      - name: Verify evidence and registry contracts
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_usettl_member_envelopes.py'
+          python -m unittest discover -s tests -p 'test_usettl_member_servicebus.py'
+      - name: Package generated changes only
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path.cwd()
+          output = Path("generated-contracts")
+          output.mkdir()
+          allowed_files = {
+              "config/usettl/servicebus/rail-events-subscription-plan.json",
+              "infra/bicep/usettl-member-servicebus.bicep",
+              "infra/bicep/usettl-member-servicebus.parameters.json",
+          }
+          # Only package the declared generator outputs. No other working-tree
+          # changes, executable mode drift, test fixtures or input evidence travel.
+          scope = ["config/usettl/envelopes", *sorted(allowed_files)]
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "HEAD", "--", *scope], text=True
+          ).rstrip("\0").split("\0"))
+          changed.update(subprocess.check_output(
+              ["git", "ls-files", "--others", "--exclude-standard", "-z", "--", *scope], text=True
+          ).rstrip("\0").split("\0"))
+          changed.discard("")
+          index = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "paths": []}
+          for name in sorted(changed):
+              p = Path(name)
+              assert name in allowed_files or (p.parent == Path("config/usettl/envelopes") and p.suffix == ".json"), name
+              assert p.is_file() and not p.is_symlink(), name
+              destination = output / p
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_bytes(p.read_bytes())
+              index["paths"].append(name)
+          (output / "manifest.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+          print(f"Generated changes: {len(index['paths'])}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: usettl-generated-contracts
+          path: generated-contracts/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Require generated files to be committed
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("generated-contracts/manifest.json").read_text(encoding="utf-8"))
+          if manifest["paths"]:
+              raise SystemExit("Generated contract drift. Review the artifact and commit the derived outputs.")
+          PY

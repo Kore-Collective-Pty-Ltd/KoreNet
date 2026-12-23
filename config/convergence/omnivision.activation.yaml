@@ -1,0 +1,13 @@
+generatedAt: '2026-12-11T14:36:30+00:00'
+generatedBy: world-convergence-global-layer — owner-directed 2026-12-11
+activation: OMNIVISION
+state: ENABLED
+planes:
+- fleet-observability
+- payment-pulse
+- corridor-visibility
+- vault-visibility
+- agent-liveness
+- liquidity-visibility
+ingressHeader: 'X-KoreNet-Omnivision: enabled'
+note: Omnivision observability plane — already signalled on the sovereign ingress stack; unified across all convergence participants.

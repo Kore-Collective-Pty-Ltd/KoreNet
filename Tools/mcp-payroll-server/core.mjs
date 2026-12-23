@@ -4,14 +4,21 @@ const MAX = 500;
 const CRM = 'https://crm.korenet.cloud';
 const rosterPath = '/api/v1/payroll/roster/export';
 
-export function createCrmReader({ key, fetchImpl = fetch } = {}) {
+export function createCrmReader({ key, tokenProvider, fetchImpl = fetch } = {}) {
   if (typeof key !== 'string' || !key.trim()) throw Error('CRM_AUTH_REQUIRED');
   return async (path) => {
     if (!/^\/api\/v1\/payroll\/roster\/export\?status=ACTIVE&limit=100&page=[1-5]$/.test(path)
         && !['/api/payroll/config','/api/payroll/benefits/summary'].includes(path)) throw Error('ROUTE_NOT_ALLOWED');
+    const headers = {Accept:'application/json','X-KoreNet-Service-Key':key,'X-API-Key':key,'X-Correlation-Id':randomUUID()};
+    // Entra delegated bearer (connected M365 login) — sent alongside the
+    // service key so the CRM can enforce per-user access level when present.
+    if (tokenProvider) {
+      const token = await tokenProvider();
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
     const r = await fetchImpl(CRM + path, {
       method:'GET', redirect:'error', signal:AbortSignal.timeout(30000),
-      headers:{Accept:'application/json','X-KoreNet-Service-Key':key,'X-API-Key':key,'X-Correlation-Id':randomUUID()}
+      headers
     });
     if (!r.ok) throw Error('CRM_HTTP_' + r.status);
     try { return await r.json(); } catch { throw Error('CRM_INVALID_JSON'); }

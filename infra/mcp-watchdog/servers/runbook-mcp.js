@@ -41,7 +41,37 @@ const APPROVED_RUNBOOKS = [
   },
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
-  { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
+  {
+    id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001',
+    name:'Deutsche USDT 10K ULL to Kraken',
+    description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack). dryRun DEFAULT: preflight-only evidence seal; execute requires execute=true + dryRun=false + approvedExecution=true.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-DEUTSCHE-USDT10K-ULL-KRAKEN-001',
+    scriptPath:'runbooks/RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001.py',
+    parametersSchema: {
+      type:'object',
+      required:['executionIntentObject'],
+      properties: {
+        executionIntentObject: {
+          type:'object',
+          description:'Execution intent binding: {runbookId, requestedAction} — requestedAction must be TRANSFER_USDT10K_DEUTSCHE_VAULT_TO_KRAKEN_VIA_ULL',
+          required:['runbookId','requestedAction'],
+          properties: {
+            runbookId: { type:'string', const:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001' },
+            requestedAction: { type:'string', const:'TRANSFER_USDT10K_DEUTSCHE_VAULT_TO_KRAKEN_VIA_ULL' },
+          },
+        },
+        dryRun: { type:'boolean', description:'DEFAULT true — read-only preflight + sealed evidence pack; never submits draw/bridge/withdrawal', default:true },
+        execute: { type:'boolean', description:'Live execution request — ALSO requires dryRun:false and approvedExecution:true', default:false },
+        approvedExecution: { type:'boolean', description:'Fail-gate: must be true for production transfer', default:false },
+        operatorId: { type:'string', description:'UPN or fleet operator id' },
+        krakenWithdrawalKey: { type:'string', description:'Kraken pre-approved withdrawal key LABEL (never secret material) — must match config/vaults/kraken-vault-pairing.yaml', default:'Ak' },
+        koreId: { type:'string', description:'Optional pre-assigned Kore transaction identifier' },
+        uetr: { type:'string', description:'Optional UUIDv4 lowercase UETR for cross-rail evidence' },
+      },
+    },
+  },
   {
     id:'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612',
     name:'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',

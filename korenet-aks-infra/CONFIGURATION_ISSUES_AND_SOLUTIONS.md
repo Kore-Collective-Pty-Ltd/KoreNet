@@ -88,7 +88,7 @@ data:
   appsettings.Production.json: |
     {
       "ConnectionStrings": {
-        "FabricDb": "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=AT8rjmsuJI"
+        "FabricDb": "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=<redacted:rotate>"
       },
       "Redis": {
         "Host": "redis-master.default.svc.cluster.local",
@@ -187,7 +187,7 @@ Document all findings, root causes, and solutions for future reference and produ
 - ✅ Redis (from Terraform) - `redis-master.default.svc.cluster.local:6379`
 - ✅ PostgreSQL - `postgresql.default.svc.cluster.local:5432`
   - Database: `korenet_fabric`
-  - Credentials: `postgres / AT8rjmsuJI`
+  - Credentials: `postgres / <redacted:rotate>`
 - ✅ NGINX Ingress Controller - External IP: TBD
 - ✅ ACR Authentication - `acr-secret` configured
 
@@ -303,7 +303,7 @@ livenessProbe:
 // Check for environment variable first
 var dbConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb") 
     ?? builder.Configuration.GetConnectionString("FabricDb")
-    ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres";
+    ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=<redacted:rotate>";
 ```
 
 ### 2. Configuration Management
