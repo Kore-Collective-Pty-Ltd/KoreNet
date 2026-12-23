@@ -4360,7 +4360,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: true,
     directExecutionSupported: false,
     risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-investec-za-payment-test-001.yaml',
+    specPath: 'config/runbooks/RB-INVESTEC-ZA-PAYMENT-TEST-001.yaml',
     registrationStatus: 'PENDING_IMPLEMENTATION',
     implementationStatus: 'PENDING',
     note: 'REGISTRATION-ONLY. investec-client-id/-client-secret/-api-key are present and distinct (not placeholders) but a live read-only OAuth token request returned HTTP 401 (production) and HTTP 500 (sandbox) on 2026-08-16. Separately, InvestecOpenBankingService.InitiatePaymentAsync currently targets the same-owner transfermultiple endpoint rather than the paymultiple beneficiary-payment endpoint this third-party payment requires. A ZAR 25,000 test payment carries the full Tier-2 gate.',
