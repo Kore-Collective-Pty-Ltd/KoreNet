@@ -21,6 +21,7 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import os
 import re
 import threading
@@ -61,9 +62,14 @@ def _decode_lick_key(raw: str) -> Optional[bytes]:
     value = (raw or "").strip()
     if not value:
         return None
-    if value.startswith("0x"):
+    hex_value = value[2:] if value.startswith(("0x", "0X")) else value
+    if (
+        hex_value
+        and len(hex_value) % 2 == 0
+        and re.fullmatch(r"[0-9a-fA-F]+", hex_value)
+    ):
         try:
-            return bytes.fromhex(value[2:])
+            return bytes.fromhex(hex_value)
         except ValueError:
             pass
     try:
@@ -72,10 +78,148 @@ def _decode_lick_key(raw: str) -> Optional[bytes]:
         return value.encode("utf-8")
 
 
+def decode_lick_key(raw: str) -> Optional[bytes]:
+    """Decode a LICK key supplied as hex, base64, or raw text."""
+    return _decode_lick_key(raw)
+
+
 def _canonical_json(body: Optional[Dict[str, Any]]) -> str:
     if body is None:
         return ""
     return json.dumps(body, separators=(",", ":"), ensure_ascii=False)
+
+
+class HeartbeatConfigurationError(ValueError):
+    """Raised when a heartbeat cannot be authenticated or identified."""
+
+
+@dataclass(frozen=True)
+class AgentHeartbeatConfig:
+    agent_id: str = ""
+    lick_key: str = ""
+    api_base: str = ""
+    servicebus_connection_string: str = ""
+    servicebus_namespace_fqdn: str = ""
+    servicebus_topic: str = "sentinel-events"
+    interval_seconds: float = 120.0
+    lick_key_vault_secret_name: str = ""
+    keyvault_url: str = ""
+    agent_key: str = ""
+
+    @classmethod
+    def from_environment(
+        cls, env: Optional[Mapping[str, str]] = None
+    ) -> "AgentHeartbeatConfig":
+        values = dict(env if env is not None else os.environ)
+        agent_key = _first_env(
+            values, "FLEET_AGENT_KEY", "AGENT_KEY", "KORENET_AGENT_KEY"
+        )
+        agent_id = _first_env(
+            values,
+            "FLEET_AGENT_ID",
+            "AGENT_BOT_ID",
+            "KORENET_AGENT_ID",
+            default=agent_key,
+        )
+        agent_key = agent_key or agent_id
+        suffix = _agent_env_suffix(agent_key)
+        lick_key = _first_env(
+            values,
+            f"LICK_KEY_{suffix}",
+            f"AGENT_LICK_HMAC_KEY_{suffix}",
+            "AGENT_LICK_HMAC_KEY",
+            "KORE_LICK_HMAC_KEY",
+            "LICK_HMAC_KEY",
+            "LICK__HmacKey",
+        )
+        return cls(
+            agent_id=agent_id,
+            lick_key=lick_key,
+            api_base=_first_env(
+                values,
+                "KORENET_API_BASE",
+                "FLEET_API_BASE_URL",
+                "KORENET_API_URL",
+                default="http://fastapi:8080",
+            ).rstrip("/"),
+            servicebus_connection_string=_first_env(
+                values,
+                "FLEET_HEARTBEAT_SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICEBUS_BOND_CONNECTION_STRING",
+                "SERVICEBUS_CONNECTION_STRING",
+                "Fleet__ServiceBusConnectionString",
+                "AZURE_SERVICEBUS_CONNECTION_STRING",
+                "AZURE_SERVICE_BUS_CONNECTION_STRING",
+                "SERVICE_BUS_CONNECTION_STRING",
+                "KORENET_SERVICEBUS_CONNECTION",
+            ),
+            servicebus_namespace_fqdn=_first_env(
+                values,
+                "Fleet__ServiceBusNamespaceFqdn",
+                "SERVICE_BUS_NAMESPACE_FQDN",
+                "AZURE_SERVICEBUS_FQDN",
+            ),
+            servicebus_topic=_first_env(
+                values, "Fleet__HeartbeatTopic", default="sentinel-events"
+            ),
+            interval_seconds=float(
+                _first_env(
+                    values, "AGENT_SELF_HEARTBEAT_INTERVAL_SECONDS", default="120"
+                )
+            ),
+            lick_key_vault_secret_name=_first_env(
+                values, "FLEET_LICK_KEYVAULT_SECRET_NAME"
+            ),
+            keyvault_url=_first_env(values, "AZURE_KEYVAULT_URL"),
+            agent_key=agent_key,
+        )
+
+    def validate(self) -> None:
+        if not self.agent_id.strip():
+            raise HeartbeatConfigurationError("FLEET_AGENT_ID is required")
+        if not decode_lick_key(self.lick_key) and not (
+            self.lick_key_vault_secret_name and self.keyvault_url
+        ):
+            raise HeartbeatConfigurationError(
+                "A LICK key or Key Vault secret reference is required"
+            )
+        if not math.isfinite(self.interval_seconds) or self.interval_seconds <= 0:
+            raise HeartbeatConfigurationError(
+                "AGENT_SELF_HEARTBEAT_INTERVAL_SECONDS must be positive"
+            )
+
+
+def heartbeat_envelope(
+    config: AgentHeartbeatConfig, correlation_id: str
+) -> Dict[str, Any]:
+    if not config.agent_id.strip():
+        raise HeartbeatConfigurationError("FLEET_AGENT_ID is required")
+    return {
+        "agentId": config.agent_id,
+        "publisherAgentId": config.agent_id,
+        "source": f"agent-self:{config.agent_id}",
+        "errorCount": 0,
+        "currentLoad": 0.05,
+        "reportedAt": _utcnow_iso(),
+        "correlationId": correlation_id,
+    }
+
+
+def lick_headers_for_empty_body(
+    lick_key: str, agent_id: str, *, timestamp: Optional[int] = None
+) -> Dict[str, str]:
+    key_bytes = decode_lick_key(lick_key)
+    if not key_bytes:
+        return {}
+    timestamp_text = str(int(time.time()) if timestamp is None else timestamp)
+    signature = hmac.new(
+        key_bytes, f"\n{timestamp_text}".encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {
+        "x-lick-sig": signature,
+        "x-lick-ts": timestamp_text,
+        "x-lick-agent": agent_id,
+    }
 
 
 @dataclass(frozen=True)
@@ -99,6 +243,48 @@ class AgentSelfHeartbeatConfig:
     lick_key_scope: str
     error_count: int = 0
     current_load: float = 0.05
+
+
+@dataclass(frozen=True)
+class HeartbeatEmitResult:
+    succeeded: bool
+    http_error: Optional[str] = None
+    bus_error: Optional[str] = None
+
+
+def emit_once(config: AgentHeartbeatConfig) -> HeartbeatEmitResult:
+    """Emit using the shared dual-plane implementation for the adapter API."""
+    config.validate()
+    lick_key = decode_lick_key(config.lick_key)
+    if not lick_key:
+        raise HeartbeatConfigurationError(
+            "The configured LICK key is not hydrated; refusing an unsigned heartbeat"
+        )
+    agent_key = config.agent_key or config.agent_id
+    runtime_config = AgentSelfHeartbeatConfig(
+        enabled=True,
+        identity=AgentHeartbeatIdentity(
+            agent_key=agent_key,
+            agent_id=config.agent_id,
+            display_name=config.agent_id,
+        ),
+        api_base_url=config.api_base,
+        service_bus_namespace_fqdn=config.servicebus_namespace_fqdn,
+        service_bus_connection_string=config.servicebus_connection_string,
+        service_bus_topic=config.servicebus_topic,
+        interval_seconds=config.interval_seconds,
+        lick_key=lick_key,
+        lick_key_scope="agent",
+    )
+    result = AgentSelfHeartbeatEmitter(runtime_config).emit_once()
+    http = result["http"]
+    bus = result["bus"]
+    attempted = [plane for plane in (http, bus) if plane["attempted"]]
+    return HeartbeatEmitResult(
+        succeeded=bool(attempted) and all(plane["ok"] for plane in attempted),
+        http_error=http.get("error") if not http["ok"] else None,
+        bus_error=bus.get("error") if bus["attempted"] and not bus["ok"] else None,
+    )
 
 
 class AgentSelfHeartbeatEmitter:
@@ -198,11 +384,15 @@ class AgentSelfHeartbeatEmitter:
             return {}
         canonical = _canonical_json(body)
         timestamp = str(int(time.time()))
-        signature = hmac.new(
-            self.config.lick_key,
-            f"{canonical}\n{timestamp}".encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest().lower()
+        signature = (
+            hmac.new(
+                self.config.lick_key,
+                f"{canonical}\n{timestamp}".encode("utf-8"),
+                hashlib.sha256,
+            )
+            .hexdigest()
+            .lower()
+        )
         nonce = uuid.uuid4().hex
         return {
             "x-lick-ts": timestamp,
@@ -228,18 +418,32 @@ class AgentSelfHeartbeatEmitter:
             "X-Publisher-Agent-Id": self.config.identity.agent_id,
         }
         headers.update(self._lick_headers(body))
-        request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        request = urllib.request.Request(
+            url, data=payload, headers=headers, method="POST"
+        )
         try:
             with urllib.request.urlopen(request, timeout=10) as response:
                 response.read()
-                return {"attempted": True, "ok": 200 <= response.status < 300, "status": response.status}
+                return {
+                    "attempted": True,
+                    "ok": 200 <= response.status < 300,
+                    "status": response.status,
+                }
         except urllib.error.HTTPError as exc:
-            return {"attempted": True, "ok": False, "status": exc.code, "error": exc.reason}
+            return {
+                "attempted": True,
+                "ok": False,
+                "status": exc.code,
+                "error": exc.reason,
+            }
         except Exception as exc:  # noqa: BLE001 - telemetry must not harm host service
             return {"attempted": True, "ok": False, "status": 0, "error": str(exc)}
 
     def _bus_configured(self) -> bool:
-        return bool(self.config.service_bus_namespace_fqdn or self.config.service_bus_connection_string)
+        return bool(
+            self.config.service_bus_namespace_fqdn
+            or self.config.service_bus_connection_string
+        )
 
     def _get_bus_sender(self) -> Any:
         if self._bus_failed:
@@ -315,7 +519,9 @@ class AgentSelfHeartbeatEmitter:
         self.log.info(json.dumps(record, separators=(",", ":"), default=str))
 
 
-def _load_manifest_identity(path: Path, fallback_key: str) -> Optional[AgentHeartbeatIdentity]:
+def _load_manifest_identity(
+    path: Path, fallback_key: str
+) -> Optional[AgentHeartbeatIdentity]:
     try:
         if path.is_dir():
             path = path / "manifest.json"
@@ -331,7 +537,9 @@ def _load_manifest_identity(path: Path, fallback_key: str) -> Optional[AgentHear
             name_doc = doc.get("name") or {}
             display = ""
             if isinstance(name_doc, dict):
-                display = str(name_doc.get("short") or name_doc.get("full") or "").strip()
+                display = str(
+                    name_doc.get("short") or name_doc.get("full") or ""
+                ).strip()
             elif isinstance(name_doc, str):
                 display = name_doc.strip()
             if agent_id:
@@ -358,7 +566,9 @@ def _load_manifest_identity(path: Path, fallback_key: str) -> Optional[AgentHear
     return None
 
 
-def resolve_identity(service_name: str, env: Mapping[str, str]) -> AgentHeartbeatIdentity:
+def resolve_identity(
+    service_name: str, env: Mapping[str, str]
+) -> AgentHeartbeatIdentity:
     agent_key = _first_env(
         env,
         "FLEET_AGENT_KEY",
@@ -391,7 +601,9 @@ def resolve_identity(service_name: str, env: Mapping[str, str]) -> AgentHeartbea
         default=agent_key,
     )
     display_name = _first_env(env, "FLEET_AGENT_DISPLAY_NAME", default=agent_key)
-    return AgentHeartbeatIdentity(agent_key=agent_key, agent_id=agent_id, display_name=display_name)
+    return AgentHeartbeatIdentity(
+        agent_key=agent_key, agent_id=agent_id, display_name=display_name
+    )
 
 
 def load_config_from_env(
@@ -443,8 +655,12 @@ def load_config_from_env(
             "SERVICE_BUS_CONNECTION_STRING",
             "KORENET_SERVICEBUS_CONNECTION",
         ),
-        service_bus_topic=_first_env(values, "Fleet__HeartbeatTopic", default="sentinel-events"),
-        interval_seconds=float(_first_env(values, "AGENT_SELF_HEARTBEAT_INTERVAL_SECONDS", default="120")),
+        service_bus_topic=_first_env(
+            values, "Fleet__HeartbeatTopic", default="sentinel-events"
+        ),
+        interval_seconds=float(
+            _first_env(values, "AGENT_SELF_HEARTBEAT_INTERVAL_SECONDS", default="120")
+        ),
         lick_key=_decode_lick_key(per_agent_key),
         lick_key_scope=key_scope if per_agent_key else "missing",
     )
