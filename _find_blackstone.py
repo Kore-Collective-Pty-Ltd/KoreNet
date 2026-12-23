@@ -16,11 +16,13 @@ def main():
     c = connect()
     try:
         # check if beneficiaries table has blackstone
-        tabs = c.fetch("""
+        tabs = c.fetch(
+            """
             SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES
             WHERE TABLE_SCHEMA='fabric' AND TABLE_TYPE='BASE TABLE'
             ORDER BY TABLE_NAME
-        """)
+        """
+        )
         for t in tabs:
             tn = t["table_name"]
             try:

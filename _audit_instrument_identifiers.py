@@ -80,14 +80,16 @@ def run() -> None:
     # KORENET_SQL_CONNECTION_STRING and fails closed when it is unset.
     conn = connect()
     try:
-        rows = conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT instrument_id, name, instrument_type, currency,
                    isin, cusip, cins, euroclear_isin, clearstream_isin,
                    status, is_globally_searchable
             FROM [crm].[crm_instruments]
             WHERE COALESCE(is_archived, 0) = 0
             ORDER BY instrument_type, created_at DESC
-            """)
+            """
+        )
     finally:
         conn.close()
 

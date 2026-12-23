@@ -11,12 +11,14 @@ def main():
     c = connect()
     try:
         # columns
-        cols = c.fetch("""
+        cols = c.fetch(
+            """
             SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type,
                    CHARACTER_MAXIMUM_LENGTH AS character_maximum_length, COLUMN_DEFAULT AS column_default
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA='crm' AND TABLE_NAME='crm_beneficiaries' ORDER BY ORDINAL_POSITION
-        """)
+        """
+        )
         print("=== crm_beneficiaries columns ===")
         for r in cols:
             print(f"  {r['column_name']:35s} {r['data_type']}")
@@ -28,10 +30,12 @@ def main():
         for r in rows:
             print(dict(r))
         # crm_instruments columns
-        icols = c.fetch("""
+        icols = c.fetch(
+            """
             SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA='crm' AND TABLE_NAME='crm_instruments' ORDER BY ORDINAL_POSITION
-        """)
+        """
+        )
         print("\n=== crm_instruments columns ===")
         for r in icols:
             print(f"  {r['column_name']:35s} {r['data_type']}")

@@ -36,12 +36,14 @@ def main():
     conn = connect()
     try:
         print('=== fabric."Vaults" COLUMNS ===')
-        rows = conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, IS_NULLABLE AS is_nullable
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA='fabric' AND TABLE_NAME='Vaults'
             ORDER BY ORDINAL_POSITION
-        """)
+        """
+        )
         for r in rows:
             print(
                 f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}"
@@ -49,12 +51,14 @@ def main():
 
         print()
         print("=== korenet.vaults COLUMNS ===")
-        rows = conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, IS_NULLABLE AS is_nullable
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA='korenet' AND TABLE_NAME='vaults'
             ORDER BY ORDINAL_POSITION
-        """)
+        """
+        )
         for r in rows:
             print(
                 f"  {r['column_name']:40s} {r['data_type']:30s} nullable={r['is_nullable']}"

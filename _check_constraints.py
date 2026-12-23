@@ -13,12 +13,14 @@ def f():
     cc = fc  # single Azure SQL database (schemas fabric + crm)
     try:
         # bond_records: check updated_at, lloyds columns
-        rows = fc.fetch("""
+        rows = fc.fetch(
+            """
             SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, COLUMN_DEFAULT AS column_default
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_NAME='bond_records' AND TABLE_SCHEMA='fabric'
             ORDER BY ORDINAL_POSITION
-        """)
+        """
+        )
         print("=== bond_records columns ===")
         for r in rows:
             print(
@@ -27,27 +29,31 @@ def f():
 
         # crm_beneficiaries: check unique constraints
         print("\n=== crm_beneficiaries unique constraints ===")
-        urows = cc.fetch("""
+        urows = cc.fetch(
+            """
             SELECT tc.CONSTRAINT_NAME AS constraint_name, kcu.COLUMN_NAME AS column_name
             FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
             JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu
               ON tc.CONSTRAINT_NAME=kcu.CONSTRAINT_NAME AND tc.CONSTRAINT_SCHEMA=kcu.CONSTRAINT_SCHEMA
             WHERE tc.TABLE_SCHEMA='crm' AND tc.TABLE_NAME='crm_beneficiaries'
               AND tc.CONSTRAINT_TYPE IN ('UNIQUE','PRIMARY KEY')
-        """)
+        """
+        )
         for r in urows:
             print(f"  {r['constraint_name']:40s} {r['column_name']}")
 
         # crm_instruments: check unique constraints
         print("\n=== crm_instruments unique constraints ===")
-        irows = cc.fetch("""
+        irows = cc.fetch(
+            """
             SELECT tc.CONSTRAINT_NAME AS constraint_name, kcu.COLUMN_NAME AS column_name
             FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
             JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu
               ON tc.CONSTRAINT_NAME=kcu.CONSTRAINT_NAME AND tc.CONSTRAINT_SCHEMA=kcu.CONSTRAINT_SCHEMA
             WHERE tc.TABLE_SCHEMA='crm' AND tc.TABLE_NAME='crm_instruments'
               AND tc.CONSTRAINT_TYPE IN ('UNIQUE','PRIMARY KEY')
-        """)
+        """
+        )
         for r in irows:
             print(f"  {r['constraint_name']:40s} {r['column_name']}")
     finally:

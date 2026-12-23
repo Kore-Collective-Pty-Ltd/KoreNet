@@ -254,7 +254,8 @@ def _bank_for_pairing(bank_name: str, jurisdiction: str) -> str | None:
 
 
 def _load_zar_vaults(cur) -> list[dict]:
-    cur.execute("""SELECT "Id", "Balance", "VaultType", "Currency", "VaultName",
+    cur.execute(
+        """SELECT "Id", "Balance", "VaultType", "Currency", "VaultName",
                   "OwnerId", "Custodian", "Jurisdiction",
                   "RegulatoryComplianceLevel", "MultiSigThreshold",
                   "DailyLimit", "WeeklyLimit", "PerTxLimit",
@@ -262,7 +263,8 @@ def _load_zar_vaults(cur) -> list[dict]:
                   "EnableInfinityFeatures", "EnableDrawdownManagement",
                   "EnableImmediateSettlement", "IntegrationTags",
                   "AuthorizedSigners", "PairedWallets", "IssuedCards"
-           FROM [fabric].[Vaults]""")
+           FROM [fabric].[Vaults]"""
+    )
     cols = [d[0] for d in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
@@ -271,12 +273,14 @@ def _load_sa_pairings(cur) -> list[dict]:
     """Return BankAccountPairings rows that look like SA private-client /
     corporate pairings (jurisdiction = SOUTH_AFRICA OR bank is a recognised
     SA bank)."""
-    cur.execute("""SELECT "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",
+    cur.execute(
+        """SELECT "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",
                   "IBAN", "AccountNumber", "AuthorizedSigners", "Jurisdiction",
                   "IsActive", "CreatedAt", "LastModified",
                   "IsGlobalCollateralAccount", "IsNostroAccount",
                   "IsInfinityAccount"
-           FROM [fabric].[BankAccountPairings]""")
+           FROM [fabric].[BankAccountPairings]"""
+    )
     cols = [d[0] for d in cur.description]
     out: list[dict] = []
     for r in cur.fetchall():

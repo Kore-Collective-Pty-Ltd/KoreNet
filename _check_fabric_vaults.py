@@ -17,7 +17,8 @@ def main():
     conn = connect()
     try:
         print("=== ALL TABLES IN THE AZURE SQL DATABASE ===")
-        rows = conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT s.name AS schemaname, t.name AS tablename,
                    CAST(CAST(COALESCE(SUM(a.total_pages), 0) * 8 AS BIGINT) AS NVARCHAR(32)) + N' kB' AS size
             FROM sys.tables t
@@ -26,7 +27,8 @@ def main():
             LEFT JOIN sys.allocation_units a ON a.container_id = p.partition_id
             GROUP BY s.name, t.name
             ORDER BY s.name, t.name
-        """)
+        """
+        )
         for r in rows:
             print(f"  {r['schemaname']}.{r['tablename']:50s}  {r['size']}")
 
@@ -69,12 +71,14 @@ def main():
 
         print()
         print("=== bond_records COUNTS BY STATUS/TYPE ===")
-        rows = conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT bond_type, status, is_active, COUNT(*) as cnt
             FROM [fabric].[bond_records]
             GROUP BY bond_type, status, is_active
             ORDER BY cnt DESC
-        """)
+        """
+        )
         for r in rows:
             print(
                 f"  type={r['bond_type']} status={r['status']} active={r['is_active']} cnt={r['cnt']}"

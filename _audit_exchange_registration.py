@@ -20,7 +20,8 @@ def main():
     print("=== INSTRUMENT REGISTRATION AUDIT ===\n")
 
     # 1. Overall counts by type
-    rows = conn.fetch("""
+    rows = conn.fetch(
+        """
         SELECT instrument_type, COUNT(*) AS n,
                SUM(CASE WHEN isin IS NOT NULL AND isin != '' THEN 1 ELSE 0 END) AS has_isin,
                SUM(CASE WHEN cusip IS NOT NULL AND cusip != '' THEN 1 ELSE 0 END) AS has_cusip,
@@ -35,7 +36,8 @@ def main():
         FROM [crm].[crm_instruments]
         GROUP BY instrument_type
         ORDER BY n DESC
-    """)
+    """
+    )
     print(
         f"{'TYPE':<30} {'COUNT':>6} {'ISIN':>5} {'CUSIP':>6} {'CINS':>5} {'OKX':>4} {'EUR':>4} {'CLR':>4} {'BBG':>5} {'SC':>4} {'TOK':>4} {'LNKD':>5}"
     )
@@ -47,7 +49,8 @@ def main():
 
     # 2. Bonds specifically — full exchange check
     print("\n\n=== BOND EXCHANGE REGISTRATIONS (35 expected) ===\n")
-    bonds = conn.fetch("""
+    bonds = conn.fetch(
+        """
         SELECT instrument_id, instrument_type, isin, cusip, cins,
                okx_trading_symbol, euroclear_isin, clearstream_isin,
                bloomberg_ticker, bloomberg_id, smart_contract_address,
@@ -55,7 +58,8 @@ def main():
         FROM [crm].[crm_instruments]
         WHERE isin IS NOT NULL AND isin != ''
         ORDER BY instrument_type, instrument_id
-    """)
+    """
+    )
     print(
         f"{'INSTRUMENT_ID':<45} {'TYPE':<25} {'ISIN':<15} {'CUSIP':<12} {'OKX':<10} {'EUR':<5} {'CLR':<5} {'BBG':<5} {'SC':<5} {'TOK'}"
     )
@@ -73,7 +77,8 @@ def main():
 
     # 3. Vault instrument type breakdown
     print("\n\n=== VAULT INSTRUMENT BREAKDOWN ===\n")
-    vrows = conn.fetch("""
+    vrows = conn.fetch(
+        """
         SELECT TOP (30) instrument_type, currency, COUNT(*) AS n,
                SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active,
                SUM(CASE WHEN status='LOCKED' THEN 1 ELSE 0 END) AS locked,
@@ -83,7 +88,8 @@ def main():
         WHERE instrument_id LIKE 'VAULT-%'
         GROUP BY instrument_type, currency
         ORDER BY n DESC
-    """)
+    """
+    )
     print(
         f"{'TYPE':<25} {'CCY':<6} {'COUNT':>6} {'ACTIVE':>7} {'LOCKED':>7} {'LINKED':>7} {'TOTAL VALUE':>20}"
     )
@@ -96,7 +102,8 @@ def main():
 
     # 4b. Status breakdown — catch any non-standard statuses
     print("\n\n=== STATUS BREAKDOWN ===\n")
-    sstatus = conn.fetch("""
+    sstatus = conn.fetch(
+        """
         SELECT COALESCE(i.status, 'NULL') AS status, COUNT(*) AS n,
                (SELECT STRING_AGG(CAST(x.instrument_type AS NVARCHAR(MAX)), '|')
                        WITHIN GROUP (ORDER BY x.instrument_type)
@@ -106,7 +113,8 @@ def main():
         FROM [crm].[crm_instruments] i
         GROUP BY i.status
         ORDER BY n DESC
-    """)
+    """
+    )
     print(f"{'STATUS':<20} {'COUNT':>6}  TYPES")
     print("-" * 80)
     for r in sstatus:
@@ -118,7 +126,8 @@ def main():
 
     # 4. Grand summary
     print("\n\n=== GRAND SUMMARY ===\n")
-    s = conn.fetchrow("""
+    s = conn.fetchrow(
+        """
         SELECT
             COUNT(*) AS total,
             SUM(CASE WHEN beneficiary_id IS NOT NULL THEN 1 ELSE 0 END) AS linked,
@@ -136,7 +145,8 @@ def main():
             SUM(CASE WHEN status = 'LOCKED' THEN 1 ELSE 0 END) AS locked,
             SUM(CASE WHEN status = 'MATURED' THEN 1 ELSE 0 END) AS matured
         FROM [crm].[crm_instruments]
-    """)
+    """
+    )
     print(f"Total instruments         : {s['total']}")
     print(f"Linked to beneficiary     : {s['linked']}")
     print(f"With ISIN                 : {s['has_isin']}")
