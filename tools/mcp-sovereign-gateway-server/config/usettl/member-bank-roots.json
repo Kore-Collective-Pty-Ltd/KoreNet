@@ -1,5 +1,5 @@
 {
- "generatedFrom": "usettl.json members (signed-manifest only)",
+ "generatedFrom": "usettl.json members (mixed signed/unsigned evidence; see per-member evidence)",
  "members": [
   {
    "bankNodeId": "abn-amro",
@@ -700,6 +700,20 @@
     "RTGS"
    ],
    "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "peoples-bank-china",
+   "bic": "PBOCCNBJ",
+   "bankName": "People's Bank of China",
+   "jurisdiction": "CN",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "unsigned-manifest",
+   "evidenceNote": "Owner-directed registry admission 2026-12-23; pairing manifest has no bank signature artifact and no bank-side confirmation is evidenced."
   },
   {
    "bankNodeId": "pnc",
