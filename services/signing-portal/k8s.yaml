@@ -91,6 +91,10 @@ spec:
           value: "https://koreconfigsa.vault.azure.net"
         - name: QUORUM_SIGNATURE_REGISTRY
           value: "/data/quorum-signatures"
+        # Signing-site administrators (owner designation): appended to the
+        # built-in superadmin list; grants admin/superadmin/portal_admin roles.
+        - name: AUTH_SUPERADMIN_EXTRA_EMAILS
+          value: "guy@korenet.cloud,millicent@korenet.cloud"
         # Interchangeable sign-in identities canonicalised to one KoreNet
         # address so envelope party matching treats them as one person.
         - name: AUTH_EMAIL_ALIASES
