@@ -261,7 +261,7 @@ def create_block(data: Dict[str, Any]) -> Dict[str, Any]:
     previous_block = get_block(block_count - 1) if block_count > 0 else None
     previous_hash = previous_block["hash"] if previous_block else "0" * 64
     block_index = block_count
-    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat()
     
     block_data = {
         "index": block_index,
@@ -330,7 +330,7 @@ async def anchor_transaction(request: AnchorRequest):
             "beneficiary": request.beneficiary,
             "metadata": request.metadata or {},
             "artifacts": request.artifacts or [],
-            "anchoredAt": datetime.now(timezone.utc).isoformat() + "Z"
+            "anchoredAt": datetime.now(timezone.utc).isoformat()
         }
         
         # Create block with anchor data
@@ -431,7 +431,7 @@ async def broadcast_anchor(request: BroadcastRequest):
             "anchorResolved": anchor_found is not None,
             "anchorHash": (anchor_found or {}).get("anchorHash"),
             "broadcasts": broadcast_results,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "evidence_basis": (
                 "Request recorded only. korechain-api holds no RPC or gateway client for "
                 "any target network, so no transmission, confirmation or network "
@@ -491,7 +491,7 @@ async def chain_status():
         "validatorCount": None,
         "peerCount": None,
         "finalizedHeight": None,
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "evidence_basis": (
             "blockHeight/totalAnchors are counted from the active storage backend and "
             "redisConnected comes from a live PING. validatorCount, peerCount and "
@@ -529,7 +529,7 @@ async def validate_integrity():
         "failureReason": failure_reason,
         "blockHeight": get_block_count(),
         "storage": storage_state(),
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "evidence_basis": (
             "Every block read from the active storage backend had its SHA-256 digest "
             "recomputed from its body and its previousHash compared to the preceding "
@@ -554,7 +554,7 @@ async def add_audit_event(request: AuditEventRequest):
             "description": request.description,
             "status": request.status,
             "metadata": request.metadata or {},
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         block = create_block(audit_event)
