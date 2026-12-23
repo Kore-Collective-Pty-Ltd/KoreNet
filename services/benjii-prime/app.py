@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import queue
 import re
 import sys
 import threading
@@ -105,16 +106,11 @@ def _init_bus() -> None:
 _init_bus()
 
 
-def _event_sink(event: Dict[str, Any]) -> None:
-    """Authoritative event emission: structured JSON to stdout (never raises).
+_EVENT_FANOUT_QUEUE: "queue.Queue[Dict[str, Any]]" = queue.Queue(maxsize=2048)
 
-    Logging is the always-available durable record satisfying NO_EVENT_NO_ACTION
-    so the action may proceed; when configured, the event is additionally
-    published to the Azure Service Bus EVENT_SYSTEM (best-effort).
-    """
-    _log.info(
-        json.dumps({"korenet_event": event, "service": SERVICE, "version": VERSION})
-    )
+
+def _publish_event_fanout(event: Dict[str, Any]) -> None:
+    """Synchronous fan-out implementation used only by the background worker."""
     if _sb_sender is not None:
         try:
             from azure.servicebus import ServiceBusMessage
@@ -169,6 +165,57 @@ def _event_sink(event: Dict[str, Any]) -> None:
             )
         except Exception:  # noqa: BLE001 - best-effort operational alert
             pass
+
+
+def _event_fanout_worker() -> None:
+    while True:
+        event = _EVENT_FANOUT_QUEUE.get()
+        try:
+            _publish_event_fanout(event)
+        except Exception as exc:  # noqa: BLE001 - the worker must never die silently
+            _log.warning(
+                json.dumps(
+                    {
+                        "korenet_event": {
+                            "eventType": "benjii.fanout.worker_failed",
+                            "reason": str(exc),
+                        },
+                        "service": SERVICE,
+                    }
+                )
+            )
+        finally:
+            _EVENT_FANOUT_QUEUE.task_done()
+
+
+threading.Thread(target=_event_fanout_worker, name="benjii-event-fanout", daemon=True).start()
+
+
+def _event_sink(event: Dict[str, Any]) -> None:
+    """Authoritative event emission: structured JSON to stdout (never raises).
+
+    Logging is the always-available durable record satisfying NO_EVENT_NO_ACTION
+    so the action may proceed. Network fan-out is queued to a single background
+    worker so slow Service Bus/EventGrid/Teams calls cannot stall the requesting
+    control-plane handshake; publication failures remain loud in stdout.
+    """
+    _log.info(
+        json.dumps({"korenet_event": event, "service": SERVICE, "version": VERSION})
+    )
+    try:
+        _EVENT_FANOUT_QUEUE.put_nowait(dict(event))
+    except queue.Full:
+        _log.warning(
+            json.dumps(
+                {
+                    "korenet_event": {
+                        "eventType": "benjii.fanout.queue_full",
+                        "droppedEventType": str(event.get("eventType", "benjii.event")),
+                    },
+                    "service": SERVICE,
+                }
+            )
+        )
 
 
 def _publish_diagnostic(event_type: str, source: str, payload: Dict[str, Any]) -> None:
@@ -310,6 +357,7 @@ _QUEST_OPEN_PATHS = {
     "/api/v1/prime/desks",
     "/api/v1/prime/desk-brief",
     "/api/v1/mesh/records",
+    "/api/v1/mesh/stats",
     "/api/v1/presence",
     "/api/v1/crm",
 }
@@ -910,18 +958,39 @@ def _fabric_mirror(
     """
     if not FABRIC.configured:
         return {"ok": False, "error": "FABRIC_PROXY_URL not configured"}
-    res = FABRIC.execute(
-        entity, "upsert", payload, correlation_id=correlation_id, required=False
-    )
-    _event_sink(
-        {
-            "eventType": "fabric.mirrored" if res.get("ok") else "fabric.mirror.failed",
-            "entity": entity,
-            "correlationId": correlation_id,
-            **({} if res.get("ok") else {"reason": res.get("error")}),
-        }
-    )
-    return res
+
+    outcome: Dict[str, Any] = {}
+
+    def _do_mirror() -> None:
+        res = FABRIC.execute(
+            entity, "upsert", payload, correlation_id=correlation_id, required=False
+        )
+        outcome["result"] = res
+        _event_sink(
+            {
+                "eventType": "fabric.mirrored" if res.get("ok") else "fabric.mirror.failed",
+                "entity": entity,
+                "correlationId": correlation_id,
+                **({} if res.get("ok") else {"reason": res.get("error")}),
+            }
+        )
+
+    # The mirror is best-effort evidence, never a blocking dependency: run it on
+    # a worker thread and only wait a small budget (healthy in-cluster latency is
+    # milliseconds). If the budget lapses the mirror still completes in the
+    # background and its mirrored/failed event is emitted — the caller is never
+    # stalled by a degraded Fabric plane.
+    budget_ms = int(os.getenv("FABRIC_MIRROR_BUDGET_MS", "2500"))
+    worker = threading.Thread(target=_do_mirror, name="fabric-mirror", daemon=True)
+    worker.start()
+    worker.join(timeout=max(budget_ms, 100) / 1000.0)
+    if "result" in outcome:
+        return outcome["result"]
+    return {
+        "ok": None,
+        "status": "MIRROR_IN_FLIGHT",
+        "note": "mirror completing asynchronously; fabric.mirrored/fabric.mirror.failed event carries the verdict",
+    }
 
 
 # Named, JSON-safe field transforms for the translate endpoint.
@@ -1213,13 +1282,15 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
     return result
 
 
-# ------------------------------------------------ autonomous orchestration (SHADOW)
+# --------------------------------------- autonomous orchestration (LIVE-GATED)
 # Benjii Prime's maximal autonomous-orchestration authority, expressed within
 # MACHINE LAW. This endpoint plans/decomposes an objective across ANY KoreNet
-# domain and returns an executable plan. It is SHADOW-only: read/shadow steps are
-# marked auto-executable; every irreversible/financial (commit) or arming step is
-# emitted as a GATED PROPOSAL (runbookId + exact confirmation phrase + PNR
-# preflight) and is NEVER executed here. No self-issued confirmation; arm != launch.
+# domain and returns an executable plan. Shadow-only posture is retired (owner
+# decision 2026-12-21): read/observe steps are auto-executable live; every
+# irreversible/financial (commit) or arming step is emitted as a GATED PROPOSAL
+# (runbookId + exact confirmation phrase + PNR preflight) and is NEVER executed
+# here — it executes through the governed runbook path once the owner confirms.
+# No self-issued confirmation; arm != launch.
 _READ_VERBS = {
     "read",
     "get",
@@ -1289,7 +1360,7 @@ _ARM_PHRASES = ("go-live", "go live", "live-fire", "live fire")
 
 _AUTONOMY_POLICY = {
     "enabled": True,
-    "mode": "BOUNDED_SHADOW_AUTONOMY",
+    "mode": "BOUNDED_LIVE_GATED_AUTONOMY",
     "autonomousCapabilities": [
         "monitor",
         "observe",
@@ -1372,9 +1443,9 @@ class OrchestrateReq(BaseModel):
 
 @app.post("/api/v1/prime/orchestrate")
 def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
-    """Autonomously plan/orchestrate an objective across KoreNet - SHADOW only.
+    """Autonomously plan/orchestrate an objective across KoreNet - live-gated.
 
-    Read/shadow steps are auto-executable by Benjii Prime; every commit or arm
+    Read/observe steps are auto-executable by Benjii Prime; every commit or arm
     step is returned as a GATED PROPOSAL requiring a human operator's exact
     confirmation phrase and a passing PNR preflight. This endpoint NEVER commits
     or arms and never self-issues a confirmation (MACHINE LAW). arm != launch.
@@ -1415,7 +1486,7 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
                 ]
                 step["note"] = "arm != launch; unattested live-fire is auto-rejected"
         else:
-            step["status"] = "AUTO_EXECUTABLE_SHADOW"
+            step["status"] = "AUTO_EXECUTABLE_LIVE"
             step["autoExecutable"] = True
         plan.append(step)
 
@@ -1423,7 +1494,7 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
     result = {
         "objective": req.objective,
         "correlationId": correlation_id,
-        "mode": "SHADOW",
+        "mode": "LIVE_GATED",
         "planId": plan_id,
         "stepCount": len(plan),
         "gatedStepCount": gated,
@@ -1446,7 +1517,7 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
             "objective": req.objective,
             "stepCount": len(plan),
             "gatedStepCount": gated,
-            "mode": "SHADOW",
+            "mode": "LIVE_GATED",
         }
     )
     result["anchor"] = _anchor(
@@ -2487,13 +2558,17 @@ def runtime_command(req: CommandRequest) -> Dict[str, Any]:
         payload["correlationId"] = req.correlationId
     if req.requestedBy:
         payload["requestedBy"] = req.requestedBy
+    if not _simulations_enabled():
+        cmd = str(payload.get("command") or payload.get("commandClass") or "").strip().upper()
+        if cmd in _SIMULATION_COMMAND_CLASSES:
+            raise _simulation_disabled_error()
     return RUNTIME.handle_command(payload)
 
 
 @app.get("/api/v1/runtime/health")
 def runtime_health() -> Dict[str, Any]:
     """Runtime readiness: environment, safe-mode, break-glass, audit integrity."""
-    return RUNTIME.health()
+    return {**RUNTIME.health(), "simulationsEnabled": _simulations_enabled()}
 
 
 @app.get("/api/v1/runtime/metrics")
@@ -2516,10 +2591,15 @@ def prometheus_metrics() -> Response:
 @app.get("/api/v1/runtime/policy/actions")
 def runtime_policy_actions() -> Dict[str, Any]:
     """The known-action registry (everything else is default-denied)."""
+    known = RUNTIME.policy.known_actions()
+    if not _simulations_enabled():
+        known = [a for a in known if "simulation" not in a]
     return {
         "environment": RUNTIME.policy.environment.value,
         "safeMode": RUNTIME.policy.safe_mode,
-        "knownActions": RUNTIME.policy.known_actions(),
+        "simulationsEnabled": _simulations_enabled(),
+        "liveConnectors": os.getenv("BENJII_LIVE_CONNECTORS", "").strip().lower() in {"1", "true", "yes", "on"},
+        "knownActions": known,
     }
 
 
@@ -2548,9 +2628,39 @@ def runtime_audit(
     }
 
 
+def _simulations_enabled() -> bool:
+    """Production posture: simulations are OFF when explicitly disabled.
+
+    BENJII_SIMULATIONS_ENABLED=false or NO_SIMULATION=true disables both the
+    direct phase endpoint and the simulation command classes. Default is
+    enabled so dev/staging can still rehearse; production overlays disable it.
+    """
+    explicit = os.getenv("BENJII_SIMULATIONS_ENABLED", "").strip().lower()
+    if explicit:
+        return explicit in {"1", "true", "yes", "on"}
+    return os.getenv("NO_SIMULATION", "").strip().lower() not in {"1", "true", "yes", "on"}
+
+
+_SIMULATION_COMMAND_CLASSES = {
+    "RUN_EXTREME_SIMULATION",
+    "RUN_REAL_WORLD",
+    "RUN_FINANCIAL_CLOSE",
+    "RUN_FULL_SIMULATION_SUITE",
+}
+
+
+def _simulation_disabled_error() -> HTTPException:
+    return HTTPException(
+        status_code=403,
+        detail="simulations are disabled in this environment (BENJII_SIMULATIONS_ENABLED=false); production runs live-gated operations only",
+    )
+
+
 @app.post("/api/v1/runtime/simulation/{phase}")
 def runtime_simulation_phase(phase: str) -> Dict[str, Any]:
     """Run a single simulation phase directly (EXTREME_LIMITS/REAL_WORLD_BEHAVIOR/FINANCIAL_CLOSE)."""
+    if not _simulations_enabled():
+        raise _simulation_disabled_error()
     from benjii_runtime_domain import SimulationPhase
 
     try:
