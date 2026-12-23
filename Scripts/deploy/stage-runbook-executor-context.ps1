@@ -706,7 +706,8 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest
     }
     $source = Join-Path $RepoRoot $src
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-        throw "Payload manifest source is not a file: $src"
+        Write-Warning "Payload manifest source missing (skipped, matches build-time skip): $src"
+        continue
     }
     $dest = Join-Path $PayloadRoot $src
     $destParent = Split-Path $dest -Parent
