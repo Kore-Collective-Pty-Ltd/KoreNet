@@ -101,6 +101,38 @@ public class PostingEngine : IPostingEngine
                 return response;
             }
 
+            // Duplicate-posting guard: an exact-key posting (same vault, epoch,
+            // type, amount and external reference) must never land twice. Repair
+            // loops and evidence replays have repeatedly re-credited beneficiary
+            // vaults by reposting the same reference — inflating client balances
+            // with phantom money. Reversals are unaffected (they carry distinct
+            // REV- references). References that are empty cannot be deduped and
+            // skip the guard.
+            if (!string.IsNullOrWhiteSpace(request.ExternalReference))
+            {
+                var duplicate = await _repository.FindPostingByExternalReferenceAsync(
+                    request.VaultId, request.EpochId, request.ExternalReference, ct);
+                if (duplicate != null
+                    && duplicate.Type == (request.Type == LocalPostingType.CREDIT ? FabricPostingType.CREDIT : FabricPostingType.DEBIT)
+                    && duplicate.Amount == request.Amount)
+                {
+                    response.Success = false;
+                    response.Admissibility = LocalPostingAdmissibility.DUPLICATE_REFERENCE;
+                    response.ErrorCode = "DUPLICATE_EXTERNAL_REFERENCE";
+                    response.ErrorMessage =
+                        $"Posting refused: reference '{request.ExternalReference}' already posted to vault {request.VaultId} " +
+                        $"as {duplicate.PostingId} ({duplicate.Type} {duplicate.Amount} {duplicate.Currency} at {duplicate.PostedAtUtc:O}). " +
+                        "Exact-duplicate reposts are never legitimate; use a distinct reference or a reversal.";
+
+                    _logger.LogWarning(
+                        "POSTING: duplicate reference {ExternalReference} refused on vault {VaultId} (original {OriginalPostingId})",
+                        request.ExternalReference, request.VaultId, duplicate.PostingId);
+
+                    await PublishRejectedEvent(request, LocalPostingAdmissibility.DUPLICATE_REFERENCE, response.ErrorMessage);
+                    return response;
+                }
+            }
+
             var admissibilityCheck = await CheckAdmissibilityAsync(new AdmissibilityCheckRequest
             {
                 VaultId = request.VaultId,

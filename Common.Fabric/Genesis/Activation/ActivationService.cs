@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -701,6 +701,16 @@ namespace Common.Fabric.Genesis.Activation
         Task<VaultBalanceSnapshot?> GetBalanceSnapshotAsync(string vaultId, string epochId, CancellationToken ct = default);
         Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, string? currency = null, string? balanceHash = null, CancellationToken ct = default);
         Task<List<VaultPostingEntry>> GetPostingHistoryAsync(string vaultId, string epochId, int limit = 100, CancellationToken ct = default);
+
+        /// <summary>
+        /// Locate an existing posting by exact external-reference key. Used by the
+        /// duplicate-posting guard: repair loops and replays must never repost the
+        /// same reference onto the same vault twice. Default returns null (no-op)
+        /// so legacy implementers remain source-compatible; the production
+        /// PostingVaultRepository overrides with a real query.
+        /// </summary>
+        Task<VaultPostingEntry?> FindPostingByExternalReferenceAsync(string vaultId, string epochId, string externalReference, CancellationToken ct = default)
+            => Task.FromResult<VaultPostingEntry?>(null);
     }
 
     public interface ISentinelObserverRepository
