@@ -3705,6 +3705,8 @@ Scripts/rb_one_kore_blueprint_validate_001.py|Scripts/rb_one_kore_blueprint_vali
 Scripts/rb_owner_settlement_dispatch_001.py|Scripts/rb_owner_settlement_dispatch_001.py
 Scripts/rb_paylockx_site_deploy_001.py|Scripts/rb_paylockx_site_deploy_001.py
 Scripts/rb_payment_reconciliation_image_build_001.py|Scripts/rb_payment_reconciliation_image_build_001.py
+Scripts/rb_payment_response_v14_image_build_001.py|Scripts/rb_payment_response_v14_image_build_001.py
+Scripts/rb_payment_response_v14_rollout_001.py|Scripts/rb_payment_response_v14_rollout_001.py
 Scripts/rb_payroll_bankleg_dispatch_001.py|Scripts/rb_payroll_bankleg_dispatch_001.py
 Scripts/rb_payroll_dual_signoff_batch_001.py|Scripts/rb_payroll_dual_signoff_batch_001.py
 Scripts/rb_payroll_finality_11m_cancel_001.py|Scripts/rb_payroll_finality_11m_cancel_001.py
@@ -4363,6 +4365,8 @@ config/runbooks/RB-PAIRING-COMPLETION-KORE-001.yaml|config/runbooks/RB-PAIRING-C
 config/runbooks/RB-PAYBLOCKX-BACKEND-CUTOVER-001.yaml|config/runbooks/RB-PAYBLOCKX-BACKEND-CUTOVER-001.yaml
 config/runbooks/RB-PAYLOCKX-SITE-DEPLOY-001.yaml|config/runbooks/RB-PAYLOCKX-SITE-DEPLOY-001.yaml
 config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml|config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
+config/runbooks/RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001.yaml|config/runbooks/RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001.yaml
+config/runbooks/RB-PAYMENT-RESPONSE-V14-ROLLOUT-001.yaml|config/runbooks/RB-PAYMENT-RESPONSE-V14-ROLLOUT-001.yaml
 config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml|config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml|config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
 config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml|config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
@@ -4677,6 +4681,7 @@ deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml|deploy/k8s/mcp-run
 deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml|deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml
 deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml|deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
 deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-mssql-rollout.yaml|deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-mssql-rollout.yaml
+deploy/k8s/mcp-runbook-executor/rbac-payment-response-v14-rollout.yaml|deploy/k8s/mcp-runbook-executor/rbac-payment-response-v14-rollout.yaml
 deploy/k8s/mcp-runbook-executor/rbac-ttouch-tenant-onboard.yaml|deploy/k8s/mcp-runbook-executor/rbac-ttouch-tenant-onboard.yaml
 deploy/k8s/mcp-runbook-executor/rbac-tyganpay-tenant-onboard.yaml|deploy/k8s/mcp-runbook-executor/rbac-tyganpay-tenant-onboard.yaml
 deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-deployment-patch.yaml|deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-deployment-patch.yaml
@@ -4887,6 +4892,7 @@ services/korepipeline/k8s.yaml|services/korepipeline/k8s.yaml
 services/koretreasury/k8s.yaml|services/koretreasury/k8s.yaml
 services/payment-confirmation-fabric/k8s.yaml|services/payment-confirmation-fabric/k8s.yaml
 services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql|services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
+services/payment-confirmation-fabric/pcf/migrations/20261223_failed_response_state_domains.sql|services/payment-confirmation-fabric/pcf/migrations/20261223_failed_response_state_domains.sql
 services/search-events/searchevents/pipeline-project-discovery-catalog.json|services/search-events/searchevents/pipeline-project-discovery-catalog.json
 services/shared/benjii_eventbus.py|services/shared/benjii_eventbus.py
 services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.py

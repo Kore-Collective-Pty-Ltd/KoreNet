@@ -46,6 +46,24 @@ public sealed record KoreOpsCommsSendResult(
     string? MessageId,
     string? Detail)
 {
+    /// <summary>Delivery surface which produced the receipt (MicrosoftGraph or BotConnector).</summary>
+    public string? DeliveryProvider { get; init; }
+
+    /// <summary>Provider message/activity id returned by the accepted delivery call.</summary>
+    public string? DeliveryReceiptId { get; init; }
+
+    /// <summary>Machine receipt state. GRAPH_ACCEPTED means Graph returned a message resource.</summary>
+    public string? DeliveryReceiptStatus { get; init; }
+
+    /// <summary>UTC timestamp supplied by Graph/Teams for the accepted message, when present.</summary>
+    public string? DeliveryReceiptTimestampUtc { get; init; }
+
+    /// <summary>Teams web URL for the delivered message, when the provider returns it.</summary>
+    public string? DeliveryReceiptWebUrl { get; init; }
+
+    /// <summary>Graph/Connector request id or client-request-id correlated with the delivery call.</summary>
+    public string? DeliveryRequestId { get; init; }
+
     public static KoreOpsCommsSendResult Success(int statusCode, string? messageId) =>
         new(true, statusCode, messageId, null);
 

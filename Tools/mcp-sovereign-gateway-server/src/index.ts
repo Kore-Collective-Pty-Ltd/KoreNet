@@ -39,7 +39,6 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
-import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,7 +52,7 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import { requireDeskPassport } from './nodeDeskPassport.js';
+import { callerContext, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
 import { nativeCrossingArgs } from './nativePolicy.js';
 import {
   appendNodeDeskAudit,
@@ -178,9 +177,6 @@ async function entraTokenClaims(token: string): Promise<Record<string, unknown> 
 
 // Per-request caller identity — the bearer identifies the INSTALLATION,
 // the Entra token identifies the PERSON. Provenance stamps which it got.
-type CallerIdentity = { authenticatedPrincipal: string; authenticationMethod: 'entra-oauth' | 'shared-bearer' | 'none' };
-const callerContext = new AsyncLocalStorage<CallerIdentity>();
-
 function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdentity {
   const upn = String(claims['preferred_username'] ?? claims['upn'] ?? claims['email'] ?? '');
   const oid = String(claims['oid'] ?? claims['sub'] ?? '');
@@ -188,6 +184,7 @@ function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdenti
   return {
     authenticatedPrincipal: `${upn || oid}${oid ? ` (oid:${oid})` : ''}${scp ? ` scp:${scp}` : ''}`,
     authenticationMethod: 'entra-oauth',
+    verifiedClaims: claims,
   };
 }
 

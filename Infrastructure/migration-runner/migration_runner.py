@@ -2321,17 +2321,23 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        # Zero scripts means the baked repository is missing or the source
-        # lists are stale - that is a failed run, not a successful no-op.
-        logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
+        # Zero standalone scripts is the intended end-state: all raw-SQL
+        # sources are deferred (assert_sql_source_coverage passed at startup,
+        # which is the real missing-bake guard) and the EF rail is the
+        # authoritative migration path. Reaching this point means EF
+        # succeeded, so the run is a clean no-op, not a failure.
+        logger.info(
+            "No standalone migration scripts to execute - all SQL sources "
+            "deferred by design; EF rail is authoritative. Treating as success."
+        )
         teams.send_notification(
-            "Migration Runner - No Scripts Found",
-            f"No migration scripts found in {SCRIPTS_DIR}",
-            "error",
+            "Migration Runner - EF Only",
+            "EF migrations applied; no standalone scripts pending (by design).",
+            "info",
         )
         monitoring.is_alive = False
         message_bus.close()
-        sys.exit(1)
+        sys.exit(0)
 
     message_bus.publish_migration_event(
         "batch_started",
