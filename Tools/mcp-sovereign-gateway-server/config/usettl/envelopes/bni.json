@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bni:BAP-BNINIDJA-KORE-ID-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BNINIDJA",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BNINIDJA-KORE-ID-001",
+    "BNINIDJA"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BNINIDJA",
+    "nodeId": "bni",
+    "pairingId": "BAP-BNINIDJA-KORE-ID-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bni-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bni",
+      "bic": "BNINIDJA",
+      "bankName": "Bni",
+      "jurisdiction": "ID",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BNINIDJA-KORE-ID-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bni-agent-node",
+      "namespace": "bank-bninidja",
+      "cluster": "aks-korenet-banks-southeastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/11"
+    },
+    {
+      "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
+      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bni-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bni",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "49d51d7d-5b5f-5f88-984b-82ff280a6018",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "d12cb807798ab7c94a7abf6593356b7c2b3b71916c50559489186a40eabde66a"
+}
