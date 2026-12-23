@@ -30,7 +30,6 @@ import { Pool } from 'pg';
 import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { connectionConfigFromString } from './connectionConfig.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -120,7 +119,7 @@ async function getPool(): Promise<Pool> {
   };
 
   if (PG_CONNECTION_STRING) {
-    pool = new Pool({ ...base, ...connectionConfigFromString(PG_CONNECTION_STRING) });
+    pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING });
   } else {
     pool = new Pool({
       ...base,
