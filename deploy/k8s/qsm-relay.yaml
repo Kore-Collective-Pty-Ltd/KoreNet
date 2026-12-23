@@ -30,7 +30,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: qsm-relay
-          image: korenetsacr.azurecr.io/qsm-relay@sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d
+          image: korenetsacr.azurecr.io/qsm-relay:1.2.0@sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d
           imagePullPolicy: IfNotPresent
           env:
             # peer candidates in try-order: in-cluster service first, then
