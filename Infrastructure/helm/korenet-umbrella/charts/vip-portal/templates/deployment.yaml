@@ -77,11 +77,15 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-id
+          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          # Workload identity: DefaultAzureCredential must not see a client secret.
+          {{- else }}
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientSecret
+          {{- end }}
           # Microsoft 365 (Entra ID) SSO app for the korenet.vip login. Distinct from the
           # AZURE_* service principal above; EntraSecretResolver prefers these AZURE_AD_*
           # values for interactive user sign-in. Leave unset to disable M365 (password

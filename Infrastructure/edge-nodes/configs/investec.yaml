@@ -3,7 +3,7 @@ auth:
 bank:
   code: INV
   name: Investec Bank
-  sarbLicense: SARB/PA/BL/2026/043394F77434
+  sarbLicense: ""
   slug: investec
   swiftBic: IVESZAJJ
   tier: premium
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: d8d446b0-63ea-47d4-a1c7-8f0559bace47
   apiTokenSecretKey: api-token
 database:
-  host: sql-sa-bank-observers-prod.database.windows.net
+  host: ""
   name: edge_ledger_investec
-  username: edge-investec-observer
+  username: ""
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

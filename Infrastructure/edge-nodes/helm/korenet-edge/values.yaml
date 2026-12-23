@@ -22,6 +22,7 @@ bank:
   swiftBic: ""
   sarbLicense: ""
   tier: "standard"  # standard | premium
+  region: "southafricanorth"  # regional cluster; canonical service names render edge-/bank-/agent-<slug>-<region>
 
 shadowMode:
   enabled: true
