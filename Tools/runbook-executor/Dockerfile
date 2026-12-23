@@ -3732,6 +3732,9 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlement_m365_deploy_001.py
 # COPY Scripts/rb_fx_image_build_001.py ./Scripts/rb_fx_image_build_001.py
 # COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY Scripts/rb_gadget_audit_read_prerequisites_001.py ./Scripts/rb_gadget_audit_read_prerequisites_001.py
 # COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
 # COPY Scripts/rb_generic_spec_handler.py ./Scripts/rb_generic_spec_handler.py

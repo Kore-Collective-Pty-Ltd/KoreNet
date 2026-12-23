@@ -4899,3 +4899,13 @@ services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.p
 services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_product_fabric.v1.json
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
+Infrastructure/edge-nodes/configs/sbs_eswatini.yaml|Infrastructure/edge-nodes/configs/sbs_eswatini.yaml
+Infrastructure/edge-nodes/configs/cbe_eswatini.yaml|Infrastructure/edge-nodes/configs/cbe_eswatini.yaml
+Scripts/rb_cronjob_suspend_ungated_writer_001.py|Scripts/rb_cronjob_suspend_ungated_writer_001.py
+config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml|config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml
+Scripts/scale_instruction_gate.py|Scripts/scale_instruction_gate.py
+config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json|config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json
+Scripts/rb_workload_identity_env_realign_001.py|Scripts/rb_workload_identity_env_realign_001.py
+config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml|config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml
+Scripts/rb_kore_id_cards_vault_mint_001.py|Scripts/rb_kore_id_cards_vault_mint_001.py
+config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml|config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml
