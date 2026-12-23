@@ -43,6 +43,8 @@ export type H2hTransportConfig = {
   clientId: string;
   clientSecret: string;
   apiKey?: string;
+  cfAccessClientId?: string;
+  cfAccessClientSecret?: string;
   armed: boolean;
   trustedTopology: boolean;
   apNumber?: string;
@@ -107,6 +109,8 @@ export function loadH2hTransportConfig(envPrefix: string, opts: H2hConfigOptions
     clientId,
     clientSecret,
     apiKey: process.env[`${envPrefix}API_KEY`]?.trim() || undefined,
+    cfAccessClientId: process.env[`${envPrefix}CF_ACCESS_CLIENT_ID`]?.trim() || undefined,
+    cfAccessClientSecret: process.env[`${envPrefix}CF_ACCESS_CLIENT_SECRET`]?.trim() || undefined,
     armed,
     trustedTopology,
     apNumber,
@@ -184,6 +188,18 @@ export function parseJsonBody(body: string, context: string): Record<string, unk
   }
 }
 
+// Cloudflare Access service-token headers. Both values must be present or
+// absent together — a half-configured pair is rejected as a wiring error.
+function cfAccessHeaders(cfg: H2hTransportConfig): Record<string, string> {
+  const id = cfg.cfAccessClientId;
+  const secret = cfg.cfAccessClientSecret;
+  if (!id && !secret) return {};
+  if (!id || !secret) {
+    throw new Error(`${cfg.envPrefix} Cloudflare Access is half-configured: set both ${cfg.envPrefix}CF_ACCESS_CLIENT_ID and ${cfg.envPrefix}CF_ACCESS_CLIENT_SECRET`);
+  }
+  return { 'cf-access-client-id': id, 'cf-access-client-secret': secret };
+}
+
 function transportMaterial(cfg: H2hTransportConfig): { pfx?: Buffer; passphrase?: string } {
   if (cfg.trustedTopology) return {};
   const pfx = Buffer.from(cfg.transportCertificatePfxBase64 ?? '', 'base64');
@@ -202,13 +218,17 @@ export async function acquireH2hAccessToken(cfg: H2hTransportConfig, request: Ht
   const response = await request({
     url: tokenUrl,
     method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      accept: 'application/json',
+      ...cfAccessHeaders(cfg),
+    },
     body,
     ...transportMaterial(cfg),
     timeoutMs: cfg.timeoutMs,
   });
   if (response.statusCode < 200 || response.statusCode >= 300) {
-    throw new Error(`${cfg.envPrefix} OAuth failed with HTTP ${response.statusCode}`);
+    throw new Error(`${cfg.envPrefix} OAuth failed with HTTP ${response.statusCode}: ${response.body.slice(0, 300)}`);
   }
   return requiredString(parseJsonBody(response.body, `${cfg.envPrefix} OAuth`)['access_token'], `${cfg.envPrefix} OAuth access_token`);
 }
@@ -229,6 +249,7 @@ export async function submitH2hJson(
     'x-idempotency-key': opts.uetr,
   };
   if (cfg.apiKey) headers['x-api-key'] = cfg.apiKey;
+  Object.assign(headers, cfAccessHeaders(cfg));
   const response = await request({
     url: paymentUrl,
     method: 'POST',
@@ -238,7 +259,7 @@ export async function submitH2hJson(
     timeoutMs: cfg.timeoutMs,
   });
   if (response.statusCode < 200 || response.statusCode >= 300) {
-    throw new Error(`${cfg.envPrefix} H2H submission failed with HTTP ${response.statusCode}`);
+    throw new Error(`${cfg.envPrefix} H2H submission failed with HTTP ${response.statusCode}: ${response.body.slice(0, 300)}`);
   }
   return parseJsonBody(response.body, `${cfg.envPrefix} H2H payment`);
 }

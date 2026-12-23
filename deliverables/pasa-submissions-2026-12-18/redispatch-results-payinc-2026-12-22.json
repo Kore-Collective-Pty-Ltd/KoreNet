@@ -1,0 +1,21 @@
+{
+  "rtc": {
+    "sent": true,
+    "to": "LVCreditPCHPF@PayInc.co.za",
+    "cc": "memberadmin@payinc.co.za",
+    "subject": "Application for participation in the RTC PCH - Kore Collective Pty Ltd (KoreNet)"
+  },
+  "payshap": {
+    "sent": true,
+    "to": "PayShapPCHPF@PayInc.co.za",
+    "cc": "memberadmin@payinc.co.za",
+    "subject": "Application for participation in the PayShap / Rapid Payments PCH - Kore Collective Pty Ltd (KoreNet)"
+  },
+  "eft": {
+    "sent": true,
+    "to": "LVCreditPCHPF@PayInc.co.za",
+    "cc": "memberadmin@payinc.co.za",
+    "subject": "Application for participation in the EFT PCH (credit) - Kore Collective Pty Ltd (KoreNet)",
+    "note": "sent in first run before COM error"
+  }
+}
