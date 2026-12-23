@@ -976,7 +976,7 @@ class KoreCollectiveBankRegistration:
                 "limit": CARD_LIMIT_GBP,
                 "currency": "GBP",
                 "card_number": f"4532{uuid.uuid4().hex[:12].upper()}",
-                "cvv": "123",
+                "cvv": "***",
                 "expiry": "12/2029"
             },
             {
@@ -986,7 +986,7 @@ class KoreCollectiveBankRegistration:
                 "limit": CARD_LIMIT_GBP,
                 "currency": "GBP",
                 "card_number": f"4532{uuid.uuid4().hex[:12].upper()}",
-                "cvv": "456",
+                "cvv": "***",
                 "expiry": "12/2029"
             },
             {
@@ -996,7 +996,7 @@ class KoreCollectiveBankRegistration:
                 "limit": CARD_LIMIT_GBP,
                 "currency": "GBP",
                 "card_number": f"5425{uuid.uuid4().hex[:12].upper()}",
-                "cvv": "789",
+                "cvv": "***",
                 "expiry": "12/2029"
             },
             {
@@ -1006,7 +1006,7 @@ class KoreCollectiveBankRegistration:
                 "limit": CARD_LIMIT_GBP,
                 "currency": "GBP",
                 "card_number": f"5425{uuid.uuid4().hex[:12].upper()}",
-                "cvv": "012",
+                "cvv": "***",
                 "expiry": "12/2029"
             }
         ]

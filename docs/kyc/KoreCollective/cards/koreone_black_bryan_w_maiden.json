@@ -17,7 +17,7 @@
   "card_number": "4567089955853939",
   "card_last_4": "3939",
   "expiry_date": "11/30",
-  "cvv": "855",
+  "cvv": "***",
   "currency": "Multi-Currency (EUR/USD/GBP/ZAR)",
   "limits": {
     "daily_limit": "100,000,000.00",

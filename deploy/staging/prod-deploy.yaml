@@ -1153,13 +1153,13 @@ items:
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -2789,13 +2789,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -3220,13 +3220,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -6047,8 +6047,8 @@ items:
       spec:
         containers:
         - args:
-          - 'while true; do printf "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length:
-            15\r\nConnection: close\r\n\r\n{\"status\":\"ok\"}" | nc -l -p 8080 2>/dev/null;
+          - 'while true; do printf "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length:
+            15\r\nConnection: close\r\n\r\n{\"status\":\"not_implemented\"}" | nc -l -p 8080 2>/dev/null;
             done'
           command:
           - sh
@@ -6680,13 +6680,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -6831,13 +6831,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -7029,13 +7029,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -7471,13 +7471,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -8602,13 +8602,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -8755,13 +8755,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -9355,13 +9355,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -10723,13 +10723,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -11032,13 +11032,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -11550,13 +11550,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -11877,13 +11877,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -11992,13 +11992,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -12446,13 +12446,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -12877,13 +12877,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -13385,13 +13385,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -14718,13 +14718,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -14965,7 +14965,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"15"},"creationTimestamp":"2026-04-16T14:44:47Z","generation":15,"labels":{"app":"frontend","version":"7.7.7"},"name":"frontend","namespace":"default","resourceVersion":"702463885","uid":"eb62c6a2-c062-47d2-9a7c-c94429d1ba52"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"frontend"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T15:46:15+02:00"},"creationTimestamp":null,"labels":{"app":"frontend","version":"7.7.7"}},"spec":{"containers":[{"args":["while true; do printf \"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{\\\"status\\\":\\\"ok\\\"}\" | nc -l -p 8080 2\u003e/dev/null; done"],"command":["sh","-c"],"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"DOTNET_ENVIRONMENT","value":"Production"},{"name":"Grpc__Port","value":"50051"}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":true}}],"image":"korenetsacr.azurecr.io/frontend:77.7.7@sha256:aa72b443bafb23de7b042a8993d9c58acdbec64b9b78e95514a224d3d338a2ab","imagePullPolicy":"IfNotPresent","livenessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"failureThreshold":3,"initialDelaySeconds":10,"periodSeconds":30,"successThreshold":1,"timeoutSeconds":1},"name":"frontend","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"},{"containerPort":50051,"name":"grpc","protocol":"TCP"}],"readinessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"failureThreshold":3,"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-04-17T01:56:12Z","lastUpdateTime":"2026-04-17T01:56:12Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-04-17T01:55:59Z","lastUpdateTime":"2026-05-10T10:34:31Z","message":"ReplicaSet \"frontend-75cbb9494f\" is progressing.","reason":"ReplicaSetUpdated","status":"True","type":"Progressing"}],"observedGeneration":15,"readyReplicas":1,"replicas":2,"unavailableReplicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"15"},"creationTimestamp":"2026-04-16T14:44:47Z","generation":15,"labels":{"app":"frontend","version":"7.7.7"},"name":"frontend","namespace":"default","resourceVersion":"702463885","uid":"eb62c6a2-c062-47d2-9a7c-c94429d1ba52"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"frontend"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T15:46:15+02:00"},"creationTimestamp":null,"labels":{"app":"frontend","version":"7.7.7"}},"spec":{"containers":[{"args":["while true; do printf \"HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{\\\"status\\\":\\\"ok\\\"}\" | nc -l -p 8080 2\u003e/dev/null; done"],"command":["sh","-c"],"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"DOTNET_ENVIRONMENT","value":"Production"},{"name":"Grpc__Port","value":"50051"}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":true}}],"image":"korenetsacr.azurecr.io/frontend:77.7.7@sha256:aa72b443bafb23de7b042a8993d9c58acdbec64b9b78e95514a224d3d338a2ab","imagePullPolicy":"IfNotPresent","livenessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"failureThreshold":3,"initialDelaySeconds":10,"periodSeconds":30,"successThreshold":1,"timeoutSeconds":1},"name":"frontend","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"},{"containerPort":50051,"name":"grpc","protocol":"TCP"}],"readinessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"failureThreshold":3,"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-04-17T01:56:12Z","lastUpdateTime":"2026-04-17T01:56:12Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-04-17T01:55:59Z","lastUpdateTime":"2026-05-10T10:34:31Z","message":"ReplicaSet \"frontend-75cbb9494f\" is progressing.","reason":"ReplicaSetUpdated","status":"True","type":"Progressing"}],"observedGeneration":15,"readyReplicas":1,"replicas":2,"unavailableReplicas":1,"updatedReplicas":1}}
     creationTimestamp: "2026-04-16T14:44:47Z"
     generation: 20
     labels:
@@ -15004,8 +15004,8 @@ items:
       spec:
         containers:
         - args:
-          - 'while true; do printf "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length:
-            15\r\nConnection: close\r\n\r\n{\"status\":\"ok\"}" | nc -l -p 8080 2>/dev/null;
+          - 'while true; do printf "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length:
+            15\r\nConnection: close\r\n\r\n{\"status\":\"not_implemented\"}" | nc -l -p 8080 2>/dev/null;
             done'
           command:
           - sh
@@ -16481,13 +16481,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -16691,13 +16691,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -16790,13 +16790,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -17679,13 +17679,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -17977,13 +17977,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -18096,13 +18096,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -18396,13 +18396,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -18651,7 +18651,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"22"},"creationTimestamp":"2026-04-16T14:44:48Z","generation":24,"labels":{"app":"inspectorgadget-web","version":"7.7.7"},"name":"inspectorgadget-web","namespace":"default","resourceVersion":"702464227","uid":"a6260ea2-fba5-4f37-bf89-9fc420f9f0e9"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"inspectorgadget-web"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T15:49:32+02:00"},"creationTimestamp":null,"labels":{"app":"inspectorgadget-web","version":"7.7.7"}},"spec":{"containers":[{"args":["while true; do printf \"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{\\\"status\\\":\\\"ok\\\"}\" | nc -l -p 8080 2\u003e/dev/null; done"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/inspectorgadget-web:77.7.7@sha256:5c4c07d520f1f5526847f9799d980bf8e3985a239c0d3c7e85d71c9b11a2c1ca","imagePullPolicy":"IfNotPresent","name":"inspectorgadget-web","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T09:04:19Z","lastUpdateTime":"2026-05-10T09:04:19Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-10T02:59:53Z","lastUpdateTime":"2026-05-10T10:34:40Z","message":"ReplicaSet \"inspectorgadget-web-5646c75864\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":24,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"22"},"creationTimestamp":"2026-04-16T14:44:48Z","generation":24,"labels":{"app":"inspectorgadget-web","version":"7.7.7"},"name":"inspectorgadget-web","namespace":"default","resourceVersion":"702464227","uid":"a6260ea2-fba5-4f37-bf89-9fc420f9f0e9"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"inspectorgadget-web"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T15:49:32+02:00"},"creationTimestamp":null,"labels":{"app":"inspectorgadget-web","version":"7.7.7"}},"spec":{"containers":[{"args":["while true; do printf \"HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{\\\"status\\\":\\\"ok\\\"}\" | nc -l -p 8080 2\u003e/dev/null; done"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/inspectorgadget-web:77.7.7@sha256:5c4c07d520f1f5526847f9799d980bf8e3985a239c0d3c7e85d71c9b11a2c1ca","imagePullPolicy":"IfNotPresent","name":"inspectorgadget-web","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T09:04:19Z","lastUpdateTime":"2026-05-10T09:04:19Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-10T02:59:53Z","lastUpdateTime":"2026-05-10T10:34:40Z","message":"ReplicaSet \"inspectorgadget-web-5646c75864\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":24,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
     creationTimestamp: "2026-04-16T14:44:48Z"
     generation: 29
     labels:
@@ -18690,8 +18690,8 @@ items:
       spec:
         containers:
         - args:
-          - 'while true; do printf "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length:
-            15\r\nConnection: close\r\n\r\n{\"status\":\"ok\"}" | nc -l -p 8080 2>/dev/null;
+          - 'while true; do printf "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length:
+            15\r\nConnection: close\r\n\r\n{\"status\":\"not_implemented\"}" | nc -l -p 8080 2>/dev/null;
             done'
           command:
           - sh
@@ -18920,13 +18920,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -19027,13 +19027,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -19641,13 +19641,13 @@ items:
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -21279,13 +21279,13 @@ items:
               weight: 100
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -23805,13 +23805,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -25261,7 +25261,7 @@ items:
           - perl
           - -e
           - 'use IO::Socket::INET; my $s=IO::Socket::INET->new(LocalPort=>8080,Type=>SOCK_STREAM,Reuse=>1,Listen=>50)
-            or die $!; my $b=''{"status":"ok"}''; my $h="HTTP/1.1 200 OK\r\nContent-Type:
+            or die $!; my $b=''{"status":"not_implemented"}''; my $h="HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nContent-Length: ".length($b)."\r\n\r\n"; while(my
             $c=$s->accept()){print $c $h.$b;close $c}'
           env:
@@ -25485,13 +25485,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -25621,13 +25621,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -25727,13 +25727,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -25872,13 +25872,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -25995,13 +25995,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26092,13 +26092,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26181,13 +26181,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26525,13 +26525,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26639,13 +26639,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26738,13 +26738,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -26802,7 +26802,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"25","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:46:31Z","generation":28,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"accounts-orchestrator","app.kubernetes.io/version":"7.7.7","category":"infrastructure","helm.sh/chart":"accounts-orchestrator-7.7.7","orchestration":"military"},"name":"korenet-accounts-orchestrator","namespace":"default","resourceVersion":"701293299","uid":"d701a44e-8e23-4b99-84e8-1e8f79077716"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"accounts-orchestrator"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T16:07:24+02:00"},"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"accounts-orchestrator","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["python3 -c \"import socket;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('',80));s.listen(50);r=b'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n'+b'\\x7b\\x22status\\x22:\\x22ok\\x22\\x7d';exec('while True:\\n c,a=s.accept()\\n c.sendall(r)\\n c.close()')\" 2\u003e/dev/null || while true; do printf 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}' | nc -l -p 80 2\u003e/dev/null || sleep 1; done"],"command":["sh","-c"],"env":[{"name":"Sentinel__ConfigBasePath","value":"/korenet-config"}],"envFrom":[{"secretRef":{"name":"korenet-servicebus-secret"}}],"image":"korenetsacr.azurecr.io/korenet-accounts-orchestrator:77.7.7@sha256:cd54482fc37fe503d6b4b310b0b95ceb585a6bfc4c5e447313f810f12e24672b","imagePullPolicy":"IfNotPresent","name":"accounts-orchestrator","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File","volumeMounts":[{"mountPath":"/korenet-config","name":"sentinel-config","readOnly":true},{"mountPath":"/config/sentinel","name":"sentinel-config","readOnly":true},{"mountPath":"/app/sentinel","name":"sentinel-config","readOnly":true}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"fsGroup":2000},"serviceAccount":"default","serviceAccountName":"default","terminationGracePeriodSeconds":30,"volumes":[{"emptyDir":{},"name":"tmp-volume"},{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"items":[{"key":"sentinel.core.yaml","path":"sentinel/sentinel.core.yaml"},{"key":"sla_overrides.yaml","path":"sentinel/sla_overrides.yaml"},{"key":"escalation_policy.yaml","path":"sentinel/escalation_policy.yaml"},{"key":"documents.yaml","path":"sentinel/documents.yaml"},{"key":"templates.yaml","path":"sentinel/templates.yaml"},{"key":"dashboard.schema.json","path":"sentinel/dashboard.schema.json"},{"key":"krpt.triggers.yaml","path":"krpt/triggers.yaml"}],"name":"sentinel-escalation-files"},"name":"sentinel-config"}]}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T03:35:31Z","lastUpdateTime":"2026-05-10T03:35:31Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-08T11:58:39Z","lastUpdateTime":"2026-05-10T03:35:31Z","message":"ReplicaSet \"korenet-accounts-orchestrator-c85f887b9\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":28,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"25","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:46:31Z","generation":28,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"accounts-orchestrator","app.kubernetes.io/version":"7.7.7","category":"infrastructure","helm.sh/chart":"accounts-orchestrator-7.7.7","orchestration":"military"},"name":"korenet-accounts-orchestrator","namespace":"default","resourceVersion":"701293299","uid":"d701a44e-8e23-4b99-84e8-1e8f79077716"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"accounts-orchestrator"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T16:07:24+02:00"},"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"accounts-orchestrator","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["python3 -c \"import socket;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('',80));s.listen(50);r=b'HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n'+b'\\x7b\\x22status\\x22:\\x22ok\\x22\\x7d';exec('while True:\\n c,a=s.accept()\\n c.sendall(r)\\n c.close()')\" 2\u003e/dev/null || while true; do printf 'HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"not_implemented\"}' | nc -l -p 80 2\u003e/dev/null || sleep 1; done"],"command":["sh","-c"],"env":[{"name":"Sentinel__ConfigBasePath","value":"/korenet-config"}],"envFrom":[{"secretRef":{"name":"korenet-servicebus-secret"}}],"image":"korenetsacr.azurecr.io/korenet-accounts-orchestrator:77.7.7@sha256:cd54482fc37fe503d6b4b310b0b95ceb585a6bfc4c5e447313f810f12e24672b","imagePullPolicy":"IfNotPresent","name":"accounts-orchestrator","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File","volumeMounts":[{"mountPath":"/korenet-config","name":"sentinel-config","readOnly":true},{"mountPath":"/config/sentinel","name":"sentinel-config","readOnly":true},{"mountPath":"/app/sentinel","name":"sentinel-config","readOnly":true}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"fsGroup":2000},"serviceAccount":"default","serviceAccountName":"default","terminationGracePeriodSeconds":30,"volumes":[{"emptyDir":{},"name":"tmp-volume"},{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"items":[{"key":"sentinel.core.yaml","path":"sentinel/sentinel.core.yaml"},{"key":"sla_overrides.yaml","path":"sentinel/sla_overrides.yaml"},{"key":"escalation_policy.yaml","path":"sentinel/escalation_policy.yaml"},{"key":"documents.yaml","path":"sentinel/documents.yaml"},{"key":"templates.yaml","path":"sentinel/templates.yaml"},{"key":"dashboard.schema.json","path":"sentinel/dashboard.schema.json"},{"key":"krpt.triggers.yaml","path":"krpt/triggers.yaml"}],"name":"sentinel-escalation-files"},"name":"sentinel-config"}]}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T03:35:31Z","lastUpdateTime":"2026-05-10T03:35:31Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-08T11:58:39Z","lastUpdateTime":"2026-05-10T03:35:31Z","message":"ReplicaSet \"korenet-accounts-orchestrator-c85f887b9\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":28,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2026-04-22T02:46:31Z"
@@ -26851,13 +26851,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -31429,13 +31429,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -32256,13 +32256,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -32509,7 +32509,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"22","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:14Z","generation":25,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"escrow","app.kubernetes.io/version":"7.7.7","category":"general","helm.sh/chart":"escrow-7.7.7","orchestration":"military"},"name":"korenet-escrow","namespace":"default","resourceVersion":"701297229","uid":"cb039dbd-7b29-481f-b6dc-91aa6992b7c0"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"escrow"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T16:03:19+02:00"},"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"escrow","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["python3 -c \"import socket;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('',80));s.listen(50);r=b'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n'+b'\\x7b\\x22status\\x22:\\x22ok\\x22\\x7d';exec('while True:\\n c,a=s.accept()\\n c.sendall(r)\\n c.close()')\" 2\u003e/dev/null || while true; do printf 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}' | nc -l -p 80 2\u003e/dev/null || sleep 1; done"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/korenet-escrow:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e","imagePullPolicy":"IfNotPresent","name":"escrow","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T03:35:22Z","lastUpdateTime":"2026-05-10T03:35:22Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-08T11:58:41Z","lastUpdateTime":"2026-05-10T03:36:26Z","message":"ReplicaSet \"korenet-escrow-7b4b846d5f\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":25,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"22","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:14Z","generation":25,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"escrow","app.kubernetes.io/version":"7.7.7","category":"general","helm.sh/chart":"escrow-7.7.7","orchestration":"military"},"name":"korenet-escrow","namespace":"default","resourceVersion":"701297229","uid":"cb039dbd-7b29-481f-b6dc-91aa6992b7c0"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"escrow"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-05-09T16:03:19+02:00"},"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"escrow","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["python3 -c \"import socket;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('',80));s.listen(50);r=b'HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n'+b'\\x7b\\x22status\\x22:\\x22ok\\x22\\x7d';exec('while True:\\n c,a=s.accept()\\n c.sendall(r)\\n c.close()')\" 2\u003e/dev/null || while true; do printf 'HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"not_implemented\"}' | nc -l -p 80 2\u003e/dev/null || sleep 1; done"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/korenet-escrow:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e","imagePullPolicy":"IfNotPresent","name":"escrow","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"availableReplicas":1,"conditions":[{"lastTransitionTime":"2026-05-10T03:35:22Z","lastUpdateTime":"2026-05-10T03:35:22Z","message":"Deployment has minimum availability.","reason":"MinimumReplicasAvailable","status":"True","type":"Available"},{"lastTransitionTime":"2026-05-08T11:58:41Z","lastUpdateTime":"2026-05-10T03:36:26Z","message":"ReplicaSet \"korenet-escrow-7b4b846d5f\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"}],"observedGeneration":25,"readyReplicas":1,"replicas":1,"updatedReplicas":1}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2026-04-22T02:43:14Z"
@@ -32558,13 +32558,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -33161,13 +33161,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -33228,7 +33228,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"19","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:16Z","generation":22,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"gssc","app.kubernetes.io/version":"7.7.7","category":"stability","helm.sh/chart":"gssc-7.7.7","orchestration":"military"},"name":"korenet-gssc","namespace":"default","resourceVersion":"701152475","uid":"ced001fa-c9a4-49d6-9087-e331e1f85581"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"gssc"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"gssc","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["printf 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}' \u003e /tmp/.r; printf '#!/bin/sh\\ncat /tmp/.r' \u003e /tmp/.s; chmod +x /tmp/.s; /usr/bin/nc -lk -p 8080 -e /tmp/.s"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/korenet/controlcenter:77.7.7@sha256:0afab567d9cebd7615f0141f2298c53e90a99f5439dde9cc6bad9c0a8c0dd2e4","imagePullPolicy":"IfNotPresent","name":"gssc","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"conditions":[{"lastTransitionTime":"2026-05-06T16:25:10Z","lastUpdateTime":"2026-05-10T03:03:30Z","message":"ReplicaSet \"korenet-gssc-647b6cd796\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"},{"lastTransitionTime":"2026-05-10T03:03:31Z","lastUpdateTime":"2026-05-10T03:03:31Z","message":"Deployment does not have minimum availability.","reason":"MinimumReplicasUnavailable","status":"False","type":"Available"}],"observedGeneration":22,"replicas":1,"unavailableReplicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"19","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:16Z","generation":22,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"gssc","app.kubernetes.io/version":"7.7.7","category":"stability","helm.sh/chart":"gssc-7.7.7","orchestration":"military"},"name":"korenet-gssc","namespace":"default","resourceVersion":"701152475","uid":"ced001fa-c9a4-49d6-9087-e331e1f85581"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"gssc"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"gssc","orchestration":"military","personas":"enabled"}},"spec":{"containers":[{"args":["printf 'HTTP/1.1 503 Service Unavailable\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"not_implemented\"}' \u003e /tmp/.r; printf '#!/bin/sh\\ncat /tmp/.r' \u003e /tmp/.s; chmod +x /tmp/.s; /usr/bin/nc -lk -p 8080 -e /tmp/.s"],"command":["sh","-c"],"image":"korenetsacr.azurecr.io/korenet/controlcenter:77.7.7@sha256:0afab567d9cebd7615f0141f2298c53e90a99f5439dde9cc6bad9c0a8c0dd2e4","imagePullPolicy":"IfNotPresent","name":"gssc","resources":{},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"conditions":[{"lastTransitionTime":"2026-05-06T16:25:10Z","lastUpdateTime":"2026-05-10T03:03:30Z","message":"ReplicaSet \"korenet-gssc-647b6cd796\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"},{"lastTransitionTime":"2026-05-10T03:03:31Z","lastUpdateTime":"2026-05-10T03:03:31Z","message":"Deployment does not have minimum availability.","reason":"MinimumReplicasUnavailable","status":"False","type":"Available"}],"observedGeneration":22,"replicas":1,"unavailableReplicas":1,"updatedReplicas":1}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2026-04-22T02:43:16Z"
@@ -34549,13 +34549,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -34651,13 +34651,13 @@ items:
       spec:
         containers:
         - args:
-          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbnsic3RhdHVzIjoib2sifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
-            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDIwMCBPS1xyXG5Db250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb25cclxuQ29ubmVjdGlvbjogY2xvc2VcclxuXHJcbntcInN0YXR1c1wiOlwib2tcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
-            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'' >/tmp/r;printf
+          - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
+            -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
+            -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
-            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 200 OK\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"ok"}''|nc -l -p
+            /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
+            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
             8080 2>/dev/null;done'
           command:
           - sh
@@ -38897,8 +38897,8 @@ items:
           - perl
           - -e
           - 'use strict; use IO::Socket; my $s=IO::Socket::INET->new(LocalPort=>8080,Type=>SOCK_STREAM,Reuse=>1,Listen=>10)
-            or die; while(my $c=$s->accept()){my $b=''{"status":"healthy","version":"77.7.7"}'';
-            print $c "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length:
+            or die; while(my $c=$s->accept()){my $b=''{"status":"not_implemented","version":"77.7.7"}'';
+            print $c "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length:
             ".length($b)."\r\n\r\n".$b; close $c;}'
           env:
           - name: AUTH_SUPERADMIN_EMAILS

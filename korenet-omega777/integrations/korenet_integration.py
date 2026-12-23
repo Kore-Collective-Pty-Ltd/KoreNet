@@ -11,6 +11,7 @@ Integrations:
 from __future__ import annotations
 
 import hashlib
+import secrets
 import hmac
 import time
 from dataclasses import dataclass
@@ -43,7 +44,7 @@ class LICKSigner:
     def sign(self, payload: str) -> LICKSignature:
         """Generate LICK-HMAC signature for a payload."""
         ts = str(int(time.time()))
-        nonce = hashlib.sha256(f"{ts}{payload}".encode()).hexdigest()[:16]
+        nonce = secrets.token_hex(8)
 
         message = f"{ts}|{nonce}|{payload}"
         sig = hmac.new(self._key, message.encode(), hashlib.sha256).hexdigest()

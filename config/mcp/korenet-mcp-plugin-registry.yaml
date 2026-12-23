@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-mcp-plugin-registry
+  labels:
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: mcp-gateway
+  annotations:
+    korenet.cloud/status: proposed-not-enforced
+data:
+  registry.yaml: |
+    version: 1
+    gateway:
+      name: korenet-sovereign-gateway
+      endpoint: https://mcp-sovereign.korenet.cloud/mcp
+      transport: streamable-http
+      authentication: entra-oauth
+      visibility: private
+    consumers:
+      - sovereign-intelligence
+      - node-desk
+      - usettl
+      - omega777-go-live
+      - sovereign-signing
+    policy:
+      independentAuthentication: true
+      enforceKorePassport: true
+      enforceEntitlements: true
+      failClosed: true
+      preserveExistingBindingsUntilVerified: true
+      requireSignedApprovalForGovernedWrites: true
+    migration:
+      state: pending-host-validation
+      requiredChecks:
+        - independent-oauth
+        - mcp-initialize
+        - tools-list
+        - denied-entitlement
+        - tool-inventory-parity
+        - node-desk-combination-policy
+      deploymentEnabled: false
