@@ -67,6 +67,7 @@ import { createRunbookFailureResult, serializeRunbookErrorChain } from './runboo
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { verifyDualApproval } from './dualApproval';
 import { resolveDualApprovalRequirement } from './dualApprovalSpec';
+import { dedupeRunbookRegistrations } from './runbookRegistryDedupe';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
@@ -145,6 +146,12 @@ import {
   UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID,
   type UniversalSovereignCascadeResult,
 } from './universalSovereignCascadeRunbook';
+import {
+  coordinateDc10Cutover,
+  dc10HttpsControls,
+  type Dc10Parameters,
+} from './dc10CutoverCoordinator';
+import { DC10_AUTHORITY_CUTOVER_RUNBOOK_ID } from './dc10AuthorityCutoverRunbook';
 import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
@@ -3073,8 +3080,10 @@ type RunbookRegistration = {
   risk?: Severity;
   note?: string;
   specPath?: string;
-  registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION';
+  registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED';
   implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT';
+  retiredReason?: string;
+  supersededBy?: string;
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -8060,13 +8069,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
     title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
     registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_BOOTSTRAP',
-      false
-    ),
+    disabledForExecution: true,
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    executable: true,
+    executable: false,
     executionPath: 'python-script',
     requiredParams: [
       'postgresHost',
@@ -8077,35 +8083,36 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
-    directExecutionSupported: true,
+    directExecutionSupported: false,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
+    registrationStatus: 'RETIRED',
+    implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+    retiredReason: 'MSSQL conversion — PostgreSQL bootstrap implementation intentionally removed.',
+    supersededBy: 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
+    note: 'RETIRED. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001 after the MSSQL conversion; the PostgreSQL implementation was intentionally removed and this legacy runbook must not execute.',
   },
   {
       runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
       title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
       registered: true,
-      disabledForExecution: parseBooleanEnv(
-        'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_INFRA',
-        false
-      ),
+      disabledForExecution: true,
       eligibleOnlyAfterArming: true,
       executionIntentRequired: true,
-      executable: true,
+      executable: false,
       executionPath: 'python-script',
       requiredParams: ['terraformVariables', 'executionIntentObject'],
       optionalParams: ['execute'],
       movesMoney: false,
       setsCustomerVisible: false,
-      directExecutionSupported: true,
+      directExecutionSupported: false,
       risk: 'HIGH',
       specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml',
-      registrationStatus: 'ACTIVE',
-      implementationStatus: 'READY',
-      note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, PostgreSQL, and monitoring allowlist. Applies only the reviewed binary plan.',
+      registrationStatus: 'RETIRED',
+      implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+      retiredReason: 'MSSQL conversion — PostgreSQL infrastructure implementation intentionally removed.',
+      supersededBy: 'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+      note: 'RETIRED. Superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001 after the MSSQL conversion; the PostgreSQL implementation was intentionally removed and this legacy runbook must not execute.',
     },
   {
     runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
@@ -9892,6 +9899,38 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'Enables non-value-bearing MT199 payment confirmations / ACK nudges and pacs.028 status requests. Requires PNR armed + RS256 approval envelope + confirmation phrase + authorized sender BIC + digest-pinned images. Forces SWIFT_LIVE_OUTBOUND=false, verifies rollout health, and rolls back on failure. Fabricates no messageId; fail-closed.'
   },
+  {
+    // DC10 promoted from PENDING_SPEC: coordinator + HTTPS controls exist and
+    // are unit-tested (dc10CutoverCoordinator.ts). Dispatch phases the cutover
+    // or rollback strictly through the credentialed control endpoint with
+    // per-phase evidence binding; any ambiguous outcome is terminal — no
+    // retry, no automatic unfreeze.
+    runbookId: 'RB-DC10-AUTHORITY-CUTOVER-001',
+    title: 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DC10_AUTHORITY_CUTOVER', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-dc10-cutover-coordinator',
+    requiredParams: [
+      'tenantId', 'correlationId', 'idempotencyKey', 'domains', 'burnInMinutes',
+      'backupEvidenceSha256', 'schemaReadinessEvidenceSha256',
+      'phase2SeveranceEvidenceId', 'expectedRegistrySha256', 'executionIntentObject',
+    ],
+    optionalParams: ['mode'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DC10-AUTHORITY-CUTOVER-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Phased PG->SQL authority cutover via dc10CutoverCoordinator: validate, stage-rollback, freeze, final-sync, reconcile, flip, burn-in (rollback path: rollback-freeze, reverse-sync, reconcile, restore-authority, resume-postgres). Every phase requires schema-valid PASS evidence bound to tenantId+correlationId+exact domains; writer freeze demands zero in-flight mutations and >=60s settle window; burn-in demands zero data-loss findings. Requires DC10_CONTROL_ENDPOINT (https, credential-free) and DC10_CONTROL_AUTHORIZATION env; ambiguous mutation is terminal with no automatic unfreeze or retry.',
+  },
 ];
 
 // Runbook specifications present in config/runbooks but not yet backed by a
@@ -10503,78 +10542,17 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     note: 'Promoted per owner directive 2026-11-30. Verifies every approvalChain gate at runtime and appends a SPINE_VERIFIED evidence record; it approves and signs nothing — approval stays human-operated.',
   },
 ];
-// Specifications authored deliberately INERT or registration-only. These are
-// not "pending implementation" — the spec itself prohibits an agent-bound
-// dispatcher (authoredInert / proposeOnly / REGISTRATION_ONLY / DRAFT_UNRATIFIED
-// / Tier-2 "never agent-liftable"). They are registered for inventory and
-// governance visibility only. No executor exists and none may be added by an
-// agent; a future owner directive could amend the spec itself, but that is a
-// governance change, not a code change.
-const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
-  // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
-  // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
-  // Sentinel security control plane is Tier-2 "never agent-liftable" per
-  // docs/governance/agent-authority-tiers.md Invariant 1.
-  {
-    runbookId: 'RB-SENTINEL-ARM-001',
-    title: 'Sentinel Security Control Plane Arming',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    risk: 'CRITICAL',
-    specPath: 'docs/runbooks/RB-SENTINEL-ARM-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'PROHIBITED FROM AGENT BINDING — authored proposeOnly/inert; arming Sentinel is Tier-2 "never agent-liftable". No dispatcher bound and none will be added by an agent.',
-  },
-  // Spec: mode REGISTRATION_ONLY, status DRAFT_UNRATIFIED, executable:false,
-  // handler:null, agentAuthority COORDINATION_ONLY_NO_MONEY_CONTROL and the
-  // no_agent_or_runbook_file_moves_funds invariant.
-  {
-    runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001',
-    title: 'Cards, Insurance, and Escrow Multi-Currency Allocation',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    movesMoney: true,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'REGISTRATION_ONLY + DRAFT_UNRATIFIED — records the requested ZAR/USD/EUR funding matrix for human/bank/treasury/legal review. Spec invariant: no agent or runbook file moves funds; external bank execution is a separate human-controlled step.',
-  },
-  // Governance spine definition — authoredInert, agentMayNotSign, spec
-  // declares executionPath:none and "no dispatcher is bound and none will be
-  // added by an agent".
-  {
-    runbookId: 'RB-APPROVAL-SIGNOFF-001',
-    title: 'Approval and Sign-off Governance Spine',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'AUTHORED INERT — defines the approval chain dependent Tier-2 runbooks must satisfy. agentMayExecute/agentMayApprove/agentMaySign = false; approval and sign-off remain human-operated per AGENTS.md.',
-  },
-];
+// Specifications authored deliberately INERT or registration-only. The three
+// former entries were promoted to fail-closed executable handlers by owner
+// directive 2026-11-30 and now live only in PROMOTED_SPEC_RUNBOOKS. This
+// registry slice intentionally remains empty so stale inert shadows cannot
+// contradict the promoted canonical registrations.
+const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [];
 
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
     ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL',
       'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
-    ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
-      'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
   ] as [string, string, Severity, string][]
 ).map(([runbookId, title, risk, specPath]) => ({
   runbookId,
@@ -11407,7 +11385,6 @@ function createMcpServer(): McpServer {
             ...AUTHORED_INERT_SPEC_RUNBOOKS,
             ...PROMOTED_SPEC_RUNBOOKS,
             ...PENDING_SPEC_RUNBOOKS,
-            ...AUTHORED_INERT_SPEC_RUNBOOKS,
             ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
             {
               runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
@@ -12249,7 +12226,7 @@ function createMcpServer(): McpServer {
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
                           title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
-                          executable: true,
+                          executable: false,
                           executionPath: 'python-script',
                           scriptPath: 'Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py',
                           confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
@@ -12260,6 +12237,11 @@ function createMcpServer(): McpServer {
                             'executionIntentObject',
                           ],
                           optionalParams: ['execute'],
+                          directExecutionSupported: false,
+                          registrationStatus: 'RETIRED',
+                          implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+                          retiredReason: 'MSSQL conversion — PostgreSQL implementation intentionally removed.',
+                          supersededBy: 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                           movesMoney: false,
                           setsCustomerVisible: false,
                           idempotent: true,
@@ -12269,17 +12251,22 @@ function createMcpServer(): McpServer {
                           approvalEnvelopeRequired: true,
                           exactIdentityObjectIdsRequired: true,
                           risk: 'HIGH',
-                          note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+                          note: 'RETIRED historical binding. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001; the referenced PostgreSQL script was intentionally removed and must not execute.',
                         },
             {
                           runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
                           title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
-                          executable: true,
+                          executable: false,
                           executionPath: 'python-script',
                           scriptPath: 'Scripts/rb_sa_bank_edge_postgres_infra_001.py',
                           confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
                           requiredParams: ['terraformVariables', 'executionIntentObject'],
                           optionalParams: ['execute'],
+                          directExecutionSupported: false,
+                          registrationStatus: 'RETIRED',
+                          implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+                          retiredReason: 'MSSQL conversion — PostgreSQL implementation intentionally removed.',
+                          supersededBy: 'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
                           movesMoney: false,
                           setsCustomerVisible: false,
                           idempotent: true,
@@ -12290,7 +12277,7 @@ function createMcpServer(): McpServer {
                           pnrPreflightRequired: true,
                           approvalEnvelopeRequired: true,
                           risk: 'HIGH',
-                          note: 'Runs fmt/init/validate/plan, parses the plan JSON, rejects delete/replace or unapproved resource types, and applies only the reviewed binary plan. Creates one private passwordless PostgreSQL server, seven databases, seven federated identities, private DNS/networking, pgaudit, and monitoring outputs.',
+                          note: 'RETIRED historical binding. Superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001; the referenced PostgreSQL script was intentionally removed and must not execute.',
                         },
             {
               runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
@@ -13544,9 +13531,15 @@ function createMcpServer(): McpServer {
             return entry;
           });
 
+          const canonicalRegistry = dedupeRunbookRegistrations(annotatedRunbooks);
           return {
-            runbooks: annotatedRunbooks,
-            count: annotatedRunbooks.length,
+            runbooks: canonicalRegistry.runbooks,
+            count: canonicalRegistry.runbooks.length,
+            registryCanonicalization: {
+              duplicateRunbookIds: canonicalRegistry.duplicateRunbookIds,
+              suppressedRegistrationCount: canonicalRegistry.suppressedRegistrationCount,
+              suppressedDuplicates: canonicalRegistry.suppressedDuplicates,
+            },
           };
         })()),
       },
@@ -14352,6 +14345,44 @@ function createMcpServer(): McpServer {
             `This runbook moves no money; review script stderr for the gate/recon failure.`
         );
       }
+    } else if (runbookId === DC10_AUTHORITY_CUTOVER_RUNBOOK_ID) {
+      const dc10Endpoint = process.env.DC10_CONTROL_ENDPOINT;
+      const dc10Authorization = process.env.DC10_CONTROL_AUTHORIZATION;
+      if (!dc10Endpoint || !dc10Authorization) {
+        throw new Error(
+          `[RUNBOOK] ${DC10_AUTHORITY_CUTOVER_RUNBOOK_ID} requires DC10_CONTROL_ENDPOINT ` +
+            '(credential-free https) and DC10_CONTROL_AUTHORIZATION env; cutover control plane is not configured.'
+        );
+      }
+      const dc10Outcome = await coordinateDc10Cutover(
+        parameters as unknown as Dc10Parameters,
+        confirmationPhrase,
+        dc10HttpsControls({
+          endpoint: dc10Endpoint,
+          authorization: dc10Authorization,
+          approvalEnvelope: approvalEnvelope as unknown as Record<string, unknown>,
+          audit: async (event) => {
+            await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event);
+          },
+        }),
+        parameters['mode'] === 'rollback' ? 'rollback' : 'cutover'
+      );
+      result = {
+        status: 'COMPLETED',
+        message: `[RUNBOOK] ${runbookId} ${dc10Outcome.status} (${dc10Outcome.evidence.length} phases evidenced)`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: {
+          status: 'COMPLETED',
+          exitCode: 0,
+          stdoutTail: JSON.stringify({
+            outcome: dc10Outcome.status,
+            phases: dc10Outcome.evidence.map((e) => ({ phase: e.phase, evidenceSha256: e.evidenceSha256 })),
+          }),
+          stderrTail: '',
+        },
+      };
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const relScript = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
       const scriptPath = path.join(REPO_ROOT, relScript);
@@ -17483,25 +17514,9 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review all-bank SA edge-stack reconciliation diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
-      }
+      throw new Error('[RUNBOOK] RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001 is RETIRED and superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001; PostgreSQL execution is disabled.');
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Terraform plan/apply diagnostics.`);
-      }
+      throw new Error('[RUNBOOK] RB-SA-BANK-EDGE-POSTGRES-INFRA-001 is RETIRED and superseded by RB-SA-BANK-EDGE-MSSQL-INFRA-001; PostgreSQL execution is disabled.');
     } else if (runbookId === SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sbs_eswatini_edge_observer_rollout_001.py'), corrId,
