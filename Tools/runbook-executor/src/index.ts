@@ -3122,7 +3122,7 @@ type RunbookRegistration = {
   note?: string;
   specPath?: string;
   registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED' | 'DISABLED';
-  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED';
+  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED' | 'READY_IN_SOURCE';
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -6499,6 +6499,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
+    title: 'CSRB Imperial Japan SMBC Joint Escrow Delivery — ALLOC-212 and ALLOC-213',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['allocationRegisterRef', 'pairingManifestRef', 'beneficiaryRef'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml',
+    registrationStatus: 'DISABLED',
+    implementationStatus: 'READY_IN_SOURCE',
+    note: 'Owner-amended 2026-12-04: disabledForExecution — preparation approved, execution NOT approved. Delivers two escrow holds (ALLOC-212/ALLOC-213) to the bank-side SMBC subledger through the BANK_DELEGATED SMBC bank agent; not a beneficiary payout, escrow release, or SWIFT/Fedwire/Zengin dispatch. Live execution requires the executor image rebuilt with the script, sealed v1.28 register hash verified, SMBC pairing Active, PNR armed, kill-switch clear, exact confirmation phrase, execution intent, and a parameter-bound RS256 approval envelope. Registered inert — no dispatch wiring until the owner authorises execution.',
   },
   {
     runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
