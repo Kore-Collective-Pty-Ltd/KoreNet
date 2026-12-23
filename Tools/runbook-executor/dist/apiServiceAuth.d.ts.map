@@ -1,0 +1,1 @@
+{"version":3,"file":"apiServiceAuth.d.ts","sourceRoot":"","sources":["../src/apiServiceAuth.ts"],"names":[],"mappings":"AAWA,eAAO,MAAM,gCAAgC,qEACuB,CAAC;AAErE,eAAO,MAAM,6BAA6B,MAAM,CAAC;AAYjD,wBAAgB,0BAA0B,CACxC,MAAM,EAAE,MAAM,EACd,UAAU,SAAgC,GACzC,MAAM,CAiBR;AAED,wBAAgB,sBAAsB,CACpC,QAAQ,EAAE,MAAM,GAAG,SAAS,EAC5B,cAAc,EAAE,MAAM,EACtB,UAAU,EAAE,MAAM,GACjB,MAAM,CASR"}
