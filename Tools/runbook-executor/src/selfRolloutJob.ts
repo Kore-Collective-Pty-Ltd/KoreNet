@@ -129,7 +129,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
     },
     spec: {
       backoffLimit: 0,
-      activeDeadlineSeconds: 1800,
+      activeDeadlineSeconds: 600,
       ttlSecondsAfterFinished: 600,
       template: {
         metadata: {

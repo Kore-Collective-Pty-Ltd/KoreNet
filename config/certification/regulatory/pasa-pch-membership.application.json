@@ -7,17 +7,40 @@
   "country": "ZA",
   "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
   "document": "docs/bank-onboarding/pasa-pch-membership-applications-za.md",
-  "pchGroups": ["EFT_CREDIT", "RTC", "PAYSHAP"],
-  "feedsGates": ["GATE-PER-RAIL-ISO20022-CERTIFICATION", "GATE-PER-BANK-CONTRACT-CREDENTIALS"],
-  "manifestSections": ["southAfricaPaymentInfrastructure", "routingPolicy"],
-  "state": "PREPARED_NOT_SUBMITTED",
+  "pchGroups": [
+    "EFT_CREDIT",
+    "RTC",
+    "PAYSHAP"
+  ],
+  "feedsGates": [
+    "GATE-PER-RAIL-ISO20022-CERTIFICATION",
+    "GATE-PER-BANK-CONTRACT-CREDENTIALS"
+  ],
+  "manifestSections": [
+    "southAfricaPaymentInfrastructure",
+    "routingPolicy"
+  ],
+  "state": "SUBMITTED_AWAITING_AUTHORITY_RESPONSE",
   "preparedAt": "2026-11-21",
-  "submittedAt": null,
+  "submittedAt": "2026-12-22",
   "authorityReference": null,
   "membershipReferences": {},
   "required": false,
   "requiredWhen": "DIRECT_PCH_PARTICIPATION_SOUGHT_NOT_REQUIRED_UNDER_SPONSORED_MODEL",
   "blockingEnablement": false,
   "blockingCondition": "REQUIRED_BEFORE_DIRECT_PCH_PARTICIPATION",
-  "secretsInRecordProhibited": true
+  "secretsInRecordProhibited": true,
+  "participationModel": "DIRECT",
+  "participationModelDecidedAt": "2026-12-18",
+  "participationModelDecidedBy": "owner",
+  "notes": "2026-12-18: owner selected DIRECT PCH membership for all three PCH groups. Application letters generated at deliverables/pasa-submissions-2026-12-18/ (EFT credit, RTC, PayShap) with dispatch email drafts to pasa@pasa.org.za - await owner signature before dispatch. IMPORTANT: PASA membership is open only to banks and SARB-designated entities (DCSPs) per NPS Act; direct participation therefore depends on SARB designation evidence. Non-bank electronic channel is authorisation.pasa.org.za (System Operator authorisation / TPPP registration via sponsoring bank). 2026-12-22: all three PCH application emails dispatched electronically per owner instruction (EFT credit, RTC, PayShap/Rapid Payments), cc bryan@korecollective.co.za. Letters carry the owner-authorised typed signature block. Next: PASA response; expect routing into DCSP/system-operator authorisation conversation per the NPS Act constraint noted above.",
+  "submissionChannel": "email to pasa@pasa.org.za from bryan@korenet.cloud (Outlook desktop, owner-authenticated) with signed application letter PDF + CIPC CoR14.1/14.1a/14.3/15.1a attached per PCH group",
+  "submissionEvidence": "deliverables/pasa-submissions-2026-12-18/dispatch-results-2026-12-22.json",
+  "history": [
+    {
+      "date": "2026-12-22",
+      "event": "REDISPATCHED_TO_PAYINC",
+      "detail": "pasa@pasa.org.za mailbox closed (PASA functions transitioned to SARB/PayInc). Applications resent: EFT credit + RTC to LVCreditPCHPF@PayInc.co.za, PayShap to PayShapPCHPF@PayInc.co.za, CC memberadmin@payinc.co.za. Evidence: deliverables/pasa-submissions-2026-12-18/redispatch-results-payinc-2026-12-22.json"
+    }
+  ]
 }
