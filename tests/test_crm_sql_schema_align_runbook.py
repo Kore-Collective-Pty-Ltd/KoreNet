@@ -58,7 +58,12 @@ def test_migrations_parse_to_67_reviewed_columns_and_exclude_legacy() -> None:
 
 def test_rejects_hash_drift_for_each_migration() -> None:
     module = load_module()
-    for key in ("migration002Sha256", "migration004Sha256", "migration008Sha256"):
+    for key in (
+        "migration002Sha256",
+        "migration004Sha256",
+        "migration008Sha256",
+        "migration009Sha256",
+    ):
         with pytest.raises(module.ValidationError, match=key):
             module.validate_parameters(base_parameters(module, **{key: "0" * 64}), ROOT)
 
@@ -115,7 +120,9 @@ def test_both_executor_catalogs_advertise_optional_oauth_migration_hash() -> Non
         source,
     )
     assert len(required_entries) == 2
-    assert all("'migration008Sha256'" in entry for entry in required_entries)
+    for entry in required_entries:
+        assert "'migration008Sha256'" in entry
+        assert "'migration009Sha256'" in entry
 
 
 def _card_pci_intent(module) -> dict:
@@ -211,6 +218,35 @@ def test_payroll_id_default_static_validation_rejects_out_of_scope_changes(
     )
     with pytest.raises(module.ValidationError, match="migration 008"):
         module.inspect_payroll_default_migration(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        lambda sql: sql + "\nUPDATE crm.crm_contacts SET id = NEWID();",
+        lambda sql: sql + "\nDELETE FROM crm.crm_contacts;",
+        lambda sql: sql + "\nALTER TABLE crm.crm_pnr_go_live_state ADD CONSTRAINT [DF_x] DEFAULT (NEWID()) FOR [id];",
+        lambda sql: sql.replace("DF_crm_contacts_id", "DF_other"),
+        lambda sql: sql.replace(
+            "ALTER TABLE crm.[crm_wallets]", "ALTER TABLE crm.[crm_wallets_extra]"
+        ),
+        lambda sql: sql.replace(
+            "DEFAULT (NEWID()) FOR [id]", "DEFAULT (NEWSEQUENTIALID()) FOR [id]"
+        ),
+    ],
+)
+def test_id_defaults_static_validation_rejects_out_of_scope_changes(
+    tmp_path, tamper
+) -> None:
+    module = load_module()
+    target = tmp_path / module.MIGRATION_009_PATH
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        tamper((ROOT / module.MIGRATION_009_PATH).read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
+    with pytest.raises(module.ValidationError, match="migration 009"):
+        module.inspect_id_defaults_migration(tmp_path)
 
 
 def test_employee_insert_contract_relies_on_database_id_and_validates_required_fields() -> (
@@ -548,11 +584,18 @@ def test_spec_contract() -> None:
         == "KORENET_CRM_SQL_CONNECTION_STRING"
     )
     assert "migration008Sha256" in spec["requiredParameters"]
+    assert "migration009Sha256" in spec["requiredParameters"]
     payroll = spec["implementation"]["payrollEmployeeIdDefaultMigration"]
     assert payroll["required"] is True
     assert (
         payroll["path"]
         == "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+    )
+    id_defaults = spec["implementation"]["idDefaultsMigration"]
+    assert id_defaults["required"] is True
+    assert (
+        id_defaults["path"]
+        == "services/crm-portal/migrations/009_crm_id_newid_defaults.sql"
     )
 
 
@@ -593,6 +636,7 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
         "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql",
         "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql",
         "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql",
+        "services/crm-portal/migrations/009_crm_id_newid_defaults.sql",
     ):
         assert f"COPY {path} ./{path}" in dockerfile
         assert f'"{path}"' in stage
@@ -676,6 +720,24 @@ def localdb():
         setup = connect()
         for statement in FIXTURE_DDL:
             setup.cursor().execute(statement)
+        module = load_module()
+        fixture_tables = {
+            "crm_card_fund_settlements",
+            "crm_enterprise_sovereign_ncd",
+            "crm_payroll_employees",
+        }
+        for table in module.ID_DEFAULT_TABLES:
+            if table in fixture_tables:
+                continue
+            setup.cursor().execute(
+                f"CREATE TABLE crm.[{table}] ("
+                "id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY, "
+                "note NVARCHAR(50) NULL)"
+            )
+        setup.cursor().execute(
+            "INSERT INTO crm.crm_contacts (id, note) "
+            "VALUES ('33333333-4444-5555-6666-777777777777', N'fixture contact')"
+        )
         server_name = setup.cursor().execute("SELECT @@SERVERNAME").fetchone()[0]
         yield {"name": name, "server": server_name, "connect": connect}
     finally:
@@ -756,6 +818,11 @@ def test_localdb_dry_run_makes_no_changes(localdb) -> None:
     assert event["before"]["legacy"]["rowCount"] == 1
     assert event["payrollEmployeeIdDefaultBefore"]["default"]["present"] is False
     assert event["payrollEmployeeIdDefaultBefore"]["rowCount"] == 1
+    id_before = event["idDefaultsBefore"]["tables"]
+    assert id_before["crm_contacts"]["default"]["present"] is False
+    assert id_before["crm_contacts"]["rowCount"] == 1
+    assert id_before["crm_contacts"]["idColumn"]["type"] == "uniqueidentifier"
+    assert id_before["crm_card_fund_settlements"]["default"]["isNewId"] is True
     assert _columns(probe, "crm_enterprise_sovereign_ncd") == before_ncd
     assert tuple(
         probe.cursor()
@@ -883,6 +950,27 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
     assert payroll_verify["rowsUnchanged"] is True
     assert payroll_verify["idsUnchanged"] is True
     assert payroll_verify["after"]["rowCount"] == 1
+
+    id_verify = event["verification"]["idDefaults"]
+    assert id_verify["rowsUnchanged"] is True
+    assert id_verify["idsUnchanged"] is True
+    assert "crm_contacts" in id_verify["constraintsCreated"]
+    assert "crm_card_fund_settlements" not in id_verify["constraintsCreated"]
+    # The reviewed insert shape omits id; the database default must allocate it.
+    probe.cursor().execute(
+        "INSERT INTO crm.crm_contacts (note) VALUES (N'generated id contact')"
+    )
+    generated_contact = (
+        probe.cursor()
+        .execute(
+            "SELECT CAST(id AS NVARCHAR(36)) FROM crm.crm_contacts WHERE note = N'generated id contact'"
+        )
+        .fetchone()[0]
+    )
+    assert generated_contact.upper() not in {
+        "00000000-0000-0000-0000-000000000000",
+        "33333333-4444-5555-6666-777777777777",
+    }
     existing_id = (
         probe.cursor()
         .execute(
@@ -1042,6 +1130,8 @@ def test_localdb_execute_applies_002_and_004_idempotently(localdb) -> None:
         rerun["verification"]["payrollEmployeeIdDefault"]["constraintCreated"] is False
     )
     assert rerun["verification"]["payrollEmployeeIdDefault"]["rowsUnchanged"] is True
+    assert rerun["verification"]["idDefaults"]["constraintsCreated"] == []
+    assert rerun["verification"]["idDefaults"]["rowsUnchanged"] is True
     assert _legacy(probe) == legacy_before
 
 
@@ -1066,6 +1156,10 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
     assert "dropped crm.crm_sql_schema_versions" in rollback["actions"]
     assert (
         "dropped default constraint crm.crm_payroll_employees.DF_crm_payroll_employees_id"
+        in rollback["actions"]
+    )
+    assert (
+        "dropped default constraint crm.crm_contacts.DF_crm_contacts_id"
         in rollback["actions"]
     )
     assert not any("crm_pnr_go_live_anchor" in action for action in rollback["actions"])
@@ -1153,16 +1247,13 @@ def test_localdb_limited_principal_fails_closed_before_ddl(localdb) -> None:
 
 
 CARD_TABLES_DDL = [
-    """CREATE TABLE crm.crm_cards (
-        id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
-        card_number NVARCHAR(255) NULL,
-        card_cvv NVARCHAR(255) NULL)""",
-    """CREATE TABLE crm.crm_card_loads (
-        id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
-        card_number NVARCHAR(255) NULL,
-        card_cvv NVARCHAR(255) NULL)""",
-    "INSERT INTO crm.crm_cards (card_number) VALUES (N'411111******1111'), (NULL)",
-    "INSERT INTO crm.crm_card_loads (card_number) VALUES (N'411111******1111')",
+    "ALTER TABLE crm.crm_cards ADD card_number NVARCHAR(255) NULL, card_cvv NVARCHAR(255) NULL",
+    "ALTER TABLE crm.crm_card_loads ADD card_number NVARCHAR(255) NULL, card_cvv NVARCHAR(255) NULL",
+    "INSERT INTO crm.crm_cards (id, card_number) VALUES "
+    "('44444444-5555-6666-7777-888888888888', N'411111******1111'), "
+    "('55555555-6666-7777-8888-999999999999', NULL)",
+    "INSERT INTO crm.crm_card_loads (id, card_number) VALUES "
+    "('66666666-7777-8888-9999-000000000000', N'411111******1111')",
 ]
 
 
@@ -1235,7 +1326,8 @@ def test_localdb_card_pci_execution_refused_while_full_pan_remains(localdb) -> N
     for statement in CARD_TABLES_DDL:
         probe.cursor().execute(statement)
     probe.cursor().execute(
-        "INSERT INTO crm.crm_card_loads (card_number) VALUES (N'4111111111111111')"
+        "INSERT INTO crm.crm_card_loads (id, card_number) VALUES "
+        "('77777777-8888-9999-0000-111111111111', N'4111111111111111')"
     )
 
     code, event = module.run(

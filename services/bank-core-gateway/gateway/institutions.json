@@ -47,6 +47,54 @@
         "accountName": "ABN AMRO settlement account",
         "accountType": "OPERATING",
         "evidence": "member postingAccountId - usettl registry sync"
+      },
+      "CSRB-EUR-ALLOC-109-R4": {
+        "vaultId": "ABNANL2A-TENANT-ACC-CSRB-EUR-ALLOC-109-R4",
+        "accountName": "Provisioned CSRB-EUR-ALLOC-109-R4 (CREDIT leg mirror)",
+        "accountType": "SOVEREIGN_GRANT_VAULT",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "CSRB-EUR-ECB-TRADE-ALLOC-214": {
+        "vaultId": "ABNANL2A-TENANT-ACC-CSRB-EUR-ECB-TRADE-ALLOC-214",
+        "accountName": "Provisioned CSRB-EUR-ECB-TRADE-ALLOC-214 (CREDIT leg mirror)",
+        "accountType": "SOVEREIGN_GRANT_VAULT",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ABNANL2A-M-TREASURY": {
+        "vaultId": "ABNANL2A-TENANT-ACC-SOV-ABNANL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-ABNANL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "226-5267429": {
+        "vaultId": "ABNANL2A-TENANT-ACC-226-5267429",
+        "accountName": "Provisioned 226-5267429 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "4108061": {
+        "vaultId": "ABNANL2A-TENANT-ACC-4108061",
+        "accountName": "Provisioned 4108061 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212": {
+        "vaultId": "ABNANL2A-TENANT-ACC-CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212",
+        "accountName": "Provisioned CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212 (DEBIT leg mirror)",
+        "accountType": "ESCROW",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213": {
+        "vaultId": "ABNANL2A-TENANT-ACC-CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213",
+        "accountName": "Provisioned CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213 (DEBIT leg mirror)",
+        "accountType": "ESCROW",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "VAULT-KORE-TREASURY-EUR-ABN": {
+        "vaultId": "ABNANL2A-TENANT-ACC-VAULT-KORE-TREASURY-EUR-ABN",
+        "accountName": "Provisioned VAULT-KORE-TREASURY-EUR-ABN (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -87,6 +135,18 @@
         "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-EUR-VOSTRO",
         "accountName": "Barclays EUR vostro settlement account (KoreNet-held)",
         "accountType": "VOSTRO"
+      },
+      "SOV-BUKBGB22-M-TREASURY": {
+        "vaultId": "BARCGB22-TENANT-ACC-SOV-BUKBGB22-M-TREASURY",
+        "accountName": "Provisioned SOV-BUKBGB22-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "BARCGB22-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "Provisioned KORENET-NOSTRO-EUR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -132,6 +192,41 @@
         "vaultId": "CHASUS33-TENANT-ACC-KORENET-NOSTRO-USD",
         "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for jpmorgan",
         "accountType": "OPERATING"
+      },
+      "SOV-CHASUS33-M-TREASURY": {
+        "vaultId": "CHASUS33-TENANT-ACC-SOV-CHASUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-CHASUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "KORENET-NOSTRO-CAD": {
+        "vaultId": "CHASUS33-TENANT-ACC-KORENET-NOSTRO-CAD",
+        "accountName": "Provisioned KORENET-NOSTRO-CAD (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-DEUTDEDB-M-TREASURY": {
+        "vaultId": "CHASUS33-TENANT-ACC-SOV-DEUTDEDB-M-TREASURY",
+        "accountName": "Provisioned SOV-DEUTDEDB-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-DEUTDEFF-M-TREASURY": {
+        "vaultId": "CHASUS33-TENANT-ACC-SOV-DEUTDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-DEUTDEFF-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MARKDEFF-M-TREASURY": {
+        "vaultId": "CHASUS33-TENANT-ACC-SOV-MARKDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-MARKDEFF-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "805122287": {
+        "vaultId": "CHASUS33-TENANT-ACC-805122287",
+        "accountName": "Mogau Mathe",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -152,6 +247,12 @@
         "vaultId": "MBTCPHMM-TENANT-ACC-KORENET-NOSTRO-PHP",
         "accountName": "KoreNet nostro account - PHP nostro opened by KoreNet for metrobank",
         "accountType": "OPERATING"
+      },
+      "SOV-MBTCPHMM-M-TREASURY": {
+        "vaultId": "MBTCPHMM-TENANT-ACC-SOV-MBTCPHMM-M-TREASURY",
+        "accountName": "Provisioned SOV-MBTCPHMM-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -162,6 +263,12 @@
         "vaultId": "MODHBDDH-TENANT-ACC-MODHUMOTI-BD-USD-001",
         "accountName": "Modhumoti Bank PLC",
         "accountType": "CUSTOMER"
+      },
+      "SOV-MODHBDDH-M-TREASURY": {
+        "vaultId": "MODHBDDH-TENANT-ACC-SOV-MODHBDDH-M-TREASURY",
+        "accountName": "Provisioned SOV-MODHBDDH-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -231,6 +338,12 @@
           ],
           "screening": "pre-posting mandatory"
         }
+      },
+      "SOV-ROYCCAT2-M-TREASURY": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-SOV-ROYCCAT2-M-TREASURY",
+        "accountName": "Provisioned SOV-ROYCCAT2-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     },
     "correspondentRole": "normal-correspondent",
@@ -265,6 +378,12 @@
         "vaultId": "MEBLAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
         "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Emirates Islamic Bank",
         "accountType": "OPERATING"
+      },
+      "SOV-EMIRATESXX-M-TREASURY": {
+        "vaultId": "emirates-islamic-ACC-SOV-EMIRATESXX-M-TREASURY",
+        "accountName": "Provisioned SOV-EMIRATESXX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -290,6 +409,12 @@
         "vaultId": "UBSWCHZH-TENANT-ACC-KORENET-NOSTRO-CHF",
         "accountName": "KoreNet nostro account - CHF nostro opened by KoreNet for ubs",
         "accountType": "OPERATING"
+      },
+      "SOV-UBSXXXX-M-TREASURY": {
+        "vaultId": "ubs-ACC-SOV-UBSXXXX-M-TREASURY",
+        "accountName": "Provisioned SOV-UBSXXXX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -380,6 +505,70 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-10277185279-ZAR",
         "accountName": "Standard Bank ZAR vostro mirror - nostro 777-10277185279-ZAR hosted at Mercantile (LISAZAJJ)",
         "accountType": "VOSTRO"
+      },
+      "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "Provisioned SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR (CREDIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBZAZAJJ-M-TREASURY": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-SOV-SBZAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-SBZAZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "ZA-TREASURY": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-ZA-TREASURY",
+        "accountName": "Provisioned ZA-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "ABNANL2A-TENANT": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-ABNANL2A-TENANT",
+        "accountName": "Provisioned ABNANL2A-TENANT (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "011471603": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-011471603",
+        "accountName": "Shani Naidoo",
+        "accountType": "CUSTOMER"
+      },
+      "10064587892": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10064587892",
+        "accountName": "Abubakar Khan",
+        "accountType": "CUSTOMER"
+      },
+      "10089839402": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10089839402",
+        "accountName": "Leon Perumal",
+        "accountType": "CUSTOMER"
+      },
+      "10229873020": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10229873020",
+        "accountName": "E Silosky",
+        "accountType": "CUSTOMER"
+      },
+      "10249446624": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10249446624",
+        "accountName": "Pracretosworx Solutions",
+        "accountType": "CUSTOMER"
+      },
+      "10256318431": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10256318431",
+        "accountName": "Richard De Lange",
+        "accountType": "CUSTOMER"
+      },
+      "280047886": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-280047886",
+        "accountName": "Monyameli Mosoeu",
+        "accountType": "CUSTOMER"
+      },
+      "335405991": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-335405991",
+        "accountName": "Thabiso Morrison Mokoena",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -395,6 +584,12 @@
         "vaultId": "BBLBBDDH-TENANT-ACC-BANGLADESHBANK-SETTLEMENT-USD",
         "accountName": "Bangladesh Bank Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-BBLBBDDH-M-TREASURY": {
+        "vaultId": "BBLBBDDH-TENANT-ACC-SOV-BBLBBDDH-M-TREASURY",
+        "accountName": "Provisioned SOV-BBLBBDDH-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -410,6 +605,12 @@
         "vaultId": "DMADMVMV-TENANT-ACC-DEVBANKMALDIVES-SETTLEMENT-USD",
         "accountName": "Dev Bank Maldives Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-DMADMVMV-M-TREASURY": {
+        "vaultId": "DMADMVMV-TENANT-ACC-SOV-DMADMVMV-M-TREASURY",
+        "accountName": "Provisioned SOV-DMADMVMV-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -425,6 +626,12 @@
         "vaultId": "BCEYGB2L-TENANT-ACC-BANKOFCEYLONLONDON-SETTLEMENT-GBP",
         "accountName": "Bank Of Ceylon London Settlement GBP Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-BCEYGB2L-M-TREASURY": {
+        "vaultId": "BCEYGB2L-TENANT-ACC-SOV-BCEYGB2L-M-TREASURY",
+        "accountName": "Provisioned SOV-BCEYGB2L-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -440,6 +647,12 @@
         "vaultId": "GBCLAGAG-TENANT-ACC-GLOBALBANKCOMMERCE-SETTLEMENT-USD",
         "accountName": "Global Bank Commerce Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-GBCLAGAG-M-TREASURY": {
+        "vaultId": "GBCLAGAG-TENANT-ACC-SOV-GBCLAGAG-M-TREASURY",
+        "accountName": "Provisioned SOV-GBCLAGAG-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -450,6 +663,12 @@
         "vaultId": "IBKLINBB-TENANT-ACC-KORE-USD-001",
         "accountName": "Kore Collective USD Beneficiary (IDBI)",
         "accountType": "CUSTOMER"
+      },
+      "SOV-IBKLINBB-M-TREASURY": {
+        "vaultId": "IBKLINBB-TENANT-ACC-SOV-IBKLINBB-M-TREASURY",
+        "accountName": "Provisioned SOV-IBKLINBB-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -465,6 +684,23 @@
         "vaultId": "ABSAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for absa",
         "accountType": "OPERATING"
+      },
+      "62792142095": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-62792142095",
+        "accountName": "Provisioned 62792142095 (CREDIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ABSAZAJJ-M-TREASURY": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-SOV-ABSAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ABSAZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "9096349421": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-9096349421",
+        "accountName": "MP BESTER",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -485,6 +721,12 @@
         "vaultId": "AFRCZAJ1-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for african-bank",
         "accountType": "OPERATING"
+      },
+      "SOV-AFRIZA21-M-TREASURY": {
+        "vaultId": "AFRCZAJJ-TENANT-ACC-SOV-AFRIZA21-M-TREASURY",
+        "accountName": "Provisioned SOV-AFRIZA21-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -505,6 +747,12 @@
         "vaultId": "BIDBZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for bidvest",
         "accountType": "OPERATING"
+      },
+      "SOV-BIDBZAJJ-M-TREASURY": {
+        "vaultId": "BIDBZAJJ-TENANT-ACC-SOV-BIDBZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-BIDBZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -555,6 +803,48 @@
         "vaultId": "CABLZAJJ-TENANT-ACC-1053638477",
         "accountName": "Cyrus Technology (Pty) Ltd",
         "accountType": "CUSTOMER"
+      },
+      "777-CABLZAJJ-ZAR": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-777-CABLZAJJ-ZAR",
+        "accountName": "Provisioned 777-CABLZAJJ-ZAR (CREDIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CABLZAJJ-M-TREASURY": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-SOV-CABLZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-CABLZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "1587554303": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1587554303",
+        "accountName": "Laureen Zaaiman",
+        "accountType": "CUSTOMER"
+      },
+      "1620152760": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1620152760",
+        "accountName": "Ernest Saunders",
+        "accountType": "CUSTOMER"
+      },
+      "1889976286": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1889976286",
+        "accountName": "Deon Nico Strydom",
+        "accountType": "CUSTOMER"
+      },
+      "2145943702": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2145943702",
+        "accountName": "Moegammad Zieyaad Hattas",
+        "accountType": "CUSTOMER"
+      },
+      "2408497112": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2408497112",
+        "accountName": "Erwin Da Gama",
+        "accountType": "CUSTOMER"
+      },
+      "2552832292": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2552832292",
+        "accountName": "David Andrew Ford",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -575,6 +865,22 @@
         "vaultId": "DISCZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for discovery",
         "accountType": "OPERATING"
+      },
+      "SOV-DISCZAJ2-M-TREASURY": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-SOV-DISCZAJ2-M-TREASURY",
+        "accountName": "Provisioned SOV-DISCZAJ2-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "15743054579": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-15743054579",
+        "accountName": "Willem Adriaan Bezuidenhout",
+        "accountType": "CUSTOMER"
+      },
+      "17294452120": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-17294452120",
+        "accountName": "Phemelo Ntsimane",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -657,6 +963,40 @@
         "accountType": "CUSTOMER",
         "beneficiaryId": "BEN-FNB-63206085036",
         "evidence": "usettl accountVaults sync - owner-instructed provisioning for PMT-KORECOLLECTIVE-FNB-ZAR20M (paired 2026-12-14)"
+      },
+      "63115011924": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-63115011924",
+        "accountName": "Provisioned 63115011924 (CREDIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FIRNZAJJ-M-TREASURY": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-FIRNZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FIRNZAJJ-NOSTRO-ZAR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-NOSTRO-ZAR",
+        "accountName": "Provisioned SOV-FIRNZAJJ-NOSTRO-ZAR (CREDIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+        "accountName": "Provisioned OMEGA777-NOSTRO-FIRNZAJJ-ZAR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "62819733272": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62819733272",
+        "accountName": "Eric Xander Striger",
+        "accountType": "CUSTOMER"
+      },
+      "62928406017": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62928406017",
+        "accountName": "Mncedisi Mlilo",
+        "accountType": "CUSTOMER"
       }
     },
     "vaultLinkages": {
@@ -696,6 +1036,12 @@
         "vaultId": "GRIDZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for grindrod",
         "accountType": "OPERATING"
+      },
+      "SOV-GRIDZAJ1-M-TREASURY": {
+        "vaultId": "GRIDZAJJ-TENANT-ACC-SOV-GRIDZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-GRIDZAJ1-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -739,6 +1085,29 @@
         "branchCode": "580105",
         "clientAccountNumber": "1100548488358",
         "evidence": "Investec Bank account confirmation DA Ford - electronic account 50019537656 (paired 2026-12-12)"
+      },
+      "SOV-FIRNZAJJ-NOSTRO-EUR": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-SOV-FIRNZAJJ-NOSTRO-EUR",
+        "accountName": "Provisioned SOV-FIRNZAJJ-NOSTRO-EUR (CREDIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FIRNZAJJ-NOSTRO-ZAR": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-SOV-FIRNZAJJ-NOSTRO-ZAR",
+        "accountName": "Provisioned SOV-FIRNZAJJ-NOSTRO-ZAR (CREDIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-IVESZAJJ-M-TREASURY": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-SOV-IVESZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-IVESZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "10012696544": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-10012696544",
+        "accountName": "Frederick Daniel Hawman",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -759,6 +1128,12 @@
         "vaultId": "ITHAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for ithala",
         "accountType": "OPERATING"
+      },
+      "SOV-ITHAZAJJ-M-TREASURY": {
+        "vaultId": "ITHLZAJJ-TENANT-ACC-SOV-ITHAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ITHAZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -939,6 +1314,30 @@
         "vaultId": "LISAZAJJ-TENANT-ACC-777-MORRISON",
         "accountName": "Morrison Bank nostro at Mercantile",
         "accountType": "NOSTRO"
+      },
+      "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+        "accountName": "Provisioned LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO (CREDIT leg mirror)",
+        "accountType": "VOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-LISAZAJJ-M-TREASURY": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-SOV-LISAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-LISAZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "KORENET-NOSTRO-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
+        "accountName": "Provisioned KORENET-NOSTRO-EUR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "Provisioned SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR (DEBIT leg mirror)",
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -969,6 +1368,17 @@
         "vaultId": "NEDSZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for nedbank",
         "accountType": "OPERATING"
+      },
+      "SOV-NEDSZAJJ-M-TREASURY": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-SOV-NEDSZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-NEDSZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "1321626916": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-1321626916",
+        "accountName": "Brett Riley",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -989,6 +1399,12 @@
         "vaultId": "POSTZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for postbank",
         "accountType": "OPERATING"
+      },
+      "SOV-SBZAZAJP-M-TREASURY": {
+        "vaultId": "POSCZAJJ-TENANT-ACC-SOV-SBZAZAJP-M-TREASURY",
+        "accountName": "Provisioned SOV-SBZAZAJP-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1019,6 +1435,12 @@
         "vaultId": "FIRNZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for rmb",
         "accountType": "OPERATING"
+      },
+      "SOV-FIRNZAJJ-M-TREASURY": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-FIRNZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1045,6 +1467,18 @@
         "accountName": "Joint Economic Business",
         "accountType": "CUSTOMER",
         "currency": "ZAR"
+      },
+      "SOV-SRBPZAJP-M-TREASURY": {
+        "vaultId": "SARBZAJP-TENANT-ACC-SOV-SRBPZAJP-M-TREASURY",
+        "accountName": "Provisioned SOV-SRBPZAJP-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "10277185279": {
+        "vaultId": "SARBZAJP-TENANT-ACC-10277185279",
+        "accountName": "Provisioned 10277185279 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1065,6 +1499,12 @@
         "vaultId": "SASNZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for sasfin",
         "accountType": "OPERATING"
+      },
+      "SOV-SASFZAJ1-M-TREASURY": {
+        "vaultId": "SASFZAJJ-TENANT-ACC-SOV-SASFZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-SASFZAJ1-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1095,6 +1535,12 @@
         "vaultId": "TYMEZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for tymebank",
         "accountType": "OPERATING"
+      },
+      "SOV-TYMEZAJ1-M-TREASURY": {
+        "vaultId": "CBZAZAJJ-TENANT-ACC-SOV-TYMEZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-TYMEZAJ1-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1110,6 +1556,12 @@
         "vaultId": "UBANZAJJ-TENANT-ACC-UBANK-SETTLEMENT-ZAR",
         "accountName": "Ubank Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-UBANZAJ1-M-TREASURY": {
+        "vaultId": "UBANZAJJ-TENANT-ACC-SOV-UBANZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-UBANZAJ1-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1125,6 +1577,17 @@
         "vaultId": "ZERMZAJJ-TENANT-ACC-ZEROBANK-SETTLEMENT-ZAR",
         "accountName": "Zerobank Settlement ZAR Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-ZERBZAJJ-M-TREASURY": {
+        "vaultId": "ZERMZAJJ-TENANT-ACC-SOV-ZERBZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ZERBZAJJ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "80205418509": {
+        "vaultId": "ZERMZAJJ-TENANT-ACC-80205418509",
+        "accountName": "Etienne Dundee Walters-Du Plooy",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1145,6 +1608,12 @@
         "vaultId": "MIDLGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
         "accountName": "KoreNet nostro account - GBP nostro opened by KoreNet for hsbc",
         "accountType": "OPERATING"
+      },
+      "SOV-MIDLGB22-M-TREASURY": {
+        "vaultId": "MIDLGB22-TENANT-ACC-SOV-MIDLGB22-M-TREASURY",
+        "accountName": "Provisioned SOV-MIDLGB22-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1240,6 +1709,12 @@
         "vaultId": "CITIUS33-TENANT-ACC-KORENET-NOSTRO-USD",
         "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for citibank",
         "accountType": "OPERATING"
+      },
+      "SOV-CITIUS33-M-TREASURY": {
+        "vaultId": "CITIUS33-TENANT-ACC-SOV-CITIUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-CITIUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1270,6 +1745,17 @@
         "vaultId": "BOFAUS3N-TENANT-ACC-4523891067234",
         "accountName": "HAL HIRSCH IOLTA - client trust account",
         "accountType": "CUSTOMER"
+      },
+      "SOV-BOFAUS3N-M-TREASURY": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-SOV-BOFAUS3N-M-TREASURY",
+        "accountName": "Provisioned SOV-BOFAUS3N-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "325155031900": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-325155031900",
+        "accountName": "Nathan Mangold",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1290,6 +1776,12 @@
         "vaultId": "IRVTUS3N-TENANT-ACC-890012345602",
         "accountName": "BNY Mellon Operating 890012345602",
         "accountType": "OPERATING"
+      },
+      "SOV-IRVTUS3N-M-TREASURY": {
+        "vaultId": "IRVTUS3N-TENANT-ACC-SOV-IRVTUS3N-M-TREASURY",
+        "accountName": "Provisioned SOV-IRVTUS3N-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1416,6 +1908,12 @@
           ],
           "screening": "pre-posting mandatory"
         }
+      },
+      "SOV-USBKUS44-M-TREASURY": {
+        "vaultId": "USBKUS44-TENANT-ACC-SOV-USBKUS44-M-TREASURY",
+        "accountName": "Provisioned SOV-USBKUS44-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     },
     "correspondentBank": "rbc",
@@ -1454,6 +1952,17 @@
         "vaultId": "WFBIUS6S-TENANT-ACC-KORENET-NOSTRO-USD",
         "accountName": "KoreNet nostro account - USD nostro opened by KoreNet for wells-fargo",
         "accountType": "OPERATING"
+      },
+      "SOV-WFBIUS6S-M-TREASURY": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-SOV-WFBIUS6S-M-TREASURY",
+        "accountName": "Provisioned SOV-WFBIUS6S-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "7560038999": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-7560038999",
+        "accountName": "Michael Strasser",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1469,6 +1978,12 @@
         "vaultId": "HAMRKN22-TENANT-ACC-HAMILTONRESERVE-SETTLEMENT-USD",
         "accountName": "Hamilton Reserve Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-HAMRKN22-M-TREASURY": {
+        "vaultId": "HAMRKN22-TENANT-ACC-SOV-HAMRKN22-M-TREASURY",
+        "accountName": "Provisioned SOV-HAMRKN22-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1545,6 +2060,462 @@
         "vaultId": "DEUTDEFF-ACC-MARKDEFF-NOSTRO-EUR",
         "accountName": "Deutsche Bundesbank EUR nostro held at Deutsche Bank",
         "accountType": "NOSTRO"
+      },
+      "SOV-DEUTDEDB-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEDB-M-TREASURY",
+        "accountName": "Provisioned SOV-DEUTDEDB-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "403516823456": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-403516823456",
+        "accountName": "Provisioned 403516823456 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "4108061": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-4108061",
+        "accountName": "Provisioned 4108061 (DEBIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "BOJ-SETTLEMENT-USD": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-BOJ-SETTLEMENT-USD",
+        "accountName": "Provisioned BOJ-SETTLEMENT-USD (DEBIT leg mirror)",
+        "accountType": "OPERATING",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ABNANL2A-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ABNANL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-ABNANL2A-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ABSAZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ABSAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ABSAZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ADCBAEAA-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ADCBAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-ADCBAEAA-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-AFRIZA21-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-AFRIZA21-M-TREASURY",
+        "accountName": "Provisioned SOV-AFRIZA21-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BARCUGKX-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BARCUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-BARCUGKX-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BBLBBDDH-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BBLBBDDH-M-TREASURY",
+        "accountName": "Provisioned SOV-BBLBBDDH-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BCEYGB2L-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BCEYGB2L-M-TREASURY",
+        "accountName": "Provisioned SOV-BCEYGB2L-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BIDBZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BIDBZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-BIDBZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BKCHHKHH-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BKCHHKHH-M-TREASURY",
+        "accountName": "Provisioned SOV-BKCHHKHH-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BNINIDJA-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BNINIDJA-M-TREASURY",
+        "accountName": "Provisioned SOV-BNINIDJA-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BOFAUS3N-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BOFAUS3N-M-TREASURY",
+        "accountName": "Provisioned SOV-BOFAUS3N-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BOJPJPJT-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BOJPJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-BOJPJPJT-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BSOTOMRU-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BSOTOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-BSOTOMRU-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-BUKBGB22-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-BUKBGB22-M-TREASURY",
+        "accountName": "Provisioned SOV-BUKBGB22-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CABLZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CABLZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-CABLZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CBAUAEAA-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CBAUAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-CBAUAEAA-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CBOMOMRU-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CBOMOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-CBOMOMRU-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CHASUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CHASUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-CHASUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CITIUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CITIUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-CITIUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CLRBNL2A-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CLRBNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-CLRBNL2A-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-CSCHUS6S-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-CSCHUS6S-M-TREASURY",
+        "accountName": "Provisioned SOV-CSCHUS6S-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-DISCZAJ2-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DISCZAJ2-M-TREASURY",
+        "accountName": "Provisioned SOV-DISCZAJ2-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-DMADMVMV-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DMADMVMV-M-TREASURY",
+        "accountName": "Provisioned SOV-DMADMVMV-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-EBILAEAD-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-EBILAEAD-M-TREASURY",
+        "accountName": "Provisioned SOV-EBILAEAD-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ECBFDEFF-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ECBFDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-ECBFDEFF-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-EMIRATESXX-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-EMIRATESXX-M-TREASURY",
+        "accountName": "Provisioned SOV-EMIRATESXX-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FIRNZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-FIRNZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-FIRNZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FLORNL2A-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-FLORNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-FLORNL2A-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-FRNYUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-FRNYUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-FRNYUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-GBCLAGAG-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-GBCLAGAG-M-TREASURY",
+        "accountName": "Provisioned SOV-GBCLAGAG-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-GRIDZAJ1-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-GRIDZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-GRIDZAJ1-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-GSLTUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-GSLTUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-GSLTUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-HAMRKN22-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-HAMRKN22-M-TREASURY",
+        "accountName": "Provisioned SOV-HAMRKN22-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-HIBKUS44-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-HIBKUS44-M-TREASURY",
+        "accountName": "Provisioned SOV-HIBKUS44-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-IBKLINBB-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-IBKLINBB-M-TREASURY",
+        "accountName": "Provisioned SOV-IBKLINBB-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-INGBNL2A-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-INGBNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-INGBNL2A-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-IRVTUS3N-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-IRVTUS3N-M-TREASURY",
+        "accountName": "Provisioned SOV-IRVTUS3N-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ITHAZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ITHAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ITHAZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-IVESZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-IVESZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-IVESZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-LGTBLI22-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-LGTBLI22-M-TREASURY",
+        "accountName": "Provisioned SOV-LGTBLI22-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-LISAZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-LISAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-LISAZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-LOYDGB2L-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-LOYDGB2L-M-TREASURY",
+        "accountName": "Provisioned SOV-LOYDGB2L-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MACQAU2S-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-MACQAU2S-M-TREASURY",
+        "accountName": "Provisioned SOV-MACQAU2S-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MBTCPHMM-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-MBTCPHMM-M-TREASURY",
+        "accountName": "Provisioned SOV-MBTCPHMM-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MIDLGB22-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-MIDLGB22-M-TREASURY",
+        "accountName": "Provisioned SOV-MIDLGB22-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MODHBDDH-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-MODHBDDH-M-TREASURY",
+        "accountName": "Provisioned SOV-MODHBDDH-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-MSBKUS5W-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-MSBKUS5W-M-TREASURY",
+        "accountName": "Provisioned SOV-MSBKUS5W-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-NBADOMAS-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-NBADOMAS-M-TREASURY",
+        "accountName": "Provisioned SOV-NBADOMAS-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-NEDSZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-NEDSZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-NEDSZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-PNCCUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-PNCCUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-PNCCUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-RABONL2U-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-RABONL2U-M-TREASURY",
+        "accountName": "Provisioned SOV-RABONL2U-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-REVONL22-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-REVONL22-M-TREASURY",
+        "accountName": "Provisioned SOV-REVONL22-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ROYCCAT2-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ROYCCAT2-M-TREASURY",
+        "accountName": "Provisioned SOV-ROYCCAT2-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SASFZAJ1-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SASFZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-SASFZAJ1-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBICSZMX-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SBICSZMX-M-TREASURY",
+        "accountName": "Provisioned SOV-SBICSZMX-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBICUGKX-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SBICUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-SBICUGKX-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBOSUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SBOSUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-SBOSUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBZAZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SBZAZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-SBZAZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SBZAZAJP-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SBZAZAJP-M-TREASURY",
+        "accountName": "Provisioned SOV-SBZAZAJP-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SMBCJPJT-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SMBCJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-SMBCJPJT-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SRBPZAJP-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SRBPZAJP-M-TREASURY",
+        "accountName": "Provisioned SOV-SRBPZAJP-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-SWAZSZMB-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-SWAZSZMB-M-TREASURY",
+        "accountName": "Provisioned SOV-SWAZSZMB-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-TDOMUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-TDOMUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-TDOMUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-TRUSUS33-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-TRUSUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-TRUSUS33-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-TYMEZAJ1-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-TYMEZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-TYMEZAJ1-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-UBANZAJ1-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-UBANZAJ1-M-TREASURY",
+        "accountName": "Provisioned SOV-UBANZAJ1-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-UBSXXXX-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-UBSXXXX-M-TREASURY",
+        "accountName": "Provisioned SOV-UBSXXXX-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-UGBAUGKA-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-UGBAUGKA-M-TREASURY",
+        "accountName": "Provisioned SOV-UGBAUGKA-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-USBKUS44-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-USBKUS44-M-TREASURY",
+        "accountName": "Provisioned SOV-USBKUS44-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-WFBIUS6S-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-WFBIUS6S-M-TREASURY",
+        "accountName": "Provisioned SOV-WFBIUS6S-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ZERBZAJJ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ZERBZAJJ-M-TREASURY",
+        "accountName": "Provisioned SOV-ZERBZAJJ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "SOV-ZKBKCHZZ-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-ZKBKCHZZ-M-TREASURY",
+        "accountName": "Provisioned SOV-ZKBKCHZZ-M-TREASURY (DEBIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1560,6 +2531,12 @@
         "vaultId": "DEUTDEFF-TENANT-ACC-DEUTSCHEBANKDEUTDEFF-SETTLEMENT-EUR",
         "accountName": "Deutsche Bank Deutdeff Settlement EUR Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-DEUTDEFF-M-TREASURY": {
+        "vaultId": "DEUTDEFF-TENANT-ACC-SOV-DEUTDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-DEUTDEFF-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1585,6 +2562,12 @@
         "vaultId": "INGBNL2A-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for ING Bank N.V.",
         "accountType": "OPERATING"
+      },
+      "SOV-INGBNL2A-M-TREASURY": {
+        "vaultId": "INGBNL2A-TENANT-ACC-SOV-INGBNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-INGBNL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1600,6 +2583,12 @@
         "vaultId": "LGTBLI22-TENANT-ACC-LGT-SETTLEMENT-EUR",
         "accountName": "Lgt Settlement EUR Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-LGTBLI22-M-TREASURY": {
+        "vaultId": "LGTBLI22-TENANT-ACC-SOV-LGTBLI22-M-TREASURY",
+        "accountName": "Provisioned SOV-LGTBLI22-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1625,6 +2614,17 @@
         "vaultId": "LOYDGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
         "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Lloyds Bank PLC",
         "accountType": "OPERATING"
+      },
+      "SOV-LOYDGB2L-M-TREASURY": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-SOV-LOYDGB2L-M-TREASURY",
+        "accountName": "Provisioned SOV-LOYDGB2L-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "50658668": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-50658668",
+        "accountName": "Wafa Iqbal",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1650,6 +2650,12 @@
         "vaultId": "RABONL2U-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for Rabobank",
         "accountType": "OPERATING"
+      },
+      "SOV-RABONL2U-M-TREASURY": {
+        "vaultId": "RABONL2U-TENANT-ACC-SOV-RABONL2U-M-TREASURY",
+        "accountName": "Provisioned SOV-RABONL2U-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1670,6 +2676,12 @@
         "vaultId": "ZKBKCHZZ-TENANT-ACC-70001234567802",
         "accountName": "Zuercher Kantonalbank Operating 70001234567802",
         "accountType": "OPERATING"
+      },
+      "SOV-ZKBKCHZZ-M-TREASURY": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-SOV-ZKBKCHZZ-M-TREASURY",
+        "accountName": "Provisioned SOV-ZKBKCHZZ-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1685,6 +2697,12 @@
         "vaultId": "BNINIDJA-TENANT-ACC-BNI-SETTLEMENT-USD",
         "accountName": "Bni Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-BNINIDJA-M-TREASURY": {
+        "vaultId": "BNINIDJA-TENANT-ACC-SOV-BNINIDJA-M-TREASURY",
+        "accountName": "Provisioned SOV-BNINIDJA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1700,6 +2718,12 @@
         "vaultId": "BKCHHKHH-TENANT-ACC-BOCHK-SETTLEMENT-USD",
         "accountName": "Bochk Settlement USD Account",
         "accountType": "NOSTRO"
+      },
+      "SOV-BKCHHKHH-M-TREASURY": {
+        "vaultId": "BKCHHKHH-TENANT-ACC-SOV-BKCHHKHH-M-TREASURY",
+        "accountName": "Provisioned SOV-BKCHHKHH-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1720,6 +2744,12 @@
         "vaultId": "MACQAU2S-TENANT-ACC-KORENET-NOSTRO-AUD",
         "accountName": "KoreNet nostro account - AUD nostro opened by KoreNet for macquarie",
         "accountType": "OPERATING"
+      },
+      "SOV-MACQAU2S-M-TREASURY": {
+        "vaultId": "MACQAU2S-TENANT-ACC-SOV-MACQAU2S-M-TREASURY",
+        "accountName": "Provisioned SOV-MACQAU2S-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1762,6 +2792,12 @@
         "vaultId": "SBICSZMX-TENANT-ACC-KORENET-NOSTRO-SZL",
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Standard Bank Eswatini",
         "accountType": "OPERATING"
+      },
+      "SOV-SBICSZMX-M-TREASURY": {
+        "vaultId": "SBICSZMX-TENANT-ACC-SOV-SBICSZMX-M-TREASURY",
+        "accountName": "Provisioned SOV-SBICSZMX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1787,6 +2823,12 @@
         "vaultId": "GOLDMANSACHS-ACC-GS-ESCROW-USD",
         "accountName": "Goldman Sachs Group, Inc. Escrow Account",
         "accountType": "OPERATING"
+      },
+      "SOV-GSLTUS33-M-TREASURY": {
+        "vaultId": "GOLDMANSACHS-ACC-SOV-GSLTUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-GSLTUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1812,6 +2854,12 @@
         "vaultId": "MORGANSTANLEY-ACC-9401238801",
         "accountName": "Morgan Stanley Bank, N.A. 9401238801",
         "accountType": "OPERATING"
+      },
+      "SOV-MSBKUS5W-M-TREASURY": {
+        "vaultId": "MORGANSTANLEY-ACC-SOV-MSBKUS5W-M-TREASURY",
+        "accountName": "Provisioned SOV-MSBKUS5W-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -1837,6 +2885,17 @@
         "vaultId": "TDBANK-ACC-TD-ESCROW-CAD",
         "accountName": "Toronto-Dominion Bank Escrow Account",
         "accountType": "OPERATING"
+      },
+      "SOV-TDOMUS33-M-TREASURY": {
+        "vaultId": "TDBANK-ACC-SOV-TDOMUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-TDOMUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+      },
+      "2506064": {
+        "vaultId": "TDBANK-ACC-2506064",
+        "accountName": "Albert P Vandal",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -1867,6 +2926,12 @@
         "vaultId": "EBILAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
         "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Emirates NBD",
         "accountType": "OPERATING"
+      },
+      "SOV-EBILAEAD-M-TREASURY": {
+        "vaultId": "EMIRATESNBD-ACC-SOV-EBILAEAD-M-TREASURY",
+        "accountName": "Provisioned SOV-EBILAEAD-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -2138,6 +3203,12 @@
         "vaultId": "MARKDEF1100-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for Deutsche Bundesbank",
         "accountType": "OPERATING"
+      },
+      "DE76701695980000635022": {
+        "vaultId": "DEUTSCHEBUNDESBANK-ACC-DE76701695980000635022",
+        "accountName": "Provisioned DE76701695980000635022 (CREDIT leg mirror)",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -2278,6 +3349,12 @@
         "vaultId": "SMBCJPJT-ACC-GENODEF1MIB-NOSTRO-EUR",
         "accountName": "Raiffeisenbank EUR nostro held at SMBC",
         "accountType": "NOSTRO"
+      },
+      "CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213": {
+        "vaultId": "SMBC-ACC-CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213",
+        "accountName": "Provisioned CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213 (CREDIT leg mirror)",
+        "accountType": "ESCROW",
+        "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
   },
@@ -2364,6 +3441,31 @@
         "vaultId": "TRWIGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
         "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Wise Payments Limited",
         "accountType": "OPERATING"
+      },
+      "116431496772879": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-116431496772879",
+        "accountName": "Robert Duran",
+        "accountType": "CUSTOMER"
+      },
+      "458148146692943": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-458148146692943",
+        "accountName": "Michael Joseph Iuliuicci",
+        "accountType": "CUSTOMER"
+      },
+      "678525171124268": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-678525171124268",
+        "accountName": "Millicent E Bozeman",
+        "accountType": "CUSTOMER"
+      },
+      "GB05TRWI23147020245951": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-GB05TRWI23147020245951",
+        "accountName": "Zaheer Mohammed Sheikh",
+        "accountType": "CUSTOMER"
+      },
+      "GB20TRWI23147081475767": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-GB20TRWI23147081475767",
+        "accountName": "Guy R Vandal",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -2516,6 +3618,46 @@
         "vaultId": "MORRISON-TENANT-ACC-777-MORRISON",
         "accountName": "Morrison Bank ZAR vostro mirror - nostro 777-MORRISON hosted at Mercantile (LISAZAJJ)",
         "accountType": "VOSTRO"
+      }
+    }
+  },
+  "commercial-bank-za": {
+    "tenantVaultId": "COMMERCIAL-BANK-ZA-TENANT",
+    "accounts": {
+      "53002613917": {
+        "vaultId": "COMMERCIAL-BANK-ZA-TENANT-ACC-53002613917",
+        "accountName": "Daniel Venges",
+        "accountType": null
+      }
+    }
+  },
+  "community-federal": {
+    "tenantVaultId": "COMMUNITY-FEDERAL-TENANT",
+    "accounts": {
+      "822000566447": {
+        "vaultId": "COMMUNITY-FEDERAL-TENANT-ACC-822000566447",
+        "accountName": "Robert Terhune III",
+        "accountType": null
+      }
+    }
+  },
+  "esl-fcu": {
+    "tenantVaultId": "ESL-FCU-TENANT",
+    "accounts": {
+      "1378229858": {
+        "vaultId": "ESL-FCU-TENANT-ACC-1378229858",
+        "accountName": "Kris William Barrett",
+        "accountType": null
+      }
+    }
+  },
+  "florence-bank": {
+    "tenantVaultId": "FLORENCE-BANK-TENANT",
+    "accounts": {
+      "1982063413": {
+        "vaultId": "FLORENCE-BANK-TENANT-ACC-1982063413",
+        "accountName": "Sarah Thompson",
+        "accountType": null
       }
     }
   }
