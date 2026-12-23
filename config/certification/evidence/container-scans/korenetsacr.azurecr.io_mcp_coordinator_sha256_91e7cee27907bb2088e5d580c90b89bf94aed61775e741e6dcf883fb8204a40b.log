@@ -1,0 +1,9 @@
+2026-12-21T07:50:21+02:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-21T07:51:54+02:00	FATAL	Fatal error	run error: image scan error: scan error: unable to initialize a scan service: unable to initialize artifact: unable to initialize container image: unable to find the specified image "korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b" in ["docker" "containerd" "podman" "remote"]: 5 errors occurred:
+	* docker error: unable to inspect the image (korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b): request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.56/images/korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b/json, check if the server supports the requested API version
+	* containerd error: containerd socket not found: /run/containerd/containerd.sock
+	* podman error: unable to initialize Podman client: no podman socket found: GetFileAttributesEx podman\podman.sock: The system cannot find the path specified.
+	* remote error: GET https://korenetsacr.azurecr.io/v2/mcp/coordinator/manifests/sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b: MANIFEST_UNKNOWN: manifest sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b is not found; map[Name:mcp/coordinator Revision:sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b]
+	* remote error: POST https://korenetsacr.azurecr.io/oauth2/token: UNAUTHORIZED: authentication required, visit https://aka.ms/acr/authorization for more information. CorrelationId: c8d24c6d-c5cf-4d9c-9105-60a0965b9b87
+
+

@@ -224,18 +224,34 @@ for SVC in "${TEAMS_SERVICES[@]}"; do
   fi
 done
 
-# Teams manifest packages
-MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
-if [ -d "${MANIFEST_DIR}" ]; then
-  ZIP_COUNT=$(find "${MANIFEST_DIR}" -name "*.zip" | wc -l)
-  pass "TeamsAppPackages: ${ZIP_COUNT} zip package(s)"
+PACKAGE_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
+if [ ! -d "${PACKAGE_DIR}" ]; then
+  PACKAGE_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
+fi
+if [ -d "${PACKAGE_DIR}" ]; then
+  ZIP_COUNT=$(find "${PACKAGE_DIR}" -maxdepth 1 -name "*.zip" | wc -l)
+  if [ "${ZIP_COUNT}" -gt 0 ]; then
+    pass "Teams agent packages: ${ZIP_COUNT} zip package(s)"
+  else
+    warn "Teams agent package directory contains no zip packages"
+  fi
 else
-  warn "TeamsAppPackages directory not found"
+  warn "Teams agent package directory not found"
+fi
+
+APP_PACKAGE="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAppPackages/korenet-teams-integration.zip"
+if [ -f "${APP_PACKAGE}" ]; then
+  pass "korenet-teams-integration.zip app package exists"
+else
+  warn "korenet-teams-integration.zip app package not found"
 fi
 
 AGENT_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAgentManifests"
+if [ ! -d "${AGENT_DIR}" ]; then
+  AGENT_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests"
+fi
 if [ -d "${AGENT_DIR}" ]; then
-  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d | wc -l)
+  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d ! -name production_zips ! -name '_sigil_masters' ! -name '_verify' | wc -l)
   pass "TeamsAgentManifests: ${AGENT_COUNT} agent manifest(s)"
 else
   warn "TeamsAgentManifests directory not found"
