@@ -162,7 +162,7 @@ def main() -> None:
                 "TaxReferenceNumber",
             ]
         )
-        for (emp, name, _p, _d, _s, _c, email, *_rest) in records:
+        for emp, name, _p, _d, _s, _c, email, *_rest in records:
             w.writerow([emp, name, email or "", "", "", ""])
 
     print(f"sage import rows : {len(records)}  -> {path}")

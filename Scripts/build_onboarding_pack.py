@@ -70,7 +70,8 @@ def main() -> None:
     # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
     conn = sql_connect(timeout=30)
     cur = conn.cursor()
-    cur.execute("""SELECT e.employee_id, e.full_name, e.position, e.department, e.email,
+    cur.execute(
+        """SELECT e.employee_id, e.full_name, e.position, e.department, e.email,
                   e.username, e.start_date, e.bank_name, e.account_number,
                   e.m365_object_id, e.welcome_sent_at,
                   (SELECT TOP (1) u.m365_user_id FROM crm.crm_m365_users u
@@ -78,7 +79,8 @@ def main() -> None:
                       AND u.m365_user_id NOT LIKE 'local-%')
            FROM crm.crm_payroll_employees e
            WHERE e.status = 'ACTIVE'
-           ORDER BY e.full_name""")
+           ORDER BY e.full_name"""
+    )
     rows = cur.fetchall()
     cur.close()
     conn.close()

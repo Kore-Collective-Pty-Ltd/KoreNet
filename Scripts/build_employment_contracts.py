@@ -170,17 +170,21 @@ def main() -> None:
     # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
     conn = sql_connect(timeout=30)
     cur = conn.cursor()
-    cur.execute("""SELECT employee_id, full_name, position, department, salary_usd,
+    cur.execute(
+        """SELECT employee_id, full_name, position, department, salary_usd,
                   currency, start_date
            FROM crm.crm_payroll_employees
-           WHERE status = 'ACTIVE' ORDER BY full_name""")
+           WHERE status = 'ACTIVE' ORDER BY full_name"""
+    )
     employees = cur.fetchall()
 
-    cur.execute("""SELECT eb.employee_id, s.name, s.category, s.value_type, s.value_usd,
+    cur.execute(
+        """SELECT eb.employee_id, s.name, s.category, s.value_type, s.value_usd,
                   s.pct_salary, s.taxable, eb.override_value
            FROM crm.crm_employee_benefits eb
            JOIN crm.crm_benefit_schemes s ON s.scheme_code = eb.scheme_code
-           WHERE s.status = 'ACTIVE'""")
+           WHERE s.status = 'ACTIVE'"""
+    )
     benefits = defaultdict(list)
     for emp, nm, cat, vt, val, pct, taxable, override in cur.fetchall():
         benefits[emp].append((nm, cat, vt, val, pct, taxable, override))
