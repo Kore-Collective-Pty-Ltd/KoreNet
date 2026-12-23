@@ -214,19 +214,16 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
 
-# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
+# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
+# above re-ignore these directories; dockerignore is last-match-wins) ---
 !artifacts/
 artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
 !artifacts/virtual_card_readiness/
 artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
-
-# --- KoreNet.Approvals.Host build context (exact non-PII ISIN proof only) ---
-!artifacts/
-artifacts/*
-!artifacts/isin_registration_proof_20260424T121636Z.json
 
 # --- Duplicate/scratch source trees (last-match-wins) ---
 # korenet-fresh/ is a ~10GB stale copy of the entire repo and no Dockerfile

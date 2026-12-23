@@ -937,6 +937,33 @@ credentials in tedious → empty-user login failures). Write scripts under
 - **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
 - **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.
 
+## Operational Notes — branch line vs origin/main history (learned 2026-12-22, owner decision)
+
+- **Canonical line: this repository's `main` (consolidated 2026-12-23).** The legacy
+  working clone `KoreNet-src` branch `fix/fabric-data-wi-and-gl-di-remediation` is a
+  rewritten-history line: merge-base with main ~30k commits deep, re-applying the
+  same upstream PR flow under different SHAs, trees differing in ~76k files. Do NOT
+  attempt `git merge` / bulk cherry-picking between those lines — it is not a
+  mechanical operation and prior conflict-resolution churn caused recurring clobber
+  damage.
+- **Owner decision 2026-12-22: selective content porting only.** When specific
+  content is discovered missing (test-proven breakage), port that file content and
+  re-integrate other additions on top — verify provenance before restoring: check
+  the file exists in the source line AND was dropped by churn, not deliberately
+  evolved. The branch-line remediation commits (Benjii-Fabric handshake repair,
+  fabric mirror write path via sql.execute MERGE, clobber repair, nodeDesk crossing
+  store) were ported onto this canon line 2026-12-23 on `fix/benjii-fabric-canon-port`.
+- The legacy `KoreNet-src` clone is shallow and has a corrupt Windows index
+  (stat-quirk: `git add` silently no-ops on actively-written files; workaround
+  `git update-index --cacheinfo`). Never quote ahead/behind numbers from shallow
+  state; verify commit contents with `git show <sha>:<path>` rather than trusting
+  staging. Unpushed commits from that clone are backed up as patches in
+  `C:/Users/BryanMaiden/korenet-commit-backup/`.
+- **Windows case-collision trap**: `Tools/` vs `tools/` directory casing produces
+  phantom stat-dirt and case-corrupted patch paths on Windows checkouts. When
+  staging on Windows, audit `git diff --cached --name-only` file-by-file and
+  unstage phantom deletions before committing.
+
 ## Operational Notes — korenet-api image lineage (learned 2026-12-10)
 
 - **Deploy ONLY from the `korenetsacr.azurecr.io/korenet-api` repository.** The legacy `korenetsacr.azurecr.io/korenet/api` repo (note the extra slash) is a stale November lineage that predates the Standard Bank (`SBZAZAJJ`) balance-hydration mapping (commit `746d53b132`, 2026-12-04). Pinning it silently breaks account-search balances for all SBZA accounts — hydration queries never reach the posting service — while ABN accounts keep working, so the regression is easy to miss.

@@ -28,6 +28,7 @@ public enum PostingAdmissibility
     SIGNATURE_REQUIRED,
     ACTIVATION_REQUIRED,
     CURRENCY_MISMATCH,
+    DUPLICATE_REFERENCE,
     REJECTED
 }
 

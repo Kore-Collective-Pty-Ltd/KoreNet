@@ -1,6 +1,6 @@
 runbookId: RB-FLEET-LIFE-WAVE2-ROLLOUT-001
 version: "1.0.0"
-status: ACTIVE
+status: OUTDATED
 title: Fleet LIFE Wave 2 Scoped Rollout
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001"
@@ -124,3 +124,27 @@ postVerification:
     - Service Bus delivery healthy
     - HTTP plane signed with shared-fallback LICK
     - LIFE livenessClass and lifeFinality evidence visible
+
+reclassification:
+  status: OUTDATED
+  reclassifiedAt: "2026-12-22"
+  reason: >-
+    Live deployments have moved past the hash-bound wave-2 image targets for
+    two of three units (livinci-orchestrator runs 77.7.7 digest
+    sha256:cdf39d0474263eb85459a544a4d2928ef71e4608d99e79d41262fd390b7feca0;
+    qsm-relay runs sha256:ccdde73f693610082b24a69c9c614d3c10f9c447467296bdecf51e41e774ba8d).
+    Executing the runbook as written would regress production images. The
+    hash-bound reviewed manifests also drifted through the intentional
+    korenet-servicebus-premium canonicalization (commit 61beacf4f28), so the
+    spec manifestSha256 bindings no longer match the repository.
+  liveEvidenceAtReclassification:
+    qsm-relay: wave-2 env contract 8/8 present; unit complete by other means
+    livinci-orchestrator: 7/8 present; missing LICK_HMAC_KEY
+    teams-inbound-responder: 6/8 present; missing AZURE_SERVICEBUS_CONNECTION_STRING and LICK_HMAC_KEY; image already the wave-2 digest
+  residualGap: >-
+    LICK_HMAC_KEY alias missing on livinci-orchestrator and
+    teams-inbound-responder; AZURE_SERVICEBUS_CONNECTION_STRING missing on
+    teams-inbound-responder. Completion requires a new reviewed runbook
+    version binding current production image digests - an owner release
+    decision, not an autonomous repair.
+  implementationStatus: NOT_IMPLEMENTED_SUPERSEDED

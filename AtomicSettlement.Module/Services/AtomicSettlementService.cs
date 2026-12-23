@@ -335,24 +335,19 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         WriteIndented = false,
     };
 
-    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
 
-    // LICK validation canonicalizes the received body and verifies HMAC over
-    // canonical + "\n" + timestamp. Signing only the timestamp (as the previous
-    // shared-header implementation did) fails validation on every bodied POST.
-    // Each request is therefore signed individually over its own canonical body.
+    // Cluster-internal canonical calls authenticate with the short-lived service JWT only.
+    // x-lick-* headers are deliberately not attached: the LICK middleware hard-fails any
+    // request carrying a signature it cannot validate (even when a valid bearer is present),
+    // so a LICK/key mismatch on these loopback calls produces a spurious 401 despite valid
+    // service credentials. The bearer token is the authoritative credential here.
     private HttpRequestMessage CreateSignedRequest(HttpMethod method, string url, object? payload)
     {
         var json = payload is null ? string.Empty : JsonSerializer.Serialize(payload, SignedJsonOptions);
-        var canonical = LickHmac.Canonicalize(json);
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var sig = ComputeLickSignature(canonical + "\n" + ts);
         var request = new HttpRequestMessage(method, url);
         if (payload is not null)
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
-        request.Headers.Add("x-lick-ts", ts);
-        request.Headers.Add("x-lick-sig", sig);
         request.Headers.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
         try
         {
@@ -360,7 +355,7 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding LICK-only: {Reason}", ex.Message);
+            _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding without bearer: {Reason}", ex.Message);
         }
         return request;
     }

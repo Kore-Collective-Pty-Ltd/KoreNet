@@ -18,11 +18,13 @@ namespace KoreNet.API.Controllers
     public class FabricUllController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
+        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
         private readonly ILogger<FabricUllController> _logger;
 
-        public FabricUllController(FabricDbContext dbContext, ILogger<FabricUllController> logger)
+        public FabricUllController(FabricDbContext dbContext, global::Common.Fabric.Services.IKoreIdService koreIdService, ILogger<FabricUllController> logger)
         {
             _dbContext = dbContext;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
         [HttpPost("sync-all-accounts")]
@@ -113,7 +115,7 @@ namespace KoreNet.API.Controllers
                 var now = DateTime.UtcNow;
                 var entry = new KoreNet.Ledger.Core.Domain.LedgerEntry
                 {
-                    KoreId = $"KORE{Guid.NewGuid():N}"[..34],
+                    KoreId = _koreIdService.GenerateTransactionKoreId(),
                     Layer = KoreNet.Ledger.Core.Enums.LedgerLayer.SETTLEMENT,
                     LegalStatus = KoreNet.Ledger.Core.Enums.LegalStatus.RECOGNIZED,
                     PromotionState = KoreNet.Ledger.Core.Enums.PromotionState.SETTLED,
@@ -176,7 +178,7 @@ namespace KoreNet.API.Controllers
                 var now = DateTime.UtcNow;
                 var entry = new KoreNet.Ledger.Core.Domain.LedgerEntry
                 {
-                    KoreId = $"KORE{Guid.NewGuid():N}"[..34],
+                    KoreId = _koreIdService.GenerateTransactionKoreId(),
                     Layer = KoreNet.Ledger.Core.Enums.LedgerLayer.RECOGNITION,
                     LegalStatus = KoreNet.Ledger.Core.Enums.LegalStatus.RECOGNIZED,
                     PromotionState = KoreNet.Ledger.Core.Enums.PromotionState.RECOGNIZED,

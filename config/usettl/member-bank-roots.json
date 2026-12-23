@@ -1,5 +1,5 @@
 {
- "generatedFrom": "usettl.json members (signed-manifest only)",
+ "generatedFrom": "usettl.json members (mixed signed/unsigned evidence; see per-member evidence)",
  "members": [
   {
    "bankNodeId": "abn-amro",
@@ -195,7 +195,12 @@
     "SWIFT",
     "RTGS"
    ],
-   "evidence": "signed-manifest"
+   "evidence": "signed-manifest",
+   "countersignature": {
+    "countersignedBy": "owner-attested authority",
+    "attestationBasis": "owner attestation 2026-12-13 \u2014 bank signed, countersigned",
+    "evidenceClass": "OWNER_ATTESTED_SIGNATURE"
+   }
   },
   {
    "bankNodeId": "capital-one",
@@ -318,7 +323,7 @@
   },
   {
    "bankNodeId": "deutsche-bank",
-   "bic": "DEUTDEDB",
+   "bic": "DEUTDEFF",
    "bankName": "Deutsche Bank",
    "jurisdiction": "DE",
    "membership": "ADMITTED",
@@ -327,20 +332,16 @@
     "SWIFT",
     "RTGS"
    ],
-   "evidence": "signed-manifest"
-  },
-  {
-   "bankNodeId": "deutsche-bank-deutdeff",
-   "bic": "DEUTDEFF",
-   "bankName": "Deutsche Bank Deutdeff",
-   "jurisdiction": "DE",
-   "membership": "ADMITTED",
-   "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
-   "routes": [
-    "SWIFT",
-    "RTGS"
+   "evidence": "signed-manifest",
+   "bicAliases": [
+    "DEUTDEDB"
    ],
-   "evidence": "signed-manifest"
+   "dedupeNote": "deutsche-bank-deutdeff merged into this canonical node per owner directive 2026-12-13",
+   "countersignature": {
+    "countersignedBy": "ECB",
+    "attestationBasis": "owner attestation 2026-12-13 \u2014 bank signed, countersigned",
+    "evidenceClass": "OWNER_ATTESTED_SIGNATURE"
+   }
   },
   {
    "bankNodeId": "deutsche-bundesbank",
@@ -354,7 +355,12 @@
     "SEPA",
     "RTGS"
    ],
-   "evidence": "signed-manifest"
+   "evidence": "signed-manifest",
+   "countersignature": {
+    "countersignedBy": "ECB",
+    "attestationBasis": "owner attestation 2026-12-13 \u2014 bank signed, countersigned",
+    "evidenceClass": "OWNER_ATTESTED_SIGNATURE"
+   }
   },
   {
    "bankNodeId": "dev-bank-maldives",
@@ -696,6 +702,20 @@
    "evidence": "signed-manifest"
   },
   {
+   "bankNodeId": "peoples-bank-china",
+   "bic": "PBOCCNBJ",
+   "bankName": "People's Bank of China",
+   "jurisdiction": "CN",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "unsigned-manifest",
+   "evidenceNote": "Owner-directed registry admission 2026-12-23; pairing manifest has no bank signature artifact and no bank-side confirmation is evidenced."
+  },
+  {
    "bankNodeId": "pnc",
    "bic": "PNCCUS33",
    "bankName": "Pnc",
@@ -811,7 +831,12 @@
     "SWIFT",
     "RTGS"
    ],
-   "evidence": "signed-manifest"
+   "evidence": "signed-manifest",
+   "countersignature": {
+    "countersignedBy": "owner-attested authority",
+    "attestationBasis": "owner attestation 2026-12-13 \u2014 bank signed, countersigned",
+    "evidenceClass": "OWNER_ATTESTED_SIGNATURE"
+   }
   },
   {
    "bankNodeId": "sohar-international",
