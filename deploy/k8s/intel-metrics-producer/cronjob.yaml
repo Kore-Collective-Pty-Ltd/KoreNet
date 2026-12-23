@@ -29,9 +29,9 @@ data:
     \ payload shapes, same\n  correlationId behaviour.\n\nAuth: mints a short-lived\
     \ HS256 JWT (same contract as intel-snapshot-publisher).\n stdlib only. Runs in-cluster\
     \ via ServiceAccount.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport\
-    \ base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport ssl\nimport\
-    \ sys\nimport time\nimport urllib.error\nimport urllib.request\nimport uuid\n\
-    from datetime import datetime, timezone\n\nK8S_HOST = \"https://kubernetes.default.svc\"\
+    \ base64\nimport hashlib\nimport hmac\nimport http.client\nimport json\nimport\
+    \ os\nimport ssl\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\
+    import uuid\nfrom datetime import datetime, timezone\n\nK8S_HOST = \"https://kubernetes.default.svc\"\
     \nSA_DIR = \"/var/run/secrets/kubernetes.io/serviceaccount\"\nTOKEN = open(os.path.join(SA_DIR,\
     \ \"token\")).read().strip()\nCA = os.path.join(SA_DIR, \"ca.crt\")\nCTX = ssl.create_default_context(cafile=CA)\n\
     \nSINK_BASE = os.environ.get(\n    \"SINK_BASE_URL\",\n    \"http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000\"\
@@ -50,29 +50,54 @@ data:
     ,\", \":\")).encode())\n        + \".\"\n        + _b64url(json.dumps(payload,\
     \ separators=(\",\", \":\")).encode())\n    )\n    sig = hmac.new(JWT_SECRET.encode(),\
     \ signing_input.encode(), hashlib.sha256).digest()\n    return f\"{signing_input}.{_b64url(sig)}\"\
-    \n\n\ndef k8s_get(path: str, accept: str | None = None):\n    req = urllib.request.Request(K8S_HOST\
-    \ + path)\n    req.add_header(\"Authorization\", f\"Bearer {TOKEN}\")\n    req.add_header(\"\
-    Accept\", accept or \"application/json\")\n    with urllib.request.urlopen(req,\
-    \ timeout=REQUEST_TIMEOUT, context=CTX) as r:\n        return json.loads(r.read())\n\
-    \n\ndef http_request(method: str, url: str, token: str, body: bytes | None):\n\
+    \n\n\n_TRANSIENT_TRANSPORT_ERRORS = (\n    TimeoutError,\n    ConnectionError,\n\
+    \    http.client.IncompleteRead,\n    http.client.RemoteDisconnected,\n)\n\n\n\
+    def _is_transient_transport(exc: BaseException) -> bool:\n    if isinstance(exc,\
+    \ _TRANSIENT_TRANSPORT_ERRORS):\n        return True\n    if isinstance(exc, urllib.error.URLError):\n\
+    \        reason = getattr(exc, \"reason\", None)\n        if isinstance(reason,\
+    \ _TRANSIENT_TRANSPORT_ERRORS):\n            return True\n        detail = str(reason).lower()\n\
+    \        return \"timed out\" in detail or \"temporarily unavailable\" in detail\n\
+    \    return False\n\n\ndef k8s_get(path: str, accept: str | None = None):\n  \
+    \  req = urllib.request.Request(K8S_HOST + path)\n    req.add_header(\"Authorization\"\
+    , f\"Bearer {TOKEN}\")\n    req.add_header(\"Accept\", accept or \"application/json\"\
+    )\n    attempts = int(os.environ.get(\"K8S_REQUEST_RETRIES\", \"2\")) + 1\n  \
+    \  for attempt in range(1, attempts + 1):\n        try:\n            with urllib.request.urlopen(req,\
+    \ timeout=REQUEST_TIMEOUT, context=CTX) as r:\n                return json.loads(r.read())\n\
+    \        except (\n            urllib.error.URLError,\n            TimeoutError,\n\
+    \            ConnectionError,\n            http.client.HTTPException,\n      \
+    \      json.JSONDecodeError,\n        ) as exc:\n            transient = isinstance(exc,\
+    \ json.JSONDecodeError) or _is_transient_transport(exc)\n            detail =\
+    \ f\"{type(exc).__name__}: {exc}\"\n            if not transient or attempt ==\
+    \ attempts:\n                print(\n                    f\"k8s GET {path} failed\
+    \ after {attempt}/{attempts} \"\n                    f\"attempt(s), timeout={REQUEST_TIMEOUT}s:\
+    \ {detail}\",\n                    file=sys.stderr,\n                )\n     \
+    \           raise\n            delay = min(10, 2 ** (attempt - 1))\n         \
+    \   print(\n                f\"k8s GET {path} transient failure on {attempt}/{attempts};\
+    \ \"\n                f\"retrying in {delay}s: {detail}\",\n                file=sys.stderr,\n\
+    \            )\n            time.sleep(delay)\n    raise RuntimeError(\"unreachable\"\
+    )\n\n\ndef http_request(method: str, url: str, token: str, body: bytes | None):\n\
     \    req = urllib.request.Request(url, data=body, method=method)\n    req.add_header(\"\
     Authorization\", f\"Bearer {token}\")\n    req.add_header(\"Accept\", \"application/json\"\
     )\n    if body is not None:\n        req.add_header(\"Content-Type\", \"application/json\"\
     )\n    try:\n        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT)\
     \ as r:\n            return r.status, r.read()\n    except urllib.error.HTTPError\
-    \ as e:\n        return e.code, e.read()\n\n\ndef iter_all(kind_path: str, accept:\
-    \ str | None = None):\n    \"\"\"Stream cluster-wide list items one page at a\
-    \ time.\n\n    The raw page tree is released as soon as the page is consumed,\
-    \ so the\n    memory high-water mark is one page rather than the full cluster\
-    \ list.\n    \"\"\"\n    token = \"\"\n    while True:\n        sep = \"&\" if\
-    \ \"?\" in kind_path else \"?\"\n        path = f\"{kind_path}{sep}limit={PAGE_LIMIT}\"\
-    \ + (f\"&continue={token}\" if token else \"\")\n        page = k8s_get(path,\
-    \ accept)\n        for item in page.get(\"items\", []):\n            yield item\n\
-    \        token = page.get(\"metadata\", {}).get(\"continue\", \"\")\n        if\
-    \ not token:\n            return\n\n\ndef collect(kind_path: str, project, accept:\
-    \ str | None = None) -> list:\n    \"\"\"Stream a cluster-wide list, keeping only\
-    \ the projected fields.\"\"\"\n    return [project(item) for item in iter_all(kind_path,\
-    \ accept)]\n\n\n# ---------------------------------------------------------------------------\n\
+    \ as e:\n        return e.code, e.read()\n    except (\n        urllib.error.URLError,\n\
+    \        TimeoutError,\n        ConnectionError,\n        http.client.HTTPException,\n\
+    \    ) as exc:\n        detail = f\"{type(exc).__name__}: {exc}\"\n        print(\n\
+    \            f\"{method} {url} transport failure, timeout={REQUEST_TIMEOUT}s:\
+    \ {detail}\",\n            file=sys.stderr,\n        )\n        return 0, detail.encode()\n\
+    \n\ndef iter_all(kind_path: str, accept: str | None = None):\n    \"\"\"Stream\
+    \ cluster-wide list items one page at a time.\n\n    The raw page tree is released\
+    \ as soon as the page is consumed, so the\n    memory high-water mark is one page\
+    \ rather than the full cluster list.\n    \"\"\"\n    token = \"\"\n    while\
+    \ True:\n        sep = \"&\" if \"?\" in kind_path else \"?\"\n        path =\
+    \ f\"{kind_path}{sep}limit={PAGE_LIMIT}\" + (f\"&continue={token}\" if token else\
+    \ \"\")\n        page = k8s_get(path, accept)\n        for item in page.get(\"\
+    items\", []):\n            yield item\n        token = page.get(\"metadata\",\
+    \ {}).get(\"continue\", \"\")\n        if not token:\n            return\n\n\n\
+    def collect(kind_path: str, project, accept: str | None = None) -> list:\n   \
+    \ \"\"\"Stream a cluster-wide list, keeping only the projected fields.\"\"\"\n\
+    \    return [project(item) for item in iter_all(kind_path, accept)]\n\n\n# ---------------------------------------------------------------------------\n\
     # Projections: reduce each object to exactly the keys the builders read.\n# Shapes\
     \ mirror the original key paths so builder code is unchanged, but\n# managedFields,\
     \ status noise, annotations and configmap data values never\n# enter memory long-term.\n\
@@ -645,11 +670,11 @@ data:
     \ = f\"{SINK_BASE}/api/v1/{domain}/snapshot\"\n        status, resp = 0, b\"\"\
     \n        for attempt in range(5):\n            status, resp = http_request(\"\
     PUT\", url, mint_jwt(), body)\n            print(f\"{domain}: PUT attempt {attempt\
-    \ + 1} -> {status} {resp[:200]!r}\")\n            if status < 300:\n         \
-    \       break\n            if status not in (429, 500, 502, 503, 504):\n     \
-    \           break\n            time.sleep(min(90, 15 * (2 ** attempt)))\n    \
-    \    if status >= 300:\n            return 1\n    return 0\n\n\nif __name__ ==\
-    \ \"__main__\":\n    sys.exit(main())\n"
+    \ + 1} -> {status} {resp[:200]!r}\")\n            if 200 <= status < 300:\n  \
+    \              break\n            if status not in (0, 429, 500, 502, 503, 504):\n\
+    \                break\n            time.sleep(min(90, 15 * (2 ** attempt)))\n\
+    \        if not 200 <= status < 300:\n            return 1\n    return 0\n\n\n\
+    if __name__ == \"__main__\":\n    sys.exit(main())\n"
 kind: ConfigMap
 metadata:
   name: intel-metrics-producer-script

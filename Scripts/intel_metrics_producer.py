@@ -45,6 +45,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import ssl
@@ -95,12 +96,59 @@ def mint_jwt() -> str:
     return f"{signing_input}.{_b64url(sig)}"
 
 
+_TRANSIENT_TRANSPORT_ERRORS = (
+    TimeoutError,
+    ConnectionError,
+    http.client.IncompleteRead,
+    http.client.RemoteDisconnected,
+)
+
+
+def _is_transient_transport(exc: BaseException) -> bool:
+    if isinstance(exc, _TRANSIENT_TRANSPORT_ERRORS):
+        return True
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, _TRANSIENT_TRANSPORT_ERRORS):
+            return True
+        detail = str(reason).lower()
+        return "timed out" in detail or "temporarily unavailable" in detail
+    return False
+
+
 def k8s_get(path: str, accept: str | None = None):
     req = urllib.request.Request(K8S_HOST + path)
     req.add_header("Authorization", f"Bearer {TOKEN}")
     req.add_header("Accept", accept or "application/json")
-    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT, context=CTX) as r:
-        return json.loads(r.read())
+    attempts = int(os.environ.get("K8S_REQUEST_RETRIES", "2")) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT, context=CTX) as r:
+                return json.loads(r.read())
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.HTTPException,
+            json.JSONDecodeError,
+        ) as exc:
+            transient = isinstance(exc, json.JSONDecodeError) or _is_transient_transport(exc)
+            detail = f"{type(exc).__name__}: {exc}"
+            if not transient or attempt == attempts:
+                print(
+                    f"k8s GET {path} failed after {attempt}/{attempts} "
+                    f"attempt(s), timeout={REQUEST_TIMEOUT}s: {detail}",
+                    file=sys.stderr,
+                )
+                raise
+            delay = min(10, 2 ** (attempt - 1))
+            print(
+                f"k8s GET {path} transient failure on {attempt}/{attempts}; "
+                f"retrying in {delay}s: {detail}",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+    raise RuntimeError("unreachable")
 
 
 def http_request(method: str, url: str, token: str, body: bytes | None):
@@ -114,6 +162,18 @@ def http_request(method: str, url: str, token: str, body: bytes | None):
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ConnectionError,
+        http.client.HTTPException,
+    ) as exc:
+        detail = f"{type(exc).__name__}: {exc}"
+        print(
+            f"{method} {url} transport failure, timeout={REQUEST_TIMEOUT}s: {detail}",
+            file=sys.stderr,
+        )
+        return 0, detail.encode()
 
 
 def iter_all(kind_path: str, accept: str | None = None):
@@ -1277,9 +1337,16 @@ def main() -> int:
             return 1
         body = json.dumps(payload).encode()
         url = f"{SINK_BASE}/api/v1/{domain}/snapshot"
-        status, resp = http_request("PUT", url, mint_jwt(), body)
-        print(f"{domain}: PUT -> {status} {resp[:200]!r}")
-        if status >= 300:
+        status, resp = 0, b""
+        for attempt in range(5):
+            status, resp = http_request("PUT", url, mint_jwt(), body)
+            print(f"{domain}: PUT attempt {attempt + 1} -> {status} {resp[:200]!r}")
+            if 200 <= status < 300:
+                break
+            if status not in (0, 429, 500, 502, 503, 504):
+                break
+            time.sleep(min(90, 15 * (2 ** attempt)))
+        if not 200 <= status < 300:
             return 1
     return 0
 

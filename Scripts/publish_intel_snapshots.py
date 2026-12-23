@@ -12,7 +12,7 @@ For each configured domain this script:
 The registry is fail-closed (404 SNAPSHOT_NOT_PUBLISHED until first PUT),
 so this publisher keeps published domains fresh on a schedule. Payloads are
 stored verbatim except for canonicalizing watchlist-entry source labels to
-# the consumer enum (uk->hmt, unknown->other); no domain data is reshaped.
+the consumer enum (uk->hmt, unknown->other); no domain data is reshaped.
 
 Auth: mints a short-lived HS256 JWT from ``JWT_SECRET`` using the same
 contract the omega*-intelligence upstream clients use
@@ -28,6 +28,7 @@ Environment:
     JWT_SUBJECT           default snapshot-publisher
     JWT_TTL_SECONDS       default 300
     REQUEST_TIMEOUT       default 30
+    REQUEST_RETRIES       transient transport retries (default: 1)
 
 Exit code is non-zero if any domain fails, so CronJob failures surface.
 """
@@ -37,6 +38,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import sys
@@ -72,6 +74,26 @@ def mint_jwt(secret: str, ttl: int) -> str:
     return f"{signing_input}.{_b64url(signature)}"
 
 
+_TRANSIENT_TRANSPORT_ERRORS = (
+    TimeoutError,
+    ConnectionError,
+    http.client.IncompleteRead,
+    http.client.RemoteDisconnected,
+)
+
+
+def _is_transient_transport(exc: BaseException) -> bool:
+    if isinstance(exc, _TRANSIENT_TRANSPORT_ERRORS):
+        return True
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, _TRANSIENT_TRANSPORT_ERRORS):
+            return True
+        detail = str(reason).lower()
+        return "timed out" in detail or "temporarily unavailable" in detail
+    return False
+
+
 def _request(
     method: str, url: str, token: str, body: bytes | None
 ) -> tuple[int, bytes]:
@@ -81,11 +103,36 @@ def _request(
     if body is not None:
         req.add_header("Content-Type", "application/json")
     timeout = float(os.environ.get("REQUEST_TIMEOUT", "30"))
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read()
+    attempts = int(os.environ.get("REQUEST_RETRIES", "1")) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read()
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.HTTPException,
+        ) as exc:
+            transient = _is_transient_transport(exc)
+            detail = f"{type(exc).__name__}: {exc}"
+            if not transient or attempt == attempts:
+                print(
+                    f"{method} {url} transport failure after "
+                    f"{attempt}/{attempts} attempt(s), timeout={timeout}s: {detail}",
+                    file=sys.stderr,
+                )
+                raise
+            delay = min(5, 2 ** (attempt - 1))
+            print(
+                f"{method} {url} transient transport failure on "
+                f"{attempt}/{attempts}; retrying in {delay}s: {detail}",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+    raise RuntimeError("unreachable")
 
 
 
