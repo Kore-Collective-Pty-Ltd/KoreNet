@@ -2906,9 +2906,9 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "umbrella-snapshotter": {
-      "digest": "sha256:79784766844f6707e49cc15146682dee3a127e4a7aa36016b73968aaff9c3023",
+      "digest": "sha256:603a9a8597090a444760718fc7befdab185f49e30c001e6d362b779bfa63dc12",
       "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
+      "resolvedFrom": "running-before-image-correct-variant"
     },
     "universal-bridges": {
       "digest": "sha256:180eb58edb1c1269be231c21c42e9ec0fdf23505b7bc91f893adbd202a81dceb",
@@ -3010,9 +3010,9 @@
       "resolvedFrom": "build-or-retag-2026-12-23"
     },
     "approved-payments": {
-      "digest": "sha256:a785f16633cb8550208b36e62137f73f37e7417ec1ad00c7ac6bc1ef89c2d6a1",
+      "digest": "sha256:f9d99c727b802489fe25913ab818d72815c0a6c6d82bfd75e3eabccfdb0aed17",
       "tag": "77.7.7",
-      "resolvedFrom": "build-or-retag-2026-12-23"
+      "resolvedFrom": "running-before-image-correct-app"
     },
     "arena": {
       "digest": "sha256:ef539a56cdf59803927fbb6097481934ef80c09154d92e3afcb4dfac458327cf",
