@@ -1,12 +1,12 @@
 # KoreTunnel.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:52:13.560158+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00846 |
+| Module ID | KORE-MOD-00844 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `KoreTunnel.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00846` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00844` for the full
 evidence map backing every truth state above.
