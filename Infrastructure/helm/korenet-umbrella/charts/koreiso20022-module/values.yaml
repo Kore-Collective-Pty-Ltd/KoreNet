@@ -76,7 +76,7 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__AzureServiceBus__Namespace
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-sbus-alias.servicebus.windows.net
   - name: GrpcServices__FabricData
     value: fabric-data.korenet.svc.cluster.local:50051
   - name: BLOCKCHAIN_MODE

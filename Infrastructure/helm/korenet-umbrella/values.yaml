@@ -573,6 +573,8 @@ korenation:
     tag: "77.7.7"
 banking:
   enabled: true
+banking-module:
+  enabled: false
 koreiso20022-module:
   enabled: true
   image:
