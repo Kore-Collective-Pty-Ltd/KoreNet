@@ -2788,6 +2788,12 @@ data:
         "vaultId": "ABSAUGANDA-ACC-ABSAUGANDA-SETTLEMENT-USD",
         "accountName": "Absa Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-BARCUGKX-M-TREASURY": {
+        "vaultId": "ABSAUGANDA-ACC-SOV-BARCUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-BARCUGKX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2803,6 +2809,12 @@ data:
         "vaultId": "ADCB-ACC-ADCB-SETTLEMENT-USD",
         "accountName": "Adcb Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-ADCBAEAA-M-TREASURY": {
+        "vaultId": "ADCB-ACC-SOV-ADCBAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-ADCBAEAA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2821,6 +2833,12 @@ data:
         "vaultId": "BANKOFUGANDA-ACC-BANKOFUGANDA-SETTLEMENT-USD",
         "accountName": "Bank Of Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-UGBAUGKA-M-TREASURY": {
+        "vaultId": "BANKOFUGANDA-ACC-SOV-UGBAUGKA-M-TREASURY",
+        "accountName": "Provisioned SOV-UGBAUGKA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2887,6 +2905,12 @@ data:
         "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
         "accountName": "Bank Of Japan Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-BOJPJPJT-M-TREASURY": {
+        "vaultId": "BOJ-ACC-SOV-BOJPJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-BOJPJPJT-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2927,6 +2951,12 @@ data:
         "vaultId": "CAPITALONE-ACC-CAPITALONE-SETTLEMENT-USD",
         "accountName": "Capital One Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-HIBKUS44-M-TREASURY": {
+        "vaultId": "CAPITALONE-ACC-SOV-HIBKUS44-M-TREASURY",
+        "accountName": "Provisioned SOV-HIBKUS44-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2948,6 +2978,12 @@ data:
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Central Bank of Eswatini",
         "accountType": "OPERATING",
         "evidence": "mirrored from eswatini-central-bank institution key - same central bank under two connector keys; merge candidate"
+       },
+       "SOV-SWAZSZMB-M-TREASURY": {
+        "vaultId": "CENTRALBANKESWATINI-ACC-SOV-SWAZSZMB-M-TREASURY",
+        "accountName": "Provisioned SOV-SWAZSZMB-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2963,6 +2999,12 @@ data:
         "vaultId": "CENTRALBANKOMAN-ACC-CENTRALBANKOMAN-SETTLEMENT-USD",
         "accountName": "Central Bank Oman Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CBOMOMRU-M-TREASURY": {
+        "vaultId": "CENTRALBANKOMAN-ACC-SOV-CBOMOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-CBOMOMRU-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2978,6 +3020,12 @@ data:
         "vaultId": "CENTRALBANKUAE-ACC-CENTRALBANKUAE-SETTLEMENT-USD",
         "accountName": "Central Bank Uae Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CBAUAEAA-M-TREASURY": {
+        "vaultId": "CENTRALBANKUAE-ACC-SOV-CBAUAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-CBAUAEAA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2993,6 +3041,12 @@ data:
         "vaultId": "CHARLESSCHWAB-ACC-CHARLESSCHWAB-SETTLEMENT-USD",
         "accountName": "Charles Schwab Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CSCHUS6S-M-TREASURY": {
+        "vaultId": "CHARLESSCHWAB-ACC-SOV-CSCHUS6S-M-TREASURY",
+        "accountName": "Provisioned SOV-CSCHUS6S-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3008,6 +3062,12 @@ data:
         "vaultId": "CLEARBANKEUROPE-ACC-CLEARBANKEUROPE-SETTLEMENT-EUR",
         "accountName": "Clearbank Europe Settlement EUR Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CLRBNL2A-M-TREASURY": {
+        "vaultId": "CLEARBANKEUROPE-ACC-SOV-CLRBNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-CLRBNL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3023,6 +3083,12 @@ data:
         "vaultId": "DENEDERLANDSEBANK-ACC-DENEDERLANDSEBANK-SETTLEMENT-EUR",
         "accountName": "De Nederlandse Bank Settlement EUR Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-FLORNL2A-M-TREASURY": {
+        "vaultId": "DENEDERLANDSEBANK-ACC-SOV-FLORNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-FLORNL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3050,6 +3116,12 @@ data:
         "accountName": "Provisioned DE76701695980000635022 (CREDIT leg mirror)",
         "accountType": "CUSTOMER",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "SOV-MARKDEFF-M-TREASURY": {
+        "vaultId": "DEUTSCHEBUNDESBANK-ACC-SOV-MARKDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-MARKDEFF-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3070,6 +3142,12 @@ data:
         "vaultId": "ECBFDEFF-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for European Central Bank",
         "accountType": "OPERATING"
+       },
+       "SOV-ECBFDEFF-M-TREASURY": {
+        "vaultId": "ECB-ACC-SOV-ECBFDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-ECBFDEFF-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3090,6 +3168,12 @@ data:
         "vaultId": "FRNYUS33-TENANT-ACC-KORENET-NOSTRO-USD",
         "accountName": "KoreNet nostro - USD nostro opened by KoreNet for Federal Reserve System",
         "accountType": "OPERATING"
+       },
+       "SOV-FRNYUS33-M-TREASURY": {
+        "vaultId": "FEDERALRESERVE-ACC-SOV-FRNYUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-FRNYUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3105,6 +3189,12 @@ data:
         "vaultId": "FIRSTABUDHABI-ACC-FIRSTABUDHABI-SETTLEMENT-USD",
         "accountName": "First Abu Dhabi Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-NBADOMAS-M-TREASURY": {
+        "vaultId": "FIRSTABUDHABI-ACC-SOV-NBADOMAS-M-TREASURY",
+        "accountName": "Provisioned SOV-NBADOMAS-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3120,6 +3210,12 @@ data:
         "vaultId": "PNC-ACC-PNC-SETTLEMENT-USD",
         "accountName": "Pnc Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-PNCCUS33-M-TREASURY": {
+        "vaultId": "PNC-ACC-SOV-PNCCUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-PNCCUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3196,6 +3292,12 @@ data:
         "accountName": "Provisioned CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213 (CREDIT leg mirror)",
         "accountType": "ESCROW",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "SOV-SMBCJPJT-M-TREASURY": {
+        "vaultId": "SMBC-ACC-SOV-SMBCJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-SMBCJPJT-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3211,6 +3313,12 @@ data:
         "vaultId": "SOHARINTERNATIONAL-ACC-SOHARINTERNATIONAL-SETTLEMENT-USD",
         "accountName": "Sohar International Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-BSOTOMRU-M-TREASURY": {
+        "vaultId": "SOHARINTERNATIONAL-ACC-SOV-BSOTOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-BSOTOMRU-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3226,6 +3334,12 @@ data:
         "vaultId": "STANBICUGANDA-ACC-STANBICUGANDA-SETTLEMENT-USD",
         "accountName": "Stanbic Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-SBICUGKX-M-TREASURY": {
+        "vaultId": "STANBICUGANDA-ACC-SOV-SBICUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-SBICUGKX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3241,6 +3355,12 @@ data:
         "vaultId": "STATESTREET-ACC-STATESTREET-SETTLEMENT-USD",
         "accountName": "State Street Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-SBOSUS33-M-TREASURY": {
+        "vaultId": "STATESTREET-ACC-SOV-SBOSUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-SBOSUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3416,4 +3536,3 @@ data:
       }
      }
     }
-    
