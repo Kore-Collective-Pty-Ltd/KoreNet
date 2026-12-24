@@ -144,7 +144,7 @@ def _fabric_rows() -> List[Dict[str, Any]]:
             cur = conn.cursor()
             cur.execute(
                 "SELECT beneficiary_id, beneficiary_name, account_number, iban, "
-                "swift_code, kyc_status, aml_status, sanctions_status, verified_by "
+                "swift_code, branch_code, kyc_status, aml_status, sanctions_status, verified_by "
                 "FROM fabric.beneficiaries "
                 "WHERE is_verified = 1 AND is_active = 1 AND kyc_status = 'VERIFIED'"
             )
@@ -2476,6 +2476,17 @@ class RailDispatcherBankGateway:
             rail_type = BankingRailType(rail_type_name)
         except ValueError:
             return reject("UNMAPPED_BANK_ROUTE", "no explicit bank rail mapping")
+        def _branch_for(account: Any) -> str:
+            acct_id = str(getattr(account, "account_id", "") or "") if account else ""
+            if not acct_id:
+                return ""
+            for row in _fabric_rows():
+                if str(row.get("account_number") or "").strip() == acct_id.strip():
+                    return str(row.get("branch_code") or "").strip()
+            return ""
+
+        beneficiary_branch = _branch_for(creditor_account)
+        sender_branch = _branch_for(debtor_account)
         request = PaymentRequest(
             kore_id=instruction.payment_id,
             uetr=instruction.uetr or instruction.payment_id,
@@ -2489,6 +2500,8 @@ class RailDispatcherBankGateway:
             beneficiary_account=(
                 getattr(creditor_account, "account_id", "") if creditor_account else ""
             ),
+            beneficiary_branch=beneficiary_branch,
+            sender_branch=sender_branch,
             beneficiary_bic=beneficiary_bic,
             amount=amount_f,
             currency=str(
