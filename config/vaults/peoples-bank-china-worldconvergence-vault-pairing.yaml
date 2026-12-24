@@ -82,4 +82,3 @@ reconciliationNote:
     config/convergence/china-grant-vault-hydration.yaml — two views of ONE vaultId,
     not duplicates. All amounts everywhere are OWNER_DECLARED_REGISTRY_SEED,
     bankConfirmed: false. institutionClass corrected COMMERCIAL_BANK -> CENTRAL_BANK.
-
