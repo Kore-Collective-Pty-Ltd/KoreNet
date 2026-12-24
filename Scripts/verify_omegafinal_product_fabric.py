@@ -396,9 +396,37 @@ def validate(
         "PipelineProject must remain planning",
     )
     verification = planning_record.get("verification") or {}
+    verification_evidence = planning_record.get("verificationEvidence") or {}
+    bound_domains: dict[str, set] = {}
+    for item in planning_map.get("operationalTopology") or []:
+        if isinstance(item, dict) and isinstance(item.get("evidenceKey"), str):
+            bound_domains.setdefault(item["evidenceKey"], set()).add(item.get("domain"))
     _require(
-        verification and all(value is False for value in verification.values()),
-        "PipelineProject cannot claim unverified readiness",
+        bool(verification)
+        and all(isinstance(value, bool) for value in verification.values()),
+        "PipelineProject verification flags must be boolean",
+    )
+    for key, value in verification.items():
+        if value is False:
+            continue
+        record = verification_evidence.get(key) or {}
+        receipt_ref = record.get("receiptRef") or ""
+        receipt_path = repo_root / receipt_ref
+        _require(
+            key in bound_domains
+            and set(record.get("domains") or []) == bound_domains[key]
+            and "@" in str(record.get("approvedBy") or "")
+            and receipt_ref.startswith("config/")
+            and receipt_path.is_file(),
+            "PipelineProject cannot claim unverified readiness",
+        )
+        _require(
+            _read_json(receipt_path).get("correlationId") == record.get("correlationId"),
+            f"PipelineProject {key} receipt correlationId mismatch",
+        )
+    _require(
+        all(verification.get(key) is True for key in verification_evidence),
+        "PipelineProject evidence supplied for unclaimed flag",
     )
 
     equipment_fabric = document.get("equipmentAndSoftwareFabric") or {}

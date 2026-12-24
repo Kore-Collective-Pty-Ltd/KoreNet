@@ -14,8 +14,10 @@ import json
 import logging
 import os
 import re
+import struct
 import sys
 import threading
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional, TypeVar
@@ -30,18 +32,20 @@ if not _log.handlers:
 SERVICE = "koreone-chip"
 T = TypeVar("T")
 
-def normalize_dsn(dsn: str) -> str:
-    """Accept only SQL Server ODBC configuration, preserving braced values."""
-    value = (dsn or "").strip()
-    if not value or value.lower().startswith(("postgres://", "postgresql://")):
-        raise ValueError("A SQL Server ODBC connection string is required")
+_SQL_SCOPE = "https://database.windows.net/.default"
+_SQL_ACCESS_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
+_OPTION = re.compile(r"\s*([^;=]+?)\s*=\s*(\{(?:[^}]|}})*\}|[^;{}]*)(?:;|$)")
+_TOKEN_LOCK = threading.Lock()
+_TOKEN_CACHE: Dict[str, tuple] = {}
+
+
+def _parse_options(value: str) -> Dict[str, str]:
     aliases = {"data source": "server", "initial catalog": "database",
                "user id": "uid", "username": "uid", "password": "pwd"}
-    options = {}
-    pattern = re.compile(r"\s*([^;=]+?)\s*=\s*(\{(?:[^}]|}})*\}|[^;{}]*)(?:;|$)")
+    options: Dict[str, str] = {}
     position = 0
     while position < len(value):
-        match = pattern.match(value, position)
+        match = _OPTION.match(value, position)
         if match is None:
             raise ValueError("Malformed SQL Server connection string")
         key = aliases.get(match[1].lower(), match[1].lower())
@@ -49,6 +53,70 @@ def normalize_dsn(dsn: str) -> str:
             raise ValueError("Duplicate or PostgreSQL connection option")
         options[key] = match[2].strip()
         position = match.end()
+    return options
+
+
+def _unbrace(value: Optional[str]) -> Optional[str]:
+    if value and value.startswith("{") and value.endswith("}"):
+        return value[1:-1].replace("}}", "}")
+    return value
+
+
+def _entra_token_attrs(client_id: Optional[str], client_secret: Optional[str]) -> Dict[int, bytes]:
+    """Fetch the SQL access token with azure-identity, cached until 5 minutes before expiry.
+
+    The driver's own ActiveDirectory* login modes intermittently hang until the
+    login timeout (HYT00) against KoreNetProd, so the token is acquired here and
+    passed via SQL_COPT_SS_ACCESS_TOKEN instead.
+    """
+    cache_key = client_id or "workload-identity"
+    with _TOKEN_LOCK:
+        cached = _TOKEN_CACHE.get(cache_key)
+        if cached is None or time.time() > cached[1] - 300:
+            if client_id and client_secret:
+                from azure.identity import ClientSecretCredential
+
+                tenant_id = os.getenv("AZURE_TENANT_ID", "").strip()
+                if not tenant_id:
+                    raise ChipError("AZURE_TENANT_ID is required for service-principal SQL login")
+                credential = ClientSecretCredential(tenant_id, client_id, client_secret)
+            else:
+                from azure.identity import DefaultAzureCredential
+
+                credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
+            access = credential.get_token(_SQL_SCOPE)
+            cached = (access.token, access.expires_on)
+            _TOKEN_CACHE[cache_key] = cached
+    encoded = cached[0].encode("utf-16-le")
+    return {_SQL_ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(encoded)}s", len(encoded), encoded)}
+
+
+def connect_args(dsn: str) -> tuple:
+    """Return (dsn, pyodbc kwargs); Entra logins use an access token, never the driver's AD modes."""
+    options = _parse_options(dsn)
+    auth = options.pop("authentication", "").strip("{}").lower()
+    azure_host = "database.windows.net" in options.get("server", "").lower()
+    kwargs: Dict[str, object] = {"autocommit": False, "timeout": 15}
+    if auth.startswith("activedirectory") or (not auth and azure_host and "pwd" not in options):
+        uid = _unbrace(options.pop("uid", None))
+        pwd = _unbrace(options.pop("pwd", None))
+        kwargs["attrs_before"] = _entra_token_attrs(uid, pwd)
+    elif auth:
+        options["authentication"] = auth
+    return ";".join(f"{key}={option}" for key, option in options.items()) + ";", kwargs
+
+
+def _sql_error_detail(exc: Exception) -> str:
+    state = exc.args[0] if exc.args and isinstance(exc.args[0], str) and len(exc.args[0]) == 5 else None
+    return f"{type(exc).__name__}:{state}" if state else type(exc).__name__
+
+
+def normalize_dsn(dsn: str) -> str:
+    """Accept only SQL Server ODBC configuration, preserving braced values."""
+    value = (dsn or "").strip()
+    if not value or value.lower().startswith(("postgres://", "postgresql://")):
+        raise ValueError("A SQL Server ODBC connection string is required")
+    options = _parse_options(value)
     for key, allowed, default in (
         ("driver", {"odbc driver 18 for sql server"}, "{ODBC Driver 18 for SQL Server}"),
         ("encrypt", {"yes", "true", "mandatory", "strict"}, "yes"),
@@ -104,13 +172,14 @@ class EventStore:
         try:
             import pyodbc
 
-            conn = pyodbc.connect(self._sql_dsn, autocommit=False, timeout=15)
+            dsn, kwargs = connect_args(self._sql_dsn)
+            conn = pyodbc.connect(dsn, **kwargs)
             conn.timeout = 15
             yield conn
         except ConcurrencyError:
             raise
         except Exception as exc:
-            emit_error("infrastructure", "SQL_STORE_FAILED", type(exc).__name__,
+            emit_error("infrastructure", "SQL_STORE_FAILED", _sql_error_detail(exc),
                        correlation_id=correlation_id)
             raise ChipError("SQL Server chip store unavailable") from exc
         finally:

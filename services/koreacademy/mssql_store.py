@@ -1,6 +1,7 @@
 """Durable SQL Server academy storage; never falls back after a SQL failure."""
 
 import json
+import os
 import re
 import struct
 import threading
@@ -51,25 +52,52 @@ def _needs_entra_token(dsn: str) -> bool:
     )
 
 
-_TOKEN_CACHE: Dict[str, Any] = {"token": None, "expires_on": 0}
+def _token_login(odbc_dsn: str) -> tuple:
+    """Return (dsn, use_token, client_id, client_secret).
+
+    ODBC Driver 18's ActiveDirectory* login modes intermittently hang until the
+    login timeout (HYT00) against Azure SQL and reject the .NET
+    "Active Directory Default" mode outright, so any Entra mode is served with
+    an azure-identity access token instead: the service principal from the DSN
+    when UID/PWD are present, otherwise DefaultAzureCredential.
+    """
+    parts = [part for part in odbc_dsn.split(";") if part.strip()]
+    options = {part.split("=", 1)[0].strip().lower(): part.split("=", 1)[-1].strip() for part in parts}
+    auth = options.get("authentication", "").replace(" ", "").lower()
+    if not (auth.startswith("activedirectory") or (_needs_entra_token(odbc_dsn) and "uid" not in options)):
+        return odbc_dsn, False, None, None
+    kept = [part for part in parts
+            if part.split("=", 1)[0].strip().lower() not in {"authentication", "uid", "pwd"}]
+    return ";".join(kept) + ";", True, options.get("uid") or None, options.get("pwd") or None
+
+
+_TOKEN_CACHE: Dict[str, Any] = {}
 _TOKEN_LOCK = threading.Lock()
 
 
-def _entra_token_attrs() -> Dict[int, bytes]:
+def _entra_token_attrs(client_id: Optional[str] = None,
+                       client_secret: Optional[str] = None) -> Dict[int, bytes]:
+    cache_key = client_id or "default"
     with _TOKEN_LOCK:
+        cached = _TOKEN_CACHE.get(cache_key)
         # Refresh 5 minutes before expiry; a pooled process otherwise re-authenticates per call.
-        if (
-            _TOKEN_CACHE["token"] is None
-            or time.time() > _TOKEN_CACHE["expires_on"] - 300
-        ):
-            from azure.identity import DefaultAzureCredential
+        if cached is None or time.time() > cached[1] - 300:
+            if client_id and client_secret:
+                from azure.identity import ClientSecretCredential
 
-            access = DefaultAzureCredential(
-                exclude_interactive_browser_credential=True
-            ).get_token(_SQL_SCOPE)
-            _TOKEN_CACHE["token"] = access.token
-            _TOKEN_CACHE["expires_on"] = access.expires_on
-        token = _TOKEN_CACHE["token"]
+                credential = ClientSecretCredential(
+                    os.environ["AZURE_TENANT_ID"], client_id, client_secret
+                )
+            else:
+                from azure.identity import DefaultAzureCredential
+
+                credential = DefaultAzureCredential(
+                    exclude_interactive_browser_credential=True
+                )
+            access = credential.get_token(_SQL_SCOPE)
+            cached = (access.token, access.expires_on)
+            _TOKEN_CACHE[cache_key] = cached
+        token = cached[0]
     exptoken = b"".join(bytes([b, 0]) for b in token.encode())
     return {_TOKEN_ATTR: struct.pack(f"<i{len(exptoken)}s", len(exptoken), exptoken)}
 
@@ -80,8 +108,9 @@ class MssqlLearnerStore(LearnerStore):
     def __init__(self, connection_string: str):
         if not connection_string.strip():
             raise ValueError("An ODBC SQL Server connection string is required")
-        self._dsn = _normalize_ado_to_odbc(connection_string)
-        self._entra = _needs_entra_token(connection_string) and "uid=" not in self._dsn.lower()
+        self._dsn, self._entra, self._client_id, self._client_secret = _token_login(
+            _normalize_ado_to_odbc(connection_string)
+        )
 
     @contextmanager
     def _operation(self, operation: str, correlation_id: Optional[str] = None):
@@ -91,7 +120,7 @@ class MssqlLearnerStore(LearnerStore):
             timeout = 2 if operation == "health" else 10
             kwargs: Dict[str, Any] = {"timeout": timeout, "autocommit": False}
             if self._entra:
-                kwargs["attrs_before"] = _entra_token_attrs()
+                kwargs["attrs_before"] = _entra_token_attrs(self._client_id, self._client_secret)
             with closing(pyodbc.connect(self._dsn, **kwargs)) as connection:
                 connection.timeout = timeout
                 with connection:

@@ -85,16 +85,16 @@ def _odbc_dsn(dsn: str) -> str:
     Secrets store the canonical SqlClient string (Server=/Database=/User Id=/
     Authentication=Active Directory Service Principal). The ODBC driver wants
     DRIVER=, SERVER=tcp:..., UID/PWD, compact Authentication spellings, and
-    yes/no booleans. Already-ODBC strings (DRIVER= present) pass through.
+    yes/no booleans. Already-ODBC strings (DRIVER= present) keep their driver
+    but are still normalised, so User Id/Password reach the Entra token path.
     """
     pairs = {}
     for part in dsn.split(";"):
         if "=" in part:
             k, v = part.split("=", 1)
             pairs[k.strip().lower()] = v.strip()
-    if "driver" in pairs:
-        return dsn
-    pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
+    if "driver" not in pairs:
+        pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
     server = pairs.pop("data source", None) or pairs.get("server")
     if server:
         if server.lower().startswith("tcp:"):

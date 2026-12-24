@@ -508,3 +508,37 @@ def test_gpi_poll_captures_real_confirmation(settings: Settings, store):
     assert result is not None
     assert result.confirmation.bank_reference == "GPI-ACCC-77"
     assert store.get(UETR).source == AckSource.GPI
+
+def test_sql_connect_args_use_access_token_for_entra_modes(monkeypatch):
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    from ici import store as ici_store
+
+    issued = []
+
+    class ClientSecretCredential:
+        def __init__(self, *args):
+            issued.append(args)
+
+        def get_token(self, scope):
+            return SimpleNamespace(token="tok", expires_on=9_999_999_999)
+
+    identity = ModuleType("azure.identity")
+    identity.ClientSecretCredential = ClientSecretCredential
+    monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.setattr(ici_store, "_TOKEN_CACHE", {})
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+
+    dsn, attrs = ici_store.sql_connect_args(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;"
+        "Database=KoreNetProd;Authentication=ActiveDirectoryServicePrincipal;UID=app;PWD=secret;"
+    )
+    lowered = dsn.lower()
+    assert "authentication" not in lowered and "uid=" not in lowered and "pwd=" not in lowered
+    assert issued == [("tenant", "app", "secret")]
+    token = "tok".encode("utf-16-le")
+    assert attrs == {1256: len(token).to_bytes(4, "little") + token}
+
+    plain = "Driver={ODBC Driver 18 for SQL Server};Server=local;Database=x;UID=u;PWD=p"
+    assert ici_store.sql_connect_args(plain) == (plain, {})

@@ -389,3 +389,18 @@ def test_sql_lock_failure_is_not_retried_or_written(sql_store, monkeypatch):
         create_record(store)
     assert connection.rollbacks == 1
     assert not any("INSERT" in query for query, _ in connection.calls)
+
+def test_odbc_dsn_with_driver_still_exposes_sp_credentials():
+    from workspace_store import _odbc_dsn
+
+    normalized = _odbc_dsn(
+        "DRIVER={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;"
+        "Database=fixture;Authentication=Active Directory Service Principal;"
+        "User Id=app;Password=secret;Encrypt=True"
+    )
+    pairs = dict(part.split("=", 1) for part in normalized.split(";"))
+    assert pairs["driver"] == "{ODBC Driver 18 for SQL Server}"
+    assert pairs["uid"] == "app" and pairs["pwd"] == "secret"
+    assert "user id" not in pairs and "password" not in pairs
+    assert pairs["authentication"] == "ActiveDirectoryServicePrincipal"
+    assert pairs["encrypt"] == "yes"

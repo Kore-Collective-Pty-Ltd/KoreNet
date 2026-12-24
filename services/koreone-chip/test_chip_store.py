@@ -113,3 +113,43 @@ def test_sql_connection_contract():
                   "Server=offline;Database=fixture;Server=other"):
         with pytest.raises(ValueError):
             normalize_dsn(value)
+
+
+def test_entra_logins_use_access_token_not_driver_auth(monkeypatch):
+    import chip_store
+
+    issued = []
+
+    class Credential:
+        def __init__(self, *args, **kwargs):
+            issued.append((type(self).__name__, args))
+
+        def get_token(self, scope):
+            assert scope == "https://database.windows.net/.default"
+            return SimpleNamespace(token="tok", expires_on=9_999_999_999)
+
+    class ClientSecretCredential(Credential):
+        pass
+
+    class DefaultAzureCredential(Credential):
+        pass
+
+    monkeypatch.setitem(sys.modules, "azure.identity", SimpleNamespace(
+        ClientSecretCredential=ClientSecretCredential, DefaultAzureCredential=DefaultAzureCredential))
+    monkeypatch.setattr(chip_store, "_TOKEN_CACHE", {})
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+
+    dsn, kwargs = chip_store.connect_args(normalize_dsn(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;Database=fixture;"
+        "Authentication=Active Directory Service Principal;User Id=app;Password={p;w}}d}"))
+    assert "authentication" not in dsn and "uid=" not in dsn and "pwd=" not in dsn
+    assert issued == [("ClientSecretCredential", ("tenant", "app", "p;w}d"))]
+    token = "tok".encode("utf-16-le")
+    assert kwargs["attrs_before"] == {1256: len(token).to_bytes(4, "little") + token}
+
+    dsn, kwargs = chip_store.connect_args(normalize_dsn(
+        "Server=tcp:db.database.windows.net,1433;Database=fixture"))
+    assert issued[-1][0] == "DefaultAzureCredential" and 1256 in kwargs["attrs_before"]
+
+    dsn, kwargs = chip_store.connect_args(normalize_dsn("Server=offline;Database=fixture;UID=u;PWD=p"))
+    assert "attrs_before" not in kwargs and "pwd=p" in dsn

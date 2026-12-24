@@ -66,6 +66,7 @@ import json
 import logging
 import os
 import time
+import uuid
 from collections import Counter
 from pathlib import Path
 from typing import Any, Protocol
@@ -340,6 +341,60 @@ def _read_yaml_object(path: Path, label: str) -> dict[str, Any]:
     return payload
 
 
+def _require_evidenced_verification_claims(
+    payload: dict[str, Any], domain_map: dict[str, Any]
+) -> None:
+    """Fail closed unless every true verification flag is human-approved evidence.
+
+    A flag may only be ``true`` when ``verificationEvidence[flag]`` names the
+    exact set of topology domains bound to that flag, a receipt reference, a
+    correlation id and the approving human. Flags with no bound trunk can never
+    be claimed. Non-boolean values are rejected.
+    """
+    verification = payload["verification"]
+    evidence = payload.get("verificationEvidence", {})
+    if not isinstance(evidence, dict):
+        raise RuntimeError("Pipeline Project verificationEvidence must be an object")
+    bound: dict[str, set[str]] = {}
+    for item in domain_map.get("operationalTopology") or []:
+        if isinstance(item, dict) and isinstance(item.get("evidenceKey"), str):
+            bound.setdefault(item["evidenceKey"], set()).add(item.get("domain"))
+    for key, value in verification.items():
+        if not isinstance(value, bool):
+            raise RuntimeError(f"Pipeline Project verification flag not boolean: {key}")
+    for key in evidence:
+        if verification.get(key) is not True:
+            raise RuntimeError(
+                f"Pipeline Project evidence supplied for unclaimed flag: {key}"
+            )
+    for key, value in verification.items():
+        if value is False:
+            continue
+        record = evidence.get(key)
+        if not isinstance(record, dict) or key not in bound:
+            raise RuntimeError("Pipeline Project cannot claim unverified readiness")
+        domains = record.get("domains")
+        if not isinstance(domains, list) or set(domains) != bound[key] or len(domains) != len(bound[key]):
+            raise RuntimeError(f"Pipeline Project evidence domain drift for {key}")
+        receipt = record.get("receiptRef")
+        approver = record.get("approvedBy")
+        try:
+            uuid.UUID(str(record.get("correlationId")))
+        except ValueError as exc:
+            raise RuntimeError(f"Pipeline Project evidence correlationId invalid for {key}") from exc
+        if (
+            not isinstance(receipt, str)
+            or not receipt.startswith("config/")
+            or not receipt.endswith(".json")
+            or not isinstance(approver, str)
+            or "@" not in approver
+            or not isinstance(record.get("approvedAtUtc"), str)
+            or not isinstance(record.get("scope"), str)
+            or not record["scope"].strip()
+        ):
+            raise RuntimeError(f"Pipeline Project evidence incomplete for {key}")
+
+
 def _load_pipeline_project_planning_record(
     path: Path, domain_map: dict[str, Any]
 ) -> dict[str, Any]:
@@ -383,8 +438,7 @@ def _load_pipeline_project_planning_record(
     verification = payload.get("verification")
     if not isinstance(verification, dict) or not verification:
         raise RuntimeError("Pipeline Project verification boundary is missing")
-    if any(value is not False for value in verification.values()):
-        raise RuntimeError("Pipeline Project cannot claim unverified readiness")
+    _require_evidenced_verification_claims(payload, domain_map)
 
     routing = payload.get("orchestratorRouting")
     if not isinstance(routing, dict):

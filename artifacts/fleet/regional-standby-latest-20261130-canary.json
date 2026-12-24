@@ -1,0 +1,63 @@
+{
+  "apiImage": "korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+  "umbrellaTag": "7.7.7",
+  "executedAtUtc": "2026-11-30T06:29:06.4964862Z",
+  "skipped": [],
+  "results": [
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-snapshotter",
+      "planned": "ROLL_GATED",
+      "previous": "umbrella-snapshotter=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/umbrella-snapshotter:7.7.7",
+      "status": "STANDBY_FAILED_GATE",
+      "detail": "error: timed out waiting for the condition"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-api",
+      "planned": "ROLL_GATED",
+      "previous": "umbrella-api=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/umbrella-api:7.7.7",
+      "status": "STANDBY_FAILED_GATE",
+      "detail": "error: timed out waiting for the condition"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-pdf-renderer",
+      "planned": "ROLL_GATED",
+      "previous": "umbrella-pdf-renderer=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/umbrella-pdf-renderer:7.7.7",
+      "status": "STANDBY_FAILED_GATE",
+      "detail": "error: timed out waiting for the condition"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "planned": "ROLL_GATED",
+      "previous": "umbrella-dashboard=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/umbrella-dashboard:7.7.7",
+      "status": "STANDBY_FAILED_GATE",
+      "detail": "error: timed out waiting for the condition"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-evidence-worker",
+      "planned": "ROLL_GATED",
+      "previous": "umbrella-evidence-worker=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/umbrella-evidence-worker:7.7.7",
+      "status": "STANDBY_FAILED_GATE",
+      "detail": "error: timed out waiting for the condition"
+    }
+  ]
+}
