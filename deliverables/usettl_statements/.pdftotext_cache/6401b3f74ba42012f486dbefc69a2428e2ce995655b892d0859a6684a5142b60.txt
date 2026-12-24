@@ -1,0 +1,167 @@
+          CENTRAL BANK OF NIGERIA,ABUJA
+
+                           Corporate and Investment Banking Division
+
+                                                                                  NG
+                                                                       SWIFT: CBNINGLA
+
+               OFFICIAL BANK STATEMENT
+
+Issued via Central Bank Of Nigeria,Abuja Connector | Bank API | OpenBanking API
+
+                All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          CBNINGLA/STMT/20261030/CBNINGLA-TREASURY-NGN/EBF06CF8
+                            30102610/3FBA2F61-DDAD-4938-80DC-E8F9XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             CBNINGLA-TREASURY-NGN
+Account Holder:             Kore Collective Pty Ltd - Central Bank Of Nigeria,Abuja
+Account Type:               Treasury Account (NGN)
+Category:                   TREASURY
+Bank:                       Central Bank Of Nigeria,Abuja
+SWIFT/BIC:                  CBNINGLA
+Branch:                     Head Office
+Currency:                   NGN
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            NGN 0.00
+Credit Line:                NGN 0.00 (Facility)
+Total Available:            NGN 0.00
+Liquidity Pool:             N/A (NGN 0.00)
+Vault Pairing:              CBNINGLA_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            NGN 0.00
+Total Credits:              NGN 0.00
+Total Debits:                           NGN 0.00
+Closing Balance:                        NGN 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                b4b34b87ed5957928c9c30cabf534449...
+                                        2714e6acbc180bb365255ec596213f09...
+2.   uv                                 7071aa108db3848af4bebc6a02e79c30...
+                                        3773569eac28e323f0de8313f3ccc8d7...
+3.   omni_view                          e8c5eb6cbb93805fbce87721b90541f1...
+                                        4f6dee82f552073505aeb7660696365d...
+4.   omega_celestial                    9a2a16452c26c37f62ebc5ee14b33cbc...
+                                        a6d8dfbd233372a52aefec27e652b998...
+5.   omega_quantum                      c2ab83856acc5e63bf1ae0e7825a0eff...
+                                        885ffd3a0c5811fcdd7efea44ea29eae...
+6.   omega_ultra                        2954a5f771343046268869f8362c6bcc...
+                                        24029b910390b64b6f5374dc62d5638f...
+7.   omega_omega                        312ee4205c8af07f3ec32d40b0eb561b...
+                                        998de9fc20bb8438214b81c348bdc17c...
+8.   omega_celestial_sovereign          2d8e6cbaad707c7febe59cb7e6a26291...
+                                        c7d96ccbe59d78d04ec048332963398a...
+9.   omega_celestial_sovereign_quantum  f8f381056f0afa734cdcd21a92c6268e...
+                                        0c6f8099419016dd88dfd18832310d14...
+10.  omega777                           bcb79c17ffe782a2990f35772eb8ff7a...
+                                        e8b43ffa6f858c7ca70f426a880b2b0a...
+11.  infinity_prime                     190b990e1e687579c2fc9303fc7ddfe1...
+                                        2e9bbc2f5e36e6f2410f337d277723b1...
+12.  omega_ultra_prime_infinity         ec2235d0273f55bd73cf1f81abc6e191...
+                                        abd80c2f7c451e72a66c310014028bd1...
+13.  omega_ultra_prime_infinity_plus    7da7ff760cc546e08d74c442e2c8325d...
+                                        41328c0d5cb5438f85e67eff3a863acf...
+14.  universal                          4d197aa70a91ca00f2246803250e2c1d...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-7198735EED6B
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              1da93090251026ee85b92f6acc8faede4eec4068e3767a551a3d7f2f4c51004f...
+Status:                                 SEALED
+
+                                CENTRAL BANK OF NIGERIA,ABUJA - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Central Bank Of Nigeria,Abuja via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                              authentication stack.
+
+Stamp Reference:                        CBNINGLA-STMT-STAMP-20261030-51D75334
+Verification Code:                      A93BAB9D7BE108EC
+Bank:                                   Central Bank Of Nigeria,Abuja (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                                Central Bank Of Nigeria,Abuja | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          NG
+
+                            Document Hash: 262a1a04f148a503364e79b4d842494eb6cf8c1e2d8ef2682be83b0e063c1b21
+

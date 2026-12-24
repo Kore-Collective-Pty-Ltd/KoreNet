@@ -1,0 +1,52 @@
+                                  AFRICAN BANK LIMITED
+
+                                         Corporate and Investment Banking Division
+
+                                                                  59 16th Road, Midrand, 1685, South Africa
+                                                                  SWIFT: AFRCZAJJ | Tel: +27 11 256 9000
+
+                                 VAULT SUMMARY REPORT
+
+                    Issued via African Bank Limited Connector | Bank API | OpenBanking API
+
+                           All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               AFRICAN-BANK-SOVEREIGN-PERPETUAL-20251203
+                            Perpetual Sovereign
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            General Benjii, BW Maiden
+      Insurance:            2
+      Authorized Signers:   3
+      Multi-Sig Threshold:  ZAR 1,350,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                              Balance
+43000727501                 Kore Collective Pty Ltd                     ZAR 1,000,000,000.00
+43000727512                 Kore Collective Pty Ltd - Operational       ZAR 250,000,000.00
+43000838623                 Strategic Five Pty Ltd - African Bank       ZAR 100,000,000.00
+
+                                           AFRICAN BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by African Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                          stack.
+
+Stamp Reference:            AFRICAN_BANK-VAULT-STAMP-20261030-F65490CA
+Verification Code:          2AEA0CF1F2353580
+Bank:                       African Bank Limited (Reg. 2014/176899/06)
+FSP:                        45616
+Regulated By:               South African Reserve Bank (SARB)
+Date:                       30 October 2026
+Time:                       10:04:23 UTC
+
+                            BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+                            African Bank Limited | Reg. No. 2014/176899/06 | FSP 45616 | Regulated by South African Reserve Bank (SARB)
+                                                                           59 16th Road, Midrand, 1685, South Africa
+
+                                         Document Hash: 4205452391af89a5814f01fc1f18c2b25e89c6e01f6d8b1f31bcdd1d6ca9e551
+

@@ -37,6 +37,11 @@ try:
 except ImportError:  # pragma: no cover - copied into the production image
     _agent_self_heartbeat = None
 
+try:
+    import agent_self_heartbeat as _agent_self_heartbeat
+except ImportError:  # pragma: no cover - copied into the production image
+    _agent_self_heartbeat = None
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("qsm-relay")
 
@@ -175,12 +180,26 @@ def health() -> Dict[str, Any]:
 
 @app.get("/status")
 def status() -> Dict[str, Any]:
+    matrix_members = None
+    matrix_error = None
+    if _matrix_path():
+        try:
+            doc = _load_matrix()
+            matrix_members = len(doc.get("members", [])) if doc else 0
+        except RuntimeError as exc:
+            matrix_error = str(exc)
     return {
         "service": "qsm-relay",
         "version": __version__,
         "startedAt": _state.started_at,
         "peerPattern": os.environ.get("EDGE_PEER_PATTERN", "") or "UNSET",
         "hmacConfigured": bool(_secret()),
+        "matrix": {
+            "configured": bool(_matrix_path()),
+            "loaded": matrix_members is not None,
+            "members": matrix_members,
+            "error": matrix_error,
+        },
         "relays": {
             "ok": _state.relays_ok,
             "failed": _state.relays_failed,
@@ -271,6 +290,44 @@ async def relay(request: Request) -> JSONResponse:
     if not target_bic:
         return JSONResponse({"relayed": False, "error": "no targetBic"}, 422)
     target_slug = str(doc.get("targetSlug") or "")
+    # When a handover matrix is configured it is the authoritative target
+    # directory: an unknown BIC/slug is refused outright (never relayed on a
+    # guess), and the matrix's edgeSlug fills a missing targetSlug.
+    if _matrix_path():
+        try:
+            matrix = _load_matrix()
+        except RuntimeError as exc:
+            _state.relays_failed += 1
+            _state.last_error = str(exc)
+            return JSONResponse({"relayed": False, "error": str(exc)}, 502)
+        row = _matrix_row(matrix, target_bic, target_slug)
+        if row is None:
+            _state.rejected += 1
+            return JSONResponse(
+                {
+                    "relayed": False,
+                    "error": "E2E_TARGET_UNKNOWN: target is not in the "
+                             "handover matrix",
+                },
+                422,
+            )
+        if not target_slug:
+            target_slug = str(row.get("edgeSlug") or "")
+        # A member whose transports exclude qsm has been owner-pinned away
+        # from the mesh — the relay must not carry its traffic.
+        handover = row.get("handover") if isinstance(row.get("handover"), dict) else {}
+        transports = handover.get("transports")
+        if isinstance(transports, list) and "qsm" not in transports:
+            _state.rejected += 1
+            return JSONResponse(
+                {
+                    "relayed": False,
+                    "error": "E2E_TRANSPORT_DISALLOWED: qsm is not a "
+                             "declared handover transport for "
+                             f"{row.get('bankNodeId')}",
+                },
+                422,
+            )
     try:
         resolution = _resolve_peer(target_bic, target_slug)
         urls = list(resolution.urls)

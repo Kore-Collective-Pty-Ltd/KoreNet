@@ -52,7 +52,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: benjii-prime
-          image: korenetsacr.azurecr.io/benjii-prime:20260705-ingestcycle
+          image: korenetsacr.azurecr.io/benjii-prime@sha256:e773f9466d39584ae3d0cce2e5e4814606c8e3da369f4647c722e581407408df
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -65,6 +65,20 @@ spec:
               value: "gpt-4o"
             - name: BENJII_MEMORY_DIGEST
               value: "genesis"
+            - name: FLEET_AGENT_KEY
+              value: "benjii-prime"
+            - name: FLEET_AGENT_ID
+              value: "8d24ea6f-a117-424c-88e9-1cbf04b67cd3"
+            - name: FLEET_AGENT_DISPLAY_NAME
+              value: "Benjii Prime"
+            - name: FLEET_API_BASE_URL
+              value: "http://fastapi:8080"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
             - name: KORECHAIN_PATH
               value: "/data/korechain.jsonl"
             - name: VECTORMESH_PATH

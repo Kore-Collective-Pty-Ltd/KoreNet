@@ -81,7 +81,7 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     nginx.ingress.kubernetes.io/enable-global-auth: "false"
-    korenet.cloud/integration-boundary: "microsoft-graph-webhook"
+    korenet.cloud/integration-boundary: "machine-to-machine"
 spec:
   ingressClassName: nginx
   tls:

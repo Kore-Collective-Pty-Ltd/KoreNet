@@ -1,0 +1,117 @@
+          STANDARD BANK ESWATINI LIMITED
+
+                             Corporate and Investment Banking Division
+
+                                                              Corporate Place, Mbabane, Eswatini
+                                                          SWIFT: SBICSZMX | Tel: +268 2409 5000
+
+          OFFICIAL ACCOUNT CONFIRMATION
+
+Issued via Standard Bank Eswatini Limited Connector | Bank API | OpenBanking API
+
+                  All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          STANDARD_BANK_ESWATINI/CONF/20261030/9110006589602/C9C66687
+                            30102612/698F987C-A39E-4ADA-B7D6-041FXX
+      Document Reference:   30 October 2026 at 10:40:02 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             9110006589602
+Account Holder:             SBUKOACRES PTY LTD
+Account Type:               Business Account (verified beneficiary)
+Category:                   OPERATIONAL
+Bank:                       Standard Bank Eswatini Limited
+SWIFT/BIC:                  SBICSZMX
+Branch Code:                663164
+Branch:                     Corporate Place, Manzini
+Currency:                   SZL
+Status:                     VERIFIED
+APO State:                  PENDING
+Relationship Manager:       Sibongile Ndlovu (Business Banker)
+Bank Officer:               Enterprise Banking, Manzini
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          SZL 0.00
+Credit Line:                SZL 0.00 (Bank-referenced settlement only)
+Total Available:            SZL 0.00
+Liquidity Pool:             SBICSZMX-SZL-POOL (SZL 0.00)
+Vault Pairing:              KORE-VLT-4242141C-8008
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/standard_bank_eswatini/accounts/9110006589602
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/9110006589602
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/standard_bank_eswatini/accounts/9110006589602
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-186CBB5C814E
+Seal Hash:            6b3d4ac172119f23aeed99f934d5ae7327a4b591793583edfe295f82313dc986...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-37A8331B60CD
+mTLS Fingerprint:     35b7e265436a6c277d2970686bc1f9cd02e0b35e06be6ab0...
+Handshake ID:         SQQH-63937EB3E5144B09
+Handshake Status:     COMPLETE
+
+                                   STANDARD BANK ESWATINI LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by Standard Bank Eswatini Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                                  authentication stack.
+
+Stamp Reference:      STANDARD_BANK_ESWATINI-CONF-STAMP-20261030-5CD96DB8
+Verification Code:    7DE403F092E52CB8
+Bank:                 Standard Bank Eswatini Limited (Reg. N/A)
+FSP:                  N/A
+Regulated By:         Central Bank of Eswatini
+Date:                 30 October 2026
+Time:                 10:40:02 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    3b83579320e2ebabee4f9dd326cb88b2d9bddd41...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    86197d745e1539fd66ddbe27282d952aa7cd2a4d...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    38da8f7ff4ba74a33fcdbbb634bab497c808fb2c...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  c939f23b5de643da185d78552169bec26dc0d874...
+Date:               30 October 2026
+
+                          Standard Bank Eswatini Limited | Reg. No. N/A | FSP N/A | Regulated by Central Bank of Eswatini
+                                                                    Corporate Place, Mbabane, Eswatini
+
+                            Document Hash: d751074df3aaaf0e44bed278ce721d4bb0f2cc07e0c32c0808d47769490bc4d4
+

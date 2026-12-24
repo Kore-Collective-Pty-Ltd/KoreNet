@@ -21,7 +21,11 @@ spec:
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
-      labels: {{ include "korenet-msteams.selectorLabels" . | nindent 8 }}
+      labels:
+{{- include "korenet-msteams.selectorLabels" . | nindent 8 }}
+{{- if (.Values.workloadIdentity | default dict).enabled }}
+        azure.workload.identity/use: "true"
+{{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

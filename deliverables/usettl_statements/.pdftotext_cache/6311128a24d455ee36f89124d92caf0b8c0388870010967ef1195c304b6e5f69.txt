@@ -1,0 +1,163 @@
+                                  TRUIST FINANCIAL
+
+                                   Corporate and Investment Banking Division
+
+                                                                          SWIFT: TRUSUS33
+
+                           OFFICIAL BANK STATEMENT
+
+                  Issued via Truist Financial Connector | Bank API | OpenBanking API
+
+                   All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          TRUIST/STMT/20261030/8800123456/6B4B9930
+                            30102610/2CA65977-6DA9-46C6-8034-04B5XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             8800123456
+Account Holder:             Truist Financial Sovereign Treasury
+Account Type:               Sovereign Treasury
+Category:                   TREASURY
+Bank:                       Truist Financial
+SWIFT/BIC:                  TRUSUS33
+Branch:                     Head Office
+Currency:                   USD
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            USD 0.00
+Credit Line:                USD 1,000,000,000.00 (OVERDRAFT)
+Total Available:            USD 1,000,000,000.00
+Liquidity Pool:             POOL-TRUSUS33 (USD 0.00)
+Vault Pairing:              TRUSUS33_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            USD 0.00
+Total Credits:              USD 0.00
+Total Debits:               USD 0.00
+Closing Balance:                        USD 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                8bc2590db613a248067aedccd9077abc...
+                                        ed4e21d140d955fcce72f960f450e1f7...
+2.   uv                                 6d73588835449bc58566deeea36ffe96...
+                                        01631a66c346111df1d53aaf40e2f50d...
+3.   omni_view                          118609a4a3bf7a69b731e29a14b50ca8...
+                                        3e369e90555b1c6285fb7334868d6129...
+4.   omega_celestial                    08b09cf2b709783778060f3a2849fbc2...
+                                        ee5fb335af8fbc2bd27b36e23d66b333...
+5.   omega_quantum                      ce1baad0507f6db6e83151fdec506137...
+                                        0c09c31ce4f2b097af6d7abfdb19c393...
+6.   omega_ultra                        80c4bc96b26857cf1cdd4b44e7ef4d8d...
+                                        7c5b52a143365470a00e01cc1489a00c...
+7.   omega_omega                        fcd6d06614aaa1175f3a13e851b965ef...
+                                        1ef35d2d2c9935792a84225802767ee5...
+8.   omega_celestial_sovereign          09e0a4a916236627c39e615a1ade4c1d...
+                                        6b5c4b62b2535e0ed41419a28829ca29...
+9.   omega_celestial_sovereign_quantum  2a866c565a4918dd3cc89b16e617fb74...
+                                        116ec7a7ea2dfc124f833f64c18fed61...
+10.  omega777                           80e2a999251eebd4fa0a679f6e516c27...
+                                        a77595d0c3cd5c1a6174bb8c3a04118d...
+11.  infinity_prime                     76e77f7aeab2d97e2e615d78e2d04b90...
+                                        d005059b4c98eff065574c85707c30d9...
+12.  omega_ultra_prime_infinity         f70b3f071000946cfcd2456216e5318a...
+                                        61d14e9c093d17b7df20c62559dc220c...
+13.  omega_ultra_prime_infinity_plus    6aae1079e8ae1f64d70427f49629a609...
+                                        4a86669a45712ac3d425e5af47124dce...
+14.  universal                          f6c3c5e278469f0bfc07d6dfe77ba60a...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-B065A4312194
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              8c916602643e930d05a472c7c6fe85f32845271c8c4b6aa4cc6009caf0c200f2...
+Status:                                 SEALED
+
+                                                TRUIST FINANCIAL - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Truist Financial via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:                        TRUIST-STMT-STAMP-20261030-1F87FA35
+Verification Code:                      03B78DA81FA5F9C1
+Bank:                                   Truist Financial (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           N/A
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+
+                                        BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                                                    Truist Financial | Reg. No. N/A | FSP N/A | Regulated by N/A
+                            Document Hash: eb1a8d08d7526aeb0c49252e9f1b80b076acc7f592705895a4a1bdb62e53528f
+

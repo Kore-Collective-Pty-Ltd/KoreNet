@@ -3545,6 +3545,11 @@ kore-veritas:
       memory: 1Gi
 
 korenet-msteams:
+  serviceAccount:
+    # Namespace-local WI account for umbrella releases in the korenet namespace.
+    # Standalone default-namespace installs use the chart default
+    # msteams-notification account instead.
+    name: korenet-msteams-sa
   ingress:
     enabled: false
 

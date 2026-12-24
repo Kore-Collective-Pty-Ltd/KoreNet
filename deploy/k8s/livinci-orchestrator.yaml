@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: livinci-orchestrator
-          image: korenetsacr.azurecr.io/livinci-orchestrator:77.7.7@sha256:cdf39d0474263eb85459a544a4d2928ef71e4608d99e79d41262fd390b7feca0
+          image: korenetsacr.azurecr.io/livinci-orchestrator:life-wave2-20261211@sha256:6809c6e357542f13842bbf2def990f9439636b61a3f5f9a08dd639182ee29b3c
           imagePullPolicy: Always
           ports:
             - name: http
