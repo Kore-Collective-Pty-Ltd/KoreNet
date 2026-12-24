@@ -2604,6 +2604,17 @@ class RailDispatcherBankGateway:
             "bic": beneficiary_bic,
         }
         if self.ledger is not None:
+            beneficiary_account_id = str(
+                getattr(
+                    getattr(instruction.parties, "settlement_account", None)
+                    if instruction.parties
+                    else None,
+                    "account_id",
+                    "",
+                )
+                or getattr(creditor_account, "account_id", "")
+                or ""
+            )
             self.ledger.record_entry(
                 {
                     "PAYMENT_ID": instruction.payment_id,
@@ -2616,6 +2627,11 @@ class RailDispatcherBankGateway:
                     "NETWORK": f"rail:{beneficiary_bic}",
                     "STATUS": "RAIL_DISPATCHED",
                     "SETTLED_AT": "",
+                    "BENEFICIARY_ENDPOINT_TOKEN": beneficiary_account_id,
+                    "CREDITOR_ACCOUNT": beneficiary_account_id,
+                    "DEBTOR_ACCOUNT": str(
+                        getattr(debtor_account, "account_id", "") or ""
+                    ),
                 }
             )
         return acceptance
