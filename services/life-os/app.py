@@ -1271,15 +1271,17 @@ def beneficiary_advance(workflow_id: str) -> Dict[str, Any]:
     try:
         wf = WORKFLOWS.advance(workflow_id, actor="api")
     except life_fleet.WorkflowError as exc:
-        status = 404 if exc.code == "not_found" else (
-            409 if exc.code in ("terminal", "step_failed") else 422)
+        status = (
+            404
+            if exc.code == "not_found"
+            else (409 if exc.code in ("terminal", "step_failed") else 422)
+        )
         raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
     return {"workflow": wf, "correlationId": corr}
 
 
 @app.post("/api/v1/beneficiaries/{workflow_id}/reject")
-def beneficiary_reject(workflow_id: str,
-                       reason: str = "") -> Dict[str, Any]:
+def beneficiary_reject(workflow_id: str, reason: str = "") -> Dict[str, Any]:
     corr = _corr(None)
     try:
         wf = WORKFLOWS.reject(workflow_id, actor="api", reason=reason)
