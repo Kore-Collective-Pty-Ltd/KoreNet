@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import pathlib as _sqle_plib
 import re
 import shutil
 import subprocess
@@ -26,9 +27,22 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import to_pyodbc, try_sql_connection_string  # noqa: E402
+
 CLUSTER = "aks-korenet-banks-southafricanorth"
 NAMESPACE = "korenet"
-DATABASE = "korenet_fabric"
+# Registry persistence is Azure SQL (KoreNetProd); PostgreSQL is retired. The
+# connection string comes from the environment (KORENET_SQL_CONNECTION_STRING
+# and the other names _sql_env honours) or the default/korenet-secrets secret.
+SQL_SECRET_CONTEXT = "akskoreneet"
+SQL_SECRET_NAMESPACE = "default"
+SQL_SECRET_NAME = "korenet-secrets"
+SQL_SECRET_KEY = "sql-connection-string"
 SERVICE_BUS_RG = "korenetprod"
 SERVICE_BUS_NS = "korenet-servicebus"
 KEY_VAULT = "koreconfigsa"
@@ -60,17 +74,37 @@ def _kubectl(*args: str) -> str:
 
 
 def _conn_string() -> Optional[str]:
+    """Azure SQL connection string (pyodbc form), or None. Never printed."""
+    from_env = try_sql_connection_string()
+    if from_env:
+        return to_pyodbc(from_env)
     raw = _run(
         [
-            "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
-            "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "kubectl",
+            "--context",
+            SQL_SECRET_CONTEXT,
+            "-n",
+            SQL_SECRET_NAMESPACE,
+            "get",
+            "secret",
+            SQL_SECRET_NAME,
+            "-o",
+            f"jsonpath={{.data.{SQL_SECRET_KEY}}}",
         ]
     )
     if not raw:
         return None
-    conn = base64.b64decode(raw).decode()
-    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
+    return to_pyodbc(base64.b64decode(raw).decode())
+
+
+def _json_list(value: Any) -> Any:
+    """JSON-array columns are nvarchar on Azure SQL; surface them as lists."""
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except ValueError:
+            return value
+    return value
 
 
 def deployments() -> List[Dict[str, Any]]:
@@ -95,12 +129,21 @@ def deployments() -> List[Dict[str, Any]]:
 
 def readiness_state() -> Dict[str, Any]:
     pod = _kubectl(
-        "get", "pods", "-l", "app=fnb-agent-node", "-o", "jsonpath={.items[0].metadata.name}"
+        "get",
+        "pods",
+        "-l",
+        "app=fnb-agent-node",
+        "-o",
+        "jsonpath={.items[0].metadata.name}",
     )
     if not pod:
         return {"error": "no fnb-agent-node pod"}
     raw = _kubectl(
-        "exec", pod, "--", "python", "-c",
+        "exec",
+        pod,
+        "--",
+        "python",
+        "-c",
         "import urllib.request;"
         "print(urllib.request.urlopen('http://127.0.0.1:8080/readiness',timeout=120).read().decode())",
     )
@@ -118,12 +161,21 @@ def readiness_state() -> Dict[str, Any]:
 
 def bank_node_state() -> Dict[str, Any]:
     pod = _kubectl(
-        "get", "pods", "-l", "app=fnb-bank-node", "-o", "jsonpath={.items[0].metadata.name}"
+        "get",
+        "pods",
+        "-l",
+        "app=fnb-bank-node",
+        "-o",
+        "jsonpath={.items[0].metadata.name}",
     )
     if not pod:
         return {"error": "no fnb-bank-node pod"}
     raw = _kubectl(
-        "exec", pod, "--", "python", "-c",
+        "exec",
+        pod,
+        "--",
+        "python",
+        "-c",
         "import urllib.request;"
         "print(urllib.request.urlopen('http://127.0.0.1:8080/readiness',timeout=60).read().decode())",
     )
@@ -142,25 +194,32 @@ def registry() -> Dict[str, Any]:
     conn = _conn_string()
     if not conn:
         return {"error": "registry unreachable"}
-    import psycopg2
 
     out: Dict[str, Any] = {}
-    with psycopg2.connect(conn) as c, c.cursor() as cur:
-        cur.execute("SET TRANSACTION READ ONLY")
+    # SQL Server has no SET TRANSACTION READ ONLY. This session issues SELECTs
+    # only and is always rolled back, so nothing it does can persist.
+    c = sql_connect(conn)
+    try:
+        cur = c.cursor()
         cur.execute(
-            "SELECT node_id, node_side, environment, region, enabled, production_enabled, "
-            "endpoint_host, credential_reference, certificate_reference "
-            "FROM railsync.bank_agent_node WHERE bank_id='FNB' ORDER BY node_side"
+            "SELECT node_id, node_side, [environment], [region], [enabled], "
+            "production_enabled, endpoint_host, credential_reference, "
+            "certificate_reference "
+            "FROM railsync.bank_agent_node WHERE bank_id = N'FNB' ORDER BY node_side"
         )
         cols = [d[0] for d in cur.description]
         out["nodes"] = [dict(zip(cols, r)) for r in cur.fetchall()]
 
         cur.execute(
-            "SELECT node_id, vault_id, currency, permissions, ledger_reference, shadow_reference "
-            "FROM railsync.bank_vault_binding WHERE bank_id='FNB'"
+            "SELECT node_id, vault_id, currency, [permissions], ledger_reference, "
+            "shadow_reference "
+            "FROM railsync.bank_vault_binding WHERE bank_id = N'FNB'"
         )
         cols = [d[0] for d in cur.description]
-        out["vaultBindings"] = [dict(zip(cols, r)) for r in cur.fetchall()]
+        bindings = [dict(zip(cols, r)) for r in cur.fetchall()]
+        for binding in bindings:
+            binding["permissions"] = _json_list(binding.get("permissions"))
+        out["vaultBindings"] = bindings
 
         for label, table in (
             ("shadowLedgerEntries", "railsync.bank_shadow_ledger"),
@@ -168,28 +227,58 @@ def registry() -> Dict[str, Any]:
             ("reconciliations", "railsync.bank_reconciliation"),
             ("readinessSnapshots", "railsync.bank_node_readiness"),
         ):
-            cur.execute(f"SELECT count(*) FROM {table}")
+            # Fixed allow-list of identifiers above; no caller input reaches here.
+            cur.execute(f"SELECT COUNT(*) FROM {table}")
             out[label] = cur.fetchone()[0]
 
         cur.execute(
-            "SELECT indexname FROM pg_indexes WHERE schemaname='railsync' "
-            "AND indexname='bank_ledger_sync_single_posting_uq'"
+            "SELECT 1 FROM sys.indexes i "
+            "JOIN sys.tables t ON t.object_id = i.object_id "
+            "WHERE SCHEMA_NAME(t.schema_id) = N'railsync' "
+            "AND i.name = N'bank_ledger_sync_single_posting_uq'"
         )
         out["duplicatePostingGuard"] = cur.fetchone() is not None
+        # The two PostgreSQL triggers (no-delete + immutable-observation) are a
+        # single SQL Server trigger, bank_shadow_ledger_immutable, firing on
+        # DELETE and UPDATE. Count the enabled guarded events (0..2) so the
+        # report keeps its "<n>/2" meaning.
         cur.execute(
-            "SELECT count(*) FROM pg_trigger WHERE tgname IN "
-            "('bank_shadow_ledger_no_delete','bank_shadow_ledger_immutable_observation')"
+            "SELECT COUNT(DISTINCT te.type_desc) FROM sys.triggers tr "
+            "JOIN sys.trigger_events te ON te.object_id = tr.object_id "
+            "WHERE tr.parent_id = OBJECT_ID(N'railsync.bank_shadow_ledger') "
+            "AND tr.is_disabled = 0 "
+            "AND tr.name IN (N'bank_shadow_ledger_immutable', "
+            "N'bank_shadow_ledger_no_delete', "
+            "N'bank_shadow_ledger_immutable_observation') "
+            "AND te.type_desc IN (N'DELETE', N'UPDATE')"
         )
         out["appendOnlyTriggers"] = cur.fetchone()[0]
+    finally:
+        c.rollback()
+        c.close()
     return out
 
 
 def service_bus() -> Dict[str, Any]:
-    subs = _run([
-        "az", "servicebus", "topic", "subscription", "show",
-        "--namespace-name", SERVICE_BUS_NS, "--resource-group", SERVICE_BUS_RG,
-        "--topic-name", "ledger-events", "--name", "fnb-ledger-sync", "-o", "json",
-    ])
+    subs = _run(
+        [
+            "az",
+            "servicebus",
+            "topic",
+            "subscription",
+            "show",
+            "--namespace-name",
+            SERVICE_BUS_NS,
+            "--resource-group",
+            SERVICE_BUS_RG,
+            "--topic-name",
+            "ledger-events",
+            "--name",
+            "fnb-ledger-sync",
+            "-o",
+            "json",
+        ]
+    )
     detail: Dict[str, Any] = {"namespace": f"{SERVICE_BUS_NS}.servicebus.windows.net"}
     if subs:
         s = json.loads(subs)
@@ -204,13 +293,26 @@ def service_bus() -> Dict[str, Any]:
                 "deadLetteringOnFilterEvaluationExceptions"
             ),
             "activeMessageCount": s.get("countDetails", {}).get("activeMessageCount"),
-            "deadLetterMessageCount": s.get("countDetails", {}).get("deadLetterMessageCount"),
+            "deadLetterMessageCount": s.get("countDetails", {}).get(
+                "deadLetterMessageCount"
+            ),
         }
-    topic = _run([
-        "az", "servicebus", "topic", "show",
-        "--namespace-name", SERVICE_BUS_NS, "--resource-group", SERVICE_BUS_RG,
-        "--name", "ledger-events", "-o", "json",
-    ])
+    topic = _run(
+        [
+            "az",
+            "servicebus",
+            "topic",
+            "show",
+            "--namespace-name",
+            SERVICE_BUS_NS,
+            "--resource-group",
+            SERVICE_BUS_RG,
+            "--name",
+            "ledger-events",
+            "-o",
+            "json",
+        ]
+    )
     if topic:
         t = json.loads(topic)
         detail["brokerDuplicateDetection"] = t.get("requiresDuplicateDetection")
@@ -223,10 +325,20 @@ def service_bus() -> Dict[str, Any]:
 
 def key_vault() -> Dict[str, Any]:
     """Object-name presence only. No secret value is ever read."""
-    names = _run([
-        "az", "keyvault", "secret", "list", "--vault-name", KEY_VAULT,
-        "--query", "[].name", "-o", "tsv",
-    ])
+    names = _run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "list",
+            "--vault-name",
+            KEY_VAULT,
+            "--query",
+            "[].name",
+            "-o",
+            "tsv",
+        ]
+    )
     present = set(names.splitlines()) if names else set()
     if not present:
         return {"error": "vault listing unavailable"}
@@ -234,8 +346,8 @@ def key_vault() -> Dict[str, Any]:
         "vault": KEY_VAULT,
         "objects": {name: (name in present) for name in FNB_KV_OBJECTS},
         "note": "presence only; values are never read. Presence is not validity — "
-                "FNB-CLIENT-ID and FNB-CLIENT-SECRET have historically been "
-                "byte-identical placeholders while reported as present.",
+        "FNB-CLIENT-ID and FNB-CLIENT-SECRET have historically been "
+        "byte-identical placeholders while reported as present.",
     }
 
 
@@ -251,7 +363,7 @@ def configmap_secret_scan() -> Dict[str, Any]:
             name = item["metadata"]["name"]
             if not name.startswith("fnb-"):
                 continue
-            for key in (item.get("data") or {}):
+            for key in item.get("data") or {}:
                 if pattern.search(key) and not key.endswith(("Reference", "Name")):
                     findings.append(f"{name}.{key}")
     return {"secretShapedKeysInFnbConfigMaps": findings, "clean": not findings}
@@ -332,7 +444,11 @@ def main() -> int:
     args = parser.parse_args()
 
     report = build()
-    text = to_markdown(report) if args.markdown else json.dumps(report, indent=2, default=str)
+    text = (
+        to_markdown(report)
+        if args.markdown
+        else json.dumps(report, indent=2, default=str)
+    )
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text if text.endswith("\n") else text + "\n")

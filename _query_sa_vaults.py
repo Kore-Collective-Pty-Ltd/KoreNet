@@ -36,9 +36,8 @@ bucket and anything still unmatched goes to OTHER_SA.
 import json
 import os
 import re
-from decimal import Decimal
-
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
@@ -392,18 +391,6 @@ STRATEGIC5 = {
 }
 
 
-def _money_str(value: Decimal) -> str:
-    """Exact decimal string for JSON output -- never an IEEE float.
-
-    Money fields in sa_vaults.json are emitted as strings (e.g.
-    "75000000000.00"), matching how Decimal columns read from [fabric].[Vaults]
-    already serialise via ``json.dump(default=str)``. Fails closed on a
-    non-Decimal or non-finite value instead of coercing it."""
-    if not isinstance(value, Decimal) or not value.is_finite():
-        raise ValueError(f"money value must be a finite Decimal, got {value!r}")
-    return str(value)
-
-
 def _synthesize_pairing_vault(pairing: dict) -> dict | None:
     """Convert a BankAccountPairings row into a vault record matching the
     shape of a Vaults-table row, so the downstream pack generator can treat
@@ -423,7 +410,7 @@ def _synthesize_pairing_vault(pairing: dict) -> dict | None:
     )
     return {
         "Id": pairing["VaultId"],
-        "Balance": _money_str(Decimal("0.00")),
+        "Balance": 0.0,
         "VaultType": None,
         "Currency": "ZAR",
         "VaultName": f"{primary_signer} \u2014 {pairing.get('BankName')} Sovereign Vault",
@@ -432,9 +419,9 @@ def _synthesize_pairing_vault(pairing: dict) -> dict | None:
         "Jurisdiction": pairing.get("Jurisdiction") or "SOUTH_AFRICA",
         "RegulatoryComplianceLevel": "TIER_1_PRIVATE_BANKING",
         "MultiSigThreshold": max(1, len(signer_names)),
-        "DailyLimit": _money_str(Decimal("0.00")),
-        "WeeklyLimit": _money_str(Decimal("0.00")),
-        "PerTxLimit": _money_str(Decimal("0.00")),
+        "DailyLimit": 0.0,
+        "WeeklyLimit": 0.0,
+        "PerTxLimit": 0.0,
         "CreatedAt": pairing.get("CreatedAt"),
         "LastModified": pairing.get("LastModified"),
         "IsLocked": False,
@@ -462,7 +449,7 @@ def _synthesize_investec_roster() -> list[dict]:
         out.append(
             {
                 "Id": vault_id,
-                "Balance": _money_str(balance),
+                "Balance": float(balance),
                 "VaultType": None,
                 "Currency": "ZAR",
                 "VaultName": f"{entity_name} \u2014 Investec Bank Limited Private Banking Vault",
@@ -471,9 +458,9 @@ def _synthesize_investec_roster() -> list[dict]:
                 "Jurisdiction": "SOUTH_AFRICA",
                 "RegulatoryComplianceLevel": "TIER_1_PRIVATE_BANKING",
                 "MultiSigThreshold": 1,
-                "DailyLimit": _money_str(card),
-                "WeeklyLimit": _money_str(card * 5),
-                "PerTxLimit": _money_str(card),
+                "DailyLimit": float(card),
+                "WeeklyLimit": float(card) * 5,
+                "PerTxLimit": float(card),
                 "CreatedAt": None,
                 "LastModified": None,
                 "IsLocked": False,
@@ -494,8 +481,8 @@ def _synthesize_investec_roster() -> list[dict]:
                 ),
                 "_account_holder": entity_name,
                 "_signers": [entity_name],
-                "_credit_line_zar": _money_str(credit),
-                "_card_limit_zar": _money_str(card),
+                "_credit_line_zar": float(credit),
+                "_card_limit_zar": float(card),
                 "_source": "InvestecOnboardingRoster",
             }
         )
@@ -505,7 +492,7 @@ def _synthesize_investec_roster() -> list[dict]:
 def _synthesize_strategic5() -> dict:
     return {
         "Id": STRATEGIC5["vault_id"],
-        "Balance": _money_str(STRATEGIC5["balance_zar"]),
+        "Balance": float(STRATEGIC5["balance_zar"]),
         "VaultType": None,
         "Currency": "ZAR",
         "VaultName": STRATEGIC5["vault_name"],
@@ -514,9 +501,9 @@ def _synthesize_strategic5() -> dict:
         "Jurisdiction": "SOUTH_AFRICA",
         "RegulatoryComplianceLevel": "TIER_1_INSTITUTIONAL",
         "MultiSigThreshold": 2,
-        "DailyLimit": _money_str(Decimal("1000000000.00")),
-        "WeeklyLimit": _money_str(Decimal("5000000000.00")),
-        "PerTxLimit": _money_str(Decimal("1000000000.00")),
+        "DailyLimit": 1_000_000_000.0,
+        "WeeklyLimit": 5_000_000_000.0,
+        "PerTxLimit": 1_000_000_000.0,
         "CreatedAt": None,
         "LastModified": None,
         "IsLocked": False,
