@@ -219,7 +219,7 @@ hardcoded in manifests, code, or env values.
 | EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
 | K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
-| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
+| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement; delegated orchestrator of settlement and treasury-routing operations (owner instruction, 2026-12-23) |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
 | Graph Agent | `.github/agents/graph-agent.agent.md` | Microsoft Graph and Teams bidirectional communication bridge |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
