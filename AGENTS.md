@@ -214,6 +214,9 @@ hardcoded in manifests, code, or env values.
 | SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| Standard Bank ZA Bank Agent | `.github/agents/standardbank-za-bank.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| Standard Bank ZA Edge Agent | `.github/agents/standardbank-za-edge.agent.md` | Read-only Standard Bank South Africa edge/transport — reachability, Cloudflare Access and certificate integrity, egress policy, CSI hydration |
+| Standard Bank ZA Rail Agent | `.github/agents/standardbank-za-rail.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) rail — USETTL/universal-settlement channel state, prepared-instruction evidence, RTN evidence status |
 | EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
