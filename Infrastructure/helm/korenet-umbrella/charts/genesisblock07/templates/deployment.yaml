@@ -14,7 +14,7 @@ spec:
   template:
     metadata:
       labels: {{ include "genesisblock07.selectorLabels" . | nindent 8 }}
-      {{- if (.Values.workloadIdentity | default dict).enabled }}
+      {{- if ($.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
       {{- end }}
       {{- with .Values.podAnnotations }}
@@ -89,7 +89,7 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          {{- if ($.Values.workloadIdentity | default dict).enabled }}
           {{- else }}
           {{- end }}
           - name: ConnectionStrings__ServiceBus
