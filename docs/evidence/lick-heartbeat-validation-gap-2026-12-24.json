@@ -51,5 +51,20 @@
     "verification": "post-rollout validation on new pod: 206 heartbeats isValid=True vs 6 False in first 3 minutes (was 0% success before). Signer identity now resolves to per-agent GUIDs instead of default \u2014 x-lick-agent fallback + resolver active in production.",
     "residual": "small population of specific agents still failing \u2014 per-agent vault key coverage for those slugs to be chased separately; untagged :latest korenet-api deployment (2 replicas) still runs an older image lineage and is documented out-of-scope for this fix",
     "valuesConsistency": "Infrastructure/helm/korenet-umbrella/values-adopt.yaml tag bumped 20261223-main-overlay2 -> 20261224-main-lickfix1 (3 occurrences) so helm upgrades do not revert the fix"
+  },
+  "estateAlignment": {
+    "executedAt": "2026-12-24T13:20:15.072264+00:00",
+    "ownerDirective": "residual item 2 \u2014 align untagged/overlay2 korenet-api deployments estate-wide on ingress paths",
+    "actions": [
+      "default/korenet-api: was pinned to old digest sha256:763c23a7 with Recreate strategy. Patched strategy to RollingUpdate(maxSurge=1,maxUnavailable=0), set image 20261224-main-lickfix1 \u2014 zero-downtime rollout. Post-checks: /health 200 via ingress, zero errors, 68/68 LICK validations True.",
+      "korenet/korenet-akskoreneet-korenet-api (bank-connector dotnet-bridge target): overlay2 -> 20261224-main-lickfix1, rolled out clean, no exceptions.",
+      "korenet/korenet-api: overlay2 -> 20261224-main-lickfix1, rolled out clean."
+    ],
+    "heartbeatPlaneSustained": "312 isValid=True vs 12 False over 3min sample hours after first fix \u2014 systemic gap closed; residual failures are a small set of specific agents with per-agent vault-key coverage gaps",
+    "fragmentationDocumentedNotMassRemediated": "Estate scan: ~200 deployments run korenet-api:77.7.7 and ~126 run the untagged image as a base image for non-API services; plus scattered dated tags (20261221-sweeperfix, 77.7.8-sbusfix, 20261122). These do not serve LICK ingress validation and were NOT mass-rolled \u2014 a deliberate estate image-hygiene program is the correct vehicle.",
+    "outOfScope": [
+      "default/korenet-korenet-api-client (digest-pinned client workload, signing with previous-universal key which still validates during rotation window)",
+      "universal-settlement deployments on 20261221-sweeperfix (settlement-critical, deliberate separate rollout)"
+    ]
   }
 }
