@@ -1,34 +1,39 @@
-import asyncio, asyncpg, os, json
+import sys
+from pathlib import Path
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
-async def run():
-    conn = await asyncpg.connect(db)
+# Azure SQL: CRM tables live in the [crm] schema (db/azure-sql/010_consolidated.sql).
+_COLS_SQL = (
+    "SELECT COLUMN_NAME AS column_name FROM INFORMATION_SCHEMA.COLUMNS "
+    "WHERE TABLE_SCHEMA = 'crm' AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION"
+)
 
-    # Check available columns on instruments and vaults tables
-    cols_i = await conn.fetch(
-        "SELECT column_name FROM information_schema.columns "
-        "WHERE table_name = 'crm_instruments' ORDER BY ordinal_position"
-    )
-    cols_v = await conn.fetch(
-        "SELECT column_name FROM information_schema.columns "
-        "WHERE table_name = 'crm_vaults' ORDER BY ordinal_position"
-    )
-    print("crm_instruments cols:", [r['column_name'] for r in cols_i])
-    print("crm_vaults cols:", [r['column_name'] for r in cols_v])
 
-    # Also check banking accounts/treasuries tables
-    for tbl in ['crm_banking_accounts', 'crm_treasury_accounts', 'banking_accounts']:
-        try:
-            cols = await conn.fetch(
-                f"SELECT column_name FROM information_schema.columns "
-                f"WHERE table_name = '{tbl}' ORDER BY ordinal_position"
-            )
-            if cols:
-                print(f"\n{tbl} cols:", [r['column_name'] for r in cols])
-        except Exception as e:
-            print(f"{tbl}: {e}")
+def run():
+    conn = connect()
+    try:
+        # Check available columns on instruments and vaults tables
+        cols_i = conn.fetch(_COLS_SQL, "crm_instruments")
+        cols_v = conn.fetch(_COLS_SQL, "crm_vaults")
+        print("crm_instruments cols:", [r["column_name"] for r in cols_i])
+        print("crm_vaults cols:", [r["column_name"] for r in cols_v])
 
-    await conn.close()
+        # Also check banking accounts/treasuries tables
+        for tbl in [
+            "crm_banking_accounts",
+            "crm_treasury_accounts",
+            "banking_accounts",
+        ]:
+            try:
+                cols = conn.fetch(_COLS_SQL, tbl)
+                if cols:
+                    print(f"\n{tbl} cols:", [r["column_name"] for r in cols])
+            except Exception as e:
+                print(f"{tbl}: {e}")
+    finally:
+        conn.close()
 
-asyncio.run(run())
+
+run()

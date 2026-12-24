@@ -127,6 +127,16 @@ STORAGE_CONNECTION_STRING = (
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
     {
+        "id": "efcore-aliedbcontext",
+        "rel_path": "ALIE.Module/ALIE.Module.csproj",
+        "context": "AlieDbContext",
+    },
+    {
+        "id": "efcore-block07dbcontext",
+        "rel_path": "Block07.Module/Block07.Module.csproj",
+        "context": "Block07DbContext",
+    },
+    {
         "id": "efcore-gsscdbcontext",
         "rel_path": "GSSC.Module/GSSC.Module.csproj",
         "context": "GSSCDbContext",
@@ -332,13 +342,6 @@ EF_PROJECTS_EXEMPT = {
     "kapi-ctx/src/KoreNet.Correspondent.Infrastructure",
     "kapi-ctx/src/KoreNet.Data",
     "ubctx/Fabric.Data",
-    # Compile-rotted modules: their projects no longer build after the December
-    # tree-restoration damage (missing types, broken references). Their builds
-    # poison every context in the shared compile chain, so they stay out of the
-    # runner until the modules themselves are repaired. Evidence: NU1107/CS
-    # error chains documented in the 2026-12-20 verification passes.
-    "ALIE.Module",
-    "Block07.Module",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
