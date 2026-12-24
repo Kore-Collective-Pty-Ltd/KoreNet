@@ -1,17 +1,17 @@
 # AdminPortal
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00359 |
+| Module ID | KORE-MOD-00661 |
 | Kind | module |
 | Category | portal-ux |
 | Family | unclassified |
 | Path | `AdminPortal` |
-| Files / size | 60 / 580050 B |
+| Files / size | 60 / 581109 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `AdminPortal`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00359` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00661` for the full
 evidence map backing every truth state above.

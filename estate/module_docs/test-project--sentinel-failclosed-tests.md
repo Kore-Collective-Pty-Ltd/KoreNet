@@ -1,19 +1,19 @@
 # Sentinel.FailClosed.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06874 |
+| Module ID | KORE-MOD-07198 |
 | Kind | test-project |
 | Category | security |
 | Family | unclassified |
 | Path | `Sentinel.FailClosed.Tests` |
-| Files / size | 13 / 124234 B |
+| Files / size | 14 / 130807 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
-| Dependencies | blockchainmonitor.module, core, sentinel.krpt.api |
+| Dependencies | blockchainmonitor.module, core, cryptohostservice.module, sentinel.krpt.api |
 | Academy families | observability-operations |
 | OmegaFinal mechanism | indexed-only |
 | Completion | 100.0% |
@@ -26,5 +26,5 @@ Implementation lives at `Sentinel.FailClosed.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06874` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-07198` for the full
 evidence map backing every truth state above.

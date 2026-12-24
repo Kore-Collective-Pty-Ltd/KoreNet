@@ -1,17 +1,17 @@
 # EdgeNode.Service
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00395 |
+| Module ID | KORE-MOD-00698 |
 | Kind | module |
 | Category | edge |
 | Family | unclassified |
 | Path | `EdgeNode.Service` |
-| Files / size | 22 / 140276 B |
+| Files / size | 22 / 141077 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | common.fabric |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `EdgeNode.Service`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00395` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00698` for the full
 evidence map backing every truth state above.

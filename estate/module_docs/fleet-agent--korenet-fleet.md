@@ -1,17 +1,17 @@
 # korenet-fleet
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00258 |
+| Module ID | KORE-MOD-00556 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | KoreFleet |
 | Path | `.github/agents/korenet-fleet.agent.md` |
-| Files / size | 1 / 8992 B |
+| Files / size | 1 / 8980 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/korenet-fleet.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00258` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00556` for the full
 evidence map backing every truth state above.

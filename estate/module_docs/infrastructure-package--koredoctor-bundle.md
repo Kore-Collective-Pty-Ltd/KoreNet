@@ -1,12 +1,12 @@
 # koredoctor_bundle
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00336 |
+| Module ID | KORE-MOD-00638 |
 | Kind | infrastructure-package |
 | Category | monitoring-observability |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/koredoctor_bundle`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00336` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00638` for the full
 evidence map backing every truth state above.
