@@ -2387,7 +2387,24 @@ class RailDispatcherBankGateway:
 
     source = RAIL_DISPATCHER_SOURCE
 
-    _ACCEPTED_STATUSES = {"DISPATCHED", "SETTLED", "ACCEPTED", "ACKNOWLEDGED"}
+    # Aligned with RailDispatcher.dispatch_payment's own acknowledgement set:
+    # any of these statuses means the external network accepted the submission
+    # for processing. Settlement finality is NOT implied here — the engine
+    # confirms settlement separately on authenticated evidence.
+    _ACCEPTED_STATUSES = {
+        "CREATED",
+        "VALIDATING",
+        "AUTHORIZED",
+        "SUBMITTED",
+        "DISPATCHED",
+        "ACKNOWLEDGED",
+        "PROCESSING",
+        "SETTLING",
+        "SETTLED",
+        "CONFIRMED",
+        "COMPLETED",
+        "ACCEPTED",
+    }
 
     def __init__(
         self, ledger: Optional[KoreLedger] = None, dispatcher: Optional[Any] = None
