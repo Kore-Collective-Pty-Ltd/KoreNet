@@ -110,19 +110,17 @@ jobs:
               )
           PY
 
-      - name: Azure login (OIDC)
+      # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml).
+      # OIDC client-id login lacks ACR data-plane rights -> az acr build fails
+      # "Unable to authenticate using AAD or admin login credentials".
+      - name: Azure login
         uses: azure/login@v2
-        env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Build dedicated approvals host image
         shell: bash
         env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
           az acr build \
@@ -134,7 +132,6 @@ jobs:
       - name: Resolve immutable digest and emit receipt
         shell: bash
         env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
           APPROVALS_HOST_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" --query digest -o tsv)"
