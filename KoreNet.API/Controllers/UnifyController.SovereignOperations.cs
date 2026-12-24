@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
     public partial class UnifyController
     {
         [HttpPost("validate-global")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult ValidateGlobal([FromBody] UnifyValidateGlobalRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.BankCode))
@@ -51,6 +52,7 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("validation-gate/{entityId}")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> RunValidationGate(string entityId, [FromBody] UnifyValidationGateRequest? request, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(entityId))
@@ -86,6 +88,7 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("cross-integration/run/{entityId}")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> RunCrossIntegration(string entityId, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(entityId))
@@ -224,6 +227,7 @@ namespace KoreNet.API.Controllers
             }));
         }
         [HttpPost("audit-passport/issue")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> IssueAuditPassport([FromBody] UnifyAuditPassportRequest? request, CancellationToken ct = default)
         {
             try
@@ -385,6 +389,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("orchestrate-integrate-all")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> OrchestrateIntegrateAll([FromBody] UnifyOrchestrateAllRequest request, CancellationToken ct = default)
         {
             var entityId = request.EntityId ?? request.AccountId;

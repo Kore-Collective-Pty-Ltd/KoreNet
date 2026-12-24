@@ -264,3 +264,13 @@ replication:
 
     - "westus"
 
+
+# universal-settlement must run a korenet-api build carrying the RTN evidence
+# contract: POST /api/settlement/callback/rtn/transfers (bank-rail transfer
+# registration) + UETR correlation + settlement ledger posting lifecycle.
+# Bank-agents resolve universal-settlement.korenet.svc cluster-locally on this
+# cluster; the previous pattern-hotfix-7.9.35 build predates all of it (502s).
+universal-settlement:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261128-d2ae21386c-wt"

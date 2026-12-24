@@ -152,7 +152,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "renamed 2026-11-07: live state is absa-uganda-agent-node (BIC BARCUGKX = ABSA Uganda); barclays name was stale pre-RBAC-loss inventory | NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; HIGH RISK: slug collides with member 'absa' (ABSAZAJJ) but this desk is BIC BARCUGKX (ABSA Uganda) - distinct node, needs its own member id or rename"
+    "note": "renamed 2026-11-07: live state is absa-uganda-agent-node (BIC BARCUGKX = ABSA Uganda); barclays name was stale pre-RBAC-loss inventory | RESOLVED 2026-12-07 (owner admission): member absa-uganda (BARCUGKX, UG, ADMITTED, pairingId BAP-BARCUGKX-KORE-UG-001) registered in member-bank-roots.json - distinct from member absa (ABSAZAJJ, ZA); desk binds to absa-uganda by node name"
    }
   },
   {
@@ -329,7 +329,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; distinct from member citibank (CITIUS33, US) - Uganda node needs its own member id"
+    "note": "RESOLVED 2026-12-07 (owner admission): member citibank-uganda (CITIUGKA, UG, ADMITTED, pairingId BAP-CITIUGKA-KORE-UG-001) registered - distinct from member citibank (CITIUS33, US)"
    }
   },
   {
@@ -349,7 +349,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member dfcu-uganda (DFCUUGKA, UG, ADMITTED, pairingId BAP-DFCUUGKA-KORE-UG-001) registered"
    }
   },
   {
@@ -388,7 +388,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member eml-mutual (EMLMZAJJ, ZA, ADMITTED, pairingId BAP-EMLMZAJJ-KORE-ZA-001) registered"
    }
   },
   {
@@ -408,7 +408,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member equity-uganda (EQBLUGKA, UG, ADMITTED, pairingId BAP-EQBLUGKA-KORE-UG-001) registered"
    }
   },
   {
@@ -478,7 +478,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): member rmb shares BIC FIRNZAJJ with member fnb - FIRNZAJJ is the FirstRand group BIC recorded by both config/accounts/fnb.yaml and config/accounts/rmb.yaml; BIC-based desk binding is ambiguous, owner to confirm desk-to-member mapping"
+    "note": "RESOLVED 2026-12-07 (owner instruction): fnb/rmb FIRNZAJJ ambiguity resolved by desk-name binding - fnb-agent-node binds member fnb, rmb-agent-node binds member rmb; FIRNZAJJ is the real-world FirstRand group BIC shared by both subsidiaries (config/accounts/fnb.yaml, rmb.yaml agree)"
    }
   },
   {
@@ -750,7 +750,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member stanbic-uganda (SBICUGKX, UG, ADMITTED) present in member-bank-roots.json - desk binds by node name"
    }
   },
   {
@@ -770,7 +770,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically (Standard Bank Eswatini, SBSWSZMB)"
+    "note": "RESOLVED 2026-12-07 (owner admission): member sbs-eswatini (SBSWSZMB, SZ, ADMITTED, pairingId BAP-SBSWSZMB-KORE-SZ-001) registered - SBSWSZMB is SBS Bank Eswatini (formerly Swaziland Building Society), a distinct institution from standard-bank-eswatini (SBICSZMX) per RB-ACTIVATE-SBSWSZMB-001; desk binds to sbs-eswatini"
    }
   },
   {
@@ -859,7 +859,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member standardchartered (SCBLZAJJ, ZA, ADMITTED, pairingId BAP-SCBLZAJJ-KORE-ZA-001) registered"
    }
   },
   {
@@ -879,7 +879,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member stanlib (SLIBZAJJ, ZA, ADMITTED, pairingId BAP-SLIBZAJJ-KORE-ZA-001) registered"
    }
   },
   {
@@ -918,7 +918,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+    "note": "RESOLVED 2026-12-07 (owner admission): member bank-of-uganda (UGBAUGKA, UG, ADMITTED) present in member-bank-roots.json - desk binds by node name"
    }
   },
   {
@@ -957,7 +957,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-09 to consume charles-schwab-ny-ledger-sync (4 DLQ PAYMENT_INSTRUCTIONs drained with evidence); env mirrors event claims: SCHWAB_NY/CSCHUS6S",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; onboarded 2026-11-09 for charles-schwab-ny-ledger-sync"
+    "note": "RESOLVED 2026-12-07 (owner admission): member charles-schwab (CSCHUS6S, US, ADMITTED) present in member-bank-roots.json - desk binds to charles-schwab by node name (ny ledger-sync role documented); onboarded 2026-11-09 for charles-schwab-ny-ledger-sync"
    }
   },
   {

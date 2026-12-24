@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "pairingId": "BAP-FRNYUS33-KORE-TREASURY-US-001",
+  "bankNodeId": "federal-reserve",
+  "edgeNodeId": "agent-federal-reserve",
+  "bankTenantId": "FRNYUS33-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-FRNYUS33-KORE-TREASURY-US-001",
+  "mandateId": "MANDATE-BAP-FRNYUS33-KORE-TREASURY-US-001",
+  "delegationId": "DEL-BAP-FRNYUS33-KORE-TREASURY-US-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-FRNYUS33-KORE-TREASURY-US-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "US",
+  "issuedAt": "2026-12-14T00:00:00Z",
+  "expiresAt": "2027-12-14T00:00:00Z"
+}

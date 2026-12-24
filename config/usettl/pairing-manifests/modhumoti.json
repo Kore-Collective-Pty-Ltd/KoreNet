@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "pairingId": "BAP-MODHBDDH-KORE-FC-USD-001",
+  "bankNodeId": "modhumoti",
+  "edgeNodeId": "agent-modhumoti",
+  "bankTenantId": "MODHBDDH-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-MODHBDDH-KORE-FC-USD-001",
+  "mandateId": "MANDATE-BAP-MODHBDDH-KORE-FC-USD-001",
+  "delegationId": "DEL-BAP-MODHBDDH-KORE-FC-USD-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-MODHBDDH-KORE-FC-USD-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "BD",
+  "issuedAt": "2026-12-14T00:00:00Z",
+  "expiresAt": "2027-12-14T00:00:00Z"
+}

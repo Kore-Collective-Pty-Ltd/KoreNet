@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "pairingId": "BAP-ZKBKCHZZ-KORE-CH-001",
+  "bankNodeId": "zurich-cantonal-bank",
+  "edgeNodeId": "agent-zurich-cantonal-bank",
+  "bankTenantId": "ZKBKCHZZ-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-ZKBKCHZZ-KORE-CH-001",
+  "mandateId": "MANDATE-BAP-ZKBKCHZZ-KORE-CH-001",
+  "delegationId": "DEL-BAP-ZKBKCHZZ-KORE-CH-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-ZKBKCHZZ-KORE-CH-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "CH",
+  "issuedAt": "2026-12-14T00:00:00Z",
+  "expiresAt": "2027-12-14T00:00:00Z"
+}

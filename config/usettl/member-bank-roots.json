@@ -1006,6 +1006,214 @@
     "RTGS"
    ],
    "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "anz",
+   "bic": "ANZBAU3M",
+   "bankName": "ANZ",
+   "jurisdiction": "AU",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ANZBAU3M-KORE-AU-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "commonwealth-bank",
+   "bic": "CTBAAU2S",
+   "bankName": "Commonwealth Bank",
+   "jurisdiction": "AU",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CTBAAU2S-KORE-AU-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "westpac",
+   "bic": "WPACAU2S",
+   "bankName": "Westpac",
+   "jurisdiction": "AU",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-WPACAU2S-KORE-AU-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "bank-of-china",
+   "bic": "BKCHCNBJ",
+   "bankName": "Bank of China",
+   "jurisdiction": "CN",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BKCHCNBJ-KORE-CN-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "hsbc-hong-kong",
+   "bic": "HSBCHKHH",
+   "bankName": "HSBC Hong Kong",
+   "jurisdiction": "HK",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-HSBCHKHH-KORE-HK-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "mufg",
+   "bic": "BOTKJPJT",
+   "bankName": "MUFG",
+   "jurisdiction": "JP",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BOTKJPJT-KORE-JP-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "mizuho",
+   "bic": "MHCBJPJT",
+   "bankName": "Mizuho",
+   "jurisdiction": "JP",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-MHCBJPJT-KORE-JP-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "citibank-uganda",
+   "bic": "CITIUGKA",
+   "bankName": "Citibank Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CITIUGKA-KORE-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "dfcu-uganda",
+   "bic": "DFCUUGKA",
+   "bankName": "DFCU Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-DFCUUGKA-KORE-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "eml-mutual",
+   "bic": "EMLMZAJJ",
+   "bankName": "EML Mutual",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-EMLMZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "equity-uganda",
+   "bic": "EQBLUGKA",
+   "bankName": "Equity Bank Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-EQBLUGKA-KORE-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "standardchartered",
+   "bic": "SCBLZAJJ",
+   "bankName": "Standard Chartered",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SCBLZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "stanlib",
+   "bic": "SLIBZAJJ",
+   "bankName": "Stanlib",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SLIBZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "bdo",
+   "bic": "BNORPHMM",
+   "bankName": "BDO Unibank",
+   "jurisdiction": "PH",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "ubs",
+   "bic": "UBSWCHZH",
+   "bankName": "UBS Group AG",
+   "jurisdiction": "CH",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-UBSWCHZH-KORE-CH-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
+  },
+  {
+   "bankNodeId": "sbs-eswatini",
+   "bic": "SBSWSZMB",
+   "bankName": "SBS Bank Eswatini",
+   "jurisdiction": "SZ",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SBSWSZMB-KORE-SZ-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "owner-admission-2026-12-07"
   }
  ]
 }

@@ -4,6 +4,15 @@ metadata:
   name: cert-rotation-updater
   namespace: korenet
 spec:
+  # SUSPENDED 2026-12-07 (owner instruction "remediate architecture"): the
+  # */5 schedule ran `helm upgrade --reuse-values` against every release
+  # referencing the rotated TLS secret — re-rendering all chart resources and
+  # reverting kubectl-patched state (replica counts, env additions like
+  # ServiceAuth__VaultUri) every 5 minutes. TLS sync is covered by the
+  # deployed korenet/tls-cert-sync CronJob (kubectl-only, */6h). Keep
+  # suspended; re-enable only after replacing the helm-upgrade leg with
+  # kubectl rollout restart.
+  suspend: true
   schedule: "*/5 * * * *"  # Run every 5 minutes, adjust as needed
   concurrencyPolicy: Forbid
   jobTemplate:
