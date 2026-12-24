@@ -30,6 +30,21 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
+          # OMEGA-777-V1.4 decision 3: RS256 JWT verification key + durable UETR
+          # tenant store. Both resolve from existing cluster secrets; the service
+          # fails closed (503 on /payments/{uetr}) when either is absent.
+          - name: KORENET_JWT_PUBLIC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-fleet-jwt
+                key: KORENET_JWT_PUBLIC_KEY
+                optional: true
+          - name: KORENET_SQL_CONNECTION_STRING_ODBC
+            valueFrom:
+              secretKeyRef:
+                name: korenet-sql-connection
+                key: KORENET_SQL_CONNECTION_STRING_ODBC
+                optional: true
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:

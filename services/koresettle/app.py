@@ -283,6 +283,81 @@ def _record_tenant(inst: Any) -> Optional[str]:
     return None
 
 
+# ------------------------------------------------- durable UETR store (decision 3)
+# Write-through projection of UETR-carrying instructions into SQL Server so the
+# tenant-isolation boundary survives pod restarts. None in dev/test (memory
+# mode); a provisioned-but-failing store fails closed (503) at read time.
+try:
+    from uetr_store import UetrStore, UetrStoreError
+
+    _UETR_STORE = UetrStore.from_env()
+except ImportError:  # module absent — memory mode, honestly degraded
+    UetrStore = None  # type: ignore[assignment]
+
+    class UetrStoreError(Exception):  # type: ignore[no-redef]
+        pass
+
+    _UETR_STORE = None
+
+
+def _uetr_row(inst: Any) -> Optional[Dict[str, Any]]:
+    """Read-model row for one instruction, or None when it is not persistable.
+
+    Rows without a tenant ownership claim are never persisted: they remain
+    memory-scoped and become hidden after restart (fail-closed direction).
+    """
+    uetr = (inst.uetr or "").strip().lower()
+    tenant = _record_tenant(inst)
+    if not uetr or not tenant:
+        return None
+    return {
+        "uetr": uetr,
+        "tenant_id": tenant,
+        "settlement_id": inst.id,
+        "state": inst.state.value,
+        "terminal": 1 if inst.is_terminal else 0,
+        "currency": inst.currency,
+        "amount": str(inst.amount),
+        "corridor": inst.corridor,
+        "rail": inst.rail,
+        "priority": inst.priority.name,
+        "debtor_masked": _mask(inst.debtor),
+        "creditor_masked": _mask(inst.creditor),
+        "created_at_utc": inst.created_at.isoformat(),
+    }
+
+
+def _sync_uetr_store() -> None:
+    """Write-through sync of every persistable UETR instruction.
+
+    Sync failure is emitted, not raised: the engine mutation already succeeded
+    and the failure direction after restart is hiding (404), never leaking.
+    """
+    if _UETR_STORE is None:
+        return
+    try:
+        for inst in ENGINE.machine.all():
+            row = _uetr_row(inst)
+            if row is not None:
+                _UETR_STORE.upsert(row)
+    except Exception as exc:  # noqa: BLE001 - emit, never break the mutation path
+        _event_sink(
+            "koresettle.uetrstore.sync_failed",
+            {"reason": str(exc), "correlationId": str(uuid.uuid4()),
+             "causationId": str(uuid.uuid4()),
+             "timestampUtc": datetime.now(timezone.utc).isoformat()},
+        )
+
+
+@app.middleware("http")
+async def _uetr_store_write_through(request: Request, call_next: Any) -> Any:
+    """After every successful mutating request, project UETR rows durably."""
+    response = await call_next(request)
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"} and response.status_code < 400:
+        _sync_uetr_store()
+    return response
+
+
 # ------------------------------------------------------------------- health
 @app.get("/healthz")
 def healthz() -> Dict[str, Any]:
@@ -440,6 +515,48 @@ def get_payment_by_uetr(uetr: str, request: Request) -> Any:
         _emit()
         return _problem(429, "rate_limited", "too many requests", corr)
 
+    if _UETR_STORE is not None:
+        # Durable path: SQL Server is authoritative for the lookup surface.
+        # A configured-but-failing store fails closed (503); memory is never
+        # silently substituted for the durable record.
+        try:
+            rows = [
+                r for r in _UETR_STORE.lookup(uetr.lower())
+                if r["tenant_id"] == principal.tenant
+            ]
+        except UetrStoreError:
+            outcome = "upstream_unavailable"
+            _emit()
+            return _problem(503, "upstream_unavailable", "durable settlement store unavailable", corr)
+        if len(rows) > 1:
+            outcome = "ambiguous_match"
+            _emit()
+            return _problem(
+                409, "ambiguous_match", "uetr matches multiple payment records", corr
+            )
+        if not rows:
+            outcome = "not_found"
+            _emit()
+            return _problem(404, "not_found", "no payment found for uetr", corr)
+        row = rows[0]
+        _emit()
+        return {
+            "uetr": row["uetr"],
+            "settlementId": row["settlement_id"],
+            "state": row["state"],
+            "terminal": row["terminal"] in ("1", "True"),
+            "currency": row["currency"],
+            "amount": row["amount"],
+            "corridor": row["corridor"],
+            "rail": row["rail"],
+            "priority": row["priority"],
+            "debtor": row["debtor_masked"],
+            "creditor": row["creditor_masked"],
+            "createdAtUtc": row["created_at_utc"],
+            "correlationId": corr,
+        }
+
+    # Memory mode (dev/test — no durable store provisioned).
     try:
         matches = [
             i

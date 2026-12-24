@@ -40,7 +40,7 @@
       "environment": "production",
       "outcome": "OBSERVED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "d69e28b9833517e0e370f706ac8b8a159e688989aa60a73f8ea7b75b5d4675a1",
+      "digest": "b9d444baed9abaaf57455fdaeb81c33a461d12475ef334efb59458352f35dd9c",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -125,7 +125,7 @@
       "environment": "production",
       "outcome": "OBSERVED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "d355757f2a84848ee6688631429303c8dfd5fb10241b715b2e23e72d15418399",
+      "digest": "a3fa3adf74f6ccdd574b7768ea935685fddfa7c6334dd48bfe25228aeea42697",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -487,7 +487,7 @@
       "environment": "production",
       "outcome": "OBSERVED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "bd50d5adcc0b936a1f55307a23a6f6e1acc2373df5f74db36e2fea99087196a3",
+      "digest": "98b9824e8eab449e74daed10c23eea26c0ac4e21c3a0e893cd540b9cc32477b1",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -635,7 +635,7 @@
       "environment": "production",
       "outcome": "GENERATED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "5cf223f6025b10ade1d4f8dc8b360621fc899f28a7faabca92560b01a4cacafd",
+      "digest": "fdd03dbe3f4fe3c6cc936111ba063ee6125b6e4be6d24f24f6a97a77ec6a734f",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -655,7 +655,7 @@
       "environment": "production",
       "outcome": "GENERATED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "01cd2a57f8d2ac9cd864da9f0ec7345e3a0e68ab397a0ad4fde5744a52d03f00",
+      "digest": "c8e0118635f5a02e330c83cd012eb69f49d00b6fca1a9e84a3ad85ffb82f879d",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -675,7 +675,7 @@
       "environment": "production",
       "outcome": "GENERATED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "9f7b08548943b1b8be2eed30a419b5a5376d1dc2e3cc14ba945e691dbe37a27d",
+      "digest": "4b5a1d5a841da4e5157f05c594eca6dd6809cee0bfc2904626f15bb6e99e6854",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -695,7 +695,7 @@
       "environment": "production",
       "outcome": "GENERATED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "c0fc67de864f23d064794c0bb0713105403261383407d563738c5d7b8380421e",
+      "digest": "ee41d83173c640c7ff4fdae033c866e1e3fdb26ad184805e076eaeff8f59309c",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
@@ -715,12 +715,28 @@
       "environment": "production",
       "outcome": "GENERATED",
       "provenance": "LOCAL_IMPLEMENTATION",
-      "digest": "2134b81007c4134dce70280088c8c6c768e532d9368cec166a8cb36b07a6b63e",
+      "digest": "e89412753abe66fba4be599e3496bab7c7fa732add91496ef1386330fc1d9527",
       "digestScope": "FILE_BYTES",
       "verificationStatus": "FILE_INTEGRITY_ONLY",
       "verifier": "devin-agent",
       "signature": null,
       "signatureVerification": "NOT_PERFORMED"
+    }
+  ],
+  "digestCorrections": [
+    {
+      "at": "2026-12-24T00:00:00Z",
+      "reason": "CRLF/LF normalization: original digests captured pre-commit working-tree bytes; recomputed against canonical git-normalized content. Evidence content unchanged modulo line endings.",
+      "corrected": [
+        "EV-002",
+        "EV-006",
+        "EV-023",
+        "EV-030",
+        "EV-031",
+        "EV-032",
+        "EV-033",
+        "EV-034"
+      ]
     }
   ]
 }
