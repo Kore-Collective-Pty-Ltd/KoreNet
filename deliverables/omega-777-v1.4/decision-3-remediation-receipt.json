@@ -1,0 +1,48 @@
+{
+  "artifact": "decision-3-remediation-receipt",
+  "generatedAt": "2026-12-24T13:05:55.644831+00:00",
+  "ownerDecision": 3,
+  "scope": "production JWT keys + durable tenant store",
+  "status": "IMPLEMENTED_BUILT_BOUND \u2014 cluster wiring and rollout still gated/operator-applied",
+  "findings": {
+    "jwtProvisioning": "NOTHING NEEDED CREATION \u2014 the fleet RS256 keypair already exists in-cluster as secret korenet-fleet-jwt (KORENET_JWT_PUBLIC_KEY verified as a real PEM, 17d old). The gap was consumption wiring, not key provisioning.",
+    "sqlBacking": "KORENET_SQL_CONNECTION_STRING_ODBC already present in the korenet-sql-connection secret \u2014 no new secret material required anywhere."
+  },
+  "implemented": {
+    "durableStore": "services/koresettle/uetr_store.py \u2014 SQL Server write-through projection of UETR instructions; tenant isolation survives pod restarts; provisioned-but-failing store fails closed (503); untenanted records never persist",
+    "writeThrough": "FastAPI middleware syncs UETR read-model rows after every successful mutating request; sync failure emits koresettle.uetrstore.sync_failed and never breaks mutations (failure direction is hiding, never leaking)",
+    "image": "msodbcsql18 + pyodbc==5.2.0 added; base pinned to python:3.11-slim-bookworm (trixie sqv rejects the Microsoft repo SHA1 cert signature \u2014 same reason the repo's other services pin bookworm)",
+    "helmWiring": "koresettlement deployment template wires KORENET_JWT_PUBLIC_KEY (secret korenet-fleet-jwt) and KORENET_SQL_CONNECTION_STRING_ODBC (secret korenet-sql-connection), both optional:true"
+  },
+  "verification": {
+    "serviceTests": "43 passed \u2014 10 new durable-store tests incl. simulated-restart survival, cross-tenant isolation post-restart, fail-closed 503, no-persist for untenanted records, upsert idempotency",
+    "releaseTests": "15/15 pass",
+    "executorTests": "63/63 pass with updated digest binding",
+    "acrBuild": {
+      "run": "dfdx2",
+      "status": "Succeeded",
+      "digest": "sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374",
+      "readback": "registry manifest list confirms tag omega-777-v1.4 at 2026-12-24T12:57:32Z"
+    },
+    "evidenceIntegrity": "8 registry digests recomputed against canonical git-normalized bytes (CRLF/LF round-trip defect corrected; content unchanged modulo line endings)"
+  },
+  "dispatcherBinding": {
+    "sourceCommit": "55c3fb58363aa5fc61ec08efd738d0615ac559d6",
+    "image": "korenetsacr.azurecr.io/koresettle@sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374",
+    "superseded": "fe9f5a49 binding replaced \u2014 pre-durable-store image is no longer deployable through the runbook",
+    "forbidden": "sha256:67ff6f8e... unsafe draft remains rejected (test-proven)"
+  },
+  "honestLimitations": [
+    "the T-SQL schema-creation path (IF OBJECT_ID) and the pyodbc connection path are production-only \u2014 untestable locally without a SQL Server; sqlite exercised identical upsert/lookup semantics",
+    "live deployment is NOT helm-managed; helm template is the repo-side artifact. Live env wiring requires the operator patch in koresettle-env-wiring-patch.json \u2014 a separate governed cluster mutation NOT executed",
+    "UPDATE-then-INSERT upsert has a theoretical two-replica write race; failure direction is a dropped projection row that self-heals on the next mutation \u2014 never a cross-tenant leak",
+    "store is a read-model projection for the lookup surface only; the settlement lifecycle engine itself remains in-memory \u2014 full engine durability is a larger scope not claimed here",
+    "health verification in the rollout proves liveness only; payments-surface availability requires the env wiring to be verified explicitly post-rollout"
+  ],
+  "remainingGatedSteps": [
+    "operator-applies env patch (or helm adoption) \u2014 pod restart",
+    "executor redeploy carrying the dispatcher registration",
+    "koresettle image rollout via RB-GOLIVE-ROLLOUT-KORESETTLE with owner confirmation"
+  ],
+  "commitAtReceipt": "55c3fb58363aa5fc61ec08efd738d0615ac559d6"
+}

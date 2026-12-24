@@ -843,9 +843,9 @@ describe('CRM Portal rollout', () => {
 });
 
 describe('koresettle omega-777-v1.4 rollout', () => {
-  const RELEASE_COMMIT = 'f00b237c3d26c72ec38aa42dd72defbee520239b';
+  const RELEASE_COMMIT = '55c3fb58363aa5fc61ec08efd738d0615ac559d6';
   const TARGET_IMAGE =
-    'korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5';
+    'korenetsacr.azurecr.io/koresettle@sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374';
   const LIVE_IMAGE =
     'korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0';
   const URLS = [

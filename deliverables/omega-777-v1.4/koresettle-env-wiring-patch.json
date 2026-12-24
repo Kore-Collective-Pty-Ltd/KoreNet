@@ -1,0 +1,49 @@
+{
+  "artifact": "koresettle-env-wiring-operator-patch",
+  "generatedAt": "2026-12-24T12:55:11.785564+00:00",
+  "purpose": "OMEGA-777-V1.4 decision 3 \u2014 wire production JWT verification key and durable-store ODBC connection into the live default/koresettle deployment",
+  "governance": {
+    "status": "OPERATOR-APPLIED PREREQUISITE \u2014 NOT EXECUTED by this change",
+    "reason": "the RB-GOLIVE-ROLLOUT-KORESETTLE runbook is image-only by design; env wiring is a separate deployment-spec mutation requiring its own governed application",
+    "note": "applying this patch restarts the koresettle pods; it is declarative env-additive only \u2014 no secret values are inlined, both keys resolve from existing cluster secrets already mounted by peer services"
+  },
+  "kubectlPatchJson": [
+    {
+      "op": "add",
+      "path": "/spec/template/spec/containers/0/env/-",
+      "value": {
+        "name": "KORENET_JWT_PUBLIC_KEY",
+        "valueFrom": {
+          "secretKeyRef": {
+            "name": "korenet-fleet-jwt",
+            "key": "KORENET_JWT_PUBLIC_KEY",
+            "optional": true
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/spec/template/spec/containers/0/env/-",
+      "value": {
+        "name": "KORENET_SQL_CONNECTION_STRING_ODBC",
+        "valueFrom": {
+          "secretKeyRef": {
+            "name": "korenet-sql-connection",
+            "key": "KORENET_SQL_CONNECTION_STRING_ODBC",
+            "optional": true
+          }
+        }
+      }
+    }
+  ],
+  "verification": {
+    "postPatch": "kubectl get pods -l app=koresettle \u2014 new pods Ready; then exec any koresettle pod: printenv KORENET_JWT_PUBLIC_KEY | head -1 must show BEGIN PUBLIC KEY; printenv KORENET_SQL_CONNECTION_STRING_ODBC must be non-empty",
+    "readiness": "the durable store provisions its schema on first write; the /payments/{uetr} surface returns 503 (fail-closed) until both vars are present \u2014 healthz/readyz stay live regardless"
+  },
+  "orderingConstraints": [
+    "may be applied BEFORE the image rollout: the current 77.7.7 image ignores both vars harmlessly",
+    "must be applied no later than the image rollout for the v1.4 payments surface to serve",
+    "the v1.4 image passes health verification either way \u2014 health passing does NOT imply the payments surface is serving; verify env presence explicitly"
+  ]
+}
