@@ -1,17 +1,17 @@
 # Sentinel.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:16:22.674647+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00611 |
+| Module ID | KORE-MOD-00915 |
 | Kind | module |
 | Category | security |
 | Family | unclassified |
 | Path | `Sentinel.Module` |
-| Files / size | 46 / 375237 B |
+| Files / size | 46 / 374485 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | common.fabric, fabric.data, korenet.messaging |
 | Academy families | observability-operations |
@@ -26,5 +26,5 @@ Implementation lives at `Sentinel.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00611` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00915` for the full
 evidence map backing every truth state above.

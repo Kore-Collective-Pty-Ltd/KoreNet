@@ -370,6 +370,7 @@ import {
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
   POSTING_ROLLOUT_RUNBOOK_ID,
   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+  MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
   MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
   WATCHDOG_ROLLOUT_RUNBOOK_ID,
   WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -549,7 +550,6 @@ const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
 const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
-const FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID = 'RB-FLEET-LIFE-WAVE2-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
@@ -5297,6 +5297,56 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py. RMA relationship exchange — no payment submission. --confirm now defaults to KORENET_CONFIRMATION_PHRASE for non-interactive executor dispatch.',
   },
   {
+    runbookId: 'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
+    title: 'CSRB Imperial Japan SMBC Joint Escrow Delivery — ALLOC-212 and ALLOC-213',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSRB_SMBC_JOINT_ESCROW_DELIVERY', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'correlationId'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001',
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py. Delivers two DISTINCT Imperial Family in Japan / Koichi Tsuda SMBC joint-escrow holds (ALLOC-212 and ALLOC-213, USD 100T each) to the SMBC bank-agent-node subledger. No beneficiary payout, no escrow release, no external bank-rail dispatch, and no external SMBC core-bank credit assertion. Fixed amounts/counterparties come only from sealed v1.28; conflicting holds fail closed.',
+  },
+  {
+    runbookId: 'RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001',
+    title: 'OMEGA777 Barclays Tokenisation Vault KoreChain + Amitis Keygen',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGA777_BARCGB22_TOKENISATION_KEYGEN', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'dry_run', 'keygenConfirmation'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001',
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py. Key generation for the Barclays tokenisation vault across KoreChain and Amitis surfaces. Non-financial keygen only — no asset movement, no mint, no vault unlock. Disabled by default; requires explicit env enablement plus the full approval envelope.',
+  },
+  {
     runbookId: 'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
     title: 'FNB to Capitec PayShap 500 ZAR T0',
     registered: true,
@@ -7263,6 +7313,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Exact target korenet-copilot/mcp-settlement only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
   },
   {
+    runbookId: MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
+    title: 'Sovereign Gateway MCP Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_SOVEREIGN_GATEWAY_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-sovereign-gateway only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
+  },
+  {
     runbookId: MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
     title: 'Control Plane MCP Immutable Digest Rollout',
     registered: true,
@@ -8561,31 +8634,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
-  },
-  {
-    runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
-    title: 'Fleet LIFE Wave 2 Scoped Rollout',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['units', 'executionIntentObject'],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
-    idempotent: true,
-    pnrPreflightRequired: true,
-    approvalEnvelopeRequired: true,
-    autoRollbackOnFailure: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Hash-bound least-privilege rollout of the wave-2 LIFE heartbeat contract. Applies only strategic-merge container image and wave-2 env patches to existing livinci-orchestrator, qsm-relay, and teams-inbound-responder Deployments; never applies Ingress, Service, PDB, SecretProviderClass, Secrets, volumes, or unrelated live drift. Server-side dry-run first, health-gated, snapshot rollback on failure.',
   },
   {
     runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
@@ -11767,9 +11815,9 @@ function createMcpServer(): McpServer {
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
+              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               requiredParams: [],
               optionalParams: ['apiBase', 'pnrBase', 'authToken', 'pnrToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic', 'window'],
-              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'LOW',
@@ -12889,24 +12937,6 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
-            },
-            {
-              runbookId: FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID,
-              title: 'Fleet LIFE Wave 2 Scoped Rollout',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_fleet_life_wave2_rollout_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-LIFE-WAVE2-ROLLOUT-001',
-              requiredParams: ['units', 'executionIntentObject'],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              deploymentPerformed: true,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Scoped image plus wave-2 env strategic-merge patch for existing deployments only; health-gated with exact snapshot rollback.',
             },
             {
               runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID,
@@ -16860,6 +16890,7 @@ function createMcpServer(): McpServer {
       || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
       || runbookId === POSTING_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID
       || runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
@@ -17946,16 +17977,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
-      }
-    } else if (runbookId === FLEET_LIFE_WAVE2_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_fleet_life_wave2_rollout_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fleet LIFE wave-2 rollout diagnostics.`);
       }
     } else if (runbookId === TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
