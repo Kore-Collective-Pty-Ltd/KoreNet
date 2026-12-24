@@ -9,7 +9,7 @@ COPY Tools/runbook-executor/tsconfig.json ./
 COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS redis-verifier-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS redis-verifier-build
 WORKDIR /redis-verifier
 COPY Tools/runbook-executor/runtime/RedisVerifier/RedisVerifier.csproj ./
 RUN dotnet restore -r linux-x64

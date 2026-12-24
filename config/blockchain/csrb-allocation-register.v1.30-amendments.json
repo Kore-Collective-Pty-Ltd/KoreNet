@@ -1,0 +1,70 @@
+{
+  "amendmentVersion": "v1.30",
+  "amends": "config/blockchain/csrb-allocation-register.v1.29-amendments.json",
+  "amendsMethod": "owner-directed PBoC CNY seed-and-pair allocation authorization 2026-12-23",
+  "note": "Adds two exact-match authorizations for the PBoC CNY nostro seed vault and CNY vostro guarantee vault. Declaration-layer authorization only; no ledger funding, bank posting, settlement finality or PBoC confirmation is effected by this amendment.",
+  "allocations": [
+    {
+      "id": "ALLOC-215",
+      "beneficiary": "People's Bank of China CNY Nostro Seed Vault (Kore Collective (Pty) Ltd)",
+      "sovereignBeneficiary": "Kore Collective (Pty) Ltd / PBoC USETTL activation estate",
+      "amount": "2000000000000000",
+      "currency": "CNY",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "People's Bank of China",
+      "destinationBic": "PBOCCNBJ",
+      "bankNodeId": "peoples-bank-china",
+      "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+      "receivingVaultId": "PBOCCNBJ-TENANT-ACC-KORENET-NOSTRO-CNY",
+      "vaultDeclarationRef": "config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml",
+      "purpose": "CNY nostro funding seed for PBoC USETTL activation",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-23: 2Q CNY into the PBoC nostro. Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear."
+    },
+    {
+      "id": "ALLOC-216",
+      "beneficiary": "People's Bank of China CNY Vostro Guarantee Vault (Kore Collective (Pty) Ltd)",
+      "sovereignBeneficiary": "Kore Collective (Pty) Ltd / PBoC USETTL activation estate",
+      "amount": "2000000000000000",
+      "currency": "CNY",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "People's Bank of China",
+      "destinationBic": "PBOCCNBJ",
+      "bankNodeId": "peoples-bank-china",
+      "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+      "receivingVaultId": "PBOCCNBJ-TENANT-ACC-SOV-PBOCCNBJ-CNY-VOSTRO",
+      "vaultDeclarationRef": "config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml",
+      "purpose": "CNY vostro guarantee seed for PBoC USETTL activation",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-23: 2Q CNY in the PBoC vostro as guarantee. Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear."
+    }
+  ],
+  "execution": {
+    "state": "PREPARED_NOT_EXECUTED",
+    "requiredSequence": [
+      "RB-BANK-VAULT-CREATE-001 for each declared vault",
+      "RB-BANK-VAULT-FUND-001 for each declared vault"
+    ],
+    "externalActivationRequires": [
+      "PBoC-signed pairing manifest",
+      "executed agreement",
+      "bank-issued/confirmed nostro arrangement",
+      "runtime connectivity verification"
+    ]
+  },
+  "seal": {
+    "version": "v1.30",
+    "status": "SEALED",
+    "note": "sealed per owner instruction 2026-12-23 (seed and pair PBoC CNY nostro/vostro); sha256 over canonical JSON of all fields except seal",
+    "sealedAt": "2026-12-23T00:00:00Z",
+    "sealedBy": "devin-cli governed seal (owner directive)",
+    "sha256": "cffb6e11b735a3770078dc051730120fd97fd799a343f509875017d63e4257a2",
+    "canonicalization": "json.dumps sort_keys separators comma-colon ensure_ascii=False utf-8, excluding seal field"
+  }
+}
