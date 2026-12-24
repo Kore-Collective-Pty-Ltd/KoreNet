@@ -7478,7 +7478,8 @@ security-enforcement:
 sentinel:
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: "sql-latest"
+    digest: sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370
+    tag: "77.7.7"
   env:
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
