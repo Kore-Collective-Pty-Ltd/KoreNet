@@ -546,7 +546,7 @@ spec:
             secretKeyRef:
               key: BITCOIN_RPC_USERNAME
               name: koreconfigsa
-        - name: DATABASE_URL
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               key: DATABASE_URL

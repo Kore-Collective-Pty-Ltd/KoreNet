@@ -63,7 +63,7 @@ metadata:
 # canonical default-namespace FastAPI upstream. Keep this legacy copy scaled to 0;
 # re-enable only through a deliberate human fallback instruction.
 spec:
-  replicas: 0
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:

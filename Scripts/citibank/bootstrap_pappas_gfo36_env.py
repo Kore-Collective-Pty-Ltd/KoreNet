@@ -8,6 +8,13 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Dict, Optional
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PREP_PARAMS = (
@@ -85,7 +92,7 @@ def _az_secret(vault: str, name: str) -> Optional[str]:
 
 def _sql_connection_usable(value: str) -> bool:
     v = value.strip()
-    if len(v) < 80:
+    if len(v) < 20:
         return False
     lower = v.lower()
     return "host=" in lower or "server=" in lower or "data source=" in lower

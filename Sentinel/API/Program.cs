@@ -200,7 +200,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

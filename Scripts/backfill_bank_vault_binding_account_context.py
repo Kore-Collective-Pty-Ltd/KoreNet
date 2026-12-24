@@ -44,7 +44,7 @@ SELECT b.binding_id,
        p."SwiftCode"     AS swift_code,
        p."IsActive"      AS pairing_active
 FROM railsync.bank_vault_binding b
-LEFT JOIN public."BankAccountPairings" p ON p."VaultId" = b.vault_id
+LEFT JOIN dbo."BankAccountPairings" p ON p."VaultId" = b.vault_id
 WHERE b.revoked_at IS NULL
 ORDER BY b.granted_at
 """
@@ -64,7 +64,7 @@ def connection_string(database: str) -> str:
         [
             "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
             "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "-o", "jsonpath={.data.SQL_CONNECTION_STRING}",
         ],
         capture_output=True, text=True, check=True,
     ).stdout.strip()
@@ -165,7 +165,7 @@ def main() -> int:
             # Re-read inside the same transaction so the committed state is the verified state.
             for row, action, _ in [(r, a, x) for r, a, x in plan if a == "BACKFILL"]:
                 cur.execute(
-                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = %s",
+                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = ?",
                     (row["binding_id"],),
                 )
                 if cur.fetchone()[0] != row["account_number"]:

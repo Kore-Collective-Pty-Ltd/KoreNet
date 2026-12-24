@@ -2460,7 +2460,7 @@ items:
               optional: true
           - secretRef:
               name: mcp-bus-secrets
-          image: korenetsacr.azurecr.io/mcp/runbook-executor:77.7.7@sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3
+          image: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:129a071e48a3230e5878308c7039866889228100791259c0ae90746497515260
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 5

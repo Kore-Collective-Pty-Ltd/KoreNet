@@ -3612,7 +3612,7 @@ items:
     secrets.json: |
       {
         "database": {
-          "host": "korenetprog.postgres.database.azure.com",
+          "host": "korenet-sql-san-prod.database.windows.net",
           "port": 5432,
           "database": "korenet",
           "user": "${POSTGRES_USER}",

@@ -34,6 +34,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using CoreBanking.Connectors.Module;
 using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;

@@ -15,6 +15,7 @@ successful apply is a no-op.
 
 
 from __future__ import annotations
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 raise RuntimeError(
     "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."

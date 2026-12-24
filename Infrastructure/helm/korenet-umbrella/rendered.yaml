@@ -20239,7 +20239,7 @@ spec:
               secretKeyRef:
                 key: storage-connection-string
                 name: korenet-secrets
-          - name: ConnectionStrings__PostgresConnection
+          - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
@@ -28623,7 +28623,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -84293,7 +84293,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -116271,7 +116271,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -123031,7 +123031,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -131002,7 +131002,7 @@ spec:
             - /bin/bash
             - /scripts/run_all.sh
             env:
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -144113,7 +144113,7 @@ spec:
     type: Opaque
     data:
     - objectName: PaymentsSA-PostgresConnection
-      key: postgres-connection-string
+      key: sql-connection-string
     - objectName: PaymentsSA-ServiceBusConnection
       key: servicebus-connection-string
     - objectName: PaymentsSA-BankservApiKey

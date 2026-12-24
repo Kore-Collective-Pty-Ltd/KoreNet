@@ -1,7 +1,7 @@
 """
 Universal Payment Reconciliation Database Models
 Supports all 14 banks via provider field
-Compatible with KoreNet PostgreSQL database
+Azure SQL / SQL Server (KoreNetProd) — PostgreSQL retired.
 """
 
 import enum

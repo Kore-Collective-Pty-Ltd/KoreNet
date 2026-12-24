@@ -1,8 +1,8 @@
 # KoreNet Omega 10 — Settlement Intelligence Engine (SIE)
 #
 # Read-only intelligence service + its MCP server. No PVC required (stateless;
-# durable records live in PostgreSQL). Workload Identity provides the KoreNet
-# API token, Service Bus access, and PostgreSQL connection via Key Vault CSI.
+# durable records live in Azure SQL). Workload Identity provides the KoreNet
+# API token, Service Bus access, and Azure SQL connection via Key Vault CSI.
 #
 # Apply:
 #   kubectl apply -f deploy/omega10/settlement-intelligence/k8s.yaml

@@ -37,6 +37,9 @@ env:
 
 jobs:
   rollout:
+    # Retained for audit history only. Its direct patches predate the live
+    # DeployGuard Lease contract and must not run in production.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

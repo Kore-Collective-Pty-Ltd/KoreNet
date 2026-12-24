@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Import all financial records into PostgreSQL financial_ssot.
+Import all financial records into crm.financial_ssot in KoreNetProd (Azure SQL).
 
-Requires PostgreSQL (no JSON fallbacks). Resolves DSN from env or korenet-secrets via kubectl.
+Requires Azure SQL (no JSON fallbacks). Resolves DSN from env or korenet-secrets via kubectl.
 
 Usage:
   python Scripts/import_financial_ssot_to_postgres.py
@@ -82,14 +82,14 @@ def main() -> int:
         return 0
 
     dsn = require_postgres()
-    print(f"\nPostgreSQL DSN resolved (database=korenet_crm).")
+    print(f"\nAzure SQL DSN resolved (database=KoreNetProd).")
 
     ensure_schema()
     n = upsert_many(records, dry_run=False)
     print(f"Upserted {n} records into financial_ssot.")
 
     counts = count_by_type()
-    print("\nPostgreSQL financial_ssot counts:")
+    print("\ncrm.financial_ssot counts:")
     for t, c in sorted(counts.items()):
         print(f"  {t:<20} {c}")
 

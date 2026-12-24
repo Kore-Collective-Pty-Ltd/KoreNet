@@ -113,6 +113,9 @@ namespace PaymentFinality.Module
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
 
+            // RTN two-ACK evidence -> payment_finalities projection
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
+
             return services;
         }
     }

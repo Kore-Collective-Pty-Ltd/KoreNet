@@ -1064,6 +1064,7 @@ def client(monkeypatch):
     from fastapi.testclient import TestClient
     from pcf import app as app_mod
     from pcf import ledger_api
+    from types import SimpleNamespace
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
@@ -1387,6 +1388,9 @@ def test_readiness_checks_sql_and_sanitizes_failure(
 
         def close(self):
             self.closed = True
+            self.close_calls += 1
+            if not cleanup_available and self.close_calls == 2:
+                raise RuntimeError("private connection cleanup error")
 
     class Database:
         def __init__(self):

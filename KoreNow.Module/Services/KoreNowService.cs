@@ -19,17 +19,20 @@ public class KoreNowService : IKoreNowService
     private readonly ILogger<KoreNowService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
+    private readonly IKoreNowPaymentEvidenceService _paymentEvidence;
 
     private const string VERSION = "7.7.7";
 
     public KoreNowService(
         ILogger<KoreNowService> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IKoreNowPaymentEvidenceService paymentEvidence)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
+        _paymentEvidence = paymentEvidence;
         _logger.LogInformation("KoreNowService initialized - Version: {Version}", VERSION);
     }
 

@@ -475,6 +475,7 @@ class OmniViewAnalytics:
                 WHERE created_at >= :date_from AND created_at <= :date_to
             """)
 
+            stmt = text(query)
             params = {"date_from": date_from, "date_to": date_to}
 
             if account_filter:

@@ -32,6 +32,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import sqlserver
 
 import schemas
+import sqlserver
 
 SCHEMA_VERSION = schemas.SCHEMA_VERSION
 
