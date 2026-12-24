@@ -1,7 +1,8 @@
 # Build context is the services/ directory so the shared doctrine modules
 # (services/shared) and this service (services/koresettle) are both available:
 #   az acr build --registry korenetsacr --image koresettle:TAG --file services/koresettle/Dockerfile services
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
+# (bookworm pin: trixie sqv rejects the Microsoft repo SHA1 cert signature — repo convention)
 WORKDIR /app
 # Microsoft ODBC Driver 18 for SQL Server - required by pyodbc for the durable
 # UETR tenant store (same pattern as services/crm-portal). Single-line RUN to
