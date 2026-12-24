@@ -37,7 +37,7 @@ spec:
         fsGroup: 2000
       containers:
       - name: ull-api
-        image: korenetsacr.azurecr.io/korenet-ull:77.7.7
+        image: korenetsacr.azurecr.io/korenet-ull:77.7.7@sha256:89c4325990911e845b3258efed788c4eacab781574856da3fa1be8dc16e950b1
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
