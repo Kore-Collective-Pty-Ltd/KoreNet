@@ -1,0 +1,81 @@
+# KoreSettle image rollout (omega-777-v1.4). Fail-closed and infrastructure-only.
+# Registered as RB-GOLIVE-ROLLOUT-KORESETTLE — the exact id synthesized by the
+# golive orchestrator for service `koresettle`.
+runbookId: RB-GOLIVE-ROLLOUT-KORESETTLE
+title: KoreSettle Deployment Rollout (omega-777-v1.4)
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GOLIVE-ROLLOUT-KORESETTLE"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: false
+  forbidden:
+    - payment, settlement, ledger, wallet, blockchain, treasury, or vault mutation
+    - transaction signing, broadcast, approval, release, or status fabrication
+    - secret reads, writes, logging, or inline credentials
+    - environment variable, ingress, or replica-count mutation (image-only patch)
+  note: >-
+    Production JWT signing-key provisioning and the durable tenant store are
+    explicit prerequisites outside this runbook's scope. The deployed service
+    fails closed (503 on /payments/{uetr}) until keys are provisioned; health
+    endpoints remain live, so health verification passing does not imply the
+    payments surface is serving.
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: default }
+  deployment: { required: true, exact: koresettle }
+  container: { required: true, exact: koresettle }
+  image:
+    required: true
+    pattern: "^korenetsacr\.azurecr\.io/koresettle@sha256:[a-f0-9]{64}$"
+    rule: digest-only immutable reference; tag references are rejected
+  sourceCommit:
+    required: true
+    pattern: "^[0-9a-f]{40}$"
+    evidence: exact release commit whose reviewed tree produced the image
+    approvedBindings:
+      "f00b237c3d26c72ec38aa42dd72defbee520239b":
+        image: "korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5"
+        evidence: >-
+          omega-777-v1.4 release branch head; ACR build run dfdum; digest
+          verified by registry readback; security-remediated source
+          (RS256 JWT, tenant isolation, no service-key auth).
+        forbiddenPredecessor: >-
+          koresettle image digest sha256:67ff6f8e... (unsafe draft) must never
+          be deployed.
+  rollbackImage:
+    required: true
+    pattern: "^korenetsacr\.azurecr\.io/koresettle(:77\.7\.7)?@sha256:[a-f0-9]{64}$"
+    rule: must be the digest currently running on default/koresettle and must differ from image
+    pinnedBaseline: "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0"
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - "http://koresettle.default.svc.cluster.local/healthz"
+      - "http://koresettle.default.svc.cluster.local/readyz"
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+
+verification:
+  healthz: status=LIVE and service=koresettle
+  readyz: status=READY and service=koresettle
+  antiReversion: post-verification image readback must equal the target digest
+  rollbackSemantics: >-
+    any post-mutation failure (rollout timeout, image mismatch, health
+    verification failure, anti-reversion mismatch) restores the exact
+    rollbackImage and reports the rollback outcome in the failure detail.

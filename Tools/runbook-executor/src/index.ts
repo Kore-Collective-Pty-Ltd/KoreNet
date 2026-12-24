@@ -270,6 +270,7 @@ import {
   CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+  KORESETTLE_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
 import {
@@ -5269,6 +5270,36 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: KORESETTLE_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreSettle Deployment Rollout (omega-777-v1.4)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_ROLLOUT_KORESETTLE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-golive-rollout-koresettle.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/koresettle container koresettle, accepts only the digest-only ACR reference approved for the exact reviewed source commit (omega-777-v1.4 security-remediated build, ACR run dfdum), verifies in-cluster healthz/readyz, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. Image-only patch: no env, secret, ingress or financial-state mutation — production JWT key provisioning is outside this runbook scope. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
     runbookId: MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
@@ -12908,6 +12939,7 @@ function createMcpServer(): McpServer {
     } else if (
       runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORESETTLE_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters);

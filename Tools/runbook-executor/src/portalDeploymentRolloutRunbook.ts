@@ -4,6 +4,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
 export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
+export const KORESETTLE_ROLLOUT_RUNBOOK_ID = 'RB-GOLIVE-ROLLOUT-KORESETTLE';
 
 export type PortalDeploymentRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -163,6 +164,51 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         && service.toLowerCase().includes('crm-portal')
         ? null
         : 'health response must report status=healthy and a CRM portal service name';
+    },
+  },
+  [KORESETTLE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORESETTLE_ROLLOUT_RUNBOOK_ID,
+    deployment: 'koresettle',
+    container: 'koresettle',
+    // Digest-only immutable target. Tag references are rejected — the golive
+    // orchestrator supplies the ACR-verified digest of the reviewed build.
+    imagePattern: /^korenetsacr\.azurecr\.io\/koresettle@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/koresettle@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      // omega-777-v1.4 release branch head; ACR build run dfdum, digest verified
+      // by registry readback. Bound so the dispatcher only ever deploys the
+      // reviewed security-remediated image — never the superseded draft.
+      'f00b237c3d26c72ec38aa42dd72defbee520239b':
+        'korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5',
+    },
+    rollbackImage:
+      'korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/koresettle(?::77\.7\.7)?@sha256:[a-f0-9]{64}$/,
+    podSelector: 'app=koresettle',
+    // koresettle exposes no public ingress; health verification uses the
+    // in-cluster ClusterIP service (executor runs in the same cluster).
+    verificationUrls: [
+      'http://koresettle.default.svc.cluster.local/healthz',
+      'http://koresettle.default.svc.cluster.local/readyz',
+    ],
+    verificationAttempts: 10,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'healthz',
+        responses.get('http://koresettle.default.svc.cluster.local/healthz') ?? '',
+      );
+      if (health['status'] !== 'LIVE' || health['service'] !== 'koresettle') {
+        return 'healthz response must report status=LIVE and service=koresettle';
+      }
+      const ready = parseJsonObject(
+        'readyz',
+        responses.get('http://koresettle.default.svc.cluster.local/readyz') ?? '',
+      );
+      return ready['status'] === 'READY' && ready['service'] === 'koresettle'
+        ? null
+        : 'readyz response must report status=READY and service=koresettle';
     },
   },
 };

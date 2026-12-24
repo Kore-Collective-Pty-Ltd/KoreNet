@@ -5,6 +5,7 @@ import {
   dispatchPortalDeploymentRolloutRunbook,
   dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+  KORESETTLE_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   type PortalDeploymentHttpRunner,
   type PortalDeploymentKubectlRunner,
@@ -838,5 +839,146 @@ describe('CRM Portal rollout', () => {
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('rollback succeeded');
     expect(setImages).toEqual([targetImage, liveDigest]);
+  });
+});
+
+describe('koresettle omega-777-v1.4 rollout', () => {
+  const RELEASE_COMMIT = 'f00b237c3d26c72ec38aa42dd72defbee520239b';
+  const TARGET_IMAGE =
+    'korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5';
+  const LIVE_IMAGE =
+    'korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0';
+  const URLS = [
+    'http://koresettle.default.svc.cluster.local/healthz',
+    'http://koresettle.default.svc.cluster.local/readyz',
+  ];
+
+  function koresettleParameters(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+      namespace: 'default',
+      deployment: 'koresettle',
+      container: 'koresettle',
+      image: TARGET_IMAGE,
+      sourceCommit: RELEASE_COMMIT,
+      rollbackImage: LIVE_IMAGE,
+      rollbackOnFailure: true,
+      verificationUrls: URLS,
+      executionIntentObject: {
+        reason: 'Deploy the omega-777-v1.4 security-remediated koresettle image',
+        requestedBy: 'release-operator',
+        target: 'deployment/default/koresettle',
+      },
+      ...overrides,
+    };
+  }
+
+  const healthyKoresettle: PortalDeploymentHttpRunner = (url) => {
+    if (url.endsWith('/healthz')) {
+      return { status: 0, stdout: JSON.stringify({ status: 'LIVE', service: 'koresettle' }), stderr: '' };
+    }
+    return { status: 0, stdout: JSON.stringify({ status: 'READY', service: 'koresettle' }), stderr: '' };
+  };
+
+  function koresettleKubectl(initialImage = LIVE_IMAGE) {
+    let currentImage = initialImage;
+    const setImages: string[] = [];
+    const calls: string[][] = [];
+    const runner: PortalDeploymentKubectlRunner = (args) => {
+      calls.push(args);
+      if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
+      if (args.includes('set') && args.includes('image')) {
+        currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
+        setImages.push(currentImage);
+        return { status: 0, stdout: `image set to ${currentImage}`, stderr: '' };
+      }
+      return { status: 0, stdout: 'rollout complete', stderr: '' };
+    };
+    return { runner, setImages, calls };
+  }
+
+  test('rejects a tag-format target image', () => {
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-tag', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters({ image: 'korenetsacr.azurecr.io/koresettle:omega-777-v1.4' }),
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('image must match');
+  });
+
+  test('rejects a digest not approved for the source commit', () => {
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-unapproved', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters({
+        image: `korenetsacr.azurecr.io/koresettle@sha256:${'9'.repeat(64)}`,
+      }),
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('reviewed digest for sourceCommit');
+  });
+
+  test('rejects the superseded unsafe draft digest even with the release commit', () => {
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-unsafe', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters({
+        image: 'korenetsacr.azurecr.io/koresettle@sha256:67ff6f8ed39f9475984b3c89f2a9bd4ea59605dd12f8c8a8a2bc47b599c51baf',
+      }),
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('reviewed digest for sourceCommit');
+  });
+
+  test('rejects unexpected verification urls', () => {
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-urls', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters({ verificationUrls: [...URLS].reverse() }),
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('verificationUrls must be');
+  });
+
+  test('applies the approved digest and verifies in-cluster health', () => {
+    const kubectl = koresettleKubectl();
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-apply', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters(), kubectl.runner, healthyKoresettle, () => undefined,
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(kubectl.setImages).toEqual([TARGET_IMAGE]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
+  test('is idempotent when the target digest is already live', () => {
+    const kubectl = koresettleKubectl(TARGET_IMAGE);
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-idem', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters(), kubectl.runner, healthyKoresettle, () => undefined,
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('IDEMPOTENT');
+    expect(kubectl.setImages).toEqual([]);
+  });
+
+  test('restores the exact live digest when health verification fails', () => {
+    const kubectl = koresettleKubectl();
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-health-fail', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters(), kubectl.runner,
+      () => ({ status: 0, stdout: JSON.stringify({ status: 'degraded' }), stderr: '' }),
+      () => undefined,
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(kubectl.setImages).toEqual([TARGET_IMAGE, LIVE_IMAGE]);
+  });
+
+  test('refuses to mutate when the live image is neither rollback nor target', () => {
+    const kubectl = koresettleKubectl('korenetsacr.azurecr.io/koresettle:unexpected');
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ks-drift', KORESETTLE_ROLLOUT_RUNBOOK_ID,
+      koresettleParameters(), kubectl.runner, healthyKoresettle, () => undefined,
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('refusing unexpected current image');
+    expect(kubectl.setImages).toEqual([]);
   });
 });
