@@ -6,9 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[1] / "services" / "shared")
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services" / "shared"))
 
 import fabric_bind
 
@@ -52,9 +50,7 @@ def test_rpc_negotiates_and_reuses_mcp_session_headers(monkeypatch):
             return _Response(
                 {
                     "result": {
-                        "content": [
-                            {"type": "text", "text": '{"accepted": true}'}
-                        ]
+                        "content": [{"type": "text", "text": '{"accepted": true}'}]
                     }
                 }
             )
