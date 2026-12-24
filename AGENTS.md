@@ -274,6 +274,22 @@ provisioned live identity. They do not count toward the 56-agent production quor
 | Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; read-only evidence mode only |
 | Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
 | Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
+| ADCB-AE Bank Agent | `.github/agents/adcb-ae-bank.agent.md` | Candidate — read-only Abu Dhabi Commercial Bank (ADCBAEAA) account intelligence for vault ADCBAEAA_CORRIDOR; no provisioned identity |
+| ADCB-AE Edge Agent | `.github/agents/adcb-ae-edge.agent.md` | Candidate — read-only ADCB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| ADCB-AE Rail Agent | `.github/agents/adcb-ae-rail.agent.md` | Candidate — read-only ADCB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| DIB-AE Bank Agent | `.github/agents/dib-ae-bank.agent.md` | Candidate — read-only Dubai Islamic Bank (DUIBAEAD) account intelligence for vault DUIBAEAD_CORRIDOR; no provisioned identity |
+| DIB-AE Edge Agent | `.github/agents/dib-ae-edge.agent.md` | Candidate — read-only DIB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| DIB-AE Rail Agent | `.github/agents/dib-ae-rail.agent.md` | Candidate — read-only DIB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| EIB-AE Bank Agent | `.github/agents/eib-ae-bank.agent.md` | Candidate — read-only Emirates Islamic Bank (MEBLAEAD) account intelligence for vault MEBLAEAD_CORRIDOR; no provisioned identity |
+| EIB-AE Edge Agent | `.github/agents/eib-ae-edge.agent.md` | Candidate — read-only EIB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| EIB-AE Rail Agent | `.github/agents/eib-ae-rail.agent.md` | Candidate — read-only EIB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| ENBD-AE Bank Agent | `.github/agents/enbd-ae-bank.agent.md` | Candidate — read-only Emirates NBD (EBILAEAD) account intelligence for vault EBILAEAD_CORRIDOR; no provisioned identity |
+| ENBD-AE Edge Agent | `.github/agents/enbd-ae-edge.agent.md` | Candidate — read-only ENBD edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| ENBD-AE Rail Agent | `.github/agents/enbd-ae-rail.agent.md` | Candidate — read-only ENBD payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| FAB-AE Bank Agent | `.github/agents/fab-ae-bank.agent.md` | Candidate — read-only First Abu Dhabi Bank (NBADAEAA) account intelligence for vault NBADAEAA_CORRIDOR; no provisioned identity |
+| FAB-AE Edge Agent | `.github/agents/fab-ae-edge.agent.md` | Candidate — read-only FAB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| FAB-AE Rail Agent | `.github/agents/fab-ae-rail.agent.md` | Candidate — read-only FAB payment-rail channel readiness and prepared-message evidence; no provisioned identity |
+| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Candidate — castle operations commander; continuity assurance, vault ceremony coordination, service-restoration oversight; no provisioned identity |
 
 ---
 
