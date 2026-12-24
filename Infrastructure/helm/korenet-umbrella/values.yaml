@@ -3553,9 +3553,9 @@ teams-approval-integration:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
-    # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
+    # Gated build RB-TEAMS-APPROVALS-IMAGE-BUILD-001 of main 076e4294f3 (latch fix #9625).
     digest: "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
-    tag: "77.7.7"
+    tag: "076e4294f3fdc77c7a5143141156a0cfcd25267f"
     pullPolicy: Always
   serviceAccount:
     create: false
