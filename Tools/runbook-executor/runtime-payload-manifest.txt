@@ -4909,8 +4909,3 @@ Scripts/rb_workload_identity_env_realign_001.py|Scripts/rb_workload_identity_env
 config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml|config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml
 Scripts/rb_kore_id_cards_vault_mint_001.py|Scripts/rb_kore_id_cards_vault_mint_001.py
 config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml|config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml
-Scripts/rb_fleet_life_wave2_rollout_001.py|Scripts/rb_fleet_life_wave2_rollout_001.py
-config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml|config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml
-deploy/k8s/livinci-orchestrator.yaml|deploy/k8s/livinci-orchestrator.yaml
-deploy/k8s/qsm-relay.yaml|deploy/k8s/qsm-relay.yaml
-services/teams-inbound-responder/k8s/deployment.yaml|services/teams-inbound-responder/k8s/deployment.yaml
