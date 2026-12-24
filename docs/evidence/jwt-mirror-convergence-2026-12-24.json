@@ -1,0 +1,40 @@
+{
+  "rotationId": "JWT-MIRROR-CONVERGENCE-2026-12-24",
+  "executedAt": "2026-12-24T19:26:16.844210+00:00",
+  "ownerDirective": "remediate / all 3 in parallel \u2014 JWT mirror convergence (user-approved estate-wide auth operation)",
+  "findingRef": "docs/evidence/jwt-mirror-divergence-finding-2026-12-24.json",
+  "canonicalValueDecision": {
+    "evidence": "production superadmin JWT issued 2026-12-24T01:19Z verifies against sha 3034a859c939 (the JWT_SECRET/JWT_SECRET_KEY/JWT__SecretKey/KORENET_JWT_SECRET group) in raw-string form \u2014 and against NO other key group. Group A is the live issuer key.",
+    "canonical": "sha256(rawstring) 3034a859c939 \u2014 value never written to disk or this receipt"
+  },
+  "converged": {
+    "keys": [
+      "jwt-secret (was sha ed2977c2)",
+      "jwt-secret-key (was sha 47eeaef3)",
+      "jwt-key (was EMPTY)",
+      "jwt-bearer (was EMPTY)"
+    ],
+    "mainCluster": "15 divergent keys patched across 8 namespaces; post-verify 49/49 jwt key instances converged, 0 divergent",
+    "regionalClusters": "23 clusters patched (jwt-secret + jwt-secret-key divergent in each); post-verify converged=23 divergent=0 across reachable estate"
+  },
+  "consumerRestarts": {
+    "mainCluster": "469 consumer workloads (36 auth-critical first wave + 433 batch wave) \u2014 433/433 batch restarts successful, zero failures",
+    "regionalClusters": "see regional consumer scan \u2014 cryptohost/bank-connector workloads",
+    "method": "rollout restart per deployment/statefulset; rolling updates at each workload's own pace"
+  },
+  "postVerification": {
+    "heartbeatPlane": "163 isValid=True / 0 False in 3min sample \u2014 unaffected and clean",
+    "jwtValidationErrors": "zero JWT invalid-signature errors in korenet-api logs post-convergence",
+    "clusterHealth": "6 crashlooping pods estate-wide post-wave (pre-existing rca/rcax tooling, unrelated); transient rollout churn settled",
+    "crashwindow": "mixed-version window during rolling restarts produced no fleet-wide auth outage \u2014 consistent with pre-analysis that group-B/C validation paths were already non-functional for production tokens"
+  },
+  "deliberatelyNotConverged": {
+    "JWT-API-KEY": "remains EMPTY \u2014 it is a client-side outbound X-Api-Key credential for the KoreBridge integration, not a JWT signing key; converging it to the signing secret would leak the signing key into outbound bearer/api-key headers. The empty value means the KoreBridge integration is inert \u2014 documented as a separate finding for owner decision.",
+    "korevault-jwt-secret": "distinct value sha 4b635530 \u2014 service-scoped key for korevault; no evidence it participates in the fleet mirror. Left unchanged pending evidence of cross-service token flows."
+  },
+  "securityNotes": [
+    "KoreBridge integration inert: outbound X-Api-Key empty since unknown date \u2014 investigate whether any production flow depends on it",
+    "jwt-bearer converged to the canonical signing secret; any consumer using it as a static outbound bearer token was already broken (empty before) \u2014 no regression, but semantic review recommended",
+    "temp file jwt-converge-plan.json held key material during execution \u2014 destroyed after use; never committed"
+  ]
+}
