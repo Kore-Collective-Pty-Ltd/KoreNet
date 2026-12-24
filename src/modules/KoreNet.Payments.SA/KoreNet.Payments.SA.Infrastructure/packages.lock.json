@@ -1301,6 +1301,7 @@
           "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
+          "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
@@ -1351,6 +1352,7 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },

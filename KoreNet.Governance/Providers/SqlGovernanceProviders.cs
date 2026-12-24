@@ -1,3 +1,14 @@
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+using System.Data.Common;
+using System.Globalization;
+using KoreNet.Common.Persistence;
+using Microsoft.Extensions.Logging;
+using Microsoft.Data.SqlClient;
+
+namespace KoreNet.Governance.Providers;
+
+internal static class SqlServerGovernanceCompatibility
+========
 using Microsoft.Extensions.Logging;
 using Microsoft.Data.SqlClient;
 
@@ -6,6 +17,7 @@ using System.Globalization;
 namespace KoreNet.Governance.Providers;
 
 internal static class SqlGovernanceCompatibility
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
 {
     public static async Task<bool> RelationExistsAsync(
         string connectionString,
@@ -85,7 +97,7 @@ internal static class SqlGovernanceCompatibility
             var hasVaultType = vaultTypes is { Count: > 0 } && await ColumnExistsAsync(conn, "vault_balances", "vault_type", ct);
             if (hasVaultType)
             {
-                sql += " AND vault_type = ANY(@vaultTypes)";
+                sql += " AND vault_type IN (SELECT [value] FROM STRING_SPLIT(@vaultTypes, ','))";
             }
             else if (vaultTypes is { Count: > 0 })
             {
@@ -221,6 +233,7 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
     private readonly ILogger<SqlLiquidityProvider> _logger;
 
     public SqlLiquidityProvider(string connectionString, ILogger<SqlLiquidityProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -229,12 +242,22 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
     public async Task<decimal> GetAvailableLiquidityAsync(string vaultId, string currency, CancellationToken ct = default)
     {
         _logger.LogDebug("LiquidityProvider: Querying available liquidity for vault {VaultId} {Currency}", vaultId, currency);
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        return await SqlServerGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
+========
         return await SqlGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     }
 
     public async Task<decimal> GetLiquidityCoverageRatioAsync(string currency, CancellationToken ct = default)
     {
         _logger.LogDebug("LiquidityProvider: Querying LCR for {Currency}", currency);
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        var hqla = await SqlServerGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "HQLA" }, ct);
+        var netOutflows = await QueryDecimalAsync(
+            "SELECT COALESCE(SUM(amount), 1) FROM projected_outflows WHERE currency = @currency AND horizon_days <= 30",
+            new SqlParameter("@currency", currency));
+========
         var hqla = await SqlGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "HQLA" }, ct);
         var netOutflows = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM projected_outflows WHERE currency = @currency AND horizon_days <= 30",
@@ -253,7 +276,11 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
 
     public async Task<bool> IsLiquidityBandWithinThresholdAsync(string currency, decimal amount, CancellationToken ct = default)
     {
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        var totalLiquidity = await SqlServerGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, ct: ct);
+========
         var totalLiquidity = await SqlGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, ct: ct);
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
         // Liquidity band threshold: transaction must not exceed 10% of total available liquidity
         return totalLiquidity > 0 && amount <= totalLiquidity * 0.10m;
     }
@@ -277,12 +304,21 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerReserveProvider : IReserveProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerReserveProvider> _logger;
+
+    public SqlServerReserveProvider(string connectionString, ILogger<SqlServerReserveProvider> logger)
+========
 public sealed class SqlReserveProvider : IReserveProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlReserveProvider> _logger;
 
     public SqlReserveProvider(string connectionString, ILogger<SqlReserveProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -309,6 +345,13 @@ public sealed class SqlReserveProvider : IReserveProvider
 
     public async Task<bool> IsReserveBackingIntactAsync(string vaultId, string currency, CancellationToken ct = default)
     {
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        var vaultBalance = await SqlServerGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
+        var reserveBacking = await QueryDecimalAsync(
+            "SELECT COALESCE(backing_amount, 0) FROM vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
+            new SqlParameter("@vaultId", vaultId),
+            new SqlParameter("@currency", currency));
+========
         var vaultBalance = await SqlGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
         var reserveBacking = await QueryDecimalAsync(
             "SELECT COALESCE(backing_amount, 0) FROM vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
@@ -344,12 +387,21 @@ public sealed class SqlReserveProvider : IReserveProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerTreasuryRulesProvider : ITreasuryRulesProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerTreasuryRulesProvider> _logger;
+
+    public SqlServerTreasuryRulesProvider(string connectionString, ILogger<SqlServerTreasuryRulesProvider> logger)
+========
 public sealed class SqlTreasuryRulesProvider : ITreasuryRulesProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlTreasuryRulesProvider> _logger;
 
     public SqlTreasuryRulesProvider(string connectionString, ILogger<SqlTreasuryRulesProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -398,12 +450,21 @@ public sealed class SqlTreasuryRulesProvider : ITreasuryRulesProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerCorridorPolicyProvider : ICorridorPolicyProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerCorridorPolicyProvider> _logger;
+
+    public SqlServerCorridorPolicyProvider(string connectionString, ILogger<SqlServerCorridorPolicyProvider> logger)
+========
 public sealed class SqlCorridorPolicyProvider : ICorridorPolicyProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlCorridorPolicyProvider> _logger;
 
     public SqlCorridorPolicyProvider(string connectionString, ILogger<SqlCorridorPolicyProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -461,12 +522,21 @@ public sealed class SqlCorridorPolicyProvider : ICorridorPolicyProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerSanctionsComplianceProvider : ISanctionsComplianceProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerSanctionsComplianceProvider> _logger;
+
+    public SqlServerSanctionsComplianceProvider(string connectionString, ILogger<SqlServerSanctionsComplianceProvider> logger)
+========
 public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlSanctionsComplianceProvider> _logger;
 
     public SqlSanctionsComplianceProvider(string connectionString, ILogger<SqlSanctionsComplianceProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -537,12 +607,21 @@ public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvide
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerExposureProvider : IExposureProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerExposureProvider> _logger;
+
+    public SqlServerExposureProvider(string connectionString, ILogger<SqlServerExposureProvider> logger)
+========
 public sealed class SqlExposureProvider : IExposureProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlExposureProvider> _logger;
 
     public SqlExposureProvider(string connectionString, ILogger<SqlExposureProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -580,6 +659,12 @@ public sealed class SqlExposureProvider : IExposureProvider
 
     public async Task<decimal> GetCapitalAdequacyRatioAsync(string currency, CancellationToken ct = default)
     {
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        var capital = await SqlServerGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "CAPITAL", "TIER1", "TIER2" }, ct);
+        var riskWeightedAssets = await QueryDecimalAsync(
+            "SELECT COALESCE(SUM(risk_weighted_amount), 1) FROM risk_weighted_assets WHERE currency = @currency",
+            new SqlParameter("@currency", currency));
+========
         var capital = await SqlGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "CAPITAL", "TIER1", "TIER2" }, ct);
         var riskWeightedAssets = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(risk_weighted_amount), 1) FROM risk_weighted_assets WHERE currency = @currency",
@@ -622,12 +707,21 @@ public sealed class SqlExposureProvider : IExposureProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerLedgerIntegrityProvider : ILedgerIntegrityProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerLedgerIntegrityProvider> _logger;
+
+    public SqlServerLedgerIntegrityProvider(string connectionString, ILogger<SqlServerLedgerIntegrityProvider> logger)
+========
 public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlLedgerIntegrityProvider> _logger;
 
     public SqlLedgerIntegrityProvider(string connectionString, ILogger<SqlLedgerIntegrityProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -905,12 +999,21 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
     }
 }
 
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+public sealed class SqlServerSettlementRiskProvider : ISettlementRiskProvider
+{
+    private readonly string _connectionString;
+    private readonly ILogger<SqlServerSettlementRiskProvider> _logger;
+
+    public SqlServerSettlementRiskProvider(string connectionString, ILogger<SqlServerSettlementRiskProvider> logger)
+========
 public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
 {
     private readonly string _connectionString;
     private readonly ILogger<SqlSettlementRiskProvider> _logger;
 
     public SqlSettlementRiskProvider(string connectionString, ILogger<SqlSettlementRiskProvider> logger)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
     {
         _connectionString = connectionString;
         _logger = logger;
@@ -946,7 +1049,11 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
 
     public async Task<decimal> GetFinalSettlementIntegrityScoreAsync(string transactionId, CancellationToken ct = default)
     {
+<<<<<<<< HEAD:KoreNet.Governance/Providers/SqlServerGovernanceProviders.cs
+        if (!await SqlServerGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "transaction_legs", ct))
+========
         if (!await SqlGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "transaction_legs", ct))
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
         {
             return 0m;
         }
@@ -960,6 +1067,7 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
             new SqlParameter("@txId", transactionId));
         decimal auditComplete = 0m;
         if (await SqlGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "audit_entries", ct)
+>>>>>>>> origin/main:KoreNet.Governance/Providers/SqlGovernanceProviders.cs
             && await ColumnExistsInSchemaAsync("audit_entries", "entry_type", ct))
         {
             auditComplete = await QueryDecimalAsync(

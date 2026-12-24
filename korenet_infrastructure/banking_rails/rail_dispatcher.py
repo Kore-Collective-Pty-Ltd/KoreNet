@@ -42,6 +42,7 @@ from typing import Any, Dict, List, Optional
 from .abn_amro_connector import ABNAmroConnector
 from .absa_connector import ABSAConnector
 from .agent_node_connector import AgentNodeConnector, agent_node_url_for
+from .akopay_connector import AkoPayConnector
 from .bank_zero_connector import BankZeroConnector
 from .barclays_connector import BarclaysConnector
 from .base import (
@@ -347,6 +348,9 @@ class RailDispatcher:
 
     def __init__(self) -> None:
         self._connectors: Dict[str, BankingRailConnector] = {}
+        # Non-bank payment-provider rails (AkoPay etc.) — keyed by provider
+        # name, not BIC. Resolved via get_provider_connector().
+        self._provider_connectors: Dict[str, BankingRailConnector] = {}
         self._default_credentials: Dict[str, Any] = {}
         self._dispatch_history: List[Dict[str, Any]] = []
         self._initialized = False
@@ -939,6 +943,31 @@ class RailDispatcher:
             "Reserve Bank of Zimbabwe (ZIG Rail)",
         )
 
+        # Initialize AkoPay external payment provider rail (KoreNet -> AkoPay
+        # outbound payouts + AkoPay -> KoreNet callback verification). Provider
+        # rails live outside the BIC-keyed bank registry.
+        akopay_connector = _safe_construct(
+            lambda: AkoPayConnector(rail_type=BankingRailType.AKOPAY),
+            "AkoPay",
+        )
+        akopay_connected = (
+            _safe_connect(akopay_connector, credentials, "AkoPay")
+            if akopay_connector is not None
+            else False
+        )
+        if akopay_connector is not None:
+            self._provider_connectors["akopay"] = akopay_connector
+        results["AKOPAY"] = {
+            "bank": "AkoPay",
+            "provider": True,
+            "connected": akopay_connected,
+            "status": (
+                akopay_connector.connectivity_status
+                if akopay_connector is not None
+                else "CONSTRUCTION_FAILED"
+            ),
+        }
+
         # Initialize Euroclear
         euroclear_connector = _safe_construct(EuroclearConnector, "Euroclear Bank")
         euroclear_connected = (
@@ -1361,6 +1390,10 @@ class RailDispatcher:
         """Get connector for a specific BIC (supports 8/11-char SWIFT forms)."""
         return self._connectors.get(self._resolve_connector_bic(bic))
 
+    def get_provider_connector(self, provider: str) -> Optional[BankingRailConnector]:
+        """Get a non-bank payment-provider connector by name (e.g. "akopay")."""
+        return self._provider_connectors.get(provider.strip().lower())
+
     def ensure_statement_connectors(self) -> List[str]:
         """Register available statement readers without connecting payment rails."""
         for connector_type, bic in (
@@ -1639,4 +1672,8 @@ class RailDispatcher:
             "connected_connectors": connected,
             "dispatch_count": len(self._dispatch_history),
             "connectors": connectors_health,
+            "providers": {
+                name: connector.health_check()
+                for name, connector in self._provider_connectors.items()
+            },
         }

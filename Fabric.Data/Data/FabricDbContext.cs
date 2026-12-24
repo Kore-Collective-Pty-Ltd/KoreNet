@@ -3748,6 +3748,18 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.PlacedAtUtc);
             });
 
+            // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
+            // settlement schema so revalidation reads one consistent domain.
+            model.Entity<TransferHoldEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.HoldId).IsUnique();
+                entity.HasIndex(e => e.TransferId);
+                entity.HasIndex(e => e.State);
+                entity.HasIndex(e => new { e.TransferId, e.State });
+                entity.HasIndex(e => e.PlacedAtUtc);
+            });
+
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this
             // method. Rewrite any that remain to SqlServer equivalents.

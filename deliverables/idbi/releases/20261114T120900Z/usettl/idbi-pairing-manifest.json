@@ -1,0 +1,51 @@
+{
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "bankNodeId": "idbi",
+  "bankTenantId": "IBKLINBB-TENANT",
+  "delegationId": "DEL-BAP-IBKLINBB-KORE-IN-USD-001",
+  "edgeNodeId": "agent-idbi",
+  "expiresAt": "2027-11-14T00:00:00Z",
+  "issuedAt": "2026-11-14T00:00:00Z",
+  "jurisdiction": "IN",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "mandateId": "MANDATE-BAP-IBKLINBB-KORE-IN-USD-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-IBKLINBB-KORE-IN-USD-001",
+  "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+  "trustAnchorId": "TA-BAP-IBKLINBB-KORE-IN-USD-001"
+}
