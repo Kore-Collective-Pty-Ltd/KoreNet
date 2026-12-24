@@ -19,8 +19,13 @@
   },
   "consumerRestarts": {
     "mainCluster": "469 consumer workloads (36 auth-critical first wave + 433 batch wave) \u2014 433/433 batch restarts successful, zero failures",
-    "regionalClusters": "see regional consumer scan \u2014 cryptohost/bank-connector workloads",
-    "method": "rollout restart per deployment/statefulset; rolling updates at each workload's own pace"
+    "regionalClusters": "COMPLETE: 1728/1729 consumer workloads restarted across 23 regional clusters (bank connectors, universal-settlement, banking-module estate-wide). Single exception documented below.",
+    "method": "rollout restart per deployment/statefulset; rolling updates at each workload's own pace",
+    "regionalException": {
+      "workload": "korenet-copilot/mcp-runbook-executor (akskoreneet main)",
+      "reason": "deployguard.korenet.io admission webhook denies writes \u2014 lease held by devin-rb777-manifest-mount (expired per webhook but still enforced); deploy path is Scripts/deploy/deploy_runbook_executor.py per webhook message. NOT bypassed \u2014 deliberate governance control. Workload picks up converged keys at its next governed redeploy.",
+      "impact": "minimal \u2014 secret already converged; only this pod env is stale until natural restart"
+    }
   },
   "postVerification": {
     "heartbeatPlane": "163 isValid=True / 0 False in 3min sample \u2014 unaffected and clean",
@@ -36,5 +41,13 @@
     "KoreBridge integration inert: outbound X-Api-Key empty since unknown date \u2014 investigate whether any production flow depends on it",
     "jwt-bearer converged to the canonical signing secret; any consumer using it as a static outbound bearer token was already broken (empty before) \u2014 no regression, but semantic review recommended",
     "temp file jwt-converge-plan.json held key material during execution \u2014 destroyed after use; never committed"
-  ]
+  ],
+  "finalVerification": {
+    "verifiedAt": "2026-12-24T20:17:14.446808+00:00",
+    "heartbeatPlane": "112 isValid=True / 0 False \u2014 fully green, stale duplicate reporter disabled",
+    "jwtValidationErrors": "zero invalid-signature errors in API logs post-convergence",
+    "settlementServices": "universal-settlement pods rolled and Running in main + regional clusters",
+    "divergenceEstateWide": "0 divergent jwt-mirror keys in any reachable cluster"
+  },
+  "status": "COMPLETE"
 }
