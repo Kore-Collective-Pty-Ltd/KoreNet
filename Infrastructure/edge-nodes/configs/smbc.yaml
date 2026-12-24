@@ -1,6 +1,7 @@
 # Sumitomo Mitsui Banking Corporation (SMBCJPJT) Edge Node Configuration
 bank:
   slug: "smbc"
+  region: "japanwest"
   code: "SMBC"
   name: "Sumitomo Mitsui Banking Corporation"
   swiftBic: "SMBCJPJT"
@@ -32,6 +33,8 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
+  mtls:
+    clientCaSecret: smbc-client-ca
   hosts:
     - host: smbc.edge.korenet.cloud
       paths:
@@ -43,9 +46,9 @@ ingress:
         - smbc.edge.korenet.cloud
 
 database:
-  host: ""
+  host: "sql-jp-bank-observers-prod.database.windows.net"
   name: "edge_ledger_smbc"
-  username: ""
+  username: "edge-smbc-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
 
 resources:
   limits:

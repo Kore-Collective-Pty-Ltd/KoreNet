@@ -42,9 +42,9 @@ public class BofaTreasuryJournalStubController : ControllerBase
     public Task<IActionResult> PostJournalLog([FromBody] JsonElement body, CancellationToken ct)
         => FailClosedAsync(body, "treasury.journal.log", ct);
 
-    [HttpPost("/api/v1/transfers/execute")]
-    public Task<IActionResult> PostTransfersExecute([FromBody] JsonElement body, CancellationToken ct)
-        => FailClosedAsync(body, "transfers.execute", ct);
+    // NOTE: /api/v1/transfers/execute is intentionally NOT mapped here.
+    // TransferExecutionController owns that route; a duplicate action caused
+    // AmbiguousMatchException (HTTP 500) on every call.
 
     private async Task<IActionResult> FailClosedAsync(JsonElement body, string operation, CancellationToken ct)
     {

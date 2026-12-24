@@ -1,0 +1,78 @@
+# Fleet cardportal convergence onto the shared-authority kcm2-portal build. Fail-closed and infrastructure-only.
+runbookId: RB-KORENET-CARDPORTAL-ROLLOUT-001
+title: Korenet Fleet CardPortal Deployment Rollout (korenet ns)
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORENET-CARDPORTAL-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, GL, nostro, treasury, card balance, or vault mutation
+    - card issuance, activation, funding, or credential mutation
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: korenet }
+  deployment: { required: true, exact: korenet-akskoreneet-cardportal }
+  container: { required: true, exact: cardportal }
+  image:
+    required: true
+    pattern: "^korenetsacr\.azurecr\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}$"
+  sourceCommit:
+    required: true
+    rule: exact reviewed 40-character lowercase source commit with an allow-listed immutable image digest pair, bound into the approval parameter hash
+  rollbackImage:
+    required: true
+    rule: exact attested rollback digest (korenetsacr.azurecr.io/cardportal@sha256:72bd299cd48f3338f85095187715b17146f9d8f23382557c3cabcf7349bb18c0)
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local/health
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  approvedSourceImages:
+    8e34e53fde368170d8825e0d71f1b6f013c66288: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511
+  dryRunBehavior: read current Deployment image only; no mutation or HTTP calls
+  migrationSourceRule: exact allowlist only; unlisted images are rejected before mutation
+  apply:
+    - set only the exact cardportal container image
+    - wait up to 600 seconds for Deployment rollout completion
+    - verify target image before and after health checks
+  verification:
+    health: status=healthy and module=CardManagementPortal
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, or anti-reversion failure after mutation
+    action: restore the exact approved rollbackImage and verify rollback completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []

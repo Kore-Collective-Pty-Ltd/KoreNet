@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: control-plane
-        image: korenetsacr.azurecr.io/korenet/treasury-token-control-plane@sha256:efbc4c1b2e94618387e6383167d14aa23da7d875287ccc0fec881ca4fb2194d8
+        image: korenetsacr.azurecr.io/korenet/treasury-token-control-plane:1.0.6
         ports:
         - containerPort: 8080
         env:
@@ -27,6 +27,10 @@ spec:
           value: "8080"
         - name: APPROVAL_AMOUNT_THRESHOLD
           value: "10000000000"
+        # Releases >= 10B additionally require these approver roles on top of
+        # the standard TREASURY/COMPLIANCE/VAULT_SIGNING set.
+        - name: APPROVAL_EXTRA_ROLES
+          value: "treasury_admin,risk_officer"
         - name: CONTROL_PLANE_DB
           value: /data/control-plane.db
         - name: RUNTIME_ENV
@@ -72,6 +76,63 @@ spec:
               name: treasury-control-plane-secrets
               key: teams-webhook-url
               optional: true
+        # Per-category Teams routing via Microsoft Graph channel posts
+        # (infra/teams/eventbus-channel-wiring.json). Channel IDs are config,
+        # bot credentials are secrets; webhook URLs remain the fallback.
+        - name: TEAMS_TEAM_ID
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-team-id
+              optional: true
+        - name: TEAMS_CHANNEL_ID_PAYMENT
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-channel-id-payment
+              optional: true
+        - name: TEAMS_CHANNEL_ID_SETTLEMENT
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-channel-id-settlement
+              optional: true
+        - name: TEAMS_CHANNEL_ID_COMPLIANCE
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-channel-id-compliance
+              optional: true
+        - name: TEAMS_CHANNEL_ID_INFRASTRUCTURE
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-channel-id-infrastructure
+              optional: true
+        - name: TEAMS_CHANNEL_ID_VAULT
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: teams-channel-id-vault
+              optional: true
+        - name: TEAMS_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: teams-tenant-id
+              optional: true
+        - name: TEAMS_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: teams-client-id
+              optional: true
+        - name: TEAMS_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: teams-client-secret
+              optional: true
         - name: ROYAL_VAULT_WALLETS
           valueFrom:
             configMapKeyRef:
@@ -81,12 +142,13 @@ spec:
         # SYMBOLIC KoreVault ledger/rollback recording (fail-closed without these)
         - name: KORENET_API_URL
           value: "https://api.korenet.cloud/api/v1"
+        # Component-state provider = this service's own authoritative store.
         - name: KORENET_COMPONENT_STATE_URL
-          valueFrom:
-            configMapKeyRef:
-              name: treasury-control-plane-config
-              key: component-state-url
-              optional: true
+          value: "http://127.0.0.1:8080/internal/component-state"
+        # The rollback system calls this path with the JWT_BEARER service
+        # credential; portal user auth does not apply to it.
+        - name: AUTH_BYPASS_PATHS
+          value: "/internal/component-state"
         - name: JWT_BEARER
           valueFrom:
             secretKeyRef:

@@ -17,6 +17,7 @@ fullnameOverride: ""
 # Bank-specific configuration (override per deployment)
 bank:
   slug: ""
+  region: "southafricanorth"
   code: ""
   name: ""
   swiftBic: ""

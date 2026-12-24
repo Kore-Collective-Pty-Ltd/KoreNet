@@ -1,0 +1,16 @@
+{
+  "koreId": "KORE-TXN-15112601/52FB1C38-02E1",
+  "uetr": "eba7f94f-c116-4030-b386-bfc64e369caa",
+  "amount": 10000.0,
+  "currency": "ZAR",
+  "rail": "INTRABANK",
+  "validate": {
+    "http": 500,
+    "body": ""
+  },
+  "execute": {
+    "http": 500,
+    "body": ""
+  },
+  "timestamp": "2026-11-15T10:29:41.023057+00:00"
+}

@@ -52,6 +52,7 @@ parameters:
 
 execution:
   approvedSourceImages:
+    8e34e53fde368170d8825e0d71f1b6f013c66288: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511
     80e8713767fe433360ed2651049a6213816c7b20: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c
     5e457ddab594ea6f88db72c041e56fe965111848: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c
     ed66cfbb8ddadf29b4f2782014f2458ab6967a05: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:ccdf2fbebda81a2f9a2a58526e6eb6db6750d43cfb03dbac8f193d00119bf698

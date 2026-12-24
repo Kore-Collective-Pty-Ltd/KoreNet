@@ -1,0 +1,31 @@
+{
+  "runbookId": "RB-TEAMS-ESTATE-CONVERGE-001",
+  "correlationId": "smoke-1792857119",
+  "timestamp": "2026-10-24T15:51:59.862529+00:00",
+  "stage": "1-preflight",
+  "reason": "handler smoke test post-implementation",
+  "movesMoney": false,
+  "preflight": {
+    "probes": {
+      "canonical": {
+        "host": "msteams-notification.korenet.cloud",
+        "httpStatus": 400,
+        "routeExists": true
+      },
+      "current": {
+        "host": "msteams.korenet.cloud",
+        "httpStatus": 400,
+        "routeExists": true
+      }
+    },
+    "canonicalReadyReplicas": 2,
+    "ingressClaimants": [
+      {
+        "namespace": "default",
+        "name": "korenet-comms-teams-bot",
+        "created": "2026-05-17T19:10:15Z"
+      }
+    ]
+  },
+  "status": "PREFLIGHT_PASSED"
+}

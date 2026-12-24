@@ -3684,5 +3684,138 @@
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
       }
     }
+  },
+  "raiffeisenbank-oberland": {
+    "tenantVaultId": "GENODEF1MIB-TENANT",
+    "postingAccountId": "RAIFFEISENBANK-SETTLEMENT-EUR",
+    "accounts": {
+      "RAIFFEISENBANK-TREASURY-EUR": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-RAIFFEISENBANK-TREASURY-EUR",
+        "accountName": "Raiffeisenbank im Oberland eG Treasury EUR",
+        "accountType": "TREASURY"
+      },
+      "RAIFFEISENBANK-SETTLEMENT-EUR": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-RAIFFEISENBANK-SETTLEMENT-EUR",
+        "accountName": "Raiffeisenbank im Oberland eG Settlement EUR",
+        "accountType": "NOSTRO"
+      },
+      "DE76701695980000635022": {
+        "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
+        "accountName": "Michael Dürr",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "dbs": {
+    "tenantVaultId": "DBSSSGSG-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-SGD": {
+        "vaultId": "DBSSSGSG-TENANT-ACC-KORENET-NOSTRO-SGD",
+        "accountName": "KoreNet nostro - SGD nostro opened by KoreNet for DBS Bank Limited",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "wise": {
+    "tenantVaultId": "TRWIGB22-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "TRWIGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Wise Payments Limited",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "us-bank": {
+    "tenantVaultId": "USBKUS44-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro - USD nostro opened by KoreNet for U.S. Bank N.A.",
+        "accountType": "OPERATING",
+        "mirrorOf": "us-bancorp:KORE-SOVEREIGN-NOSTRO-USD",
+        "sovereignMirror": true,
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML",
+            "FFIEC"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      },
+      "USBKUS44-VOSTRO-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-USBKUS44-VOSTRO-USD",
+        "accountName": "U.S. Bank N.A. vostro settlement at LISAZAJJ - mirror operating leg",
+        "accountType": "VOSTRO",
+        "mirrorOf": "us-bancorp:USBANCORP-SETTLEMENT-USD",
+        "regulatory": {
+          "jurisdiction": "US",
+          "regimes": [
+            "OFAC-SDN",
+            "FinCEN-BSA-AML"
+          ],
+          "screening": "pre-posting mandatory"
+        }
+      }
+    }
+  },
+  "dubai-islamic": {
+    "tenantVaultId": "DUIBAEAD-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-AED": {
+        "vaultId": "DUIBAEAD-TENANT-ACC-KORENET-NOSTRO-AED",
+        "accountName": "KoreNet nostro - AED nostro opened by KoreNet for Dubai Islamic Bank",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "eswatini-central-bank": {
+    "aliasOf": "central-bank-eswatini"
+  },
+  "eswatini-bank": {
+    "aliasOf": "sdsbszmb-swazi-bank"
+  },
+  "bank-of-england": {
+    "tenantVaultId": "BKENGB33-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-GBP": {
+        "vaultId": "BKENGB33-TENANT-ACC-KORENET-NOSTRO-GBP",
+        "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Bank of England",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "mashreq": {
+    "tenantVaultId": "BOMLAEAD-TENANT-MASTER",
+    "accounts": {
+      "KORENET-NOSTRO-USD": {
+        "vaultId": "BOMLAEAD-TENANT-ACC-KORENET-NOSTRO-USD",
+        "accountName": "KoreNet nostro - USD nostro at Mashreq Bank (BOMLAEAD)",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "sdsbszmb-swazi-bank": {
+    "tenantVaultId": "SDSBSZMB-TENANT",
+    "accounts": {
+      "77402433728": {
+        "vaultId": "SDSBSZMB-TENANT-ACC-77402433728",
+        "accountName": "Mrs. Ndafudha F. Dlamini",
+        "accountType": "CUSTOMER"
+      },
+      "77402012822": {
+        "vaultId": "SDSBSZMB-TENANT-ACC-77402012822",
+        "accountName": "SIBUKO ACRES (PTY) LTD",
+        "accountType": "CUSTOMER"
+      },
+      "KORENET-NOSTRO-SZL": {
+        "vaultId": "SDSBSZMB-TENANT-ACC-KORENET-NOSTRO-SZL",
+        "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Eswatini Bank / Swazi Bank",
+        "accountType": "OPERATING",
+        "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL — canonical SDSBSZMB kept"
+      }
+    }
   }
 }

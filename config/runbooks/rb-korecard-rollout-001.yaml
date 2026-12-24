@@ -1,0 +1,78 @@
+# KoreCard fleet rollout carrying [Authorize] hardening of the shared Cards API. Fail-closed and infrastructure-only.
+runbookId: RB-KORECARD-ROLLOUT-001
+title: KoreCard Fleet Deployment Rollout (korenet ns)
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORECARD-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, GL, nostro, treasury, card balance, or vault mutation
+    - card issuance, activation, funding, or credential mutation
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: korenet }
+  deployment: { required: true, exact: korenet-akskoreneet-korecard }
+  container: { required: true, exact: korecard }
+  image:
+    required: true
+    pattern: "^korenetsacr\.azurecr\.io/korecard@sha256:[a-f0-9]{64}$"
+  sourceCommit:
+    required: true
+    rule: exact reviewed 40-character lowercase source commit with an allow-listed immutable image digest pair, bound into the approval parameter hash
+  rollbackImage:
+    required: true
+    rule: exact attested rollback digest (korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf)
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - http://korenet-akskoreneet-korecard.korenet.svc.cluster.local/health
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  approvedSourceImages:
+    d32eec36a0db547e1f1e82312e568f5757190414: korenetsacr.azurecr.io/korecard@sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691
+  dryRunBehavior: read current Deployment image only; no mutation or HTTP calls
+  migrationSourceRule: exact allowlist only; unlisted images are rejected before mutation
+  apply:
+    - set only the exact korecard container image
+    - wait up to 600 seconds for Deployment rollout completion
+    - verify target image before and after health checks
+  verification:
+    health: status=healthy and module=KoreCard
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, or anti-reversion failure after mutation
+    action: restore the exact approved rollbackImage and verify rollback completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []

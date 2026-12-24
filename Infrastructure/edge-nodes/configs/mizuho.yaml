@@ -1,6 +1,7 @@
 # Mizuho Bank (MHCBJPJT) Edge Node Configuration
 bank:
   slug: "mizuho"
+  region: "japanwest"
   code: "MHCB"
   name: "Mizuho Bank, Ltd."
   swiftBic: "MHCBJPJT"
@@ -32,6 +33,8 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
+  mtls:
+    clientCaSecret: mizuho-client-ca
   hosts:
     - host: mizuho.edge.korenet.cloud
       paths:
@@ -43,9 +46,9 @@ ingress:
         - mizuho.edge.korenet.cloud
 
 database:
-  host: ""
+  host: "sql-jp-bank-observers-prod.database.windows.net"
   name: "edge_ledger_mizuho"
-  username: ""
+  username: "edge-mizuho-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
 
 resources:
   limits:

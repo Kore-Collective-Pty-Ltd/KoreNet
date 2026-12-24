@@ -1,0 +1,18 @@
+{
+  "namespace": "default",
+  "deployment": "korecard",
+  "container": "korecard",
+  "image": "korenetsacr.azurecr.io/korecard@sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691",
+  "sourceCommit": "d32eec36a0db547e1f1e82312e568f5757190414",
+  "rollbackImage": "korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf",
+  "rollbackOnFailure": true,
+  "verificationUrls": [
+    "http://korecard.default.svc.cluster.local/health"
+  ],
+  "executionIntentObject": {
+    "runbookId": "RB-KORECARD-DEFAULT-ROLLOUT-001",
+    "purpose": "Governed rollout of hardened cards platform to default/korecard",
+    "requestedBy": "bryan-maiden",
+    "channel": "sovereign-quorum-approvals"
+  }
+}

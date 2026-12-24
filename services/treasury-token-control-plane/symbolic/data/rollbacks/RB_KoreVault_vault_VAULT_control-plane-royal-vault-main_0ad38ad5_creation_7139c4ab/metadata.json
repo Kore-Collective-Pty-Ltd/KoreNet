@@ -1,0 +1,11 @@
+{
+  "rollback_id": "RB_KoreVault_vault_VAULT_control-plane-royal-vault-main_0ad38ad5_creation_7139c4ab",
+  "version": "vault_VAULT_control-plane-royal-vault-main_0ad38ad5_creation",
+  "description": "Vault creation for control-plane-royal-vault-main",
+  "component": "KoreVault",
+  "timestamp": "2026-11-10T21:17:51.809617+00:00",
+  "state_hash": "1eff967b378aba551da55c47b74c2fac2de8505c530e02f379bb0f2464fb8d48",
+  "state_data": null,
+  "dependencies": [],
+  "verification_proof": "SHA3-256:1eff967b378aba55"
+}

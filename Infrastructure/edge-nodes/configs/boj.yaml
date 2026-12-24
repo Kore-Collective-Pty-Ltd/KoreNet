@@ -3,6 +3,7 @@
 # not a commercial payment corridor (see config/banks/boj.yaml).
 bank:
   slug: "boj"
+  region: "japanwest"
   code: "BOJ"
   name: "Bank of Japan"
   swiftBic: "BOJPJPJT"
@@ -34,6 +35,8 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
+  mtls:
+    clientCaSecret: boj-client-ca
   hosts:
     - host: boj.edge.korenet.cloud
       paths:
@@ -45,9 +48,9 @@ ingress:
         - boj.edge.korenet.cloud
 
 database:
-  host: ""
+  host: "sql-jp-bank-observers-prod.database.windows.net"
   name: "edge_ledger_boj"
-  username: ""
+  username: "edge-boj-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
 
 resources:
   limits:

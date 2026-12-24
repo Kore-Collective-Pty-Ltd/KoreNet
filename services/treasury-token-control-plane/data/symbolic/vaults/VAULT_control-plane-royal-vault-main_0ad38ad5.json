@@ -1,0 +1,21 @@
+{
+  "vault_id": "VAULT_control-plane-royal-vault-main_0ad38ad5",
+  "owner_id": "control-plane-royal-vault-main",
+  "balance": {
+    "USDT": 0.0
+  },
+  "security_level": "quantum_safe",
+  "encryption_keys": {
+    "quantum_primary": "QR_KEY_98252538497945549fc8c6b87de92168",
+    "quantum_secondary": "QR_KEY_bf273d22eda244888d90f59cd0aa17aa",
+    "backup": "x6Cd7FUjQF2QNr1ssBJkuA==",
+    "created": "2026-11-10T21:17:51.795256+00:00",
+    "security_level": "quantum_safe"
+  },
+  "access_permissions": [
+    "control-plane"
+  ],
+  "last_operation_id": "VAULT_CREATION",
+  "last_updated": "2026-11-10T21:17:51.795266+00:00",
+  "symbolic_hash": "SYM_SHA3-2_AF26F19031A0FA7452A12608482EF9990509B0E3B54E509480D297F5323F8C93"
+}

@@ -1,0 +1,19 @@
+{
+  "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+  "edgeGatewayImage": "korenetsacr.azurecr.io/edge-gateway@sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af",
+  "serviceBusNamespaceFqdn": "korenet-servicebus.servicebus.windows.net",
+  "dnsZoneResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Network/dnszones/korenet.cloud",
+  "execute": false,
+  "executionIntentObject": {
+    "requestedAction": "ONBOARD_SDSBSZMB_SHADOW",
+    "movesMoney": false,
+    "enablesPaymentRails": false
+  },
+  "bindings": {
+    "sdsbszmb": {
+      "workloadIdentityClientId": "00000000-0000-4000-8000-0000000000aa",
+      "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+      "sqlUsername": "edge-sdsbszmb-observer"
+    }
+  }
+}

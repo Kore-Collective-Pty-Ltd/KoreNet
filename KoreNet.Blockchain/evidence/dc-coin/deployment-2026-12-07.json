@@ -1,0 +1,45 @@
+{
+  "artifact": "dc-coin-deployment",
+  "date": "2026-12-07",
+  "korechain": {
+    "chainId": 7777,
+    "address": "0xa6Fb0AFD20F9406e435dD64084f41D6Ed3D72cb4",
+    "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "onChainRead": {
+      "name": "Digital Coin",
+      "symbol": "DC",
+      "decimals": 6,
+      "RESERVE_CAP": "99000000000000000000000",
+      "totalSupply": "0"
+    },
+    "compiler": "v0.8.24+commit.e11b9ed9 (viaIR, optimizer 200, evm london)",
+    "explorerVerification": "Pass - Verified (explorer.korenet.cloud, standard-json-input, guid a6fb0afd20f9406e435dd64084f41d6ed3d72cb46b16ed19)",
+    "livenessNote": "Clique chain seals only on tx; wake tx 0x43cd5de356829604cfdbe3f5ac7fdfd1cbe60acf9b339f0542efc84b313d962b mined block 281",
+    "pool": "NOT SEEDED \u00e2\u20ac\u201d POOL_PAIR_TOKEN / POOL_PORTION_USD not yet specified"
+  },
+  "ethereum": {
+    "status": "DEPLOYED_VERIFIED",
+    "chainId": 1,
+    "address": "0xeD8c0E8818A795177c49FF5591e841fE97ac37d8",
+    "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "deployedAt": "2026-12-12",
+    "deployCostEth": "~0.000085",
+    "onChainRead": {
+      "name": "Digital Coin",
+      "symbol": "DC",
+      "RESERVE_CAP": "99000000000000000000000",
+      "totalSupply": "0"
+    },
+    "sourcify": "exact_match (creationMatch+runtimeMatch) verifiedAt 2026-12-12T05:28:25Z, matchId 61812576",
+    "compiler": "v0.8.24+commit.e11b9ed9 (viaIR, optimizer 200)",
+    "etherscanKey": "no ETHERSCAN key in koreconfigsa \u2014 etherscan submission pending if key is added",
+    "existingEstateSourcify": "KUSDv2, KSOVv2, wKUSDv2, MonetaryLayerV2, LockMintBridge, KUSDv2-KSOVv2 pair \u2014 all exact 'match'"
+  },
+  "amitis": {
+    "status": "NOT_APPLICABLE_EVM",
+    "reason": "Amitis is cosmos-sdk + CosmWasm (eth_* RPC returns -32601). Solidity DCCoin cannot deploy; a CW20 implementation + Amitis signer key are required. No AMITIS key exists in koreconfigsa.",
+    "chainLive": "height 3289856 at 2026-12-07T16:14Z"
+  }
+}

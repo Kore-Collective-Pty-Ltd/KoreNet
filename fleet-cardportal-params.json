@@ -1,0 +1,18 @@
+{
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-cardportal",
+  "container": "cardportal",
+  "image": "korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511",
+  "sourceCommit": "8e34e53fde368170d8825e0d71f1b6f013c66288",
+  "rollbackImage": "korenetsacr.azurecr.io/cardportal@sha256:72bd299cd48f3338f85095187715b17146f9d8f23382557c3cabcf7349bb18c0",
+  "rollbackOnFailure": true,
+  "verificationUrls": [
+    "http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local/health"
+  ],
+  "executionIntentObject": {
+    "runbookId": "RB-KORENET-CARDPORTAL-ROLLOUT-001",
+    "purpose": "Governed rollout of hardened cards platform to korenet/korenet-akskoreneet-cardportal",
+    "requestedBy": "bryan-maiden",
+    "channel": "sovereign-quorum-approvals"
+  }
+}

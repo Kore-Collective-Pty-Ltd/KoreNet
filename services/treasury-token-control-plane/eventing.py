@@ -198,11 +198,20 @@ class ServiceBusPublisher:
 class TeamsRouter:
     """Routes operational events to Teams channels.
 
-    Channel webhooks: TEAMS_WEBHOOK_URL is the default; per-category overrides
-    via TEAMS_WEBHOOK_URL_PAYMENT / _SETTLEMENT / _COMPLIANCE / _INFRASTRUCTURE
-    / _VAULT. Teams failures are reported back through publish_error (which
-    itself goes to EventBus) — never silently swallowed.
+    Two transports, per category:
+      1. Microsoft Graph channel post — preferred when TEAMS_TEAM_ID,
+         TEAMS_TENANT_ID, TEAMS_CLIENT_ID, TEAMS_CLIENT_SECRET and
+         TEAMS_CHANNEL_ID_<CATEGORY> are all set. Posts an Adaptive Card
+         attachment to the provisioned team channel (see
+         infra/teams/eventbus-channel-wiring.json).
+      2. Incoming webhook — TEAMS_WEBHOOK_URL is the default; per-category
+         overrides via TEAMS_WEBHOOK_URL_<CATEGORY>.
+
+    Teams failures are reported back through publish_error (which itself
+    goes to EventBus) — never silently swallowed.
     """
+
+    _GRAPH_SCOPE = "https://graph.microsoft.com/.default"
 
     def __init__(self, on_failure=None):
         self._default_url = os.getenv("TEAMS_WEBHOOK_URL", "").strip()
@@ -210,48 +219,150 @@ class TeamsRouter:
             cat: os.getenv(f"TEAMS_WEBHOOK_URL_{cat}", "").strip() or self._default_url
             for cat in TEAMS_CHANNEL_BY_CATEGORY
         }
+        self._team_id = os.getenv("TEAMS_TEAM_ID", "").strip()
+        self._tenant_id = os.getenv("TEAMS_TENANT_ID", "").strip()
+        self._client_id = os.getenv("TEAMS_CLIENT_ID", "").strip()
+        self._client_secret = os.getenv("TEAMS_CLIENT_SECRET", "").strip()
+        self._channel_ids = {
+            cat: os.getenv(f"TEAMS_CHANNEL_ID_{cat}", "").strip()
+            for cat in TEAMS_CHANNEL_BY_CATEGORY
+        }
+        self._graph_token: Optional[str] = None
+        self._graph_token_exp: float = 0.0
         self._on_failure = on_failure
         self.failures: List[Dict[str, Any]] = []
 
     def configured(self, category: str) -> bool:
-        return bool(self._urls.get(category))
+        return bool(self._graph_target(category) or self._urls.get(category))
 
-    def notify(self, category: str, title: str, facts: Mapping[str, Any]) -> bool:
-        url = self._urls.get(category)
-        if not url:
+    def _graph_target(self, category: str) -> bool:
+        return bool(
+            self._team_id
+            and self._tenant_id
+            and self._client_id
+            and self._client_secret
+            and self._channel_ids.get(category)
+        )
+
+    @staticmethod
+    def _adaptive_card(title: str, facts: Mapping[str, Any]) -> Dict[str, Any]:
+        return {
+            "type": "AdaptiveCard",
+            "version": "1.4",
+            "body": [
+                {
+                    "type": "TextBlock",
+                    "text": title,
+                    "weight": "Bolder",
+                    "size": "Medium",
+                },
+                {
+                    "type": "FactSet",
+                    "facts": [
+                        {"title": str(k), "value": str(v)}
+                        for k, v in facts.items()
+                        if v is not None
+                    ][:30],
+                },
+            ],
+        }
+
+    def _get_graph_token(self) -> Optional[str]:
+        if self._graph_token and time.time() < self._graph_token_exp - 60:
+            return self._graph_token
+        url = (
+            f"https://login.microsoftonline.com/{self._tenant_id}"
+            "/oauth2/v2.0/token"
+        )
+        data = urllib.parse.urlencode(
+            {
+                "client_id": self._client_id,
+                "client_secret": self._client_secret,
+                "scope": self._GRAPH_SCOPE,
+                "grant_type": "client_credentials",
+            }
+        ).encode()
+        try:
+            req = urllib.request.Request(
+                url,
+                data=data,
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = json.loads(resp.read().decode())
+            self._graph_token = body.get("access_token")
+            self._graph_token_exp = time.time() + float(body.get("expires_in", 3600))
+            return self._graph_token
+        except Exception as exc:
+            self.failures.append(
+                {
+                    "category": "INFRASTRUCTURE",
+                    "channel": "graph-auth",
+                    "error": str(exc),
+                    "at": utcnow().isoformat(),
+                }
+            )
+            return None
+
+    def _post_graph(self, category: str, card: Dict[str, Any]) -> bool:
+        token = self._get_graph_token()
+        if not token:
             return False
-        card = {
-            "type": "message",
+        channel_id = self._channel_ids[category]
+        url = (
+            f"https://graph.microsoft.com/v1.0/teams/{self._team_id}"
+            f"/channels/{urllib.parse.quote(channel_id, safe='')}/messages"
+        )
+        payload = {
+            "body": {
+                "contentType": "html",
+                "content": (
+                    f"<attachment id=\"treasury-card\"></attachment>"
+                ),
+            },
             "attachments": [
                 {
+                    "id": "treasury-card",
                     "contentType": "application/vnd.microsoft.card.adaptive",
-                    "contentUrl": None,
-                    "content": {
-                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-                        "type": "AdaptiveCard",
-                        "version": "1.4",
-                        "body": [
-                            {
-                                "type": "TextBlock",
-                                "text": title,
-                                "weight": "Bolder",
-                                "size": "Medium",
-                            },
-                            {
-                                "type": "FactSet",
-                                "facts": [
-                                    {"title": str(k), "value": str(v)}
-                                    for k, v in facts.items()
-                                    if v is not None
-                                ][:30],
-                            },
-                        ],
-                    },
+                    "content": json.dumps(card),
                 }
             ],
         }
-        try:
-            body = json.dumps(card).encode()
+        body = json.dumps(payload).encode()
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+        return True
+
+    def notify(self, category: str, title: str, facts: Mapping[str, Any]) -> bool:
+        card = self._adaptive_card(title, facts)
+        url = self._urls.get(category)
+        use_graph = self._graph_target(category)
+        if not use_graph and not url:
+            return False
+
+        def _post_webhook() -> None:
+            body = json.dumps(
+                {
+                    "type": "message",
+                    "attachments": [
+                        {
+                            "contentType": "application/vnd.microsoft.card.adaptive",
+                            "contentUrl": None,
+                            "content": card,
+                        }
+                    ],
+                }
+            ).encode()
             req = urllib.request.Request(
                 url,
                 data=body,
@@ -260,6 +371,27 @@ class TeamsRouter:
             )
             with urllib.request.urlopen(req, timeout=10) as resp:
                 resp.read()
+
+        try:
+            if use_graph:
+                try:
+                    self._post_graph(category, card)
+                    return True
+                except Exception as exc:
+                    # Graph consent/RBAC can be absent for a team's channel;
+                    # degrade to the incoming-webhook transport before
+                    # recording a failure.
+                    if not url:
+                        raise
+                    self.failures.append(
+                        {
+                            "category": category,
+                            "channel": "graph-fallback",
+                            "error": str(exc),
+                            "at": utcnow().isoformat(),
+                        }
+                    )
+            _post_webhook()
             return True
         except Exception as exc:
             record = {
