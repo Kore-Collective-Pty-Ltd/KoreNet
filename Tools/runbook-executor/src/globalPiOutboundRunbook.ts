@@ -238,7 +238,6 @@ export type GlobalPiOutboundConfig = {
   allowedHosts: string[];
   timeoutMs: number;
   jwtSigningKeyFile: string;
-  tenantId: string;
 };
 
 export type GlobalPiOutboundRequest = (
@@ -357,7 +356,6 @@ export function loadGlobalPiOutboundConfig(): GlobalPiOutboundConfig {
     jwtSigningKeyFile: process.env['GLOBALPI_JPM_JWT_SIGNING_KEY_FILE']?.trim()
       || process.env['GLOBALPI_JPM_JWT_SECRET_FILE']?.trim()
       || DEFAULT_API_JWT_SIGNING_KEY_FILE,
-    tenantId: process.env['GLOBALPI_JPM_TENANT_ID']?.trim() || 'vector-zulu',
   };
 }
 
@@ -532,9 +530,6 @@ export async function executeGlobalPiOutbound(
     accept: 'application/json',
     'content-type': 'application/json',
     'x-correlation-id': correlationId,
-    // The treasury/payment-order API fails closed without an explicit tenant
-    // scope; vector-zulu is the owner-confirmed tenant for this payment plane.
-    'x-tenant-id': config.tenantId,
   };
 
   let treasuryReservationId: string | undefined;

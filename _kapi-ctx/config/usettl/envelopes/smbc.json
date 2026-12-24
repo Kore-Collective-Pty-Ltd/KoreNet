@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "smbc:BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "SMBCJPJT",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+    "SMBCJPJT"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "SMBCJPJT",
+    "nodeId": "smbc",
+    "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "smbc-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "smbc",
+      "bic": "SMBCJPJT",
+      "bankName": "Smbc",
+      "jurisdiction": "JP",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "smbc-agent-node",
+      "namespace": "bank-smbcjpjt",
+      "cluster": "aks-korenet-banks-japanwest",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/61"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "sha256": "0b1de9606296c544a46a72e6d1d6c5b5a8d16a95b7ce4e0f6f7460f20be62f30",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-japanwest.banks.json",
+      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=smbc-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "smbc",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "8fdc4213-4007-5dcb-9aac-e5b7000f3c98",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "7b2a6e21badf26ac26ae6596fb85ba01c72812bf44e4ea4de3286dab318b979d"
+}

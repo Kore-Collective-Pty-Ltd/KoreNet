@@ -76,6 +76,8 @@ permissionReview:
     sourceSha: 57bc9bbfab0240e1ce9acaf151dcd31a8a5704bd
     verifiedAtUtc: "2026-12-02T06:10:00Z"
     correlationId: 7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73
+    liveReverifiedAtUtc: "2026-12-20T09:45:00Z"
+    liveReverifyNote: "Role+RoleBinding ingress-atomic-verification present in ingress-nginx namespace (created 2026-12-02T06:03:09Z)"
   coversAllPreflightRights: true
   selfGrantAllowed: false
   podProxyScopeReviewRequired: true

@@ -234,7 +234,6 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 serviceAccount:
-  create: false
   name: korenet-deploy
 nodeSelector: {}
 tolerations: []

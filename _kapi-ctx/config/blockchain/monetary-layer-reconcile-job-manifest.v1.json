@@ -1,0 +1,106 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "monetary-layer-reconcile-v1",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/part-of": "korechain-monetary-redeploy"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 600,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "korechain-monetary-redeploy",
+          "job-name": "monetary-layer-reconcile-v1"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "estate-deployer",
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "burn",
+            "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "sh",
+              "-c",
+              "cat > /tmp/reconcile.js <<'EOS'\nconst fs = require(\"fs\");\nconst https = require(\"https\");\nconst { ethers } = require(\"ethers\");\n\nconst SA_TOKEN = \"/var/run/secrets/kubernetes.io/serviceaccount/token\";\nconst SA_CA = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\";\n\nfunction kubePatch(namespace, name, data) {\n  const token = fs.readFileSync(SA_TOKEN, \"utf8\").trim();\n  const ca = fs.readFileSync(SA_CA, \"utf8\");\n  const body = JSON.stringify(data);\n  return new Promise((resolve, reject) => {\n    const req = https.request({\n      host: process.env.KUBERNETES_SERVICE_HOST || \"kubernetes.default.svc\",\n      port: process.env.KUBERNETES_SERVICE_PORT || \"443\",\n      path: `/api/v1/namespaces/${namespace}/configmaps/${name}`,\n      method: \"PATCH\",\n      ca,\n      headers: {\n        Authorization: `Bearer ${token}`,\n        \"Content-Type\": \"application/merge-patch+json\",\n        \"Content-Length\": Buffer.byteLength(body),\n      },\n    }, (res) => {\n      let buf = \"\";\n      res.on(\"data\", (c) => (buf += c));\n      res.on(\"end\", () => resolve({ status: res.statusCode, body: buf }));\n    });\n    req.on(\"error\", reject);\n    req.write(body);\n    req.end();\n  });\n}\n\nconst M1_ABI = [\n  \"function balanceOf(address) view returns (uint256)\",\n  \"function totalSupply() view returns (uint256)\",\n  \"function mint(address,uint256,string)\",\n  \"function burn(address,uint256,string)\",\n  \"function hasRole(bytes32,address) view returns (bool)\"\n];\nconst ML_ABI = [\n  \"function burnCycle(address,uint256,string)\",\n  \"function mintM1(address,uint256,string)\",\n  \"function adjustM0Reserves(uint256,string)\",\n  \"function m1Circulating() view returns (uint256)\",\n  \"function m1TotalMinted() view returns (uint256)\",\n  \"function m1TotalBurned() view returns (uint256)\",\n  \"function m0SovereignReserves() view returns (uint256)\",\n  \"function hasRole(bytes32,address) view returns (bool)\"\n];\n\nconst CONTROLLER_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"CONTROLLER_ROLE\"));\nconst OPERATOR_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"OPERATOR_ROLE\"));\nconst POLICY_ADMIN_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"POLICY_ADMIN_ROLE\"));\n\nasync function sendAndWait(contract, method, args, label) {\n  const tx = await contract[method](...args);\n  const rc = await tx.wait();\n  if (rc.status !== 1) throw new Error(`${label} reverted (tx ${tx.hash})`);\n  console.log(`[reconcile] ${label} tx=${tx.hash} block=${rc.blockNumber}`);\n  return tx.hash;\n}\n\nasync function main() {\n  const provider = new ethers.JsonRpcProvider(process.env.KORECHAIN_RPC_URL);\n  const net = await provider.getNetwork();\n  if (net.chainId !== 7777n) throw new Error(`expected chain 7777, got ${net.chainId}`);\n\n  const signer = new ethers.Wallet(process.env.TREASURY_KEY, provider);\n  const DORMANT = process.env.DORMANT_ADDRESS;\n  const STALE = process.env.STALE_BENEFICIARY;\n  const TIMELOCK = process.env.TIMELOCK_ADDRESS;\n  const DORMANT_AMT = BigInt(process.env.DORMANT_AMOUNT);\n  const RELOCATE_AMT = BigInt(process.env.RELOCATE_AMOUNT);\n  const M0_CAP = BigInt(process.env.M0_CAP);\n  const REASON = process.env.RECONCILE_REASON;\n\n  const m1r = new ethers.Contract(process.env.M1_ADDRESS, M1_ABI, provider);\n  const m1w = new ethers.Contract(process.env.M1_ADDRESS, M1_ABI, signer);\n  const mlr = new ethers.Contract(process.env.ML_ADDRESS, ML_ABI, provider);\n  const mlw = new ethers.Contract(process.env.ML_ADDRESS, ML_ABI, signer);\n\n  if (!(await m1r.hasRole(CONTROLLER_ROLE, signer.address))) throw new Error(\"signer lacks M1 CONTROLLER_ROLE\");\n  if (!(await mlr.hasRole(OPERATOR_ROLE, signer.address))) throw new Error(\"signer lacks ML OPERATOR_ROLE\");\n  if (!(await mlr.hasRole(POLICY_ADMIN_ROLE, signer.address))) throw new Error(\"signer lacks ML POLICY_ADMIN_ROLE\");\n\n  const before = {\n    supply: (await m1r.totalSupply()).toString(),\n    circ: (await mlr.m1Circulating()).toString(),\n    minted: (await mlr.m1TotalMinted()).toString(),\n    burned: (await mlr.m1TotalBurned()).toString(),\n    m0: (await mlr.m0SovereignReserves()).toString(),\n    dormant: (await m1r.balanceOf(DORMANT)).toString(),\n    stale: (await m1r.balanceOf(STALE)).toString(),\n    timelock: (await m1r.balanceOf(TIMELOCK)).toString(),\n  };\n  console.log(\"[reconcile] before=\" + JSON.stringify(before));\n\n  if (BigInt(before.dormant) !== 0n || BigInt(before.stale) !== 0n || BigInt(before.timelock) !== RELOCATE_AMT) {\n    console.log(JSON.stringify({ status: \"ALREADY_RECONCILED_OR_UNEXPECTED\", before }));\n    return;\n  }\n\n  const txs = {};\n  txs.restoreDormant = await sendAndWait(m1w, \"mint\", [DORMANT, DORMANT_AMT, REASON + \":RESTORE\"], \"restore dormant KUSD\");\n  txs.restoreStale = await sendAndWait(m1w, \"mint\", [STALE, RELOCATE_AMT, REASON + \":RESTORE\"], \"restore stale-EOA KUSD\");\n  txs.revertTimelock = await sendAndWait(m1w, \"burn\", [TIMELOCK, RELOCATE_AMT, REASON + \":REVERT\"], \"revert timelock token-mint\");\n  txs.burnCycleDormant = await sendAndWait(mlw, \"burnCycle\", [DORMANT, DORMANT_AMT, REASON + \":DORMANT\"], \"burnCycle dormant 50.25M->M0\");\n  txs.burnCycleStale = await sendAndWait(mlw, \"burnCycle\", [STALE, RELOCATE_AMT, REASON + \":TIMELOCK\"], \"burnCycle stale 2Q->M0\");\n  txs.mintM1Timelock = await sendAndWait(mlw, \"mintM1\", [TIMELOCK, RELOCATE_AMT, REASON + \":TIMELOCK\"], \"mintM1 2Q->timelock\");\n\n  const m0AfterCycles = await mlr.m0SovereignReserves();\n  if (m0AfterCycles > M0_CAP) {\n    txs.adjustM0 = await sendAndWait(mlw, \"adjustM0Reserves\", [M0_CAP, REASON + \":CAP_RESTORE_27Q\"], \"adjustM0->27Q cap\");\n  } else {\n    console.log(`[reconcile] m0=${m0AfterCycles} within cap, no adjust`);\n  }\n\n  const after = {\n    supply: (await m1r.totalSupply()).toString(),\n    circ: (await mlr.m1Circulating()).toString(),\n    minted: (await mlr.m1TotalMinted()).toString(),\n    burned: (await mlr.m1TotalBurned()).toString(),\n    m0: (await mlr.m0SovereignReserves()).toString(),\n    dormant: (await m1r.balanceOf(DORMANT)).toString(),\n    stale: (await m1r.balanceOf(STALE)).toString(),\n    timelock: (await m1r.balanceOf(TIMELOCK)).toString(),\n  };\n  console.log(\"[reconcile] after=\" + JSON.stringify(after));\n\n  if (after.dormant !== \"0\" || after.stale !== \"0\") throw new Error(\"dormant/stale not fully retired\");\n  if (after.timelock !== RELOCATE_AMT.toString()) throw new Error(`timelock ${after.timelock} != ${RELOCATE_AMT}`);\n  if (after.m0 !== M0_CAP.toString()) throw new Error(`m0 ${after.m0} != cap ${M0_CAP}`);\n  if (after.supply !== before.supply) throw new Error(`supply changed ${before.supply} -> ${after.supply}`);\n\n  const evidence = {\n    operation: \"monetaryLayerReconcile\",\n    reason: REASON,\n    note: \"Token-level burns/mints bypassed MonetaryLayerV2 counters. Restored pre-state via token ops, re-executed through burnCycle (M1->M0) and mintM1 (M0->M1). M0 burn credits adjusted back to 27Q cap. Net token supply unchanged; m1TotalMinted/m1TotalBurned now consistent.\",\n    signer: signer.address,\n    before, after, txs,\n    chainId: String(net.chainId),\n    completedAt: new Date().toISOString(),\n  };\n  await kubePatch(\"korechain-mainnet\", \"estate-deploy-evidence\", { data: { monetaryReconcileEvidence: JSON.stringify(evidence) } });\n  console.log(JSON.stringify({ status: \"RECONCILE_COMPLETE\", ...evidence }));\n}\n\nmain().catch((e) => { console.error(JSON.stringify({ status: \"RECONCILE_FAILED\", error: String(e && e.message || e) })); process.exit(1); });\nEOS\ncd /app && NODE_PATH=/app/node_modules node /tmp/reconcile.js"
+            ],
+            "env": [
+              {
+                "name": "KORECHAIN_RPC_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "rpcUrl"
+                  }
+                }
+              },
+              {
+                "name": "TREASURY_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "deployerKey"
+                  }
+                }
+              },
+              {
+                "name": "DORMANT_ADDRESS",
+                "value": "0xa5ab4c65b3ea6401b9176ea87c3abcd9e14e34e8"
+              },
+              {
+                "name": "STALE_BENEFICIARY",
+                "value": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8"
+              },
+              {
+                "name": "TIMELOCK_ADDRESS",
+                "value": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"
+              },
+              {
+                "name": "M1_ADDRESS",
+                "value": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+              },
+              {
+                "name": "ML_ADDRESS",
+                "value": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f"
+              },
+              {
+                "name": "DORMANT_AMOUNT",
+                "value": "50250000000000"
+              },
+              {
+                "name": "RELOCATE_AMOUNT",
+                "value": "2000000000000000000000"
+              },
+              {
+                "name": "M0_CAP",
+                "value": "27000000000000000000000"
+              },
+              {
+                "name": "RECONCILE_REASON",
+                "value": "GENESIS-MONETARY-RECONCILE-20261021-001"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "512Mi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

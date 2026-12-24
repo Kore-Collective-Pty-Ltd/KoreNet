@@ -29,8 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "td-bank-agent-node"
@@ -50,13 +49,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/td-bank.json",
-      "pairingId": "BAP-TDOMCATT-KORE-TREASURY-CA-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,11 +68,6 @@
       "pointer": "/members/67"
     },
     {
-      "ref": "config/usettl/pairing-manifests/td-bank.json",
-      "sha256": "404a696545850f2a6d97fcc9a54b2eafddc9e3b6a69e12725c138251e0d2eb2a",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-canadacentral.banks.json",
       "sha256": "5d11ba84636b31f9499dcf4d7aab291d2057ee33b25dcd9ea5f82936a9a1822b",
       "kind": "desired-state-bank-desk",
@@ -96,7 +84,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "td-bank",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

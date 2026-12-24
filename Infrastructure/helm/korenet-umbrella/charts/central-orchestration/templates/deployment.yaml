@@ -15,11 +15,9 @@ spec:
   template:
     metadata:
       labels:
-        azure.workload.identity/use: "true"
         app: central-orchestration
         version: {{ .Chart.AppVersion }}
     spec:
-      serviceAccountName: korenet-deploy
       containers:
         - name: central-orchestration
           image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"

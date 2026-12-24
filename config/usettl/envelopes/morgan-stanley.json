@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,13 +50,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/morgan-stanley.json",
-      "pairingId": "BAP-MSNYUS33-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,11 +69,6 @@
       "pointer": "/members/50"
     },
     {
-      "ref": "config/usettl/pairing-manifests/morgan-stanley.json",
-      "sha256": "a0b0c062d8f4a933127fbb89f00697fd01857ef1589dd44e3d49cfd341f6a8bd",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
       "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
       "kind": "desired-state-bank-desk",
@@ -96,7 +85,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "morgan-stanley",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

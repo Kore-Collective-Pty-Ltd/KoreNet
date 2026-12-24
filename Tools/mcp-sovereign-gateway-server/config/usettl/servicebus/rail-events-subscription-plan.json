@@ -5,7 +5,7 @@
     "sha256": "6d48b4304a298bed2ce84432d6d67718d4f1a4f356a77ef3b3427ac96e8f49bf",
     "capturedAtUtc": "2026-11-29T18:23:12Z"
   },
-  "namespace": "korenet-servicebus-premium",
+  "namespace": "korenet-servicebus",
   "topic": "rail-events",
   "memberTopic": {
     "name": "usettl-member-events",

@@ -34,7 +34,7 @@ data:
         ]
       },
       "serviceBus": {
-        "namespace": "korenet-servicebus-premium",
+        "namespace": "korenet-servicebus",
         "topics": {
           "sentinel-events": {
             "subscriptions": [

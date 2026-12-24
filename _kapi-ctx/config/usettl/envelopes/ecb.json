@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "ecb:BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "ECBFDEFF",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+    "ECBFDEFF"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "ECBFDEFF",
+    "nodeId": "ecb",
+    "pairingId": "BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "ecb-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "ecb",
+      "bic": "ECBFDEFF",
+      "bankName": "Ecb",
+      "jurisdiction": "EU",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+      "routes": [
+        "SWIFT",
+        "SEPA",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/ecb.json",
+      "pairingId": "BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "ecb-agent-node",
+      "namespace": "bank-ecbfdeff",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/28"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/ecb.json",
+      "sha256": "d9c2860918e54967bd677f3f4b6dfb27220c3451808767238fb72931138c05d2",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=ecb-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "ecb",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "accd4c1c-e11c-5fb8-a78a-027f05d9d48d",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "4b6f484faaf93017d8590c18b35a8b0f3f12ca9683bf3a59255d7cb90e33eeb6"
+}

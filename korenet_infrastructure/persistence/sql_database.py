@@ -122,22 +122,11 @@ _SCHEMA_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 
 # Columns the schema DDL intentionally declares NVARCHAR(MAX) — exempt from the
 # drift-shrink pass that narrows ported MAX columns to NVARCHAR(255).
-_MAX_COLUMN_ALLOWLIST = frozenset(
-    {
-        "authorised_signers",
-        "body",
-        "data",
-        "description",
-        "details",
-        "payload",
-        "rails",
-        "regulators",
-        "remaining_issues",
-        "remittance_info",
-        "repaired_issues",
-        "supported_rails",
-    }
-)
+_MAX_COLUMN_ALLOWLIST = frozenset({
+    "authorised_signers", "body", "data", "description", "details", "payload",
+    "rails", "regulators", "remaining_issues", "remittance_info",
+    "repaired_issues", "supported_rails",
+})
 
 
 def _parse_connection_string(conn_str: str) -> Dict[str, str]:
@@ -302,7 +291,9 @@ class KoreNetSqlDatabase:
 
     @contextmanager
     def _connect(self) -> Generator[Any, None, None]:
-        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
 
         conn = None
         for attempt in range(1, _SQL_CONNECT_MAX_ATTEMPTS + 1):
@@ -404,18 +395,14 @@ class KoreNetSqlDatabase:
                     except Exception as shrink_error:
                         logger.warning(
                             "sql_database: could not shrink %s.%s.%s to NVARCHAR(255): %s",
-                            self._schema,
-                            table_name,
-                            column_name,
-                            shrink_error,
+                            self._schema, table_name, column_name, shrink_error,
                         )
             finally:
                 conn.close()
         except Exception as compat_error:
             logger.warning(
                 "sql_database: MAX-column drift pass skipped for %s: %s",
-                self._schema,
-                compat_error,
+                self._schema, compat_error,
             )
 
     def _initialize_sql_schema(self) -> None:
@@ -1769,47 +1756,6 @@ class KoreNetSqlDatabase:
                 {"metric_id": metric_id, "recorded_at": ts, **metric_data}
             )
         return metric_id
-
-    def get_monitoring_metrics(
-        self,
-        metric_type: Optional[str] = None,
-        limit: int = 100,
-    ) -> List[Dict[str, Any]]:
-        """Read monitoring metrics newest-first, decoding the JSON data payload."""
-        if self._sql_available:
-            with self._connect() as conn:
-                cur = conn.cursor()
-                if metric_type:
-                    self._exec(
-                        cur,
-                        "SELECT * FROM monitoring_metrics WHERE metric_type = %s ORDER BY recorded_at DESC LIMIT %s",
-                        (metric_type, limit),
-                    )
-                else:
-                    self._exec(
-                        cur,
-                        "SELECT * FROM monitoring_metrics ORDER BY recorded_at DESC LIMIT %s",
-                        (limit,),
-                    )
-                columns = [desc[0] for desc in cur.description]
-                rows = [dict(zip(columns, row)) for row in cur.fetchall()]
-        else:
-            rows = list(self._mem.monitoring_metrics)
-            if metric_type:
-                rows = [r for r in rows if r.get("metric_type") == metric_type]
-            rows.sort(key=lambda x: x.get("recorded_at", ""), reverse=True)
-            rows = rows[:limit]
-        decoded: List[Dict[str, Any]] = []
-        for row in rows:
-            item = dict(row)
-            data = item.get("data")
-            if isinstance(data, str):
-                try:
-                    item["data"] = json.loads(data)
-                except (TypeError, ValueError):
-                    pass
-            decoded.append(item)
-        return decoded
 
     # Feature 2: FX settlement persistence
     def save_fx_settlement(

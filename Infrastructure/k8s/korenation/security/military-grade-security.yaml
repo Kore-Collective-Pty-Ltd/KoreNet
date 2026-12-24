@@ -1,3 +1,4 @@
+---
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -247,6 +248,11 @@ spec:
             secretKeyRef:
               name: threat-intel-credentials
               key: api-key
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: security-db-credentials
+              key: connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
@@ -367,11 +373,22 @@ spec:
     - protocol: TCP
       port: 443
     - protocol: TCP
+      port: 5432  # Azure Database for PostgreSQL (managed)
+    - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
       port: 443   # Azure Service Bus (HTTPS)
     - protocol: TCP
       port: 5671  # Azure Service Bus (AMQP over TLS)
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: security-db-credentials
+  namespace: kore-security
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
@@ -427,6 +444,7 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

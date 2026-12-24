@@ -18,17 +18,10 @@ multi-role match. Rows that cannot be derived are left untyped and reported.
 """
 import json
 import os
-import re
 import sys
-from contextlib import closing
 from datetime import datetime, timezone
 
-_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
-
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"
 REQUESTED_ACTION = "CLASSIFY_UNTYPED_NOSTRO_BANK_PAIRINGS"
@@ -60,15 +53,15 @@ def resolve_connection_string() -> str:
     return raw
 
 
-def connect_sql(raw: str):
-    """Open a transactional (autocommit off) Azure SQL connection."""
-    return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
-# A NULL bit is not true, exactly as a NULL boolean was not true in PostgreSQL.
 UNTYPED_NOSTRO = (
-    "NULLIF(TRIM(COALESCE([CollateralAccountType], N'')), N'') IS NULL "
-    "AND [IsNostroAccount] = 1"
+    'NULLIF(TRIM(COALESCE("CollateralAccountType", \'\')), \'\') IS NULL '
+    'AND "IsNostroAccount"'
 )
 
 
@@ -90,18 +83,16 @@ def main() -> None:
     if not isinstance(expected_count, int) or expected_count < 1:
         fail("expectedRowCount must be a positive integer")
 
-    raw_connection = resolve_connection_string()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
 
-    # closing() releases the connection; the inner ``with connection`` commits on
-    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(raw_connection)) as connection, connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(LOCK_STATEMENT)
-            cursor.fetchone()
             cursor.execute(
                 f'SELECT COUNT(*) FROM fabric.[BankAccountPairings] WHERE {UNTYPED_NOSTRO}'
             )

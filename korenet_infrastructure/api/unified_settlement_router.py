@@ -13,7 +13,6 @@ payment service as an opt-in surface:
     inside the engine (COMPLIANCE_PROVIDER_MISSING, BANK_GATEWAY_MISSING,
     EVIDENCE_VERIFIER_MISSING, ...).
 """
-
 from __future__ import annotations
 
 import os
@@ -29,9 +28,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from unified_settlement.engine import (  # noqa: E402
-    SettlementInstruction,
-    UnifiedSettlementEngine,
-)
+    SettlementInstruction, UnifiedSettlementEngine)
 from unified_settlement.korenet_wiring import (  # noqa: E402
     SqlSettlementStore,
     build_engine,
@@ -91,9 +88,7 @@ def _save(engine: UnifiedSettlementEngine) -> None:
     store.save(engine)
 
 
-def _resolve_actor(
-    request_actor: Optional[str], header_actor: Optional[str]
-) -> Optional[str]:
+def _resolve_actor(request_actor: Optional[str], header_actor: Optional[str]) -> Optional[str]:
     return header_actor or request_actor or os.environ.get("UNIFIED_SETTLEMENT_ACTOR")
 
 
@@ -225,13 +220,8 @@ def orchestrate(req: OrchestrateRequest,
     engine = _engine_instance()
     actor = _resolve_actor(req.actor, x_kore_actor)
     report = UnifiedSettlementOrchestrator(engine).orchestrate(
-        _instruction(req),
-        maker=req.maker,
-        checker=req.checker,
-        actor=actor,
-        submit=req.submit,
-        bridge_id=req.bridge_id,
-    )
+        _instruction(req), maker=req.maker, checker=req.checker,
+        actor=actor, submit=req.submit, bridge_id=req.bridge_id)
     out = report.to_dict()
     if req.settle and out.get("state") == "SETTLEMENT_PENDING":
         pid = out["payment_id"]
@@ -245,14 +235,9 @@ def orchestrate(req: OrchestrateRequest,
         res = engine.reconcile(pid)
         out["state"] = res.state
         out["settled"] = res.settled
-        out["steps"].append(
-            {
-                "step": "settle",
-                "state": res.state,
-                "detail": "external-settlement evidence + ledger reconciliation",
-                "error_code": res.error_code or "",
-            }
-        )
+        out["steps"].append({"step": "settle", "state": res.state,
+                             "detail": "external-settlement evidence + ledger reconciliation",
+                             "error_code": res.error_code or ""})
         out["blocked_rule"] = res.error_code or out.get("blocked_rule")
     _save(engine)
     return out
@@ -307,11 +292,9 @@ def select_route(payment_id: str, bridge_id: Optional[str] = None,
     _save(engine)
     out = {"payment_id": res.payment_id, "state": res.state}
     if res.route is not None:
-        out["route"] = {
-            "route_type": res.route.route_type,
-            "network": res.route.network_id,
-            "root": res.route.root_reference,
-        }
+        out["route"] = {"route_type": res.route.route_type,
+                        "network": res.route.network_id,
+                        "root": res.route.root_reference}
     return out
 
 
@@ -321,7 +304,8 @@ def authorize(payment_id: str, req: ActorRequest) -> Dict[str, Any]:
         raise HTTPException(400, "maker and checker are required")
     engine = _engine_instance()
     _load(engine, payment_id)
-    res = engine.request_authorization(payment_id, maker=req.maker, checker=req.checker)
+    res = engine.request_authorization(
+        payment_id, maker=req.maker, checker=req.checker)
     _save(engine)
     return {"payment_id": res.payment_id, "state": res.state}
 
@@ -334,8 +318,7 @@ def submit(payment_id: str, req: ActorRequest,
     spec = _spec()
     if not spec.actor_has_live_fire(actor):
         raise HTTPException(
-            403, "actor is not live-fire activated for unified settlement"
-        )
+            403, "actor is not live-fire activated for unified settlement")
     engine = _engine_instance()
     _load(engine, payment_id)
     res = engine.submit(payment_id, actor=actor)
@@ -367,14 +350,13 @@ def dlt_evidence(payment_id: str, req: EvidenceRequest) -> Dict[str, Any]:
 
 
 @unified_settlement_router.post("/{payment_id}/finality")
-def finality(
-    payment_id: str, expected: Optional[Dict[str, Any]] = None
-) -> Dict[str, Any]:
+def finality(payment_id: str, expected: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     engine = _engine_instance()
     _load(engine, payment_id)
     res = engine.evaluate_dlt_finality(payment_id, expected)
     _save(engine)
-    return {"payment_id": res.payment_id, "state": res.state, "detail": res.detail}
+    return {"payment_id": res.payment_id, "state": res.state,
+            "detail": res.detail}
 
 
 @unified_settlement_router.post("/{payment_id}/reconcile")
@@ -383,7 +365,8 @@ def reconcile(payment_id: str) -> Dict[str, Any]:
     _load(engine, payment_id)
     res = engine.reconcile(payment_id)
     _save(engine)
-    return {"payment_id": res.payment_id, "state": res.state, "settled": res.settled}
+    return {"payment_id": res.payment_id, "state": res.state,
+            "settled": res.settled}
 
 
 @unified_settlement_router.get("/{payment_id}/state")
@@ -407,18 +390,16 @@ def _coreledger_connector():
     global _connector
     if _connector is None:
         from unified_settlement.korenet_wiring import CoreLedgerBankConnector
-
         engine = _engine_instance()
-        _connector = CoreLedgerBankConnector(ledger=engine.ledger, gateway=None)
+        _connector = CoreLedgerBankConnector(
+            ledger=engine.ledger, gateway=None)
     return _connector
 
 
 @unified_settlement_router.post("/coreledger-sync")
-def coreledger_sync(
-    req: Optional[ActorRequest] = None,
-    retry_blocked: bool = False,
-    x_kore_actor: Optional[str] = Header(None),
-) -> Dict[str, Any]:
+def coreledger_sync(req: Optional[ActorRequest] = None,
+                    retry_blocked: bool = False,
+                    x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
     """Dispatch the external bank leg for SETTLED core-ledger payments.
 
     Reads durable settlement state, and for each SETTLED bank-rail
@@ -429,12 +410,10 @@ def coreledger_sync(
     """
     actor = _resolve_actor(req.actor if req else None, x_kore_actor)
     spec = _spec()
-    if not spec.actor_has_production_activation(actor) or not spec.actor_has_submission(
-        actor
-    ):
+    if not spec.actor_has_production_activation(actor) or \
+            not spec.actor_has_submission(actor):
         raise HTTPException(
-            403, "actor is not live-fire activated for external bank dispatch"
-        )
+            403, "actor is not live-fire activated for external bank dispatch")
     connector = _coreledger_connector()
     return connector.sync(retry_blocked=retry_blocked)
 

@@ -85,7 +85,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "capital-one",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

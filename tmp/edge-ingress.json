@@ -1,0 +1,2231 @@
+{
+    "apiVersion": "networking.k8s.io/v1",
+    "kind": "Ingress",
+    "metadata": {
+        "annotations": {
+            "argocd.argoproj.io/tracking-id": "korenet-akskoreneet:networking.k8s.io/Ingress:default/korenet-akskoreneet-korenet-api-edge-fanout",
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"korenet-akskoreneet:networking.k8s.io/Ingress:default/korenet-akskoreneet-korenet-api-edge-fanout\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/proxy-connect-timeout\":\"60\",\"nginx.ingress.kubernetes.io/proxy-read-timeout\":\"600\",\"nginx.ingress.kubernetes.io/proxy-send-timeout\":\"600\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"labels\":{\"app.kubernetes.io/instance\":\"korenet-akskoreneet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"korenet-api\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"korenet-api-7.7.7\",\"korenet.cloud/ingress-tier\":\"edge-fanout\"},\"name\":\"korenet-akskoreneet-korenet-api-edge-fanout\",\"namespace\":\"default\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"api.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/SaharaSands\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/bank-root-raci\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/citidirect\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/crm\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fleet\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/gbcc\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/kors\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/operator\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/pmo\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/projects\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/trade-finance\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"teams-static-tabs\",\"port\":{\"number\":80}}},\"path\":\"/agent-config.html\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/Auth\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/AutoApproval\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/BankBridge\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/BankRegistration\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/CreditLineActivation\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/KRPTCleanup\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/KoreNetTools\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/LiquidityCard\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/Onboarding\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/Payment\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/Transfer/iban-transfer\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/Unify\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/UniversalLiquidityLedger\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/VaultPairing\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/Vault\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/accounts/v1\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/bank-dashboard\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/bank-docs\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/bank-documentation\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/bankconnector\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/broadcast\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/cards\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/gbcc\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/health\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/identity\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/intake\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/onboard\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/open-banking/health\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/open-banking\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/payment-rails\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/payments/v1\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/quantumhandshake\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/settlement\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/swift/v1/messages\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/treasury/journal\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/BankBridge\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/access/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/acknowledgment\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/admin/treasury\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/admin\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/agents/posture\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/aml/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/aml\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/apicontract/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/approvals\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/azure\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/bofa/journal-entry\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/broadcast\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/capacity/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/carbon/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/certification\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/churn/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/client-apps\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/compliance\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/configdrift/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/confirmation\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"bank-core-gateway\",\"port\":{\"number\":80}}},\"path\":\"/api/v1/connectors/\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/controlplane\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/corridor/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/counterparty/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/credit\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/crypto\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/cx/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/dataquality/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/delivery/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/dr-readiness/inventory\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/edge\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/entra\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/eventgrid\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/events\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/finalize\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/finops/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fleet/agents\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/fleet/cognition/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fleet/governance\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fleet/health\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/fleet/observability/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/fleet/signals/recent\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fleet/sovereign\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/fnb\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/fraud/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"corebanking-connectors\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/gateway\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/gfo\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/github\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-fastapi\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/health\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/incident-pattern/history\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/index\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/integration\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/intel/snapshots\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/korenet/compliance/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/korenet\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"sentinel-krpt-api\",\"port\":{\"number\":80}}},\"path\":\"/api/v1/krpt\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/kyc/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/ledger\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/lineage/inventory\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/liquidity/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/mcp\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/memory\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api-sovgw\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/mesh\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/migration/orchestration\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/network/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/node\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/obs-coverage/inventory\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/open-banking\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/payments\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/payment\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/platform/health/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/posting\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/rails\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/recon/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/reconciliation\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/releasetrain/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/residency/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/resilience/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sa-topology\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/sanc/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sanc\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/secrets/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sentinel\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/settlement/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/settlements\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/settlement\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/slo/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sovereign/ecosystem\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sovereign/stack\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/sovereign\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/supplychain/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/surveillance/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/swift-pacs\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/transfers\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/treasury/journal-entry\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/treasuryefficiency/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/uetr/monitoring\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/universal-ledger/blockchain-bridge\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vault-ecosystem\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vault/\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vaults/withdraw\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vaults\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vault\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/vector-zulu/proposals\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-infrastructure-fastapi\",\"port\":{\"number\":8000}}},\"path\":\"/api/v1/vendor/snapshot\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/visibility\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1/zero-trust\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/v1\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/api/vault\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"teams-static-tabs\",\"port\":{\"number\":80}}},\"path\":\"/cards-dashboard.html\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"teams-static-tabs\",\"port\":{\"number\":80}}},\"path\":\"/eventbus-dashboard.html\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/health/live\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/health/ready\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/health\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"teams-static-tabs\",\"port\":{\"number\":80}}},\"path\":\"/overdrafts-dashboard.html\",\"pathType\":\"Exact\"},{\"backend\":{\"service\":{\"name\":\"korenet-korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/payment-omega777-fnb-seal-r221\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/swagger\",\"pathType\":\"Prefix\"},{\"backend\":{\"service\":{\"name\":\"korenet-api\",\"port\":{\"number\":8080}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"api.korenet.cloud\"],\"secretName\":\"wildcardcloudcert-fullchain\"}]}}\n",
+            "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+            "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+            "nginx.ingress.kubernetes.io/proxy-connect-timeout": "60",
+            "nginx.ingress.kubernetes.io/proxy-read-timeout": "600",
+            "nginx.ingress.kubernetes.io/proxy-send-timeout": "600",
+            "nginx.ingress.kubernetes.io/ssl-redirect": "true"
+        },
+        "creationTimestamp": "2026-12-06T15:12:35Z",
+        "generation": 3,
+        "labels": {
+            "app.kubernetes.io/instance": "korenet-akskoreneet",
+            "app.kubernetes.io/managed-by": "Helm",
+            "app.kubernetes.io/name": "korenet-api",
+            "app.kubernetes.io/version": "7.7.7",
+            "helm.sh/chart": "korenet-api-7.7.7",
+            "korenet.cloud/ingress-tier": "edge-fanout"
+        },
+        "name": "korenet-akskoreneet-korenet-api-edge-fanout",
+        "namespace": "default",
+        "resourceVersion": "1614425888",
+        "uid": "bcdea032-fd16-42e6-b578-d5523785dd4e"
+    },
+    "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+            {
+                "host": "api.korenet.cloud",
+                "http": {
+                    "paths": [
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/bank-root-raci",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/citidirect",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/crm",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gbcc",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/kors",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/operator",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/pmo",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/projects",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/trade-finance",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "teams-static-tabs",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/agent-config.html",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/Auth",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/AutoApproval",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/BankBridge",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/BankRegistration",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/CreditLineActivation",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/KRPTCleanup",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/KoreNetTools",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/LiquidityCard",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/Onboarding",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/Payment",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/Transfer/iban-transfer",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/Unify",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/UniversalLiquidityLedger",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/VaultPairing",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/Vault",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/accounts/v1",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/bank-dashboard",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/bank-docs",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/bank-documentation",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/bankconnector",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/broadcast",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/cards",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/gbcc",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/identity",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/intake",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/onboard",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/open-banking/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/open-banking",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/payment-rails",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/payments/v1",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/quantumhandshake",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/settlement",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/swift/v1/messages",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/treasury/journal",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/BankBridge",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/access/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/acknowledgment",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/admin/treasury",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/admin",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/agents/posture",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/aml/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/aml",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/apicontract/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/approvals",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/azure",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/bofa/journal-entry",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/broadcast",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/capacity/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/carbon/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/certification",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/churn/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/client-apps",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/compliance",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/configdrift/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/confirmation",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "bank-core-gateway",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/connectors/",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/controlplane",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/corridor/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/counterparty/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/credit",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/crypto",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/cx/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/dataquality/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/delivery/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/dr-readiness/inventory",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/edge",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/entra",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/eventgrid",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/events",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/finalize",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/finops/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/agents",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/cognition/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/governance",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/health",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/observability/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/signals/recent",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fleet/sovereign",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fnb",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/fraud/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "corebanking-connectors",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gateway",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gfo",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/github",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-fastapi",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/incident-pattern/history",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/index",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/integration",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/intel/snapshots",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/korenet/compliance/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/korenet",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "sentinel-krpt-api",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/krpt",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/kyc/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/ledger",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/lineage/inventory",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/liquidity/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/mcp",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/memory",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api-sovgw",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/mesh",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/migration/orchestration",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/network/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/node",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/obs-coverage/inventory",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/open-banking",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/payments",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/payment",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/platform/health/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/posting",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/rails",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/recon/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/reconciliation",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/releasetrain/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/residency/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/resilience/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sa-topology",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sanc/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sanc",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/secrets/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sentinel",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/settlement/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/settlements",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/settlement",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/slo/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sovereign/ecosystem",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sovereign/stack",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/sovereign",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/supplychain/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/surveillance/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/swift-pacs",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/transfers",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/treasury/journal-entry",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/treasuryefficiency/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/uetr/monitoring",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/universal-ledger/blockchain-bridge",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vault-ecosystem",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vault/",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vaults/withdraw",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vaults",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vault",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vector-zulu/proposals",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-infrastructure-fastapi",
+                                    "port": {
+                                        "number": 8000
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/vendor/snapshot",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/visibility",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/zero-trust",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/vault",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "teams-static-tabs",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/cards-dashboard.html",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "teams-static-tabs",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/eventbus-dashboard.html",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/health/live",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/health/ready",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/health",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "teams-static-tabs",
+                                    "port": {
+                                        "number": 80
+                                    }
+                                }
+                            },
+                            "path": "/overdrafts-dashboard.html",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/payment-omega777-fnb-seal-r221",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/swagger",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gbcc/compliance",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gbcc/handover",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gbcc/automation",
+                            "pathType": "Prefix"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/gbcc/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/status",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/readiness",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/metrics",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/dashboard",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/tradex/status",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/SaharaSands/cross-integration/status",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/swift-pacs/health",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/swift-pacs/readiness",
+                            "pathType": "Exact"
+                        },
+                        {
+                            "backend": {
+                                "service": {
+                                    "name": "korenet-korenet-api",
+                                    "port": {
+                                        "number": 8080
+                                    }
+                                }
+                            },
+                            "path": "/api/v1/swift-pacs/metrics",
+                            "pathType": "Exact"
+                        }
+                    ]
+                }
+            }
+        ],
+        "tls": [
+            {
+                "hosts": [
+                    "api.korenet.cloud"
+                ],
+                "secretName": "wildcardcloudcert-fullchain"
+            }
+        ]
+    },
+    "status": {
+        "loadBalancer": {
+            "ingress": [
+                {
+                    "ip": "172.191.98.135"
+                }
+            ]
+        }
+    }
+}

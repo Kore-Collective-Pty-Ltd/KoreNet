@@ -1,5 +1,5 @@
 // Canonical repository catalogue and release template, generated from reviewed sources.
-// Source: canonical C# catalogue; gate template b966e61c4b5e8e630a0b0ec8277b90104579355e.
+// Source blobs: catalogue 8f3b82fee15d0514b2a4462238e01385c2a0d87a; gate template b966e61c4b5e8e630a0b0ec8277b90104579355e.
 // These describe repository requirements, NOT deployment or certification.
 export const OMEGA_CATALOGUE = [
   {
@@ -385,91 +385,6 @@ export const OMEGA_CATALOGUE = [
   {
     "id": "OMEGA-A17",
     "name": "OmegaInfinityPrime",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A18",
-    "name": "OmegaFederation",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A19",
-    "name": "OmegaMemory",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A20",
-    "name": "OmegaCommand",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A21",
-    "name": "OmegaTopology",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A22",
-    "name": "OmegaEnterprise",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A23",
-    "name": "OmegaQuantum",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A24",
-    "name": "OmegaAI",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A25",
-    "name": "OmegaBlockchain",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A26",
-    "name": "OmegaFinancialEngineering",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A27",
-    "name": "OmegaGlobalCompliance",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A28",
-    "name": "OmegaAdvancedSecurity",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A29",
-    "name": "OmegaPredictiveAnalytics",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A30",
-    "name": "OmegaCrossChain",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A31",
-    "name": "OmegaSupreme",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A32",
-    "name": "OmegaCredit",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A33",
-    "name": "OmegaCollateral",
-    "tier": "Advanced"
-  },
-  {
-    "id": "OMEGA-A34",
-    "name": "OmegaExposure",
     "tier": "Advanced"
   }
 ] as const;

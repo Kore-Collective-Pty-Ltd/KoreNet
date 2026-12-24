@@ -25,26 +25,26 @@ Comprehensive trace including:
 Bank details are loaded from environment variables.
 """
 
-import hashlib
 import os
 import sys
-import time
+import hashlib
 import uuid
+import time
 from datetime import datetime, timezone
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    PageBreak,
 )
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 
 
 def _env(name, fallback=""):
@@ -92,7 +92,7 @@ CURRENCY = "ZAR"
 
 # Put distributions
 PUT_BANK_AMOUNT = 7_500_000.00  # 15%
-PUT_KC_AMOUNT = 7_500_000.00  # 15%
+PUT_KC_AMOUNT = 7_500_000.00    # 15%
 PUT_BEN_AMOUNT = 35_000_000.00  # 70%
 
 # FNB SWIFT
@@ -118,18 +118,10 @@ def _lick_sig(level, data):
 
 
 LICK_LEVELS = [
-    ("L1", "Universal"),
-    ("L2", "Sovereign"),
-    ("L3", "Corporate"),
-    ("L4", "KYC"),
-    ("L5", "Bank Sync"),
-    ("L6", "Broadcast"),
-    ("L7", "Validation"),
-    ("L8", "Permanent"),
-    ("L9", "Ledger Merge"),
-    ("L10", "Anchor"),
-    ("L11", "Omega"),
-    ("L12", "Omega Omega"),
+    ("L1", "Universal"), ("L2", "Sovereign"), ("L3", "Corporate"),
+    ("L4", "KYC"), ("L5", "Bank Sync"), ("L6", "Broadcast"),
+    ("L7", "Validation"), ("L8", "Permanent"), ("L9", "Ledger Merge"),
+    ("L10", "Anchor"), ("L11", "Omega"), ("L12", "Omega Omega"),
     ("L13", "OmniView"),
 ]
 
@@ -156,8 +148,7 @@ def _header_footer(canvas_obj, doc):
     canvas_obj.setFont("Helvetica", 9)
     canvas_obj.setFillColor(colors.HexColor("#555555"))
     canvas_obj.drawCentredString(
-        A4[0] / 2,
-        A4[1] - 30 * mm,
+        A4[0] / 2, A4[1] - 30 * mm,
         "Universal Payment Gateway & Settlement System",
     )
     canvas_obj.drawCentredString(
@@ -171,13 +162,11 @@ def _header_footer(canvas_obj, doc):
     canvas_obj.setFillColor(colors.grey)
     canvas_obj.drawRightString(A4[0] - 30 * mm, 15 * mm, f"Page {doc.page}")
     canvas_obj.drawString(
-        30 * mm,
-        15 * mm,
+        30 * mm, 15 * mm,
         "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07",
     )
     canvas_obj.drawCentredString(
-        A4[0] / 2,
-        10 * mm,
+        A4[0] / 2, 10 * mm,
         f"Generated: {DT.strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
     canvas_obj.restoreState()
@@ -186,41 +175,33 @@ def _header_footer(canvas_obj, doc):
 def _tbl(data, col_widths):
     """Create a styled table with word-wrap friendly column widths."""
     t = Table(data, colWidths=col_widths, repeatRows=1)
-    t.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c3e50")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f9f9f9")),
-            ]
-        )
-    )
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c3e50")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f9f9f9")),
+    ]))
     return t
 
 
 def _kv_tbl(pairs):
     """Key-value table (2 cols)."""
     t = Table(pairs, colWidths=[60 * mm, 100 * mm])
-    t.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#ecf0f1")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ]
-        )
-    )
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#ecf0f1")),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
     return t
 
 
@@ -228,25 +209,17 @@ def _kv_tbl(pairs):
 def _title_page(story, styles):
     story.append(Spacer(1, 50 * mm))
     title_s = ParagraphStyle(
-        "TitleS",
-        parent=styles["Heading1"],
-        fontSize=26,
-        textColor=colors.HexColor("#1a1a1a"),
-        alignment=TA_CENTER,
-        spaceAfter=20,
+        "TitleS", parent=styles["Heading1"], fontSize=26,
+        textColor=colors.HexColor("#1a1a1a"), alignment=TA_CENTER, spaceAfter=20,
     )
     sub_s = ParagraphStyle(
-        "SubS",
-        parent=styles["Normal"],
-        fontSize=15,
-        textColor=colors.HexColor("#2c3e50"),
-        alignment=TA_CENTER,
-        spaceAfter=30,
+        "SubS", parent=styles["Normal"], fontSize=15,
+        textColor=colors.HexColor("#2c3e50"), alignment=TA_CENTER, spaceAfter=30,
     )
     story.append(Paragraph("DEEP ROOT TRACE ANALYSIS", title_s))
-    story.append(
-        Paragraph("R50,000,000 ZAR Put Call Downstream – Promissory Bond", sub_s)
-    )
+    story.append(Paragraph(
+        "R50,000,000 ZAR Put Call Downstream – Promissory Bond", sub_s
+    ))
     story.append(Spacer(1, 15 * mm))
 
     ben_acct = _env("KORE_CHAIN_ACCOUNT_NUMBER")
@@ -401,11 +374,9 @@ Validator Nodes: 8 active validators<br/>
 
 
 def _hummingbird_trace(story, styles):
-    story.append(
-        Paragraph(
-            "2. HUMMINGBIRD TRACES (LEVELS 1-6) – MAXIMUM DETAIL", styles["Heading1"]
-        )
-    )
+    story.append(Paragraph(
+        "2. HUMMINGBIRD TRACES (LEVELS 1-6) – MAXIMUM DETAIL", styles["Heading1"]
+    ))
     story.append(Spacer(1, 5 * mm))
 
     ben_acct = _env("KORE_CHAIN_ACCOUNT_NUMBER")
@@ -594,11 +565,9 @@ Systems Notified: 8/8<br/>
 
 
 def _sniffsniff_trace(story, styles):
-    story.append(
-        Paragraph(
-            "3. SNIFFSNIFF TRACES (LEVELS 1-6) – MAXIMUM DETAIL", styles["Heading1"]
-        )
-    )
+    story.append(Paragraph(
+        "3. SNIFFSNIFF TRACES (LEVELS 1-6) – MAXIMUM DETAIL", styles["Heading1"]
+    ))
     story.append(Spacer(1, 5 * mm))
 
     ben_acct = _env("KORE_CHAIN_ACCOUNT_NUMBER")
@@ -630,7 +599,7 @@ Keep-Alive: Enabled<br/>
 <b>SniffSniff Level 2 – Downstream Ledger Monitoring (RECONSTRUCTED):</b><br/>
 <br/>
 <b>PostgreSQL Database Operations (FabricDb):</b><br/>
-Host: korenet-sql-san-prod.database.windows.net:1433<br/>
+Host: postgres.default.svc.cluster.local:5432<br/>
 Connection Pool: 10 connections<br/>
 <br/>
 <b>Tables Updated:</b><br/>
@@ -809,9 +778,9 @@ Authorization: Multi-Signature (4 signatories)<br/>
 
 
 def _deep_downstream_trace(story, styles):
-    story.append(
-        Paragraph("4. DEEP ROOT DOWNSTREAM TRACE – VERBOSE DETAIL", styles["Heading1"])
-    )
+    story.append(Paragraph(
+        "4. DEEP ROOT DOWNSTREAM TRACE – VERBOSE DETAIL", styles["Heading1"]
+    ))
     story.append(Spacer(1, 5 * mm))
 
     ben_acct = _env("KORE_CHAIN_ACCOUNT_NUMBER")
@@ -1071,9 +1040,7 @@ Downstream Actions:<br/>
 
 
 def _lick_section(story, styles):
-    story.append(
-        Paragraph("5. LICK AUTHENTICATION MATRIX (13 LEVELS)", styles["Heading1"])
-    )
+    story.append(Paragraph("5. LICK AUTHENTICATION MATRIX (13 LEVELS)", styles["Heading1"]))
     story.append(Spacer(1, 5 * mm))
 
     sigs = _all_lick_sigs()
@@ -1085,9 +1052,7 @@ def _lick_section(story, styles):
     story.append(_tbl(data, [30 * mm, 40 * mm, 25 * mm, 65 * mm]))
     story.append(Spacer(1, 10 * mm))
 
-    story.append(
-        Paragraph("All 13 LICK levels authenticated and VALID.", styles["Normal"])
-    )
+    story.append(Paragraph("All 13 LICK levels authenticated and VALID.", styles["Normal"]))
     story.append(PageBreak())
 
 
@@ -1246,6 +1211,5 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"ERROR: {exc}")
         import traceback
-
         traceback.print_exc()
         sys.exit(1)

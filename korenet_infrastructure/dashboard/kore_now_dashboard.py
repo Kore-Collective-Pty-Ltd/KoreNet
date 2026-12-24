@@ -915,10 +915,10 @@ def generate_dashboard_html(
             <!-- SQL Round 4 Persistence Panel -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">SQL Round 4 Persistence</span>
-                    <span class="card-badge" id="sql-round4-status">SQL Server</span>
+                    <span class="card-title">PG Round 4 Persistence</span>
+                    <span class="card-badge" id="pg-round4-status">PostgreSQL</span>
                 </div>
-                <div class="card-body" id="sql-round4-panel">
+                <div class="card-body" id="pg-round4-panel">
                     <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
                         No persistence data yet
                     </div>

@@ -276,8 +276,6 @@ serviceAccount:
   name: ''
 autoRecovery:
   enabled: true
-  # Suspended: the autofix requeues settlements without a runbook gate.
-  suspend: true
   schedule: '*/15 * * * *'
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5

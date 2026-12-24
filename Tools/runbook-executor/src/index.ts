@@ -784,6 +784,10 @@ const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
   'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
+const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
+  'RB-SMBC-BENEFICIARY-SCREEN-001';
+const SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID =
+  'RB-SMBC-BENEFICIARY-SCREEN-001';
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID =
@@ -8177,6 +8181,66 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'RETIRED. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001 after the MSSQL conversion; the PostgreSQL implementation was intentionally removed and this legacy runbook must not execute.',
   },
   {
+    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'beneficiaryId',
+      'accountNumber',
+      'beneficiaryName',
+      'swiftCode',
+      'countryCode',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
+  },
+  {
+    runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+    title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SMBC_BENEFICIARY_SCREEN',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'beneficiaryId',
+      'accountNumber',
+      'beneficiaryName',
+      'swiftCode',
+      'countryCode',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SMBC-BENEFICIARY-SCREEN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Idempotent MERGE into fabric.beneficiaries so the /api/v1/sanc/snapshot feed screens BEN-SMBC-2265267429 (Koichi Tsuda) pre-activation. Inserts with is_verified=0, kyc/aml/sanctions UNVERIFIED/PENDING - screening coverage only, never payout approval.',
+  },
+  {
       runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
       title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
       registered: true,
@@ -12439,6 +12503,56 @@ function createMcpServer(): McpServer {
                           note: 'RETIRED historical binding. Superseded by RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001; the referenced PostgreSQL script was intentionally removed and must not execute.',
                         },
             {
+                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+                          executable: true,
+                          executionPath: 'python-script',
+                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
+                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
+                          requiredParams: [
+                            'beneficiaryId',
+                            'accountNumber',
+                            'beneficiaryName',
+                            'swiftCode',
+                            'countryCode',
+                            'executionIntentObject',
+                          ],
+                          optionalParams: ['execute'],
+                          movesMoney: false,
+                          setsCustomerVisible: false,
+                          idempotent: true,
+                          shadowModeOnly: true,
+                          pnrPreflightRequired: true,
+                          approvalEnvelopeRequired: true,
+                          risk: 'HIGH',
+                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
+                        },
+            {
+                          runbookId: SMBC_BENEFICIARY_SCREEN_RUNBOOK_ID,
+                          title: 'Register SMBC Beneficiary for Pre-Activation Sanctions Screening',
+                          executable: true,
+                          executionPath: 'python-script',
+                          scriptPath: 'Scripts/rb_smbc_beneficiary_screen_001.py',
+                          confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SMBC-BENEFICIARY-SCREEN-001',
+                          requiredParams: [
+                            'beneficiaryId',
+                            'accountNumber',
+                            'beneficiaryName',
+                            'swiftCode',
+                            'countryCode',
+                            'executionIntentObject',
+                          ],
+                          optionalParams: ['execute'],
+                          movesMoney: false,
+                          setsCustomerVisible: false,
+                          idempotent: true,
+                          shadowModeOnly: true,
+                          pnrPreflightRequired: true,
+                          approvalEnvelopeRequired: true,
+                          risk: 'HIGH',
+                          note: 'MERGE into fabric.beneficiaries giving BEN-SMBC-2265267429 continuous sanctions screening coverage. is_verified=0, statuses PENDING - coverage only, not approval.',
+                        },
+            {
                           runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
                           title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
                           executable: false,
@@ -13574,7 +13688,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_install_777.py',
-              note: 'DISCOVER/INSTALL/VERIFY boundary for the Sovereign Bank Connectivity Factory card. Go-live mode requires all 12 production gates, verified external evidence per gate, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
+              note: 'DISCOVER/INSTALL/VERIFY orchestrator for the Sovereign Bank Connectivity Factory card. validate = read-only discovery; reconcile = reuse healthy components and run the remaining 12 action steps in dependency order, stopping at the first FAILED/AWAITING_INPUT step; reconcile-and-go-live additionally runs the go-live sequence and requires all 12 production gates with verified external evidence, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-BANK-GO-LIVE-777',
@@ -13587,7 +13701,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_go_live_777.py',
-              note: 'Production go-live gate for bank connectivity. Requires all 12 production gates plus authenticated evidenceReferences, bankProfile/bankEnvironment and exact phrase. Requires PNR preflight + signed approval envelope.',
+              note: 'Production go-live for bank connectivity. Requires all 12 production gates each backed by verified external evidence, bankProfile/bankEnvironment, azureApimResourceId, operations and exact phrase. Runs PRODUCTION-CERTIFY, then — only if every gate is VERIFIED and every probe reachable — configures the production APIM routes and optionally links the API to apimProductId. Requires PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-MS-PAIR-777',

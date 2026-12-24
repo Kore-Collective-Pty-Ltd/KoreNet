@@ -17,7 +17,6 @@ Kill-switch: FNB-KILL-OVERRIDE-OMEGA
 
 from __future__ import annotations
 
-import hashlib
 import hmac
 import json
 import logging
@@ -208,9 +207,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with self._urllib_opener(self._resolve_egress_proxy(), ctx).open(
-                req, timeout=timeout
-            ) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -292,9 +291,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with self._urllib_opener(self._resolve_egress_proxy(), ctx).open(
-                req, timeout=timeout
-            ) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -362,9 +361,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with self._urllib_opener(self._resolve_egress_proxy(), ctx).open(
-                req, timeout=timeout
-            ) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -405,9 +404,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with self._urllib_opener(self._resolve_egress_proxy(), ctx).open(
-                req, timeout=timeout
-            ) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -559,7 +558,9 @@ class FNBConnector(BankingRailConnector):
                 attempt + 1,
             )
             time.sleep(2 * (attempt + 1))
-            result = self._http_post_json(url, payload, token=self._oauth_token or "")
+            result = self._http_post_json(
+                url, payload, token=self._oauth_token or ""
+            )
         if not result.get("ok"):
             raise ConnectionError(
                 f"FNB statement fetch failed for {account}: "
@@ -597,11 +598,10 @@ class FNBConnector(BankingRailConnector):
         BankingRailType.DEBICHECK: "debicheck",
     }
 
-    def _domestic_payload(
-        self, request: PaymentRequest, channel: str
-    ) -> Dict[str, Any]:
+    def _domestic_payload(self, request: PaymentRequest, channel: str) -> Dict[str, Any]:
         instruction_id = (
-            request.idempotency_key or f"{channel.upper()}-{uuid.uuid4().hex[:16]}"
+            request.idempotency_key
+            or f"{channel.upper()}-{uuid.uuid4().hex[:16]}"
         )
         return {
             "instruction_id": instruction_id,
@@ -695,9 +695,7 @@ class FNBConnector(BankingRailConnector):
             },
         )
         body = result["body"] if isinstance(result["body"], dict) else {}
-        bank_instruction_id = body.get("instructionId") or body.get(
-            "instruction_id", ""
-        )
+        bank_instruction_id = body.get("instructionId") or body.get("instruction_id", "")
         return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
@@ -761,9 +759,7 @@ class FNBConnector(BankingRailConnector):
                                 "branchId": request.beneficiary_branch or FNB_BRANCH
                             },
                             "remittanceInformationUnstructured": (
-                                request.payment_reference
-                                or request.remittance_info
-                                or ""
+                                request.payment_reference or request.remittance_info or ""
                             ),
                         }
                     ],
@@ -807,70 +803,6 @@ class FNBConnector(BankingRailConnector):
             },
         )
         return response
-
-    def technical_probe(self, access_token: str = "") -> Dict[str, Any]:
-        """
-        Execute a non-financial authenticated FNB API round trip.
-
-        Queries the transfer-status resource with a deliberately non-existent
-        probe transfer ID. No payment or ledger mutation is attempted. A
-        structured 404/validation response is a negative acknowledgement, but
-        it still proves that the external authenticated application endpoint
-        received and processed the exact read-only request.
-        """
-        probe_id = f"RHP-{uuid.uuid4().hex.upper()[:20]}"
-        token = access_token or ""
-        if (
-            not token
-            and self._oauth_token
-            and self._oauth_token != "SOVEREIGN_OVERRIDE"
-        ):
-            token = self._oauth_token
-        if not token:
-            if not self._client_id or not self._client_secret:
-                raise ConnectionError("technical probe requires FNB OAuth credentials")
-            self._authenticate()
-            token = self._oauth_token or ""
-        if not token or token == "SOVEREIGN_OVERRIDE":
-            raise PermissionError("technical probe requires a live FNB OAuth token")
-
-        endpoint = f"{FNB_API_BASE}/transfers/{probe_id}"
-        result = self._http_get(endpoint, token=token)
-        status_code = int(result.get("status_code", 0) or 0)
-        body = result.get("body", {})
-        if not isinstance(body, dict):
-            body = {"raw": str(body)}
-
-        if status_code in {401, 403}:
-            raise PermissionError("technical probe authentication rejected by FNB")
-        if status_code not in {200, 400, 404, 409, 422}:
-            raise ConnectionError(
-                f"technical probe endpoint returned HTTP {status_code} from FNB"
-            )
-
-        ack = (
-            body.get("acknowledgementId")
-            or body.get("acknowledgement_id")
-            or body.get("correlationId")
-            or body.get("correlation_id")
-            or body.get("transferId")
-            or body.get("transfer_id")
-            or probe_id
-        )
-        body_hash = hashlib.sha256(
-            json.dumps(
-                body, sort_keys=True, separators=(",", ":"), default=str
-            ).encode()
-        ).hexdigest()
-        return {
-            "probeId": probe_id,
-            "endpoint": endpoint,
-            "acknowledgementId": str(ack),
-            "technicalStatus": "TECHNICAL_ACCEPTED",
-            "httpStatus": status_code,
-            "negativeAcknowledgement": status_code != 200,
-            "responseHash": body_hash,
-        }
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Poll payment status across the FNB surfaces (paymentExecution report
@@ -933,11 +865,7 @@ class FNBConnector(BankingRailConnector):
         result = self._http_get(
             f"{FNB_DOMESTIC_BASE}{path}", token=self._oauth_token or ""
         )
-        return (
-            result["body"]
-            if isinstance(result["body"], dict)
-            else {"raw": result["body"]}
-        )
+        return result["body"] if isinstance(result["body"], dict) else {"raw": result["body"]}
 
     def capture_slip(self, rail_payment_id: str) -> SlipCapture:
         """Capture payment receipt from FNB."""

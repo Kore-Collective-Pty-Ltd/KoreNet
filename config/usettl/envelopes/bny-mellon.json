@@ -29,8 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "bny-mellon-agent-node"
@@ -50,13 +49,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/bny-mellon.json",
-      "pairingId": "BAP-IRVTUS3N-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -75,11 +68,6 @@
       "pointer": "/members/12"
     },
     {
-      "ref": "config/usettl/pairing-manifests/bny-mellon.json",
-      "sha256": "931e6933d8394f564825a4d10c5becc5fb86467116edea2a659cad40aeaf7c8f",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-eastus.banks.json",
       "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
       "kind": "desired-state-bank-desk",
@@ -96,7 +84,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bny-mellon",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

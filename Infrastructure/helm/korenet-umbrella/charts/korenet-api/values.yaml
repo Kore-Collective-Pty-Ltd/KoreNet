@@ -28,6 +28,13 @@ vectorZuluCredentials:
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
   agentAuthSecretName: AGENT-AUTH-KEY
+fleetJwt:
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+  # Key Vault object name of the RSA PUBLIC key published by the jwt-issuance-service.
+  publicKeySecretName: jwt-rs256-public-key
 trueLayerCredentials:
   enabled: false
   useKeyVaultCsi: false

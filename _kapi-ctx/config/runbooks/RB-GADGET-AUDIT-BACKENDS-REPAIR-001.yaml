@@ -1,0 +1,85 @@
+runbookId: RB-GADGET-AUDIT-BACKENDS-REPAIR-001
+version: "1.1.0"
+status: CANDIDATE
+title: Fixed-target Gadget audit backend production repair
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GADGET-AUDIT-BACKENDS-REPAIR-001"
+contract:
+  registered: false
+  executable: false
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  durableNonceRequired: true
+  executionIntentRequired: true
+  movesMoney: false
+  setsCustomerVisible: false
+  readsOrExportsCredentialValues: false
+  changesTrustedApprovalAuthorities: false
+target:
+  namespace: default
+  deployments: [korenet-prime, omegaprime]
+  primeServiceAccount: korenet-deploy
+  omegaServiceAccount: azuresql-host-sa
+  keyVaultProjection: korenet-prime-runtime-keyvault
+  existingKeyVaultObject: fleet-copilot-prime-lick-hmac-key
+  serviceBusNamespace: korenet-servicebus
+  auditTopic: korenet-audit-events
+optionalPermissionRepair:
+  requiresExplicitSignedFlag: allowAuditSenderGrant
+  principalId: b884de8d-38bf-4beb-b2dd-a5b630fabbac
+  role: Azure Service Bus Data Sender
+  exactTopics: [korenet-audit-events, korenet-infrastructure-errors]
+  grantsReceiveOrFinancialExecution: false
+  grantsKeyVaultOrApprovalKeyAccess: false
+requiredParameters:
+  - primeImage
+  - omegaImage
+  - primeRollbackImage
+  - omegaRollbackImage
+  - expectedPrimeUid
+  - expectedOmegaUid
+  - expectedPrimeSpecSha256
+  - expectedOmegaSpecSha256
+  - artifactsSha256
+  - allowAuditSenderGrant
+  - executionIntentObject
+optionalParameters: [execute]
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_gadget_audit_backends_repair_001.py
+  enableFlag: RUNBOOK_ENABLE_GADGET_AUDIT_BACKEND_REPAIR
+  dependencies: [Scripts/rb_gadget_portal_rollout_001.py, Scripts/pnr_preflight_check.py]
+artifacts:
+  - services/korenet-prime/production-config.proposal.yaml
+  - services/korenet-prime/keyvault.proposal.yaml
+  - services/omegaprime/eventbus.proposal.yaml
+verification:
+  - existing executor get access to the named Key Vault projection and public authority registry
+  - read permission gaps require separate approval; this runbook never changes executor RBAC
+  - signed full-spec hashes and resource UIDs
+  - owned Ready pod immutable rollback digest attestation
+  - existing service-account client IDs unchanged
+  - exact artifact fingerprints and per-agent Key Vault object
+  - server dry-run admission permits only approved Kubernetes probe defaults
+  - explicit separate audit sender grant intent
+  - PNR rechecked before each state-changing operation
+  - CAS tests for UID, resourceVersion and full spec
+  - replicas, observed generation and full proposed specs
+  - real durable database and Service Bus /readyz responses
+rollback:
+  restoreOnlyOwnedDeploymentSpecs: true
+  immutableReadyPodAttestedImages: true
+  refuseConcurrentChanges: true
+  respectKillSwitch: true
+  retainNewProvidersAndAuditGrantsForExplicitReconciliation: true
+forbiddenMutations:
+  - gadgetIngress
+  - dns
+  - personalApprovalKeys
+  - authorityRegistry
+  - executorOwnPrivileges
+  - bankInstructions
+  - financialState

@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "charles-schwab-ny-agent-node"
@@ -49,13 +49,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/charles-schwab.json",
-      "pairingId": "BAP-CSCHUS6S-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -74,11 +68,6 @@
       "pointer": "/members/20"
     },
     {
-      "ref": "config/usettl/pairing-manifests/charles-schwab.json",
-      "sha256": "629f35ed75e3672380bfc8b9a71fdd0f5610d11aafd45342a32250f9e5692f9b",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
       "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
       "kind": "desired-state-bank-desk",
@@ -95,7 +84,7 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "charles-schwab",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",

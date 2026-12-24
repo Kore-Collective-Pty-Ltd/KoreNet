@@ -248,7 +248,7 @@ namespace KoreNet.API.Controllers
                 failClosed,
                 auditTopic = "quest-decision-log",
                 auditSubscription = "audit-consumer",
-                serviceBusNamespace = "korenet-servicebus-premium",
+                serviceBusNamespace = "korenet-servicebus",
                 health = healthReport,
                 agentSummary = agents,
                 timestamp = DateTime.UtcNow

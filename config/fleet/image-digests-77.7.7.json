@@ -4485,8 +4485,1527 @@
     }
   },
   "mcp/runbook-executor": {
-    "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
-    "tag": "7.7.7-genesis.12",
-    "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
+   "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+   "tag": "7.7.7-genesis.12",
+   "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
+  },
+  "mcp/sentinel": {
+   "digest": "sha256:93fb1b3a8321b0316c72bb4333a6fa614ff8c7b8c5b50bdce535cd80ab922b5f",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "mcp/sentinel-monitor": {
+   "digest": "sha256:3cb43d0f594a15ba5a6019deb6ee8ca226e40e927e5cb37b0d2a1fea56373bb1",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "mcp/servicebus": {
+   "digest": "sha256:32259645d14dcf43ec74aebe3c9527160503b727a2ee4cfd8bfa81f3a23edcce",
+   "tag": "77.7.7",
+   "resolvedFrom": "a4549c14ef480f33eb2382ed1646e1b35e488d6f"
+  },
+  "mcp/settlement-server": {
+   "digest": "sha256:732e15a10f84e02e93c1c5697148c9f2acf4e01f4e1a2e3973a2bca539b51f8a",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260715-showerr-fix"
+  },
+  "mcp/simulation": {
+   "digest": "sha256:5ddc2909b96f26afdc5f28381132673572fbe35451a922a1361cee61e551f087",
+   "tag": "77.7.7",
+   "resolvedFrom": "756fa78621599fb3252f4ae9e176d6ef7c01321b"
+  },
+  "mcp/skills": {
+   "digest": "sha256:8ca24f12891e5e3bfbea372f1bf727a2d913e5973ee48beb496c42eac098ecaa",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0"
+  },
+  "mcp/sovereign-signing": {
+   "digest": "sha256:c4de527011ce5e215af57f72fdf37a9b8f75b00d5330ab84bd82bdf9c8cfeea9",
+   "tag": "77.7.7",
+   "resolvedFrom": "43fed4c15fee3579dd39db14e89718cb20f693ed"
+  },
+  "mcp/stablecoin": {
+   "digest": "sha256:42970ac0bbee1d44d1c4aeaef573768fd7bb8ca389dc5ac711d6a8cc316b5e44",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "mcp/suite-products": {
+   "digest": "sha256:167dea95c1293939f4abe27f8a1b33904a1ee221f205777127d685b0ea8d99ff",
+   "tag": "77.7.7",
+   "resolvedFrom": "a4549c14ef480f33eb2382ed1646e1b35e488d6f"
+  },
+  "mcp/testing": {
+   "digest": "sha256:1bd44b4914e5e6a90ac4f858e2ada88d9dc8b98e445cfef7dfda2e6fc3f0850e",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0"
+  },
+  "mcp/treasury-ops": {
+   "digest": "sha256:d4851ec18229e724c17b5d1fbd5359a2a99b96c5e4f93c84f44fd4045109c12d",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "mcp/ull": {
+   "digest": "sha256:b4960d3cd93d55e93b55cc1d39e2ea88bd1c31856b2a9f83a905489fc83e56e2",
+   "tag": "77.7.7",
+   "resolvedFrom": "777"
+  },
+  "mcp/vectormesh": {
+   "digest": "sha256:e881b0834822141f59ee523a00e56fab1cd28492330f0160c82464c78107ca2c",
+   "tag": "77.7.7",
+   "resolvedFrom": "43fed4c15fee3579dd39db14e89718cb20f693ed"
+  },
+  "mcp/verification": {
+   "digest": "sha256:f7e45dc5bbab2d1be0f795e300234b46cce4f20bf83c26b739d915356a2e0aa2",
+   "tag": "77.7.7",
+   "resolvedFrom": "a4549c14ef480f33eb2382ed1646e1b35e488d6f"
+  },
+  "mcp/workiq-copilot": {
+   "digest": "sha256:295f210e8bdfda60e56948be9f38a5395d8cc9cde96ea6069e24e2902f398cdf",
+   "tag": "77.7.7",
+   "resolvedFrom": "332b05108e73babf486447855deafe0a7645ca8c"
+  },
+  "mcp/workiq-onedrive": {
+   "digest": "sha256:56bf2687b52ee516bf9650b4b4cfcfa1f985771902aad617f808f6dba0594f31",
+   "tag": "77.7.7",
+   "resolvedFrom": "332b05108e73babf486447855deafe0a7645ca8c"
+  },
+  "mcp/workiq-sharepoint": {
+   "digest": "sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b",
+   "tag": "77.7.7",
+   "resolvedFrom": "332b05108e73babf486447855deafe0a7645ca8c"
+  },
+  "mcp/workiq-teams": {
+   "digest": "sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8",
+   "tag": "77.7.7",
+   "resolvedFrom": "332b05108e73babf486447855deafe0a7645ca8c"
+  },
+  "messagingrail-adapters": {
+   "digest": "sha256:5d8bb29ccc4eb962e199b71c9a94392a0250386d6b58a8606c6a5c1caaeaee82",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260429-live1"
+  },
+  "microsoftfabric-integration": {
+   "digest": "sha256:776184a01e7dd778698e85cc79bf140b4ea50f0aad779f0ddbf41e50850967cd",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "migration-runner": {
+   "digest": "sha256:26c0327e98ceb0772b94eef2b0c516cd6d3ca787bd6faa77723dbe776b67e850",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "migration-runner-infra": {
+   "digest": "sha256:c8e5a1172f4df57e18eaba0fafc3cf577bacaa986ca4dcf0946f94a24e3bd345",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "mlg-anomaly-hunt": {
+   "digest": "sha256:e049765a49a4766d2d0b1fe6b4f85dd3cf66bce213e68a46b5036cf224d7ef70",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "module-registry": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "moneysupply": {
+   "digest": "sha256:4b17aa9c46dd1e396c1b0431deb7faffad79913291d0ceaa7dee30cb9597dcd1",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "monitoring": {
+   "digest": "sha256:daed4867150a8d037a83e3e7a669beff3f79c5ece9e8769f572fe2dddcb56264",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "morrison": {
+   "digest": "sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "morrisonbank": {
+   "digest": "sha256:2e8c9e619c186fa613ddadd598de22b22ad5a31fa9ab612772a9ec98954d851f",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "msteams-notification": {
+   "digest": "sha256:7c6bd32a2f41a3fdc7cee2571e5520e35bcb5c97c66292369552bc150a121184",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "mt910-force-api": {
+   "digest": "sha256:4faf1f8da1b962e92040a22b6dc9beb759af11812f6ca9b8f5d00d24a7f5fcdc",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "network-token-service": {
+   "digest": "sha256:19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "nomfc-community": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "nostro-fx-monitor": {
+   "digest": "sha256:465266a231fa93670e8ae8b77b8772d6e3e9aa59f72b755c18a8d7122264fb97",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "nostro-stuck-retry": {
+   "digest": "sha256:bce2befcf5c82cee875717028a6b34451c0d1b800a2168c0ca5b8d2f7f121366",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "nvidiaaifoundry-integration": {
+   "digest": "sha256:f68a4002959ca1e2bad6bd212ff77e7410d778d2cda2794096c56848931bce14",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "omega10-autonomous-software-factory": {
+   "digest": "sha256:a9cfc48dce5881bbe9b8038e72f83e8887097002f0302876c670af7f53cebe28",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega10-collective-intelligence": {
+   "digest": "sha256:1d4141a1d8659cbdcf56c0873ba3313ad1e8414e59651131b3800a6a05d3b95b",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega10-compliance-mesh": {
+   "digest": "sha256:ff73da78d7cf658e4175230078c0de3710c17b8ddca0d4740bf1e7c1caea81f4",
+   "tag": "77.7.7",
+   "resolvedFrom": "777"
+  },
+  "omega10-enterprise-knowledge-graph": {
+   "digest": "sha256:e3ce283595f0ca28bc3804170a6ec0d72600a961035eb9312e093d684d1f3e46",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega10-self-healing": {
+   "digest": "sha256:c9750b62038c0733f50f1067662bd41262be87f6f687de243c4739c647742ae4",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega10-settlement-intelligence": {
+   "digest": "sha256:5903109d807e3fb9fb54d6788b8f187ccd7da11d4a175e4664f69bc7edba3a08",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega10-treasury-os": {
+   "digest": "sha256:2302b3db635a7921391d135f613196d05607decbfa09bb760921b7a8a34417dd",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260806-68fd319"
+  },
+  "omega20-access-intelligence": {
+   "digest": "sha256:e90f9aff03c7cd949936a11c65af9e067f6b22d4cb39d3c8bdab6b4a8a4de259",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-api-contract-intelligence": {
+   "digest": "sha256:cedf414216b2c53ebcf0f7c1606b708169e739c77638cd6817bbb5fc9ba648d6",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-capacity-intelligence": {
+   "digest": "sha256:786c6241cf9c8fd754d7f0597f378fb643470e2e9c7ff6945cda37215350a61f",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-carbon-intelligence": {
+   "digest": "sha256:57a04da3130b794ca2c2d66e7a168802e033fa95824d490d0f85b64acee559c8",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-config-drift-intelligence": {
+   "digest": "sha256:8a1e0b12ee8e234fed7c83b84c35e4f03aed321c459a065730ca9f1c172cf09f",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-data-quality-intelligence": {
+   "digest": "sha256:5e3acd131edc98d9d76f8a980f2595fe4495d76ff0d7a0b824f7b49ac1c58015",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-dr-intelligence": {
+   "digest": "sha256:3f1799f612cb367162c631204e95616e4c66b9db4a57fac1e057c506375073d6",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-finops-intelligence": {
+   "digest": "sha256:573f1352ddd3dfed0a5ce5897777fc907e346bc539da08f8dc6055e28699a4ea",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-incident-pattern-intelligence": {
+   "digest": "sha256:f39d01be4ab532cf9ddf9ca7fe136499e2e17e6479d7baa591c360625ba7de9a",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-lineage-intelligence": {
+   "digest": "sha256:7b4af70629eb55d0a6c2e66dec636fa58f07b79a78e6ba5f78f18156204b4619",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-network-intelligence": {
+   "digest": "sha256:3b28ff78aa385ccc3e76584387bd567d530ef2f02c6f4ccbbb641249d9cfd7ba",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-obs-coverage-intelligence": {
+   "digest": "sha256:18e126ade042202bc5357af452584a2221ef91168a5629ddfeae1fda88536071",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "omega20-release-intelligence": {
+   "digest": "sha256:7f1e96756e61915f3106edb1fb3fe1d227a51b3ec1d940c32ba7bc5fd6015f28",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-residency-intelligence": {
+   "digest": "sha256:b15d10c4324ae89d37da5d2cc82dc5dddbf88c210eb82a7dab79da588ecaa53b",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-resilience-intelligence": {
+   "digest": "sha256:1405c70338951e5163b4a72f51138479b9d2eca96b3590fef881802efd12a139",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-secrets-intelligence": {
+   "digest": "sha256:3cbd80af49d87cc99fadef2390339a49151c6f2d328a53407eec961ba8ee3200",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-slo-intelligence": {
+   "digest": "sha256:8d3ef6a6b2741ee3e1698259519c43f7829a9edc413410d676b4b27eeb7b8df8",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-supplychain-intelligence": {
+   "digest": "sha256:69441251f15cc331b22295e7e8416cf67d994617d52731b1a9848912cb591a19",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-treasury-efficiency-intelligence": {
+   "digest": "sha256:c4dddc852faf9928236b04e11b4effdaf48cf9668eac7ef86c3f843d64af457d",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega20-vendor-intelligence": {
+   "digest": "sha256:6d877772912257369a6dbf1ef8fa45b1a7626b258f0b116c3b5246c92d7956ed",
+   "tag": "77.7.7",
+   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+  },
+  "omega30-aml-intelligence": {
+   "digest": "sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-counterparty-intelligence": {
+   "digest": "sha256:d4b01665cf1029400ead7242d6a25cc88feca9af17c2145cfd28a3347d826417",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-fraud-intelligence": {
+   "digest": "sha256:e4cf302b168e55e8ec3b1ca9e4a71a764ac5c368157961f004e7c74274088b31",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-kyc-intelligence": {
+   "digest": "sha256:cdf88741f81779eda4458b62f6d92868ee434da02657e1721b25f3ab502c8554",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-liquidity-intelligence": {
+   "digest": "sha256:a9b473ced3c46668f759651c7405d93b299b43997e98d7f17c45ee549bdfcdb5",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-recon-intelligence": {
+   "digest": "sha256:f63f27486ab3e9775c6f46c317b9c5489f996a1aa47f231151ed9f9d8fd3152b",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-regreporting-intelligence": {
+   "digest": "sha256:f02d87f8733a537b0141120e40446d7c9aedb5519f33ce27780dd2010fc23e1e",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-sanctions-intelligence": {
+   "digest": "sha256:cf3b597b7446fc73e0bf85a4a42837ebf7f99ecbedef16a1dfe3b1a285ed6ee3",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-settlement-risk-intelligence": {
+   "digest": "sha256:bcdc0718a703575887ca87c310d9d375ad7d5390afd23bc3555385a79c1de260",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega30-surveillance-intelligence": {
+   "digest": "sha256:920456287f89e589c2afbbe10baebe5fd7e1994c0a5fd8cbbe6452aa8da9cfd2",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega40-corridor-intelligence": {
+   "digest": "sha256:31ee876a8c4d2d27b73637a4a679156816bee7bc26a746346f8d94d301c87716",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "omega777-api": {
+   "digest": "sha256:34602d05563f5e95e856c40c7768f96652fd4ed9a6343a92c0d6aa12b89356ba",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "omegaomega-korenet-portal": {
+   "digest": "sha256:8e9580a97d40be057ab49f404721518c128435f51b2dd6d5839d3b09808e488e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "omnibridge": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "omniview": {
+   "digest": "sha256:241115a3e79e5c490f57b7a06ec1bae577a9b71614ce12f90ba54082b88d884e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "omniview-krpt-listener": {
+   "digest": "sha256:d6a2ad665f307e567661c510fa5ab6f1e82b5e6ff45c54269fe901e5464d751c",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "onboarding-portal": {
+   "digest": "sha256:ed876287fde471895ba244d8529ecb9d73eb17df22dc46ebfad81f633d7cc89e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "one-dashboard": {
+   "digest": "sha256:d1e772d131325af13a1d4eb8636848729cfe064add8ffbb5311edfa54bd2bbc5",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "one-korenet": {
+   "digest": "sha256:e6e4f0102322988965835e694bce50289d1f1c7625d1954ce81537d034a7d5a5",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "onofframp": {
+   "digest": "sha256:6f86fbe8b1d782d3c34d1e0b1c7ec002e625a687093c15b7af10c83ac6d06e4a",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "optimization-engine": {
+   "digest": "sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "orchestration": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "orchestration-service": {
+   "digest": "sha256:16f5b055c6d00d8887c8b56a0a16a0de817da30cfdaa1fa777928d6942f896dd",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "overdraft-dashboard": {
+   "digest": "sha256:b71afb688e1f80cbb4a532f99f643b58476bea6c9322ad178b5d80c80c595278",
+   "tag": "77.7.7",
+   "resolvedFrom": "live-20260726b"
+  },
+  "payblockx": {
+   "digest": "sha256:e7873d2a52392fb255f01c9daf15876cd30faf7cabde8213254e7368af293a17",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "paylocksx": {
+   "digest": "sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "paylockx": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "paylockx-frontend": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "payment-confirmation-reconciler": {
+   "digest": "sha256:86c23ba4059a141da3db70b214ffdc3f66ae4a55afe73a605bf90081a764bdbb",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "payment-diagnostics": {
+   "digest": "sha256:1cd732ff67e1f591f46f9640f14fd313f4de5744b3029c6391fdfe44f94a1605",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "payment-reconciliation": {
+   "digest": "sha256:f36a5cbca9ad76c0bb612d6608d604b22319081e7340038afc714e4c1b9f6e1c",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "paymentdiagnostics": {
+   "digest": "sha256:0bcfad8a6a389c671921df357a8fbfe19ddff0d016d8d4659fe72b72d09fa8f2",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "paymentreconciliation": {
+   "digest": "sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "payments": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "paystack": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "physical-storage-network": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "platform/korenet-platform": {
+   "digest": "sha256:8647abfb285bd2134b35e22c0887c73e741cf67f294800ecaa269f550d79c251",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260811-00165eb360"
+  },
+  "playbook-service": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "prometheus": {
+   "digest": "sha256:53a3a49d27affbef68e991266533f13cd15f299e32c374f7c26613027f64a9ba",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "quantum-handshake": {
+   "digest": "sha256:37fc8bac47a6319e4f38b65cf25d4d26704cdfa7477b30a2e861309223003aed",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "quantum-sovereign-launcher": {
+   "digest": "sha256:3b0531bd0e78d2c45bdb8ade8f8cd6319937a1d9869ceaa8384ded6190916482",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.8"
+  },
+  "rail-maturity-scoring": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "rails-provisioning": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "razorpay": {
+   "digest": "sha256:54fc0164bc7831aa4f16ec400db45bb73664e500e6006f63528d7f0324339841",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "reconciliation-cron": {
+   "digest": "sha256:e4db67eab8d1d019d051e63a589a2170a271b39243ae4e6aeab13cc5cd5457dd",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "reliability-service": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "rememberme": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "reporting-platform": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "revolut": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "risk-engine": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "rrr": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sahara": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "satellite-feed": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "satellite-network": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "satellite-verification": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "satellitemesh": {
+   "digest": "sha256:c12c7a46b4750773a9a663b481ab7e1f8252871bbae68a8bf3fb5e2a4b8849cf",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260429-live1"
+  },
+  "search-events": {
+   "digest": "sha256:d0341579c7b6e2e5be890a6bb13155955961f4a311e20a58980ed41380b17b4a",
+   "tag": "77.7.7",
+   "resolvedFrom": "41666541e823bfc1baaf56500cdc8466098f3947"
+  },
+  "security-enforcement": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel": {
+   "digest": "sha256:56e9577239b94349869d4cd3e998ce5224449c440fc9130332d9543fbfff6841",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-chat": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-dashboard": {
+   "digest": "sha256:3f03fbaab82adc1d6420e78747b8bac00d89673c0e7b123a5bf2a80919808d1e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-enforce": {
+   "digest": "sha256:028ae76f34611c22cf739c4b323767539c0fcfc1d8d91d72fcf40dbc6059abde",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-inbound-worker": {
+   "digest": "sha256:a33d1c1932dbfb7cfa7d61f41e945d699e17c03acede6449a7f4ab44377ec426",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-krpt-api": {
+   "digest": "sha256:f1f3a507784f59d82bfa2a80fb27c58b3b17a8852477f175f3718970c90bbd2b",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-ledger-finality": {
+   "digest": "sha256:d3b80c58e09803a28fca9ca6572f1665b914d83f2c1753a818bc19918cd48050",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-live-monitor": {
+   "digest": "sha256:4f521e7deb29a978006e564fbfea2e16579313d9b03578b0ce0b0a5c8b7fbe0d",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-module": {
+   "digest": "sha256:bee3c1d66be424932f3f5a994fad2a2f66c9bac18dfdfbab7ab23fc909054172",
+   "tag": "77.7.8-sqlcutover",
+   "resolvedFrom": "main rebuild (dfa0e): SQL Server cutover; SentinelDb/KORENET_SQL_CONNECTION_STRING now resolve SqlClient strings"
+  },
+  "sentinel-omniview": {
+   "digest": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-persona": {
+   "digest": "sha256:ea4fa01d12404bdca6ebcb99151924c1b7a9aaceebbfb8c5a1279580b6532726",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-web": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel/orchestration": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinelcli": {
+   "digest": "sha256:6767517962db7262f0b1f32842ee449ac7370f269182df9025b87a694aa97188",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "settlement": {
+   "digest": "sha256:d83d18ea1d7321774f2289284c56701f2cc845b15529465f6a3654e04959416c",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260429-live1"
+  },
+  "settlement-authority": {
+   "digest": "sha256:a5f80f77ff53c36686afd9ad434973f747e41fa48975384f2db28ca0de567946",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "settlement-clearing": {
+   "digest": "sha256:fad203514e05bdfd1e95231d760cc32d7e7850572d137d8464dbcb08eb7d99b2",
+   "tag": "77.7.7",
+   "resolvedFrom": "pinned-inuse-protect"
+  },
+  "settlement-observability": {
+   "digest": "sha256:2371284acce36c693c42df29fb6b7b100d83861f2375b718e4770fb3531139f0",
+   "tag": "77.7.7",
+   "resolvedFrom": "77.7.1"
+  },
+  "settlements-dashboard": {
+   "digest": "sha256:5cf4c372aba44812cf5b57b618e33f972da0a2b5dd06a7676c2296f58fbfc618",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "shadow-balancing": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "signalr-integration": {
+   "digest": "sha256:8849b2b5da25f0c9df714cb5c38615d09008e5f8f375c0d9460105f88c794d4c",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "skr-issuance": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "smart-contracts": {
+   "digest": "sha256:75161268d831b411c139b385d043e49cab9038ef7f41c382251d44f8b2d854ff",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "smartcity": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "smartcontracts": {
+   "digest": "sha256:b9b429a9d842e4545521787dc537f63f7ea2181b3f3990554bceb60dd2d00a59",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sniffsniff": {
+   "digest": "sha256:88ec8c535f215f0b5d1f510bef930b686831fdd0daeadbde9d73c8fe220e0851",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sovereign-core": {
+   "digest": "sha256:7cacc07f685b1a56f7afe174baf01e6abd7e2f3cff4ada51e08846093a2588ef",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sovereignbridge": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sovereignglobal-module": {
+   "digest": "sha256:b052c7200afa35b8ae7824aeab941420a787402e5569fbd5260b771d8021444b",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "spot-commodity-exchange": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sre-monitoring": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "stablecoin": {
+   "digest": "sha256:267feaa7f686d2570c1ab2ef25929ffe46e02cba01e18f0e2f28844208dc6ff8",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "stripe-webhook-injector": {
+   "digest": "sha256:c3312739997092a1610f86808963a97f4f410ac381051cc6e10625af86229338",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "stripehook": {
+   "digest": "sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "superadmin-dashboard": {
+   "digest": "sha256:4266769a0dd26c95233239caee91ee4cbf9bf21e2e2e29c570b126c3367342a9",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sustainable-gold": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "swift-dashboard": {
+   "digest": "sha256:bef4d336df99bc7290782c348f72ad2d96aa9738049b84a47c35e655c8bec449",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "swift-gateway": {
+   "digest": "sha256:4e838e969f381f0bf17ac06648be18c0ccad699314ad0c4453d337b7546c3cd3",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "tenant-identity": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "tenant-platform": {
+   "digest": "sha256:7bfde38aa43243c360174b36e8f4794319881b564caab7fb531400cad80a02b9",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0"
+  },
+  "tenant-provisioning": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "threat-defense": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "togglemanagement": {
+   "digest": "sha256:701c47cee0b10e1c16e2026e0d39bb9b1f6c1720032405e5f60a305e1ca94d49",
+   "tag": "77.7.7",
+   "resolvedFrom": "20260429-live1"
+  },
+  "tokenization": {
+   "digest": "sha256:eebf05ed20f38b6f0083536a7725cadd1aa2f4c11cc43f666d90b4409835a0a8",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "treasury": {
+   "digest": "sha256:5e8bbc06adb68522fe14afbd54dc645c75a2b30118192c0190a977358ad1a64d",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "treasury-assert": {
+   "digest": "sha256:a3f7813f217041913c5eda1f8d5b805b00ecbe9c86e3450ffcea6fb12fc6e968",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "treasury-dashboard": {
+   "digest": "sha256:54190e302c0cf86d79d590bc5194d4b6878cd291c214d0756e9850fcf6306d21",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "treasury-dashboard-build": {
+   "digest": "sha256:0cebba7b625e756592f87af0feac3a538ccfa29673bdcbe236e986cc4728b4e4",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "treaty-module": {
+   "digest": "sha256:2047ef5ca881ec9531d63faf2b52ec8cfa245c45e4a329c1a41444d7cd25c42e",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "ual": {
+   "digest": "sha256:6c824d86d469abd938d249b0a340bbc2af5a8bd294742704586d18a95085d1f2",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ubi-module": {
+   "digest": "sha256:3c2bca4b06d0fd45f3f5e10ba2a58f70b630127f7a63720c2f378696e62632bb",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "ucc": {
+   "digest": "sha256:549dda9c3b65dcd10b0f568a4b3b8cb17dbc810620c1103efec5037c31a2d8f2",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ufg": {
+   "digest": "sha256:91600c95f864752acc52e010a5aa4998ba3c5a96bf59e2db50a23777756bd009",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ull": {
+   "digest": "sha256:b436541c1b56322fb2abf9e629d5f7aac2169a64d149372ef66227e7b38fc093",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ull-module": {
+   "digest": "sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "uma": {
+   "digest": "sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "umbrella-api": {
+   "digest": "sha256:482084977ce2baec257916c4028cdffc1de9552eda7daa6b9375fae14ae8a420",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "umbrella-dashboard": {
+   "digest": "sha256:263ad8c9c0deb14a0a7c6add1ea1271e72ad4129deb53e4285c3b7b4aed855f9",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "umbrella-evidence-worker": {
+   "digest": "sha256:2263c3b8a5d5bd003c66cd910a4c3ef437142f94d0a9a69426f9c73383187c5a",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "umbrella-pdf-renderer": {
+   "digest": "sha256:852132bac9bdf08d5edf11931e77cb8a7b34b6c1f23b4d5242b179d4bef9b495",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "umbrella-snapshotter": {
+   "digest": "sha256:79784766844f6707e49cc15146682dee3a127e4a7aa36016b73968aaff9c3023",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-bridges": {
+   "digest": "sha256:180eb58edb1c1269be231c21c42e9ec0fdf23505b7bc91f893adbd202a81dceb",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-core": {
+   "digest": "sha256:461dc00f2264c42bebd6bff4c80eb1920a677cce306f76afddba7f9824b25469",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-settlement": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "uv": {
+   "digest": "sha256:4ec0fb89538943aecafe38f7c2298f910e5f3be9bef2fe3c652df7c7e99ae412",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "vale": {
+   "digest": "sha256:3e5744475f669e3812671b63a8f367b8a0fff853b807037c2a0d1114d518f646",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "validation": {
+   "digest": "sha256:3aab0328a948c63d4c45ca33640733e8790448ddfce3dc490ae9befb30e0b4b3",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "validation-gate": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "validator": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "vault-dashboard": {
+   "digest": "sha256:612a167b2f97816e37fdd185edfd92f00194bd0f6975e7fc7fff5c8d42d2c525",
+   "tag": "77.7.7",
+   "resolvedFrom": "apex-20260717-2"
+  },
+  "verification-portal": {
+   "digest": "sha256:fc1b16c054cd087211e226cf50279d338306568f23a4fb25522868185878b950",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "verify": {
+   "digest": "sha256:9f7eb8d076315a5d62341bb4e625fa3e654bf21963728de86a7f14a695091f7d",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "vip-portal-frontend": {
+   "digest": "sha256:11d0b9f5e8ce2d5e2c08967578cec4164d9080bc64bc40b2d2084fe6ce10ef2c",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "watchdog": {
+   "digest": "sha256:92125ac9a108efca0798900c49044e02cfe45e5cf7887f2272951a309a4119ac",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "watchtower-dashboard": {
+   "digest": "sha256:d918b70b7b2cce50ff4f104337540adf6d537533031f35444368d47b3ef058ca",
+   "tag": "77.7.7",
+   "resolvedFrom": "77.7.6"
+  },
+  "wise": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "wise-portal": {
+   "digest": "sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2",
+   "tag": "77.7.7",
+   "resolvedFrom": "apex-20260717-2"
+  },
+  "workflow-job": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "cross-module-orchestrator": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ai-personas": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "bank-ledger-puller": {
+   "digest": "sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.14"
+  },
+  "korebtc-node": {
+   "digest": "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4",
+   "tag": "77.7.7",
+   "resolvedFrom": "27.0-1.0.3-reproducible"
+  },
+  "kore-jpm-liquidity-turbine": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-escrow": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-bitcoinservice": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korechain": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "fnb-agent-node": {
+   "digest": "sha256:798556593b8fa63b7d5e159a77d066bba9ae0924662f4acc7254348d64f36427",
+   "tag": "77.7.7",
+   "resolvedFrom": "1.0.0-20260922-9def2cf"
+  },
+  "korechain.validators": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-cardtokenvault": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "controlcenter": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "cardcorrespondence": {
+   "digest": "sha256:78176c1f123c8152ad196d3edbe8cc14fc078dd11b5343d22bc747dd78a90fe5",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-globalmesh": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "e2e-monitor": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "kore-security": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-cardprocessor": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-kcsa": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-koretunnel": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korecardgateway": {
+   "digest": "sha256:c8c21c75d83497a0d20a95aea8adda02b559f785513b31deb00684db5be2a226",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-sa-payment-visibility": {
+   "digest": "sha256:ebb976cd99376fe1092dd07c218075cce2160c83b8e3cd908c0473d5914e2443",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-ucc": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/cardportal": {
+   "digest": "sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-onofframp": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/exchange-dashboard": {
+   "digest": "sha256:91c96816590aa4dd2b3235c389e98ef0d978ed241a1a5b1d11ffd5a6f98d58a5",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/bank-dashboard": {
+   "digest": "sha256:2b53d6585d94ff1084b67a01f95e60edc89ff3a99eaa8bfad0068ae90f8e064f",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-tokenization": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet-korevaultdao": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/compliance-dashboard": {
+   "digest": "sha256:6b3ba196a7d0daff5e105d33f1561895850326fb10337304ddb5133c3c814042",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/crypto": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/governance-dashboard": {
+   "digest": "sha256:c6a2162b36b47d37fc492d25ae36979345b44d83e5043eda4305b97b23a89775",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/dex-dashboard": {
+   "digest": "sha256:378fa8c41d8778e258ccbfaa61ca01694d337f20aeb158ebe5a1f73a1a8196fe",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/korenet-api": {
+   "digest": "sha256:ba57235f2592cff47e065ad8a02922eaca6ce9741c96bd3834710fa608c332c0",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/koreai-integration": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/fabric-ledger-api": {
+   "digest": "sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b",
+   "tag": "77.7.7",
+   "resolvedFrom": "123d3338c62a849f3b804484fb487849f04a8f6b"
+  },
+  "korenet/korequantum": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/korechain-broadcaster": {
+   "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7",
+   "tag": "77.7.7",
+   "resolvedFrom": "livefix-20260507-fix1"
+  },
+  "korenet/kors-golive": {
+   "digest": "sha256:c10c74b4eab5771eb4418d995ee07ebfd7eb628007b121b359de4930f8da714e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/moneysupply": {
+   "digest": "sha256:dd2532a345d139af5abbbcf25d046b2100f47c0c3156a4ddb697d75953734a2c",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "korenet/ledger-dashboard": {
+   "digest": "sha256:5aa2aa1d2b8f0506ef567348a55e1e96f758a2ea9049ecd9ce1f227ca7e1294b",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/sentinel-dashboard": {
+   "digest": "sha256:97f29e8413d08d1a79c67f6a9fc17771a9607e6627db01816d2cca2ae75922cb",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/ledger-layers": {
+   "digest": "sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/settlements-dashboard": {
+   "digest": "sha256:4c9a8e1d0e341dd37a37c9763216a36f350b4722ac8209b20d3c3ff351763a17",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korenet/one-dashboard": {
+   "digest": "sha256:501bf86ff44b92c852f79d11427bafb74d5af2944ae7c221e73164772e464cf4",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "lick-autofix": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "korepulse-analytics": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ledger-monitor": {
+   "digest": "sha256:4731a1f739a9b9f82053c6d45dc5916975139d6ed50db028f1637c04f858a1cd",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "mcp-vectormesh-server": {
+   "digest": "sha256:ffb475837bbbb8a6be4a52570a669d39a080cc22086bee53eae6ceb600735c96",
+   "tag": "77.7.7",
+   "resolvedFrom": "777"
+  },
+  "korenet/ncd-portal": {
+   "digest": "sha256:17d385b13b570966807b5d0ab21eaf2df170af9e67778ee80cf4eb3b62c56d38",
+   "tag": "77.7.7",
+   "resolvedFrom": "6915c3d908b04366ff9cb7e73bffc0a948b24e4e"
+  },
+  "mcp/korenet": {
+   "digest": "sha256:2bf67925eb731ca8366f3b500f058ab4043bae8e5532a972785efa8b43b54fd1",
+   "tag": "77.7.7",
+   "resolvedFrom": "latest"
+  },
+  "mcp/control-plane": {
+   "digest": "sha256:44c7eb1f472e21faca4fd06418f2a0a3c7eb0a0acc900076650474c3859304ad",
+   "tag": "77.7.7",
+   "resolvedFrom": "mcp-session-fix-20260528210504"
+  },
+  "mcp/atomic-settlement": {
+   "digest": "sha256:dcd4de7688a48367168d232779dc91fdf815a67bfa3eab5cda786d27e6c1b731",
+   "tag": "77.7.7",
+   "resolvedFrom": "mcp-session-fix-20260528210504"
+  },
+  "multiversal-orchestrator": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "quest": {
+   "digest": "sha256:caea22c6c3c2996e5940cd43de7f15b439c86b160510ca1f85ae654e83b70ffe",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "mcp/settlement": {
+   "digest": "sha256:69ebbded5a720603f02054444283a7369972e57da8959369fc1074e450249118",
+   "tag": "77.7.7",
+   "resolvedFrom": "mtls-20260623"
+  },
+  "omniversal-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "ncd-portal": {
+   "digest": "sha256:26ecde9452be3e0562a1fee8022111c736a17fc1ddffd4e392a81745edd093d1",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-worker": {
+   "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "rtgs-connector": {
+   "digest": "sha256:00789d914b650a8fa0d8994b34134d516d94f9fcb960f372b6023e853c69a7ae",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-forceclear-service": {
+   "digest": "sha256:4222d4407b26e00cf375b39d2d959ea26e03e756b1727bcfa1fa3aa3662d32fe",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "orchestrator": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "nostro-reconcile": {
+   "digest": "sha256:dbbda5c25e583962665fc152eedcc149cf45c793d27c01ec923408a186ce0ff8",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "sentinel-forceclear-engine": {
+   "digest": "sha256:e18ccdf634651a8f80883a27c30bc19d42bc9516700f2d4422336e93acf25062",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "supersonic-injector": {
+   "digest": "sha256:df37c28d4d38cf3c55b45d631aead54a050a5a956e0aac206424119f23d20d2c",
+   "tag": "77.7.7",
+   "resolvedFrom": "7.7.7"
+  },
+  "sentinelwebapi": {
+   "digest": "sha256:929b9b599f019904be6af290cd591e1718b67cb01183d7976561271e6a9dfe0c",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-digital-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-blockchain-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-vale-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-validator": {
+   "digest": "sha256:422b14db7215f5506875345b079ba8b414867f19a22d156ffcc89cbe6abc8963",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "v13api": {
+   "digest": "sha256:4505b5ec3ab08280ab0c4a273b45d2ebdf5dd4946a06e132e907e90c7a3a6c60",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-sovereign-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-node": {
+   "digest": "sha256:497fa818920f0d42fbd9546a0cca788641c7a16762405d66b22673fcc8882c5b",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
+  },
+  "universal-fiat-bridge": {
+   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "tag": "77.7.7",
+   "resolvedFrom": "existing-77.7.7"
   }
+ },
+ "blocked": {
+  "bridge": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "card": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "correspondent-api": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "fabric": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/activation": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/agent-heartbeat": {
+   "error": "ERROR: 2026-09-24 11:52:40.466680 Error: repository \"korenet/agent-heartbeat\" is not found. Correlation ID: 3045f942-4e70-4a23-9b62-88ef61c7e86d.",
+   "status": "BLOCKED"
+  },
+  "korenet/benjii": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/benjii-controlplane": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/controlcenter-backend": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/escrow-worker": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/invisible-hand": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/kore-validator": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/livinci-model-trainer": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/livinci-orchestrator": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/mesh": {
+   "error": "ERROR: 2026-09-24 11:56:16.490554 Error: repository \"korenet/mesh\" is not found. Correlation ID: 9a0872e7-4107-47cd-8cfa-5283130e30e3.",
+   "status": "BLOCKED"
+  },
+  "korenet/message-persister": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/posting": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/quest": {
+   "error": "ERROR: 2026-09-24 11:56:43.651575 Error: repository \"korenet/quest\" is not found. Correlation ID: 5707f859-0831-4e23-9672-f3b68548fa4a.",
+   "status": "BLOCKED"
+  },
+  "korenet/rate-limiter": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/sentinel-api": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/settlement-engine": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/stablecoin": {
+   "error": "ERROR: 2026-09-24 11:57:30.409015 Error: repository \"korenet/stablecoin\" is not found. Correlation ID: c36ef35f-47e0-42c3-b2f9-9748e3487363.",
+   "status": "BLOCKED"
+  },
+  "korenet/v13-api": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "korenet/validator-sidecar": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "library/busybox": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "master-orchestrator": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "mcp-churn-intelligence-server": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "mcp/": {
+   "error": "HTTP Error 401: Unauthorized",
+   "status": "BLOCKED"
+  },
+  "mcp/workiq-": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "messaging": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "nvidia-ai-foundry": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "observability": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "omega40-churn-intelligence": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "symbolic-reasoning": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "umbrella/api": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "umbrella/dashboard": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "umbrella/evidence-worker": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "umbrella/pdf-renderer": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  },
+  "umbrella/snapshotter": {
+   "error": "HTTP Error 404: Not Found",
+   "status": "BLOCKED"
+  }
+ },
+ "mcp/runbook-executor": {
+  "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+  "tag": "7.7.7-genesis.12",
+  "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
+ }
 }

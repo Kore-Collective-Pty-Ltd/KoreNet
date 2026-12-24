@@ -1,5 +1,5 @@
 @description('Existing Service Bus namespace that receives search events.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Existing user-assigned identity that already has Service Bus Data Sender.')
 param identityName string = 'uami-korenet-default-sb'

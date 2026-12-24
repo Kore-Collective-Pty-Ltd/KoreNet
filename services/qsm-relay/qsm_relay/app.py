@@ -18,19 +18,14 @@ import hmac
 import json
 import logging
 import os
-import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import httpx
+import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from qsm_relay import __version__
-from qsm_relay.handoff_matrix import (
-    HandoffMatrixError,
-    HandoffRejected,
-    get_matrix,
-)
 
 try:
     import agent_self_heartbeat as _agent_self_heartbeat
@@ -48,52 +43,6 @@ app = FastAPI(title="KoreNet QSM Relay", version=__version__)
 if _agent_self_heartbeat is not None:
     _agent_self_heartbeat.start_agent_self_heartbeat(
         "quantum-satellite-mesh", logger=logger
-    )
-
-
-@app.middleware("http")
-async def event_law_fields(request: Request, call_next):
-    """Attach the fleet event-law identity fields to every JSON response.
-
-    This affects only the relay's own responses; the signed edge envelope body
-    is forwarded byte-for-byte and is never mutated.
-    """
-    response = await call_next(request)
-    if "application/json" not in response.headers.get("content-type", ""):
-        return response
-    body = b""
-    async for chunk in response.body_iterator:
-        body += chunk
-    headers = {
-        k: v
-        for k, v in response.headers.items()
-        if k.lower() not in ("content-length", "content-type")
-    }
-    try:
-        payload = json.loads(body)
-    except (TypeError, json.JSONDecodeError):
-        payload = {}
-    if not isinstance(payload, dict):
-        return JSONResponse(
-            status_code=response.status_code,
-            content=payload,
-            headers=headers,
-        )
-    correlation_id = str(
-        payload.get("correlationId")
-        or request.headers.get("X-Correlation-Id")
-        or uuid.uuid4()
-    )
-    payload.setdefault("correlationId", correlation_id)
-    payload.setdefault(
-        "causationId", request.headers.get("X-Causation-Id") or correlation_id
-    )
-    payload.setdefault("timestampUtc", datetime.now(timezone.utc).isoformat())
-    payload.setdefault("eventType", "qsm.relay.response")
-    return JSONResponse(
-        status_code=response.status_code,
-        content=payload,
-        headers=headers,
     )
 
 
@@ -120,22 +69,21 @@ def _verify(body: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, signature)
 
 
-def _legacy_peer_patterns() -> list:
+def _peer_urls(bic: str, slug: str) -> list:
+    """Peer candidates in try-order. EDGE_PEER_PATTERNS is a ';'-separated
+    list (in-cluster service first, public mTLS ingress as the cross-cluster
+    fallback); EDGE_PEER_PATTERN alone still works."""
     raw = os.environ.get("EDGE_PEER_PATTERNS") or os.environ.get(
         "EDGE_PEER_PATTERN", ""
     )
-    return [p.strip() for p in raw.split(";") if p.strip()]
-
-
-def _resolve_peer(bic: str, slug: str):
-    """Resolve a target through the global bank handoff matrix, preserving
-    EDGE_PEER_PATTERN(S) as the backwards-compatible fallback."""
-    return get_matrix().resolve(
-        bic,
-        slug,
-        E2E_PATH,
-        _legacy_peer_patterns(),
-    )
+    patterns = [p.strip() for p in raw.split(";") if p.strip()]
+    if not patterns:
+        raise RuntimeError("EDGE_PEER_PATTERN(S) unset — cannot resolve peers")
+    return [
+        p.replace("{bic}", bic.lower()).replace("{slug}", (slug or bic).lower())
+        + E2E_PATH
+        for p in patterns
+    ]
 
 
 @app.get("/health")
@@ -187,69 +135,7 @@ def status() -> Dict[str, Any]:
             "rejected": _state.rejected,
         },
         "lastError": _state.last_error,
-        "handoffMatrix": get_matrix().summary(),
     }
-
-
-@app.get("/api/v1/mesh/handoff-matrix")
-def handoff_matrix_status() -> Dict[str, Any]:
-    """Read-only matrix posture; contains routing metadata, never secrets."""
-    return get_matrix().summary()
-
-
-@app.get("/api/v1/mesh/handoff-matrix/entries")
-def handoff_matrix_entries(region: str = "") -> Dict[str, Any]:
-    """Read-only matrix entries. Peer URL templates are intentionally not
-    exposed here; callers receive routing policy and corridor metadata only."""
-    matrix = get_matrix()
-    wanted = region.upper()
-    banks = []
-    for bank in matrix.banks.values():
-        bank_region = str(bank.get("region") or "").upper()
-        if wanted and bank_region != wanted:
-            continue
-        banks.append(
-            {
-                "bankKey": bank.get("bankKey"),
-                "bankName": bank.get("bankName"),
-                "bic": bank.get("bic"),
-                "slug": bank.get("slug"),
-                "region": bank_region,
-                "handoffState": bank.get("handoffState", "active"),
-                "corridors": bank.get("corridors", []),
-            }
-        )
-    return {
-        **matrix.summary(),
-        "count": len(banks),
-        "banks": banks,
-        "regionCoverage": [
-            {
-                "region": key,
-                "handoffHub": value.get("handoffHub"),
-                "corridorPriorities": value.get("corridorPriorities", []),
-                "complianceScreening": value.get("complianceScreening"),
-            }
-            for key, value in sorted(matrix.regions.items())
-        ],
-    }
-
-
-@app.get("/api/v1/mesh/handoff-matrix/{bic}")
-def handoff_matrix_lookup(bic: str, slug: str = "") -> JSONResponse:
-    """Resolve a bank route without dispatching an envelope."""
-    try:
-        resolution = _resolve_peer(bic, slug)
-    except HandoffRejected as exc:
-        return JSONResponse(
-            {"resolved": False, "error": exc.code, "message": str(exc)}, 409
-        )
-    except HandoffMatrixError as exc:
-        return JSONResponse(
-            {"resolved": False, "error": "HANDOFF_MATRIX_INVALID", "message": str(exc)},
-            503,
-        )
-    return JSONResponse({"resolved": True, **resolution.public_dict()}, 200)
 
 
 @app.post("/api/v1/mesh/relay")
@@ -272,13 +158,8 @@ async def relay(request: Request) -> JSONResponse:
         return JSONResponse({"relayed": False, "error": "no targetBic"}, 422)
     target_slug = str(doc.get("targetSlug") or "")
     try:
-        resolution = _resolve_peer(target_bic, target_slug)
-        urls = list(resolution.urls)
-    except HandoffRejected as exc:
-        _state.relays_failed += 1
-        _state.last_error = str(exc)
-        return JSONResponse({"relayed": False, "error": exc.code, "message": str(exc)}, 409)
-    except (HandoffMatrixError, RuntimeError) as exc:
+        urls = _peer_urls(target_bic, target_slug)
+    except RuntimeError as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)
         return JSONResponse({"relayed": False, "error": str(exc)}, 502)
@@ -315,7 +196,6 @@ async def relay(request: Request) -> JSONResponse:
                     "peerStatus": resp.status_code,
                     "via": "qsm-relay",
                     "peer": url.split(E2E_PATH)[0],
-                    "handoff": resolution.public_dict(),
                 },
                 200,
             )
@@ -329,6 +209,4 @@ async def relay(request: Request) -> JSONResponse:
 
 
 if __name__ == "__main__":
-    import uvicorn
-
     uvicorn.run(app, host="0.0.0.0", port=8080)

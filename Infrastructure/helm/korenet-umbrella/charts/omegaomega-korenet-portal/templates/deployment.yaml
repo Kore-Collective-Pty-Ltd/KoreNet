@@ -32,12 +32,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__SqlServerConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
-
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: Omega__SqlServer

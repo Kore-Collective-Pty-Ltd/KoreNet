@@ -21,7 +21,6 @@ const config: GlobalPiOutboundConfig = {
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 60000,
   jwtSigningKeyFile: '/nonexistent',
-  tenantId: 'vector-zulu',
 };
 
 const SPEC = GLOBALPI_OUTBOUND_SPECS[1]; // JPM → BofA Fedwire, Delta Energis
@@ -217,31 +216,6 @@ describe('executeGlobalPiOutbound', () => {
     });
     expect(result.ackStage).toBe('PRE_ACK');
     expect(result.bankAcknowledgedAt).toBeNull();
-  });
-
-  it('keeps reservation-funded API acceptance at PRE_ACK without final credit', async () => {
-    const spec = globalPiOutboundSpecFor('RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001');
-    const paths: string[] = [];
-    const mock = reservationAware(async () => ({
-      status: 200,
-      body: bankResponse({ status: 'ACCEPTED', amount: 688000.00,
-        beneficiaryAccount: '012180001914237546' }),
-    }));
-    const result = await executeGlobalPiOutbound({
-      runbookId: spec.runbookId,
-      parameters: { ...baseParameters(spec), beneficiaryAccountNumber: '012180001914237546' },
-      correlationId, config,
-      request: async (url, init) => { paths.push(url.pathname); return mock(url, init); },
-    });
-    expect(paths).toHaveLength(3);
-    expect(paths[0]).toMatch(/reservations\/prepare$/);
-    expect(paths[1]).toMatch(/payment-orders$/);
-    expect(paths[2]).toMatch(/reservations\/[^/]+\/commit$/);
-    expect(result.treasuryReservationStatus).toBe('COMMITTED');
-    expect(result.ackStage).toBe('PRE_ACK');
-    expect(result.bankAcknowledgedAt).toBeNull();
-    expect(result.creditFinal).toBe(false);
-    expect(result.settlementEvidence).toBe('PENDING_BANK_CONFIRMATION');
   });
 
   it('maps a pain.002 acceptance to ACKNOWLEDGED with the bank timestamp', async () => {

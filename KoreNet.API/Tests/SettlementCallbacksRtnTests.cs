@@ -37,6 +37,12 @@ namespace KoreNet.API.Tests
             StubLedgerPostings? ledgerPostings = null,
             string? corridorBank = null)
         {
+            if (attestAs != null)
+            {
+                services = new ServiceCollection()
+                    .AddSingleton<global::KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier>(new AttestingVerifier(attestAs))
+                    .BuildServiceProvider();
+            }
             var proxy = new RecordingClientProxy();
             clientProxy = proxy;
             var escrowStub = new StubEscrowSettlement();
@@ -49,7 +55,7 @@ namespace KoreNet.API.Tests
                 new StubLick(),
                 new StubVisibility(),
                 escrowStub,
-                new StubRtnFinalityProjection(),
+                projection ?? new StubRtnFinalityProjection(),
                 ledgerPostings ?? new StubLedgerPostings());
             // Corridor-attested evidence: terminal RTN evidence only mutates when a
             // verified corridor signature attests the issuing bank. The stub returns
@@ -68,8 +74,115 @@ namespace KoreNet.API.Tests
             };
             return sut;
         }
+
+        private static (SettlementCallbacksController Sut, StubRtnFinalityProjection Projection) BuildSigned(
+            StubTreasuryTransfers transfers, RecordingAudit audit, RtnEvidenceCallbackRequest request,
+            System.Security.Cryptography.X509Certificates.X509Certificate2 trustedCa,
+            System.Security.Cryptography.X509Certificates.X509Certificate2 signer, bool tamper = false)
+        {
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection()
+                .AddSingleton<global::KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier>(CorridorTestPki.Verifier(trustedCa))
+                .BuildServiceProvider();
+            var projection = new StubRtnFinalityProjection();
+            var sut = Build(transfers, audit, out _, out _, projection: projection, services: services);
+            var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(request));
+            CorridorTestPki.Sign(sut.HttpContext.Request.Headers, signer, body);
+            if (tamper) body[^2] ^= 0x01;
+            sut.HttpContext.Request.Body = new System.IO.MemoryStream(body);
+            return (sut, projection);
+        }
+
+        [Fact]
+        public async Task RtnEvidence_ForgedCorridorSignature_IsRefusedBeforeAnyMutation()
+        {
+            using var ca = CorridorTestPki.CreateCa("KoreNet mTLS CA G3 (test)");
+            using var signer = CorridorTestPki.CreateLeaf(ca, "sgbdbhb2.rtn-corridor.korenet.cloud");
+            var transfers = new StubTreasuryTransfers(Transfer("INS-S1"));
+            var audit = new RecordingAudit();
+            var request = new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-S1", BankCode = "SGBDBHB2", UpstreamDigest = "sha256:abc"
+            };
+            var (sut, projection) = BuildSigned(transfers, audit, request, ca, signer, tamper: true);
+
+            var result = await sut.RtnEvidence(request);
+
+            Assert.IsType<UnauthorizedObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Null(projection.LastCredit);
+            Assert.Contains("SettlementCallback_RtnSignatureRejected", audit.Actions);
+        }
+
+        [Fact]
+        public async Task RtnEvidence_ValidCorridorSignature_AttestsCredit_WithEvidenceEconomicsOnly()
+        {
+            using var ca = CorridorTestPki.CreateCa("KoreNet mTLS CA G3 (test)");
+            using var signer = CorridorTestPki.CreateLeaf(ca, "sgbdbhb2.rtn-corridor.korenet.cloud");
+            var transfer = Transfer("INS-S2");
+            transfer.Amount = 250m;
+            transfer.Currency = "USD";
+            var transfers = new StubTreasuryTransfers(transfer);
+            var request = new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-S2", BankCode = "SGBDBHB2", UpstreamDigest = "sha256:abc"
+            };
+            var (sut, projection) = BuildSigned(transfers, new RecordingAudit(), request, ca, signer);
+
+            Assert.IsType<OkObjectResult>(await sut.RtnEvidence(request));
+
+            var credit = Assert.IsType<RtnFinalityProjectionInput>(projection.LastCredit);
+            Assert.Equal("SGBDBHB2", credit.Attestation!.AttestedInstitution);
+            Assert.Null(credit.Amount);           // never borrowed from the instruction
+            Assert.Equal(250m, credit.InstructionAmount);
+        }
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
             => new() { TransferId = id, Status = status, FromVaultId = "vault-a", ToRecipientCode = "fnb" };
+        [Fact]
+        public async Task RtnEvidence_ConflictingResolvedReferences_DoNotMutate()
+        {
+            var first = Transfer("INS-A");
+            var second = Transfer("INS-B");
+            second.Uetr = "UETR-B";
+            var transfers = new StubTreasuryTransfers(first, second);
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-A", Uetr = "UETR-B"
+            });
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Contains("SettlementCallback_RtnEvidence_Conflict", audit.Actions);
+        }
+
+        [Theory]
+        [InlineData("amount")]
+        [InlineData("currency")]
+        [InlineData("uetr")]
+        public async Task RtnEvidence_ContradictoryInstructionEconomicsOrUetr_DoNotMutate(string mismatch)
+        {
+            var transfer = Transfer("INS-C");
+            transfer.Amount = 100m;
+            transfer.Currency = "ZAR";
+            transfer.Uetr = "UETR-C";
+            var transfers = new StubTreasuryTransfers(transfer);
+            var sut = Build(transfers, new RecordingAudit(), out _, out var escrow);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "EARLY_ACK", InstructionId = "INS-C",
+                Amount = mismatch == "amount" ? 101m : 100m,
+                Currency = mismatch == "currency" ? "USD" : "ZAR",
+                Uetr = mismatch == "uetr" ? "UETR-WRONG" : "UETR-C"
+            });
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Empty(escrow.ReleaseAttempts);
+        }
+
         [Fact]
         public async Task CreditEvidence_CompletesMatchedTransfer()
         {
@@ -92,13 +205,77 @@ namespace KoreNet.API.Tests
             Assert.Single(proxy.Sent);
         }
         [Fact]
+        public async Task UnattestedCredit_IsHeld_NoCompletionLedgerOrEscrow()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-H1"));
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, audit, out _, out var escrow, postings);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-H1", BankCode = "FNB", UpstreamDigest = "sha256:abc"
+            });
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Null(postings.SettledFor);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Contains("SettlementCallback_RtnTerminalEvidenceHeld", audit.Actions);
+            Assert.Contains("UNATTESTED_TERMINAL_EVIDENCE", System.Text.Json.JsonSerializer.Serialize(accepted.Value));
+        }
+        [Fact]
+        public async Task UnattestedRejection_IsHeld_NoFailureOrReversal()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-H2"));
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, new RecordingAudit(), out _, out _, postings);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "REJECTION", InstructionId = "INS-H2", BankCode = "FNB", ErrorMessage = "pacs.002 RJCT"
+            });
+            Assert.IsType<AcceptedResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(postings.ReversedFor);
+        }
+        [Fact]
+        public async Task UnattestedEarlyAck_RecordsAck_ButNeverReleasesEscrow()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-H3"));
+            var sut = Build(transfers, new RecordingAudit(), out _, out var escrow);
+            escrow.ReleaseResult = true;
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "EARLY_ACK", InstructionId = "INS-H3", BankCode = "FNB", Uetr = "UETR-H3"
+            });
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-H3", transfers.PostingAcceptanceRecordedFor);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Contains("\"released\":false", System.Text.Json.JsonSerializer.Serialize(ok.Value));
+        }
+        [Fact]
+        public async Task CorridorSigningForAnotherBank_IsRefusedBeforeAnyMutation()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-H4"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _, attestAs: "SGBDBHB2");
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-H4", BankCode = "FNB", UpstreamDigest = "sha256:abc"
+            });
+            Assert.IsType<UnauthorizedObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Contains("SettlementCallback_RtnSignatureRejected", audit.Actions);
+        }
+        [Fact]
         public async Task Rejection_FailsMatchedTransfer()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-2"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _, out _);
+            var sut = Build(transfers, audit, out _, out _, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "REJECTION",
                 InstructionId = "INS-2",
                 ErrorMessage = "pacs.002 RJCT"
@@ -237,10 +414,11 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-EA3"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _, out var escrow);
+            var sut = Build(transfers, audit, out _, out var escrow, attestAs: "FNB");
             escrow.ReleaseResult = false;
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "EARLY_ACK",
                 InstructionId = "INS-EA3",
                 Uetr = "UETR-EA3"
@@ -285,9 +463,10 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-BC"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _, out _);
+            var sut = Build(transfers, audit, out _, out _, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "CREDIT_EVIDENCE",
                 InstructionId = "INS-BC",
                 ProviderReference = "MT910-REF",
@@ -332,9 +511,10 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("KORE-77"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _, out _);
+            var sut = Build(transfers, audit, out _, out _, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "CREDIT_EVIDENCE",
                 KoreId = "KORE-77"
             });
@@ -348,9 +528,10 @@ namespace KoreNet.API.Tests
             var transfers = new StubTreasuryTransfers(Transfer("INS-L1"));
             var audit = new RecordingAudit();
             var postings = new StubLedgerPostings();
-            var sut = Build(transfers, audit, out _, out _, postings);
+            var sut = Build(transfers, audit, out _, out _, postings, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "CREDIT_EVIDENCE",
                 InstructionId = "INS-L1",
                 Uetr = "UETR-L1",
@@ -368,9 +549,10 @@ namespace KoreNet.API.Tests
             var transfers = new StubTreasuryTransfers(Transfer("INS-L2"));
             var audit = new RecordingAudit();
             var postings = new StubLedgerPostings();
-            var sut = Build(transfers, audit, out _, out _, postings);
+            var sut = Build(transfers, audit, out _, out _, postings, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "REJECTION",
                 InstructionId = "INS-L2",
                 ErrorMessage = "pacs.002 RJCT"
@@ -404,9 +586,10 @@ namespace KoreNet.API.Tests
             var transfers = new StubTreasuryTransfers(Transfer("INS-L4"));
             var audit = new RecordingAudit();
             var postings = new StubLedgerPostings { ThrowOnSettle = true };
-            var sut = Build(transfers, audit, out _, out _, postings);
+            var sut = Build(transfers, audit, out _, out _, postings, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "CREDIT_EVIDENCE",
                 InstructionId = "INS-L4"
             });
@@ -462,9 +645,10 @@ namespace KoreNet.API.Tests
             known.Uetr = "UETR-99";
             var transfers = new StubTreasuryTransfers(known);
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out var proxy, out _);
+            var sut = Build(transfers, audit, out var proxy, out _, attestAs: "FNB");
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
+                BankCode = "FNB",
                 RtnClass = "CREDIT_EVIDENCE",
                 InstructionId = "UNKNOWN-INS",
                 KoreId = "UNKNOWN-KORE",
@@ -648,6 +832,7 @@ namespace KoreNet.API.Tests
         }
         private sealed class StubRtnFinalityProjection : IRtnFinalityProjectionService
         {
+            public RtnFinalityProjectionInput? LastCredit { get; private set; }
             public Task<RtnFinalityProjectionResult> EnsureTrackedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
             public Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
@@ -655,7 +840,10 @@ namespace KoreNet.API.Tests
             public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
             public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
-                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            {
+                LastCredit = input;
+                return Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            }
         }
         private sealed class StubLedgerPostings : ISettlementLedgerPostingService
         {

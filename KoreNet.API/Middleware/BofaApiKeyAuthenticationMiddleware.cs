@@ -143,7 +143,7 @@ namespace KoreNet.API.Middleware
             try
             {
                 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-                var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+                var credential = new DefaultAzureCredential();
                 var client = new SecretClient(new Uri(keyVaultUrl), credential);
 
                 // Fetch Prologis API key

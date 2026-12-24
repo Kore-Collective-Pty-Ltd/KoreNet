@@ -4089,6 +4089,8 @@ config/blockchain/csrb-allocation-register.v1.27-amendments.json|config/blockcha
 config/blockchain/csrb-allocation-register.v1.28-amendments.json|config/blockchain/csrb-allocation-register.v1.28-amendments.json
 config/blockchain/csrb-allocation-register.v1.29-amendments.json|config/blockchain/csrb-allocation-register.v1.29-amendments.json
 config/blockchain/csrb-allocation-register.v1.7-amendments.json|config/blockchain/csrb-allocation-register.v1.7-amendments.json
+config/blockchain/csrb-allocation-register.v1.27-amendments.json|config/blockchain/csrb-allocation-register.v1.27-amendments.json
+config/blockchain/csrb-allocation-register.v1.28-amendments.json|config/blockchain/csrb-allocation-register.v1.28-amendments.json
 config/blockchain/csrb-allocation-register.v1.json|config/blockchain/csrb-allocation-register.v1.json
 config/blockchain/genesis-monetary-layers.v1.json|config/blockchain/genesis-monetary-layers.v1.json
 config/blockchain/genesis-monetary-layers.v2.json|config/blockchain/genesis-monetary-layers.v2.json

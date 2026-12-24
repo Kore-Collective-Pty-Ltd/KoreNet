@@ -81,7 +81,7 @@ env:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus-premium
+    value: korenet-servicebus
   - name: REDIS_HOST
     value: korenet-redis.redis.cache.windows.net
   - name: REDIS_PORT

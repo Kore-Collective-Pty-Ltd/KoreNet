@@ -1,0 +1,18 @@
+# BNY Mellon - account profile (USD correspondent)
+bankCode: BNY_MELL
+bankName: "BNY Mellon"
+swiftCode: "IRVTUS3N"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-bny-mellon-eastus
+accounts:
+  - accountId: "SOV-IRVTUS3N-8900123456"
+    accountName: "BNY Mellon Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "USD"
+    corridorVaultId: "IRVTUS3N_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

@@ -1,0 +1,66 @@
+# Beneficiary Linked Account — Wells Fargo IOLTA 2861998850
+# Media Law Group IOLTA (attorney trust) — Lara Lavi
+# Source record: Scripts/gfo36_transaction_parties.py mlg_wf_10m (GFO-36 legal trust)
+# Linked: 2026-09-26  |  Approved by: Sovereign Authority (Bryan Maiden)
+
+beneficiaryId: BEN-WFBI-2861998850
+beneficiaryRef: WFBI-2861998850-MLG-IOLTA
+status: ACTIVE
+onboardedAt: "2026-09-26T00:00:00Z"
+approvedAt: "2026-09-26T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Media Law Group IOLTA Account"
+  attorney: "Lara Lavi"
+  entity: "Media Law Group"
+  kycStatus: VERIFIED
+  amlStatus: CLEARED
+  sanctionsScreening: CLEARED
+
+account:
+  accountNumber: "2861998850"
+  accountName: "Media Law Group IOLTA Account"
+  accountType: "IOLTA_TRUST_ACCOUNT"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: USD
+  bankName: "Wells Fargo Bank, N.A."
+  swiftCode: WFBIUS6S
+  bic: WFBIUS6S
+  country: US
+
+ioltaControls:
+  trustAccountType: IOLTA          # Interest on Lawyers Trust Account
+  purposeCode: SOV-KC-LEGAL-TRUST-IOLTA
+  impairmentProhibited: true       # lawyers' trust account impairment presumed unlawful
+  principalProtected: true
+  interestFlow: "IOLTA-qualified — interest to state IOLTA program"
+
+trustProfile:
+  trusted: true
+  approvedPayout: true
+  payoutCategory: LEGAL_TRUST
+  allowedPurposeCodes:
+    - CASH    # via trust disbursement only
+    - TREA
+  allowedRails:
+    - FEDWIRE
+    - SWIFT_GPI
+    - PACS008
+
+vaultMapping:
+  vaultId: KORE-VLT-WF-MLG-IOLTA
+  runbookRef: RB-CITI-MLG-WF-10M-USD-GFO36-T0
+  sourceSender: "Citibank treasury 1095827401 (CITIUS33)"
+  gfoProtocol: GFO-36
+  settlement: T+0
+
+ledgerSync:
+  syncTargets:
+    - ULL
+    - UBL
+    - CoreLedger
+    - KoreLedger
+    - BeneficiaryLedger
+    - ComplianceLedger
+  visibilityState: SPENDABLE

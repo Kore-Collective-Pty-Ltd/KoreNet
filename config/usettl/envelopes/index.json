@@ -34,8 +34,7 @@
       "agentNode": "abn-amro-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -127,8 +126,7 @@
       "agentNode": "bank-of-america-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -219,8 +217,7 @@
       "agentNode": "bny-mellon-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -330,8 +327,7 @@
       "agentNode": "central-bank-uae-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -347,7 +343,7 @@
       "agentNode": "charles-schwab-ny-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -425,8 +421,7 @@
       "agentNode": "deutsche-bundesbank-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -504,7 +499,7 @@
       "agentNode": "federal-reserve-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -568,7 +563,7 @@
       "agentNode": "goldman-sachs-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -630,8 +625,7 @@
       "agentNode": "hsbc-uk-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -815,7 +809,7 @@
       "agentNode": "morgan-stanley-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -1034,7 +1028,7 @@
       "agentNode": "standard-bank-eswatini-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -1065,7 +1059,7 @@
       "agentNode": "state-street-agent-node",
       "deskDeploymentEvidence": "DECLARED_ONLY",
       "blockedReasons": [
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
@@ -1081,8 +1075,7 @@
       "agentNode": "td-bank-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -1157,8 +1150,7 @@
       "agentNode": "wells-fargo-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },

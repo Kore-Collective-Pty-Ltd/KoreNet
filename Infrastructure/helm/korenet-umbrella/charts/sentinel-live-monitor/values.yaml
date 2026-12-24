@@ -8,9 +8,9 @@ imagePullSecrets:
 nameOverride: ''
 fullnameOverride: sentinel-live-monitor
 serviceAccount:
-  create: false
+  create: true
   annotations: {}
-  name: korenet-deploy
+  name: sentinel-live-monitor-sa
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
@@ -122,7 +122,7 @@ env:
   - name: FABRIC_DATA_GRPC_URL
     value: http://fabric-data:50051
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus-premium
+    value: korenet-servicebus
   - name: AZURE_SERVICEBUS_PORT
     value: '5671'
   - name: REDIS_HOST

@@ -1,0 +1,119 @@
+# OMEGA777 Rand + USDT custody vault — ZAR 500M fiat leg + USDT 500M across the
+# most common mainnets (Ethereum ERC20, Tron TRC20, BSC BEP20, KoreChain).
+# Registry/config only — materializes to Vaults/vaults via RB-BANK-VAULT-SEEDING-001.
+# Deposit addresses are PENDING_KEYGEN: keys are created non-exportable in Key Vault
+# via the keygen runbook pattern; no secret material in this file. OBSERVE_ONLY.
+
+vaultClass: OMEGA777
+ownerEntity: "Kore Collective (Pty) Ltd"
+holder: "Commonwealth Sovereign Reserve Bank / Kore Society"
+
+fiat:
+  vaultId: "OMEGA777-RAND-ZAR-500M"
+  currency: "ZAR"
+  declaredBalanceZAR: 500000000
+  jurisdiction: "ZA"
+  note: "Rand leg of the OMEGA777 Rand-USDT custody vault."
+
+crypto:
+  vaultId: "OMEGA777-RAND-USDT-500M"
+  walletType: "SOVEREIGN_CUSTODY"
+  asset: "USDT"
+  totalAllocatedUSDT: 500000000
+  custody:
+    model: "Key Vault non-exportable keys - same policy as genesis signers"
+    keyPolicy: "create NEW addresses per network via keygen, keys in Key Vault; no secret material in this file"
+    kvSecrets:
+      evm: "OMEGA777-RAND-USDT-500M-evm"      # ETH + BSC + KoreChain 7777/7770
+      tron: "OMEGA777-RAND-USDT-500M-tron"
+  addresses:
+    ethereum:
+      chain: "ethereum-mainnet"
+      standard: "ERC20"
+      asset: "USDT"
+      deposit: "0xA863351b673D83E56193f522f01663e2dB19862c"
+      allocatedUSDT: 200000000
+    tron:
+      chain: "tron-mainnet"
+      standard: "TRC20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+      allocatedUSDT: 100000000
+    bsc:
+      chain: "bsc-mainnet"
+      standard: "BEP20"
+      asset: "USDT"
+      deposit: "0xA863351b673D83E56193f522f01663e2dB19862c"
+      allocatedUSDT: 100000000
+    korechainMainnet:
+      chain: "korechain-mainnet"
+      chainId: 7777
+      asset: "USDT + KUSDv2/native"
+      deposit: "0xA863351b673D83E56193f522f01663e2dB19862c"
+      allocatedUSDT: 100000000
+    korechainTestnet:
+      chain: "korechain-testnet"
+      chainId: 7770
+      asset: "KUSDv2/native"
+      deposit: "0xA863351b673D83E56193f522f01663e2dB19862c"
+      allocatedUSDT: null
+
+# Seeder materialization — one row per asset (vaults.currency is single-valued).
+vaults:
+  - vault_id: "OMEGA777-RAND-ZAR-500M"
+    vault_name: "OMEGA777 Rand Vault — ZAR 500M"
+    currency: "ZAR"
+    balance: 500000000
+    bank_name: "Kore Collective"
+    seedVaultBalanceRow: true
+  - vault_id: "OMEGA777-RAND-USDT-500M"
+    vault_name: "OMEGA777 Rand Vault — USDT 500M (multi-mainnet)"
+    currency: "USDT"
+    balance: 500000000
+    bank_name: "Kore Collective"
+    seedVaultBalanceRow: true
+
+state:
+  hydrationState: "KEYGEN_EVM_DONE — tron leg pending TRC20 keygen"
+  deployed: false
+  evidenceState: "OWNER_DECLARED"
+  postingScope: "OBSERVE_ONLY"
+  registeredAt: "2026-09-28T00:00:00+00:00"
+
+# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
+# Every vault leg resolves prices/attestations through the koreoracle control
+# plane; a stale or unreachable feed fails closed, never values stale.
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true
+
+onChainVerification:
+  providers:
+  - ethplorer/ethereum-mainnet
+  - korechain-rpc/chainId-7777
+  failClosedOnUnverifiable: true
+  declaredValueIsNotEvidence: true
+  lastAttestedAt: '2026-10-11T17:22:31Z'
+  attestedBy: devin-cli direct chain query
+  addresses:
+    '0xA863351b673D83E56193f522f01663e2dB19862c':
+      ethereum-mainnet:
+        nativeEth: 0
+        tokenCount: 0
+        tokens: []
+        state: EMPTY
+      korechain-mainnet-7777:
+        deployed: false
+        native: 0
+        note: 'omega777 wallet: 0 native, no KUSDv2 (contract absent)'

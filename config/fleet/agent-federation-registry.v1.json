@@ -5853,6 +5853,13 @@
       "owner": "Bryan (owner)"
     },
     {
+      "rule": "No PostgreSQL (Azure SQL is the only persistence target)",
+      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read)",
+      "observed": "fleet-wide inherited tool postgres_read",
+      "recommendation": "Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it.",
+      "owner": "Bryan (owner)"
+    },
+    {
       "rule": "XX.2 (do not represent internal agents as the original external General Benjii)",
       "source": "config/kalef/agent-registry.v1.yaml general-benjii",
       "observed": "agentName 'General Benjii Prime (external)' reuses the internal 'Benjii Prime' name",

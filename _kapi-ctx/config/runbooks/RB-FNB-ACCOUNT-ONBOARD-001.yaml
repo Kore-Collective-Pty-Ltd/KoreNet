@@ -1,0 +1,149 @@
+runbookId: RB-FNB-ACCOUNT-ONBOARD-001
+version: "1.1.0"
+status: ACTIVE
+title: FNB Account Onboarding with Vault Creation
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-ACCOUNT-ONBOARD-001"
+summary: >
+  Creates a new vault and onboards a new FNB account against it, writing the
+  vault, the pairing, and the link row in one transaction. This is the create
+  path only. It refuses to run if the account already carries a pairing or a
+  link, or if the vault id already exists, so it can never overwrite or
+  repurpose an existing record. The vault is created at zero balance with all
+  movement features off and every limit at zero. Onboarding an account does not
+  fund it, reconcile it, or open a payment path.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  assertsBalance: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  atomic: true
+  createOnly: true
+parameterisation:
+  # Account details are parameters rather than constants because the approval
+  # envelope is signed over the parameters JSON. The signer therefore pins the
+  # exact account number, vault id, and role at approval time, and the script
+  # re-validates them before writing.
+  signedOverApprovalEnvelope: true
+  required:
+    - vaultId
+    - vaultName
+    - ownerId
+    - accountNumber
+    - accountHolder
+    - koreId
+    - bankName
+    - swiftCode
+    - currency
+    - jurisdiction
+    - role
+    - pairingId
+    - linkId
+  optional:
+    - accountNumberSha256
+    - authorizedSigners
+    - linkedBy
+    - custodian
+    - issueOwnerIdentity
+  validation:
+    accountNumber: 6 to 17 digits after non-digit stripping
+    currency: three-letter uppercase ISO 4217, XXX rejected as a placeholder marker
+    swiftCode: 8 or 11 uppercase alphanumeric characters
+    role: one of BENEFICIARY, TREASURY, CHEQUE, SAVINGS, NOSTRO
+    accountNumberSha256: when supplied, the account number must hash to it
+    routingNumber: must be empty until a bank-issued value exists
+    iban: must be empty until a bank-issued value exists
+    custodian: non-empty string of at most 200 characters; defaults to KoreNet Custody
+    issueOwnerIdentity: boolean; defaults to false; true requires koreId null and durable production identity issuance
+    koreId: existing non-empty KoreID unless issueOwnerIdentity is true; then null and resolved by the issuer
+ownerIdentityIssuance:
+  enabledBy: signed issueOwnerIdentity parameter set to true
+  issuer: korenet_infrastructure.sovereign.koreid_service.KoreIDService
+  identityClass: LEGAL_ENTITY
+  ownerReference: signed ownerId parameter
+  subject: signed accountHolder parameter
+  verificationStatus: OPERATOR_SUPPLIED
+  bankAuthorityGranted: false
+  extraCredentialsIssued: false
+  durableReadbackRequired: true
+  duplicateOwnerOrConflictingSubject: reject
+  transactionBoundary: >-
+    The identity issuer commits separately before the vault/pairing/link inserts.
+    A later onboarding failure rolls back those inserts but retains the issued
+    identity for exact-owner reuse on a reviewed retry. Atomicity applies only
+    to the vault, pairing and link, not to the identity store.
+createdVaultPosture:
+  balance: 0
+  isLocked: false
+  perTxLimit: 0
+  dailyLimit: 0
+  weeklyLimit: 0
+  multiSigThreshold: 3
+  authorizedSigners: []
+  enableInfinityFeatures: false
+  enableDrawdownManagement: false
+  enableImmediateSettlement: false
+  regulatoryComplianceLevel: PENDING_VERIFICATION
+  custodian: KoreNet Custody
+  custodianSource: signed custodian parameter when supplied; otherwise the default above
+  rationale: >
+    A threshold of three against an empty signer list leaves the vault unable to
+    authorise anything, and zeroed limits leave it unable to move anything.
+    Raising either is a separate, separately-approved action.
+createdPairingPosture:
+  isActive: true
+  ledgerSyncEnabled: false
+  stpEnabled: false
+  escrowEnabled: false
+  moneyCreationEnabled: false
+  goldCertificatesEnabled: false
+  rationale: >
+    The FNB rail is not ready. korenet/fnb-edge answers 503 on /readyz with
+    transportConfigured false and oauthCredentialsPresent false, and the
+    FNB-TRANSPORT-CERT-PFX, FNB-TRANSPORT-CERT-PASSWORD, and KORENET-AP-NUMBER
+    secrets are absent from Key Vault. Setting ledgerSyncEnabled true here would
+    assert a pipeline that cannot currently carry traffic.
+createdLinkPosture:
+  availableBalance: 0
+  pendingBalance: 0
+  isReconciled: false
+persistence:
+  database: korenet_fabric
+  transactionTables:
+    - public.Vaults
+    - public.BankAccountPairings
+    - public.linked_bank_accounts
+implementation:
+  executionPath: create-only-atomic-postgres
+  scriptPath: Scripts/rb_fnb_account_onboard_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_FNB_ACCOUNT_ONBOARD
+refusals:
+  - vault id already exists
+  - account already has a pairing row
+  - account already has a link row
+  - pairing id or link id already in use
+  - currency is XXX
+  - account number fails the pinned accountNumberSha256
+  - routingNumber or iban supplied before the bank has issued them
+acceptance:
+  - vault, pairing, and link commit in one PostgreSQL transaction or none do
+  - created vault reads back at zero balance, unlocked, approved currency
+  - created vault reads back with zero per-transaction, daily, and weekly limits
+  - created vault owner and custodian match the signed parameters and resolved default
+  - pairing reads back active with ledger sync, STP, and money creation all false
+  - link reads back with zero balances and is_reconciled false
+  - no TreasuryTransfers row references the new vault
+  - no existing vault, pairing, link, balance, or settlement value is mutated
+notes:
+  - >
+    Onboarding an account does not authorise any payment against it. A movement
+    such as RB-FNB-4ONE7-R10M-001 remains separately gated and carries its own
+    pinned beneficiary digest, which this runbook neither reads nor satisfies.

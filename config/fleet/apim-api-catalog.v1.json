@@ -591,19 +591,6 @@
       ]
     },
     {
-      "id": "service-mcp-redis",
-      "displayName": "KoreNet mcp-redis API",
-      "path": "ecosystem/mcp-redis",
-      "backendUrl": "https://mcp-redis.korenet.cloud",
-      "contract": "wildcard",
-      "openapi": null,
-      "domain": "mcp-fleet",
-      "serviceKey": "mcp-redis",
-      "aliases": [
-        "redis-mcp"
-      ]
-    },
-    {
       "id": "service-mcp-sql",
       "displayName": "KoreNet mcp-sql API",
       "path": "ecosystem/mcp-sql",
@@ -614,6 +601,19 @@
       "serviceKey": "mcp-sql",
       "aliases": [
         "sql-mcp"
+      ]
+    },
+    {
+      "id": "service-mcp-redis",
+      "displayName": "KoreNet mcp-redis API",
+      "path": "ecosystem/mcp-redis",
+      "backendUrl": "https://mcp-redis.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "mcp-fleet",
+      "serviceKey": "mcp-redis",
+      "aliases": [
+        "redis-mcp"
       ]
     },
     {
@@ -1382,19 +1382,6 @@
       ]
     },
     {
-      "id": "service-mcp-redis",
-      "displayName": "KoreNet mcp-redis API",
-      "path": "ecosystem/mcp-redis",
-      "backendUrl": "https://mcp-redis.korenet.cloud",
-      "contract": "wildcard",
-      "openapi": null,
-      "domain": "mcp-fleet",
-      "serviceKey": "mcp-redis",
-      "aliases": [
-        "redis-mcp"
-      ]
-    },
-    {
       "id": "service-mcp-sql",
       "displayName": "KoreNet mcp-sql API",
       "path": "ecosystem/mcp-sql",
@@ -1405,6 +1392,19 @@
       "serviceKey": "mcp-sql",
       "aliases": [
         "sql-mcp"
+      ]
+    },
+    {
+      "id": "service-mcp-redis",
+      "displayName": "KoreNet mcp-redis API",
+      "path": "ecosystem/mcp-redis",
+      "backendUrl": "https://mcp-redis.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "mcp-fleet",
+      "serviceKey": "mcp-redis",
+      "aliases": [
+        "redis-mcp"
       ]
     },
     {

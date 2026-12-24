@@ -13,7 +13,6 @@ const SPEC_PATH = 'config/runbooks/rb-abnamro-swift-initiate-001.yaml';
 const SCRIPT = 'Scripts/rb_abnamro_swift_initiate_001.py';
 
 const FULL_PARAMS = JSON.stringify({
-  dryRun: true,
   amountInMinor: 250000,
   currency: 'EUR',
   beneficiaryName: 'Kore Treasury SBZA',
@@ -99,7 +98,7 @@ describe('ABN AMRO SWIFT initiation runbook binding', () => {
     expect(src).toContain('ABNANL2A');
     expect(src).toContain('Idempotency-Key');
     expect(src).toContain('load_key_and_certificates');
-    // live path requires explicit dryRun=false; tests opt in explicitly
+    // dryRun defaults true; live path requires explicit execute/dryRun=false
     expect(src).toContain('mode=DRY-RUN');
     // a 2xx without a bank reference is UNKNOWN, never inferred success
     expect(src).toContain('wire state UNKNOWN, do not retry');

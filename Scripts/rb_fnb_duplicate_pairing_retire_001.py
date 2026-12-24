@@ -14,17 +14,10 @@ balance is read or written.
 """
 import json
 import os
-import re
 import sys
-from contextlib import closing
 from datetime import datetime, timezone
 
-_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
-
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import try_sql_connection_string as _sql_connstr_opt  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-FNB-DUPLICATE-PAIRING-RETIRE-001"
 ACCOUNT_NUMBER = "62890547123"
@@ -115,18 +108,23 @@ def main() -> None:
         if parameters.get(key) != expected_value:
             fail(f"{key} must equal the fixed approved value")
 
-    raw_connection = resolve_connection_string()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    # closing() releases the connection; the inner ``with connection`` commits on
-    # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(connect_sql(raw_connection)) as connection, connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(LOCK_STATEMENT)
-            cursor.fetchone()
-            rows = _account_rows(cursor)
+            cursor.execute('LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE')
+            cursor.execute(
+                'SELECT "Id", "VaultId", "IsActive" FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                'ORDER BY "Id"',
+                (ACCOUNT_NUMBER,),
+            )
+            rows = cursor.fetchall()
             if len(rows) != 2:
                 fail(f"expected exactly 2 pairing rows for the account, found {len(rows)}")
             if {row[0] for row in rows} != {KEEP_PAIRING_ID, RETIRE_PAIRING_ID}:
@@ -145,19 +143,24 @@ def main() -> None:
             if cursor.rowcount != 1:
                 fail(f"expected to retire exactly 1 row, updated {cursor.rowcount}")
 
-            # One JSON array parameter replaces PostgreSQL's ``= ANY(text[])``.
             cursor.execute(
                 'SELECT [Id], [IsActive] FROM fabric.[BankAccountPairings] '
                 f'WHERE [Id] {_BIN} IN (SELECT [value] FROM OPENJSON(?)) ORDER BY [Id]',
                 (json.dumps([KEEP_PAIRING_ID, RETIRE_PAIRING_ID]),),
             )
-            state = {row[0]: row[1] for row in cursor.fetchall()}
+            state = dict(cursor.fetchall())
             if state.get(KEEP_PAIRING_ID) is not True:
                 fail("kept pairing is not active after the update")
             if state.get(RETIRE_PAIRING_ID) is not False:
                 fail("duplicate pairing was not retired")
 
-            remaining = sum(1 for row in _account_rows(cursor) if row[2] is True)
+            cursor.execute(
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                'AND "IsActive" = true',
+                (ACCOUNT_NUMBER,),
+            )
+            remaining = cursor.fetchone()[0]
             if remaining != 1:
                 fail(f"expected exactly 1 active pairing to remain, found {remaining}")
         connection.commit()

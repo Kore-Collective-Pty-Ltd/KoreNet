@@ -1,0 +1,56 @@
+runbookId: RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001
+version: "1.1.0"
+status: ACTIVE
+title: Teams Approvals Service Bus Messaging Repair
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  rollbackOnFailure: true
+
+fixedTarget:
+  resourceGroup: korenetprod
+  namespace: korenet-servicebus
+  topic: korenet-graph-events
+  subscription: teams-approval-integration
+  approvalsPrincipalObjectId: 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1
+
+requiredParameters:
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001
+  requestedAction: RECONCILE_TEAMS_APPROVALS_MESSAGING
+  movesMoney: false
+  setsCustomerVisible: true
+
+verification:
+  - canonicalNamespaceActive
+  - canonicalTopicExists
+  - approvalsPrincipalHasDataReceiver
+  - approvalsPrincipalHasDataSender
+  - dedicatedSubscriptionActive
+  - maxDeliveryCountEqualsTen
+
+prohibitions:
+  - no alternate namespace, topic, subscription, resource group, or principal
+  - no secret reads, writes, rotations, or logging
+  - no reuse of a competing subscription
+  - no payment, settlement, ledger, or vault mutation
+
+rollback:
+  strategy: delete-created-subscription-only
+  trigger: post-create verification failure
+  preExistingSubscriptionIsNeverDeleted: true

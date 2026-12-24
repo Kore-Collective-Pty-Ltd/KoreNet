@@ -1,0 +1,2686 @@
+{
+  "examinedUtc": "2026-12-05T13:40:21.588506+00:00",
+  "totalHosts": 803,
+  "totalIngresses": 719,
+  "pathCollisions": [
+    {
+      "host": "accounts.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-unified-account-view",
+        "created": "2026-09-30T00:24:15Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-unified-account-view"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-accounts-orchestrator",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-accounts-orchestrator",
+          "endpoints": {
+            "ready": 1
+          }
+        }
+      ]
+    },
+    {
+      "host": "api-origin.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-public",
+        "created": "2026-12-05T13:27:21Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/intake",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/onboard",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/open-banking",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/rails",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/swift",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/swift/pacs002/status",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/swift/pacs008",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/swift/pacs008/submit",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/ull",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 3,
+      "backends": 3,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "default",
+          "name": "korenet-api-sovereign-routes",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "",
+          "managedBy": "",
+          "svc": "korenet-korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        },
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/ull/status",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/ull/transaction",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/ach",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/ach/submit",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/admin",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api",
+        "created": "2026-04-15T11:59:22Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/approvals",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api",
+        "created": "2026-04-15T11:59:22Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/blockchain",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/certification",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/claims/health",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/client-apps",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-sovereign-routes",
+        "created": "2026-12-05T13:27:21Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/insurance/health",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/ledger",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api",
+        "created": "2026-04-15T11:59:22Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/open-banking",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/oracle",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/oracle/sanctions",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/oracle/sanctions-screen",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/pacs008/submit",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/payment-mirror",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/payment-mirror/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/payment-mirror/mint",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/posting",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api",
+        "created": "2026-04-15T11:59:22Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/sa-topology",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/settlements",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-sovereign-routes",
+        "created": "2026-12-05T13:27:21Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/sovereign",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api",
+        "created": "2026-04-15T11:59:22Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/sovereign/ecosystem",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/sovereign/stack",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/swift",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/swift/pacs008",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/treasury",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/treasury/reservations/prepare",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/ull/status",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/universal-ledger",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vault-ecosystem",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vault/VZ-BTC-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vault/VZ-USD-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vault/VZ-USDT-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vaults/VZ-BTC-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vaults/VZ-USD-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/vaults/VZ-USDT-VAULT/balance",
+      "pathType": "Exact",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api-sovereign-external",
+        "created": "2026-12-05T09:36:31Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api-sovereign-external",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/visibility",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-sovereign-routes",
+        "created": "2026-12-05T13:27:21Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/zero-trust",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-operator-onboarding",
+        "created": "2026-06-13T13:50:22Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    },
+    {
+      "host": "api.korenet.cloud",
+      "path": "/health",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-api-public",
+        "created": "2026-12-05T13:27:21Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "default",
+          "name": "korenet-api-visibility-routes",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "",
+          "managedBy": "",
+          "svc": "korenet-korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "assets.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "barclays.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "bhb.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "boa.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "cardportal.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "cardportal",
+        "created": "2026-04-16T14:44:44Z",
+        "release": "korenet",
+        "managedBy": "Helm",
+        "svc": "cardportal"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "cardportal",
+          "created": "2026-12-05T09:36:31Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "cardportal",
+          "endpoints": {
+            "ready": 10
+          }
+        }
+      ]
+    },
+    {
+      "host": "command.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "control.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "dstar.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "eib.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "entities.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "entitires.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "fidelity.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "fnb.korenet.cloud",
+      "path": "/api",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "globalmesh.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "globalmesh-dashboard",
+        "created": "2026-09-30T00:40:25Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "globalmesh-dashboard"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-globalmesh",
+          "created": "2026-12-05T09:36:31Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-globalmesh",
+          "endpoints": {
+            "ready": 0
+          }
+        }
+      ]
+    },
+    {
+      "host": "jpm.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "jpmorgan.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "korecard-grpc.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korecard-grpc",
+        "created": "2026-05-25T09:32:18Z",
+        "release": "korenet-akskoreneet-korecard",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korecard-grpc"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 17
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korecard-grpc",
+          "created": "2026-12-05T09:36:30Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korecard-grpc",
+          "endpoints": {
+            "ready": 17
+          }
+        }
+      ]
+    },
+    {
+      "host": "korecard.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korecard",
+        "created": "2026-05-25T09:32:18Z",
+        "release": "korenet-akskoreneet-korecard",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korecard"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 17
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korecard",
+          "created": "2026-12-05T09:36:31Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korecard",
+          "endpoints": {
+            "ready": 17
+          }
+        }
+      ]
+    },
+    {
+      "host": "monetary-v2.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "monetary-v2-evidence",
+        "created": "2026-11-20T07:07:36Z",
+        "release": "monetary-v2-evidence",
+        "managedBy": "Helm",
+        "svc": "monetary-v2-evidence"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-monetary-v2-evidence",
+          "created": "2026-12-05T09:36:32Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-monetary-v2-evidence",
+          "endpoints": {
+            "ready": 1
+          }
+        }
+      ]
+    },
+    {
+      "host": "nvc.bank.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "one.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "onekore",
+        "created": "2026-11-01T18:55:36Z",
+        "release": "onekore",
+        "managedBy": "Helm",
+        "svc": "one-korenet"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-onekore",
+          "created": "2026-12-05T09:36:32Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "onekore",
+          "endpoints": {
+            "ready": 0
+          }
+        }
+      ]
+    },
+    {
+      "host": "openbanking.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-korenet-api",
+        "created": "2026-10-03T04:47:09Z",
+        "release": "",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-api",
+          "created": "2026-12-05T13:27:21Z",
+          "release": "korenet-api",
+          "managedBy": "Helm",
+          "svc": "korenet-api",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "ops.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "ops-dashboard",
+        "created": "2026-09-30T00:24:15Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "command-dashboard"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "partners.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "controlcenter",
+        "created": "2026-07-15T17:55:53Z",
+        "release": "controlcenter",
+        "managedBy": "Helm",
+        "svc": "controlcenter-frontend"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-controlcenter",
+          "created": "2026-09-30T00:40:25Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-controlcenter-frontend",
+          "endpoints": {
+            "ready": 2
+          }
+        }
+      ]
+    },
+    {
+      "host": "quantum-handshake.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "quantum-handshake",
+        "created": "2026-10-18T09:49:54Z",
+        "release": "quantum-handshake",
+        "managedBy": "Helm",
+        "svc": "quantum-handshake"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-quantum-handshake",
+          "created": "2026-12-05T09:36:32Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-quantum-handshake",
+          "endpoints": {
+            "ready": 1
+          }
+        }
+      ]
+    },
+    {
+      "host": "quest.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-akskoreneet-quest",
+        "created": "2026-06-21T19:52:37Z",
+        "release": "korenet-akskoreneet-quest",
+        "managedBy": "Helm",
+        "svc": "korenet-akskoreneet-quest"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED",
+        "LOSER_HAS_ENDPOINTS"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-quest-dashboard",
+          "created": "2026-12-05T09:36:32Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-quest-dashboard",
+          "endpoints": {
+            "ready": 1
+          }
+        }
+      ]
+    },
+    {
+      "host": "stripe-injector.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "korenet-stripe-webhook-injector",
+        "created": "2026-04-22T02:43:46Z",
+        "release": "korenet",
+        "managedBy": "Helm",
+        "svc": "korenet-stripe-webhook-injector"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-stripe-webhook-injector",
+          "created": "2026-12-05T09:36:31Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-stripe-webhook-injector",
+          "endpoints": {
+            "ready": 0
+          }
+        }
+      ]
+    },
+    {
+      "host": "swiftnet.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "koreswiftnet",
+        "created": "2026-04-15T11:59:29Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "koreswiftnet"
+      },
+      "claimants": 2,
+      "backends": 2,
+      "flags": [
+        "CONTESTED"
+      ],
+      "winnerEndpoints": {
+        "ready": 5
+      },
+      "losers": [
+        {
+          "ns": "korenet",
+          "name": "korenet-akskoreneet-koreswiftnet",
+          "created": "2026-12-05T09:36:32Z",
+          "release": "",
+          "managedBy": "Helm",
+          "svc": "korenet-akskoreneet-koreswiftnet",
+          "endpoints": {
+            "ready": 0
+          }
+        }
+      ]
+    }
+  ]
+}

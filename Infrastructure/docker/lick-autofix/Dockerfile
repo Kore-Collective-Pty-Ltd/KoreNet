@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     gnupg \
     lsb-release \
+    postgresql-client \
     python3 \
     python3-pip \
     redis-tools \

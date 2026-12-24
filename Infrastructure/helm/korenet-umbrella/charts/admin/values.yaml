@@ -7,9 +7,9 @@ imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  create: false
+  create: true
   annotations: {}
-  name: korenet-deploy
+  name: ''
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

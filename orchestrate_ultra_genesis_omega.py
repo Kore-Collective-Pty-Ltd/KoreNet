@@ -41,19 +41,19 @@ Execution Pattern: Run 2 times initially, then 100 times in parallel with 10 con
 """
 
 import asyncio
-import hashlib
-import hmac
 import json
 import logging
 import os
 import sys
 import time
 import uuid
+import hashlib
+import hmac
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone
+from typing import Dict, List, Any, Optional, Tuple
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import aiohttp
@@ -278,6 +278,7 @@ class UltraGenesisOrchestrator:
             ("redis", "redis", "https://redis.korenet.cloud", 6379),
             ("rabbitmq", "rabbitmq", "https://rabbitmq.korenet.cloud", 5672),
             ("kafka", "kafka", "https://kafka.korenet.cloud", 9092),
+            ("postgres", "postgres", "https://postgres.korenet.cloud", 5432),
         ],
         UltraModuleCategory.IDENTITY: [
             ("koreid", "koreid", "https://koreid.korenet.cloud", 5003),

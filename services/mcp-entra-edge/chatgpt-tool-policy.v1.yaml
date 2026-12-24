@@ -62,11 +62,6 @@ tiers:
     prohibited: true
     description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
 
-  REVIEW_REQUIRED:
-    exposed: false
-    prohibited: true
-    description: Declared gateway tools awaiting explicit access and data-entitlement review.
-
 # Every tool the upstream gateway registers must be classified here; the test
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
@@ -118,7 +113,6 @@ tools:
   treasury.transaction_status: READ
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
-  treasury.finality_status: READ
   treasury.reconciliation: READ
   treasury.exceptions: READ
   treasury.sla_status: READ

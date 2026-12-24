@@ -346,11 +346,7 @@ def api_post(
             pass
     if require_ok:
         fail_gate(phase, False, last_err or "API call failed")
-    # Return the real terminal HTTP status, not 0: callers classify 4xx as a
-    # definitive refusal ("rejected" — safe to retry after remediation) and a
-    # collapsed 0 forced every bank-side refusal into the never-auto-resubmit
-    # "indeterminate" bucket, requiring manual reconciliation for clean 4xxs.
-    return (last_status or 0), {"error": last_err, "status_code": last_status}
+    return 0, {"error": last_err}
 
 
 def run_production_pipeline(

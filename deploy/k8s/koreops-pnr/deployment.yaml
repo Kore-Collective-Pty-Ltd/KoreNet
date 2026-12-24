@@ -2,8 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    korenet.io/approved-replicas: '2'
-    korenet.io/scale-down-requires: authenticated-human-instruction
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: koreops-pnr
   namespace: korenet
   labels:
@@ -164,11 +164,12 @@ spec:
   selector:
     app: koreops-pnr
   ports:
-  - port: 80
-    targetPort: 8080
-    protocol: TCP
-    name: http
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http
   type: ClusterIP
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -176,7 +177,7 @@ metadata:
   name: koreops-pnr-pdb
   namespace: korenet
   annotations:
-    korenet.io/scale-down-requires: authenticated-human-instruction
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
   minAvailable: 1
   selector:

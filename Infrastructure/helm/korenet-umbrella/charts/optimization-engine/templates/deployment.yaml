@@ -15,11 +15,9 @@ spec:
   template:
     metadata:
       labels:
-        azure.workload.identity/use: "true"
         app: optimization-engine
         version: {{ .Chart.AppVersion }}
     spec:
-      serviceAccountName: korenet-deploy
       containers:
         - name: optimization-engine
           image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"

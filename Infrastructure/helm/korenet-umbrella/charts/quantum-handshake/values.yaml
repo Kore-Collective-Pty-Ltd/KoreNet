@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5026
-  targetPort: 5026
+  targetPort: 8080
   name: http
 ingress:
   enabled: false

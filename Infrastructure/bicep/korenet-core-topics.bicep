@@ -2,7 +2,7 @@
 // KoreNet Core Error & Operational Topics — Azure Bicep Template
 // Version: 7.7.8
 // Provisions the 5 core error topics + korenet-github-events + sentinel-events
-// + satellite-telemetry on the existing korenet-servicebus-premium namespace.
+// + satellite-telemetry on the existing korenet-servicebus namespace.
 //
 // NOTE: requiresDuplicateDetection is 'false' on every topic here to MATCH the
 // live namespace. That property is IMMUTABLE in Azure Service Bus — the live
@@ -13,7 +13,7 @@
 // ============================================================================
 
 @description('Existing Service Bus namespace name')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 // ============================================================================
 // Reference existing Service Bus namespace

@@ -49,7 +49,7 @@ echo ">> 1. MCP Server Fleet (17 servers)"
 MCP_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle sql redis fabric-proxy
+  ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
 )
 

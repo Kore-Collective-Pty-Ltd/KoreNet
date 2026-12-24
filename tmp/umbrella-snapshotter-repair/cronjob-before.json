@@ -1,0 +1,161 @@
+{
+    "apiVersion": "batch/v1",
+    "kind": "CronJob",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"batch/v1\",\"kind\":\"CronJob\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"umbrella-snapshotter\"},\"name\":\"umbrella-snapshotter\",\"namespace\":\"default\"},\"spec\":{\"concurrencyPolicy\":\"Forbid\",\"failedJobsHistoryLimit\":3,\"jobTemplate\":{\"spec\":{\"backoffLimit\":1,\"template\":{\"metadata\":{\"annotations\":{\"korenet.io/restartedAt\":\"2026-11-17T07:18:44.028209+00:00\",\"kubectl.kubernetes.io/restartedAt\":\"2026-11-17T07:18:44.028209+00:00\"},\"creationTimestamp\":null,\"labels\":{\"app\":\"umbrella-snapshotter\",\"azure.workload.identity/use\":\"true\",\"version\":\"7.7.7\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"ALPHAOMEGA_ENABLED\",\"value\":\"true\"},{\"name\":\"APEX_SOVEREIGN_MODE\",\"value\":\"true\"},{\"name\":\"ENHANCED_INTEGRATION\",\"value\":\"true\"},{\"name\":\"ENTERPRISE_MODE\",\"value\":\"true\"},{\"name\":\"EXPERT_MODE\",\"value\":\"true\"},{\"name\":\"GRANDMASTER_MODE\",\"value\":\"true\"},{\"name\":\"LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED\",\"value\":\"true\"},{\"name\":\"MILITARY_MODE\",\"value\":\"true\"},{\"name\":\"MILITARY_SOVEREIGN_MODE\",\"value\":\"true\"},{\"name\":\"OMEGA777_ENABLED\",\"value\":\"true\"},{\"name\":\"OMEGA_ULTRA_PRIME_INFINITY_ENABLED\",\"value\":\"true\"},{\"name\":\"OMNIVERSAL_WORKLOAD_EXPERT\",\"value\":\"true\"},{\"name\":\"ORCHESTRATED_MODE\",\"value\":\"true\"},{\"name\":\"PRIMEVAL_MODE\",\"value\":\"true\"},{\"name\":\"PRIMEVAL_SOVEREIGN_MODE\",\"value\":\"true\"},{\"name\":\"QUANTUM_GLOBAL_AUDIT\",\"value\":\"true\"},{\"name\":\"QUANTUM_GLOBAL_AUDIT_ENABLED\",\"value\":\"true\"},{\"name\":\"QUANTUM_MODE\",\"value\":\"true\"},{\"name\":\"SOVEREIGN_APEX_MODE\",\"value\":\"true\"},{\"name\":\"WORLD_MODE\",\"value\":\"true\"},{\"name\":\"ORCHESTRATION_LEVEL\",\"value\":\"Military\"},{\"name\":\"AUTH_SUPERADMIN_EMAILS\",\"value\":\"bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud\"}],\"image\":\"korenetsacr.azurecr.io/umbrella-snapshotter:77.7.11\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"umbrella-snapshotter\",\"resources\":{},\"terminationMessagePath\":\"/dev/termination-log\",\"terminationMessagePolicy\":\"File\"}],\"dnsPolicy\":\"ClusterFirst\",\"restartPolicy\":\"OnFailure\",\"schedulerName\":\"default-scheduler\",\"securityContext\":{},\"serviceAccount\":\"korenet-deploy\",\"serviceAccountName\":\"korenet-deploy\",\"terminationGracePeriodSeconds\":30}}}},\"schedule\":\"*/5 * * * *\",\"successfulJobsHistoryLimit\":3}}\n",
+            "kubernetes.io/change-cause": "owner-directed 2026-11-30 estate latest-image policy; rollback: umbrella-snapshotter=korenetsacr.azurecr.io/umbrella-snapshotter:77.7.11"
+        },
+        "creationTimestamp": "2026-11-17T07:40:55Z",
+        "generation": 2,
+        "labels": {
+            "app": "umbrella-snapshotter"
+        },
+        "name": "umbrella-snapshotter",
+        "namespace": "default",
+        "resourceVersion": "1634503844",
+        "uid": "6fff94f6-9439-4abd-99c4-137ddda114ef"
+    },
+    "spec": {
+        "concurrencyPolicy": "Forbid",
+        "failedJobsHistoryLimit": 3,
+        "jobTemplate": {
+            "metadata": {
+                "creationTimestamp": null
+            },
+            "spec": {
+                "backoffLimit": 1,
+                "template": {
+                    "metadata": {
+                        "annotations": {
+                            "korenet.io/restartedAt": "2026-11-17T07:18:44.028209+00:00",
+                            "kubectl.kubernetes.io/restartedAt": "2026-11-17T07:18:44.028209+00:00"
+                        },
+                        "creationTimestamp": null,
+                        "labels": {
+                            "app": "umbrella-snapshotter",
+                            "azure.workload.identity/use": "true",
+                            "version": "7.7.7"
+                        }
+                    },
+                    "spec": {
+                        "containers": [
+                            {
+                                "env": [
+                                    {
+                                        "name": "ALPHAOMEGA_ENABLED",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "APEX_SOVEREIGN_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "ENHANCED_INTEGRATION",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "ENTERPRISE_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "EXPERT_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "GRANDMASTER_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "MILITARY_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "MILITARY_SOVEREIGN_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "OMEGA777_ENABLED",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "OMNIVERSAL_WORKLOAD_EXPERT",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "ORCHESTRATED_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "PRIMEVAL_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "PRIMEVAL_SOVEREIGN_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "QUANTUM_GLOBAL_AUDIT",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "QUANTUM_GLOBAL_AUDIT_ENABLED",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "QUANTUM_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "SOVEREIGN_APEX_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "WORLD_MODE",
+                                        "value": "true"
+                                    },
+                                    {
+                                        "name": "ORCHESTRATION_LEVEL",
+                                        "value": "Military"
+                                    },
+                                    {
+                                        "name": "AUTH_SUPERADMIN_EMAILS",
+                                        "value": "bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud"
+                                    }
+                                ],
+                                "image": "korenetsacr.azurecr.io/umbrella-snapshotter:7.7.7",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "umbrella-snapshotter",
+                                "resources": {},
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File"
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "restartPolicy": "OnFailure",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {},
+                        "serviceAccount": "korenet-deploy",
+                        "serviceAccountName": "korenet-deploy",
+                        "terminationGracePeriodSeconds": 30
+                    }
+                }
+            }
+        },
+        "schedule": "*/5 * * * *",
+        "successfulJobsHistoryLimit": 3,
+        "suspend": false
+    },
+    "status": {
+        "lastScheduleTime": "2026-12-18T14:35:00Z",
+        "lastSuccessfulTime": "2026-11-30T13:50:04Z"
+    }
+}

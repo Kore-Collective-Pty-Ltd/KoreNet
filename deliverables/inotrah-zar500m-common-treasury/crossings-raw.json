@@ -1,0 +1,42 @@
+[
+ {
+  "crossingId": "XNG-MWQXL02V-75E347CC",
+  "reference": "NCD-SBZ-BOOK-INOHRAH-ZAR500M-001",
+  "fromBank": "standardbank",
+  "toBank": "standardbank",
+  "amount": 500000000,
+  "currency": "ZAR",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "counterpartyAccount": "020739273",
+  "counterpartyName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
+  "remittanceInfo": "Local book transfer ZA Treasury Standard Bank to Inotrah 020739273 SBZAZAJJXXX - posted to common treasury account",
+  "status": "SETTLED",
+  "createdAt": "2026-11-21T21:39:32.647Z",
+  "matchedAt": "2026-11-21T21:39:38.284Z",
+  "matchReference": "BOOK-LEG-INOTRAH-020739273-500M",
+  "settledAt": "2026-11-21T21:39:47.036Z",
+  "settlementRef": "SETTLE-SBZ-INOTRAH-ZAR500M-001"
+ },
+ {
+  "crossingId": "XNG-MX28F5RS-C5405640",
+  "reference": "NCD-SBZ-BOOK-INOHRAH-ZAR500M-TRN",
+  "fromBank": "fnb",
+  "toBank": "standardbank",
+  "amount": 500000000,
+  "currency": "ZAR",
+  "rail": "rtn",
+  "settlementMode": "unified",
+  "accountId": "62792142095",
+  "counterpartyAccount": "421058796",
+  "counterpartyName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
+  "uetr": "fb8d5431-cbcb-4568-9461-a79907b9dd87",
+  "remittanceInfo": "Resend via node desk - Kore Collective FNB 62792142095 to Inotrah Standard Bank 421058796 via RTN (FNBEXEC RJCT AG01; local book leg)",
+  "status": "SETTLED",
+  "createdAt": "2026-11-29T19:28:23.801Z",
+  "matchedAt": "2026-11-29T19:31:25.384Z",
+  "matchReference": "POST-20261129193117-C6E7E4F0",
+  "settledAt": "2026-11-29T19:31:37.595Z",
+  "settlementRef": "SETTLE-SBZ-INOHRAH-ZAR500M-TRN"
+ }
+]

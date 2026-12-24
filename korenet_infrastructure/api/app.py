@@ -2644,6 +2644,27 @@ def create_app(
             "rail dispatcher injection into unified settlement failed: %s", _rd_exc
         )
 
+    # ── NEXUS Quantum Sovereign Mesh Fabric ──────────────────────
+    # The audit receiver, validated sovereign mirror, and Benjii fan-out/twin
+    # federation are sensitive cross-plane surfaces. They are mounted behind the
+    # standard auth contract; fleet callers authenticate with x-lick-sig/x-lick-ts.
+    app.include_router(
+        nexus_fabric_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        sovereign_gateway_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        nexus_hub_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+    app.include_router(
+        benjii_twin_router,
+        dependencies=[Depends(auth_mw.require_permission("nexus:admin"))],
+    )
+
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(
         nexus_fabric_router,
@@ -2795,6 +2816,16 @@ def create_app(
     from bank_dashboard_endpoints import router as bank_dashboard_router
 
     app.include_router(bank_dashboard_router)
+
+    # Ledger Dashboard — truth/state, reporting/snapshot, finality/status and
+    # the status/overview/metrics reads consumed by mcp-ledger-server
+    # (ledger_getTruthState / ledger_getReportingSnapshot / ledger_getFinalityStatus).
+    # Lives in api/fastapi beside bank_dashboard_endpoints; same sys.path dir.
+    # Without this registration the router exists in the image but no route is
+    # bound — every mcp-ledger call returned 404 (fleet outage 2026-12-18).
+    from ledger_dashboard_endpoints import router as ledger_dashboard_router
+
+    app.include_router(ledger_dashboard_router)
 
     # Bank Root RACI — governance enforcement surface (read/evaluate only,
     # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
@@ -77814,7 +77845,7 @@ def _get_sa_topology():
 
 
 @app.get(
-    "/api/v1/sql/schemas",
+    "/api/v1/postgres/schemas",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
 async def sql_schemas():
@@ -77826,7 +77857,7 @@ async def sql_schemas():
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql_listSchemas",
+            "postgres_listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
         )
@@ -77841,7 +77872,7 @@ async def sql_schemas():
 
 
 @app.get(
-    "/api/v1/sql/tables",
+    "/api/v1/postgres/tables",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
 async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
@@ -77854,7 +77885,7 @@ async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql_listTables",
+            "postgres_listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -77869,12 +77900,12 @@ async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
 
 
 @app.get(
-    "/api/v1/sql/table",
+    "/api/v1/postgres/table",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def sql_describe(
+async def postgres_describe(
     table: str = Query(..., min_length=1),
-    schema: str = Query(default="dbo", min_length=1),
+    schema: str = Query(default="public", min_length=1),
 ):
     """Describe an Azure SQL table (columns + indexes) via sql-mcp. READ-ONLY.
 
@@ -77885,7 +77916,7 @@ async def sql_describe(
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql_describeTable",
+            "postgres_describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -77905,7 +77936,7 @@ async def sql_describe(
 
 
 @app.post(
-    "/api/v1/sql/query",
+    "/api/v1/postgres/query",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
 async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
@@ -77926,7 +77957,7 @@ async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql_query",
+            "postgres_query",
             {
                 "sql": sql,
                 "params": params,
