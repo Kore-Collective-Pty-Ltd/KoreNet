@@ -48,8 +48,8 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
     signedUnion.add(memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
   }
   assert.equal(rootMembers.length, 75);
-  assert.equal(envelopeFiles.length, 76);
-  assert.equal(signedUnion.size, 75);
+  assert.equal(envelopeFiles.length, 77);
+  assert.equal(signedUnion.size, 76);
   assert.ok(manifestFiles.length > 0);
   assert.equal(signedUnion.has('capitec'), true);
   assert.equal(signedUnion.has('mercantile'), true);
