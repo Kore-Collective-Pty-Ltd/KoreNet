@@ -16,7 +16,7 @@ from korenet_infrastructure.api.dashboard_live import (
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -48,6 +48,39 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+_PROBE_SUFFIXES = {"health", "readiness"}
+
+
+async def _fail_closed(request: Request) -> None:
+    """Router-level fail-closed gate for the entire SuperAdmin surface.
+
+    Every functional route fabricated supreme-authority success with no wired
+    backend - platform emergency-stop/resume (platformHalted=True), config/tier
+    overrides, tenant provision/suspend/activate, security key-rotation,
+    compliance override, and a fabricated pciDss/gdpr/aml=COMPLIANT overview.
+    Fabricating a platform halt, a key rotation, or a compliance clearance that
+    never happened is a NO_SIMULATIONS/NO_FAKES violation on the highest-
+    privilege control plane.
+
+    Until a real SuperAdmin backend is wired, every route refuses (503) rather
+    than returning fabricated success. Liveness/readiness probes are exempt so a
+    future mount does not restart the pod. No simulation, no local fallback.
+    """
+    if request.url.path.rsplit("/", 1)[-1] in _PROBE_SUFFIXES:
+        return
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "superadmin_backend_not_wired",
+            "message": (
+                "SuperAdmin control-plane endpoints have no live backend. They "
+                "will not fabricate platform halt/resume, tenant, key-rotation, "
+                "compliance-override or authority success (fail-closed)."
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -200,5 +233,5 @@ async def superadmin_orchestrator_execute(body: SovereignPayload):
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(_fail_closed)])
 router.include_router(superadmin_router)

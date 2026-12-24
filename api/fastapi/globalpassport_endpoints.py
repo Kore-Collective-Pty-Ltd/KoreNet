@@ -1,4 +1,5 @@
 """Global Passport & Digital Identity Endpoints — v7.7.7"""
+
 from __future__ import annotations
 
 import json
@@ -14,6 +15,7 @@ from korenet_infrastructure.api.dashboard_live import live_health, live_ok, live
 
 VERSION = "7.7.7"
 _MODULE_DOMAIN = "globalpassport"
+
 
 
 class SovereignPayload(BaseModel):
@@ -167,6 +169,7 @@ async def passports():
     return _ok(service="GlobalPassport", passports=records, total=len(records), active=active)
 
 
+
 @router.get("/passports/{passport_id}")
 async def passport_detail(passport_id: str):
     for record in _load_passport_records():
@@ -239,6 +242,7 @@ async def jurisdictions():
     return _ok(service="GlobalPassport", jurisdictions=codes, recognised=len(codes), pending=0)
 
 
+
 @router.get("/jurisdictions/{code}/requirements")
 async def jurisdiction_requirements(code: str):
     entry = _jurisdiction_entry(code)
@@ -306,6 +310,7 @@ async def audit_trail(passport_id: str):
             except json.JSONDecodeError:
                 continue
     return _ok(service="GlobalPassport", passportId=passport_id, events=events, total=len(events))
+
 
 
 @router.post("/passport/issue")

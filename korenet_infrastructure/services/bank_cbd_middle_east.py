@@ -6,6 +6,7 @@
 Commercial Bank of Dubai — Middle East Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
@@ -43,8 +44,9 @@ class CbdMiddleEastService:
     def get_config(self) -> CbdMiddleEastConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "AED") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "AED"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "CBDUAEADXXX",

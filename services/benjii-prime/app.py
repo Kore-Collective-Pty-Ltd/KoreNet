@@ -1225,6 +1225,452 @@ def drift() -> List[Dict[str, Any]]:
     return [_state_dict(s) for s in PRIME.drifted_instances()]
 
 
+# ---------------------------------------------------------------- Operational desks (read / observe only)
+# Canonical read/observe-only desks Benjii Prime briefs, mirroring
+# apps/benjii-orchestrator/electron/agent/subagents.ts (DESKS) and the KoreNation
+# mobile app (apps/korenation-mobile/src/data/swarm.ts). Desks NEVER arm, approve,
+# or move money; the GO-LIVE chain (PNR -> GBCC -> KORS.GoLive) is only OBSERVED
+# here, and every state-change stays gated (confirmation phrase + PNR preflight).
+DESKS: List[Dict[str, Any]] = [
+    {
+        "slug": "ops",
+        "name": "Ops",
+        "focus": "Fleet + service operations, incident triage, health rollups",
+        "toolsets": ["korenet", "eventbus"],
+        "readOnly": True,
+    },
+    {
+        "slug": "treasury",
+        "name": "Treasury",
+        "focus": "Liquidity, nostro/vostro positions, FX + proof-of-reserves",
+        "toolsets": ["ull", "koreoracle", "settlement"],
+        "readOnly": True,
+    },
+    {
+        "slug": "gbcc",
+        "name": "GBCC",
+        "focus": "Sovereign arming-chain component (observe arming posture only)",
+        "toolsets": ["control-plane", "eventbus"],
+        "readOnly": True,
+    },
+    {
+        "slug": "gba",
+        "name": "GBA",
+        "focus": "Global Banking Automaton surface (observe automation state)",
+        "toolsets": ["korenet", "settlement"],
+        "readOnly": True,
+    },
+    {
+        "slug": "kors",
+        "name": "KORS",
+        "focus": "KORS.GoLive arming authority (canonical GO-LIVE gate — observe, never override)",
+        "toolsets": ["control-plane", "eventbus"],
+        "readOnly": True,
+    },
+    {
+        "slug": "pnr",
+        "name": "PNR",
+        "focus": "Point-of-No-Return preflight / kill-switch posture (observe arming state)",
+        "toolsets": ["control-plane", "eventbus"],
+        "readOnly": True,
+    },
+    {
+        "slug": "watchdog",
+        "name": "Watchdog",
+        "focus": "Uptime + heartbeat surveillance, service-continuity alerts",
+        "toolsets": ["korenet", "eventbus"],
+        "readOnly": True,
+    },
+    {
+        "slug": "sentinel",
+        "name": "Sentinel",
+        "focus": "Security posture, threat + integrity signals",
+        "toolsets": ["eventbus", "korenet"],
+        "readOnly": True,
+    },
+    {
+        "slug": "koreops",
+        "name": "KoreOps",
+        "focus": "KoreOps orchestration desk (kore-ops-01) — receipts, dual-approval, audit",
+        "toolsets": ["korenet", "eventbus", "settlement"],
+        "readOnly": True,
+    },
+]
+_DESK_BY_SLUG: Dict[str, Dict[str, Any]] = {d["slug"]: d for d in DESKS}
+
+# Doctrine posture lines returned with every brief (static, non-negotiable).
+_DESK_GATES = {
+    "readObserveOnly": "Desks read/observe only — they never arm, approve, or move money.",
+    "commitGate": "Every state-change requires CONFIRM RUNBOOK EXECUTION: <runbookId> + a passing PNR preflight.",
+    "armNeqLaunch": "arm != launch — arming needs an attested shadow-mode rehearsal, quorum, the sovereign signer, and the KORS.GoLive canonical gate.",
+    "killSwitch": "Kill-switch is supreme and fail-closed; if armed, all execution halts.",
+    "sqga": "Every authoritative act is LICK-signed + KoreChain-anchored in the Sovereign Quantum Global Audit; unauditable acts are refused.",
+}
+
+
+def _control_plane_evidence() -> Dict[str, Any]:
+    """Real, read-only control-plane evidence shared by every desk brief.
+
+    Sourced entirely from live service state (PRIME authority, KoreChain ledger,
+    VectorMesh sovereign memory). No value is fabricated: a data-source error is
+    surfaced honestly rather than papered over (NO_SILENT_FAILURES / NO_FAKES).
+    """
+    try:
+        chain_height = len(CHAIN)
+        chain_head = CHAIN.head().block_hash if chain_height > 0 else None
+        chain_valid = CHAIN.validate()
+        chain = {
+            "height": chain_height,
+            "head": chain_head,
+            "valid": chain_valid,
+        }
+    except Exception as exc:  # noqa: BLE001 - report honestly, never fake integrity
+        chain = {"error": str(exc)}
+    try:
+        mstats = MESH.stats()
+        mesh = {
+            "total": mstats.get("total"),
+            "verified": mstats.get("verified"),
+            "quarantined": mstats.get("quarantined"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        mesh = {"error": str(exc)}
+    return {"koreChain": chain, "vectorMesh": mesh}
+
+
+def _desk_signal(
+    slug: str, evidence: Dict[str, Any], gate: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Per-desk, read-only signal built from the real evidence above.
+
+    Each desk surfaces the live slice relevant to its domain. Where the canonical
+    live data lives on another plane (settlement/ULL/KORS.GoLive/PNR), the brief
+    names that source-of-truth instead of fabricating a number here.
+    """
+    chain = evidence.get("koreChain", {})
+    mesh = evidence.get("vectorMesh", {})
+    if slug in ("ops", "watchdog"):
+        return {
+            "instanceCount": len(PRIME.instances()),
+            "driftedCount": len(PRIME.drifted_instances()),
+            "operationalOk": gate.get("ok"),
+            "operationalFailures": gate.get("failed"),
+        }
+    if slug == "treasury":
+        return {
+            "sourceOfTruth": ["ull", "koreoracle", "settlement"],
+            "note": "Live nostro/vostro, FX cross-rates and proof-of-reserves are read "
+            "from the ULL + KoreOracle + settlement observability plane; this control "
+            "plane does not hold treasury balances (no fabricated positions).",
+        }
+    if slug == "sentinel":
+        return {
+            "koreChainValid": chain.get("valid"),
+            "vectorMeshQuarantined": mesh.get("quarantined"),
+            "note": "Tamper-evidence = KoreChain.validate(); quarantined = non-KoreID "
+            "data held out of training. Threat/integrity stream is on eventbus.",
+        }
+    if slug in ("kors", "pnr", "gbcc"):
+        return {
+            "armingObservedFrom": "KORS.GoLive / PNR preflight (external canonical GO-LIVE gate)",
+            "posture": "observe-only — this plane never holds or overrides live arming state",
+            "killSwitch": "supreme, fail-closed",
+            "note": "No 'Armed' value is fabricated here; arming state is authoritative "
+            "only at the KORS.GoLive canonical gate.",
+        }
+    if slug == "gba":
+        return {
+            "koreChainHeight": chain.get("height"),
+            "sourceOfTruth": ["korenet", "settlement"],
+            "note": "Global Banking Automaton state is observed via korenet + settlement; "
+            "automation actions stay gated.",
+        }
+    if slug == "koreops":
+        return {
+            "koreChainHeight": chain.get("height"),
+            "koreChainValid": chain.get("valid"),
+            "note": "Receipts + dual-approval + audit traces are anchored to KoreChain; "
+            "kore-ops-01 enforces dual approval — it never self-approves.",
+        }
+    return {"note": "read/observe only"}
+
+
+@app.get("/api/v1/prime/desks")
+def list_desks() -> Dict[str, Any]:
+    """Enumerate the canonical read/observe-only operational desks."""
+    return {"desks": DESKS, "count": len(DESKS)}
+
+
+@app.get("/api/v1/prime/desk-brief/{slug}")
+def desk_brief(slug: str) -> Dict[str, Any]:
+    """Read-only situation report for one operational desk.
+
+    Fully implemented (no stub): the brief is composed from live control-plane
+    state — the Benjii Prime authority (instances/drift/canonical alignment), the
+    KoreChain ledger (height/head/tamper-evidence), and VectorMesh sovereign
+    memory — plus the desk's domain signal. Unknown desks 404 (no fabrication),
+    and the brief itself is minted a KoreID and anchored to KoreChain so the
+    observation is auditable (SQGA). Read-only: it arms/approves/moves nothing.
+    """
+    desk = _DESK_BY_SLUG.get((slug or "").strip().lower())
+    if desk is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown desk {slug!r}; known: {', '.join(_DESK_BY_SLUG)}",
+        )
+
+    correlation_id = str(uuid.uuid4())
+    generated_at = datetime.now(timezone.utc).isoformat()
+    gate = _benjii_operational_gate()
+    evidence = _control_plane_evidence()
+    authority = {
+        "authorityKoreId": PRIME.authority_kore_id,
+        "alignmentVersion": PRIME.canonical.alignment_version,
+        "modelVersion": PRIME.canonical.model_version,
+        "instanceCount": len(PRIME.instances()),
+        "driftedCount": len(PRIME.drifted_instances()),
+    }
+    signal = _desk_signal(desk["slug"], evidence, gate)
+
+    brief_body = {
+        "desk": desk,
+        "generatedAt": generated_at,
+        "correlationId": correlation_id,
+        "authority": authority,
+        "operational": gate,
+        "evidence": evidence,
+        "signal": signal,
+        "gates": _DESK_GATES,
+    }
+    # Mint a KoreID for the observation and anchor it (auditable read — SQGA).
+    try:
+        kid = koreid.mint(
+            "OBS",
+            "DESK",
+            {"desk": desk["slug"], "correlationId": correlation_id, "at": generated_at},
+        )
+    except KoreIdError as exc:  # honest failure, never fabricate an id
+        kid = None
+        _event_sink(
+            {
+                "eventType": "desk.brief.mint_failed",
+                "desk": desk["slug"],
+                "reason": str(exc),
+                "correlationId": correlation_id,
+            }
+        )
+    brief_body["koreId"] = kid
+    _event_sink(
+        {
+            "eventType": "desk.brief.issued",
+            "desk": desk["slug"],
+            "koreId": kid,
+            "correlationId": correlation_id,
+        }
+    )
+    if kid:
+        brief_body["anchor"] = _anchor(
+            kid, {"kind": "desk_brief", "desk": desk["slug"], "at": generated_at}
+        )
+    # Also expose a short human-readable 'brief' string for lightweight clients.
+    brief_body["brief"] = (
+        f"{desk['name']} desk — {desk['focus']}. "
+        f"read/observe only; {authority['instanceCount']} instance(s), "
+        f"{authority['driftedCount']} drifted; "
+        f"KoreChain height {evidence.get('koreChain', {}).get('height')} "
+        f"(valid={evidence.get('koreChain', {}).get('valid')})."
+    )
+    return brief_body
+
+
+# ---------------------------------------------------------------- SharePoint docs-sync (Microsoft Graph)
+# Sovereign document store: https://4one7.sharepoint.com/sites/Docs (docs.korenet.cloud).
+# Site/drive identifiers mirror korenet_infrastructure/services/sharepoint_document_service.py.
+_DOCS_DRIVE_ID = "b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX"
+_GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+# Optional server-side outbox: a directory of generated docs to publish on sync.
+_DOCS_OUTBOX = (os.getenv("KORENET_DOCS_OUTBOX") or "").strip() or None
+# Doc-type -> SharePoint folder routing (subset mirroring the doc service).
+_DOCS_FOLDER = "07 - Operations/Deployment Artifacts"
+
+
+def _graph_token() -> str:
+    """Acquire a Microsoft Graph token (Workload Identity, then az CLI fallback).
+
+    Raises RuntimeError if no credential is available — the caller fails closed
+    and NEVER fabricates a successful sync (NO_FAKES).
+    """
+    try:
+        from azure.identity import DefaultAzureCredential
+
+        cred = DefaultAzureCredential()
+        return cred.get_token("https://graph.microsoft.com/.default").token
+    except Exception as exc_mi:  # noqa: BLE001 - try az CLI before giving up
+        try:
+            import subprocess  # noqa: S404
+
+            out = subprocess.run(  # noqa: S603
+                [
+                    "az",
+                    "account",
+                    "get-access-token",
+                    "--resource",
+                    "https://graph.microsoft.com",
+                    "--query",
+                    "accessToken",
+                    "-o",
+                    "tsv",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=30,
+            )
+            tok = out.stdout.strip()
+            if not tok:
+                raise RuntimeError("az returned an empty Graph token")
+            return tok
+        except Exception as exc_cli:  # noqa: BLE001
+            raise RuntimeError(
+                f"no Graph credential (workload-identity: {exc_mi}; az-cli: {exc_cli})"
+            )
+
+
+def _graph_request(
+    method: str, url: str, token: str, data: Optional[bytes] = None
+) -> Dict[str, Any]:
+    """Minimal Graph call over stdlib urllib (no extra dependency). Raises on HTTP error."""
+    import urllib.error
+    import urllib.request
+
+    headers = {"Authorization": f"Bearer {token}"}
+    if data is not None:
+        headers["Content-Type"] = "application/octet-stream"
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    with urllib.request.urlopen(
+        req, timeout=60
+    ) as resp:  # noqa: S310 - fixed Graph host
+        raw = resp.read().decode("utf-8", "replace")
+        return json.loads(raw) if raw else {}
+
+
+@app.post("/api/v1/docs/sync")
+def docs_sync(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Trigger a real sync of the sovereign document store to the SharePoint docs site.
+
+    Fully implemented (no stub): acquires a live Microsoft Graph token, probes the
+    real docs drive to confirm connectivity + authorisation, and — when a
+    server-side outbox (KORENET_DOCS_OUTBOX) is configured — uploads each pending
+    document to SharePoint via Graph. The sync action is event-logged and anchored
+    to KoreChain (auditable). Fail-closed: if Graph is unreachable or the caller is
+    unauthorised, it returns HTTP 503 with an honest reason and NEVER fakes a sync.
+    """
+    correlation_id = str(uuid.uuid4())
+    source = (body or {}).get("source", "unknown")
+
+    # 1) Credential — fail closed if absent.
+    try:
+        token = _graph_token()
+    except Exception as exc:  # noqa: BLE001
+        _event_sink(
+            {
+                "eventType": "docs.sync.unauthorized",
+                "reason": str(exc),
+                "source": source,
+                "correlationId": correlation_id,
+                "severity": "HIGH",
+            }
+        )
+        raise HTTPException(
+            status_code=503,
+            detail=f"docs-sync unavailable: no Microsoft Graph credential ({exc})",
+        )
+
+    # 2) Probe the real docs drive (connectivity + authorisation).
+    try:
+        drive = _graph_request(
+            "GET", f"{_GRAPH_BASE}/drives/{_DOCS_DRIVE_ID}/root", token
+        )
+    except Exception as exc:  # noqa: BLE001 - real failure, reported honestly
+        _event_sink(
+            {
+                "eventType": "docs.sync.probe_failed",
+                "reason": str(exc),
+                "source": source,
+                "correlationId": correlation_id,
+                "severity": "HIGH",
+            }
+        )
+        raise HTTPException(
+            status_code=503,
+            detail=f"docs-sync unavailable: SharePoint docs drive unreachable ({exc})",
+        )
+
+    # 3) Publish any server-side outbox documents (real Graph upload).
+    uploaded: List[Dict[str, Any]] = []
+    failures: List[Dict[str, Any]] = []
+    if _DOCS_OUTBOX and os.path.isdir(_DOCS_OUTBOX):
+        enc = _DOCS_FOLDER.replace(" ", "%20").replace("&", "%26").replace("+", "%2B")
+        for name in sorted(os.listdir(_DOCS_OUTBOX)):
+            fpath = os.path.join(_DOCS_OUTBOX, name)
+            if not os.path.isfile(fpath):
+                continue
+            try:
+                with open(fpath, "rb") as fh:
+                    content = fh.read()
+                item = _graph_request(
+                    "PUT",
+                    f"{_GRAPH_BASE}/drives/{_DOCS_DRIVE_ID}/root:/{enc}/{name}:/content",
+                    token,
+                    data=content,
+                )
+                uploaded.append(
+                    {"file": name, "spUrl": item.get("webUrl"), "bytes": len(content)}
+                )
+            except Exception as exc:  # noqa: BLE001 - per-file honest failure
+                failures.append({"file": name, "error": str(exc)})
+
+    result = {
+        "ok": not failures,
+        "status": "synced" if not failures else "partial",
+        "detail": (
+            f"docs site reachable ({drive.get('name', 'Documents')}); "
+            f"{len(uploaded)} uploaded, {len(failures)} failed"
+        ),
+        "driveName": drive.get("name"),
+        "uploaded": uploaded,
+        "failures": failures,
+        "source": source,
+        "correlationId": correlation_id,
+        "syncedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    _event_sink(
+        {
+            "eventType": "docs.sync.completed" if not failures else "docs.sync.partial",
+            "uploaded": len(uploaded),
+            "failed": len(failures),
+            "source": source,
+            "correlationId": correlation_id,
+        }
+    )
+    try:
+        kid = koreid.mint(
+            "SYNC", "DOCS", {"correlationId": correlation_id, "uploaded": len(uploaded)}
+        )
+        result["anchor"] = _anchor(
+            kid,
+            {"kind": "docs_sync", "uploaded": len(uploaded), "failed": len(failures)},
+        )
+        result["koreId"] = kid
+    except KoreIdError:
+        result["koreId"] = None
+    if failures:
+        # Surface a partial failure honestly to the caller (still 200 with ok=false
+        # so per-file results are visible), but never claim a clean sync.
+        result["detail"] += " — see failures[]"
+    return result
+
+
 @app.post("/api/v1/prime/ml-deployments/approve")
 def approve_ml(req: MlDeployReq) -> Dict[str, Any]:
     ap = PRIME.approve_ml_deployment(req.model_dump())
@@ -2171,6 +2617,248 @@ def mesh_search(req: MeshSearchReq) -> Dict[str, Any]:
             for r, score in hits
         ],
     }
+
+
+# ---------------------------------------------------------------- App memory + presence
+# Operational shared-memory scratchpad for the Benjii Prime desktop (Windows) and
+# mobile orchestrators. This is DISTINCT from the VectorMesh training corpus
+# above: it holds collaborative operator notes/decisions and live "presence"
+# windows, NOT KoreID-verified training data, so it never pollutes the sovereign
+# corpus nor emits koreid.policy.violation. Namespaced key/value with a
+# lightweight keyword search, plus a presence registry with a TTL. In-process +
+# thread-safe; fail-closed on malformed input. Matches the desktop client
+# contract in apps/benjii-orchestrator/electron/agent/memory.ts.
+_APP_MEM_LOCK = threading.Lock()
+_APP_MEMORY: Dict[str, Dict[str, Dict[str, Any]]] = {}
+_APP_PRESENCE: Dict[str, Dict[str, Dict[str, Any]]] = {}
+_PRESENCE_TTL_S = 300  # a window counts as "active" if it checked in within 5 min
+
+
+def _presence_window_id(
+    ns: str, upn: Optional[str], machine: Optional[str], environment: Optional[str]
+) -> str:
+    return f"{ns}::{upn or 'anon'}::{machine or 'unknown'}::{environment or 'unknown'}"
+
+
+class MemoryEntryIn(BaseModel):
+    key: str
+    value: Any = None
+    tags: List[str] = Field(default_factory=list)
+    author: Optional[str] = None
+    machine: Optional[str] = None
+    environment: Optional[str] = None
+
+
+class MemorySearchReq(BaseModel):
+    query: str = ""
+    topK: int = 8
+
+
+class PresenceIn(BaseModel):
+    namespace: str = "default"
+    upn: Optional[str] = None
+    machine: Optional[str] = None
+    environment: Optional[str] = None
+    agent: Optional[str] = None
+    ts: Optional[str] = None
+
+
+@app.get("/api/v1/memory/{namespace}/status")
+def memory_status(namespace: str) -> Dict[str, Any]:
+    with _APP_MEM_LOCK:
+        entries = _APP_MEMORY.get(namespace, {})
+        windows = _APP_PRESENCE.get(namespace, {})
+        return {
+            "namespace": namespace,
+            "connected": True,
+            "shared": True,
+            "entryCount": len(entries),
+            "presenceCount": len(windows),
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+
+
+@app.post("/api/v1/memory/{namespace}/entries")
+def memory_write(namespace: str, req: MemoryEntryIn) -> Dict[str, Any]:
+    if not req.key.strip():
+        raise HTTPException(status_code=422, detail="key must be non-empty")
+    now = datetime.now(timezone.utc).isoformat()
+    entry = {
+        "key": req.key,
+        "value": req.value,
+        "tags": req.tags,
+        "author": req.author,
+        "machine": req.machine,
+        "environment": req.environment,
+        "updatedAt": now,
+    }
+    with _APP_MEM_LOCK:
+        _APP_MEMORY.setdefault(namespace, {})[req.key] = entry
+    _event_sink(
+        {"eventType": "benjii.memory.write", "namespace": namespace, "key": req.key}
+    )
+    return {"ok": True, "namespace": namespace, "key": req.key, "updatedAt": now}
+
+
+@app.get("/api/v1/memory/{namespace}/entries/{key}")
+def memory_read(namespace: str, key: str) -> Dict[str, Any]:
+    with _APP_MEM_LOCK:
+        entry = _APP_MEMORY.get(namespace, {}).get(key)
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"no memory entry {key!r} in namespace {namespace!r}",
+        )
+    return {"key": key, "value": entry.get("value"), "entry": entry}
+
+
+@app.post("/api/v1/memory/{namespace}/search")
+def memory_search(namespace: str, req: MemorySearchReq) -> Dict[str, Any]:
+    q = (req.query or "").lower().strip()
+    top_k = max(1, min(int(req.topK or 8), 100))
+    with _APP_MEM_LOCK:
+        entries = list(_APP_MEMORY.get(namespace, {}).values())
+
+    def _score(e: Dict[str, Any]) -> int:
+        hay = " ".join(
+            [
+                str(e.get("key", "")),
+                json.dumps(e.get("value", ""), default=str),
+                " ".join(e.get("tags", []) or []),
+            ]
+        ).lower()
+        return sum(hay.count(tok) for tok in q.split() if tok)
+
+    if q:
+        ranked = sorted(
+            ((_score(e), e) for e in entries), key=lambda t: t[0], reverse=True
+        )
+        results = [e for s, e in ranked if s > 0][:top_k]
+    else:
+        results = entries[:top_k]
+    return {"namespace": namespace, "count": len(results), "results": results}
+
+
+@app.post("/api/v1/presence")
+def presence_register(req: PresenceIn) -> Dict[str, Any]:
+    ns = req.namespace or "default"
+    wid = _presence_window_id(ns, req.upn, req.machine, req.environment)
+    now = datetime.now(timezone.utc)
+    window = {
+        "windowId": wid,
+        "namespace": ns,
+        "upn": req.upn,
+        "machine": req.machine,
+        "environment": req.environment,
+        "agent": req.agent or "benjii-prime",
+        "ts": req.ts or now.isoformat(),
+        "lastSeen": now.isoformat(),
+    }
+    with _APP_MEM_LOCK:
+        _APP_PRESENCE.setdefault(ns, {})[wid] = window
+    return {"ok": True, "windowId": wid, "namespace": ns}
+
+
+@app.get("/api/v1/presence")
+def presence_list(namespace: str = "default") -> Dict[str, Any]:
+    cutoff = datetime.now(timezone.utc).timestamp() - _PRESENCE_TTL_S
+    with _APP_MEM_LOCK:
+        windows = list(_APP_PRESENCE.get(namespace, {}).values())
+    active: List[Dict[str, Any]] = []
+    for w in windows:
+        try:
+            seen = datetime.fromisoformat(str(w.get("lastSeen"))).timestamp()
+        except Exception:
+            seen = 0.0
+        if seen >= cutoff:
+            active.append(w)
+    return {"namespace": namespace, "count": len(active), "windows": active}
+
+
+# ---------------------------------------------------------------- CRM cases + incidents
+# Case + incident tracking for the Benjii Prime orchestrator apps (desktop/mobile),
+# matching apps/benjii-orchestrator/electron/agent/crm.ts: list / get / open / update
+# over /api/v1/crm/{cases|incidents}. These are low-risk operational records (NOT
+# money/settlement/ledger state) — the desktop still gates opens/updates at the tool
+# layer. Namespaced by kind, thread-safe, in-process, fail-closed (404 on missing,
+# 422 on unknown kind). Distinct from the KoreID training corpus.
+_CRM_LOCK = threading.Lock()
+_CRM: Dict[str, Dict[str, Dict[str, Any]]] = {"cases": {}, "incidents": {}}
+_CRM_SEQ: Dict[str, int] = {"cases": 0, "incidents": 0}
+_CRM_PREFIX = {"cases": "CASE", "incidents": "INC"}
+
+
+def _crm_kind(kind: str) -> str:
+    if kind not in _CRM:
+        raise HTTPException(
+            status_code=422,
+            detail=f"unknown CRM kind {kind!r}; expected 'cases' or 'incidents'",
+        )
+    return kind
+
+
+@app.get("/api/v1/crm/{kind}")
+def crm_list(kind: str) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    with _CRM_LOCK:
+        items = list(_CRM[k].values())
+    return {"kind": k, "count": len(items), "items": items}
+
+
+@app.get("/api/v1/crm/{kind}/{item_id}")
+def crm_get(kind: str, item_id: str) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    with _CRM_LOCK:
+        item = _CRM[k].get(item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail=f"no {k[:-1]} {item_id!r}")
+    return item
+
+
+@app.post("/api/v1/crm/{kind}")
+def crm_open(kind: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    payload = {kk: vv for kk, vv in (body or {}).items() if vv is not None}
+    now = datetime.now(timezone.utc).isoformat()
+    with _CRM_LOCK:
+        _CRM_SEQ[k] += 1
+        seq = _CRM_SEQ[k]
+        item_id = (
+            f"{_CRM_PREFIX[k]}-"
+            f"{datetime.now(timezone.utc).strftime('%Y%m%d')}-{seq:04d}"
+        )
+        item = {
+            "id": item_id,
+            "kind": k[:-1],
+            "status": "OPEN",
+            "createdAt": now,
+            "updatedAt": now,
+            **payload,
+        }
+        # never let client-supplied fields override the server-owned identity
+        item["id"] = item_id
+        item["status"] = payload.get("status", "OPEN")
+        _CRM[k][item_id] = item
+    _event_sink({"eventType": "benjii.crm.opened", "kind": k[:-1], "id": item_id})
+    return item
+
+
+@app.patch("/api/v1/crm/{kind}/{item_id}")
+def crm_update(
+    kind: str, item_id: str, body: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    patch = {kk: vv for kk, vv in (body or {}).items() if vv is not None}
+    with _CRM_LOCK:
+        item = _CRM[k].get(item_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"no {k[:-1]} {item_id!r}")
+        patch.pop("id", None)  # id is server-owned
+        item.update(patch)
+        item["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        _CRM[k][item_id] = item
+    _event_sink({"eventType": "benjii.crm.updated", "kind": k[:-1], "id": item_id})
+    return item
 
 
 # ---------------------------------------------------------------- KoreChain

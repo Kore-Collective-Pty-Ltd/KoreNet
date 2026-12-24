@@ -4,6 +4,7 @@ KoreHQ Endpoints — v7.7.7
 Covers:
   - api/korehq   KoreHQController  (Sovereign platform command nexus)
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live KoreHQ command backend (fleet controller + sovereign
+    stack health + GFO/LICK) is wired, so the command nexus refuses to fabricate
+    a successful broadcast, mission update, LICK auth or GFO execution. These
+    return 503 until a real backend is connected - no simulated success."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "korehq_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live KoreHQ command backend. This "
+                "endpoint will not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/korehq", tags=["KoreHQ"])
+
 
 @router.get("/health")
 async def health(): return live_health("KoreHQ", "korehq")
@@ -67,6 +96,7 @@ async def mission_status():
 @router.get("/agents/fleet")
 async def agents_fleet():
     return _live("KoreHQ", "agents/fleet")
+
 
 @router.get("/agents/{agent_id}/status")
 async def agent_status(agent_id: str):

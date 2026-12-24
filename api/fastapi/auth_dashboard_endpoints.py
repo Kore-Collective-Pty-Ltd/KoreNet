@@ -4,6 +4,7 @@ Auth Dashboard Endpoints — v7.7.7
 Covers:
   - api/auth-dashboard   AuthDashboardController
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/auth-dashboard", tags=["Auth Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("AuthDashboard", "auth_dashboard_endpoints")
@@ -64,6 +93,7 @@ async def metrics():
 async def sessions_active():
     return _live("AuthDashboard", "sessions/active")
 
+
 @router.get("/sessions/{session_id}")
 async def session_detail(session_id: str):
     return _live("AuthDashboard", "sessions/{session_id}", session_id=session_id)
@@ -75,6 +105,7 @@ async def session_revoke(session_id: str, body: SovereignPayload):
 @router.get("/tokens/active")
 async def tokens_active():
     return _live("AuthDashboard", "tokens/active")
+
 
 @router.post("/tokens/revoke-all")
 async def tokens_revoke_all(body: SovereignPayload):
@@ -99,6 +130,7 @@ async def rbac_overview():
 @router.get("/audit/access-log")
 async def audit_access_log():
     return _live("AuthDashboard", "audit/access-log")
+
 
 @router.post("/user/{user_id}/lock")
 async def user_lock(user_id: str, body: SovereignPayload):

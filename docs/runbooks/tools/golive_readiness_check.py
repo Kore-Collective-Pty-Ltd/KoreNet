@@ -64,7 +64,7 @@ def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
             return {
                 "url": url, "ok": 200 <= resp.status < 400,
                 "status": resp.status, "latencyMs": latency,
-                "body": body[:1024], "error": None,
+                "body": body[:1024], "error": None, "mtlsEnforced": False,
             }
     except urllib.error.HTTPError as e:
         latency = round((time.monotonic() - started) * 1000)
@@ -80,7 +80,8 @@ def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
     except Exception as e:  # noqa: BLE001 — report, never crash the readiness run
         latency = round((time.monotonic() - started) * 1000)
         return {"url": url, "ok": False, "status": None,
-                "latencyMs": latency, "body": None, "error": str(e)}
+                "latencyMs": latency, "body": None, "error": str(e),
+                "mtlsEnforced": False}
 
 
 def _classify_plane(cp: dict, r: dict) -> None:

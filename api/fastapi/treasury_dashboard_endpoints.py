@@ -1,4 +1,5 @@
 """Treasury Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/treasury-dashboard", tags=["Treasury Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("TreasuryDashboard", "treasury-dashboard")
@@ -59,6 +88,7 @@ async def metrics():
 async def positions():
     return _live("TreasuryDashboard", "positions")
 
+
 @router.get("/positions/{asset_id}")
 async def position_detail(asset_id: str):
     return _live("TreasuryDashboard", "positions/{asset_id}", asset_id=asset_id)
@@ -67,9 +97,11 @@ async def position_detail(asset_id: str):
 async def reserves():
     return _live("TreasuryDashboard", "reserves")
 
+
 @router.get("/reserves/{currency}")
 async def reserve_by_currency(currency: str):
     return _live("TreasuryDashboard", "reserves/{currency}", currency=currency)
+
 
 @router.get("/bonds")
 async def bonds():

@@ -4,6 +4,7 @@ OmniView Endpoints — v7.7.7
 Covers:
   - api/omniview   OmniViewController  (Sovereign-grade panoramic platform monitoring)
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,53 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live OmniView backend is wired, so state-changing
+    operations refuse to fabricate success and return 503."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "omniview_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live OmniView backend. This endpoint "
+                "will not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live OmniView monitoring backend (fleet/payment/settlement
+    telemetry aggregator) is wired, so the panorama refuses to fabricate a
+    successful acknowledgement, LICK auth or GFO execution. These return 503
+    until a real backend is connected - no simulated success."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "omniview_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live OmniView monitoring backend. This "
+                "endpoint will not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/omniview", tags=["OmniView"])
+
 
 @router.get("/health")
 async def health(): return live_health("OmniView", "omniview")
@@ -72,6 +117,7 @@ async def fleet_pods():
 async def fleet_nodes():
     return _live("OmniView", "fleet/nodes")
 
+
 @router.get("/payments/panorama")
 async def payments_panorama():
     return _live("OmniView", "payments/panorama")
@@ -88,9 +134,11 @@ async def corridors_panorama():
 async def alerts_live():
     return _live("OmniView", "alerts/live")
 
+
 @router.get("/incidents/active")
 async def incidents_active():
     return _live("OmniView", "incidents/active")
+
 
 @router.get("/sla/panorama")
 async def sla_panorama():

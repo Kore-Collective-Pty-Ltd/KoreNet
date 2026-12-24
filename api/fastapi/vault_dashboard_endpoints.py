@@ -4,6 +4,7 @@ Vault Dashboard Endpoints — v7.7.7
 Covers:
   - api/vault-dashboard   VaultDashboardController
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/vault-dashboard", tags=["Vault Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("VaultDashboard", "vault-dashboard")
@@ -51,6 +80,7 @@ async def readiness(): return live_readiness("VaultDashboard", "vault-dashboard"
 @router.get("/status")
 async def status():
     return _live("VaultDashboard", "status")
+
 
 @router.get("/overview")
 async def overview():
@@ -64,6 +94,7 @@ async def metrics():
 async def vaults():
     return _live("VaultDashboard", "vaults")
 
+
 @router.get("/vaults/{vault_id}")
 async def vault_detail(vault_id: str):
     return _live("VaultDashboard", "vaults/{vault_id}", vault_id=vault_id)
@@ -71,6 +102,7 @@ async def vault_detail(vault_id: str):
 @router.get("/balances")
 async def balances():
     return _live("VaultDashboard", "balances")
+
 
 @router.get("/balances/{currency}")
 async def balance_by_currency(currency: str):
@@ -80,6 +112,7 @@ async def balance_by_currency(currency: str):
 async def nostro_accounts():
     return _live("VaultDashboard", "nostro/accounts")
 
+
 @router.get("/master/balance")
 async def master_balance():
     return _live("VaultDashboard", "master/balance")
@@ -88,9 +121,11 @@ async def master_balance():
 async def alerts():
     return _live("VaultDashboard", "alerts")
 
+
 @router.get("/dao/proposals")
 async def dao_proposals():
     return _live("VaultDashboard", "dao/proposals")
+
 
 @router.post("/vault/lock/{vault_id}")
 async def lock_vault(vault_id: str, body: SovereignPayload):

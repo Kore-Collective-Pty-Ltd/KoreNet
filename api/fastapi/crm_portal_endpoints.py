@@ -4,6 +4,7 @@ CRM Portal Endpoints — v7.7.7
 Covers:
   - api/crm   CRMController
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live CRM backend is wired (this is the FastAPI compat
+    stub, not the real services/crm-portal login), so state-changing CRM
+    operations refuse to fabricate success and return 503. Literal 503 is used
+    because the status() route below shadows the imported fastapi.status."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "crm_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live CRM backend. This endpoint will "
+                "not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/crm", tags=["CRM Portal"])
+
 
 @router.get("/health")
 async def health(): return live_health("CRM", "crm_portal_endpoints")
@@ -64,6 +93,7 @@ async def metrics():
 async def clients():
     return _live("CRM", "clients")
 
+
 @router.get("/clients/{client_id}")
 async def client_detail(client_id: str):
     return _live("CRM", "clients/{client_id}", client_id=client_id)
@@ -84,6 +114,7 @@ async def client_suspend(client_id: str, body: SovereignPayload):
 async def leads():
     return _live("CRM", "leads")
 
+
 @router.post("/leads/create")
 async def lead_create(body: SovereignPayload):
     return _live_post("CRM", "leads/create", body=body)
@@ -95,6 +126,7 @@ async def lead_convert(lead_id: str, body: SovereignPayload):
 @router.get("/cases")
 async def cases():
     return _live("CRM", "cases")
+
 
 @router.get("/cases/{case_id}")
 async def case_detail(case_id: str):
@@ -112,13 +144,16 @@ async def case_resolve(case_id: str, body: SovereignPayload):
 async def instruments():
     return _live("CRM", "instruments")
 
+
 @router.get("/kyc/status")
 async def kyc_status():
     return _live("CRM", "kyc/status")
 
+
 @router.get("/notifications")
 async def notifications():
     return _live("CRM", "notifications")
+
 
 @router.get("/reporting/summary")
 async def reporting_summary():

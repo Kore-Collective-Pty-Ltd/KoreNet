@@ -4,6 +4,7 @@ Treasury Hub Endpoints — v7.7.7
 Covers:
   - api/treasury          TreasuryHubController  (sovereign treasury management)
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -16,7 +17,7 @@ from korenet_infrastructure.api.dashboard_live import (
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -48,6 +49,26 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live treasury / nostro / transfer-approval backend is
+    wired, so the hub refuses to fabricate a successful state change. Treasury
+    transfers, approvals, rebalancing, LICK auth and GFO return 503 until a real
+    backend is connected - no simulated success, no dual-approval bypass, no
+    local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "treasury_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live treasury backend (nostro ledger + "
+                "transfer-approval engine). This endpoint will not fabricate "
+                "success (fail-closed)."
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------

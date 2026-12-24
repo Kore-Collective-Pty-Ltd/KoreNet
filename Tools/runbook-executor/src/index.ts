@@ -1284,6 +1284,36 @@ function dispatchOneKoreBlueprintValidateRunbook(
   };
 }
 
+function dispatchOneKoreBlueprintValidateRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
 function dispatchCorridorRescoreRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -10716,6 +10746,17 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Promoted per owner directive 2026-11-30. Verifies every approvalChain gate at runtime and appends a SPINE_VERIFIED evidence record; it approves and signs nothing — approval stays human-operated.',
+  },
+  {
+    // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
+    // eligibleOnlyAfterArming is false because it must run BEFORE go-live to
+    // emit the GO / NO_GO verdict. Deploys nothing, moves no money, arms nothing.
+    runbookId: ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID,
+    title: 'ONE KORE Blueprint Integrity + No-Stub Validator (READ + PUBLISH only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONE_KORE_BLUEPRINT_VALIDATE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
   },
 ];
 // Specifications authored deliberately INERT or registration-only. The three

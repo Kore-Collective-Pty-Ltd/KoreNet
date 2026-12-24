@@ -6,6 +6,7 @@
 Hana Financial Group — Asia-Pacific Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
@@ -43,8 +44,9 @@ class HanaFinancialAsiaPacificService:
     def get_config(self) -> HanaFinancialAsiaPacificConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "KRW") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "KRW"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "HNBNKRSE",

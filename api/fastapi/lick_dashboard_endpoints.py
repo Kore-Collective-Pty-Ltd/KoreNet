@@ -1,4 +1,5 @@
 """LICK Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,40 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired LICK sovereign-ledger backend, so
+    it refuses to fabricate a successful registration / verification / execution.
+    State-change and verification operations return 503 until a real LICK signing
+    + verification service is connected - there is no fabricated success (e.g.
+    hardcoded verified=True / lickVerified=True / sigId) and no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "lick_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live LICK sovereign-ledger backend "
+                "(HMAC signing + signature verification + registry). This "
+                "endpoint will not fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/lick-dashboard", tags=["LICK Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("LICKDashboard", "lick-dashboard")
@@ -59,6 +91,7 @@ async def metrics():
 async def signatures_recent():
     return _live("LICKDashboard", "signatures/recent")
 
+
 @router.get("/signatures/{sig_id}")
 async def signature_detail(sig_id: str):
     return _live("LICKDashboard", "signatures/{sig_id}", sig_id=sig_id)
@@ -67,6 +100,7 @@ async def signature_detail(sig_id: str):
 async def registries():
     return _live("LICKDashboard", "registries")
 
+
 @router.get("/registries/{registry_id}")
 async def registry_detail(registry_id: str):
     return _live("LICKDashboard", "registries/{registry_id}", registry_id=registry_id)
@@ -74,6 +108,7 @@ async def registry_detail(registry_id: str):
 @router.get("/entities")
 async def entities():
     return _live("LICKDashboard", "entities")
+
 
 @router.get("/chain/status")
 async def chain_status():

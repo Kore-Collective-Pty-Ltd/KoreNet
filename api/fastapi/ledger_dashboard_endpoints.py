@@ -4,6 +4,7 @@ Ledger Dashboard Endpoints — v7.7.7
 Covers:
   - api/ledger-dashboard   LedgerDashboardController
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/ledger-dashboard", tags=["Ledger Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("LedgerDashboard", "ledger-dashboard")
@@ -64,6 +93,7 @@ async def metrics():
 async def layers():
     return _live("LedgerDashboard", "layers")
 
+
 @router.get("/layers/{layer_id}")
 async def layer_detail(layer_id: str):
     return _live("LedgerDashboard", "layers/{layer_id}", layer_id=layer_id)
@@ -71,6 +101,7 @@ async def layer_detail(layer_id: str):
 @router.get("/entries/recent")
 async def entries_recent():
     return _live("LedgerDashboard", "entries/recent")
+
 
 @router.get("/finality/status")
 async def finality_status():
@@ -95,6 +126,7 @@ async def reconcile_trigger(body: SovereignPayload):
 @router.get("/audit/log")
 async def audit_log():
     return _live("LedgerDashboard", "audit/log")
+
 
 @router.get("/reporting/snapshot")
 async def reporting_snapshot():

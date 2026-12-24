@@ -2192,10 +2192,12 @@ def live_settlements_list():
 
 
 stats = {
-    "total_verifications": 1247,
-    "lick_verified": 892,
-    "blockchain_verified": 634,
-    "certs_verified": 521,
+    # Fail-closed: start at zero. Do not seed the verification dashboard with
+    # fabricated counts (these are displayed live in the UI as real totals).
+    "total_verifications": 0,
+    "lick_verified": 0,
+    "blockchain_verified": 0,
+    "certs_verified": 0,
 }
 
 
@@ -2236,6 +2238,11 @@ def verify_lick():
     timestamp = data.get("timestamp", str(int(time.time())))
 
     try:
+        if not LICK_HMAC_KEY:
+            return (
+                jsonify({"valid": False, "error": "lick_hmac_key_not_configured"}),
+                503,
+            )
         message = f"{timestamp}:{payload}"
         expected_signature = hmac.new(
             LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
@@ -2727,7 +2734,9 @@ def add_security_headers(response):
 
 from pathlib import Path
 
-POR_JSON_PATH = Path(__file__).resolve().parent / "comprehensive_vault_proof_of_reserves.json"
+POR_JSON_PATH = (
+    Path(__file__).resolve().parent / "comprehensive_vault_proof_of_reserves.json"
+)
 
 
 def _por_display_amount(value):
@@ -2792,8 +2801,12 @@ body { font-family: Segoe UI, sans-serif; background: #1e3c72; color: white; pad
         por_template,
         por=por_data,
         now=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        grand_total_display=_por_display_amount(por_data.get("grand_total_usd_equivalent")),
-        crypto_total_display=_por_display_amount(crypto_summary.get("total_crypto_usd_equivalent")),
+        grand_total_display=_por_display_amount(
+            por_data.get("grand_total_usd_equivalent")
+        ),
+        crypto_total_display=_por_display_amount(
+            crypto_summary.get("total_crypto_usd_equivalent")
+        ),
     )
 
 

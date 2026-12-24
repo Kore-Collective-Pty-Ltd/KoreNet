@@ -37,7 +37,9 @@ def transmit_iban_amd(
     require_ready: bool = True,
 ) -> Dict[str, Any]:
     """Dispatch via IBAN_AMD channel (iban-transfer API or sovereign auto-complete)."""
-    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import api_post  # noqa: WPS433
+    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import (
+        api_post,
+    )  # noqa: WPS433
 
     pack_dir = env.get("FOURONE7_IBAN_AMD_PACK_DIR", "")
     payload: Dict[str, Any] = {

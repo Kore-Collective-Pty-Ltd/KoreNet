@@ -36,6 +36,7 @@ from .base import (
     SlipCapture,
     StatementRetrievalUnavailableError,
 )
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.ABSA")
 

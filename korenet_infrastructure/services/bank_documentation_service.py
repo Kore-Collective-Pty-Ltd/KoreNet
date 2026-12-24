@@ -19,6 +19,7 @@ from korenet_infrastructure.services.bank_documentation_generator import (
     generate_document,
     generate_eternal_package,
     generate_full_package_zip,
+    verify_settlement,
 )
 from korenet_infrastructure.services.omega777_sovereign_seal import (
     GFO_CODE,
@@ -112,10 +113,16 @@ class BankDocumentationService:
                 or params.get("trn")
                 or ""
             ),
-            beneficiary_name=str(params.get("beneficiaryName") or params.get("beneficiary_name") or ""),
-            beneficiary_account=str(params.get("beneficiaryAccount") or params.get("accountNumber") or ""),
+            beneficiary_name=str(
+                params.get("beneficiaryName") or params.get("beneficiary_name") or ""
+            ),
+            beneficiary_account=str(
+                params.get("beneficiaryAccount") or params.get("accountNumber") or ""
+            ),
             beneficiary_swift=str(
-                params.get("beneficiarySwift") or params.get("beneficiaryInstitution") or ""
+                params.get("beneficiarySwift")
+                or params.get("beneficiaryInstitution")
+                or ""
             ),
             beneficiary_country=str(params.get("beneficiaryCountry") or "ZA"),
             source_name=str(
@@ -125,9 +132,13 @@ class BankDocumentationService:
                 or ""
             ),
             source_account=str(params.get("sourceAccount") or ""),
-            source_swift=str(params.get("sourceSwift") or params.get("orderingInstitution") or ""),
+            source_swift=str(
+                params.get("sourceSwift") or params.get("orderingInstitution") or ""
+            ),
             purpose=str(params.get("purpose") or ""),
-            settlement_type=str(params.get("settlementType") or params.get("settlement_type") or ""),
+            settlement_type=str(
+                params.get("settlementType") or params.get("settlement_type") or ""
+            ),
             value_date=str(params.get("valueDate") or params.get("value_date") or ""),
             execution_date=str(params.get("executionDate") or params.get("execution_date") or ""),
             charges_code=str(params.get("chargesCode") or params.get("charges_code") or ""),
@@ -159,6 +170,36 @@ class BankDocumentationService:
                 or False
             ),
         )
+        self._apply_settlement_outcome(ctx, params)
+        return ctx
+
+    @staticmethod
+    def _apply_settlement_outcome(
+        ctx: BankDocumentContext, params: Dict[str, Any]
+    ) -> None:
+        """Populate the ctx settlement OUTCOME from a REAL source (fail-closed).
+
+        Precedence: an explicit caller-provided outcome (already verified
+        upstream) is honoured; otherwise the settlement service is queried via
+        verify_settlement(). Absent both, the ctx stays PENDING with no anchor -
+        the generated documents never fabricate SETTLED.
+        """
+        explicit = params.get("settlementConfirmed", params.get("settlement_confirmed"))
+        if explicit is not None:
+            ctx.settlement_confirmed = bool(explicit)
+            ctx.settlement_reference = str(
+                params.get("settlementReference")
+                or params.get("settlement_reference")
+                or ""
+            )
+            ctx.blockchain_anchor = str(
+                params.get("blockchainAnchor") or params.get("blockchain_anchor") or ""
+            )
+            return
+        outcome = verify_settlement(ctx.ensure_kore_id(), ctx.ensure_uetr())
+        ctx.settlement_confirmed = bool(outcome.get("confirmed"))
+        ctx.settlement_reference = str(outcome.get("reference") or "")
+        ctx.blockchain_anchor = str(outcome.get("anchor") or "")
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
         ctx = self._ctx_from_params(parameters)
@@ -238,9 +279,13 @@ class BankDocumentationService:
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
             try:
-                sp = upload_bank_document(pdf_path, "pay_pack",
-                    bank_key=ctx.bank_brand, bank_swift=getattr(ctx, 'bic', None),
-                    correlation_id=uetr)
+                sp = upload_bank_document(
+                    pdf_path,
+                    "pay_pack",
+                    bank_key=ctx.bank_brand,
+                    bank_swift=getattr(ctx, "bic", None),
+                    correlation_id=uetr,
+                )
                 result["spUrl"] = sp.get("spUrl")
                 result["spFolder"] = sp.get("folder")
             except Exception as _sp_err:
@@ -291,9 +336,13 @@ class BankDocumentationService:
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
             try:
-                sp = upload_bank_document(pdf_path, "final_pack",
-                    bank_key=ctx.bank_brand, bank_swift=getattr(ctx, 'bic', None),
-                    correlation_id=uetr)
+                sp = upload_bank_document(
+                    pdf_path,
+                    "final_pack",
+                    bank_key=ctx.bank_brand,
+                    bank_swift=getattr(ctx, "bic", None),
+                    correlation_id=uetr,
+                )
                 result["spUrl"] = sp.get("spUrl")
                 result["spFolder"] = sp.get("folder")
             except Exception as _sp_err:
@@ -312,7 +361,9 @@ class BankDocumentationService:
     def lick_authenticate(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         import json
 
-        return lick_authenticate_payload(json.dumps(payload, separators=(",", ":"), sort_keys=True))
+        return lick_authenticate_payload(
+            json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        )
 
     def uv_visibility(self) -> Dict[str, Any]:
         return uv_visibility_payload()
@@ -366,14 +417,48 @@ class BankDocumentationService:
 
     def list_supported_banks(self) -> Dict[str, Any]:
         banks: List[Dict[str, str]] = [
-            {"code": "FIRNZAJJ", "name": "First National Bank", "country": "ZA", "routing": "250655"},
-            {"code": "IVESZAJJ", "name": "Investec Bank Limited", "country": "ZA", "routing": "580105"},
-            {"code": "SBZAZAJJ", "name": "Standard Bank of South Africa", "country": "ZA", "routing": "051001"},
-            {"code": "ABSAZAJJ", "name": "Absa Bank", "country": "ZA", "routing": "632005"},
-            {"code": "NEDSZAJJ", "name": "Nedbank Limited", "country": "ZA", "routing": "198765"},
-            {"code": "MBTCPHMM", "name": "MetroBank Manila", "country": "PH", "routing": "292"},
+            {
+                "code": "FIRNZAJJ",
+                "name": "First National Bank",
+                "country": "ZA",
+                "routing": "250655",
+            },
+            {
+                "code": "IVESZAJJ",
+                "name": "Investec Bank Limited",
+                "country": "ZA",
+                "routing": "580105",
+            },
+            {
+                "code": "SBZAZAJJ",
+                "name": "Standard Bank of South Africa",
+                "country": "ZA",
+                "routing": "051001",
+            },
+            {
+                "code": "ABSAZAJJ",
+                "name": "Absa Bank",
+                "country": "ZA",
+                "routing": "632005",
+            },
+            {
+                "code": "NEDSZAJJ",
+                "name": "Nedbank Limited",
+                "country": "ZA",
+                "routing": "198765",
+            },
+            {
+                "code": "MBTCPHMM",
+                "name": "MetroBank Manila",
+                "country": "PH",
+                "routing": "292",
+            },
         ]
-        return {"success": True, "banks": banks, "timestamp": datetime.now(timezone.utc).isoformat()}
+        return {
+            "success": True,
+            "banks": banks,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
 
     def validate_bank(self, bank_code: str, account_number: str) -> Dict[str, Any]:
         profile = resolve_bank_profile(bank_code)

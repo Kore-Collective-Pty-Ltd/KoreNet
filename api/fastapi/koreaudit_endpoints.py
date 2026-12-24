@@ -1,4 +1,5 @@
 """KoreAudit Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,39 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live KoreAudit backend (immutable trail store + Merkle
+    verifier + Scribe writer) is wired, so the dashboard refuses to fabricate a
+    successful audit write, acknowledgement, report generation, LICK auth or GFO
+    execution. These return 503 until a real backend is connected - no simulated
+    success, no fake event hash, no fabricated attestation."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "koreaudit_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live KoreAudit backend (immutable trail "
+                "store + Merkle verifier). This endpoint will not fabricate "
+                "success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/koreaudit", tags=["KoreAudit"])
+
 
 @router.get("/health")
 async def health(): return live_health("KoreAudit", "koreaudit")
@@ -67,6 +98,7 @@ async def trail_event(event_id: str):
 async def alerts():
     return _live("KoreAudit", "alerts")
 
+
 @router.get("/alerts/{alert_id}")
 async def alert_detail(alert_id: str):
     return _live("KoreAudit", "alerts/{alert_id}", alert_id=alert_id)
@@ -74,6 +106,7 @@ async def alert_detail(alert_id: str):
 @router.get("/reports")
 async def reports():
     return _live("KoreAudit", "reports")
+
 
 @router.get("/reports/{report_id}")
 async def report_detail(report_id: str):

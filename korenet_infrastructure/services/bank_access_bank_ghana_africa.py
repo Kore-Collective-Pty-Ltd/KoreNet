@@ -6,6 +6,7 @@
 Access Bank Ghana — Africa Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
@@ -43,8 +44,9 @@ class AccessGhanaAfricaService:
     def get_config(self) -> AccessGhanaAfricaConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "GHS") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "GHS"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "ACCBGHAC",

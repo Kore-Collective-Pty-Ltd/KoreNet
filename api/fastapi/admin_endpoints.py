@@ -4,6 +4,7 @@ Admin Endpoints — v7.7.7
 Covers:
   - api/admin             AdminController  (platform administration)
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -16,7 +17,7 @@ from korenet_infrastructure.api.dashboard_live import (
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -48,6 +49,20 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str) -> Dict[str, Any]:
+    # FAIL-CLOSED (MACHINE LAW): no admin backend/store is wired; refuse to
+    # fabricate a successful admin state-change. literal 503 (defensive).
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "admin_backend_not_wired",
+            "operation": operation,
+            "message": "This admin operation cannot be performed: no backend is connected.",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -204,5 +219,7 @@ async def admin_orchestrator_execute(body: SovereignPayload):
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
+from sqga_audit import sqga_audit
+
 router = APIRouter()
 router.include_router(admin_router)

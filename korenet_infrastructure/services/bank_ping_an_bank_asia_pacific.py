@@ -6,6 +6,7 @@
 Ping An Bank — Asia-Pacific Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
@@ -43,8 +44,9 @@ class PingAnAsiaPacificService:
     def get_config(self) -> PingAnAsiaPacificConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "CNY") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "CNY"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "PINBCNSH",

@@ -1,4 +1,5 @@
 """KIP (KoreNet Interoperability Protocol) Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/kip-dashboard", tags=["KIP Dashboard"])
+
 
 @router.get("/health")
 async def health(): return live_health("KIPDashboard", "kip-dashboard")
@@ -59,6 +88,7 @@ async def metrics():
 async def channels():
     return _live("KIPDashboard", "channels")
 
+
 @router.get("/channels/{channel_id}")
 async def channel_detail(channel_id: str):
     return _live("KIPDashboard", "channels/{channel_id}", channel_id=channel_id)
@@ -66,6 +96,7 @@ async def channel_detail(channel_id: str):
 @router.get("/rails")
 async def rails():
     return _live("KIPDashboard", "rails")
+
 
 @router.get("/rails/{rail_id}")
 async def rail_detail(rail_id: str):
@@ -75,6 +106,7 @@ async def rail_detail(rail_id: str):
 async def corridors():
     return _live("KIPDashboard", "corridors")
 
+
 @router.get("/corridors/{corridor_id}/map")
 async def corridor_map(corridor_id: str):
     return _live("KIPDashboard", "corridors/{corridor_id}/map", corridor_id=corridor_id)
@@ -82,6 +114,7 @@ async def corridor_map(corridor_id: str):
 @router.get("/fees")
 async def fees():
     return _live("KIPDashboard", "fees")
+
 
 @router.get("/fees/{corridor_id}/schedule")
 async def fee_schedule(corridor_id: str):

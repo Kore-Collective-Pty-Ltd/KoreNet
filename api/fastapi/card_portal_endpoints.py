@@ -1,4 +1,5 @@
 """Card Portal Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live card issuer / processor / token-vault backend is
+    wired, so the dashboard refuses to fabricate a successful state change. Card
+    issuance, freeze/unfreeze, LICK auth and GFO return 503 until a real backend
+    is connected - no simulated success, no fabricated PAN, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "card_portal_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live card issuer / processor backend. "
+                "This endpoint will not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/card", tags=["Card Portal"])
+
 
 @router.get("/health")
 async def health(): return live_health("CardPortal", "card_portal_endpoints")
@@ -59,6 +88,7 @@ async def metrics():
 async def cards():
     return _live("CardPortal", "cards")
 
+
 @router.get("/cards/{card_id}")
 async def card_detail(card_id: str):
     return _live("CardPortal", "cards/{card_id}", card_id=card_id)
@@ -67,9 +97,11 @@ async def card_detail(card_id: str):
 async def card_transactions(card_id: str):
     return _live("CardPortal", "cards/{card_id}/transactions", card_id=card_id)
 
+
 @router.get("/issuance/queue")
 async def issuance_queue():
     return _live("CardPortal", "issuance/queue")
+
 
 @router.get("/processor/status")
 async def processor_status():

@@ -8,8 +8,6 @@ Kill-switch: KOREID-KILL-OVERRIDE-OMEGA
 VERSION: 7.7.7
 """
 
-from __future__ import annotations
-
 import json
 import logging
 import os

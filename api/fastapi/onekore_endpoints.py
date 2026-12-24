@@ -1,4 +1,5 @@
 """OnekKore / One-KoreNet Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,37 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live One-KoreNet backend (network fabric + sovereign layer
+    registry + GFO/LICK) is wired, so the unified dashboard refuses to fabricate a
+    successful network connect, LICK auth or GFO execution. These return 503 until
+    a real backend is connected - no simulated success."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "onekore_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live One-KoreNet backend. This endpoint "
+                "will not fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/onekore", tags=["OneKore"])
+
 
 @router.get("/health")
 async def health(): return live_health("OneKore", "onekore")
@@ -59,6 +88,7 @@ async def metrics():
 async def networks():
     return _live("OneKore", "networks")
 
+
 @router.get("/networks/{network_id}")
 async def network_detail(network_id: str):
     return _live("OneKore", "networks/{network_id}", network_id=network_id)
@@ -67,13 +97,16 @@ async def network_detail(network_id: str):
 async def sovereign_layers():
     return _live("OneKore", "sovereign/layers")
 
+
 @router.get("/corridors/global")
 async def corridors_global():
     return _live("OneKore", "corridors/global")
 
+
 @router.get("/participants")
 async def participants():
     return _live("OneKore", "participants")
+
 
 @router.get("/one-dashboard/status")
 async def one_dashboard_status():
@@ -82,6 +115,7 @@ async def one_dashboard_status():
 @router.get("/universal/bridges")
 async def universal_bridges():
     return _live("OneKore", "universal/bridges")
+
 
 @router.get("/omniversal/status")
 async def omniversal_status():

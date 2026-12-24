@@ -1,4 +1,5 @@
 """Stablecoin & Tokenization Dashboard Endpoints — v7.7.7"""
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -9,10 +10,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -32,10 +34,39 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live stablecoin / tokenization / mint-burn backend is wired,
+    so the dashboard refuses to fabricate a successful state change. Money-
+    creation (mint/burn), tokenization, LICK auth and GFO operations return 503
+    until a real backend is connected - no simulated success, no fake txHash, no
+    local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "stablecoin_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live stablecoin / tokenization backend "
+                "(mint-burn engine + on-chain anchor). This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/stablecoin", tags=["Stablecoin & Tokenization"])
+
 
 @router.get("/health")
 async def health(): return live_health("StablecoinDashboard", "stablecoin")
@@ -58,6 +89,7 @@ async def metrics():
 @router.get("/coins")
 async def coins():
     return _live("StablecoinDashboard", "coins")
+
 
 @router.get("/coins/{symbol}")
 async def coin_detail(symbol: str):

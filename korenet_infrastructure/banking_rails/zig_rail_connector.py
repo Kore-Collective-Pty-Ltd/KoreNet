@@ -38,6 +38,7 @@ from .base import (
     SlipCapture,
 )
 from .sa_rail_connector import SARailConnector
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.ZIG")
 

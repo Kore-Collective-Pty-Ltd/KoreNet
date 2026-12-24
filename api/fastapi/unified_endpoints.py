@@ -4,12 +4,13 @@ Unified Dashboard Endpoints — v7.7.7
 Covers:
   - api/unified           UnifiedController  (cross-module aggregated intelligence)
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
 from korenet_infrastructure.api.dashboard_live import (

@@ -38,6 +38,28 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
 KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
 
+# Real settlement-state backend (S.A.T.O.S.H.I / settlement service). Settlement
+# status is looked up here by kore_id; there is NO hardcoded status. When the
+# backend is absent/unreachable, status is reported UNKNOWN (fail-closed), never
+# a fabricated COMPLETED.
+SETTLEMENT_STATE_URL = os.getenv("SETTLEMENT_STATE_URL", "").strip()
+SETTLEMENT_STATE_TIMEOUT_S = float(os.getenv("SETTLEMENT_STATE_TIMEOUT_S", "8"))
+
+_FINAL_SETTLEMENT_STATES = {
+    "SETTLED",
+    "FINAL",
+    "FINALIZED",
+    "COMPLETED",
+    "CONFIRMED",
+}
+
+# PNR preflight gate (Slice E). Money-movement settlement is refused fail-closed
+# unless GO-LIVE state == 'Armed' and the kill-switch is not armed. Matches the
+# runbook-executor / MCP-server contract (AGENTS.md "PNR Preflight Gate").
+PNR_PREFLIGHT_URL = os.getenv("PNR_PREFLIGHT_URL", "").strip()
+PNR_PREFLIGHT_DISABLED = os.getenv("PNR_PREFLIGHT_DISABLED", "").strip() == "true"
+PNR_PREFLIGHT_TIMEOUT_S = float(os.getenv("PNR_PREFLIGHT_TIMEOUT_S", "8"))
+
 
 def _require_lick(body: str, ts: Optional[str], sig: Optional[str]) -> None:
     """Fail-closed LICK gate. No headers / no key / bad signature => reject.
@@ -76,6 +98,25 @@ async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
         )
     import aiohttp
 
+    # korechain-api AnchorRequest requires `uetr`. When a caller anchors an op
+    # that carries no UETR (e.g. escrow settlement/release keyed by its own id),
+    # anchor under that operation's REAL unique id — never a fabricated one.
+    if not payload.get("uetr"):
+        derived = (
+            payload.get("executionId")
+            or payload.get("escrowId")
+            or payload.get("releaseId")
+            or payload.get("settlementId")
+            or payload.get("paymentReference")
+        )
+        if not derived:
+            raise HTTPException(
+                status_code=502,
+                detail="Cannot anchor: no uetr and no operation id to key the "
+                "KoreChain anchor (fail-closed)",
+            )
+        payload = {**payload, "uetr": str(derived)}
+
     try:
         timeout = aiohttp.ClientTimeout(total=KORECHAIN_ANCHOR_TIMEOUT_S)
         async with aiohttp.ClientSession(timeout=timeout) as session:
@@ -98,13 +139,69 @@ async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
     anchor_hash = (
         data.get("anchorHash") or data.get("anchor_hash") or data.get("txHash")
     )
-    confirmed = bool(data.get("confirmed") or data.get("anchored"))
+    # KoreChain anchor service (korechain-api /api/v1/anchor -> AnchorResponse)
+    # confirms via `success`; other anchor backends use `confirmed` / `anchored`.
+    confirmed = bool(
+        data.get("confirmed") or data.get("anchored") or data.get("success")
+    )
     if not anchor_hash or not confirmed:
         raise HTTPException(
             status_code=502,
             detail="KoreChain did not confirm the settlement anchor (fail-closed)",
         )
     return {"anchor_hash": str(anchor_hash), "confirmed": True, "raw": data}
+
+
+async def _pnr_preflight_or_raise() -> Dict[str, Any]:
+    """Fail-closed PNR preflight for money-movement settlement (AGENTS.md Slice E).
+
+    Refuses (raises HTTPException) unless GO-LIVE ``state == 'Armed'`` AND the
+    kill-switch is NOT armed. Fail-CLOSED in every degenerate case: an unset
+    ``PNR_PREFLIGHT_URL`` without an explicit ``PNR_PREFLIGHT_DISABLED='true'``,
+    an unreachable / non-200 PNR module, or a malformed body all refuse the
+    money movement. Never fabricates an Armed verdict.
+    """
+    if PNR_PREFLIGHT_DISABLED:
+        return {"gated": False, "reason": "pnr_preflight_disabled"}
+    if not PNR_PREFLIGHT_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="PNR preflight is not configured (PNR_PREFLIGHT_URL) and not "
+            "explicitly disabled; refusing money movement (fail-closed)",
+        )
+    import aiohttp
+
+    url = PNR_PREFLIGHT_URL.rstrip("/") + "/api/v1/pnr/go-live/status"
+    try:
+        timeout = aiohttp.ClientTimeout(total=PNR_PREFLIGHT_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                status = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:  # network / timeout / decode
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight unreachable; refusing money movement: {exc}",
+        ) from exc
+    if status != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight non-200 (HTTP {status}); refusing (fail-closed)",
+        )
+    data = data or {}
+    state = str(data.get("state") or "")
+    kill = bool(data.get("killSwitchArmed"))
+    if state != "Armed" or kill:
+        raise HTTPException(
+            status_code=423,
+            detail=(
+                f"PNR gate closed (state={state or 'unknown'}, "
+                f"killSwitchArmed={kill}); money movement refused (fail-closed)"
+            ),
+        )
+    return {"gated": True, "state": state, "killSwitchArmed": kill}
 
 
 class EscrowSettlementRequest(BaseModel):
@@ -200,6 +297,7 @@ async def execute_escrow_settlement(
     # Anchor to the real KoreChain anchor service. No local-hash fabrication:
     # if the anchor is not confirmed, this raises (fail-closed) and no SETTLED
     # status is ever returned.
+    await _pnr_preflight_or_raise()
     anchor = await _anchor_to_korechain(
         {
             "escrowId": escrow_id,
@@ -258,10 +356,9 @@ async def complete_settlement(
     6. Returns settlement completion status
     """
 
-    if x_lick_ts and x_lick_sig:
-        body = request.json()
-        if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
-            raise HTTPException(status_code=401, detail="Invalid LICK signature")
+    # Fail-closed LICK gate (no bypass when headers are absent) - matches the
+    # escrow-settlement sibling; header-presence is not sufficient.
+    _require_lick(request.json(), x_lick_ts, x_lick_sig)
 
     settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
 
@@ -298,6 +395,21 @@ async def complete_settlement(
         f"Duration: {request.monitoring_duration_hours}h"
     )
 
+    # Fail-closed finality gate: PNR preflight + real KoreChain anchor. The
+    # COMPLETED status + invisibility-blanket lift below are only reached because
+    # the anchor was CONFIRMED (both calls raise otherwise) - never a fabricated
+    # completion, never a visibility lift without a confirmed on-chain anchor.
+    await _pnr_preflight_or_raise()
+    await _anchor_to_korechain(
+        {
+            "settlementId": settlement_id,
+            "koreId": kore_id,
+            "operation": "SETTLEMENT_COMPLETE",
+            "visibilityOperationId": visibility_operation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     return SettlementCompleteResponse(
         status="success",
         settlement_id=settlement_id,
@@ -310,9 +422,7 @@ async def complete_settlement(
 
 @router.get("/settlements/{kore_id}/status")
 async def get_settlement_status(kore_id: str):
-    """
-    Get settlement status for a payment
-    """
+    """Get the REAL settlement status for a payment.
 
     # W21-FLEET-SPENDABLE: this read endpoint has no settlement lookup and no
     # rail/ledger evidence - it previously fabricated COMPLETED/RELEASED for

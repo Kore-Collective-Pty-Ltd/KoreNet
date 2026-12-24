@@ -4,6 +4,7 @@ Elite Bank Endpoints — v7.7.7
 Covers:
   - api/elite-bank   EliteBankController
 """
+
 from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
@@ -14,10 +15,11 @@ from korenet_infrastructure.api.dashboard_live import (
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
+
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -37,10 +39,39 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {"success": True, "status": "OK", "version": VERSION,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+    return {
+        "success": True,
+        "status": "OK",
+        "version": VERSION,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **kwargs,
+    }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live Elite Bank core / FX / transfer-approval / compliance
+    backend is wired, so the dashboard refuses to fabricate a successful state
+    change. Account opening, FX exchange, transfers, approvals, LICK auth and GFO
+    return 503 until a real backend is connected - no simulated success, no
+    dual-approval bypass, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "elite_bank_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live Elite Bank backend (core ledger + "
+                "FX + approval + compliance engine). This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+        },
+    )
+
+
+from sqga_audit import sqga_audit
 
 router = APIRouter(prefix="/api/elite-bank", tags=["Elite Bank"])
+
 
 @router.get("/health")
 async def health(): return live_health("EliteBank", "elite_bank_endpoints")
@@ -76,13 +107,16 @@ async def account_open(body: SovereignPayload):
 async def treasury_positions():
     return _live("EliteBank", "treasury/positions")
 
+
 @router.get("/private-wealth/clients")
 async def private_wealth_clients():
     return _live("EliteBank", "private-wealth/clients")
 
+
 @router.get("/private-wealth/portfolios")
 async def private_wealth_portfolios():
     return _live("EliteBank", "private-wealth/portfolios")
+
 
 @router.get("/fx/rates")
 async def fx_rates():
@@ -95,6 +129,7 @@ async def fx_exchange(body: SovereignPayload):
 @router.get("/transfers")
 async def transfers():
     return _live("EliteBank", "transfers")
+
 
 @router.post("/transfer/initiate")
 async def transfer_initiate(body: SovereignPayload):
@@ -112,9 +147,11 @@ async def vaults_sovereign():
 async def bonds():
     return _live("EliteBank", "bonds")
 
+
 @router.get("/lending/positions")
 async def lending_positions():
     return _live("EliteBank", "lending/positions")
+
 
 @router.get("/compliance/status")
 async def compliance_status():
