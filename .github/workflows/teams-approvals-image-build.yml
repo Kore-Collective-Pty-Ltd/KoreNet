@@ -120,7 +120,6 @@ jobs:
 
       - name: Build dedicated approvals host image
         shell: bash
-        env:
         run: |
           set -euo pipefail
           az acr build \
@@ -131,7 +130,6 @@ jobs:
 
       - name: Resolve immutable digest and emit receipt
         shell: bash
-        env:
         run: |
           set -euo pipefail
           APPROVALS_HOST_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" --query digest -o tsv)"
