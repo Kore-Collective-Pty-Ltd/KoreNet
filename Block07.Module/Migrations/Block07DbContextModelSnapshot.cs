@@ -23,7 +23,7 @@ namespace Block07.Module.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Block07.Module.Models.ExtinguishmentRecord", b =>
+            modelBuilder.Entity("Fabric.Data.Data.Models.ExtinguishmentRecord", b =>
                 {
                     b.Property<string>("RecordId")
                         .HasColumnType("nvarchar(450)");
@@ -63,7 +63,7 @@ namespace Block07.Module.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("SqlRef")
+                    b.Property<string>("PostgresRef")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
