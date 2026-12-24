@@ -43,5 +43,13 @@
     "korenet-api-lick-credentials Sentinel__LickMasterSecret and per-agent fleet-{slug}-lick-hmac-key vault keys are outside all rotation coverage to date",
     "uppercase LICK_HMAC_KEY secret value validates nothing in production \u2014 either unused or a consumer of it is silently broken",
     "nostro pods held a third distinct key value (sha d6adb545935c) matching no current candidate \u2014 legacy key material still live in env until deletion"
-  ]
+  ],
+  "remediationExecuted": {
+    "executedAt": "2026-12-24T12:51:46.796430+00:00",
+    "pipeline": "build-korenet-api-dc13.yml run 51584727419 (workflow_dispatch on main, tag 20261224-main-lickfix1, success)",
+    "deploy": "kubectl set image deploy/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet-api:20261224-main-lickfix1; rollout complete",
+    "verification": "post-rollout validation on new pod: 206 heartbeats isValid=True vs 6 False in first 3 minutes (was 0% success before). Signer identity now resolves to per-agent GUIDs instead of default \u2014 x-lick-agent fallback + resolver active in production.",
+    "residual": "small population of specific agents still failing \u2014 per-agent vault key coverage for those slugs to be chased separately; untagged :latest korenet-api deployment (2 replicas) still runs an older image lineage and is documented out-of-scope for this fix",
+    "valuesConsistency": "Infrastructure/helm/korenet-umbrella/values-adopt.yaml tag bumped 20261223-main-overlay2 -> 20261224-main-lickfix1 (3 occurrences) so helm upgrades do not revert the fix"
+  }
 }
