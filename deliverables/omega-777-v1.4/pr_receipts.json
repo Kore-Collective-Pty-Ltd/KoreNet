@@ -1,0 +1,25 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "04c086e5-a64a-48ac-b887-ee1d9796a00c",
+  "timestampUtc": "2026-12-24T01:29:32.108413+00:00",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "pr_receipts",
+  "outcome": "DRAFT_PR_CREATED",
+  "monorepo": {
+    "pr": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9639",
+    "draft": true,
+    "branch": "devin/omega-777-v1.4",
+    "base": "main",
+    "caveat": "base local main is 3 ahead/4,850 behind origin; branch carries the 3 pre-existing local commits"
+  },
+  "plugin": {
+    "branch": "devin/omega-777-v1.4",
+    "commit": "d7367a2",
+    "remote": null,
+    "note": "plugin cache has no git remote \u2014 commit is local-only; working tree left on the devin branch so no uncommitted state was lost; commit includes pre-existing uncommitted index.mjs modifications that predated this session (entanglement disclosed)"
+  }
+}
