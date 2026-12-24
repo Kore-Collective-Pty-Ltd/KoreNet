@@ -1,0 +1,23 @@
+field,receiptArea,status,detail
+correlationId,all receipts,PRESENT,generated per-run + per-call upstream IDs
+runId,all receipts,PRESENT,RUN-20261223T234521Z
+environment,all receipts,PRESENT,production
+releaseId,all receipts,PRESENT,OMEGA-777-V1.4
+sourceId/sourceVersion/sourceHash,code+runtime receipts,PRESENT,git 82906cfba68; image sha256 digests on 80/87 in-scope deployments
+verifier,all receipts,PRESENT,devin-agent / MCP provenance verifier fields
+timestampUtc,all receipts,PARTIAL,Generation timestamps present; unretained source observation timestamps remain null
+evidenceRef,all receipts,PARTIAL,Local artifact file hashes present; historical MCP transcript summaries have no raw persisted response
+outcome,all receipts,PRESENT,PASS/FAIL/BLOCKED/SOURCE_UNAVAILABLE/NOT_CHECKED
+artifactDigest+runtimeDigest,install/readback receipts,PARTIAL,runtime image digests captured; artifact digests computable post-build
+signature+signatureVerification,bank/authority receipts,MISSING,Signature verification not performed; legacy scan flags and filenames are not verification
+SENT_REGISTER transfers/outcomes/uetr/traceIds,sent-transfer register,PARTIAL,Register generated; source coverage and bank-post receipts remain separate checks
+DESK-ACC/ST coverage,acceptance tests,MISSING,test scaffolding not yet written
+COVER_OBLIGATION/CERTIFIED_ROUTE (pacs.009),capability config,PARTIAL,Config declares empty certified routes and exactly-once requirements; no runtime exactly-once execution proof
+BANK_POST evidence,funding path,BLOCKED,postingEndpoints configured on members but no executed bank post; 0 open crossings
+BIN/IIN issuer-sponsor authority (COV-009),card authority,BLOCKED,issuer-sponsor/processor-entitlement authority has not been verified
+omega portal 94-capability readback,release readback,BLOCKED,portal HTTP 401
+ledger.truth/finality readback,settlement truth,BLOCKED,downstream UNAVAILABLE
+payments.overview readback,payments ops,BLOCKED,downstream MCP error
+treasury totals/reconciliation,treasury,BLOCKED,gateway timeout
+vaults counters,vaults,BLOCKED,NO_APPROVED_FIELDS
+SharePoint source docs,source docs,BLOCKED,microsoft-365-files server failing

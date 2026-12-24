@@ -1,0 +1,89 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "3bf41782-623a-4e11-a4f2-a4e0a58de10b",
+  "generatedAtUtc": "2026-12-24T00:43:40.226858+00:00",
+  "environment": "production",
+  "sourceCommit": "82906cfba68",
+  "items": [
+    {
+      "id": "CS-01",
+      "fix": "FIX-1",
+      "type": "code",
+      "path": "services/koresettle/app.py",
+      "change": "Read-only GET /payments/{uetr} and /api/v1/payments/{uetr}; shared RS256 JWT verifier, signed scope and tenant claims, no header/service-key authentication. Tenant filtering precedes duplicate detection. Masked response; structured 400/401/403/404/409/429/503 errors. Store remains in-memory; durable production adapter not verified.",
+      "evidence": "test receipts; reviewable diff"
+    },
+    {
+      "id": "CS-02",
+      "fix": "FIX-1",
+      "type": "code",
+      "path": "services/koresettle/app.py",
+      "change": "UETR validity policy: validate uetr field as UUIDv4 on /api/v1/settlements and /api/v1/settlements/gated initiation; reject malformed with 400 structured error.",
+      "evidence": "test receipts"
+    },
+    {
+      "id": "CS-03",
+      "fix": "FIX-1",
+      "type": "config",
+      "path": "config/settlement/settlement-rail-policy.v1.json",
+      "change": "Versioned settlementRailPolicy requirements only; not a runtime routing or exactly-once enforcement claim.",
+      "evidence": "artifact + digest"
+    },
+    {
+      "id": "CS-04",
+      "fix": "FIX-1",
+      "type": "tooling",
+      "path": "tools/omega-777-v1.4/generate_sent_transfer_register.py",
+      "change": "Read crossings.json; emit transfer register, per-site counts, source SHA256 and output byte hashes. Missing UETRs remain missing. Desk SETTLED is not relabelled FINAL.",
+      "evidence": "register artifact + row counts"
+    },
+    {
+      "id": "CS-05",
+      "fix": "FIX-1",
+      "type": "tooling",
+      "path": "tools/omega-777-v1.4/response_coverage_matrix.py",
+      "change": "Generate response coverage from declared scenarios and passing named JUnit cases. Historical tool observations are not marked freshly verified.",
+      "evidence": "matrix artifact"
+    },
+    {
+      "id": "CS-06",
+      "fix": "FIX-1",
+      "type": "code+config",
+      "path": "plugin local/modules/node-desk + config/settlement/settlement-rail-policy.v1.json",
+      "change": "Local plugin acceptance history records desk SUBMITTED/SETTLED/REJECTED; MATCHED does not establish BANK_ACCEPTED. Certified-cover eligibility is read-only; empty route configuration refuses all. Exactly-once cover execution is not implemented or verified.",
+      "evidence": "diff + config artifact"
+    },
+    {
+      "id": "CS-07",
+      "fix": "FIX-1",
+      "type": "tests",
+      "path": "services/koresettle/tests/test_payments_uetr.py + tests/test_omega777_release.py",
+      "change": "Isolated endpoint, register, inventory and file-integrity tests; no claim of complete ST/NCD/DESK acceptance mapping.",
+      "evidence": "pytest receipts"
+    },
+    {
+      "id": "CS-08",
+      "fix": "FIX-2",
+      "type": "evidence-only",
+      "path": "n/a",
+      "change": "BIN/IIN issuer-sponsor processor-entitlement COV-009 authority remains unverified. Candidate filenames and incomplete SharePoint discovery do not establish absence or authorization.",
+      "evidence": "field_gap_report.csv + blocked receipt"
+    }
+  ],
+  "deployCandidates": [
+    {
+      "service": "koresettle",
+      "namespace": "default",
+      "currentImage": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0",
+      "mechanism": "golive.proposeRolloutRunbook -> human confirmation phrase -> runbooks.execute",
+      "gates": [
+        "golive.getGoLiveReadiness==READY",
+        "executor.readiness transportReady",
+        "human confirmation phrase (never self-supplied)",
+        "post-deploy golive.getRolloutHealth==healthy"
+      ]
+    }
+  ],
+  "status": "LOCAL_CHANGES_NOT_DEPLOYED"
+}

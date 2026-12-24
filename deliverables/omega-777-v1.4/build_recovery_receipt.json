@@ -1,0 +1,65 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "d4a9b92d-1046-4ee5-a0ed-9e62028031f9",
+  "timestampUtc": "2026-12-24T01:08:44.739670+00:00",
+  "environment": "acr-build",
+  "targetEnvironment": "production",
+  "outcome": "BUILD_AND_REGISTRY_READBACK_SUCCEEDED_DEPLOYMENT_BLOCKED",
+  "buildRunId": "dfdum",
+  "immutableImage": "korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5",
+  "tag": "omega-777-v1.4-remediated-20261224T010518Z",
+  "sourceMatchesPriorVerifiedFileHashes": true,
+  "sourceSha256": {
+    "services/koresettle/app.py": "7ade41ddcd1d736d36cd00b992c1c546a3df8cbf617f1a10f444d212fa708e6f",
+    "services/koresettle/Dockerfile": "05a06d1040e2da8ba4091b542b83a76f18662619022beed344cad57b94b18b9f",
+    "services/koresettle/requirements.txt": "ad2ddbb12bcb4a601f87b5f6f76d08f5251ad25442634b7bda91ca29f4166b7d",
+    "services/koresettle/tests/test_payments_uetr.py": "66dcd9ec240614b0e916ab0c79634be221e02ee89510b09eac33085d7998cf8a",
+    "services/shared/quest_security.py": "8695bef1e6e632989a8ded940cb6c269dfa4853bdbabfc6cf530de80b1034301",
+    "tools/omega-777-v1.4/generate_sent_transfer_register.py": "1814c93fe13de1a816141f1e43c62bf917e880df60f6ecd12d6f510b2a745e42",
+    "tools/omega-777-v1.4/response_coverage_matrix.py": "6f97d35ab36ae801b2338e40f20a713394e6e79f37cafa6f295469feee9362ca",
+    "tests/test_omega777_release.py": "3be43054935a05a8f5ae62eef92c9ed35ae6238751490a5774d68c6ed3cf4353"
+  },
+  "evidence": {
+    "acr-remediated-build.json": "14d2dda7c33e98d01393f16f0122b53b5f2302ec5a2533134b511884d923afcb",
+    "acr-remediated-readback.json": "a7bd4d56713ecd3a80e6a391d5c50d7abd406b2b8b241c1c15967b53b4d81509",
+    "security-review-tests.xml": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+    "release-verification-tests.xml": "139eeb6f7b73e79684fbd75d9d6a5b8b4f402b6ab8bc34c0ea6299b573df820a"
+  },
+  "infrastructureRegression": {
+    "command": "python -m pytest tests/test_korenet_infrastructure.py -q --timeout=300",
+    "observation": "Completed at 100 percent with exit code 0; deprecation warnings present",
+    "evidenceRef": "session shell 26591b output",
+    "rawJUnitRetained": false,
+    "testCount": null
+  },
+  "deploymentStatusCheck": {
+    "outcome": "HTTP_404",
+    "correlationId": "ec60fcbb-f81c-42d8-ac2b-ec28c63b8f3b",
+    "path": "/api/v1/fleet/deployments?service=koresettle"
+  },
+  "rolloutProposalRaw": {
+    "runbookId": null,
+    "action": "deployment.rollout",
+    "executable": false,
+    "service": "koresettle",
+    "namespace": "default",
+    "image": "korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5",
+    "confirmationPhrase": null,
+    "executor": "runbook-executor",
+    "note": "No registered runbook-executor dispatcher exists for this namespace/deployment. A confirmation phrase against a synthesized RB-GOLIVE-* id would be rejected with \"No dispatcher for runbookId\". Register a fixed-target rollout runbook in the executor registry for this deployment first, then re-propose.",
+    "correlationId": "a154e1bd-4639-4873-86e8-6c0efa84cd95",
+    "lick": {
+      "signature": "33b575829d203ea2c04b36bc3009e39566fc94040f8f39c3e7f2335649b66771",
+      "timestamp": "2026-12-24T01:08:13.149Z",
+      "nonce": "38a94821-71a1-4e18-b20e-1b81f7518d46"
+    }
+  },
+  "deploymentExecutionAttempted": false,
+  "containerRuntimeVerification": "NOT_PERFORMED",
+  "signatureVerification": "NOT_PERFORMED",
+  "provenanceEnvelope": null,
+  "provenanceNote": "Go-live tool supplied no separate provenance envelope; proposal response retained verbatim. Registry metadata is an Azure CLI readback, not a deployment receipt.",
+  "supersedesBuildBlockerIn": "remediation_status.json",
+  "priorUnsafeImageDisposition": "DO_NOT_DEPLOY remains unchanged for sha256:67ff6f8ed39f9475984b3c89f2a9bd4ea59605dd12f8c8a8a2bc47b599c51baf"
+}

@@ -1,0 +1,16 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "aeabf69f-a40b-4249-bb80-a7247d7d9a2d",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "per_site_matrix",
+  "outcome": "PARTIAL",
+  "evidenceRef": "per_site_matrix.csv",
+  "siteCount": 137,
+  "note": "Desk-transfer statistics per site; runtime health/build columns are fleet-level, not per-bank-site, because no per-site runtime surfaces exist in discovered inventory"
+}

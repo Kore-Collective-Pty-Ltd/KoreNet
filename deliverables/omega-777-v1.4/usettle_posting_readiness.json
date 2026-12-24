@@ -1,0 +1,16 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "b61c504b-7cd3-45ff-bd3d-83e6e76f623a",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "usettle_posting_readiness",
+  "outcome": "NOT_CHECKED",
+  "detail": "postingEndpoints configured on member manifests; no BANK_POST executed this run (no open crossings; no live posting attempted). Ledger post AND bank post remain mandatory per owner rule; neither is verified per transfer.",
+  "openCrossings": 0,
+  "bankPostAttempts": 0
+}

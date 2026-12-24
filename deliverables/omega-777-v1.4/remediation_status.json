@@ -1,0 +1,102 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "dac19a5c-9ac0-48c9-9941-d02161a84e63",
+  "timestampUtc": "2026-12-24T00:57:46.470775+00:00",
+  "environment": "local-validation",
+  "targetEnvironment": "production",
+  "outcome": "LOCAL_REMEDIATION_VERIFIED_DEPLOYMENT_BLOCKED",
+  "sourceCommit": "82906cfba684a1d581576ca967b5283fbd45176a",
+  "sourceIdentityNote": "Source file hashes identify uncommitted working-tree changes; commit alone does not identify this build candidate.",
+  "sourceSha256": {
+    "services/koresettle/app.py": "7ade41ddcd1d736d36cd00b992c1c546a3df8cbf617f1a10f444d212fa708e6f",
+    "services/koresettle/Dockerfile": "05a06d1040e2da8ba4091b542b83a76f18662619022beed344cad57b94b18b9f",
+    "services/koresettle/requirements.txt": "ad2ddbb12bcb4a601f87b5f6f76d08f5251ad25442634b7bda91ca29f4166b7d",
+    "services/koresettle/tests/test_payments_uetr.py": "66dcd9ec240614b0e916ab0c79634be221e02ee89510b09eac33085d7998cf8a",
+    "services/shared/quest_security.py": "8695bef1e6e632989a8ded940cb6c269dfa4853bdbabfc6cf530de80b1034301",
+    "tools/omega-777-v1.4/generate_sent_transfer_register.py": "1814c93fe13de1a816141f1e43c62bf917e880df60f6ecd12d6f510b2a745e42",
+    "tools/omega-777-v1.4/response_coverage_matrix.py": "6f97d35ab36ae801b2338e40f20a713394e6e79f37cafa6f295469feee9362ca",
+    "tests/test_omega777_release.py": "3be43054935a05a8f5ae62eef92c9ed35ae6238751490a5774d68c6ed3cf4353"
+  },
+  "artifactSha256": {
+    "security-review-tests.xml": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+    "release-verification-tests.xml": "139eeb6f7b73e79684fbd75d9d6a5b8b4f402b6ab8bc34c0ea6299b573df820a",
+    "response_coverage_matrix.csv": "9f7b08548943b1b8be2eed30a419b5a5376d1dc2e3cc14ba945e691dbe37a27d",
+    "response_coverage_matrix.meta.json": "3b8a86234f867123af15099b992dcd87959a31b7d85e5655eb45bbae15e84d81",
+    "register_manifest.json": "01cd2a57f8d2ac9cd864da9f0ec7345e3a0e68ab397a0ad4fde5744a52d03f00",
+    "dependency_graph.json": "253b7828ee0e297ee29b025e33d4bb31c29f58b5480068e399faf4e41ff7eb29",
+    "changeset.json": "a5f948803c6321d8775312a70f41ce193119a573a3a03e7ff4474e62d3bea2d5"
+  },
+  "testSuites": [
+    {
+      "evidenceRef": "security-review-tests.xml",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d"
+    },
+    {
+      "evidenceRef": "release-verification-tests.xml",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "139eeb6f7b73e79684fbd75d9d6a5b8b4f402b6ab8bc34c0ea6299b573df820a"
+    }
+  ],
+  "infrastructureRegression": "STILL_RUNNING_AT_RECEIPT_GENERATION; no pass claim",
+  "build": {
+    "outcome": "BLOCKED",
+    "registry": "korenetsacr",
+    "correctedImageDigest": null,
+    "reason": "Azure CLI lists only Pay-As-You-Go; resource korenetsacr not found in this subscription. Previously used Microsoft Azure Sponsorship not currently available.",
+    "localDocker": "UNAVAILABLE: Docker Desktop Linux Engine pipe not found",
+    "credentialsChanged": false
+  },
+  "deployment": {
+    "executionAttempted": false,
+    "currentReadinessResponse": {
+      "ready": true,
+      "verdict": "READY",
+      "armed": true,
+      "killSwitchArmed": false,
+      "pnrState": "1",
+      "reasons": [],
+      "correlationId": "a0eb69b5-0022-43bf-8e68-87b1b1ec6baf"
+    },
+    "statusResponse": {
+      "success": false,
+      "status": "ERROR",
+      "operation": "golive.getDeploymentStatus",
+      "correlationId": "90766b02-1628-4b8b-b0ed-2788778051f6",
+      "service": "koresettle",
+      "message": "KoreNet API 404 for /api/v1/fleet/deployments?service=koresettle: {\"detail\":\"Not Found\"}",
+      "error": {
+        "name": "Error",
+        "message": "KoreNet API 404 for /api/v1/fleet/deployments?service=koresettle: {\"detail\":\"Not Found\"}"
+      },
+      "innerError": null,
+      "innerExceptionChain": []
+    },
+    "provenanceEnvelope": null,
+    "provenanceLimitation": "These go-live tools supplied no provenance envelope; raw returned fields are preserved.",
+    "dispatcher": "Historical proposal bfc63436-5371-4f37-bc18-2711fd3ef42d returned executable=false and runbookId=null; no dispatcher permission changed.",
+    "unsafeImageDisposition": {
+      "digest": "sha256:67ff6f8ed39f9475984b3c89f2a9bd4ea59605dd12f8c8a8a2bc47b599c51baf",
+      "status": "DO_NOT_DEPLOY"
+    }
+  },
+  "remaining": [
+    "Restore authorized registry subscription access, then build and verify corrected image",
+    "Resolve fleet deployment status API and obtain approved fixed-target executor registration",
+    "Production JWT key provisioning and durable tenant-scoped storage not verified",
+    "Rate limit is process-local, not a distributed quota",
+    "Authenticated bank acceptance and bank-post receipts remain separate required evidence",
+    "COV-009 issuer/processor authority not verified; SharePoint source discovery unavailable",
+    "Complete original G01-G12 and required artifact acceptance pack"
+  ],
+  "verifier": "devin-agent/local-pytest",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED"
+}

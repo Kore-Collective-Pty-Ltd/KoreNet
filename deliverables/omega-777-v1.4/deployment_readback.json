@@ -1,0 +1,27 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "04e3ad17-8756-402f-9e3d-3e1d9c461ed2",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "deployment_readback",
+  "outcome": "NOT_DEPLOYED",
+  "artifactDigest": "sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5",
+  "runtimeDigest": [
+    {
+      "container": "koresettle",
+      "image": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0"
+    }
+  ],
+  "digestMatch": false,
+  "detail": "Built v1.4 image digest does not match any running koresettle container \u2014 nothing was deployed; rollout blocked at executor registration (no dispatcher for default/koresettle) and fleet deployment-status API returns HTTP 404",
+  "evidenceRefs": [
+    "acr-remediated-readback.json",
+    "build_recovery_receipt.json",
+    "_t4_aks_deployments.json"
+  ]
+}

@@ -16,7 +16,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Mapping, Optional
 
 import settlement_modernization as sm
@@ -28,6 +33,8 @@ from kore_pipeline_integration import (
     SettlementPreRoutingGate,
     StaticScreeningProvider,
 )
+from fastapi import Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from settlement_modernization import (
     Decision,
@@ -41,7 +48,7 @@ from settlement_modernization import (
     SettlementState,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SERVICE = "koresettle"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
@@ -165,12 +172,115 @@ async def _gate_blocked(_req: Any, exc: GateBlockedError) -> Any:  # noqa: ANN40
 
 
 def _err(status: int, code: str, message: str) -> Any:
-    from fastapi.responses import JSONResponse
-
     return JSONResponse(
         status_code=status,
         content={"error": code, "message": message, "service": SERVICE},
     )
+
+
+# ---------------------------------------------------- payments/{uetr} contract
+# Read-only UETR lookup (OMEGA-777-V1.4). Auth context is injected by the
+# ingress/gateway after JWT/mTLS validation; this service fails closed when the
+# principal envelope is absent.
+_UETR_V4_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+_UETR_RL_PER_MIN = int(os.getenv("KORESETTLE_UETR_RL_PER_MIN", "60"))
+_TENANT_META_KEYS = ("tenantId", "tenant_id", "tenant")
+
+
+def _valid_uetr(value: str) -> bool:
+    return bool(_UETR_V4_RE.fullmatch(value or ""))
+
+
+def _problem(status: int, title: str, detail: str, correlation_id: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        media_type="application/problem+json",
+        content={
+            "type": f"https://korenet.cloud/problems/{title}",
+            "title": title,
+            "status": status,
+            "detail": detail,
+            "instance": correlation_id,
+            "service": SERVICE,
+            "correlationId": correlation_id,
+        },
+    )
+
+
+class _Principal:
+    """Authenticated caller envelope forwarded by the ingress/gateway."""
+
+    def __init__(self, request: Request) -> None:
+        self.id = ""
+        self.permissions = set()
+        self.tenant = ""
+        self.error_status = 401
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() != "bearer" or not token.strip():
+            return
+        try:
+            from quest_security import QuestConfig, QuestError, QuestValidator
+        except ImportError:
+            self.error_status = 503
+            return
+        config = QuestConfig.from_env()
+        if config.jwt_algorithm != "RS256":
+            self.error_status = 503
+            return
+        try:
+            claims = QuestValidator(config).verify_jwt(token.strip())
+        except QuestError as exc:
+            self.error_status = exc.status
+            return
+        subject = claims.get("sub")
+        scope = claims.get("scp")
+        tenant = claims.get("tenantId") or claims.get("tid")
+        self.id = subject.strip() if isinstance(subject, str) else ""
+        self.permissions = set(scope.split()) if isinstance(scope, str) else set()
+        self.tenant = tenant.strip() if isinstance(tenant, str) else ""
+
+
+class _RateLimiter:
+    def __init__(self, per_minute: int) -> None:
+        self._per_minute = per_minute
+        self._hits: Dict[str, List[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            self._hits = {k: recent for k, times in self._hits.items()
+                          if (recent := [t for t in times if now - t < 60.0])}
+            if key not in self._hits and len(self._hits) >= 10000:
+                return False
+            hits = self._hits.get(key, [])
+            if len(hits) >= self._per_minute:
+                self._hits[key] = hits
+                return False
+            hits.append(now)
+            self._hits[key] = hits
+            return True
+
+
+_UETR_RL = _RateLimiter(_UETR_RL_PER_MIN)
+
+
+def _mask(value: str) -> str:
+    v = (value or "").strip()
+    if len(v) <= 8:
+        return "***"
+    return v[:4] + "***" + v[-4:]
+
+
+def _record_tenant(inst: Any) -> Optional[str]:
+    for key in _TENANT_META_KEYS:
+        val = inst.metadata.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
 
 
 # ------------------------------------------------------------------- health
@@ -284,9 +394,101 @@ class SlaTargetRequest(BaseModel):
     max_seconds: int
 
 
+# ------------------------------------------------------------- payments read API
+@app.get("/payments/{uetr}")
+@app.get("/api/v1/payments/{uetr}")
+def get_payment_by_uetr(uetr: str, request: Request) -> Any:
+    """Read-only payment lookup by UETR (OMEGA-777-V1.4 contract).
+
+    Fails closed in order: 400 format, 401 unauthenticated, 403 missing
+    permission / tenant isolation, 429 rate limited, 409 ambiguous match,
+    404 not found, 503 store unavailable. All errors are problem+json.
+    """
+    corr = str(uuid.uuid4())
+    outcome = "ok"
+
+    def _emit() -> None:
+        _event_sink(
+            "payments.uetr.read",
+            {"uetr": uetr if _valid_uetr(uetr) else None, "outcome": outcome,
+             "correlationId": corr, "causationId": corr,
+             "timestampUtc": datetime.now(timezone.utc).isoformat()},
+        )
+
+    if not _valid_uetr(uetr):
+        outcome = "invalid_uetr"
+        _emit()
+        return _problem(400, "invalid_uetr", "uetr must be a UUIDv4", corr)
+
+    principal = _Principal(request)
+    if not principal.id:
+        outcome = "unauthenticated"
+        _emit()
+        return _problem(principal.error_status, "unauthenticated", "verified authentication required", corr)
+    if not principal.tenant:
+        outcome = "missing_tenant"
+        _emit()
+        return _problem(403, "forbidden", "signed tenant claim required", corr)
+    if "payments:read:uetr" not in principal.permissions:
+        outcome = "forbidden_permission"
+        _emit()
+        return _problem(
+            403, "forbidden", "missing permission payments:read:uetr", corr
+        )
+    if not _UETR_RL.allow(principal.id):
+        outcome = "rate_limited"
+        _emit()
+        return _problem(429, "rate_limited", "too many requests", corr)
+
+    try:
+        matches = [
+            i
+            for i in ENGINE.machine.all()
+            if (i.uetr or "").lower() == uetr.lower()
+        ]
+    except Exception:  # noqa: BLE001 - store failure must not stack-trace out
+        outcome = "upstream_unavailable"
+        _emit()
+        return _problem(503, "upstream_unavailable", "settlement store unavailable", corr)
+
+    matches = [i for i in matches if principal.tenant and _record_tenant(i) == principal.tenant]
+    if len(matches) > 1:
+        outcome = "ambiguous_match"
+        _emit()
+        return _problem(
+            409, "ambiguous_match", "uetr matches multiple payment records", corr
+        )
+    if not matches:
+        outcome = "not_found"
+        _emit()
+        return _problem(404, "not_found", "no payment found for uetr", corr)
+
+    inst = matches[0]
+    _emit()
+    return {
+        "uetr": inst.uetr,
+        "settlementId": inst.id,
+        "state": inst.state.value,
+        "terminal": inst.is_terminal,
+        "currency": inst.currency,
+        "amount": str(inst.amount),
+        "corridor": inst.corridor,
+        "rail": inst.rail,
+        "priority": inst.priority.name,
+        "debtor": _mask(inst.debtor),
+        "creditor": _mask(inst.creditor),
+        "createdAtUtc": inst.created_at.isoformat(),
+        "correlationId": corr,
+    }
+
+
 # ---------------------------------------------------------------- lifecycle API
 @app.post("/api/v1/settlements", status_code=201)
-def initiate(req: InitiateRequest) -> Dict[str, Any]:
+def initiate(req: InitiateRequest) -> Any:
+    if req.uetr is not None and not _valid_uetr(req.uetr):
+        return _problem(
+            400, "invalid_uetr", "uetr must be a UUIDv4", str(uuid.uuid4())
+        )
     inst = ENGINE.initiate(
         debtor=req.debtor,
         creditor=req.creditor,
@@ -302,7 +504,7 @@ def initiate(req: InitiateRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/settlements/gated", status_code=201)
-def initiate_gated(req: GatedInitiateRequest) -> Dict[str, Any]:
+def initiate_gated(req: GatedInitiateRequest) -> Any:
     """AML-gated initiation: the KoreID/AML pre-routing gate MUST clear first.
 
     The gate validates the object, runs independent sanctions/PEP screening and
@@ -311,6 +513,10 @@ def initiate_gated(req: GatedInitiateRequest) -> Dict[str, Any]:
     and no settlement is created. Real sanctions/PEP list data stays gated; the
     optional in-memory ``screening`` lists are for dev/test only.
     """
+    if req.uetr is not None and not _valid_uetr(req.uetr):
+        return _problem(
+            400, "invalid_uetr", "uetr must be a UUIDv4", str(uuid.uuid4())
+        )
     if req.screening is not None:
         provider = StaticScreeningProvider(
             sanctioned_names=req.screening.sanctioned_names,

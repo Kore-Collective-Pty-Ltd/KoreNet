@@ -1,0 +1,41 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "74fa8a13-47ec-42e0-a53a-010a274118f4",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "bank_desk_acceptance_test_matrix",
+  "outcome": "NOT_CHECKED",
+  "reason": "DESK-ACC-001..012 synthetic harness not built; the desk acceptance registry records SUBMITTED/SETTLED/REJECTED transitions only, and MATCHED is correctly not promoted to BANK_ACCEPTED",
+  "statesCoveredByImplementation": [
+    "SUBMITTED",
+    "SETTLED",
+    "REJECTED"
+  ],
+  "statesRequiringBankEvidence": [
+    "BANK_ACCEPTED",
+    "BENEFICIARY_CREDITED",
+    "LEDGER_POSTED",
+    "RECONCILED",
+    "FINAL",
+    "AVAILABLE_CONFIRMED"
+  ],
+  "deskAccCases": {
+    "DESK-ACC-001": "NOT_CHECKED",
+    "DESK-ACC-002": "NOT_CHECKED",
+    "DESK-ACC-003": "NOT_CHECKED",
+    "DESK-ACC-004": "NOT_CHECKED",
+    "DESK-ACC-005": "NOT_CHECKED",
+    "DESK-ACC-006": "NOT_CHECKED",
+    "DESK-ACC-007": "NOT_CHECKED",
+    "DESK-ACC-008": "NOT_CHECKED",
+    "DESK-ACC-009": "NOT_CHECKED",
+    "DESK-ACC-010": "NOT_CHECKED",
+    "DESK-ACC-011": "NOT_CHECKED",
+    "DESK-ACC-012": "NOT_CHECKED"
+  }
+}

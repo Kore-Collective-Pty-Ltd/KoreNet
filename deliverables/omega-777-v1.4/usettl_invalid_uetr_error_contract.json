@@ -1,0 +1,24 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "b8b13f69-84bd-4ebe-a0f4-70955cea8e90",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "usettl_invalid_uetr_error_contract",
+  "outcome": "PASS",
+  "evidenceRef": "security-review-tests.xml",
+  "evidenceSha256": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+  "cases": {
+    "test_rejects_non_uuid": "PASSED",
+    "test_rejects_uuid_v1_shape": "PASSED",
+    "test_uuid_with_surrounding_whitespace_rejected": "PASSED",
+    "test_initiate_rejects_malformed_uetr": "PASSED",
+    "test_gated_initiate_rejects_malformed_uetr": "PASSED",
+    "test_initiate_accepts_uuidv4_uetr": "PASSED",
+    "test_initiate_allows_absent_uetr": "PASSED"
+  }
+}

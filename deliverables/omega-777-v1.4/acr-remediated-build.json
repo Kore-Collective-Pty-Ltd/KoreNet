@@ -1,0 +1,49 @@
+{
+  "agentConfiguration": {
+    "cpu": 2
+  },
+  "agentPoolName": null,
+  "createTime": "2026-12-24T01:06:48.846941+00:00",
+  "customRegistries": null,
+  "finishTime": "2026-12-24T01:07:27.547766+00:00",
+  "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet/providers/Microsoft.ContainerRegistry/registries/korenetsacr/runs/dfdum",
+  "imageUpdateTrigger": null,
+  "isArchiveEnabled": false,
+  "lastUpdatedTime": "2026-12-24T01:07:27+00:00",
+  "logArtifact": null,
+  "name": "dfdum",
+  "outputImages": [
+    {
+      "digest": "sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5",
+      "registry": "korenetsacr.azurecr.io",
+      "repository": "koresettle",
+      "tag": "omega-777-v1.4-remediated-20261224T010518Z"
+    }
+  ],
+  "platform": {
+    "architecture": "amd64",
+    "os": "linux",
+    "variant": null
+  },
+  "provisioningState": "Succeeded",
+  "resourceGroup": "KoreNet",
+  "runErrorMessage": null,
+  "runId": "dfdum",
+  "runType": "QuickRun",
+  "sourceRegistryAuth": null,
+  "sourceTrigger": null,
+  "startTime": "2026-12-24T01:06:49.053751+00:00",
+  "status": "Succeeded",
+  "systemData": {
+    "createdAt": null,
+    "createdBy": null,
+    "createdByType": null,
+    "lastModifiedAt": "2026-12-24T01:06:48.591299+00:00",
+    "lastModifiedBy": "bryan@korenet.cloud",
+    "lastModifiedByType": "User"
+  },
+  "task": null,
+  "timerTrigger": null,
+  "type": "Microsoft.ContainerRegistry/registries/runs",
+  "updateTriggerToken": null
+}

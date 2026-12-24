@@ -1,0 +1,141 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "25a55426-08be-4783-a4a3-dcb4491e3c8b",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "twelve_gate_acceptance",
+  "outcome": "FAIL \u2014 release is not accepted",
+  "summary": {
+    "PASS": 1,
+    "PARTIAL": 5,
+    "FAIL": 4,
+    "BLOCKED": 2
+  },
+  "gates": [
+    {
+      "gateId": "G01",
+      "title": "Source/runtime identity, digest integrity and drift",
+      "status": "FAIL",
+      "evidenceRef": "system_inventory.json; git-baseline.txt",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "local main is 3 ahead / 4,850 behind origin \u2014 drift unresolved; image digests are spec references not pod-verified imageIDs; signed manifests absent",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G02",
+      "title": "Contract conformance \u2014 UETR read contract + BIN/COV-009 authority",
+      "status": "FAIL",
+      "evidenceRef": "security-review-tests.xml; field_gap_report.csv",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "UETR contract tests pass locally, but COV-009 issuer-sponsor authority unverified \u2014 gate cannot pass while FIX-2 is blocked",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G03",
+      "title": "Authentication, authorization, tenant isolation",
+      "status": "BLOCKED",
+      "evidenceRef": "usettl_uetr_authz_negative_tests.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "local RS256/scope/tenant tests pass, but production JWT key provisioning and durable tenant store are unverified \u2014 not deployable evidence",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G04",
+      "title": "UETR validity and origin policy",
+      "status": "PARTIAL",
+      "evidenceRef": "usettl_invalid_uetr_error_contract.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "FORM validation implemented+tested; ORIGIN_UNVERIFIED classification vs tests/fabricated_uetr_baseline.txt not wired",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G05",
+      "title": "Settlement acceptance state integrity",
+      "status": "PARTIAL",
+      "evidenceRef": "bank_desk_acceptance_test_matrix.json; response_coverage_matrix.csv",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "states preserved distinctly; MATCHED no longer implies BANK_ACCEPTED; bank-evidenced states all NOT_CHECKED",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G06",
+      "title": "pacs.009 cover-method restriction",
+      "status": "PARTIAL",
+      "evidenceRef": "response_coverage_matrix.csv; pacs009-cover-capability.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "fail-closed empty certified route list verified; exactly-once cover obligation declared but not runtime-proven",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G07",
+      "title": "Sent-transfer register completeness",
+      "status": "PARTIAL",
+      "evidenceRef": "register_manifest.json; sent_transfer_exceptions.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "388 transfers registered with outcomes/traceIds; provider-native statuses and ledger correlation not captured",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G08",
+      "title": "Response coverage per payment",
+      "status": "PARTIAL",
+      "evidenceRef": "per_payment_response_coverage.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "inventory 100% desk-recorded; no payment reaches CONFIRMED \u2014 provider responses never captured",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G09",
+      "title": "External settlement finality",
+      "status": "FAIL",
+      "evidenceRef": "evidence_gap_matrix.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "ledger.finality UNAVAILABLE; desk SETTLED is never promoted to external finality (fail-closed per plan)",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G10",
+      "title": "Funds availability / beneficiary confirmation",
+      "status": "BLOCKED",
+      "evidenceRef": "evidence_gap_matrix.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "no spendability or destination credit evidence exists; BANK_POST never executed",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G11",
+      "title": "Evidence honesty, masking, provenance",
+      "status": "PASS",
+      "evidenceRef": "evidence_registry.json; security-review-tests.xml",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "masked views tested; provenance surfaces verbatim; fabricated=false throughout; digest integrity file-backed",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    },
+    {
+      "gateId": "G12",
+      "title": "Deploy/install readback",
+      "status": "FAIL",
+      "evidenceRef": "deployment_readback.json; build_recovery_receipt.json",
+      "verifier": "devin-agent",
+      "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+      "note": "corrected image built+verified in ACR but NOT deployed \u2014 no executor dispatcher; fleet deployments API 404",
+      "definitionSource": "reconstructed from approved-plan anchors; original directive gate text not recoverable verbatim"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "timestampUtc": "2026-12-24T00:38:03.323292+00:00",
+  "environment": "production",
+  "outcome": "BLOCKED",
+  "executionAttempted": false,
+  "service": "koresettle",
+  "namespace": "default",
+  "proposalCorrelationId": "bfc63436-5371-4f37-bc18-2711fd3ef42d",
+  "runbookId": null,
+  "confirmationPhrase": null,
+  "reason": "No registered runbook-executor dispatcher for namespace/deployment; fleet deployment status API returned HTTP 404.",
+  "builtImageDisposition": {
+    "image": "korenetsacr.azurecr.io/koresettle:omega-777-v1.4@sha256:67ff6f8ed39f9475984b3c89f2a9bd4ea59605dd12f8c8a8a2bc47b599c51baf",
+    "status": "DO_NOT_DEPLOY",
+    "reason": "Contains header-trusting authentication draft superseded by local security corrections; replacement image not built."
+  },
+  "signatureVerification": "NOT_PERFORMED",
+  "notes": [
+    "Readiness READY is not release approval or proof of deployment.",
+    "No rollout or financial execution was performed.",
+    "Existing inventories and coverage matrices remain drafts pending correction and reconciliation."
+  ]
+}

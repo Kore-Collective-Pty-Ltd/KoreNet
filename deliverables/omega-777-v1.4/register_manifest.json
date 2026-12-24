@@ -1,0 +1,11 @@
+{
+  "generatedAtUtc": "2026-12-24T00:42:52.671145+00:00",
+  "artifacts": {
+    "sent_transfer_register.json": "5cf223f6025b10ade1d4f8dc8b360621fc899f28a7faabca92560b01a4cacafd",
+    "sent_transfer_register.csv": "9ee238862fd74462c48113797724f4faf42d767b28def4ef19e9c4af8cf28624",
+    "sent_transfer_per_site.csv": "6ca672094155ec7f4f13c574eb20fe0baa1e8949f3a0245fce1e659208aac5e0"
+  },
+  "transferCount": 388,
+  "siteCount": 137,
+  "uetrCoverage": 69
+}

@@ -1,0 +1,11 @@
+{
+  "generatedAtUtc": "2026-12-24T00:47:40.535214+00:00",
+  "rows": 30,
+  "testReceipt": "security-review-tests.xml",
+  "testReceiptSha256": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+  "tested": 17,
+  "verified": 0,
+  "policy": 3,
+  "not_checked": 6,
+  "pending": 0
+}

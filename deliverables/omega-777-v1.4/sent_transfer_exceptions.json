@@ -1,0 +1,207 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "5ba8c6ed-cb1c-4d25-80b6-67181e9eea94",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "sent_transfer_exceptions",
+  "outcome": "OBSERVED",
+  "rejectedCount": 19,
+  "exceptions": [
+    {
+      "crossingId": "XNG-MWFWWDJS-3294829C",
+      "reference": "PMT-KMAIDEN-EUR50000",
+      "fromBank": "abn-amro",
+      "toBank": "abn-amro",
+      "amount": 50000,
+      "currency": "EUR",
+      "rejectReason": "Superseded by internal-rail crossing PMT-KMAIDEN-EUR50000-INT",
+      "rejectedAt": null
+    },
+    {
+      "crossingId": "XNG-MWFWWZUC-9F3F02B1",
+      "reference": "PMT-ESWART-EUR50000",
+      "fromBank": "abn-amro",
+      "toBank": "abn-amro",
+      "amount": 50000,
+      "currency": "EUR",
+      "rejectReason": "Superseded by internal-rail crossing PMT-ESWART-EUR50000-INT",
+      "rejectedAt": null
+    },
+    {
+      "crossingId": "XNG-MWURVKU7-A72B1928",
+      "reference": "SA2-OB-202605020806571570-53603E",
+      "fromBank": "mercantile",
+      "toBank": "fnb",
+      "amount": null,
+      "currency": "ZAR",
+      "rejectReason": "Created without amount field - recreating with amount",
+      "rejectedAt": "2026-11-24T14:11:30.679Z"
+    },
+    {
+      "crossingId": "XNG-MWURVKWD-349CED23",
+      "reference": "SA2-KORE-INT-UETR-E8B7FE72-202610030637278080",
+      "fromBank": "mercantile",
+      "toBank": "abn-amro",
+      "amount": null,
+      "currency": "EUR",
+      "rejectReason": "Created without amount field - recreating with amount",
+      "rejectedAt": "2026-11-24T14:11:31.811Z"
+    },
+    {
+      "crossingId": "XNG-MX93QOCI-7EF48E81",
+      "reference": "CSRB-MARINE-DEUT-SMBC-100T-20261204",
+      "fromBank": "deutsche-bank",
+      "toBank": "smbc",
+      "amount": 100000000000000,
+      "currency": "USD",
+      "rejectReason": "Superseded per owner instruction - Marine Foundation tranche redirected to Bank of Japan central-bank custody, ECB countersigned",
+      "rejectedAt": "2026-12-04T14:52:02.707Z"
+    },
+    {
+      "crossingId": "XNG-MXCJ0059-1662CD7D",
+      "reference": "FUND-SOVNOSTRO-FNBNOSTRO-ZAR10000-KORECHAIN-20261207-001",
+      "fromBank": "investec",
+      "toBank": "fnb",
+      "amount": 10000,
+      "currency": "ZAR",
+      "rejectReason": "Incorrect funding source account selected: user clarified funding is from sovereign desk nostro KORENET-NOSTRO-ZAR to FNB nostro 62890547123, not Investec bank account 50023258486. Crossing was never settled and no bank posting occurred.",
+      "rejectedAt": "2026-12-07T01:08:28.811Z"
+    },
+    {
+      "crossingId": "XNG-MXD8MU8V-E5675266",
+      "reference": "KC-CAPITEC-ZAR7777777.77-20261207",
+      "fromBank": "investec",
+      "toBank": "capitec",
+      "amount": 7777777.77,
+      "currency": "ZAR",
+      "rejectReason": "Debit account 50023258486 unfunded (float 0); replaced by PMT-KORECOLLECTIVE-CAPITEC-ZAR7777777.77-RTN-20261207 debiting SOV-FIRNZAJJ-NOSTRO-ZAR funded by XNG-MXDB2021-1D09C647",
+      "rejectedAt": "2026-12-07T13:48:47.242Z"
+    },
+    {
+      "crossingId": "XNG-MXEKJEDD-3E96774C",
+      "reference": "ND-FNB-SBZ-20261208-001",
+      "fromBank": "fnb",
+      "toBank": "standardbank",
+      "amount": 10000,
+      "currency": "ZAR",
+      "rejectReason": "Owner correction: crossing 2 must pay BW Maiden beneficiary account 10277185279 directly (nostro to beneficiary), not the SBZ nostro",
+      "rejectedAt": "2026-12-08T10:43:20.072Z"
+    },
+    {
+      "crossingId": "XNG-MXGVYL78-27A337F4",
+      "reference": "INV-ZAR50M-20261210-001",
+      "fromBank": "investec",
+      "toBank": "investec",
+      "amount": 50000000,
+      "currency": "ZAR",
+      "rejectReason": "Incorrect unfunded debit account 5002325848601; superseded by corrected funded KORENET-NOSTRO-ZAR route INV-ZAR50M-20261210-002",
+      "rejectedAt": "2026-12-10T08:36:38.497Z"
+    },
+    {
+      "crossingId": "XNG-MXHPWCMO-B56D7BF4",
+      "reference": "NCD-SBZ2MER-INOTRAH-020739273-RESTRUCT-RETURN-20261210",
+      "fromBank": "standardbank",
+      "toBank": "mercantile",
+      "amount": 19150000000,
+      "currency": "ZAR",
+      "rejectReason": "Amount exceeded float-available epoch balance 10.49B (Nov epoch residue 8.66B is non-operative). Recreated at exact un-remediated amount 10.44B.",
+      "rejectedAt": "2026-12-10T15:36:40.334Z"
+    },
+    {
+      "crossingId": "XNG-MXK9SRZE-0289E905",
+      "reference": "NCD-DEUT-RAIFF-MDURR-EUR3364560P64-NOSTROMIRROR-L1",
+      "fromBank": "deutsche-bank",
+      "toBank": "raiffeisenbank-oberland",
+      "amount": 3364560.64,
+      "currency": "EUR",
+      "rejectReason": "Debit source SOV-DEUTDEFF empty (float moved to ABN) \u00e2\u20ac\u201d rerouting via VAULT-KORE-TREASURY-EUR-ABN per japanese pattern",
+      "rejectedAt": "2026-12-12T10:27:59.249Z"
+    },
+    {
+      "crossingId": "XNG-MXUV1J1V-BEDEC389",
+      "reference": "KORE-PAY-BWMAIDEN-FNB-20261219-01",
+      "fromBank": "fnb",
+      "toBank": "fnb",
+      "amount": 7777777.77,
+      "currency": "ZAR",
+      "rejectReason": "Recreated with correct debit account \u2014 KORE-FUNDING-ZAR vault has zero float; FNB ZAR Nostro 62890547123 is the member postingAccountId",
+      "rejectedAt": "2026-12-19T20:21:09.616Z"
+    },
+    {
+      "crossingId": "XNG-MXUV47TR-E839A374",
+      "reference": "KORE-PAY-BWMAIDEN-FNB-20261219-02",
+      "fromBank": "fnb",
+      "toBank": "fnb",
+      "amount": 7777777.77,
+      "currency": "ZAR",
+      "rejectReason": "FNB nostro float only 10,000 ZAR \u2014 refunding via Standard Bank settlement (5bn ZAR available)",
+      "rejectedAt": "2026-12-19T20:22:02.093Z"
+    },
+    {
+      "crossingId": "XNG-MXUVEHLC-F9B43333",
+      "reference": "RECALL-FNB-ND-SBZ-DUP-20261219",
+      "fromBank": "fnb",
+      "toBank": "fnb",
+      "amount": 20000,
+      "currency": "ZAR",
+      "rejectReason": "Construction error by operator: consolidated unlike items. FNB nostro pairs re-assessed as complementary funding legs (not duplicates \u2014 reversal would break correct books). Re-issuing clean per-item recalls.",
+      "rejectedAt": "2026-12-19T20:29:25.677Z"
+    },
+    {
+      "crossingId": "XNG-MXVO3FPT-15575424",
+      "reference": "ECR/DN26006902/26",
+      "fromBank": "deutsche-bank",
+      "toBank": "standardbank",
+      "amount": 16000000,
+      "currency": "AED",
+      "rejectReason": "Re-sourcing: Deutsche Bank connector does not support AED (UNSUPPORTED_CURRENCY; supported: EUR, USD, ZAR, CAD, GBP, USDT, USDC, BTC, ETH, BNB, SOL). Payment re-sourced from emirates-nbd per owner instruction 2026-12-20.",
+      "rejectedAt": "2026-12-20T10:51:28.302Z"
+    },
+    {
+      "crossingId": "XNG-MXWO0823-36219158",
+      "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221",
+      "fromBank": "investec",
+      "toBank": "fnb",
+      "amount": 6153406405.16,
+      "currency": "ZAR",
+      "rejectReason": "Float guard hold: investec sovereign treasury has 4,980,000,000 ZAR < 6,153,406,405.16 required. Owner approved split: 4.98B via Investec + remainder via Standard Bank treasury.",
+      "rejectedAt": "2026-12-21T02:40:42.871Z"
+    },
+    {
+      "crossingId": "XNG-MXWO42DJ-DE7DF8D1",
+      "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-B",
+      "fromBank": "standardbank",
+      "toBank": "fnb",
+      "amount": 1173406405.16,
+      "currency": "ZAR",
+      "rejectReason": "Float guard hold: standardbank TREASURY-STB-ZAR-001 has 15,555,555.54 ZAR < 1,173,406,405.16 required. Owner redirected remainder to Mercantile KORE-FUNDING-ZAR.",
+      "rejectedAt": "2026-12-21T02:42:01.988Z"
+    },
+    {
+      "crossingId": "XNG-MXWO5QW3-BC881A71",
+      "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-C",
+      "fromBank": "mercantile",
+      "toBank": "fnb",
+      "amount": 1173406405.16,
+      "currency": "ZAR",
+      "rejectReason": "Float guard hold: mercantile KORE-FUNDING-ZAR has 0 ZAR. Retrying same approved Mercantile source via documented SOURCE_LIQUIDITY account 77777777 (MERCANTILE-VOSTRO-ZAR).",
+      "rejectedAt": "2026-12-21T02:42:09.325Z"
+    },
+    {
+      "crossingId": "XNG-MXWON07Y-5591CBBE",
+      "reference": "PHASE8-HYDRATE-CAD-PAYROLL-20261221",
+      "fromBank": "rbc",
+      "toBank": "rbc",
+      "amount": 568685.28,
+      "currency": "CAD",
+      "rejectReason": "Float guard hold: rbc KORE-FUNDING-CAD has 100,000 CAD < 568,685.28. RBC sovereign treasury SOV-ROYCCAT2-M-TREASURY holds the 5B CAD hydrate; rerouting source account.",
+      "rejectedAt": "2026-12-21T02:55:48.450Z"
+    }
+  ],
+  "unmatchedLedgerEntries": "NOT_CHECKED \u2014 ledger line correlation not yet performed"
+}

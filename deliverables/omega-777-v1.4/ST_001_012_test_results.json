@@ -1,0 +1,151 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "e071f0d2-d78f-4774-b5b8-6c29fa2b969f",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "ST_001_012_test_results",
+  "outcome": "PASS",
+  "evidenceRef": "security-review-tests.xml + release-verification-tests.xml",
+  "mappingNote": "ST ids mapped by closest semantic fit; the original directive's exact ST-001..012 definitions were not recoverable verbatim, so this mapping is agent-assigned and marked as such",
+  "suites": {
+    "ST-001": {
+      "desc": "UETR format validation",
+      "tests": [
+        "test_rejects_non_uuid",
+        "test_rejects_uuid_v1_shape"
+      ],
+      "results": {
+        "test_rejects_non_uuid": "PASSED",
+        "test_rejects_uuid_v1_shape": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-002": {
+      "desc": "Authentication required",
+      "tests": [
+        "test_unauthenticated_no_principal"
+      ],
+      "results": {
+        "test_unauthenticated_no_principal": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-003": {
+      "desc": "Scope authorization",
+      "tests": [
+        "test_forbidden_without_scope"
+      ],
+      "results": {
+        "test_forbidden_without_scope": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-004": {
+      "desc": "Tenant isolation",
+      "tests": [
+        "test_tenant_isolation_wrong_tenant",
+        "test_unscoped_record_is_hidden_from_authenticated_tenant"
+      ],
+      "results": {
+        "test_tenant_isolation_wrong_tenant": "PASSED",
+        "test_unscoped_record_is_hidden_from_authenticated_tenant": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-005": {
+      "desc": "Masked success view",
+      "tests": [
+        "test_masked_success"
+      ],
+      "results": {
+        "test_masked_success": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-006": {
+      "desc": "Ambiguous match 409",
+      "tests": [
+        "test_ambiguous_match"
+      ],
+      "results": {
+        "test_ambiguous_match": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-007": {
+      "desc": "Rate limiting 429",
+      "tests": [
+        "test_rate_limited"
+      ],
+      "results": {
+        "test_rate_limited": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-008": {
+      "desc": "Store failure 503",
+      "tests": [
+        "test_store_unavailable"
+      ],
+      "results": {
+        "test_store_unavailable": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-009": {
+      "desc": "UETR validity on initiation",
+      "tests": [
+        "test_initiate_rejects_malformed_uetr",
+        "test_initiate_accepts_uuidv4_uetr"
+      ],
+      "results": {
+        "test_initiate_rejects_malformed_uetr": "PASSED",
+        "test_initiate_accepts_uuidv4_uetr": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-010": {
+      "desc": "Register generation",
+      "tests": [
+        "test_register_retains_source_hash_and_does_not_infer_finality",
+        "test_register_generator_handles_empty_list"
+      ],
+      "results": {
+        "test_register_retains_source_hash_and_does_not_infer_finality": "PASSED",
+        "test_register_generator_handles_empty_list": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-011": {
+      "desc": "Policy artifacts",
+      "tests": [
+        "test_policy_parses_and_is_versioned",
+        "test_policy_acceptance_states_exact",
+        "test_policy_cover_restriction_fail_closed"
+      ],
+      "results": {
+        "test_policy_parses_and_is_versioned": "PASSED",
+        "test_policy_acceptance_states_exact": "PASSED",
+        "test_policy_cover_restriction_fail_closed": "PASSED"
+      },
+      "status": "PASS"
+    },
+    "ST-012": {
+      "desc": "Coverage matrix integrity",
+      "tests": [
+        "test_coverage_matrix_rows",
+        "test_coverage_generator_does_not_claim_tests_without_receipt"
+      ],
+      "results": {
+        "test_coverage_matrix_rows": "PASSED",
+        "test_coverage_generator_does_not_claim_tests_without_receipt": "PASSED"
+      },
+      "status": "PASS"
+    }
+  }
+}

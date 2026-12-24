@@ -1,0 +1,116 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "6b555600-e5e1-4f8a-aecf-6925c5fe8dfd",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "evidence_gap_matrix",
+  "outcome": "COMPLETE_AS_OF_RUN",
+  "evidenceRef": "field_gap_report.csv",
+  "gaps": [
+    {
+      "gap": "provider-native response capture",
+      "affectedGates": [
+        "G09",
+        "G10"
+      ],
+      "missingEvidence": "provider response payloads per crossing",
+      "status": "MISSING"
+    },
+    {
+      "gap": "bank-post execution receipts",
+      "affectedGates": [
+        "G09",
+        "G10"
+      ],
+      "missingEvidence": "BANK_POST upstream success responses",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "external finality proof",
+      "affectedGates": [
+        "G09"
+      ],
+      "missingEvidence": "ledger.finality readback (UNAVAILABLE)",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "availability/spendability proof",
+      "affectedGates": [
+        "G10"
+      ],
+      "missingEvidence": "destination account credit confirmation",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "BIN/IIN issuer-sponsor COV-009 authority",
+      "affectedGates": [
+        "G02"
+      ],
+      "missingEvidence": "issuer/processor entitlement authority source",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "SharePoint source documents",
+      "affectedGates": [
+        "G01",
+        "G12"
+      ],
+      "missingEvidence": "NCD/777 install docs \u2014 microsoft-365-files server failing",
+      "status": "SOURCE_UNAVAILABLE"
+    },
+    {
+      "gap": "executor dispatcher for koresettle rollout",
+      "affectedGates": [
+        "G12"
+      ],
+      "missingEvidence": "registered fixed-target rollout runbook",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "fleet deployments API",
+      "affectedGates": [
+        "G12"
+      ],
+      "missingEvidence": "/api/v1/fleet/deployments returns 404",
+      "status": "BLOCKED"
+    },
+    {
+      "gap": "durable tenant-scoped settlement store",
+      "affectedGates": [
+        "G03",
+        "G11"
+      ],
+      "missingEvidence": "production persistence adapter (in-memory engine)",
+      "status": "MISSING"
+    },
+    {
+      "gap": "production JWT key provisioning for koresettle",
+      "affectedGates": [
+        "G03"
+      ],
+      "missingEvidence": "Key Vault RS256 public key / JWKS wiring in deployment env",
+      "status": "NOT_CHECKED"
+    },
+    {
+      "gap": "signed manifests",
+      "affectedGates": [
+        "G01"
+      ],
+      "missingEvidence": "0 signed USETTL member manifests; no signature verification material",
+      "status": "MISSING"
+    },
+    {
+      "gap": "MCP raw response retention",
+      "affectedGates": [
+        "G01"
+      ],
+      "missingEvidence": "historical transcript reads were not persisted as raw artifacts",
+      "status": "MISSING"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "fc639e95-9f7b-4ca6-9872-1cf255a677ce",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "usettl_uetr_authz_negative_tests",
+  "outcome": "PASS",
+  "evidenceRef": "security-review-tests.xml",
+  "evidenceSha256": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+  "cases": {
+    "test_unauthenticated_no_principal": "PASSED",
+    "test_forbidden_without_scope": "PASSED",
+    "test_missing_signed_tenant_claim_is_forbidden": "PASSED",
+    "test_arbitrary_service_key_is_rejected": "PASSED",
+    "test_spoofed_identity_headers_are_rejected": "PASSED",
+    "test_invalid_bearer_is_rejected": "PASSED",
+    "test_bad_signature_is_rejected": "PASSED",
+    "test_tenant_isolation_wrong_tenant": "PASSED",
+    "test_unscoped_record_is_hidden_from_authenticated_tenant": "PASSED",
+    "test_other_tenant_duplicate_does_not_leak_existence": "PASSED"
+  }
+}

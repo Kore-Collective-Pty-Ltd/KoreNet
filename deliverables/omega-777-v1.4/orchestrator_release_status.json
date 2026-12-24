@@ -1,0 +1,19 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "1ef7265b-b449-40ec-af7a-1736c5279001",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "orchestrator_release_status",
+  "outcome": "BLOCKED",
+  "detail": "94-capability omega live catalogue unreachable (HTTP 401); gateway convergence 30/44 observed historically; no orchestrator sign-off possible",
+  "convergence": {
+    "expected": 44,
+    "observedHistorical": 30,
+    "freshness": "STALE \u2014 historical transcript read, not re-probed"
+  }
+}

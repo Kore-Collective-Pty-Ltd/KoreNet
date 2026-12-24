@@ -1,0 +1,251 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "a97f37c5-1f45-409b-9c23-e80a9db4332d",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "artifact_index",
+  "outcome": "COMPLETE",
+  "required": 39,
+  "present": 39,
+  "artifacts": [
+    {
+      "artifact": "system_inventory.json",
+      "present": true,
+      "sha256": "e96c898155d74e4abed1cc18c6bc6e284cc5546892abfc83b80938629575b22d",
+      "bytes": 87759
+    },
+    {
+      "artifact": "evidence_registry.json",
+      "present": true,
+      "sha256": "d423f669d7f665f556261d16a5480fc9fbe2138bacb0b56b68a5a500f9efced7",
+      "bytes": 29467
+    },
+    {
+      "artifact": "field_gap_report.csv",
+      "present": true,
+      "sha256": "94cd9b77d93c415345c76ff19f797918acdd5a370b83f8f105e9f327b384fea7",
+      "bytes": 2192
+    },
+    {
+      "artifact": "dependency_graph.json",
+      "present": true,
+      "sha256": "253b7828ee0e297ee29b025e33d4bb31c29f58b5480068e399faf4e41ff7eb29",
+      "bytes": 18921
+    },
+    {
+      "artifact": "changeset.json",
+      "present": true,
+      "sha256": "a5f948803c6321d8775312a70f41ce193119a573a3a03e7ff4474e62d3bea2d5",
+      "bytes": 4095
+    },
+    {
+      "artifact": "sent_transfer_register.json",
+      "present": true,
+      "sha256": "5cf223f6025b10ade1d4f8dc8b360621fc899f28a7faabca92560b01a4cacafd",
+      "bytes": 500544
+    },
+    {
+      "artifact": "sent_transfer_register.csv",
+      "present": true,
+      "sha256": "9ee238862fd74462c48113797724f4faf42d767b28def4ef19e9c4af8cf28624",
+      "bytes": 248855
+    },
+    {
+      "artifact": "sent_transfer_per_site.csv",
+      "present": true,
+      "sha256": "6ca672094155ec7f4f13c574eb20fe0baa1e8949f3a0245fce1e659208aac5e0",
+      "bytes": 7045
+    },
+    {
+      "artifact": "register_manifest.json",
+      "present": true,
+      "sha256": "01cd2a57f8d2ac9cd864da9f0ec7345e3a0e68ab397a0ad4fde5744a52d03f00",
+      "bytes": 462
+    },
+    {
+      "artifact": "sent_transfer_evidence.json",
+      "present": true,
+      "sha256": "bee7bd7c581f201e35a04dbe86764c2b0090111bea0dec9c947f1943fed68bca",
+      "bytes": 262452
+    },
+    {
+      "artifact": "sent_transfer_exceptions.json",
+      "present": true,
+      "sha256": "f3e8703c8c16024f3a82985fa101ec9d390f830be4887b62148bb1a0b48f0518",
+      "bytes": 9015
+    },
+    {
+      "artifact": "per_payment_response_coverage.csv",
+      "present": true,
+      "sha256": "1b0e4af90ed9b8233236bd48679c166d206fe1a8e4e863b5ed6d697f71adbdbc",
+      "bytes": 170243
+    },
+    {
+      "artifact": "per_payment_response_coverage.json",
+      "present": true,
+      "sha256": "09eee19e8c31093986d7a9809a86ce5cb7f6a2d049d4abb96c61ce45e0bffa4e",
+      "bytes": 1229
+    },
+    {
+      "artifact": "response_coverage_matrix.csv",
+      "present": true,
+      "sha256": "9f7b08548943b1b8be2eed30a419b5a5376d1dc2e3cc14ba945e691dbe37a27d",
+      "bytes": 3343
+    },
+    {
+      "artifact": "response_coverage_matrix.meta.json",
+      "present": true,
+      "sha256": "3b8a86234f867123af15099b992dcd87959a31b7d85e5655eb45bbae15e84d81",
+      "bytes": 303
+    },
+    {
+      "artifact": "security-review-tests.xml",
+      "present": true,
+      "sha256": "feb3361958935f83fe890983bdb6350eb2ea7281b72a85d0ae99f489ca785b4d",
+      "bytes": 4356
+    },
+    {
+      "artifact": "release-verification-tests.xml",
+      "present": true,
+      "sha256": "139eeb6f7b73e79684fbd75d9d6a5b8b4f402b6ab8bc34c0ea6299b573df820a",
+      "bytes": 1951
+    },
+    {
+      "artifact": "usettl_uetr_authz_negative_tests.json",
+      "present": true,
+      "sha256": "50019f59c97147c9bcf114f294b7f0871dfb2ec912afc5040ebef6a693a48a06",
+      "bytes": 1180
+    },
+    {
+      "artifact": "usettl_invalid_uetr_error_contract.json",
+      "present": true,
+      "sha256": "02f65a743d47380ac4cfa3c3a0cbedccb4668810aecee57ad25886fe612102d9",
+      "bytes": 973
+    },
+    {
+      "artifact": "ST_001_012_test_results.json",
+      "present": true,
+      "sha256": "9891319c40bb44942b215891a3c6aec7075439ae761679851f6646240536785d",
+      "bytes": 4436
+    },
+    {
+      "artifact": "bank_desk_acceptance_test_matrix.json",
+      "present": true,
+      "sha256": "28c994ab7d9abfe04a558a7c7949878b89b002acb1841d82b4f4ce16972741b5",
+      "bytes": 1381
+    },
+    {
+      "artifact": "usettl_rail_polling_tests.json",
+      "present": true,
+      "sha256": "4c7a9fc7ad538617514107c8f3211b029efb7c23572b07e3983b77b52d2b19e4",
+      "bytes": 738
+    },
+    {
+      "artifact": "usettle_posting_readiness.json",
+      "present": true,
+      "sha256": "4809b316b09f7010c6f09d90804f575010b1cd4dc9c3871d4a994df0e752b4d3",
+      "bytes": 733
+    },
+    {
+      "artifact": "ncd_verification.json",
+      "present": true,
+      "sha256": "f2cdc0771789818b350ab6f8e03ab11d117b9b9d8b8273fe78e17fb3eb6f4033",
+      "bytes": 1374
+    },
+    {
+      "artifact": "orchestrator_release_status.json",
+      "present": true,
+      "sha256": "c5cd417f23e5b1f8722910ae77d2b2940219410d3a8141bc6f3502c839eed2c6",
+      "bytes": 756
+    },
+    {
+      "artifact": "deployment_readback.json",
+      "present": true,
+      "sha256": "84665e016e8cfe642e4926e5b8ddda6d26d8ed6d9817ddc5f225badd3362370d",
+      "bytes": 1148
+    },
+    {
+      "artifact": "per_site_matrix.csv",
+      "present": true,
+      "sha256": "fb30cb1afb1f370e7f345d8aa4879e1ac1fc06e32e40b587167bbdd8124befd2",
+      "bytes": 43038
+    },
+    {
+      "artifact": "per_site_matrix.json",
+      "present": true,
+      "sha256": "bca27fa684a17c64da924db9e504de3cf8d10a9f02232abd071f35a71c427700",
+      "bytes": 676
+    },
+    {
+      "artifact": "evidence_gap_matrix.json",
+      "present": true,
+      "sha256": "a67604b5532f96322979b146f254ac2c890297e493c68fbbfc6f5a5ea2e9df33",
+      "bytes": 3222
+    },
+    {
+      "artifact": "twelve_gate_acceptance.json",
+      "present": true,
+      "sha256": "d0c48fe603d5a2a27de32af648ebb70205b1421eb51969361f141b293f91ffbc",
+      "bytes": 7120
+    },
+    {
+      "artifact": "acceptance_gates.json",
+      "present": true,
+      "sha256": "4a384997bcf35c332143f52fbdce2b5d125a9535ecd82c062fafbd10bd5c1037",
+      "bytes": 7191
+    },
+    {
+      "artifact": "build_recovery_receipt.json",
+      "present": true,
+      "sha256": "84950d5bb0326703b3658c96a43de9464a40ae169b8709ae775997a2132c46be",
+      "bytes": 4019
+    },
+    {
+      "artifact": "remediation_status.json",
+      "present": true,
+      "sha256": "2134b81007c4134dce70280088c8c6c768e532d9368cec166a8cb36b07a6b63e",
+      "bytes": 5307
+    },
+    {
+      "artifact": "deployment-blocked-security-review.json",
+      "present": true,
+      "sha256": "c0fc67de864f23d064794c0bb0713105403261383407d563738c5d7b8380421e",
+      "bytes": 1161
+    },
+    {
+      "artifact": "acr-remediated-build.json",
+      "present": true,
+      "sha256": "14d2dda7c33e98d01393f16f0122b53b5f2302ec5a2533134b511884d923afcb",
+      "bytes": 1543
+    },
+    {
+      "artifact": "acr-remediated-readback.json",
+      "present": true,
+      "sha256": "a7bd4d56713ecd3a80e6a391d5c50d7abd406b2b8b241c1c15967b53b4d81509",
+      "bytes": 253
+    },
+    {
+      "artifact": "release-manifest.json",
+      "present": true,
+      "sha256": "0244fc2e4386e076a3fe6c27e9dd988542d0cde605f6ee244c27a8eb2ccf2e4d",
+      "bytes": 528
+    },
+    {
+      "artifact": "executive_summary.md",
+      "present": true,
+      "sha256": "72b9a8f544678a641606477f0c20a522af934e2847f5bf8f8d2dbea39b1f960a",
+      "bytes": 2670
+    },
+    {
+      "artifact": "git-baseline.txt",
+      "present": true,
+      "sha256": "486bbf87089d795c71ddaa2658cea8226bd533a47527ee1dd31b80de1a380a4c",
+      "bytes": 1743
+    }
+  ]
+}

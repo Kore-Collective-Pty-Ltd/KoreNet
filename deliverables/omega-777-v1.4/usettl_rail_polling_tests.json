@@ -1,0 +1,19 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "6e1bd767-ddc0-4675-b087-2f28e59497ea",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "usettl_rail_polling_tests",
+  "outcome": "SCAFFOLDING_ONLY",
+  "reason": "Polling/statement/UETR-unsupported rail behaviors are policy-declared, not executed; no rail queries were issued this run",
+  "scaffolding": {
+    "pollingOnlyRail": "NOT_CHECKED",
+    "statementOnlyRail": "NOT_CHECKED",
+    "uetrUnsupportedRail": "NOT_CHECKED"
+  }
+}

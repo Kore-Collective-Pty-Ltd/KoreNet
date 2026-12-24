@@ -1,0 +1,523 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "3bf41782-623a-4e11-a4f2-a4e0a58de10b",
+  "generatedAtUtc": "2026-12-24T00:43:40.224221+00:00",
+  "environment": "production",
+  "fix1_fundingPath": {
+    "description": "CRM -> Cards -> KCM1 -> KCM2 -> Vaults -> Treasury -> KoreLedger -> USETTL (bank post)",
+    "nodes": [
+      {
+        "hop": 1,
+        "name": "CRM",
+        "code": [
+          "KoreCRM.Module",
+          "services/crm-portal (acr build contexts)",
+          "KoreNet.API (korecrm workload)"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "crm-portal",
+            "containers": [
+              {
+                "container": "crm-portal",
+                "image": "korenetsacr.azurecr.io/crm-portal:20261221-crmcontacts-fix"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "korenet",
+            "deploy": "korenet-akskoreneet-korecrm",
+            "containers": [
+              {
+                "container": "korecrm",
+                "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYMENT_SPECIFICATION_OBSERVED; functional path not verified"
+      },
+      {
+        "hop": 2,
+        "name": "Cards",
+        "code": [
+          "KoreCard.Module",
+          "CardManagementPortal.Module"
+        ],
+        "runtime": [
+          {
+            "ns": "korenet",
+            "deploy": "korecard",
+            "containers": [
+              {
+                "container": "korecard",
+                "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "cardorchestrator",
+            "containers": [
+              {
+                "container": "controlcenter",
+                "image": "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "card-processor",
+            "containers": [
+              {
+                "container": "card-processor",
+                "image": "korenetsacr.azurecr.io/card-processor:77.7.7@sha256:9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "card-token-vault",
+            "containers": [
+              {
+                "container": "card-token-vault",
+                "image": "korenetsacr.azurecr.io/card-token-vault:77.7.7@sha256:3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYMENT_SPECIFICATION_OBSERVED; functional path not verified"
+      },
+      {
+        "hop": 3,
+        "name": "KCM1",
+        "code": [
+          "KCM1_LAUNCH",
+          "kcm1-frontend"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "kcm1-frontend",
+            "containers": [
+              {
+                "container": "kcm1-frontend",
+                "image": "korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:cbf979ca1de4dbf8a7f56b457937ec610ee237d85b24c76c88270340b5520067"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "korenet",
+            "deploy": "korenet-akskoreneet-kcm1-launch",
+            "containers": [
+              {
+                "container": "kcm1-launch",
+                "image": "korenetsacr.azurecr.io/kcm1-launch:77.7.7@sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYMENT_SPECIFICATION_OBSERVED; functional path not verified"
+      },
+      {
+        "hop": 4,
+        "name": "KCM2",
+        "code": [
+          "kcm2-portal image"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "cardportal",
+            "containers": [
+              {
+                "container": "african-ai-sidecar",
+                "image": "korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559"
+              },
+              {
+                "container": "cardportal",
+                "image": "korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "cardportal-k777",
+            "containers": [
+              {
+                "container": "african-ai-sidecar",
+                "image": "korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559"
+              },
+              {
+                "container": "cardportal",
+                "image": "korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYMENT_SPECIFICATION_OBSERVED; functional path not verified"
+      },
+      {
+        "hop": 5,
+        "name": "Vaults",
+        "code": [
+          "korevault services",
+          "vaults/",
+          "KoreVault (KoreVS2022Production repo)"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "korevault",
+            "containers": [
+              {
+                "container": "korevault",
+                "image": "korenetsacr.azurecr.io/korevault@sha256:9ff66a47c0c7e313dae5f5b86dad10ce0ce615feb942c5cf3a74318e512f2d60"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "korevault-ledger",
+            "containers": [
+              {
+                "container": "korevault-ledger",
+                "image": "korenetsacr.azurecr.io/korenet/korevault-ledger@sha256:1f97bcb43bec9ee839d6fb04eb71b2494ee2e21efca44d6e7b45886a6373219c"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "korevault-master",
+            "containers": [
+              {
+                "container": "korevault-master",
+                "image": "korenetsacr.azurecr.io/korenet/korevault-master@sha256:c4da445572fc654a8eae3f0577fba3b8f3ce490acbbf8fe7d56cfc915241df09"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "card-token-vault",
+            "containers": [
+              {
+                "container": "card-token-vault",
+                "image": "korenetsacr.azurecr.io/card-token-vault:77.7.7@sha256:3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYED; vaults.overview readback NO_APPROVED_FIELDS"
+      },
+      {
+        "hop": 6,
+        "name": "Treasury",
+        "code": [
+          "Treasury.Module",
+          "mcp-treasury-ops",
+          "KoreTreasury (KoreVS2022Production)"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "treasury",
+            "containers": [
+              {
+                "container": "treasury",
+                "image": "korenetsacr.azurecr.io/treasury@sha256:a52c88d4785d27dc4e8f8fb56e835ae5998e7330e9568f5793c4ee8fabb26cf3"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "treasury-dashboard",
+            "containers": [
+              {
+                "container": "african-ai-sidecar",
+                "image": "korenetsacr.azurecr.io/treasury-dashboard@sha256:61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce"
+              },
+              {
+                "container": "treasury-dashboard",
+                "image": "korenetsacr.azurecr.io/treasury-dashboard@sha256:61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "korenet-copilot",
+            "deploy": "mcp-treasury-ops",
+            "containers": [
+              {
+                "container": "mcp-treasury-ops",
+                "image": "korenetsacr.azurecr.io/mcp/treasury-ops:1.0.0-20261219-6af2a36"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYED; treasury.* MCP reads time out (SOURCE_UNAVAILABLE)"
+      },
+      {
+        "hop": 7,
+        "name": "KoreLedger",
+        "code": [
+          "koreledger service",
+          "src/KoreNet.AzureSql (LedgerDoubleEntryJournal migration)",
+          "ULL.Module"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "koreledger",
+            "containers": [
+              {
+                "container": "koreledger",
+                "image": "korenetsacr.azurecr.io/korenet/koreledger:77.7.7@sha256:a5d6eb37f53d8983592c7dd4d363507535ff2bb979b8d0efc02b4eaba8ae4442"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "ledger-dashboard",
+            "containers": [
+              {
+                "container": "ledger-dashboard",
+                "image": "korenetsacr.azurecr.io/ledger-dashboard@sha256:bba2c49b519a3ce488c74d3965052eafe43ad2018ffbcbdd28c3b5a19777710c"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "korenet-copilot",
+            "deploy": "mcp-ledger",
+            "containers": [
+              {
+                "container": "mcp-ledger",
+                "image": "korenetsacr.azurecr.io/mcp/ledger:77.7.7@sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYED; ledger.truth/finality UNAVAILABLE; node-desk local ledgers 2939 lines across ~80 ledgers"
+      },
+      {
+        "hop": 8,
+        "name": "USETTL (bank post)",
+        "code": [
+          "plugin local/modules/node-desk",
+          "services/shared/bank_acknowledgement_guard.py",
+          "usettl-site"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "usettl-site",
+            "containers": [
+              {
+                "container": "site",
+                "image": "korenetsacr.azurecr.io/usettl-site@sha256:3b563f067c7b4b22b463a9df99f4286f5eb017933bfb9f199df953e08c24b50a"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "bank-core-gateway",
+            "containers": [
+              {
+                "container": "gateway",
+                "image": "korenetsacr.azurecr.io/bank-core-gateway@sha256:7445a6bd099aa757b6130d2690910a55416e2db1db2da02e01e3fcc22e7a96d3"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          },
+          {
+            "ns": "default",
+            "deploy": "approved-payments",
+            "containers": [
+              {
+                "container": "approved-payments",
+                "image": "korenetsacr.azurecr.io/approved-payments@sha256:f9d99c727b802489fe25913ab818d72815c0a6c6d82bfd75e3eabccfdb0aed17"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "registry": "95 members FOUNDING; postingEndpoint https://api.korenet.cloud + core-banking-posting contract on majors; accountVaults populated",
+        "evidence": "387 crossings (368 SETTLED/19 REJECTED/0 open); BANK_POST never executed; settlement_evidence=LOCAL_IMPLEMENTATION"
+      }
+    ],
+    "crossCutting": [
+      {
+        "name": "koresettle (settlement control plane)",
+        "code": [
+          "services/koresettle/app.py",
+          "services/shared/settlement_modernization.py"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "koresettle",
+            "containers": [
+              {
+                "container": "koresettle",
+                "image": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ]
+      },
+      {
+        "name": "runbook-executor (golive gate)",
+        "code": [
+          "tools/runbook-executor"
+        ],
+        "runtime": [
+          {
+            "ns": "korenet-copilot",
+            "deploy": "mcp-runbook-executor",
+            "containers": [
+              {
+                "container": "mcp-runbook-executor",
+                "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:f9008becdcd3c8c0b969ec9e375ea4092e0935f640f430a9a2bedc6acbbad474"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ]
+      },
+      {
+        "name": "mcp-sovereign-gateway",
+        "runtime": [
+          {
+            "ns": "korenet-copilot",
+            "deploy": "mcp-sovereign-gateway",
+            "containers": [
+              {
+                "container": "mcp-sovereign-gateway",
+                "image": "korenetsacr.azurecr.io/mcp/sovereign-gateway:gw-fabric-live-20260722"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ]
+      }
+    ]
+  },
+  "fix2_cardAuthorityPath": {
+    "description": "BIN/IIN -> issuer-sponsor -> processor entitlement -> COV-009 card authority",
+    "nodes": [
+      {
+        "hop": 1,
+        "name": "BIN/IIN registry",
+        "code": [
+          "not found in monorepo"
+        ],
+        "runtime": [],
+        "evidence": "AUTHORITY_NOT_VERIFIED"
+      },
+      {
+        "hop": 2,
+        "name": "issuer-sponsor",
+        "code": [
+          "bank-onboarding",
+          "bank-onboarding-enhanced"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "bank-onboarding",
+            "containers": [
+              {
+                "container": "bank-onboarding",
+                "image": "korenetsacr.azurecr.io/bank-onboarding:77.7.7@sha256:d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYED; bank.list_banks returns 0 banks"
+      },
+      {
+        "hop": 3,
+        "name": "processor entitlement",
+        "code": [
+          "card-processor",
+          "cardprocessor"
+        ],
+        "runtime": [
+          {
+            "ns": "default",
+            "deploy": "card-processor",
+            "containers": [
+              {
+                "container": "card-processor",
+                "image": "korenetsacr.azurecr.io/card-processor:77.7.7@sha256:9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335"
+              }
+            ],
+            "evidenceRef": "_t4_aks_deployments.json",
+            "verificationStatus": "SPECIFICATION_OBSERVED"
+          }
+        ],
+        "evidence": "DEPLOYED; entitlement config not found"
+      },
+      {
+        "hop": 4,
+        "name": "COV-009 card authority",
+        "code": [
+          "not found"
+        ],
+        "runtime": [],
+        "evidence": "AUTHORITY_NOT_VERIFIED"
+      }
+    ]
+  },
+  "status": "DRAFT_DEPENDENCY_CANDIDATES_NOT_END_TO_END_VERIFICATION"
+}

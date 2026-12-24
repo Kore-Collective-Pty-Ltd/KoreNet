@@ -1,0 +1,40 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "5d15a4d0-3141-42fa-894f-5d9d41744333",
+  "environment": "production",
+  "verifier": "devin-agent",
+  "timestampUtc": "2026-12-24T01:24:33.089831+00:00",
+  "generatedAtUtc": "2026-12-24T01:24:33.089831+00:00",
+  "signature": null,
+  "signatureVerification": "NOT_PERFORMED",
+  "artifact": "per_payment_response_coverage",
+  "outcome": "PARTIAL",
+  "evidenceRef": "per_payment_response_coverage.csv",
+  "transferCount": 389,
+  "measures": {
+    "inventoryCompleteness": {
+      "value": 1.0,
+      "denominator": 389,
+      "handling": "NO_SUBMISSIONS=>0"
+    },
+    "providerResponseCoverage": {
+      "value": 0.581,
+      "note": "providerReference present, but response payload not captured \u2014 coverage of references, not confirmations"
+    },
+    "accountedForCoverage": {
+      "value": 0.9537
+    }
+  },
+  "statusEnum": [
+    "CONFIRMED",
+    "PENDING",
+    "OVERDUE",
+    "CONFLICT",
+    "SOURCE_UNAVAILABLE",
+    "NOT_APPLICABLE"
+  ],
+  "limitations": [
+    "No payment reaches CONFIRMED: provider response, finality and availability evidence were never captured in the source store"
+  ]
+}

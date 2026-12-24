@@ -1,0 +1,2682 @@
+{
+  "releaseId": "OMEGA-777-V1.4",
+  "runId": "RUN-20261223T234521Z",
+  "correlationId": "3bf41782-623a-4e11-a4f2-a4e0a58de10b",
+  "environment": "production",
+  "generatedAtUtc": "2026-12-24T00:58:09.978250+00:00",
+  "verificationStatus": "DRAFT_NOT_RELEASE_APPROVAL",
+  "observationTimeNote": "Generation time is not source observation time. MCP summaries are historical transcript observations, not fresh probes.",
+  "gitBaseline": {
+    "repo": "Kore-Collective-Pty-Ltd/KoreNet",
+    "branch": "main",
+    "commit": "82906cfba68",
+    "aheadOfOrigin": 3,
+    "behindOrigin": 4850,
+    "driftAssessment": "LOCAL_MAIN_4850_COMMITS_BEHIND_ORIGIN",
+    "githubRepoVerified": {
+      "private": true,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-23T23:51:01Z",
+      "via": "mcp-github github_getRepo LOCAL_IMPLEMENTATION"
+    }
+  },
+  "monorepo": {
+    "services": 124,
+    "k8sManifests": 1200,
+    "topLevelModules": 274,
+    "configDirs": [
+      "config",
+      "deploy",
+      "orchestration",
+      "runbooks",
+      "schemas",
+      "tests"
+    ]
+  },
+  "usettlBaseline": {
+    "evidenceRef": "_t2_usettl_inventory.json",
+    "scannedAtUtc": "2026-12-23T23:46:02.820016+00:00",
+    "memberManifestFileCount": 92,
+    "verificationStatus": "UNVERIFIED",
+    "note": "Manifest files are not the active registry. Signature presence and posting configuration in this legacy scan must not be interpreted as verification."
+  },
+  "aks": {
+    "clusterContext": "akskoreneet",
+    "totalDeployments": 2243,
+    "notFullyReady": [],
+    "scaledToZero": [
+      {
+        "ns": "argocd",
+        "deploy": "argocd-dex-server",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      },
+      {
+        "ns": "argocd",
+        "deploy": "argocd-notifications-controller",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      },
+      {
+        "ns": "argocd",
+        "deploy": "argocd-server",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-flashloan-service",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-migration-runner",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-infrastructure-fastapi",
+        "desired": 0,
+        "ready": 0,
+        "available": 0,
+        "updated": 0,
+        "conditions": [
+          {
+            "type": "Available",
+            "status": "True",
+            "reason": "MinimumReplicasAvailable"
+          },
+          {
+            "type": "Progressing",
+            "status": "True",
+            "reason": "NewReplicaSetAvailable"
+          }
+        ]
+      }
+    ],
+    "digestMeaning": "Deployment specification image references, not independently observed running pod imageIDs",
+    "inScopeDeployments": [
+      {
+        "ns": "default",
+        "deploy": "approved-payments",
+        "container": "approved-payments",
+        "image": "korenetsacr.azurecr.io/approved-payments@sha256:f9d99c727b802489fe25913ab818d72815c0a6c6d82bfd75e3eabccfdb0aed17",
+        "rollout": {
+          "ns": "default",
+          "deploy": "approved-payments",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "f9d99c727b802489fe25913ab818d72815c0a6c6d82bfd75e3eabccfdb0aed17",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "bank-core-gateway",
+        "container": "gateway",
+        "image": "korenetsacr.azurecr.io/bank-core-gateway@sha256:7445a6bd099aa757b6130d2690910a55416e2db1db2da02e01e3fcc22e7a96d3",
+        "rollout": {
+          "ns": "default",
+          "deploy": "bank-core-gateway",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7445a6bd099aa757b6130d2690910a55416e2db1db2da02e01e3fcc22e7a96d3",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "bank-dashboard",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/bank-dashboard@sha256:d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "rollout": {
+          "ns": "default",
+          "deploy": "bank-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "bank-dashboard",
+        "container": "bank-dashboard",
+        "image": "korenetsacr.azurecr.io/bank-dashboard@sha256:d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "rollout": {
+          "ns": "default",
+          "deploy": "bank-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "bank-onboarding",
+        "container": "bank-onboarding",
+        "image": "korenetsacr.azurecr.io/bank-onboarding:77.7.7@sha256:d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8",
+        "rollout": {
+          "ns": "default",
+          "deploy": "bank-onboarding",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "card-processor",
+        "container": "card-processor",
+        "image": "korenetsacr.azurecr.io/card-processor:77.7.7@sha256:9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335",
+        "rollout": {
+          "ns": "default",
+          "deploy": "card-processor",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "card-token-vault",
+        "container": "card-token-vault",
+        "image": "korenetsacr.azurecr.io/card-token-vault:77.7.7@sha256:3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210",
+        "rollout": {
+          "ns": "default",
+          "deploy": "card-token-vault",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardcorrespondence",
+        "container": "cardcorrespondence",
+        "image": "korenetsacr.azurecr.io/card-correspondence:77.7.7@sha256:dc2f19ab4f433ed3409150db305238e86748b59d72d6bb2a132e357ccb79c271",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardcorrespondence",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "dc2f19ab4f433ed3409150db305238e86748b59d72d6bb2a132e357ccb79c271",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardorchestrator",
+        "container": "controlcenter",
+        "image": "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardorchestrator",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardportal",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardportal",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardportal",
+        "container": "cardportal",
+        "image": "korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardportal",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardportal-k777",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardportal-k777",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardportal-k777",
+        "container": "cardportal",
+        "image": "korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardportal-k777",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "faf4fad362498378e7fd9e3726b563599c47cba110d8dd6718d5aba924480707",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardprocessor",
+        "container": "cardprocessor",
+        "image": "korenetsacr.azurecr.io/cardprocessor:77.7.7@sha256:a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardprocessor",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "cardtokenvault",
+        "container": "cardtokenvault",
+        "image": "korenetsacr.azurecr.io/korenet/cardtokenvault:77.7.7@sha256:cf362d0f583969381ee26d17aca62dec1777ee706f3b549059aa67defa508d65",
+        "rollout": {
+          "ns": "default",
+          "deploy": "cardtokenvault",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "cf362d0f583969381ee26d17aca62dec1777ee706f3b549059aa67defa508d65",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "crm-portal",
+        "container": "crm-portal",
+        "image": "korenetsacr.azurecr.io/crm-portal:20261221-crmcontacts-fix",
+        "rollout": {
+          "ns": "default",
+          "deploy": "crm-portal",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "default",
+        "deploy": "finalisation-orchestrator",
+        "container": "orchestrator",
+        "image": "korenetsacr.azurecr.io/finalisation-orchestrator@sha256:ea27c5af626f02c5c155e5d275a8e57e07bb7c7c9bb097c32a89b374fd61ab09",
+        "rollout": {
+          "ns": "default",
+          "deploy": "finalisation-orchestrator",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "ea27c5af626f02c5c155e5d275a8e57e07bb7c7c9bb097c32a89b374fd61ab09",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "kcm1-frontend",
+        "container": "kcm1-frontend",
+        "image": "korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:cbf979ca1de4dbf8a7f56b457937ec610ee237d85b24c76c88270340b5520067",
+        "rollout": {
+          "ns": "default",
+          "deploy": "kcm1-frontend",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "cbf979ca1de4dbf8a7f56b457937ec610ee237d85b24c76c88270340b5520067",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "kcm1-trading-frontend",
+        "container": "web",
+        "image": "korenetsacr.azurecr.io/kcm1-trading-frontend@sha256:7f8ceacc3c4c85308a39f710b95ccb429736f336e2316f5212bc1a63cb8cf835",
+        "rollout": {
+          "ns": "default",
+          "deploy": "kcm1-trading-frontend",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7f8ceacc3c4c85308a39f710b95ccb429736f336e2316f5212bc1a63cb8cf835",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korecard",
+        "container": "korecard",
+        "image": "korenetsacr.azurecr.io/korecard@sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korecard",
+          "desired": 3,
+          "ready": 3,
+          "available": 3,
+          "updated": 3,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korecardorchestrator",
+        "container": "korecardorchestrator",
+        "image": "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korecardorchestrator",
+          "desired": 3,
+          "ready": 3,
+          "available": 3,
+          "updated": 3,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "koreledger",
+        "container": "koreledger",
+        "image": "korenetsacr.azurecr.io/korenet/koreledger:77.7.7@sha256:a5d6eb37f53d8983592c7dd4d363507535ff2bb979b8d0efc02b4eaba8ae4442",
+        "rollout": {
+          "ns": "default",
+          "deploy": "koreledger",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "a5d6eb37f53d8983592c7dd4d363507535ff2bb979b8d0efc02b4eaba8ae4442",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korenet-infrastructure-fastapi",
+        "container": "korenet-infrastructure-fastapi",
+        "image": "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:b97f23809940",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korenet-infrastructure-fastapi",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "default",
+        "deploy": "korenet-superadmin-dashboard",
+        "container": "superadmin-dashboard",
+        "image": "korenetsacr.azurecr.io/superadmin-dashboard@sha256:e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korenet-superadmin-dashboard",
+          "desired": 3,
+          "ready": 3,
+          "available": 3,
+          "updated": 3,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korenet-superadmin-dashboard",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/superadmin-dashboard@sha256:e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korenet-superadmin-dashboard",
+          "desired": 3,
+          "ready": 3,
+          "available": 3,
+          "updated": 3,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korenet-superadmin-http",
+        "container": "korenet-superadmin-http",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korenet-superadmin-http",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "koresettle",
+        "container": "koresettle",
+        "image": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0",
+        "rollout": {
+          "ns": "default",
+          "deploy": "koresettle",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "koresettlement",
+        "container": "koresettlement",
+        "image": "korenetsacr.azurecr.io/koresettlement:77.7.7@sha256:87417e8030b8048932a746a6f2f977a410846c474a4048d229797a1eda69cd95",
+        "rollout": {
+          "ns": "default",
+          "deploy": "koresettlement",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "87417e8030b8048932a746a6f2f977a410846c474a4048d229797a1eda69cd95",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korevault",
+        "container": "korevault",
+        "image": "korenetsacr.azurecr.io/korevault@sha256:9ff66a47c0c7e313dae5f5b86dad10ce0ce615feb942c5cf3a74318e512f2d60",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korevault",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "9ff66a47c0c7e313dae5f5b86dad10ce0ce615feb942c5cf3a74318e512f2d60",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korevault-ledger",
+        "container": "korevault-ledger",
+        "image": "korenetsacr.azurecr.io/korenet/korevault-ledger@sha256:1f97bcb43bec9ee839d6fb04eb71b2494ee2e21efca44d6e7b45886a6373219c",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korevault-ledger",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "1f97bcb43bec9ee839d6fb04eb71b2494ee2e21efca44d6e7b45886a6373219c",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "korevault-master",
+        "container": "korevault-master",
+        "image": "korenetsacr.azurecr.io/korenet/korevault-master@sha256:c4da445572fc654a8eae3f0577fba3b8f3ce490acbbf8fe7d56cfc915241df09",
+        "rollout": {
+          "ns": "default",
+          "deploy": "korevault-master",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "c4da445572fc654a8eae3f0577fba3b8f3ce490acbbf8fe7d56cfc915241df09",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "kors-golive",
+        "container": "kors-golive",
+        "image": "korenetsacr.azurecr.io/kors-golive@sha256:b2d9e15bdd966b6f6b6a9e5ddb23c4e3b4a541b338ed23976279c8f4c199ce90",
+        "rollout": {
+          "ns": "default",
+          "deploy": "kors-golive",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "b2d9e15bdd966b6f6b6a9e5ddb23c4e3b4a541b338ed23976279c8f4c199ce90",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "ledger-dashboard",
+        "container": "ledger-dashboard",
+        "image": "korenetsacr.azurecr.io/ledger-dashboard@sha256:bba2c49b519a3ce488c74d3965052eafe43ad2018ffbcbdd28c3b5a19777710c",
+        "rollout": {
+          "ns": "default",
+          "deploy": "ledger-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "bba2c49b519a3ce488c74d3965052eafe43ad2018ffbcbdd28c3b5a19777710c",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "liquiditycard",
+        "container": "liquiditycard",
+        "image": "korenetsacr.azurecr.io/liquiditycard:77.7.7@sha256:1e45b61cb5bf3cffafb294584bc443e13958332039356d6a9509641322d45284",
+        "rollout": {
+          "ns": "default",
+          "deploy": "liquiditycard",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "1e45b61cb5bf3cffafb294584bc443e13958332039356d6a9509641322d45284",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "omegaomega-korenet-portal",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:06e1f1b835c56e83d07911a953fe74829908b563abd553f396939e0a88837448",
+        "rollout": {
+          "ns": "default",
+          "deploy": "omegaomega-korenet-portal",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "06e1f1b835c56e83d07911a953fe74829908b563abd553f396939e0a88837448",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "omegaomega-korenet-portal",
+        "container": "omegaomega-korenet-portal",
+        "image": "korenetsacr.azurecr.io/omegaomega-korenet-portal@sha256:02907ad0fec3c38e20d5244e13c6742763af716c8ac100bde462c9b4d21393c7",
+        "rollout": {
+          "ns": "default",
+          "deploy": "omegaomega-korenet-portal",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "02907ad0fec3c38e20d5244e13c6742763af716c8ac100bde462c9b4d21393c7",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "sentinel-ledger-finality",
+        "container": "sentinel-ledger-finality",
+        "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "default",
+          "deploy": "sentinel-ledger-finality",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "settlement",
+        "container": "settlement",
+        "image": "korenetsacr.azurecr.io/settlement@sha256:d83d18ea1d7321774f2289284c56701f2cc845b15529465f6a3654e04959416c",
+        "rollout": {
+          "ns": "default",
+          "deploy": "settlement",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d83d18ea1d7321774f2289284c56701f2cc845b15529465f6a3654e04959416c",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "settlement-authority",
+        "container": "settlement-authority",
+        "image": "korenetsacr.azurecr.io/korenet/settlement-authority@sha256:db5cf484fa07cd1cfd3defb7e6cbb0ca82f15677a94456f7a39907b7ca623bc0",
+        "rollout": {
+          "ns": "default",
+          "deploy": "settlement-authority",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "db5cf484fa07cd1cfd3defb7e6cbb0ca82f15677a94456f7a39907b7ca623bc0",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "settlement-observability",
+        "container": "settlement-observability",
+        "image": "korenetsacr.azurecr.io/settlement-observability@sha256:2371284acce36c693c42df29fb6b7b100d83861f2375b718e4770fb3531139f0",
+        "rollout": {
+          "ns": "default",
+          "deploy": "settlement-observability",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "2371284acce36c693c42df29fb6b7b100d83861f2375b718e4770fb3531139f0",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "settlements-dashboard",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/settlements-dashboard@sha256:776205b1092be4f5c7834e60a3bc0e6648fe06860e936578e23a2c13cbac959a",
+        "rollout": {
+          "ns": "default",
+          "deploy": "settlements-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "776205b1092be4f5c7834e60a3bc0e6648fe06860e936578e23a2c13cbac959a",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "settlements-dashboard",
+        "container": "settlements-dashboard",
+        "image": "korenetsacr.azurecr.io/settlements-dashboard@sha256:776205b1092be4f5c7834e60a3bc0e6648fe06860e936578e23a2c13cbac959a",
+        "rollout": {
+          "ns": "default",
+          "deploy": "settlements-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "776205b1092be4f5c7834e60a3bc0e6648fe06860e936578e23a2c13cbac959a",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "treasury",
+        "container": "treasury",
+        "image": "korenetsacr.azurecr.io/treasury@sha256:a52c88d4785d27dc4e8f8fb56e835ae5998e7330e9568f5793c4ee8fabb26cf3",
+        "rollout": {
+          "ns": "default",
+          "deploy": "treasury",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "a52c88d4785d27dc4e8f8fb56e835ae5998e7330e9568f5793c4ee8fabb26cf3",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "treasury-dashboard",
+        "container": "african-ai-sidecar",
+        "image": "korenetsacr.azurecr.io/treasury-dashboard@sha256:61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce",
+        "rollout": {
+          "ns": "default",
+          "deploy": "treasury-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "treasury-dashboard",
+        "container": "treasury-dashboard",
+        "image": "korenetsacr.azurecr.io/treasury-dashboard@sha256:61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce",
+        "rollout": {
+          "ns": "default",
+          "deploy": "treasury-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "usettl-site",
+        "container": "site",
+        "image": "korenetsacr.azurecr.io/usettl-site@sha256:3b563f067c7b4b22b463a9df99f4286f5eb017933bfb9f199df953e08c24b50a",
+        "rollout": {
+          "ns": "default",
+          "deploy": "usettl-site",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "3b563f067c7b4b22b463a9df99f4286f5eb017933bfb9f199df953e08c24b50a",
+        "digestPinned": true
+      },
+      {
+        "ns": "default",
+        "deploy": "wise",
+        "container": "wise",
+        "image": "korenetsacr.azurecr.io/wise-portal:77.7.7@sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2",
+        "rollout": {
+          "ns": "default",
+          "deploy": "wise",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "executor-deploy-guard",
+        "container": "guard",
+        "image": "korenetsacr.azurecr.io/mcp/executor-deploy-guard@sha256:d008cd55bfa503eb6cb80407ebab2916bbe784e3ae92e9f65223d7bb3bef53c7",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "executor-deploy-guard",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d008cd55bfa503eb6cb80407ebab2916bbe784e3ae92e9f65223d7bb3bef53c7",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-bank",
+        "container": "mcp-bank",
+        "image": "korenetsacr.azurecr.io/mcp/bank:77.7.7@sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-bank",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-control-plane",
+        "container": "mcp-control-plane",
+        "image": "korenetsacr.azurecr.io/mcp/control-plane@sha256:4e460c1e0929ebd7d501e633e8f5f82a6d95d8faf2cc0e646224448fe07c4150",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-control-plane",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "4e460c1e0929ebd7d501e633e8f5f82a6d95d8faf2cc0e646224448fe07c4150",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-eventbus",
+        "container": "mcp-eventbus",
+        "image": "korenetsacr.azurecr.io/mcp/eventbus:error-relay-20261220@sha256:4bc21aa72da315cad2d17c8835f38baf286f2b70213a6f21b47fcdc33af18b43",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-eventbus",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "4bc21aa72da315cad2d17c8835f38baf286f2b70213a6f21b47fcdc33af18b43",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-github",
+        "container": "mcp-github",
+        "image": "korenetsacr.azurecr.io/mcp/github@sha256:878106a65d3856a945ddae84b1a3cb18acf5c0e59165dd6efdc64bb980706964",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-github",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "878106a65d3856a945ddae84b1a3cb18acf5c0e59165dd6efdc64bb980706964",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-golive",
+        "container": "mcp-golive",
+        "image": "korenetsacr.azurecr.io/mcp/golive@sha256:9c4c72d5c79f5e4f0923b59ff8dc1575ec336b100bbd02b3de462dcb5aa59464",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-golive",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "9c4c72d5c79f5e4f0923b59ff8dc1575ec336b100bbd02b3de462dcb5aa59464",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-korenet",
+        "container": "mcp-korenet",
+        "image": "korenetsacr.azurecr.io/mcp/korenet@sha256:56573cb9ea2f3d198c8d98faefd91dbcf19eae96fad98a913ee4b3b3b67417ad",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-korenet",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "56573cb9ea2f3d198c8d98faefd91dbcf19eae96fad98a913ee4b3b3b67417ad",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-koreoracle",
+        "container": "mcp-koreoracle",
+        "image": "korenetsacr.azurecr.io/mcp/koreoracle@sha256:53640cb1b8f2cbe5b6063086b86e2f21f985a90eadfc88ccf88b8bb77842e206",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-koreoracle",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "53640cb1b8f2cbe5b6063086b86e2f21f985a90eadfc88ccf88b8bb77842e206",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-korevaults",
+        "container": "mcp-korevaults",
+        "image": "korenetsacr.azurecr.io/mcp/korevaults:77.7.7@sha256:eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-korevaults",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-ledger",
+        "container": "mcp-ledger",
+        "image": "korenetsacr.azurecr.io/mcp/ledger:77.7.7@sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-ledger",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-payments",
+        "container": "mcp-payments",
+        "image": "korenetsacr.azurecr.io/mcp/payments@sha256:416df18e29999f330ed8a357628359282dccc9f956db3392c7c92a87291d5ba4",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-payments",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "416df18e29999f330ed8a357628359282dccc9f956db3392c7c92a87291d5ba4",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-runbook-executor",
+        "container": "mcp-runbook-executor",
+        "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:f9008becdcd3c8c0b969ec9e375ea4092e0935f640f430a9a2bedc6acbbad474",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-runbook-executor",
+          "desired": 6,
+          "ready": 6,
+          "available": 6,
+          "updated": 6,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "f9008becdcd3c8c0b969ec9e375ea4092e0935f640f430a9a2bedc6acbbad474",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-settlement",
+        "container": "mcp-settlement",
+        "image": "korenetsacr.azurecr.io/mcp/settlement@sha256:fd788f2a037fd268f108ce2bab3fd64df00b37772cd31d8f0f8b3e907985e266",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-settlement",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "fd788f2a037fd268f108ce2bab3fd64df00b37772cd31d8f0f8b3e907985e266",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-sovereign-gateway",
+        "container": "mcp-sovereign-gateway",
+        "image": "korenetsacr.azurecr.io/mcp/sovereign-gateway:gw-fabric-live-20260722",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-sovereign-gateway",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "mcp-ull",
+        "container": "mcp-ull",
+        "image": "korenetsacr.azurecr.io/mcp/ull@sha256:2c3bb8c3095e4936021afe30849a7a0a421061663c1b2ceebacc47539b162bf6",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "mcp-ull",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "2c3bb8c3095e4936021afe30849a7a0a421061663c1b2ceebacc47539b162bf6",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet-copilot",
+        "deploy": "unified-orchestrator",
+        "container": "orchestrator",
+        "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:d8e61ac83178d45700941a9bc4ff9ed2f7bddf5a8e2c74388a63bcd545a7fccc",
+        "rollout": {
+          "ns": "korenet-copilot",
+          "deploy": "unified-orchestrator",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d8e61ac83178d45700941a9bc4ff9ed2f7bddf5a8e2c74388a63bcd545a7fccc",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "bank-dashboard",
+        "container": "bank-dashboard",
+        "image": "korenetsacr.azurecr.io/bank-dashboard@sha256:d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "bank-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d2011ae7f2024bfeeab8eea7849f40fb19cdd8932a35967c600dec3bc61a3eaf",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "bank-onboarding",
+        "container": "bank-onboarding",
+        "image": "korenetsacr.azurecr.io/bank-onboarding:77.7.7@sha256:d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "bank-onboarding",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "card-pairing-portal",
+        "container": "card-pairing-portal",
+        "image": "korenetsacr.azurecr.io/korenet/card-pairing-portal:77.7.7@sha256:5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "card-pairing-portal",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korecard",
+        "container": "korecard",
+        "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korecard",
+          "desired": 7,
+          "ready": 7,
+          "available": 7,
+          "updated": 7,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korecardorchestrator",
+        "container": "korecardorchestrator",
+        "image": "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korecardorchestrator",
+          "desired": 3,
+          "ready": 3,
+          "available": 3,
+          "updated": 3,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-kcm1-launch",
+        "container": "kcm1-launch",
+        "image": "korenetsacr.azurecr.io/kcm1-launch:77.7.7@sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-kcm1-launch",
+          "desired": 2,
+          "ready": 2,
+          "available": 2,
+          "updated": 2,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-korecrm",
+        "container": "korecrm",
+        "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-korecrm",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-koresettlement",
+        "container": "koresettlement",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-koresettlement",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-korevault-api",
+        "container": "korevault-api",
+        "image": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-korevault-api",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-korevault-ledger",
+        "container": "korevault-ledger",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-korevault-ledger",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-korevault-master",
+        "container": "korevault-master",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-korevault-master",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-korevault-worker",
+        "container": "korevault-worker",
+        "image": "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-korevault-worker",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-superadmin-dashboard",
+        "container": "superadmin-dashboard",
+        "image": "korenetsacr.azurecr.io/superadmin-dashboard@sha256:e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-superadmin-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-akskoreneet-wise",
+        "container": "wise",
+        "image": "korenetsacr.azurecr.io/wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-akskoreneet-wise",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "korenet-infrastructure-fastapi",
+        "container": "korenet-infrastructure-fastapi",
+        "image": "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:b97f23809940",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "korenet-infrastructure-fastapi",
+          "desired": 0,
+          "ready": 0,
+          "available": 0,
+          "updated": 0,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "korenet",
+        "deploy": "koreops-pnr",
+        "container": "koreops-pnr",
+        "image": "korenetsacr.azurecr.io/koreops-pnr@sha256:2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "koreops-pnr",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "2798ae37d37186797c6d0fafe896c7195abcf3c235439d047350b36f2e63ff10",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "kors-golive",
+        "container": "kors-golive",
+        "image": "korenetsacr.azurecr.io/kors-golive@sha256:b2d9e15bdd966b6f6b6a9e5ddb23c4e3b4a541b338ed23976279c8f4c199ce90",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "kors-golive",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "b2d9e15bdd966b6f6b6a9e5ddb23c4e3b4a541b338ed23976279c8f4c199ce90",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "kors-golive-svc",
+        "container": "kors-golive-svc",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "kors-golive-svc",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "ledger-dashboard",
+        "container": "ledger-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "ledger-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "liquiditycard",
+        "container": "liquiditycard",
+        "image": "korenetsacr.azurecr.io/liquiditycard@sha256:a3360712e545d565947a1ea7fb9f551935de634a95fba52eda568f21087c3473",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "liquiditycard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "a3360712e545d565947a1ea7fb9f551935de634a95fba52eda568f21087c3473",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "omegaomega-korenet-portal",
+        "container": "omegaomega-korenet-portal",
+        "image": "korenetsacr.azurecr.io/omegaomega-korenet-portal:b97f23809940aa717e6539fffe4d3659a16a1c7b",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "omegaomega-korenet-portal",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": null,
+        "digestPinned": false
+      },
+      {
+        "ns": "korenet",
+        "deploy": "sentinel-ledger-finality",
+        "container": "sentinel-ledger-finality",
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "sentinel-ledger-finality",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "settlements-dashboard",
+        "container": "settlements-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "settlements-dashboard",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            },
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            }
+          ]
+        },
+        "imageDigest": "7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a",
+        "digestPinned": true
+      },
+      {
+        "ns": "korenet",
+        "deploy": "wise-ledger-sync-worker",
+        "container": "wise-ledger-sync-worker",
+        "image": "korenetsacr.azurecr.io/bank-ledger-sync@sha256:666d7444fb8a8ccf92bab8b3c9105b366cacca77daf8f3d6bbbd0352e6fbde25",
+        "rollout": {
+          "ns": "korenet",
+          "deploy": "wise-ledger-sync-worker",
+          "desired": 1,
+          "ready": 1,
+          "available": 1,
+          "updated": 1,
+          "conditions": [
+            {
+              "type": "Progressing",
+              "status": "True",
+              "reason": "NewReplicaSetAvailable"
+            },
+            {
+              "type": "Available",
+              "status": "True",
+              "reason": "MinimumReplicasAvailable"
+            }
+          ]
+        },
+        "imageDigest": "666d7444fb8a8ccf92bab8b3c9105b366cacca77daf8f3d6bbbd0352e6fbde25",
+        "digestPinned": true
+      }
+    ],
+    "imageDigestCoverage": {
+      "total": 87,
+      "sha256Pinned": 80
+    }
+  },
+  "mcpFleet": {
+    "gateway": "https://mcp-sovereign.korenet.cloud/mcp",
+    "authenticatedPrincipal": "chatgpt-plugin (shared bearer - identifies installation, not user)",
+    "serversReachable": [
+      "korenet-sovereign",
+      "node-desk",
+      "mcp-settlement",
+      "mcp-bank",
+      "mcp-github",
+      "atomic-settlement (via gateway)",
+      "management-read-surface (via gateway)"
+    ],
+    "controlPlanes": 14,
+    "serversFailing": [
+      "microsoft-365-files (tool listing failed x2)",
+      "mcp-eventbus (DNS ENOTFOUND mcp-eventbus.default.svc.cluster.local)",
+      "omega portal (HTTP 401 on all reads)",
+      "payments.overview/metrics (downstream MCP error)",
+      "ledger.truth/finality (UNAVAILABLE)",
+      "liquidity.status (UNAVAILABLE)",
+      "vaults.* (NO_APPROVED_FIELDS)",
+      "treasury.* (timeout)"
+    ],
+    "historicalReportedReads": [
+      "governance.pnr_status",
+      "atomic.health",
+      "cards.health (ready=false)",
+      "crypto.health (ready=false)",
+      "bonds.health (ready=false)",
+      "sentinel.health",
+      "bank.list_banks (0 banks)",
+      "bank.getOverview (all counters 0)",
+      "bank.getStatus (ok)",
+      "executor.readiness (transportReady, 2 runbooks executable, pnrPreflightVerified=false)",
+      "nodedesk.status/status/usettl_members/settlement_modes",
+      "development.repo_status (KoreNet repo verified)"
+    ],
+    "gatewaysConvergence": {
+      "expected": 44,
+      "observed": 30,
+      "missing": [
+        "sql",
+        "verification",
+        "skills",
+        "testing",
+        "genesis",
+        "economic-brain",
+        "simulation",
+        "kalef",
+        "mqsga",
+        "sovereign-gateway",
+        "korepay",
+        "ledger",
+        "korevaults",
+        "flashloan"
+      ]
+    }
+  },
+  "localEvidence": {
+    "candidateFilesHashed": 23276,
+    "keyDocuments": [
+      "Documents/KoreNet-URGENT-Required-Actions-2026-12-01-SIGNED.pdf",
+      "Documents/KoreNet-URGENT-Required-Actions-2026-12-01.md",
+      "Documents/bank-side-move-evidence-20261125.json",
+      "Documents/POP-RBC-VANDAL-CAD50000-001.pdf / -BANKSIDE-002.pdf / -RTN2-003.pdf",
+      "Documents/StandardBank-Manual-Capture-R45m-BWMaiden-20261221.pdf"
+    ],
+    "homeEvidenceFiles": 127
+  }
+}

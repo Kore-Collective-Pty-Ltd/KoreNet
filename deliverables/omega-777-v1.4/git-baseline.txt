@@ -1,0 +1,37 @@
+=== repo: KoreNet monorepo ===
+82906cfba684a1d581576ca967b5283fbd45176a
+## main...origin/main [ahead 3, behind 4850]
+ M Scripts/deploy/stage-runbook-executor-context.ps1
+ M Scripts/dispatch_payroll_via_settlement.py
+ M Scripts/rb_payroll_dual_signoff_batch_001.py
+ M Tools/runbook-executor/Dockerfile
+ M Tools/runbook-executor/src/index.ts
+ M Tools/runbook-executor/src/scriptRunbookRegistry.ts
+ M config/vaults/csrb-currency-vault-pairing.v1.yaml
+ M korenet_infrastructure/api/rails_router.py
+ M korenet_infrastructure/banking_rails/rail_evidence.py
+ M services/omegaprime/k8s.yaml
+ M tests/test_rail_evidence_health.py
+?? .build_intel_fix.tmp.py
+?? .commit_intel_fix.tmp.py
+?? .finalize_intel_fix.tmp.py
+?? .vs/
+?? KoreNet.Blockchain/.oracle-solc-input.json
+?? Scripts/rb_investec_capitec_kore_collective_samos_001.py
+?? Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+?? Scripts/rb_xmb_tenant_onboard_001.py
+?? config/blockchain/csrb-allocation-register.v1.14-amendments.json
+?? config/runbooks/RB-XMB-TENANT-ONBOARD-001.yaml
+?? deliverables/omega-777-v1.4/
+?? deploy/k8s/mcp-runbook-executor/rbac-xmb-tenant-onboard.yaml
+?? deploy/k8s/xmb-tenant.yaml
+?? tools/runbook-executor/src/xmbTenantOnboardRunbook.test.ts
+?? welcome-packs/xmb-developments/
+82906cfba68 Keep rail repair probes off the API event loop
+965cd06faf6 Add evidence-based banking rail health probes
+10aee966a18 fix(watchdog): complete PostgreSQL->Azure SQL cutover + remediation
+4abcc997cd9 Add Blockscout verification script for KoreChain explorer
+e5a8c2a6721 KCSA vault report live on chain-7777 oracle (CSRB reserve custody)
+=== remote ===
+origin	https://github.com/Kore-Collective-Pty-Ltd/KoreNet (fetch)
+origin	https://github.com/Kore-Collective-Pty-Ltd/KoreNet (push)

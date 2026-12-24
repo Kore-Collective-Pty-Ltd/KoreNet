@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0",
+  "policyId": "settlementRailPolicy",
+  "policyVersion": "1.4.0",
+  "releaseId": "OMEGA-777-V1.4",
+  "effectiveAtUtc": "2026-12-24T00:00:00Z",
+  "supersedes": null,
+  "description": "Versioned settlement rail policy for KoreNet universal settlement. All payments settle via USETTL consortium rails; external correspondent rails (SWIFT MT/pacs.008 host-to-host, EBICS) are not a settlement path for platform payments.",
+
+  "rails": {
+    "usettl": {
+      "type": "consortium-desk",
+      "consortiumId": "USETTL",
+      "membersOnly": true,
+      "modes": ["unified", "slt", "dlt-broadcast"],
+      "posting": {
+        "ledgerPost": "MANDATORY",
+        "bankPost": "MANDATORY",
+        "bankPostTarget": "member.postingEndpoint",
+        "fallback": "BANK_POST_FLEET_TARGET",
+        "noEndpoint": "UNAVAILABLE"
+      }
+    },
+    "bank-native": {
+      "type": "members-only async acceptance",
+      "description": "Bank-native acceptance is asynchronous. Every crossing preserves each state transition distinctly; no state may be collapsed, skipped or asserted without its own evidence.",
+      "states": [
+        "SUBMITTED",
+        "BANK_ACCEPTED",
+        "SETTLED",
+        "BENEFICIARY_CREDITED",
+        "LEDGER_POSTED",
+        "RECONCILED",
+        "FINAL",
+        "AVAILABLE_CONFIRMED"
+      ],
+      "terminalStates": ["AVAILABLE_CONFIRMED", "REJECTED"],
+      "rules": [
+        "Each state requires independent evidence; a later state never retroactively proves an earlier one.",
+        "SETTLED is final at the desk; downstream posting states are separately evidenced.",
+        "AVAILABLE_CONFIRMED requires authorized destination evidence of spendable funds; no spendability assertion may be made before it."
+      ]
+    },
+    "pacs009-cover": {
+      "type": "cover-method route",
+      "restriction": "CERTIFIED_ROUTES_ONLY",
+      "description": "pacs.009 COV may only be selected on routes certified for the cover method. Certification is a route attribute recorded in certifiedCoverRoutes; an uncertified route must never emit a cover message.",
+      "certifiedCoverRoutes": [],
+      "coverObligation": {
+        "semantics": "exactly-once",
+        "rules": [
+          "Every cover leg carries a unique COVER_OBLIGATION identifier bound 1:1 to its underlying payment UETR.",
+          "Exactly one cover message per obligation; retries reuse the same obligation identifier (idempotent resend, never a second obligation).",
+          "A cover obligation is discharged only by a matching authenticated receipt referencing the obligation identifier.",
+          "Unmatched or duplicate cover receipts are routed to exception handling; they never auto-replay."
+        ]
+      }
+    }
+  },
+
+  "acceptanceStateRegistry": {
+    "source": "node-desk desk-acceptance registry",
+    "policy": "Crossing legs record their source (desk-accepted vs rail-reported) so that downstream verification can distinguish member-attested states from rail-transport states."
+  },
+
+  "invariants": [
+    "ALL payments are USETTL + universal settlement.",
+    "Ledger post AND bank post are both mandatory before a payment is reported complete.",
+    "UETR is the end-to-end correlation key; every payment record must carry a UUIDv4 UETR.",
+    "No spendability assertion without authorized destination evidence.",
+    "Unknown outcomes require reconciliation, not automatic replay."
+  ]
+}
