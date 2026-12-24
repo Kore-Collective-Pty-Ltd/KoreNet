@@ -1,0 +1,50 @@
+{
+  "artifact": "dispatcher-registration-receipt",
+  "generatedAt": "2026-12-24T12:16:50.796548+00:00",
+  "ownerDecision": 2,
+  "runbookId": "RB-GOLIVE-ROLLOUT-KORESETTLE",
+  "status": "REGISTERED_IN_SOURCE_NOT_YET_LIVE",
+  "commit": "516c261787ed6f5f4193bfb5e34101a5b4db48ea",
+  "pr": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9639",
+  "verification": {
+    "jestTargeted": "63 passed (8 new koresettle cases)",
+    "typecheck": "tsc --noEmit clean"
+  },
+  "fixedTarget": {
+    "namespace": "default",
+    "deployment": "koresettle",
+    "container": "koresettle",
+    "targetImage": "korenetsacr.azurecr.io/koresettle@sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5",
+    "sourceCommitBinding": "f00b237c3d26c72ec38aa42dd72defbee520239b",
+    "rollbackImage": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0",
+    "verificationUrls": [
+      "http://koresettle.default.svc.cluster.local/healthz",
+      "http://koresettle.default.svc.cluster.local/readyz"
+    ]
+  },
+  "controlsPreserved": [
+    "PNR preflight",
+    "RS256 approval envelope",
+    "single-use nonce",
+    "exact confirmation phrase",
+    "execution intent",
+    "change-freeze",
+    "audit EventBus",
+    "HIGH-severity Teams",
+    "anti-reversion readback",
+    "exact-digest automatic rollback",
+    "unexpected-current-image refusal",
+    "image-only patch (no env/secret/ingress/financial-state mutation)"
+  ],
+  "remainingBlockers": [
+    "registration is source-only until the runbook-executor service itself is redeployed through its own governed path (the stale-running executor does not yet know this runbook)",
+    "production JWT key provisioning + durable tenant store (owner decision 3) still unresolved",
+    "COV-009 authority evidence (owner decision 4) still unresolved",
+    "canonical branch drift (owner decision 1) still unresolved",
+    "no execution attempted or authorized by this change"
+  ],
+  "honestyNotes": [
+    "the image content binding uses commit f00b237c3d2 because the image was built from that tree; the executor-only follow-up commit does not alter service source",
+    "health verification proves liveness/readiness only; the /payments/{uetr} surface still fails closed (503) until JWT keys are provisioned"
+  ]
+}
