@@ -4318,6 +4318,7 @@ config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml|config/runbooks/RB-MCP-GOLI
 config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml|config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml
 config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml|config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
 config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml|config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml
+config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml|config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml
 config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml|config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml
