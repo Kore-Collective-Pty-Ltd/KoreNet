@@ -562,7 +562,7 @@ class AgentNodeConnector(BankingRailConnector):
                 method="POST",
                 headers=headers,
             )
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=150) as resp:
                 raw = resp.read().decode()
                 try:
                     return resp.status, json.loads(raw)

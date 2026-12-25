@@ -139,13 +139,13 @@ MASTER_TREASURY_REGISTRY_PATH = (
     / "treasury-accounts-global.yaml"
 )
 USETTL_MEMBER_ROOTS_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "config"
-    / "usettl"
-    / "member-bank-roots.json"
+    Path(__file__).resolve().parents[2] / "config" / "usettl" / "member-bank-roots.json"
 )
 USETTL_PAIRING_MANIFESTS_DIR = (
     Path(__file__).resolve().parents[2] / "config" / "usettl" / "pairing-manifests"
+)
+USETTL_PAIRING_ADDENDUMS_DIR = (
+    Path(__file__).resolve().parents[2] / "config" / "usettl" / "pairing-addendums"
 )
 NODE_DESK_INVENTORY_PATH = (
     Path(__file__).resolve().parents[2]
@@ -158,10 +158,72 @@ BANKING_RAILS_DIR = (
     Path(__file__).resolve().parents[2] / "korenet_infrastructure" / "banking_rails"
 )
 KORE_ORCHESTRATOR_MODULE = "korenet_infrastructure.sovereign.kore_orchestrator"
-DESK_AGENT_MANIFESTS_DIR = (
-    Path(__file__).resolve().parents[2] / ".github" / "agents"
-)
+DESK_AGENT_MANIFESTS_DIR = Path(__file__).resolve().parents[2] / ".github" / "agents"
 AZURE_PIPELINES_DIR = Path(__file__).resolve().parents[2] / ".azure" / "pipelines"
+
+
+def _pairing_manifest_bank_node_id(manifest: dict[str, Any]) -> str | None:
+    """Return the manifest bank node id across base and addendum schemas."""
+
+    top_level = manifest.get("bankNodeId")
+    bank = manifest.get("bank")
+    nested = bank.get("bankNodeId") if isinstance(bank, dict) else None
+    if top_level and nested and top_level != nested:
+        raise ValueError("top-level bankNodeId does not match bank.bankNodeId")
+    value = top_level or nested
+    return str(value) if value else None
+
+
+def _validate_pairing_manifest_file(path: Path, repo_root: Path) -> str:
+    """Validate one USETTL pairing artifact and return its artifact kind.
+
+    Base pairing manifests carry ``bankNodeId`` at the top level. Activation
+    addenda intentionally use the bank-signature document schema
+    (``bank.bankNodeId`` plus ``baseManifestRef``) and must bind back to the
+    referenced base manifest rather than being forced into the base schema.
+    """
+
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    pairing_id = manifest.get("pairingId")
+    bank_node_id = _pairing_manifest_bank_node_id(manifest)
+    if not pairing_id or not bank_node_id:
+        raise ValueError("manifest missing pairingId/bankNodeId")
+
+    document_type = manifest.get("documentType")
+    if document_type is None:
+        return "base_manifest"
+    if document_type != "USETTL_PAIRING_ACTIVATION_ADDENDUM":
+        raise ValueError(f"unsupported pairing documentType: {document_type}")
+
+    missing = [
+        key
+        for key in ("baseManifestRef", "signatureState", "bank")
+        if not manifest.get(key)
+    ]
+    if missing:
+        raise ValueError("activation addendum missing " + "/".join(missing))
+
+    base_ref = manifest["baseManifestRef"]
+    if not isinstance(base_ref, str) or not base_ref.strip():
+        raise ValueError("activation addendum baseManifestRef is empty")
+    root = repo_root.resolve()
+    base_path = (root / base_ref).resolve()
+    try:
+        base_path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(
+            "activation addendum baseManifestRef escapes repo root"
+        ) from exc
+    if not base_path.is_file():
+        raise ValueError(f"activation addendum base manifest missing: {base_ref}")
+
+    base_manifest = json.loads(base_path.read_text(encoding="utf-8"))
+    if base_manifest.get("pairingId") != pairing_id:
+        raise ValueError("activation addendum pairingId does not match base manifest")
+    if base_manifest.get("bankNodeId") != bank_node_id:
+        raise ValueError("activation addendum bankNodeId does not match base manifest")
+    return "activation_addendum"
+
 
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
@@ -1111,19 +1173,33 @@ class GlobalPipelinesOrchestrator:
             )
             manifests_total = 0
             manifests_ok = 0
+            addenda_total = 0
+            addenda_ok = 0
             manifest_errors: list[str] = []
+            pairing_paths: list[Path] = []
             if USETTL_PAIRING_MANIFESTS_DIR.is_dir():
-                for path in sorted(USETTL_PAIRING_MANIFESTS_DIR.glob("*.json")):
-                    manifests_total += 1
-                    try:
-                        manifest = json.loads(path.read_text(encoding="utf-8"))
-                        if not manifest.get("pairingId") or not manifest.get(
-                            "bankNodeId"
-                        ):
-                            raise ValueError("manifest missing pairingId/bankNodeId")
+                pairing_paths.extend(
+                    sorted(USETTL_PAIRING_MANIFESTS_DIR.glob("*.json"))
+                )
+            if USETTL_PAIRING_ADDENDUMS_DIR.is_dir():
+                pairing_paths.extend(
+                    sorted(USETTL_PAIRING_ADDENDUMS_DIR.glob("*.json"))
+                )
+            for path in pairing_paths:
+                try:
+                    kind = _validate_pairing_manifest_file(path, self._repo_root)
+                    if kind == "activation_addendum":
+                        addenda_total += 1
+                        addenda_ok += 1
+                    else:
+                        manifests_total += 1
                         manifests_ok += 1
-                    except (OSError, json.JSONDecodeError, ValueError) as exc:
-                        manifest_errors.append(f"{path.name}: {exc}")
+                except (OSError, json.JSONDecodeError, ValueError) as exc:
+                    if ".activation-addendum." in path.name:
+                        addenda_total += 1
+                    else:
+                        manifests_total += 1
+                    manifest_errors.append(f"{path.name}: {exc}")
             desk_counts: dict[str, Any] = {}
             if NODE_DESK_INVENTORY_PATH.is_file():
                 inventory = json.loads(
@@ -1134,7 +1210,10 @@ class GlobalPipelinesOrchestrator:
                     desk_counts = counts
             desk_triplets = self._desk_agent_triplets()
             result.items_processed = (
-                len(members) + manifests_total + desk_triplets["manifests"]
+                len(members)
+                + manifests_total
+                + addenda_total
+                + desk_triplets["manifests"]
             )
             result.status = "OK" if not manifest_errors else "WARN"
             result.errors.append(
@@ -1144,6 +1223,11 @@ class GlobalPipelinesOrchestrator:
             result.errors.append(
                 f"signed pairing manifests verified: {manifests_ok}/{manifests_total}"
             )
+            if addenda_total:
+                result.errors.append(
+                    "pairing activation addenda schema-verified: "
+                    f"{addenda_ok}/{addenda_total}"
+                )
             result.errors.extend(manifest_errors)
             if desk_counts:
                 result.errors.append(
@@ -1221,7 +1305,9 @@ class GlobalPipelinesOrchestrator:
         candidates = [
             p
             for p in candidates
-            if not any(part in excluded or part.startswith((".acr-", ".w")) for part in p.parts)
+            if not any(
+                part in excluded or part.startswith((".acr-", ".w")) for part in p.parts
+            )
         ]
         total = len(candidates)
         valid = 0
@@ -1229,9 +1315,7 @@ class GlobalPipelinesOrchestrator:
         errors: list[str] = []
         for path in candidates:
             try:
-                docs = list(
-                    yaml.safe_load_all(path.read_text(encoding="utf-8-sig"))
-                )
+                docs = list(yaml.safe_load_all(path.read_text(encoding="utf-8-sig")))
                 if not docs or not all(isinstance(doc, dict) for doc in docs):
                     raise ValueError("pipeline yaml did not parse to objects")
                 valid += 1
@@ -1261,7 +1345,9 @@ class GlobalPipelinesOrchestrator:
             importlib.import_module(
                 "korenet_infrastructure.banking_rails.account_registry"
             )
-            importlib.import_module("korenet_infrastructure.banking_rails.bank_profiles")
+            importlib.import_module(
+                "korenet_infrastructure.banking_rails.bank_profiles"
+            )
             base = importlib.import_module("korenet_infrastructure.banking_rails.base")
         except ModuleNotFoundError as exc:
             result.status = "SKIPPED"
@@ -1312,12 +1398,12 @@ class GlobalPipelinesOrchestrator:
                 f"banking rails enumerated: {len(members)} "
                 f"({realtime} real-time) — "
                 + ", ".join(
-                    f"{region}={len(names)}" for region, names in groups.items() if names
+                    f"{region}={len(names)}"
+                    for region, names in groups.items()
+                    if names
                 )
             )
-            result.errors.append(
-                "rail types: " + ", ".join(m.name for m in members)
-            )
+            result.errors.append("rail types: " + ", ".join(m.name for m in members))
         result.seal(self._lick_key)
         return result
 
