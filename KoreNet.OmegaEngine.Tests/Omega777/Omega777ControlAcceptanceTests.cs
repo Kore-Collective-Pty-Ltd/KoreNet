@@ -345,3 +345,101 @@ public sealed class OmegaEternalRecoveryTests
         Assert.Contains("unauthenticated", r.Reason);
     }
 }
+
+public sealed class Omega777GateTests
+{
+    private static OutboundInstruction Instr() =>
+        new("i-1", "route-A", "uetr-1", null, 100m, "ZAR", "acc-1", ExecutionPath.Api);
+
+    private sealed class NoopSink : ISentinelFindingSink
+    {
+        public Task PublishAsync(RouteFinding f, CancellationToken ct) => Task.CompletedTask;
+    }
+
+    private sealed class FixedMandate : IInstitutionMandateSource
+    {
+        public Task<InstitutionMandate?> GetCurrentMandateAsync(string id, CancellationToken ct) =>
+            Task.FromResult<InstitutionMandate?>(new InstitutionMandate(
+                "M-1", id, "Active", DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30),
+                new[] { "route-A" }, new[] { "rail" }, new[] { "ZAR" }, 1_000_000m, 10_000_000m, 2, "ZAR"));
+    }
+
+    private static (ScopedReleaseDecision decision, ReleaseAuthorityVerifier verifier) DecisionAndVerifier()
+    {
+        var owner = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var appr = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var d = new ScopedReleaseDecision("D-1", "Authorise", "digest-R1", "prod",
+            new[] { "route-A" }, DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow.AddHours(1),
+            "owner", "", Array.Empty<ReleaseApproval>());
+        var c = ScopedReleaseCommitment.Compute(d);
+        d = d with
+        {
+            OwnerSignature = Convert.ToHexString(owner.SignHash(c, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)).ToLowerInvariant(),
+            Approvals = new[] { new ReleaseApproval("appr",
+                Convert.ToHexString(appr.SignHash(c, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)).ToLowerInvariant()) },
+        };
+        var map = new Dictionary<string, ISealSigner>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["owner"] = new EcdsaP256SealSigner(owner, "owner"),
+            ["appr"] = new EcdsaP256SealSigner(appr, "appr"),
+        };
+        return (d, new ReleaseAuthorityVerifier(id => map.TryGetValue(id, out var s) ? s : null, 1));
+    }
+
+    private static Omega777OutboundExecutionGate Gate(
+        ScopedReleaseDecision? decision,
+        ReleaseAuthorityVerifier verifier,
+        RouteAssuranceMonitor monitor,
+        IRouteFindingStore findings) =>
+        new(new MandateEnforcer(new FixedMandate(), new InMemoryMandateUsageLedger(_ => 10_000_000m)),
+            verifier, monitor, findings,
+            _ => decision, _ => "INST-1", "prod", "digest-R1");
+
+    [Fact]
+    public async Task Clean_path_authorised()
+    {
+        var (d, v) = DecisionAndVerifier();
+        var store = new InMemoryRouteFindingStore();
+        var gate = Gate(d, v, new RouteAssuranceMonitor(store, new NoopSink()), store);
+        var r = await gate.AuthorizeAsync(Instr(), new[] { "s1", "s2" }, DateTimeOffset.UtcNow);
+        Assert.True(r.Authorised, r.Reason);
+        Assert.Null(r.FailedControl);
+    }
+
+    [Fact]
+    public async Task Suspended_route_refused_at_assurance()
+    {
+        var (d, v) = DecisionAndVerifier();
+        var store = new InMemoryRouteFindingStore();
+        var monitor = new RouteAssuranceMonitor(store, new NoopSink());
+        await monitor.ObserveAsync(
+            new RouteApprovalConditions("route-A", "CN=a", "fp:1", "Active", "healthy"),
+            new RouteObservation("CN=evil", "fp:1", "Active", "healthy", "ev:1"), DateTimeOffset.UtcNow);
+        var gate = Gate(d, v, monitor, store);
+        var r = await gate.AuthorizeAsync(Instr(), new[] { "s1", "s2" }, DateTimeOffset.UtcNow);
+        Assert.False(r.Authorised);
+        Assert.Equal("OmegaAssurance", r.FailedControl);
+    }
+
+    [Fact]
+    public async Task Missing_release_decision_refused_at_supreme()
+    {
+        var (_, v) = DecisionAndVerifier();
+        var store = new InMemoryRouteFindingStore();
+        var gate = Gate(null, v, new RouteAssuranceMonitor(store, new NoopSink()), store);
+        var r = await gate.AuthorizeAsync(Instr(), new[] { "s1", "s2" }, DateTimeOffset.UtcNow);
+        Assert.False(r.Authorised);
+        Assert.Equal("OmegaSupreme", r.FailedControl);
+    }
+
+    [Fact]
+    public async Task Insufficient_signers_refused_at_sovereign()
+    {
+        var (d, v) = DecisionAndVerifier();
+        var store = new InMemoryRouteFindingStore();
+        var gate = Gate(d, v, new RouteAssuranceMonitor(store, new NoopSink()), store);
+        var r = await gate.AuthorizeAsync(Instr(), new[] { "s1" }, DateTimeOffset.UtcNow);
+        Assert.False(r.Authorised);
+        Assert.Equal("OmegaSovereign", r.FailedControl);
+    }
+}
