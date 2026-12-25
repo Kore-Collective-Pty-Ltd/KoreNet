@@ -35,7 +35,11 @@ def load_fabric_conn() -> str:
 
 def main() -> int:
     os.environ["FABRIC_DB_CONN"] = load_fabric_conn()
-    cmd = [sys.executable, str(REPO / "Scripts" / "run_migration_orchestration.py"), *sys.argv[1:]]
+    cmd = [
+        sys.executable,
+        str(REPO / "Scripts" / "run_migration_orchestration.py"),
+        *sys.argv[1:],
+    ]
     return subprocess.call(cmd, cwd=str(REPO))
 
 

@@ -5,11 +5,12 @@ This script verifies actual gRPC connectivity to Fabric.Data service,
 not just health endpoint checks.
 """
 
-import grpc
-import sys
-import os
 import json
+import os
+import sys
 from datetime import datetime
+
+import grpc
 
 sys.path.insert(
     0, os.path.join(os.path.dirname(__file__), "..", "Fabric.Data", "Protos")

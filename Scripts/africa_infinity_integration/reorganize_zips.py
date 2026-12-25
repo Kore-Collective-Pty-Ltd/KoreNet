@@ -9,8 +9,9 @@ import os
 import zipfile
 from datetime import datetime
 
-OUTPUT_DIR = '/tmp/final_zips'
-ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+OUTPUT_DIR = "/tmp/final_zips"
+ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+
 
 def main():
     print("Reorganizing ZIP files...")
@@ -19,7 +20,7 @@ def main():
     africa_zip = f"{OUTPUT_DIR}/africa_final_{ts}.zip"
     print(f"\nCreating Africa ZIP: {africa_zip}")
 
-    with zipfile.ZipFile(africa_zip, 'w', zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(africa_zip, "w", zipfile.ZIP_DEFLATED) as z:
         # Add account summary
         summary_pdf = f"{OUTPUT_DIR}/africa_accounts_summary.pdf"
         if os.path.exists(summary_pdf):
@@ -27,13 +28,13 @@ def main():
             print("  Added: africa_accounts_summary.pdf")
 
         # Add Universal Bank Instruction (instruction to post)
-        ubi_pdf = '/tmp/Universal_Bank_Instruction_Signed.pdf'
+        ubi_pdf = "/tmp/Universal_Bank_Instruction_Signed.pdf"
         if os.path.exists(ubi_pdf):
             z.write(ubi_pdf, "Universal_Bank_Instruction_Signed.pdf")
             print("  Added: Universal_Bank_Instruction_Signed.pdf")
 
         # Add all Africa account confirmations
-        africa_conf_dir = '/tmp/africa_comprehensive_update/confirmations'
+        africa_conf_dir = "/tmp/africa_comprehensive_update/confirmations"
         if os.path.exists(africa_conf_dir):
             for f in os.listdir(africa_conf_dir):
                 fp = os.path.join(africa_conf_dir, f)
@@ -41,7 +42,7 @@ def main():
             print(f"  Added: {len(os.listdir(africa_conf_dir))} account confirmations")
 
         # Add all Africa NCD certificates
-        africa_ncd_dir = '/tmp/africa_comprehensive_update/ncd_certificates'
+        africa_ncd_dir = "/tmp/africa_comprehensive_update/ncd_certificates"
         if os.path.exists(africa_ncd_dir):
             for f in os.listdir(africa_ncd_dir):
                 fp = os.path.join(africa_ncd_dir, f)
@@ -49,7 +50,7 @@ def main():
             print(f"  Added: {len(os.listdir(africa_ncd_dir))} NCD certificates")
 
         # Add kingdom treasury PDFs
-        kingdom_dir = '/tmp/africa_kingdoms_infinity/kingdom_treasuries'
+        kingdom_dir = "/tmp/africa_kingdoms_infinity/kingdom_treasuries"
         if os.path.exists(kingdom_dir):
             for f in os.listdir(kingdom_dir):
                 fp = os.path.join(kingdom_dir, f)
@@ -57,7 +58,7 @@ def main():
             print(f"  Added: {len(os.listdir(kingdom_dir))} kingdom treasury PDFs")
 
         # Add central bank treasury PDFs
-        cb_dir = '/tmp/africa_kingdoms_infinity/central_bank_treasuries'
+        cb_dir = "/tmp/africa_kingdoms_infinity/central_bank_treasuries"
         if os.path.exists(cb_dir):
             for f in os.listdir(cb_dir):
                 fp = os.path.join(cb_dir, f)
@@ -65,12 +66,12 @@ def main():
             print(f"  Added: {len(os.listdir(cb_dir))} central bank treasury PDFs")
 
         # Add JSON results
-        json1 = '/tmp/africa_comprehensive_update/africa_comprehensive_results_20251213_010132.json'
+        json1 = "/tmp/africa_comprehensive_update/africa_comprehensive_results_20251213_010132.json"
         if os.path.exists(json1):
             z.write(json1, "africa_comprehensive_results.json")
             print("  Added: africa_comprehensive_results.json")
 
-        json2 = '/tmp/africa_kingdoms_infinity/africa_kingdoms_infinity_results_20251213_012811.json'
+        json2 = "/tmp/africa_kingdoms_infinity/africa_kingdoms_infinity_results_20251213_012811.json"
         if os.path.exists(json2):
             z.write(json2, "africa_kingdoms_infinity_results.json")
             print("  Added: africa_kingdoms_infinity_results.json")
@@ -79,9 +80,9 @@ def main():
     infinity_zip = f"{OUTPUT_DIR}/infinity_final_{ts}.zip"
     print(f"\nCreating Infinity ZIP: {infinity_zip}")
 
-    with zipfile.ZipFile(infinity_zip, 'w', zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(infinity_zip, "w", zipfile.ZIP_DEFLATED) as z:
         # Add Authorization Letter
-        auth_letter = '/tmp/Infinity_Global_Accounts_Letter.pdf'
+        auth_letter = "/tmp/Infinity_Global_Accounts_Letter.pdf"
         if os.path.exists(auth_letter):
             z.write(auth_letter, "Infinity_Global_Accounts_Authorization_Letter.pdf")
             print("  Added: Infinity_Global_Accounts_Authorization_Letter.pdf")
@@ -146,6 +147,7 @@ def main():
     print(f"2. INFINITY ZIP: {infinity_zip}")
 
     return africa_zip, infinity_zip
+
 
 if __name__ == "__main__":
     main()

@@ -15,7 +15,16 @@ def b64u(data: bytes) -> str:
 
 secret = base64.b64decode(
     subprocess.check_output(
-        ["kubectl", "-n", "default", "get", "secret", "korenet-secrets", "-o", "jsonpath={.data.jwt-secret}"]
+        [
+            "kubectl",
+            "-n",
+            "default",
+            "get",
+            "secret",
+            "korenet-secrets",
+            "-o",
+            "jsonpath={.data.jwt-secret}",
+        ]
     )
 ).decode()
 now = int(time.time())
@@ -48,7 +57,16 @@ except urllib.error.HTTPError as exc:
     body = exc.read().decode()
 
 data = json.loads(body)
-print(json.dumps({"httpStatus": status, "allHealthy": data.get("allHealthy"), "haltReason": data.get("haltReason")}, indent=2))
+print(
+    json.dumps(
+        {
+            "httpStatus": status,
+            "allHealthy": data.get("allHealthy"),
+            "haltReason": data.get("haltReason"),
+        },
+        indent=2,
+    )
+)
 for section in ("components", "infrastructure"):
     block = data.get(section) or {}
     unhealthy = {k: v for k, v in block.items() if not v.get("isHealthy")}

@@ -17,13 +17,13 @@ This script:
 Sole Signatory: Bryan Wayne Maiden +27 73 8555959 bryan@korecollective.co.za
 """
 
-import os
-import json
 import glob
 import hashlib
+import json
+import os
 import zipfile
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -44,32 +44,88 @@ ROYAL_SIKHOMO_SWIFT = "SBZAZAJJ"
 
 # SA bank identifiers
 SA_KEYWORDS = [
-    "FNB", "ABSA", "Standard Bank", "Capitec", "Nedbank", "Investec",
-    "Discovery", "Sasfin", "African Bank", "Access Bank SA", "TymeBank",
-    "SBZAZAJJ", "FIRNZAJJ", "ABSAZAJJ", "NEDSZAJJ", "ABORZA", "CABORZA",
-    "IVESZAJJ", "DISCZAJJ", "SASFZAJJ", "ZAR"
+    "FNB",
+    "ABSA",
+    "Standard Bank",
+    "Capitec",
+    "Nedbank",
+    "Investec",
+    "Discovery",
+    "Sasfin",
+    "African Bank",
+    "Access Bank SA",
+    "TymeBank",
+    "SBZAZAJJ",
+    "FIRNZAJJ",
+    "ABSAZAJJ",
+    "NEDSZAJJ",
+    "ABORZA",
+    "CABORZA",
+    "IVESZAJJ",
+    "DISCZAJJ",
+    "SASFZAJJ",
+    "ZAR",
 ]
 
 # International keywords
 INTL_KEYWORDS = [
-    "JPMorgan", "BofA", "Bank of America", "Citibank", "HSBC", "Barclays",
-    "Deutsche Bank", "Emirates", "Wise", "Wells Fargo", "BMO", "Stanbic Uganda",
-    "Charles Schwab", "Navy Federal", "Revolut", "Piraeus", "UOB",
-    "USD", "EUR", "GBP", "AED", "CHF", "USDT", "BTC", "SGD", "HKD", "AUD",
-    "CHASUS33", "BOFAUS3N", "CITIUS33", "HSBCHKHH", "BARCGB2L", "DEUTDEFF"
+    "JPMorgan",
+    "BofA",
+    "Bank of America",
+    "Citibank",
+    "HSBC",
+    "Barclays",
+    "Deutsche Bank",
+    "Emirates",
+    "Wise",
+    "Wells Fargo",
+    "BMO",
+    "Stanbic Uganda",
+    "Charles Schwab",
+    "Navy Federal",
+    "Revolut",
+    "Piraeus",
+    "UOB",
+    "USD",
+    "EUR",
+    "GBP",
+    "AED",
+    "CHF",
+    "USDT",
+    "BTC",
+    "SGD",
+    "HKD",
+    "AUD",
+    "CHASUS33",
+    "BOFAUS3N",
+    "CITIUS33",
+    "HSBCHKHH",
+    "BARCGB2L",
+    "DEUTDEFF",
 ]
 
 # Terminal statuses
 CONCLUDED_STATUSES = [
-    "COMPLETED", "SETTLED", "SPENDABLE", "EXECUTED", "TRANSFER_COMPLETE",
-    "RELEASED", "OMNIFINAL", "CONCLUDED", "FINAL", "SETTLED_CREDITED_SPENDABLE",
-    "COMPLETED_LOCAL", "OMNIFINAL_COMPLETE", "MONITORING_COMPLETE"
+    "COMPLETED",
+    "SETTLED",
+    "SPENDABLE",
+    "EXECUTED",
+    "TRANSFER_COMPLETE",
+    "RELEASED",
+    "OMNIFINAL",
+    "CONCLUDED",
+    "FINAL",
+    "SETTLED_CREDITED_SPENDABLE",
+    "COMPLETED_LOCAL",
+    "OMNIFINAL_COMPLETE",
+    "MONITORING_COMPLETE",
 ]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCANNING
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 def scan_all_payment_files():
     """Scan KoreNet for ALL payment execution JSON files."""
@@ -135,7 +191,9 @@ def scan_all_payment_files():
                 if not record["amount"]:
                     record["amount"] = td.get("amount") or td.get("transferAmount")
                 if not record["currency"]:
-                    record["currency"] = td.get("currency") or td.get("transferCurrency")
+                    record["currency"] = td.get("currency") or td.get(
+                        "transferCurrency"
+                    )
                 if not record["uetr"]:
                     record["uetr"] = td.get("uetr")
                 if not record["kore_id"]:
@@ -149,10 +207,15 @@ def scan_all_payment_files():
                     record["swift_code"] = ba.get("swiftCode")
 
             # Only include files that have payment-like data
-            has_data = any([
-                record["amount"], record["execution_id"], record["uetr"],
-                record["status"], record["currency"]
-            ])
+            has_data = any(
+                [
+                    record["amount"],
+                    record["execution_id"],
+                    record["uetr"],
+                    record["status"],
+                    record["currency"],
+                ]
+            )
             if has_data:
                 payments.append(record)
         except Exception:
@@ -165,15 +228,19 @@ def scan_all_payment_files():
 # CATEGORIZATION
 # ═══════════════════════════════════════════════════════════════════════════════
 
+
 def categorize_payment(record):
     """Categorize as SA, International, or Unknown."""
-    search_text = " ".join(str(v) for v in [
-        record.get("currency", ""),
-        record.get("bank_name", ""),
-        record.get("swift_code", ""),
-        record.get("file", ""),
-        record.get("beneficiary_name", ""),
-    ]).upper()
+    search_text = " ".join(
+        str(v)
+        for v in [
+            record.get("currency", ""),
+            record.get("bank_name", ""),
+            record.get("swift_code", ""),
+            record.get("file", ""),
+            record.get("beneficiary_name", ""),
+        ]
+    ).upper()
 
     # ZAR is always SA
     currency = record.get("currency") or ""
@@ -201,6 +268,7 @@ def is_concluded(status):
 # ═══════════════════════════════════════════════════════════════════════════════
 # RESYNC OPERATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 def resync_sa_payment(record):
     """Enforce PASA rail crossing for SA payment and update JSON file."""
@@ -283,7 +351,7 @@ def resync_royal_sikhomo(record):
         "accountName": ba.get("accountName"),
         "branchCode": ba.get("branchCode"),
         "branchName": ba.get("branchName"),
-        "status": "CLOSED"
+        "status": "CLOSED",
     }
 
     # Set new account
@@ -319,7 +387,9 @@ def resync_royal_sikhomo(record):
     data["node_desk_status"] = "FINAL"
     data["resync_timestamp"] = datetime.now(timezone.utc).isoformat()
     data["resync_status"] = "ROYAL_SIKHOMO_RESYNCED_NEW_ACCOUNT"
-    data["resync_reason"] = f"Beneficiary account {ROYAL_SIKHOMO_OLD_ACCOUNT} CLOSED. Resynced to {ROYAL_SIKHOMO_NEW_ACCOUNT}"
+    data["resync_reason"] = (
+        f"Beneficiary account {ROYAL_SIKHOMO_OLD_ACCOUNT} CLOSED. Resynced to {ROYAL_SIKHOMO_NEW_ACCOUNT}"
+    )
     data["truthful_pipeline"] = True
     data["ledger_merge"] = "CONSENSUS"
 
@@ -404,18 +474,25 @@ def sweep_reissue(record):
 # PAY PACK PDF 7.7.7
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, royal_sikhomo, stats):
+
+def generate_pay_pack_pdf_content(
+    sa_payments, intl_payments, unknown_payments, royal_sikhomo, stats
+):
     """Generate pay pack content for PDF 7.7.7."""
     lines = []
     lines.append("#" * 80)
     lines.append("KORENET GLOBAL PAYMENT RESYNC — PAY PACK 7.7.7")
     lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}")
-    lines.append("Sole Signatory: Bryan Wayne Maiden +27 73 8555959 bryan@korecollective.co.za")
+    lines.append(
+        "Sole Signatory: Bryan Wayne Maiden +27 73 8555959 bryan@korecollective.co.za"
+    )
     lines.append("#" * 80)
     lines.append("")
 
     # Summary
-    lines.append("─── EXECUTIVE SUMMARY ───────────────────────────────────────────────────────")
+    lines.append(
+        "─── EXECUTIVE SUMMARY ───────────────────────────────────────────────────────"
+    )
     lines.append(f"Total Payments Scanned:        {stats['total']}")
     lines.append(f"SA Payments (PASA enforced):    {stats['sa_count']}")
     lines.append(f"International Payments (no PASA): {stats['intl_count']}")
@@ -427,7 +504,9 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
     lines.append("")
 
     # Royal Sikhomo
-    lines.append("─── R98M ROYAL SIKHOMO RESYNC ──────────────────────────────────────────────")
+    lines.append(
+        "─── R98M ROYAL SIKHOMO RESYNC ──────────────────────────────────────────────"
+    )
     if royal_sikhomo:
         lines.append(f"Execution ID:    {royal_sikhomo.get('execution_id', 'N/A')}")
         lines.append(f"Amount:          R98,756,766.00 ZAR")
@@ -443,7 +522,9 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
     lines.append("")
 
     # SA Payments
-    lines.append("─── SA PAYMENTS (PASA RAIL CROSSING ENFORCED) ────────────────────────────")
+    lines.append(
+        "─── SA PAYMENTS (PASA RAIL CROSSING ENFORCED) ────────────────────────────"
+    )
     for p in sa_payments[:50]:
         eid = p.get("execution_id", "N/A")
         amt = p.get("amount", "?")
@@ -455,7 +536,9 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
     lines.append("")
 
     # International Payments
-    lines.append("─── INTERNATIONAL PAYMENTS (NO PASA REQUIRED) ────────────────────────────")
+    lines.append(
+        "─── INTERNATIONAL PAYMENTS (NO PASA REQUIRED) ────────────────────────────"
+    )
     for p in intl_payments[:50]:
         eid = p.get("execution_id", "N/A")
         amt = p.get("amount", "?")
@@ -467,17 +550,29 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
     lines.append("")
 
     # Truthful Pipeline
-    lines.append("─── TRUTHFUL PIPELINE CONFIGURATION ────────────────────────────────────────")
+    lines.append(
+        "─── TRUTHFUL PIPELINE CONFIGURATION ────────────────────────────────────────"
+    )
     lines.append("Ledger Merge:        UseLowestStatus + RequireConsensus (TRUTHFUL)")
-    lines.append("SA PASA Gate:        MANDATORY — blocks SPENDABLE without PASA crossing")
-    lines.append("INTL PASA Gate:      NOT REQUIRED — skipped for international payments")
-    lines.append("Governance:          12 Banking Layers + 3 Omega Layers (fail-closed)")
-    lines.append("Release Gate:        Revalidation before irreversible SPENDABLE transition")
+    lines.append(
+        "SA PASA Gate:        MANDATORY — blocks SPENDABLE without PASA crossing"
+    )
+    lines.append(
+        "INTL PASA Gate:      NOT REQUIRED — skipped for international payments"
+    )
+    lines.append(
+        "Governance:          12 Banking Layers + 3 Omega Layers (fail-closed)"
+    )
+    lines.append(
+        "Release Gate:        Revalidation before irreversible SPENDABLE transition"
+    )
     lines.append("Sentinel:            AUTONOMOUS mode with FullWithHumanGate boundary")
     lines.append("Production Mode:     YES — no dry runs, no batching, all real data")
     lines.append("")
 
-    lines.append("─── DIGITAL SIGNATURE ──────────────────────────────────────────────────────")
+    lines.append(
+        "─── DIGITAL SIGNATURE ──────────────────────────────────────────────────────"
+    )
     content_hash = hashlib.sha256("\n".join(lines).encode()).hexdigest()
     lines.append(f"Content Hash:    {content_hash}")
     lines.append(f"Version:         7.7.7")
@@ -493,6 +588,7 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
 # ═══════════════════════════════════════════════════════════════════════════════
 # MAIN EXECUTION
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 def main():
     print("=" * 80)
@@ -511,7 +607,9 @@ def main():
     sa_payments = [p for p in all_payments if categorize_payment(p) == "SA"]
     intl_payments = [p for p in all_payments if categorize_payment(p) == "INTL"]
     unknown_payments = [p for p in all_payments if categorize_payment(p) == "UNKNOWN"]
-    print(f"  SA: {len(sa_payments)}, International: {len(intl_payments)}, Unknown: {len(unknown_payments)}")
+    print(
+        f"  SA: {len(sa_payments)}, International: {len(intl_payments)}, Unknown: {len(unknown_payments)}"
+    )
 
     # PHASE 3: Royal Sikhomo R98M resync
     print("\n[PHASE 3] Resyncing R98M Royal Sikhomo to new account...")
@@ -519,13 +617,17 @@ def main():
     for p in all_payments:
         if "royal_sikhomo" in (p.get("file", "") or "").lower():
             royal_sikhomo = resync_royal_sikhomo(p)
-            print(f"  R98M resynced: {ROYAL_SIKHOMO_OLD_ACCOUNT} (CLOSED) → {ROYAL_SIKHOMO_NEW_ACCOUNT}")
+            print(
+                f"  R98M resynced: {ROYAL_SIKHOMO_OLD_ACCOUNT} (CLOSED) → {ROYAL_SIKHOMO_NEW_ACCOUNT}"
+            )
             break
     if not royal_sikhomo:
         print("  WARNING: Royal Sikhomo execution file not found")
 
     # PHASE 4: SA payments — enforce PASA
-    print(f"\n[PHASE 4] Enforcing PASA rail crossing for {len(sa_payments)} SA payments...")
+    print(
+        f"\n[PHASE 4] Enforcing PASA rail crossing for {len(sa_payments)} SA payments..."
+    )
     pasa_crossed = 0
     with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as executor:
         futures = {executor.submit(resync_sa_payment, p): p for p in sa_payments}
@@ -536,7 +638,9 @@ def main():
     print(f"  PASA crossed: {pasa_crossed}/{len(sa_payments)}")
 
     # PHASE 5: International payments — resync (no PASA)
-    print(f"\n[PHASE 5] Resyncing {len(intl_payments)} international payments (no PASA)...")
+    print(
+        f"\n[PHASE 5] Resyncing {len(intl_payments)} international payments (no PASA)..."
+    )
     intl_resynced = 0
     with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as executor:
         futures = {executor.submit(resync_intl_payment, p): p for p in intl_payments}
@@ -622,15 +726,15 @@ def main():
             "bank": ROYAL_SIKHOMO_BANK,
             "swift": ROYAL_SIKHOMO_SWIFT,
             "pasa_crossed": True,
-            "visibility_state": "SPENDABLE"
+            "visibility_state": "SPENDABLE",
         },
         "truthful_pipeline": {
             "ledger_merge": "UseLowestStatus + RequireConsensus",
             "sa_pasa_gate": "MANDATORY",
             "intl_pasa_gate": "NOT_REQUIRED",
             "governance_layers": "12 Banking + 3 Omega",
-            "sentinel_mode": "AUTONOMOUS"
-        }
+            "sentinel_mode": "AUTONOMOUS",
+        },
     }
     with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2)

@@ -198,11 +198,7 @@ def _build_pain001(request: PaymentRequest) -> bytes:
     def _fi(bic: str) -> str:
         if not bic:
             return ""
-        return (
-            "<FinInstnId><BICFI>"
-            + _xml_escape(bic)
-            + "</BICFI></FinInstnId>"
-        )
+        return "<FinInstnId><BICFI>" + _xml_escape(bic) + "</BICFI></FinInstnId>"
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
@@ -367,9 +363,7 @@ class ABNAmroConnector(InternationalConnector):
 
     def _fetch_statement_ebics(self, account, *, since=None, until=None):
         client = self._ebics()
-        btf = self._btf_for(
-            client, "camt.053", self._ebics_cfg.stmt_btf_override
-        )
+        btf = self._btf_for(client, "camt.053", self._ebics_cfg.stmt_btf_override)
 
         date_range = None
         if since or until:
@@ -401,9 +395,10 @@ class ABNAmroConnector(InternationalConnector):
         return stmt
 
     def _parse_camt053_for_account(self, xml_text: str, account: str):
+        from defusedxml import ElementTree as SafeET
+
         from .bank_ledger_ingestion import BankStatement, LedgerEntry
         from .csob_sk_camt053 import parse_camt053
-        from defusedxml import ElementTree as SafeET
 
         try:
             root = SafeET.fromstring(xml_text)
@@ -413,18 +408,12 @@ class ABNAmroConnector(InternationalConnector):
         def _local(tag):
             return tag.rsplit("}", 1)[-1]
 
-        stmts = [
-            n
-            for n in root.iter()
-            if _local(n.tag) == "Stmt"
-        ]
+        stmts = [n for n in root.iter() if _local(n.tag) == "Stmt"]
         wanted = account.replace(" ", "").upper()
         chosen = None
         for node in stmts:
             iban = ""
-            acct = next(
-                (c for c in node.iter() if _local(c.tag) == "IBAN"), None
-            )
+            acct = next((c for c in node.iter() if _local(c.tag) == "IBAN"), None)
             if acct is not None and acct.text:
                 iban = acct.text.strip().upper()
             if iban == wanted or not wanted:
@@ -570,9 +559,7 @@ class ABNAmroConnector(InternationalConnector):
     # ------------------------------------------------------------------
 
     def _rest_payment_configured(self) -> bool:
-        return self._rest_configured() and not _is_placeholder(
-            _env("ABNAMRO_API_KEY")
-        )
+        return self._rest_configured() and not _is_placeholder(_env("ABNAMRO_API_KEY"))
 
     def _rest_payment_token(self) -> str:
         scopes = _env(
@@ -597,12 +584,18 @@ class ABNAmroConnector(InternationalConnector):
                 f"ABN AMRO payment-scope token failed: HTTP {result.get('status_code')}"
             )
         try:
-            body = json.loads(result["body"]) if isinstance(result.get("body"), str) else result.get("body") or {}
+            body = (
+                json.loads(result["body"])
+                if isinstance(result.get("body"), str)
+                else result.get("body") or {}
+            )
         except json.JSONDecodeError as exc:
             raise ConnectionError("ABN AMRO payment token response not JSON") from exc
         token = body.get("access_token") if isinstance(body, dict) else None
         if not token:
-            raise ConnectionError("ABN AMRO payment token response missing access_token")
+            raise ConnectionError(
+                "ABN AMRO payment token response missing access_token"
+            )
         return str(token)
 
     @staticmethod
@@ -635,7 +628,7 @@ class ABNAmroConnector(InternationalConnector):
             f"<DbtrAgt><FinInstnId><BIC>{_xml_escape((request.sender_bic or 'ABNANL2A')[:8])}</BIC></FinInstnId></DbtrAgt>"
             "<CdtTrfTxInf>"
             f"<PmtId><EndToEndId>{_xml_escape(e2e)}</EndToEndId></PmtId>"
-            f"<Amt><InstdAmt Ccy=\"{ccy}\">{amount}</InstdAmt></Amt>"
+            f'<Amt><InstdAmt Ccy="{ccy}">{amount}</InstdAmt></Amt>'
             f"<CdtrAgt><FinInstnId><BIC>{_xml_escape((request.beneficiary_bic or 'ABNANL2A')[:8])}</BIC></FinInstnId></CdtrAgt>"
             f"<Cdtr><Nm>{_xml_escape(request.beneficiary_name or '')}</Nm></Cdtr>"
             f"<CdtrAcct><Id><IBAN>{_xml_escape(request.beneficiary_account or '')}</IBAN></Id></CdtrAcct>"
@@ -689,7 +682,10 @@ class ABNAmroConnector(InternationalConnector):
         rid = str(uuid.uuid4())
         result = self._http_post(
             f"{base}/customer-api/payments",
-            {"fileName": f"{request.kore_id or 'payment'}.xml.gz", "fileData": file_data},
+            {
+                "fileName": f"{request.kore_id or 'payment'}.xml.gz",
+                "fileData": file_data,
+            },
             token=token,
             extra_headers={"API-Key": _env("ABNAMRO_API_KEY"), "X-Request-Id": rid},
             timeout=20,
@@ -711,7 +707,11 @@ class ABNAmroConnector(InternationalConnector):
                 rail_type=self._rail_type,
             )
         try:
-            body = json.loads(result["body"]) if isinstance(result.get("body"), str) else result.get("body") or {}
+            body = (
+                json.loads(result["body"])
+                if isinstance(result.get("body"), str)
+                else result.get("body") or {}
+            )
         except json.JSONDecodeError:
             body = {}
         payment_id = str(body.get("paymentId") or "")
@@ -756,9 +756,7 @@ class ABNAmroConnector(InternationalConnector):
 
         try:
             client = self._ebics()
-            btf = self._btf_for(
-                client, "pain.001", self._ebics_cfg.pmt_btf_override
-            )
+            btf = self._btf_for(client, "pain.001", self._ebics_cfg.pmt_btf_override)
             order_data = _build_pain001(request)
             tx_id = client.upload(btf, order_data)
         except Exception as exc:  # noqa: BLE001 — honest failure, no fallback

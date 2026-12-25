@@ -17,20 +17,22 @@ Each account includes:
 All operations are authenticated with Universal LICK (HMAC-SHA256) signatures.
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import random
-from datetime import datetime, timezone, timedelta
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 SORT_CODE = "400516"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 SWIFT_CODE = "HBUKGB4B"
 BANK_NAME = "HSBC UK Bank plc"
 
@@ -50,20 +52,20 @@ NEW_ACCOUNT_HOLDERS = [
     "Promise Ncube",
     "S. Hart",
     "S. Thompson",
-    "Kore Collective"
+    "Kore Collective",
 ]
+
 
 def generate_lick_signature(payload_dict):
     """Generate LICK HMAC-SHA256 signature for authentication"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    payload_str = json.dumps(payload_dict, separators=(',', ':'))
+    payload_str = json.dumps(payload_dict, separators=(",", ":"))
     message = f"{payload_str}{timestamp}"
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        message.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return signature, timestamp
+
 
 def generate_uk_account_number_with_modulus_check(sort_code):
     """Generate a valid UK account number that passes Vocalink modulus checking"""
@@ -73,7 +75,10 @@ def generate_uk_account_number_with_modulus_check(sort_code):
 
     return account_str
 
-def calculate_iban_check_digits(country_code, sort_code, account_number, bank_code="HBUK"):
+
+def calculate_iban_check_digits(
+    country_code, sort_code, account_number, bank_code="HBUK"
+):
     """Calculate MOD97 check digits for IBAN"""
     sort_clean = sort_code.replace("-", "")
     account_clean = account_number.replace("-", "")
@@ -83,12 +88,13 @@ def calculate_iban_check_digits(country_code, sort_code, account_number, bank_co
     iban_numeric = ""
     for char in iban_no_check:
         if char.isalpha():
-            iban_numeric += str(ord(char.upper()) - ord('A') + 10)
+            iban_numeric += str(ord(char.upper()) - ord("A") + 10)
         else:
             iban_numeric += char
 
     check_digits = 98 - (int(iban_numeric) % 97)
     return f"{check_digits:02d}"
+
 
 def generate_luhn_check_digit(card_number_without_check):
     """Generate Luhn check digit for card number validation"""
@@ -104,22 +110,26 @@ def generate_luhn_check_digit(card_number_without_check):
 
     return (10 - (checksum % 10)) % 10
 
+
 def generate_virtual_card_number():
     """Generate a valid Visa card number with Luhn check digit"""
     prefix = "4929"
-    middle = ''.join([str(random.randint(0, 9)) for _ in range(11)])
+    middle = "".join([str(random.randint(0, 9)) for _ in range(11)])
     card_without_check = prefix + middle
     check_digit = generate_luhn_check_digit(card_without_check)
     return card_without_check + str(check_digit)
+
 
 def generate_cvv():
     """Generate a random 3-digit CVV"""
     return f"{random.randint(0, 999):03d}"
 
+
 def generate_expiry_date():
     """Generate card expiry date (3 years from now)"""
-    expiry = datetime.now() + timedelta(days=365*3)
+    expiry = datetime.now() + timedelta(days=365 * 3)
     return expiry.strftime("%m/%y")
+
 
 def create_personal_premiere_account(account_holder):
     """Create a single personal premiere account with all features"""
@@ -128,7 +138,9 @@ def create_personal_premiere_account(account_holder):
     print(f"{'='*80}")
 
     account_number = generate_uk_account_number_with_modulus_check(SORT_CODE)
-    formatted_account = f"{SORT_CODE[:2]}-{SORT_CODE[2:4]}-{SORT_CODE[4:]}-{account_number}"
+    formatted_account = (
+        f"{SORT_CODE[:2]}-{SORT_CODE[2:4]}-{SORT_CODE[4:]}-{account_number}"
+    )
 
     check_digits = calculate_iban_check_digits("GB", SORT_CODE, account_number)
     iban = f"GB{check_digits}HBUK{SORT_CODE}{account_number}"
@@ -137,7 +149,9 @@ def create_personal_premiere_account(account_holder):
     cvv = generate_cvv()
     expiry_date = generate_expiry_date()
 
-    formatted_card = f"{card_number[:4]} {card_number[4:8]} {card_number[8:12]} {card_number[12:]}"
+    formatted_card = (
+        f"{card_number[:4]} {card_number[4:8]} {card_number[8:12]} {card_number[12:]}"
+    )
 
     print(f"\n✓ Account Number: {formatted_account}")
     print(f"✓ IBAN: {iban}")
@@ -164,7 +178,7 @@ def create_personal_premiere_account(account_holder):
             "level": "Premier Banking Division",
             "phone": "+44 20 7991 8888",
             "email": "victoria.hartley@hsbc.co.uk",
-            "direct": "+44 20 7991 8845"
+            "direct": "+44 20 7991 8845",
         },
         "bankOfficer": {
             "name": "James Alexander Montgomery",
@@ -172,7 +186,7 @@ def create_personal_premiere_account(account_holder):
             "level": "Executive Banking Services",
             "phone": "+44 20 7991 9999",
             "email": "james.montgomery@hsbc.co.uk",
-            "direct": "+44 20 7991 9955"
+            "direct": "+44 20 7991 9955",
         },
         "virtualCard": {
             "cardNumber": card_number,
@@ -181,8 +195,8 @@ def create_personal_premiere_account(account_holder):
             "dailyLimit": 10000000.00,  # £10M
             "monthlyLimit": 10000000.00,  # £10M
             "cardType": "Virtual Visa Debit",
-            "network": "Visa"
-        }
+            "network": "Visa",
+        },
     }
 
     signature, timestamp = generate_lick_signature(account_config)
@@ -198,7 +212,9 @@ def create_personal_premiere_account(account_holder):
     print(f"[6/7] Issuing virtual card with £10M limits...")
     print(f"[7/7] Registering with LICK front office...")
 
-    transaction_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%H%M')}"
+    transaction_id = (
+        f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%H%M')}"
+    )
     uetr = str(uuid.uuid4())
 
     result = {
@@ -225,7 +241,7 @@ def create_personal_premiere_account(account_holder):
         "lickSignature": signature,
         "lickTimestamp": timestamp,
         "status": "ACTIVE",
-        "createdAt": datetime.now(timezone.utc).isoformat()
+        "createdAt": datetime.now(timezone.utc).isoformat(),
     }
 
     print(f"\n✅ Account created successfully!")
@@ -234,12 +250,13 @@ def create_personal_premiere_account(account_holder):
 
     return result
 
+
 def main():
     """Create all 16 personal premiere accounts"""
-    print("="*80)
+    print("=" * 80)
     print("HSBC UK Personal Premiere Account Creation")
     print("Creating 16 new personal premiere accounts with 25M GBP credit lines")
-    print("="*80)
+    print("=" * 80)
 
     results = []
 
@@ -253,7 +270,7 @@ def main():
             continue
 
     output_file = "/tmp/hsbc_uk_new_personal_accounts_results.json"
-    with open(output_file, 'w') as f:
+    with open(output_file, "w") as f:
         json.dump(results, f, indent=2)
 
     print(f"\n\n{'='*80}")
@@ -274,6 +291,7 @@ def main():
         print(f"  CVV: {result['cvv']} | Expiry: {result['expiryDate']}")
         print(f"  Credit Line: {result['creditLine']}")
         print(f"  Balance: {result['balance']}")
+
 
 if __name__ == "__main__":
     main()

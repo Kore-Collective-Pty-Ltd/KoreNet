@@ -171,7 +171,9 @@ def korechain_anchor(data: str) -> str:
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def _post(path: str, payload: Dict[str, Any], correlation_id: str) -> Optional[Dict[str, Any]]:
+def _post(
+    path: str, payload: Dict[str, Any], correlation_id: str
+) -> Optional[Dict[str, Any]]:
     """POST to the KoreNet API. Returns the JSON body on success, else None."""
     try:
         resp = requests.post(
@@ -189,7 +191,9 @@ def _post(path: str, payload: Dict[str, Any], correlation_id: str) -> Optional[D
 
 
 # ── Vault operations ──────────────────────────────────────────────────────────
-def _custody_payload(vault_id: str, amount: int, currency: str, purpose: str) -> Dict[str, Any]:
+def _custody_payload(
+    vault_id: str, amount: int, currency: str, purpose: str
+) -> Dict[str, Any]:
     """Full custody/pairing detail block (carried on pair-and-initialize + artifacts)."""
     return {
         "vaultId": vault_id,
@@ -219,7 +223,9 @@ def _custody_payload(vault_id: str, amount: int, currency: str, purpose: str) ->
     }
 
 
-def _create_vault(vault_id: str, amount: int, currency: str, purpose: str, cid: str) -> Dict[str, Any]:
+def _create_vault(
+    vault_id: str, amount: int, currency: str, purpose: str, cid: str
+) -> Dict[str, Any]:
     """Create a vault via /api/v1/vault-manager/create (VaultCreateRequest schema)."""
     logger.info("Creating %s — %s %s …", vault_id, currency, f"{amount:,}")
     create_payload = {
@@ -255,7 +261,9 @@ def create_usd7t_vault(cid: str) -> Dict[str, Any]:
 
 def create_nostro_vault(cid: str) -> Dict[str, Any]:
     """Create the KUSDv2 7T nostro vault — held settlement-ready."""
-    return _create_vault(NOSTRO_VAULT_ID, NOSTRO_VAULT_AMOUNT, "KUSDV2", NOSTRO_PURPOSE, cid)
+    return _create_vault(
+        NOSTRO_VAULT_ID, NOSTRO_VAULT_AMOUNT, "KUSDV2", NOSTRO_PURPOSE, cid
+    )
 
 
 def pair_and_initialise(cid: str, vault_ids: list) -> Dict[str, Any]:
@@ -269,7 +277,9 @@ def pair_and_initialise(cid: str, vault_ids: list) -> Dict[str, Any]:
         "vaults": [
             _custody_payload(USD_VAULT_ID, USD_VAULT_AMOUNT, "USD", USD_VAULT_PURPOSE),
             _custody_payload(USD7T_VAULT_ID, USD7T_VAULT_AMOUNT, "USD", USD7T_PURPOSE),
-            _custody_payload(NOSTRO_VAULT_ID, NOSTRO_VAULT_AMOUNT, "KUSDV2", NOSTRO_PURPOSE),
+            _custody_payload(
+                NOSTRO_VAULT_ID, NOSTRO_VAULT_AMOUNT, "KUSDV2", NOSTRO_PURPOSE
+            ),
         ],
         "pairedEscrowAccount": PNC_ESCROW,
         "custodian": CUSTODIAN,
@@ -285,7 +295,10 @@ def pair_and_initialise(cid: str, vault_ids: list) -> Dict[str, Any]:
     result = _post(ROUTE_PAIR_INIT, payload, cid)
     if result:
         result["api"] = True
-    return {"request": payload, "response": result or {"initialised": "LOCAL", "api": False}}
+    return {
+        "request": payload,
+        "response": result or {"initialised": "LOCAL", "api": False},
+    }
 
 
 def sync_vaults(cid: str, vault_ids: list) -> Dict[str, Any]:
@@ -383,7 +396,9 @@ def generate_certificate(results: Dict[str, Any], out_dir: Path) -> Path:
     story.append(PageBreak())
     story.append(Paragraph("PNC BANK ESCROW / CUSTODY PAIRING", _heading("")))
     story.append(
-        _table([[k + ":", str(v)] for k, v in PNC_ESCROW.items()], [2.2 * inch, 4 * inch])
+        _table(
+            [[k + ":", str(v)] for k, v in PNC_ESCROW.items()], [2.2 * inch, 4 * inch]
+        )
     )
     story.append(Spacer(1, 0.2 * inch))
     story.append(
@@ -450,8 +465,12 @@ def main() -> int:
     print("\n=== SUMMARY ===")
     print(json.dumps({k: results[k] for k in ("correlationId", "createdAt")}, indent=2))
     for v in results["vaults"]:
-        print(f"  {v['vaultId']}: {v['currency']} {v['amount']:,.0f} — {v['status']} (api={v['api']})")
-    print(f"  Pair+init api: {bool(pair['response'].get('api'))} | Sync api: {bool(sync['response'].get('api'))}")
+        print(
+            f"  {v['vaultId']}: {v['currency']} {v['amount']:,.0f} — {v['status']} (api={v['api']})"
+        )
+    print(
+        f"  Pair+init api: {bool(pair['response'].get('api'))} | Sync api: {bool(sync['response'].get('api'))}"
+    )
     print(f"  Artifacts: {out_dir}")
     print(f"  Certificate: {pdf_path}")
     return 0

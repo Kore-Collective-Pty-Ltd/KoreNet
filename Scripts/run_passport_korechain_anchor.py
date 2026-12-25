@@ -40,7 +40,9 @@ from korenet_lick_client import (  # noqa: E402
 load_dotenv(REPO)
 
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
-LICK_HEALTH_BASE = os.getenv("KORENET_LICK_HEALTH_BASE", "https://lick.korenet.cloud").rstrip("/")
+LICK_HEALTH_BASE = os.getenv(
+    "KORENET_LICK_HEALTH_BASE", "https://lick.korenet.cloud"
+).rstrip("/")
 VAULT_CORRIDOR = os.getenv("PAYROLL_CORRIDOR_VAULT_ID", "STANDBANK_ZAR_CORRIDOR")
 CORRIDOR_SWIFT = os.getenv("PAYROLL_CORRIDOR_SWIFT", "SBZAZAJJ")
 CORRIDOR_ACCOUNT = os.getenv("PAYROLL_CORRIDOR_ACCOUNT", "421058796")
@@ -205,12 +207,20 @@ def run(
             result["failures"].append("LICK_KEY_UNAVAILABLE")
             result["lickKeySource"] = "missing"
     else:
-        env_set = any(os.getenv(k) for k in ("KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"))
-        result["lickKeySource"] = "not_required" if not use_lick else ("env" if env_set else "missing")
+        env_set = any(
+            os.getenv(k) for k in ("KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY")
+        )
+        result["lickKeySource"] = (
+            "not_required" if not use_lick else ("env" if env_set else "missing")
+        )
 
     result["lickVerification"] = verify_lick(prod_key if use_lick else None)
     if verify_only:
-        result["status"] = "VERIFIED" if result["lickVerification"].get("verified") else "LICK_VERIFY_FAILED"
+        result["status"] = (
+            "VERIFIED"
+            if result["lickVerification"].get("verified")
+            else "LICK_VERIFY_FAILED"
+        )
         result["completedAtUtc"] = _utc_now()
         return result
 
@@ -233,9 +243,7 @@ def run(
     if passport.get("ok"):
         pb = passport.get("body") or {}
         result["passportRef"] = (
-            pb.get("passportRef")
-            or pb.get("passportId")
-            or pb.get("PassportId")
+            pb.get("passportRef") or pb.get("passportId") or pb.get("PassportId")
         )
         result["auditPassportTier"] = pb.get("tier") or pb.get("auditPassportTier")
         result["passportExpiry"] = pb.get("expiresAt") or pb.get("expiry")
@@ -271,7 +279,9 @@ def run(
                 "purpose": "korechain_anchor_seed",
             },
         }
-        settlement = _post("/api/settlement/create", headers, settlement_body, sign_lick=False)
+        settlement = _post(
+            "/api/settlement/create", headers, settlement_body, sign_lick=False
+        )
         result["steps"]["settlementSeed"] = settlement
         if settlement.get("ok"):
             sb = settlement.get("body") or {}
@@ -327,7 +337,11 @@ def run(
     result["status"] = (
         "COMPLETED"
         if not critical
-        else ("PARTIAL" if result.get("passportRef") or result.get("korechainAnchor") else "FAILED")
+        else (
+            "PARTIAL"
+            if result.get("passportRef") or result.get("korechainAnchor")
+            else "FAILED"
+        )
     )
     result["completedAtUtc"] = _utc_now()
 
@@ -365,10 +379,16 @@ def run(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit passport + KoreChain anchor (LICK-aligned)")
+    parser = argparse.ArgumentParser(
+        description="Audit passport + KoreChain anchor (LICK-aligned)"
+    )
     parser.add_argument("--correlation-id", default="")
-    parser.add_argument("--card-id", default=os.getenv("EPR_CARD_ID", "CARD-202605210123364777"))
-    parser.add_argument("--use-lick", action="store_true", help="Sign with production-matched LICK key")
+    parser.add_argument(
+        "--card-id", default=os.getenv("EPR_CARD_ID", "CARD-202605210123364777")
+    )
+    parser.add_argument(
+        "--use-lick", action="store_true", help="Sign with production-matched LICK key"
+    )
     parser.add_argument("--verify-lick-only", action="store_true")
     args = parser.parse_args()
     cid = _correlation_id(args.correlation_id or None)

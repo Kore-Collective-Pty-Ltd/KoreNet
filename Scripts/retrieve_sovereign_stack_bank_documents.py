@@ -100,9 +100,13 @@ def _summarize_side(side_key: str, unified: Dict[str, Any]) -> List[Dict[str, st
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sovereign stack bank document retrieval")
+    parser = argparse.ArgumentParser(
+        description="Sovereign stack bank document retrieval"
+    )
     parser.add_argument("--kore-id", default=TXN_KORE_ID)
-    parser.add_argument("--uetr", default="", help="UETR (dashed or hex); generated if omitted")
+    parser.add_argument(
+        "--uetr", default="", help="UETR (dashed or hex); generated if omitted"
+    )
     parser.add_argument("--amount", type=float, default=TXN_AMOUNT_EUR)
     parser.add_argument("--currency", default=TXN_CURRENCY)
     parser.add_argument("--sender-bic", default=FNB_ORDERING_BIC)
@@ -155,7 +159,9 @@ def main() -> int:
         print(json.dumps({"success": False, "error": str(exc)}, indent=2))
         return 2
 
-    checklist = _summarize_side("senderBank", unified) + _summarize_side("receiverBank", unified)
+    checklist = _summarize_side("senderBank", unified) + _summarize_side(
+        "receiverBank", unified
+    )
     missing = [r for r in checklist if r["status"] != "OK"]
 
     out = {
@@ -172,7 +178,9 @@ def main() -> int:
         "missing_count": len(missing),
         "retrieved_at_utc": _utc_now(),
     }
-    (pack_dir / "retrieval_summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    (pack_dir / "retrieval_summary.json").write_text(
+        json.dumps(out, indent=2), encoding="utf-8"
+    )
     print(json.dumps(out, indent=2))
     return 0 if not missing else 3
 

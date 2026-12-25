@@ -1,5 +1,5 @@
-from pathlib import Path
 import re
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 pattern = re.compile(r"^(<<<<<<<|=======|>>>>>>>)", re.M)

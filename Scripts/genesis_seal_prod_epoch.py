@@ -18,31 +18,59 @@ Monitors 6 critical signals:
 6. Audit Artifact Emission - Proof packs generating continuously with hashes persisted
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 GENESIS_MODE = "EXECUTE_WITH_HUMAN_GATE"
 EPOCH_VERSION = "7.7.7"
 
+
 class GenesisSealOrchestrator:
     """Orchestrates the Genesis seal for production epoch."""
 
     def __init__(self):
-        self.epoch_id = f"GENESIS-EPOCH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        self.epoch_id = (
+            f"GENESIS-EPOCH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
         self.seal_hash = None
         self.signals = {
-            "ledger_progression": {"status": "PENDING", "core_ledger": "PENDING", "kore_ledger": "SYNCED"},
-            "no_duplication": {"status": "VERIFIED", "duplicate_kore_ids": 0, "duplicate_uetrs": 0},
-            "bank_acks": {"status": "MONITORING", "ops_ack_count": 0, "swift_ack_count": 0},
-            "error_buckets": {"status": "CLEAR", "compliance_blocked": 0, "schema_reject": 0, "beneficiary_unmapped": 0},
-            "human_gates": {"status": "ARMED", "tier_a_pending": 0, "tier_a_acknowledged": 0},
-            "audit_artifacts": {"status": "EMITTING", "proof_packs_generated": 0, "hashes_persisted": 0}
+            "ledger_progression": {
+                "status": "PENDING",
+                "core_ledger": "PENDING",
+                "kore_ledger": "SYNCED",
+            },
+            "no_duplication": {
+                "status": "VERIFIED",
+                "duplicate_kore_ids": 0,
+                "duplicate_uetrs": 0,
+            },
+            "bank_acks": {
+                "status": "MONITORING",
+                "ops_ack_count": 0,
+                "swift_ack_count": 0,
+            },
+            "error_buckets": {
+                "status": "CLEAR",
+                "compliance_blocked": 0,
+                "schema_reject": 0,
+                "beneficiary_unmapped": 0,
+            },
+            "human_gates": {
+                "status": "ARMED",
+                "tier_a_pending": 0,
+                "tier_a_acknowledged": 0,
+            },
+            "audit_artifacts": {
+                "status": "EMITTING",
+                "proof_packs_generated": 0,
+                "hashes_persisted": 0,
+            },
         }
 
     def verify_system_states(self) -> Dict[str, Any]:
@@ -56,19 +84,19 @@ class GenesisSealOrchestrator:
                 "status": "ARMED",
                 "tier_access_control": True,
                 "tier_c_b_auto": True,
-                "tier_a_human_ack": True
+                "tier_a_human_ack": True,
             },
             "krpt": {
                 "status": "LISTENING",
                 "firing_independently": False,
-                "passive_monitoring": True
+                "passive_monitoring": True,
             },
             "lick": {
                 "status": "VALIDATION_ONLY",
                 "dissolve_paths_enabled": False,
                 "wipe_paths_enabled": False,
-                "authentication_verification": True
-            }
+                "authentication_verification": True,
+            },
         }
 
         print(f"\nSentinel Status: {states['sentinel']['status']}")
@@ -103,8 +131,8 @@ class GenesisSealOrchestrator:
                 "preserve_refs": True,
                 "ops_notify": True,
                 "idempotency_required": True,
-                "human_ack_required": True
-            }
+                "human_ack_required": True,
+            },
         }
 
         print(f"\nEpoch ID: {epoch_data['epoch_id']}")
@@ -134,7 +162,14 @@ class GenesisSealOrchestrator:
         all_green = True
         for signal_name, signal_data in self.signals.items():
             status = signal_data["status"]
-            is_green = status in ["VERIFIED", "CLEAR", "ARMED", "EMITTING", "MONITORING", "PROGRESSING"]
+            is_green = status in [
+                "VERIFIED",
+                "CLEAR",
+                "ARMED",
+                "EMITTING",
+                "MONITORING",
+                "PROGRESSING",
+            ]
             indicator = "[GREEN]" if is_green else "[RED]"
             print(f"\n{indicator} {signal_name.upper()}: {status}")
             for key, value in signal_data.items():
@@ -157,7 +192,7 @@ class GenesisSealOrchestrator:
             "sealed_at": datetime.now(timezone.utc).isoformat(),
             "signals": self.signals,
             "genesis_mode": GENESIS_MODE,
-            "version": EPOCH_VERSION
+            "version": EPOCH_VERSION,
         }
 
         seal_json = json.dumps(seal_data, sort_keys=True)
@@ -173,8 +208,8 @@ class GenesisSealOrchestrator:
             "audit_trail": {
                 "hash_algorithm": "SHA256",
                 "immutable_log": True,
-                "storage": ["koreledger", "blob_storage"]
-            }
+                "storage": ["koreledger", "blob_storage"],
+            },
         }
 
         print(f"\nEpoch ID: {seal_result['epoch_id']}")
@@ -219,7 +254,7 @@ class GenesisSealOrchestrator:
                 "seal_hash": self.seal_hash,
                 "states": states,
                 "signals": signal_status,
-                "seal": seal_result
+                "seal": seal_result,
             }
         else:
             print("\n" + "=" * 60)
@@ -230,7 +265,7 @@ class GenesisSealOrchestrator:
                 "success": False,
                 "epoch_id": self.epoch_id,
                 "reason": "Not all signals are green",
-                "signals": signal_status
+                "signals": signal_status,
             }
 
 
@@ -240,8 +275,10 @@ def main():
     result = orchestrator.execute()
 
     # Save result to file
-    output_file = f"genesis_seal_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(output_file, 'w') as f:
+    output_file = (
+        f"genesis_seal_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(output_file, "w") as f:
         json.dump(result, f, indent=2, default=str)
 
     print(f"\nResult saved to: {output_file}")

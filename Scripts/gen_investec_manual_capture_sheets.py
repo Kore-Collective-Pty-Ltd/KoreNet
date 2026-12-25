@@ -1,4 +1,5 @@
 """Generate the Investec manual capture sheets PDF (4 payments)."""
+
 import textwrap
 from datetime import datetime, timezone
 
@@ -96,21 +97,39 @@ def header(cv, title):
     cv.setFont("Helvetica-Bold", 15)
     cv.drawString(18 * mm, H - 13 * mm, "KORE COLLECTIVE (PTY) LTD")
     cv.setFont("Helvetica", 9)
-    cv.drawString(18 * mm, H - 19 * mm, "Manual Bank Capture Instruction Sheet - Investec Online Banking")
+    cv.drawString(
+        18 * mm,
+        H - 19 * mm,
+        "Manual Bank Capture Instruction Sheet - Investec Online Banking",
+    )
     cv.setFillColor(GOLD)
     cv.setFont("Helvetica-Bold", 8.5)
     cv.drawString(18 * mm, H - 24 * mm, title)
     cv.setFillColor(GREY)
     cv.setFont("Helvetica", 7.5)
-    cv.drawRightString(W - 18 * mm, H - 13 * mm, f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
-    cv.drawRightString(W - 18 * mm, H - 18 * mm, "CONTROLLED DOCUMENT - execute exactly as written")
+    cv.drawRightString(
+        W - 18 * mm,
+        H - 13 * mm,
+        f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+    )
+    cv.drawRightString(
+        W - 18 * mm, H - 18 * mm, "CONTROLLED DOCUMENT - execute exactly as written"
+    )
 
 
 def footer(cv):
     cv.setFillColor(GREY)
     cv.setFont("Helvetica", 7)
-    cv.drawString(18 * mm, 12 * mm, "Kore Collective (Pty) Ltd - 70 Kruger St, President Park AH, Midrand, 1685 - bryan@korecollective.co.za")
-    cv.drawRightString(W - 18 * mm, 12 * mm, "After capture: record bank confirmation number on this sheet and return to Treasury Ops")
+    cv.drawString(
+        18 * mm,
+        12 * mm,
+        "Kore Collective (Pty) Ltd - 70 Kruger St, President Park AH, Midrand, 1685 - bryan@korecollective.co.za",
+    )
+    cv.drawRightString(
+        W - 18 * mm,
+        12 * mm,
+        "After capture: record bank confirmation number on this sheet and return to Treasury Ops",
+    )
 
 
 # ---- cover page ----
@@ -148,7 +167,9 @@ for ln in lines:
 y -= 4 * mm
 c.setFillColor(RED)
 c.setFont("Helvetica-Bold", 9.5)
-c.drawString(18 * mm, y, "Total value of this pack: R 3,621,568,968.85 across four payments.")
+c.drawString(
+    18 * mm, y, "Total value of this pack: R 3,621,568,968.85 across four payments."
+)
 footer(c)
 c.showPage()
 
@@ -203,11 +224,23 @@ for p in payments:
     c.rect(16 * mm, y - 22 * mm, W - 32 * mm, 22 * mm, fill=0, stroke=1)
     c.setFillColor(NAVY)
     c.setFont("Helvetica-Bold", 8.5)
-    c.drawString(18 * mm, y - 6 * mm, "BANK CONFIRMATION / PAYMENT REFERENCE (write after capture):")
+    c.drawString(
+        18 * mm,
+        y - 6 * mm,
+        "BANK CONFIRMATION / PAYMENT REFERENCE (write after capture):",
+    )
     c.setFillColor(GREY)
     c.setFont("Helvetica", 8)
-    c.drawString(18 * mm, y - 12 * mm, "Reference no: ____________________________    Date/time: ____________________")
-    c.drawString(18 * mm, y - 18 * mm, "Captured by (name): ______________________    Bank status: RELEASED / PENDING / REJECTED")
+    c.drawString(
+        18 * mm,
+        y - 12 * mm,
+        "Reference no: ____________________________    Date/time: ____________________",
+    )
+    c.drawString(
+        18 * mm,
+        y - 18 * mm,
+        "Captured by (name): ______________________    Bank status: RELEASED / PENDING / REJECTED",
+    )
     footer(c)
     c.showPage()
 

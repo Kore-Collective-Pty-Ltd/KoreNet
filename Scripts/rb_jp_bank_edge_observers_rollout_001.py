@@ -33,8 +33,8 @@ import os
 import re
 import subprocess
 import sys
-import time
 import tempfile
+import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
@@ -68,6 +68,8 @@ def deployment_names(bank: str) -> tuple[str, str, str, str]:
     """fullname = <release>-korenet-edge; sub-charts append their suffix."""
     base = f"{release_name(bank)}-korenet-edge"
     return base, f"{base}-bank-server", f"{base}-bank-agent", f"{base}-gateway"
+
+
 IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-edge@sha256:[a-f0-9]{64}$")
 BANK_SERVER_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/mcp/bank@sha256:[a-f0-9]{64}$"
@@ -256,9 +258,7 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
 
     # Executor environments run under Workload Identity (AZURE_CLIENT_ID set);
     # interactive operator runs fall back to the signed-in Azure CLI session.
-    login_mode = (
-        "workloadidentity" if os.environ.get("AZURE_CLIENT_ID") else "azurecli"
-    )
+    login_mode = "workloadidentity" if os.environ.get("AZURE_CLIENT_ID") else "azurecli"
     conversion = run(
         [
             "kubelogin",
@@ -541,9 +541,7 @@ def validate_parameters(
                 f"{bank} bankServerWorkloadIdentityClientId is not a GUID"
             )
         if PLACEHOLDER_RE.search(values["licenseReference"]):
-            raise ValidationError(
-                f"{bank} regulator reference is not verified input"
-            )
+            raise ValidationError(f"{bank} regulator reference is not verified input")
         if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
         if PLACEHOLDER_RE.search(values["sqlUsername"]):

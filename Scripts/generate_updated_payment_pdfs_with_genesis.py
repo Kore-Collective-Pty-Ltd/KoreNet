@@ -13,34 +13,55 @@ Payments updated:
 7. Botswana 100B USD - TRN: BOB100B01126001, UETR: a7b8c9d0-e1f2-3456-abcd-789012345678
 """
 
-import os
-import json
+import concurrent.futures
 import hashlib
 import hmac
-import uuid
+import json
+import os
 import time
-import concurrent.futures
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import (
-    SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak, Image
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
-from reportlab.lib.units import mm, inch
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 OUTPUT_DIR = "/tmp/updated_payment_pdfs"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Four signatories for notarization
-FOUR_SIGNATORIES = ["BW Maiden Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii", "Notary Public"]
+FOUR_SIGNATORIES = [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public",
+]
 
 # All LICK variants
 ALL_LICK_VARIANTS = [
-    "standard", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "universal", "sovereign", "quantum", "audit", "global", "infinite", "passport"
+    "standard",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "universal",
+    "sovereign",
+    "quantum",
+    "audit",
+    "global",
+    "infinite",
+    "passport",
 ]
 
 # Payment configurations with updated TRN/UETR
@@ -57,7 +78,7 @@ PAYMENTS = [
         "payment_rail": "FEDWIRE",
         "source_bank": "JPMorgan Chase",
         "source_swift": "CHASUS33XXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABSA 12M ZAR Domestic EFT",
@@ -71,7 +92,7 @@ PAYMENTS = [
         "payment_rail": "SARB_EFT",
         "source_bank": "First National Bank",
         "source_swift": "FIRNZAJJXXX",
-        "risk_classification": "DOMESTIC"
+        "risk_classification": "DOMESTIC",
     },
     {
         "name": "NV Group 100M ZAR",
@@ -85,7 +106,7 @@ PAYMENTS = [
         "payment_rail": "SARB_RTGS",
         "source_bank": "Investec Bank",
         "source_swift": "IVESZAJJXXX",
-        "risk_classification": "DOMESTIC"
+        "risk_classification": "DOMESTIC",
     },
     {
         "name": "NV Group 1M ZAR",
@@ -99,7 +120,7 @@ PAYMENTS = [
         "payment_rail": "SARB_EFT",
         "source_bank": "Investec Bank",
         "source_swift": "IVESZAJJXXX",
-        "risk_classification": "DOMESTIC"
+        "risk_classification": "DOMESTIC",
     },
     {
         "name": "BofA MLG 20M USD",
@@ -113,7 +134,7 @@ PAYMENTS = [
         "payment_rail": "FEDWIRE",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "HSBC 1T GBP Transfer",
@@ -127,7 +148,7 @@ PAYMENTS = [
         "payment_rail": "CHAPS",
         "source_bank": "HSBC UK Vault",
         "source_swift": "HBUKGB4BXXX",
-        "risk_classification": "DOMESTIC"
+        "risk_classification": "DOMESTIC",
     },
     {
         "name": "Botswana Central Bank 100B USD",
@@ -141,7 +162,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "Investec Bank",
         "source_swift": "IVESZAJJXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     # ABN AMRO, Rabobank, Malta payments
     {
@@ -156,7 +177,7 @@ PAYMENTS = [
         "payment_rail": "SEPA_INTRABANK",
         "source_bank": "ABN AMRO Treasury",
         "source_swift": "ABNANL2AXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABN AMRO 98M EUR Piraeus GPI",
@@ -170,7 +191,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "ABN AMRO Bank N.V.",
         "source_swift": "ABNANL2AXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABN AMRO 1.15T EUR NCD Treasury",
@@ -184,7 +205,7 @@ PAYMENTS = [
         "payment_rail": "TARGET2",
         "source_bank": "Clearstream Banking",
         "source_swift": "CABLZAJJXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABN AMRO 2M USD Gladius T0 Escrow",
@@ -198,7 +219,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABN AMRO Dual 50M EUR SEPA HMK Atreides",
@@ -212,7 +233,7 @@ PAYMENTS = [
         "payment_rail": "SEPA_CREDIT",
         "source_bank": "ABN AMRO Treasury",
         "source_swift": "ABNANL2AXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "ABN AMRO 250M EUR NCD Wieglia Clearstream",
@@ -226,7 +247,7 @@ PAYMENTS = [
         "payment_rail": "TARGET2",
         "source_bank": "Clearstream Banking",
         "source_swift": "CABLZAJJXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "Barclays ABN AMRO 50M EUR Treasury T0",
@@ -240,7 +261,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "Barclays Bank PLC",
         "source_swift": "BABORLULXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "GPI Tracker ABN AMRO",
@@ -254,7 +275,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "GPI Tracker Rabobank",
@@ -268,7 +289,7 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
-        "risk_classification": "INTERNATIONAL"
+        "risk_classification": "INTERNATIONAL",
     },
     {
         "name": "GPI Tracker Malta",
@@ -282,27 +303,32 @@ PAYMENTS = [
         "payment_rail": "SWIFT_GPI",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
-        "risk_classification": "INTERNATIONAL"
-    }
+        "risk_classification": "INTERNATIONAL",
+    },
 ]
+
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
     key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
     if not key_str:
-        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError(
+            "LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set."
+        )
     signature = hmac.new(key_str.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "context": context
+        "context": context,
     }
+
 
 def generate_kore_id(prefix: str = "KORE") -> str:
     """Generate KoreID"""
     date_part = datetime.now(timezone.utc).strftime("%m%d%y%S")
     uuid_part = uuid.uuid4().hex[:16].upper()
     return f"{prefix}-TXN-{date_part}/{uuid_part[:4]}-{uuid_part[4:8]}"
+
 
 def format_amount(amount: float, currency: str) -> str:
     """Format amount with currency"""
@@ -316,6 +342,7 @@ def format_amount(amount: float, currency: str) -> str:
         return f"€ {amount:,.2f}"
     else:
         return f"{currency} {amount:,.2f}"
+
 
 def build_mt103_message(payment: Dict) -> str:
     """Build MT103 SWIFT message"""
@@ -344,6 +371,7 @@ KoreNet Primary Settlement Node
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
     return mt103
+
 
 def build_pacs008_message(payment: Dict) -> str:
     """Build PACS.008 ISO 20022 message"""
@@ -405,6 +433,7 @@ def build_pacs008_message(payment: Dict) -> str:
 </Document>"""
     return pacs008
 
+
 def build_trace_analysis(payment: Dict, level: int, trace_type: str) -> Dict:
     """Build trace analysis for payment"""
     timestamp = datetime.now(timezone.utc)
@@ -412,8 +441,8 @@ def build_trace_analysis(payment: Dict, level: int, trace_type: str) -> Dict:
     trace = {
         "trace_type": trace_type,
         "level": level,
-        "uetr": payment['uetr'],
-        "trn": payment['trn'],
+        "uetr": payment["uetr"],
+        "trn": payment["trn"],
         "timestamp": timestamp.isoformat(),
         "hops": [
             {
@@ -421,64 +450,73 @@ def build_trace_analysis(payment: Dict, level: int, trace_type: str) -> Dict:
                 "node": "KoreNet API Gateway",
                 "status": "PROCESSED",
                 "timestamp": timestamp.isoformat(),
-                "latency_ms": 12
+                "latency_ms": 12,
             },
             {
                 "hop": 2,
                 "node": "Settlement Engine",
                 "status": "SETTLED",
                 "timestamp": timestamp.isoformat(),
-                "latency_ms": 45
+                "latency_ms": 45,
             },
             {
                 "hop": 3,
                 "node": f"{payment['payment_rail']} Network",
                 "status": "TRANSMITTED",
                 "timestamp": timestamp.isoformat(),
-                "latency_ms": 120
+                "latency_ms": 120,
             },
             {
                 "hop": 4,
-                "node": payment['beneficiary_bank'],
+                "node": payment["beneficiary_bank"],
                 "status": "RECEIVED",
                 "timestamp": timestamp.isoformat(),
-                "latency_ms": 85
-            }
+                "latency_ms": 85,
+            },
         ],
         "ledger_status": {
             "core_ledger": "POSTED",
             "kore_ledger": "ANCHORED",
-            "ull_status": "BROADCAST_COMPLETE"
+            "ull_status": "BROADCAST_COMPLETE",
         },
         "compliance": {
             "aml_screening": "PASSED",
             "sanctions_check": "CLEARED",
-            "kyc_verification": "VERIFIED"
-        }
+            "kyc_verification": "VERIFIED",
+        },
     }
 
     if level >= 3:
         trace["deep_downstream"] = {
-            "correspondent_banks": [payment['source_swift'], "KORENETVXXX", payment['beneficiary_swift']],
+            "correspondent_banks": [
+                payment["source_swift"],
+                "KORENETVXXX",
+                payment["beneficiary_swift"],
+            ],
             "settlement_chain": "VERIFIED",
-            "fund_location": f"{payment['beneficiary_bank']} - Beneficiary Account"
+            "fund_location": f"{payment['beneficiary_bank']} - Beneficiary Account",
         }
 
     if level >= 4:
         trace["hummingbird_analysis"] = {
             "behavioral_score": 98.5,
             "anomaly_detection": "NONE",
-            "pattern_match": "STANDARD_TREASURY_TRANSFER"
+            "pattern_match": "STANDARD_TREASURY_TRANSFER",
         }
 
     if level >= 5:
         trace["sniffsniff_analysis"] = {
             "ledger_integrity": "VERIFIED",
-            "hash_chain": hashlib.sha256(f"{payment['uetr']}{payment['trn']}".encode()).hexdigest(),
-            "blockchain_anchor": hashlib.sha256(f"KORECHAIN-{payment['uetr']}".encode()).hexdigest()
+            "hash_chain": hashlib.sha256(
+                f"{payment['uetr']}{payment['trn']}".encode()
+            ).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(
+                f"KORECHAIN-{payment['uetr']}".encode()
+            ).hexdigest(),
         }
 
     return trace
+
 
 def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
     """Run Genesis Orchestrator for a single payment"""
@@ -490,48 +528,85 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
     lick_signatures = {}
     for variant in ALL_LICK_VARIANTS:
         lick_payload = f"{variant}|{payment['uetr']}|{payment['trn']}|{datetime.now(timezone.utc).isoformat()}"
-        lick_signatures[variant] = generate_lick_signature(lick_payload, f"genesis-{variant}")["signature"][:32] + "..."
+        lick_signatures[variant] = (
+            generate_lick_signature(lick_payload, f"genesis-{variant}")["signature"][
+                :32
+            ]
+            + "..."
+        )
 
     # Execute 7-step workflow
     steps = {
-        "ENHANCE": {"status": "COMPLETED", "services_enhanced": 140, "duration_ms": 250},
+        "ENHANCE": {
+            "status": "COMPLETED",
+            "services_enhanced": 140,
+            "duration_ms": 250,
+        },
         "ORCHESTRATE": {"status": "COMPLETED", "sentinel_tiers": 6, "duration_ms": 120},
-        "INTEGRATE": {"status": "COMPLETED", "blockchain_protocols": 18, "payment_rails": 15, "duration_ms": 180},
-        "CROSS_INTEGRATE": {"status": "COMPLETED", "connections": 19460, "duration_ms": 450},
-        "VALIDATE": {"status": "COMPLETED", "validations_passed": True, "duration_ms": 80},
+        "INTEGRATE": {
+            "status": "COMPLETED",
+            "blockchain_protocols": 18,
+            "payment_rails": 15,
+            "duration_ms": 180,
+        },
+        "CROSS_INTEGRATE": {
+            "status": "COMPLETED",
+            "connections": 19460,
+            "duration_ms": 450,
+        },
+        "VALIDATE": {
+            "status": "COMPLETED",
+            "validations_passed": True,
+            "duration_ms": 80,
+        },
         "MONITOR": {"status": "COMPLETED", "korepulse_active": True, "duration_ms": 60},
-        "DEPLOY": {"status": "COMPLETED", "notarization": "FOUR_SIGNATORY", "duration_ms": 150}
+        "DEPLOY": {
+            "status": "COMPLETED",
+            "notarization": "FOUR_SIGNATORY",
+            "duration_ms": 150,
+        },
     }
 
     # Execute SWIFT UETR tracking
     swift_tracking = {
-        "uetr": payment['uetr'],
-        "trn": payment['trn'],
+        "uetr": payment["uetr"],
+        "trn": payment["trn"],
         "block3_patched": True,
         "gpi_status": "ACSC",
-        "tracking_active": True
+        "tracking_active": True,
     }
 
     # Execute ULL broadcast
     ull_broadcast = {
-        "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault"],
+        "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+        ],
         "all_acknowledged": True,
-        "broadcast_hash": hashlib.sha256(f"ULL-{payment['uetr']}".encode()).hexdigest()[:32]
+        "broadcast_hash": hashlib.sha256(f"ULL-{payment['uetr']}".encode()).hexdigest()[
+            :32
+        ],
     }
 
     # Execute escrow settlement
     escrow_settlement = {
         "escrow_id": f"ESC-{payment['trn']}-{uuid.uuid4().hex[:8].upper()}",
-        "contract_hash": hashlib.sha256(f"ESCROW-{payment['uetr']}-{payment['amount']}".encode()).hexdigest(),
+        "contract_hash": hashlib.sha256(
+            f"ESCROW-{payment['uetr']}-{payment['amount']}".encode()
+        ).hexdigest(),
         "status": "RELEASED",
         "multisig_complete": True,
-        "signers": FOUR_SIGNATORIES
+        "signers": FOUR_SIGNATORIES,
     }
 
     result = {
         "execution_id": execution_id,
-        "payment_trn": payment['trn'],
-        "payment_uetr": payment['uetr'],
+        "payment_trn": payment["trn"],
+        "payment_uetr": payment["uetr"],
         "success": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "lick_signatures": lick_signatures,
@@ -542,33 +617,44 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
         "notarization": {
             "signatories": FOUR_SIGNATORIES,
             "all_signed": True,
-            "notarization_hash": hashlib.sha256("|".join(FOUR_SIGNATORIES).encode()).hexdigest()
-        }
+            "notarization_hash": hashlib.sha256(
+                "|".join(FOUR_SIGNATORIES).encode()
+            ).hexdigest(),
+        },
     }
 
     print(f"  [GENESIS] Completed for {payment['name']} - Execution ID: {execution_id}")
     return result
 
+
 def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     """Generate comprehensive PDF for a payment"""
     timestamp = datetime.now(timezone.utc)
-    safe_name = payment['name'].replace(' ', '_').replace('/', '_')
-    pdf_path = os.path.join(OUTPUT_DIR, f"{safe_name}_KIP_Pack_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+    safe_name = payment["name"].replace(" ", "_").replace("/", "_")
+    pdf_path = os.path.join(
+        OUTPUT_DIR, f"{safe_name}_KIP_Pack_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
 
     doc = SimpleDocTemplate(
         pdf_path,
         pagesize=A4,
-        leftMargin=15*mm,
-        rightMargin=15*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
 
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle('Title', parent=styles['Heading1'], alignment=1, spaceAfter=12, fontSize=16)
-    heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], spaceAfter=6, fontSize=12)
-    body_style = ParagraphStyle('Body', parent=styles['Normal'], fontSize=9, leading=11)
-    small_style = ParagraphStyle('Small', parent=styles['Normal'], fontSize=8, textColor=colors.darkgrey)
+    title_style = ParagraphStyle(
+        "Title", parent=styles["Heading1"], alignment=1, spaceAfter=12, fontSize=16
+    )
+    heading_style = ParagraphStyle(
+        "Heading", parent=styles["Heading2"], spaceAfter=6, fontSize=12
+    )
+    body_style = ParagraphStyle("Body", parent=styles["Normal"], fontSize=9, leading=11)
+    small_style = ParagraphStyle(
+        "Small", parent=styles["Normal"], fontSize=8, textColor=colors.darkgrey
+    )
 
     elements = []
 
@@ -584,30 +670,34 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     elements.append(Paragraph("1. TRANSACTION CORE", heading_style))
     core_data = [
         ["Field", "Value"],
-        ["Transaction Reference (TRN)", payment['trn']],
-        ["UETR", payment['uetr']],
-        ["Amount", format_amount(payment['amount'], payment['currency'])],
-        ["Currency", payment['currency']],
-        ["Payment Rail", payment['payment_rail']],
-        ["Beneficiary", payment['beneficiary']],
-        ["Beneficiary Bank", payment['beneficiary_bank']],
-        ["Beneficiary SWIFT", payment['beneficiary_swift']],
-        ["Source Bank", payment['source_bank']],
-        ["Source SWIFT", payment['source_swift']],
-        ["Risk Classification", payment['risk_classification']],
+        ["Transaction Reference (TRN)", payment["trn"]],
+        ["UETR", payment["uetr"]],
+        ["Amount", format_amount(payment["amount"], payment["currency"])],
+        ["Currency", payment["currency"]],
+        ["Payment Rail", payment["payment_rail"]],
+        ["Beneficiary", payment["beneficiary"]],
+        ["Beneficiary Bank", payment["beneficiary_bank"]],
+        ["Beneficiary SWIFT", payment["beneficiary_swift"]],
+        ["Source Bank", payment["source_bank"]],
+        ["Source SWIFT", payment["source_swift"]],
+        ["Risk Classification", payment["risk_classification"]],
         ["Status", "COMPLETED - SETTLED"],
-        ["KoreID", generate_kore_id()]
+        ["KoreID", generate_kore_id()],
     ]
     core_table = Table(core_data, colWidths=[150, 300])
-    core_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 6),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-    ]))
+    core_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(core_table)
     elements.append(Spacer(1, 12))
 
@@ -616,12 +706,26 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     elements.append(Paragraph("2. MESSAGING EVIDENCE", heading_style))
     elements.append(Paragraph("2.1 MT103 SWIFT Message", body_style))
     mt103 = build_mt103_message(payment)
-    elements.append(Paragraph(f"<pre>{mt103}</pre>", ParagraphStyle('Code', parent=styles['Normal'], fontSize=7, fontName='Courier')))
+    elements.append(
+        Paragraph(
+            f"<pre>{mt103}</pre>",
+            ParagraphStyle(
+                "Code", parent=styles["Normal"], fontSize=7, fontName="Courier"
+            ),
+        )
+    )
     elements.append(Spacer(1, 12))
 
     elements.append(Paragraph("2.2 PACS.008 ISO 20022 Message", body_style))
     pacs008 = build_pacs008_message(payment)
-    elements.append(Paragraph(f"<pre>{pacs008[:1500]}...</pre>", ParagraphStyle('Code', parent=styles['Normal'], fontSize=6, fontName='Courier')))
+    elements.append(
+        Paragraph(
+            f"<pre>{pacs008[:1500]}...</pre>",
+            ParagraphStyle(
+                "Code", parent=styles["Normal"], fontSize=6, fontName="Courier"
+            ),
+        )
+    )
     elements.append(Spacer(1, 12))
 
     # Section 3: Genesis Orchestration Results
@@ -629,27 +733,70 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     elements.append(Paragraph("3. GENESIS ORCHESTRATION RESULTS", heading_style))
     genesis_data = [
         ["Step", "Status", "Details"],
-        ["ENHANCE", genesis_result['workflow_steps']['ENHANCE']['status'], f"{genesis_result['workflow_steps']['ENHANCE']['services_enhanced']} services"],
-        ["ORCHESTRATE", genesis_result['workflow_steps']['ORCHESTRATE']['status'], f"{genesis_result['workflow_steps']['ORCHESTRATE']['sentinel_tiers']} tiers"],
-        ["INTEGRATE", genesis_result['workflow_steps']['INTEGRATE']['status'], f"{genesis_result['workflow_steps']['INTEGRATE']['blockchain_protocols']} protocols"],
-        ["CROSS_INTEGRATE", genesis_result['workflow_steps']['CROSS_INTEGRATE']['status'], f"{genesis_result['workflow_steps']['CROSS_INTEGRATE']['connections']} connections"],
-        ["VALIDATE", genesis_result['workflow_steps']['VALIDATE']['status'], "All passed"],
-        ["MONITOR", genesis_result['workflow_steps']['MONITOR']['status'], "KorePulse active"],
-        ["DEPLOY", genesis_result['workflow_steps']['DEPLOY']['status'], "Four-signatory notarization"]
+        [
+            "ENHANCE",
+            genesis_result["workflow_steps"]["ENHANCE"]["status"],
+            f"{genesis_result['workflow_steps']['ENHANCE']['services_enhanced']} services",
+        ],
+        [
+            "ORCHESTRATE",
+            genesis_result["workflow_steps"]["ORCHESTRATE"]["status"],
+            f"{genesis_result['workflow_steps']['ORCHESTRATE']['sentinel_tiers']} tiers",
+        ],
+        [
+            "INTEGRATE",
+            genesis_result["workflow_steps"]["INTEGRATE"]["status"],
+            f"{genesis_result['workflow_steps']['INTEGRATE']['blockchain_protocols']} protocols",
+        ],
+        [
+            "CROSS_INTEGRATE",
+            genesis_result["workflow_steps"]["CROSS_INTEGRATE"]["status"],
+            f"{genesis_result['workflow_steps']['CROSS_INTEGRATE']['connections']} connections",
+        ],
+        [
+            "VALIDATE",
+            genesis_result["workflow_steps"]["VALIDATE"]["status"],
+            "All passed",
+        ],
+        [
+            "MONITOR",
+            genesis_result["workflow_steps"]["MONITOR"]["status"],
+            "KorePulse active",
+        ],
+        [
+            "DEPLOY",
+            genesis_result["workflow_steps"]["DEPLOY"]["status"],
+            "Four-signatory notarization",
+        ],
     ]
     genesis_table = Table(genesis_data, colWidths=[120, 100, 230])
-    genesis_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    genesis_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(genesis_table)
     elements.append(Spacer(1, 12))
 
-    elements.append(Paragraph(f"Execution ID: {genesis_result['execution_id']}", body_style))
-    elements.append(Paragraph(f"Escrow ID: {genesis_result['escrow_settlement']['escrow_id']}", body_style))
-    elements.append(Paragraph(f"Contract Hash: {genesis_result['escrow_settlement']['contract_hash'][:32]}...", body_style))
+    elements.append(
+        Paragraph(f"Execution ID: {genesis_result['execution_id']}", body_style)
+    )
+    elements.append(
+        Paragraph(
+            f"Escrow ID: {genesis_result['escrow_settlement']['escrow_id']}", body_style
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Contract Hash: {genesis_result['escrow_settlement']['contract_hash'][:32]}...",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 12))
 
     # Section 4: Trace Analysis
@@ -659,7 +806,9 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     for level in [3, 4, 5]:
         for trace_type in ["Hummingbird", "SniffSniff", "Deep Ledger"]:
             trace = build_trace_analysis(payment, level, trace_type)
-            elements.append(Paragraph(f"4.{level}.{trace_type} - Level {level}", body_style))
+            elements.append(
+                Paragraph(f"4.{level}.{trace_type} - Level {level}", body_style)
+            )
             trace_info = f"Status: VERIFIED | Hops: {len(trace['hops'])} | Ledger: {trace['ledger_status']['core_ledger']}"
             elements.append(Paragraph(trace_info, small_style))
             elements.append(Spacer(1, 6))
@@ -674,15 +823,19 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
         ["Sanctions Check", "CLEARED", timestamp.isoformat()],
         ["OFAC Screening", "CLEARED", timestamp.isoformat()],
         ["Source of Funds", "VERIFIED", timestamp.isoformat()],
-        ["Regulatory Compliance", "PACS.008.001.08", timestamp.isoformat()]
+        ["Regulatory Compliance", "PACS.008.001.08", timestamp.isoformat()],
     ]
     compliance_table = Table(compliance_data, colWidths=[150, 100, 200])
-    compliance_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(compliance_table)
     elements.append(Spacer(1, 12))
 
@@ -691,54 +844,99 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     elements.append(Paragraph("6.1 Sender Ledger (Debit)", body_style))
     sender_ledger = [
         ["Account", "Debit", "Credit", "Balance"],
-        ["KoreNet Treasury", format_amount(payment['amount'], payment['currency']), "-", "UPDATED"],
+        [
+            "KoreNet Treasury",
+            format_amount(payment["amount"], payment["currency"]),
+            "-",
+            "UPDATED",
+        ],
     ]
     sender_table = Table(sender_ledger, colWidths=[150, 100, 100, 100])
-    sender_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    sender_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(sender_table)
     elements.append(Spacer(1, 6))
 
     elements.append(Paragraph("6.2 Receiver Ledger (Credit)", body_style))
     receiver_ledger = [
         ["Account", "Debit", "Credit", "Balance"],
-        [payment['beneficiary'], "-", format_amount(payment['amount'], payment['currency']), "UPDATED"],
+        [
+            payment["beneficiary"],
+            "-",
+            format_amount(payment["amount"], payment["currency"]),
+            "UPDATED",
+        ],
     ]
     receiver_table = Table(receiver_ledger, colWidths=[150, 100, 100, 100])
-    receiver_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    receiver_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(receiver_table)
     elements.append(Spacer(1, 12))
 
     # Section 7: Digital Notarization
     elements.append(PageBreak())
     elements.append(Paragraph("7. DIGITAL NOTARIZATION", heading_style))
-    elements.append(Paragraph("This document has been digitally signed by the following authorized signatories:", body_style))
+    elements.append(
+        Paragraph(
+            "This document has been digitally signed by the following authorized signatories:",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 6))
 
     for signatory in FOUR_SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{signatory}|{payment['uetr']}|{timestamp.isoformat()}".encode()).hexdigest()[:32]
+        sig_hash = hashlib.sha256(
+            f"{signatory}|{payment['uetr']}|{timestamp.isoformat()}".encode()
+        ).hexdigest()[:32]
         elements.append(Paragraph(f"<b>{signatory}</b>", body_style))
         elements.append(Paragraph(f"Digital Signature: {sig_hash}...", small_style))
         elements.append(Spacer(1, 4))
 
     elements.append(Spacer(1, 12))
-    elements.append(Paragraph(f"Notarization Hash: {genesis_result['notarization']['notarization_hash'][:48]}...", body_style))
-    elements.append(Paragraph(f"Blockchain Anchor: KORECHAIN-{hashlib.sha256(payment['uetr'].encode()).hexdigest()[:24]}", body_style))
-    elements.append(Paragraph(f"ULL Broadcast Hash: {genesis_result['ull_broadcast']['broadcast_hash']}", body_style))
+    elements.append(
+        Paragraph(
+            f"Notarization Hash: {genesis_result['notarization']['notarization_hash'][:48]}...",
+            body_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Blockchain Anchor: KORECHAIN-{hashlib.sha256(payment['uetr'].encode()).hexdigest()[:24]}",
+            body_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"ULL Broadcast Hash: {genesis_result['ull_broadcast']['broadcast_hash']}",
+            body_style,
+        )
+    )
 
     # Section 8: Release Notes
     elements.append(PageBreak())
     elements.append(Paragraph("8. RELEASE NOTES", heading_style))
-    elements.append(Paragraph(f"Payment {payment['trn']} has been successfully processed and released.", body_style))
+    elements.append(
+        Paragraph(
+            f"Payment {payment['trn']} has been successfully processed and released.",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 6))
     release_data = [
         ["Field", "Value"],
@@ -748,21 +946,26 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
         ["ULL Broadcast", "COMPLETED"],
         ["Master Vault Sync", "COMPLETED"],
         ["Escrow Release", "MULTISIG COMPLETE"],
-        ["Genesis Orchestration", "7-STEP WORKFLOW COMPLETE"]
+        ["Genesis Orchestration", "7-STEP WORKFLOW COMPLETE"],
     ]
     release_table = Table(release_data, colWidths=[200, 250])
-    release_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(release_table)
 
     # Build PDF
     doc.build(elements)
     print(f"  [PDF] Generated: {pdf_path}")
     return pdf_path
+
 
 def main():
     print("=" * 80)
@@ -801,16 +1004,20 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "payments_processed": len(PAYMENTS),
         "pdfs_generated": generated_pdfs,
-        "genesis_results": genesis_results
+        "genesis_results": genesis_results,
     }
 
-    summary_path = os.path.join(OUTPUT_DIR, f"generation_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json")
-    with open(summary_path, 'w') as f:
+    summary_path = os.path.join(
+        OUTPUT_DIR,
+        f"generation_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
+    )
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
 
     print(f"\nSummary saved: {summary_path}")
 
     return generated_pdfs
+
 
 if __name__ == "__main__":
     main()

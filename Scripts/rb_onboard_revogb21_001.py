@@ -67,16 +67,8 @@ CENTRAL_NAMESPACE = "korenet"
 PAIRING_SECRET_KEY = "pairing-manifest.json"
 
 PAIRING_MANIFEST = {
-    "allowedCommunicationScopes": [
-        "treasury",
-        "ops"
-    ],
-    "allowedLedgerScopes": [
-        "settlement",
-        "reconciliation",
-        "nostro",
-        "vostro"
-    ],
+    "allowedCommunicationScopes": ["treasury", "ops"],
+    "allowedLedgerScopes": ["settlement", "reconciliation", "nostro", "vostro"],
     "allowedMessageTypes": [
         "PAYMENT",
         "SETTLEMENT",
@@ -87,7 +79,7 @@ PAIRING_MANIFEST = {
         "TECHNICAL",
         "SECURITY",
         "GOVERNANCE",
-        "COMPLIANCE"
+        "COMPLIANCE",
     ],
     "allowedOperations": [
         "PAYMENT_INSTRUCTION",
@@ -97,14 +89,9 @@ PAIRING_MANIFEST = {
         "RECONCILIATION",
         "SETTLEMENT_CONFIRM",
         "INSTRUCTION_INGEST",
-        "ledger_observation"
+        "ledger_observation",
     ],
-    "allowedSettlementScopes": [
-        "swift-mx",
-        "pacs008",
-        "rtn",
-        "gpi"
-    ],
+    "allowedSettlementScopes": ["swift-mx", "pacs008", "rtn", "gpi"],
     "bankNodeId": "revolut",
     "bankTenantId": "REVONL22-TENANT",
     "delegationId": "DEL-BAP-REVONL22-KORE-TREASURY-GB-001",
@@ -116,7 +103,7 @@ PAIRING_MANIFEST = {
     "mandateId": "MANDATE-BAP-REVONL22-KORE-TREASURY-GB-001",
     "pairingCertificate": "KSSCP-CERT-BAP-REVONL22-KORE-TREASURY-GB-001",
     "pairingId": "BAP-REVONL22-KORE-TREASURY-GB-001",
-    "trustAnchorId": "TA-BAP-REVONL22-KORE-TREASURY-GB-001"
+    "trustAnchorId": "TA-BAP-REVONL22-KORE-TREASURY-GB-001",
 }
 
 REGISTRY_DB = "KoreNetProd"
@@ -131,11 +118,17 @@ CAPABILITIES = (
 SCHEMA_VERSIONS = '["1.0.0"]'
 ENDPOINT_HOST = "https://gateway.korenet.cloud/bank/standard-bank-eswatini"
 CREDENTIAL_REF = f"secret://{CENTRAL_NAMESPACE}/{PAIRING_SECRET_NAME}"
-CERTIFICATE_REF = f"secret://{CENTRAL_NAMESPACE}/{PAIRING_SECRET_NAME}:certificateReference"
+CERTIFICATE_REF = (
+    f"secret://{CENTRAL_NAMESPACE}/{PAIRING_SECRET_NAME}:certificateReference"
+)
 REGISTRY_ROWS = [
     (f"edge.{SLUG}.{ENVIRONMENT}.{REGION}", "BANK_FACING", "https+json"),
     (f"bankface.{SLUG}.{ENVIRONMENT}.{REGION}", "BANK_FACING", "https+json"),
-    (f"korenet.bank-rail.{SLUG}.{ENVIRONMENT}.{REGION}", "KORENET", "korenet.bank-rail"),
+    (
+        f"korenet.bank-rail.{SLUG}.{ENVIRONMENT}.{REGION}",
+        "KORENET",
+        "korenet.bank-rail",
+    ),
 ]
 
 GUID_RE = re.compile(
@@ -182,8 +175,13 @@ def run(
     env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        args, input=input_text, capture_output=True, text=True,
-        timeout=timeout, check=False, env=env,
+        args,
+        input=input_text,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+        env=env,
     )
 
 
@@ -260,8 +258,12 @@ def acquire_aks_user_kubeconfig(
 
     conversion = run(
         [
-            "kubelogin", "convert-kubeconfig", "--login", "workloadidentity",
-            "--kubeconfig", str(destination),
+            "kubelogin",
+            "convert-kubeconfig",
+            "--login",
+            "workloadidentity",
+            "--kubeconfig",
+            str(destination),
         ],
         timeout=30,
     )
@@ -296,14 +298,17 @@ def verify_namespace_and_agent(kubeconfig: Path) -> dict[str, object]:
         raise RuntimeError(
             f"{AGENT_DEPLOYMENT} not Ready (desired={desired} ready={ready})"
         )
-    svc = kubectl_json(
-        kubeconfig, "get", "service", AGENT_SERVICE, "-n", NAMESPACE
-    )
+    svc = kubectl_json(kubeconfig, "get", "service", AGENT_SERVICE, "-n", NAMESPACE)
     endpoints = None
     if svc is not None:
         endpoints = kubectl_json(
-            kubeconfig, "get", "endpointslice", "-n", NAMESPACE,
-            "-l", f"kubernetes.io/service-name={AGENT_SERVICE}",
+            kubeconfig,
+            "get",
+            "endpointslice",
+            "-n",
+            NAMESPACE,
+            "-l",
+            f"kubernetes.io/service-name={AGENT_SERVICE}",
         )
     return {
         "namespace": NAMESPACE,
@@ -325,9 +330,7 @@ def verify_bank_secrets(kubeconfig: Path) -> list[dict[str, object]]:
     required = {"iciWebhookSecret", "serviceBusConnection"}
     missing = sorted(required - present)
     if missing:
-        raise RuntimeError(
-            f"edge-gateway-secrets missing keys {missing}"
-        )
+        raise RuntimeError(f"edge-gateway-secrets missing keys {missing}")
     return [
         {
             "secretName": "edge-gateway-secrets",
@@ -345,8 +348,13 @@ def ensure_service_bus_subscription(
         raise ValidationError("serviceBusNamespaceFqdn is invalid")
     rg_result = run(
         _az_cmd(
-            "servicebus", "namespace", "list",
-            "--query", f"[?name=='{namespace_name}'].resourceGroup", "-o", "tsv",
+            "servicebus",
+            "namespace",
+            "list",
+            "--query",
+            f"[?name=='{namespace_name}'].resourceGroup",
+            "-o",
+            "tsv",
         ),
         timeout=60,
     )
@@ -368,7 +376,9 @@ def ensure_service_bus_subscription(
     def _req(method: str, url: str, body: dict | None = None):
         data = json.dumps(body).encode() if body is not None else None
         request = Request(
-            url, data=data, method=method,
+            url,
+            data=data,
+            method=method,
             headers={**headers, "Content-Type": "application/json"},
         )
         try:
@@ -381,16 +391,15 @@ def ensure_service_bus_subscription(
     existed = status == 200
     if status == 404 and execute:
         _req(
-            "PUT", f"{base}?api-version=2022-10-01-preview",
+            "PUT",
+            f"{base}?api-version=2022-10-01-preview",
             {"properties": {}},
         )
     elif status not in (200, 404):
         raise RuntimeError(f"Service Bus subscription read failed: HTTP {status}")
 
     # Ensure the bank-scoped rule exists (idempotent PUT)
-    rule_url = (
-        f"{base}/rules/bank-scope-transitional?api-version=2022-10-01-preview"
-    )
+    rule_url = f"{base}/rules/bank-scope-transitional?api-version=2022-10-01-preview"
     rule_body = {
         "properties": {
             "filterType": "SqlFilter",
@@ -435,17 +444,28 @@ def ensure_pairing_manifest(
         },
     }
     existing = kubectl_json(
-        central_kubeconfig, "get", "secret", PAIRING_SECRET_NAME,
-        "-n", CENTRAL_NAMESPACE,
+        central_kubeconfig,
+        "get",
+        "secret",
+        PAIRING_SECRET_NAME,
+        "-n",
+        CENTRAL_NAMESPACE,
     )
     if existing is not None:
         data = existing.get("data") or {}
         if PAIRING_SECRET_KEY in data:
-            return {"secret": PAIRING_SECRET_NAME, "alreadyExisted": True,
-                    "mutated": False}
+            return {
+                "secret": PAIRING_SECRET_NAME,
+                "alreadyExisted": True,
+                "mutated": False,
+            }
     if not execute:
-        return {"secret": PAIRING_SECRET_NAME, "alreadyExisted": False,
-                "mutated": False, "wouldCreate": True}
+        return {
+            "secret": PAIRING_SECRET_NAME,
+            "alreadyExisted": False,
+            "mutated": False,
+            "wouldCreate": True,
+        }
     with tempfile.NamedTemporaryFile(
         "w", suffix=".json", delete=False, encoding="utf-8"
     ) as fh:
@@ -457,13 +477,10 @@ def ensure_pairing_manifest(
             timeout=60,
         )
         if result.returncode != 0:
-            raise RuntimeError(
-                f"pairing manifest apply failed: {result.stderr[-500:]}"
-            )
+            raise RuntimeError(f"pairing manifest apply failed: {result.stderr[-500:]}")
     finally:
         os.unlink(tmp)
-    return {"secret": PAIRING_SECRET_NAME, "alreadyExisted": False,
-            "mutated": True}
+    return {"secret": PAIRING_SECRET_NAME, "alreadyExisted": False, "mutated": True}
 
 
 def _sql_connect():
@@ -474,18 +491,12 @@ def _sql_connect():
     try:
         from azure.identity import DefaultAzureCredential
     except ImportError as exc:
-        raise RuntimeError(
-            "azure-identity is required for SQL Entra auth"
-        ) from exc
-    credential = DefaultAzureCredential(
-        exclude_interactive_browser_credential=True
-    )
+        raise RuntimeError("azure-identity is required for SQL Entra auth") from exc
+    credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
     token = credential.get_token(SQL_SCOPE).token
     credential.close()
     exptoken = token.encode("utf-16-le")
-    token_struct = struct.pack(
-        f"<I{len(exptoken)}s", len(exptoken), exptoken
-    )
+    token_struct = struct.pack(f"<I{len(exptoken)}s", len(exptoken), exptoken)
     return pyodbc.connect(
         "Driver={ODBC Driver 17 for SQL Server};"
         f"Server=tcp:{REGISTRY_SERVER},1433;Database={REGISTRY_DB};"
@@ -523,10 +534,22 @@ def upsert_registry_rows(execute: bool) -> dict[str, object]:
                         enabled=1, production_enabled=0
                         WHERE node_id=?""",
                     (
-                        BANK_ID, BANK_NAME, BIC, side, ENVIRONMENT, REGION,
-                        TENANT_ID, DEFAULT_CENTRAL_CLUSTER, CENTRAL_NAMESPACE,
-                        protocol, CAPABILITIES, SCHEMA_VERSIONS, ENDPOINT_HOST,
-                        CREDENTIAL_REF, CERTIFICATE_REF, node_id,
+                        BANK_ID,
+                        BANK_NAME,
+                        BIC,
+                        side,
+                        ENVIRONMENT,
+                        REGION,
+                        TENANT_ID,
+                        DEFAULT_CENTRAL_CLUSTER,
+                        CENTRAL_NAMESPACE,
+                        protocol,
+                        CAPABILITIES,
+                        SCHEMA_VERSIONS,
+                        ENDPOINT_HOST,
+                        CREDENTIAL_REF,
+                        CERTIFICATE_REF,
+                        node_id,
                     ),
                 )
             else:
@@ -539,10 +562,22 @@ def upsert_registry_rows(execute: bool) -> dict[str, object]:
                         certificate_reference, enabled, production_enabled
                     ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,0)""",
                     (
-                        node_id, BANK_ID, BANK_NAME, BIC, side, ENVIRONMENT,
-                        REGION, TENANT_ID, DEFAULT_CENTRAL_CLUSTER,
-                        CENTRAL_NAMESPACE, protocol, "v1", CAPABILITIES,
-                        SCHEMA_VERSIONS, ENDPOINT_HOST, CREDENTIAL_REF,
+                        node_id,
+                        BANK_ID,
+                        BANK_NAME,
+                        BIC,
+                        side,
+                        ENVIRONMENT,
+                        REGION,
+                        TENANT_ID,
+                        DEFAULT_CENTRAL_CLUSTER,
+                        CENTRAL_NAMESPACE,
+                        protocol,
+                        "v1",
+                        CAPABILITIES,
+                        SCHEMA_VERSIONS,
+                        ENDPOINT_HOST,
+                        CREDENTIAL_REF,
                         CERTIFICATE_REF,
                     ),
                 )
@@ -553,8 +588,12 @@ def upsert_registry_rows(execute: bool) -> dict[str, object]:
             BIC,
         )
         rows = [
-            {"nodeId": r[0], "side": r[1], "enabled": bool(r[2]),
-             "productionEnabled": bool(r[3])}
+            {
+                "nodeId": r[0],
+                "side": r[1],
+                "enabled": bool(r[2]),
+                "productionEnabled": bool(r[3]),
+            }
             for r in cur.fetchall()
         ]
     return {
@@ -580,8 +619,12 @@ def gateway_status() -> dict[str, object]:
 
 def validate_params(params: dict) -> tuple[dict, bool]:
     required = {
-        "image", "edgeGatewayImage", "serviceBusNamespaceFqdn",
-        "dnsZoneResourceId", "bindings", "executionIntentObject",
+        "image",
+        "edgeGatewayImage",
+        "serviceBusNamespaceFqdn",
+        "dnsZoneResourceId",
+        "bindings",
+        "executionIntentObject",
     }
     missing = required - set(params)
     if missing:
@@ -609,9 +652,7 @@ def validate_params(params: dict) -> tuple[dict, bool]:
     if intent.get("movesMoney") is not False:
         raise ValidationError("executionIntentObject.movesMoney must be false")
     if intent.get("enablesPaymentRails") is not False:
-        raise ValidationError(
-            "executionIntentObject.enablesPaymentRails must be false"
-        )
+        raise ValidationError("executionIntentObject.enablesPaymentRails must be false")
 
     bindings = params["bindings"]
     if not isinstance(bindings, dict) or set(bindings) != {BANK}:
@@ -651,8 +692,12 @@ def main() -> int:
         emit("FAILED", correlation_id, f"parameter validation failed: {exc}")
         return 1
 
-    evidence: dict[str, object] = {"execute": execute, "bank": BANK,
-                                   "bic": BIC, "namespace": NAMESPACE}
+    evidence: dict[str, object] = {
+        "execute": execute,
+        "bank": BANK,
+        "bic": BIC,
+        "namespace": NAMESPACE,
+    }
     try:
         bank_kubeconfig_env = os.environ.get("REVONL22_BANK_KUBECONFIG")
         central_kubeconfig_env = os.environ.get("REVONL22_CENTRAL_KUBECONFIG")
@@ -683,25 +728,20 @@ def main() -> int:
             "resourceGroup": os.environ.get(
                 "REVONL22_AKS_RESOURCE_GROUP", DEFAULT_BANK_RG
             ),
-            "name": os.environ.get(
-                "REVONL22_AKS_CLUSTER_NAME", DEFAULT_BANK_CLUSTER
-            ),
+            "name": os.environ.get("REVONL22_AKS_CLUSTER_NAME", DEFAULT_BANK_CLUSTER),
         }
 
-        evidence["namespaceAndAgent"] = verify_namespace_and_agent(
-            bank_kubeconfig
-        )
+        evidence["namespaceAndAgent"] = verify_namespace_and_agent(bank_kubeconfig)
         evidence["secrets"] = verify_bank_secrets(bank_kubeconfig)
 
         management_token = None
         try:
             from azure.identity import DefaultAzureCredential
+
             credential = DefaultAzureCredential(
                 exclude_interactive_browser_credential=True
             )
-            management_token = credential.get_token(
-                AZURE_MANAGEMENT_SCOPE
-            ).token
+            management_token = credential.get_token(AZURE_MANAGEMENT_SCOPE).token
             credential.close()
         except Exception:
             management_token = None
@@ -728,8 +768,11 @@ def main() -> int:
         emit(
             status,
             correlation_id,
-            "onboard shadow substrate verified"
-            if execute else "dry-run complete; pass execute=true to mutate",
+            (
+                "onboard shadow substrate verified"
+                if execute
+                else "dry-run complete; pass execute=true to mutate"
+            ),
             evidence=evidence,
         )
         return 0

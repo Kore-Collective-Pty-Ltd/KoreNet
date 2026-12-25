@@ -137,7 +137,10 @@ def try_api_transfer(api_base: str, token: str, payload: dict) -> requests.Respo
             return last_response
         if last_response.status_code not in (404, 502, 504):
             return last_response
-        if last_response.status_code in (502, 504) and "FastAPI upstream unavailable" not in last_response.text:
+        if (
+            last_response.status_code in (502, 504)
+            and "FastAPI upstream unavailable" not in last_response.text
+        ):
             return last_response
     return last_response  # type: ignore[return-value]
 
@@ -218,11 +221,15 @@ def run_preflight_if_enabled(amount: float) -> None:
     try:
         from probe_hot_wallet_treasury_preflight import probe
     except ImportError:
-        print("WARN: probe_hot_wallet_treasury_preflight not in bundle; skipping preflight")
+        print(
+            "WARN: probe_hot_wallet_treasury_preflight not in bundle; skipping preflight"
+        )
         return
     code = probe(amount)
     if code != 0:
-        print(f"WARN: treasury preflight exit {code} (transfer will still be attempted)")
+        print(
+            f"WARN: treasury preflight exit {code} (transfer will still be attempted)"
+        )
 
 
 def main() -> int:
@@ -261,7 +268,10 @@ def main() -> int:
     if response.ok:
         return 0
 
-    if response.status_code in (404, 502, 504) or "FastAPI upstream unavailable" in response.text:
+    if (
+        response.status_code in (404, 502, 504)
+        or "FastAPI upstream unavailable" in response.text
+    ):
         print(
             "Transfer API unavailable via gateway (status "
             f"{response.status_code}). Trying direct on-chain ERC-20 fallback..."

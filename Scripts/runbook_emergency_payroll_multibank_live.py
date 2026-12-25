@@ -31,24 +31,52 @@ except Exception:  # pragma: no cover
 from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
     CEO_AUTHORITY,
     CFO_AUTHORITY,
-    HumanApproval,
     REQUIRED_APPROVAL_STATEMENT,
     EmergencyPayrollOrchestrator,
+    HumanApproval,
 )
-
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_ROSTER = REPO / "artifacts" / "emergency_payroll" / "roster-proceed.json"
 DEFAULT_EVIDENCE = REPO / "deployments" / "sovereign_evidence"
 RUNBOOK_ROOT = DEFAULT_EVIDENCE / "emergency_payroll_multibank_live"
 
-EMERGENCY_CFG = REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+EMERGENCY_CFG = (
+    REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+)
 MORGAN_CFG = REPO / "config" / "vaults" / "morgan-stanley-treasury-vault-pairing.yaml"
 BARCLAYS_CFG = REPO / "config" / "vaults" / "barclays-treasury-vault-pairing.yaml"
 
 EU_CODES = {
-    "IE", "FR", "DE", "NL", "BE", "LU", "ES", "IT", "PT", "SE", "NO", "DK", "FI", "PL", "CH",
-    "AT", "CZ", "HU", "RO", "BG", "HR", "SI", "SK", "EE", "LV", "LT", "GR", "CY", "MT"
+    "IE",
+    "FR",
+    "DE",
+    "NL",
+    "BE",
+    "LU",
+    "ES",
+    "IT",
+    "PT",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "PL",
+    "CH",
+    "AT",
+    "CZ",
+    "HU",
+    "RO",
+    "BG",
+    "HR",
+    "SI",
+    "SK",
+    "EE",
+    "LV",
+    "LT",
+    "GR",
+    "CY",
+    "MT",
 }
 
 
@@ -86,7 +114,10 @@ def _is_ca(country: str) -> bool:
 
 
 def _is_za(country: str, currency: str) -> bool:
-    return country in {"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"} or currency == "ZAR"
+    return (
+        country in {"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"}
+        or currency == "ZAR"
+    )
 
 
 def _is_uk(country: str) -> bool:
@@ -150,7 +181,9 @@ def _build_lane_pairing_configs(out_dir: Path) -> Dict[str, Path]:
     mvaults = {str(v.get("vault_id")): dict(v) for v in morgan.get("vaults", [])}
     bvaults = {str(v.get("vault_id")): dict(v) for v in barclays.get("vaults", [])}
 
-    def mk_cfg(pairing_id: str, tag: str, primary: Dict[str, Any], corridor: Dict[str, Any]) -> Dict[str, Any]:
+    def mk_cfg(
+        pairing_id: str, tag: str, primary: Dict[str, Any], corridor: Dict[str, Any]
+    ) -> Dict[str, Any]:
         p = dict(primary)
         c = dict(corridor)
         p["role"] = "payroll_origin"
@@ -178,11 +211,26 @@ def _build_lane_pairing_configs(out_dir: Path) -> Dict[str, Path]:
                 "require_corridor_provisioned": True,
             },
             "pairingChain": [
-                {"step": 1, "from": p.get("vault_id"), "to": c.get("vault_id"), "direction": "HUB_TO_CORRIDOR", "settlement_mode": "T+0"},
-                {"step": 2, "from": c.get("vault_id"), "to": "EMPLOYEE_ACCOUNT", "direction": "CORRIDOR_TO_BENEFICIARY", "settlement_mode": "T+0", "require_bank_ack": True},
+                {
+                    "step": 1,
+                    "from": p.get("vault_id"),
+                    "to": c.get("vault_id"),
+                    "direction": "HUB_TO_CORRIDOR",
+                    "settlement_mode": "T+0",
+                },
+                {
+                    "step": 2,
+                    "from": c.get("vault_id"),
+                    "to": "EMPLOYEE_ACCOUNT",
+                    "direction": "CORRIDOR_TO_BENEFICIARY",
+                    "settlement_mode": "T+0",
+                    "require_bank_ack": True,
+                },
             ],
             "channels": emergency.get("channels", {}),
-            "execution": emergency.get("execution", {"mode": "AUTOMATED", "operatorHandoverRequired": False}),
+            "execution": emergency.get(
+                "execution", {"mode": "AUTOMATED", "operatorHandoverRequired": False}
+            ),
             "waypoints": emergency.get("waypoints", []),
         }
 
@@ -254,16 +302,26 @@ def _approvals() -> List[HumanApproval]:
 
 
 def _require_env(env: Dict[str, str], keys: List[str], lane: str) -> Tuple[bool, str]:
-    missing = [k for k in keys if not env.get(k, "").strip() or env.get(k, "").startswith("__REQUIRED__")]
+    missing = [
+        k
+        for k in keys
+        if not env.get(k, "").strip() or env.get(k, "").startswith("__REQUIRED__")
+    ]
     if missing:
         return False, f"{lane}: missing required env keys: {', '.join(missing)}"
     return True, ""
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Create/execute multi-bank emergency payroll runbook")
+    ap = argparse.ArgumentParser(
+        description="Create/execute multi-bank emergency payroll runbook"
+    )
     ap.add_argument("--roster", default=str(DEFAULT_ROSTER))
-    ap.add_argument("--execute", action="store_true", help="Execute lanes that have valid confirmation phrases")
+    ap.add_argument(
+        "--execute",
+        action="store_true",
+        help="Execute lanes that have valid confirmation phrases",
+    )
     ap.add_argument("--out", default=str(RUNBOOK_ROOT))
     args = ap.parse_args()
 
@@ -347,10 +405,21 @@ def main() -> int:
         "unrouted_other_ids": [str(x.get("beneficiaryId", "")) for x in other],
         "lanes": [asdict(p) for p in plans],
     }
-    (run_root / "runbook_plan.json").write_text(json.dumps(plan_out, indent=2), encoding="utf-8")
+    (run_root / "runbook_plan.json").write_text(
+        json.dumps(plan_out, indent=2), encoding="utf-8"
+    )
 
     if not args.execute:
-        print(json.dumps({"status": "PLANNED", "run_root": str(run_root), "lanes": [asdict(p) for p in plans]}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "status": "PLANNED",
+                    "run_root": str(run_root),
+                    "lanes": [asdict(p) for p in plans],
+                },
+                indent=2,
+            )
+        )
         return 0
 
     # Execute lanes only when exact per-lane confirmation phrase env var is present.
@@ -389,17 +458,35 @@ def main() -> int:
                 lane.lane,
             )
             if not ok:
-                execution_results.append({"lane": lane.lane, "runbook_id": lane.runbook_id, "status": "BLOCKED", "reason": msg})
+                execution_results.append(
+                    {
+                        "lane": lane.lane,
+                        "runbook_id": lane.runbook_id,
+                        "status": "BLOCKED",
+                        "reason": msg,
+                    }
+                )
                 continue
 
         if lane.lane == "MORGAN_US_CA":
             ok, msg = _require_env(
                 lane_env,
-                ["MORGAN_STANLEY_API_KEY", "MORGAN_STANLEY_API_SECRET", "MORGAN_STANLEY_API_BASE_URL"],
+                [
+                    "MORGAN_STANLEY_API_KEY",
+                    "MORGAN_STANLEY_API_SECRET",
+                    "MORGAN_STANLEY_API_BASE_URL",
+                ],
                 lane.lane,
             )
             if not ok:
-                execution_results.append({"lane": lane.lane, "runbook_id": lane.runbook_id, "status": "BLOCKED", "reason": msg})
+                execution_results.append(
+                    {
+                        "lane": lane.lane,
+                        "runbook_id": lane.runbook_id,
+                        "status": "BLOCKED",
+                        "reason": msg,
+                    }
+                )
                 continue
 
         orch = EmergencyPayrollOrchestrator(
@@ -420,7 +507,9 @@ def main() -> int:
                 "strict_live_flags": {
                     "NO_STUBS": lane_env.get("NO_STUBS"),
                     "PAYROLL_NO_FALLBACKS": lane_env.get("PAYROLL_NO_FALLBACKS"),
-                    "PAYROLL_REQUIRE_LIVE_API": lane_env.get("PAYROLL_REQUIRE_LIVE_API"),
+                    "PAYROLL_REQUIRE_LIVE_API": lane_env.get(
+                        "PAYROLL_REQUIRE_LIVE_API"
+                    ),
                 },
             }
         )
@@ -436,7 +525,16 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(json.dumps({"status": "EXECUTED", "run_root": str(run_root), "results": execution_results}, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "EXECUTED",
+                "run_root": str(run_root),
+                "results": execution_results,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 

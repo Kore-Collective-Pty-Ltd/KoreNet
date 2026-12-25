@@ -40,7 +40,10 @@ def main() -> int:
     args = parser.parse_args()
 
     if not REPORTLAB_AVAILABLE:
-        print("ERROR: reportlab and qrcode required (pip install reportlab qrcode[pil])", file=sys.stderr)
+        print(
+            "ERROR: reportlab and qrcode required (pip install reportlab qrcode[pil])",
+            file=sys.stderr,
+        )
         return 2
 
     if args.bank_docs_dir:

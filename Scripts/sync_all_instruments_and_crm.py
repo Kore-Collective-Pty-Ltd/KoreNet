@@ -18,21 +18,23 @@ from instrument_import import (  # noqa: E402
     merge_isin_registry_into_instruments,
     repair_duplicate_ncd_ids,
 )
+from refresh_all_instruments_sovereign import (  # noqa: E402
+    generate_cusip,
+    generate_isin,
+)
 from sovereign_refresh import (  # noqa: E402
     apply_exchange_flags,
+    load_json_list,
     normalize_global_isin_registry,
     refresh_all_instruments,
     save_json_list,
-    load_json_list,
-)
-from refresh_all_instruments_sovereign import (  # noqa: E402
-    generate_isin,
-    generate_cusip,
 )
 
 NCD_PATH = Path(os.environ.get("NCD_REGISTRY_PATH", REPO / "_full_ncd_registry.json"))
 GLOBAL_PATH = Path(
-    os.environ.get("NCD_GLOBAL_REGISTRY_PATH", REPO / "registries" / "isin_registry.json")
+    os.environ.get(
+        "NCD_GLOBAL_REGISTRY_PATH", REPO / "registries" / "isin_registry.json"
+    )
 )
 PORTAL_BASE = os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud")
 
@@ -71,13 +73,17 @@ def main() -> int:
         portal_base_url=PORTAL_BASE,
     )
     save_json_list(str(NCD_PATH), result["instruments"])
-    print(f"Saved {NCD_PATH} - total {len(result['instruments'])}, certified {result['refreshed_count']}")
+    print(
+        f"Saved {NCD_PATH} - total {len(result['instruments'])}, certified {result['refreshed_count']}"
+    )
 
     if GLOBAL_PATH.is_file():
         stats = normalize_global_isin_registry(str(GLOBAL_PATH))
         print(f"Normalized global ISIN registry: {stats}")
 
-    portal_isins = {(i.get("isin") or "").upper() for i in result["instruments"] if i.get("isin")}
+    portal_isins = {
+        (i.get("isin") or "").upper() for i in result["instruments"] if i.get("isin")
+    }
     global_valid = sum(
         1
         for k, v in (isin_data.get("isins") or {}).items()

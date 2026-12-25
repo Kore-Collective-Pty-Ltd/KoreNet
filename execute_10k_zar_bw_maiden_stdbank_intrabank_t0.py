@@ -118,10 +118,21 @@ def _webhook_secret() -> str:
     if sec:
         return sec
     import subprocess
+
     b64 = subprocess.run(
-        ["kubectl", "-n", "default", "get", "secret", "korenet-secrets",
-         "-o", "jsonpath={.data.GENESIS_WEBHOOK_SECRET}"],
-        capture_output=True, text=True, check=True,
+        [
+            "kubectl",
+            "-n",
+            "default",
+            "get",
+            "secret",
+            "korenet-secrets",
+            "-o",
+            "jsonpath={.data.GENESIS_WEBHOOK_SECRET}",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     return base64.b64decode(b64).decode()
 
@@ -147,7 +158,9 @@ def api_call(method: str, endpoint: str, payload: dict, token: str) -> dict:
     last = None
     for url in urls:
         try:
-            r = requests.request(method, url, data=body, headers=headers, timeout=60, verify=True)
+            r = requests.request(
+                method, url, data=body, headers=headers, timeout=60, verify=True
+            )
             print(f"  {method} {url} -> {r.status_code}")
             print(f"  {r.text[:2000]}")
             try:
@@ -198,7 +211,9 @@ def main() -> int:
     print(f"UETR:   {UETR}")
     print("Amount: ZAR 10,000.00  INTRABANK book transfer")
     print(f"From:   Std Bank treasury {SOURCE_ACCOUNT}")
-    print(f"To:     BW Maiden Std Bank {BENEFICIARY['AccountNumberOrIban']} br {BENEFICIARY['BranchCodeOrSortCodeOrRouting']}")
+    print(
+        f"To:     BW Maiden Std Bank {BENEFICIARY['AccountNumberOrIban']} br {BENEFICIARY['BranchCodeOrSortCodeOrRouting']}"
+    )
 
     print("\n[S0] Validate...")
     v = api_call("POST", "/api/treasury/transfer/validate", treasury_request, token)
@@ -216,12 +231,20 @@ def main() -> int:
         "execute": e,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    f = REPO_ROOT / f"bw_maiden_10k_stdbank_intrabank_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    f = (
+        REPO_ROOT
+        / f"bw_maiden_10k_stdbank_intrabank_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
     f.write_text(json.dumps(out, indent=2, default=str))
     print(f"\nResult saved: {f}")
     body = e.get("body") if isinstance(e.get("body"), dict) else {}
     status = str(body.get("Status") or body.get("status") or "")
-    return 0 if e.get("http") in (200, 201, 202) and status.upper() not in ("FAILED", "REJECTED") else 1
+    return (
+        0
+        if e.get("http") in (200, 201, 202)
+        and status.upper() not in ("FAILED", "REJECTED")
+        else 1
+    )
 
 
 if __name__ == "__main__":

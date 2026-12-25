@@ -41,7 +41,9 @@ def main() -> int:
     settled = sum(
         1 for r in out["4_employee_payment_summary"] if r.get("status") == "SETTLED"
     )
-    print(f"Seeded {DEST} with {settled} SETTLED payments, runbook {out['6_runbook_id']}")
+    print(
+        f"Seeded {DEST} with {settled} SETTLED payments, runbook {out['6_runbook_id']}"
+    )
     return 0
 
 

@@ -8,31 +8,32 @@ bank-side actions required before payments can genuinely settle.
 
 Advisory drafting only — no secrets, no payment instructions.
 """
+
 import glob
 import json
 import os
 import re
-
-import yaml
 from datetime import datetime, timezone
 
+import yaml
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
+    Image,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER_IMG = os.path.join(ROOT, "assets", "letterhead", "header_with_logo.png")
 FOOTER_IMG = os.path.join(ROOT, "assets", "letterhead", "footer_with_logo.png")
-SIGNATURE_IMG = os.path.join(
-    ROOT, "assets", "signatures", "bw_maiden_signature.png"
-)
+SIGNATURE_IMG = os.path.join(ROOT, "assets", "signatures", "bw_maiden_signature.png")
 ACCOUNTS_DIR = os.path.join(ROOT, "config", "accounts")
-KV_STATUS_FILE = os.path.join(
-    os.environ.get("TEMP", "/tmp"), "bankkvstatus.json"
-)
+KV_STATUS_FILE = os.path.join(os.environ.get("TEMP", "/tmp"), "bankkvstatus.json")
 
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
@@ -256,7 +257,9 @@ def load_banks():
                 )
         key = bic or base[:-5].upper().replace("-", "_")
         banks[key] = {
-            "name": name, "bic": bic, "file": base,
+            "name": name,
+            "bic": bic,
+            "file": base,
             "accounts": list(dict.fromkeys(accts))[:12],
         }
     return banks
@@ -271,7 +274,10 @@ def kv_for_bank(bic, status):
     hits = []
     for name, st in status.items():
         un = name.upper()
-        if any(un.startswith(p.upper()) or un.upper().find(p.upper()) == 0 for p in prefixes):
+        if any(
+            un.startswith(p.upper()) or un.upper().find(p.upper()) == 0
+            for p in prefixes
+        ):
             hits.append((name, st))
     # de-dup
     seen = {}
@@ -285,8 +291,11 @@ def styles():
     return {
         "title": ParagraphStyle("t", parent=ss["Title"], fontSize=15),
         "section": ParagraphStyle(
-            "s", parent=ss["Heading2"], fontSize=10.5,
-            spaceBefore=8, spaceAfter=4,
+            "s",
+            parent=ss["Heading2"],
+            fontSize=10.5,
+            spaceBefore=8,
+            spaceAfter=4,
             textColor=colors.HexColor("#1a1a1a"),
         ),
     }
@@ -300,26 +309,46 @@ def build(bank_key, info, kv_hits, out_root):
     bic = info["bic"] or bank_key
     folder = re.sub(r"[^A-Za-z0-9]+", "_", info["name"])[:60]
     out_dir = os.path.join(
-        out_root, "AFRICA/South Africa (ZA)" if bic.endswith("AJJ") or bic == "SARBZAJP"
-        else "GLOBAL", folder, "credential_status"
+        out_root,
+        (
+            "AFRICA/South Africa (ZA)"
+            if bic.endswith("AJJ") or bic == "SARBZAJP"
+            else "GLOBAL"
+        ),
+        folder,
+        "credential_status",
     )
     # keep SA banks under the ZA tree like the letters
-    if bic.endswith("AJJ") or bic == "SARBZAJP" or bic[:4] in (
-        "FIRN", "SBZA", "ABSA", "NEDS", "IVES", "CABL", "CBZA", "ZERM", "SANL",
+    if (
+        bic.endswith("AJJ")
+        or bic == "SARBZAJP"
+        or bic[:4]
+        in (
+            "FIRN",
+            "SBZA",
+            "ABSA",
+            "NEDS",
+            "IVES",
+            "CABL",
+            "CBZA",
+            "ZERM",
+            "SANL",
+        )
     ):
         out_dir = os.path.join(
             out_root, "AFRICA/South Africa (ZA)", folder, "credential_status"
         )
     os.makedirs(out_dir, exist_ok=True)
-    fp = os.path.join(
-        out_dir, f"{bic}_Missing_Credentials_Bank_Actions_{TS}.pdf"
-    )
+    fp = os.path.join(out_dir, f"{bic}_Missing_Credentials_Bank_Actions_{TS}.pdf")
     st = styles()
     body = ParagraphStyle(
-        "LBody", parent=getSampleStyleSheet()["Normal"],
-        fontSize=9.5, leading=13, spaceAfter=6)
-    item = ParagraphStyle(
-        "LItem", parent=body, leftIndent=14, firstLineIndent=-14)
+        "LBody",
+        parent=getSampleStyleSheet()["Normal"],
+        fontSize=9.5,
+        leading=13,
+        spaceAfter=6,
+    )
+    item = ParagraphStyle("LItem", parent=body, leftIndent=14, firstLineIndent=-14)
     story = []
 
     if os.path.isfile(HEADER_IMG):
@@ -330,58 +359,87 @@ def build(bank_key, info, kv_hits, out_root):
         story.append(Paragraph("<b>KORE COLLECTIVE (PTY) LTD</b>", st["title"]))
 
     story.append(Paragraph(f"<b>{NOW.strftime('%d %B %Y')}</b>", body))
-    story.append(Paragraph(
-        f"<b>{esc(info['name'])}</b><br/>Credential &amp; bank-actions "
-        f"register<br/>SWIFT/BIC: <b>{esc(bic)}</b><br/>"
-        f"KoreNet source file: {esc(info['file'])}", body))
+    story.append(
+        Paragraph(
+            f"<b>{esc(info['name'])}</b><br/>Credential &amp; bank-actions "
+            f"register<br/>SWIFT/BIC: <b>{esc(bic)}</b><br/>"
+            f"KoreNet source file: {esc(info['file'])}",
+            body,
+        )
+    )
     story.append(Spacer(1, 8))
-    story.append(Paragraph(
-        "<b>Subject: Missing credentials and bank-side actions required "
-        "before KoreNet payments can settle on your rail</b>", body))
+    story.append(
+        Paragraph(
+            "<b>Subject: Missing credentials and bank-side actions required "
+            "before KoreNet payments can settle on your rail</b>",
+            body,
+        )
+    )
     story.append(Spacer(1, 6))
-    story.append(Paragraph(
-        "This register lists, per institution, the credential material and "
-        "bank-side enablement still outstanding before a KoreNet payment can "
-        "genuinely leave our ledger and settle on the real bank rail. It is "
-        "compiled from the 2026-12-15 live rail retest, Key Vault inventory "
-        "(values never reproduced — status only) and connector configuration "
-        "review. It authorizes nothing and contains no secrets.", body))
+    story.append(
+        Paragraph(
+            "This register lists, per institution, the credential material and "
+            "bank-side enablement still outstanding before a KoreNet payment can "
+            "genuinely leave our ledger and settle on the real bank rail. It is "
+            "compiled from the 2026-12-15 live rail retest, Key Vault inventory "
+            "(values never reproduced — status only) and connector configuration "
+            "review. It authorizes nothing and contains no secrets.",
+            body,
+        )
+    )
 
     if info["accounts"]:
         story.append(Paragraph("<b>KoreNet accounts on file</b>", st["section"]))
         for a in info["accounts"]:
             story.append(Paragraph(f"- {esc(a)}", item))
 
-    finding = FINDINGS.get(bic) or FINDINGS.get(bic[:8]) or FINDINGS.get(
-        bic[:11]
-    )
+    finding = FINDINGS.get(bic) or FINDINGS.get(bic[:8]) or FINDINGS.get(bic[:11])
     if finding:
         story.append(Paragraph("<b>Retest finding (2026-12-15)</b>", st["section"]))
         story.append(Paragraph(esc(finding), body))
 
-    story.append(Paragraph("<b>Credential inventory (Key Vault status)</b>", st["section"]))
+    story.append(
+        Paragraph("<b>Credential inventory (Key Vault status)</b>", st["section"])
+    )
     if kv_hits:
         rows = [["Secret", "Status"]]
         for n, s in kv_hits:
             rows.append([n, s])
         tbl = Table(rows, colWidths=[95 * mm, 35 * mm], hAlign="LEFT")
-        tbl.setStyle(TableStyle([
-            ("FONT", (0, 0), (-1, -1), "Helvetica", 8),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a1a1a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f4f4f4")]),
-        ]))
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("FONT", (0, 0), (-1, -1), "Helvetica", 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a1a1a")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f4f4f4")],
+                    ),
+                ]
+            )
+        )
         story.append(tbl)
         n_set = sum(1 for _, s in kv_hits if s == "SET")
-        story.append(Paragraph(
-            f"{n_set} of {len(kv_hits)} inventoried secrets populated; "
-            "PLACEHOLDER/MISSING values are bank-issuance blockers, not "
-            "KoreNet configuration gaps.", body))
+        story.append(
+            Paragraph(
+                f"{n_set} of {len(kv_hits)} inventoried secrets populated; "
+                "PLACEHOLDER/MISSING values are bank-issuance blockers, not "
+                "KoreNet configuration gaps.",
+                body,
+            )
+        )
     else:
-        story.append(Paragraph(
-            "No bank-scoped credential secrets found in Key Vault for this "
-            "institution — credentials must be requested from the bank.", body))
+        story.append(
+            Paragraph(
+                "No bank-scoped credential secrets found in Key Vault for this "
+                "institution — credentials must be requested from the bank.",
+                body,
+            )
+        )
 
     actions = list(EXTRA_ACTIONS.get(bic) or EXTRA_ACTIONS.get(bic[:8]) or [])
     actions += GENERIC_ACTIONS
@@ -390,22 +448,30 @@ def build(bank_key, info, kv_hits, out_root):
         story.append(Paragraph(f"{i}. {esc(txt)}", item))
 
     story.append(Paragraph("<b>Acceptance boundary</b>", st["section"]))
-    story.append(Paragraph(
-        "This register is an evidence record only. Credential issuance "
-        "through the bank's approved secure channel is the enablement step; "
-        "KoreNet completes mutual authentication and certification testing "
-        "before any production payment is instructed. KoreNet marks a "
-        "payment settled only on bank-originated evidence — never on its "
-        "own instruction record.", body))
+    story.append(
+        Paragraph(
+            "This register is an evidence record only. Credential issuance "
+            "through the bank's approved secure channel is the enablement step; "
+            "KoreNet completes mutual authentication and certification testing "
+            "before any production payment is instructed. KoreNet marks a "
+            "payment settled only on bank-originated evidence — never on its "
+            "own instruction record.",
+            body,
+        )
+    )
 
     story.append(Spacer(1, 10))
     story.append(Paragraph("Kind regards,", body))
     story.append(Spacer(1, 8))
     if os.path.isfile(SIGNATURE_IMG):
         story.append(Image(SIGNATURE_IMG, width=90, height=90 * 74 / 224))
-    story.append(Paragraph(
-        "<b>Bryan Maiden</b><br/>Director - Kore Collective Pty Ltd<br/>"
-        "KoreNet Treasury Operations<br/>bryan@korenet.cloud", body))
+    story.append(
+        Paragraph(
+            "<b>Bryan Maiden</b><br/>Director - Kore Collective Pty Ltd<br/>"
+            "KoreNet Treasury Operations<br/>bryan@korenet.cloud",
+            body,
+        )
+    )
 
     if os.path.isfile(FOOTER_IMG):
         story.append(Spacer(1, 14))
@@ -413,9 +479,13 @@ def build(bank_key, info, kv_hits, out_root):
         story.append(Image(FOOTER_IMG, width=iw, height=iw * 80 / 1869.0))
 
     doc = SimpleDocTemplate(
-        fp, pagesize=(595.2756, 841.8898),
-        leftMargin=18 * mm, rightMargin=18 * mm,
-        topMargin=14 * mm, bottomMargin=14 * mm)
+        fp,
+        pagesize=(595.2756, 841.8898),
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+    )
     doc.build(story)
     return fp
 
@@ -428,8 +498,10 @@ def main():
         status = json.load(open(KV_STATUS_FILE))
     # add SARB pseudo-bank
     banks["SARBZAJP"] = {
-        "name": "South African Reserve Bank", "bic": "SARBZAJP",
-        "file": "(none — central bank)", "accounts": [],
+        "name": "South African Reserve Bank",
+        "bic": "SARBZAJP",
+        "file": "(none — central bank)",
+        "accounts": [],
     }
     written = []
     for key, info in banks.items():

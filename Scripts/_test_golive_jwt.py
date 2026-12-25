@@ -14,7 +14,16 @@ def b64u(data: bytes) -> str:
 
 
 secret_b64 = subprocess.check_output(
-    ["kubectl", "-n", "default", "get", "secret", "korenet-secrets", "-o", "jsonpath={.data.jwt-secret}"]
+    [
+        "kubectl",
+        "-n",
+        "default",
+        "get",
+        "secret",
+        "korenet-secrets",
+        "-o",
+        "jsonpath={.data.jwt-secret}",
+    ]
 )
 secret = base64.b64decode(secret_b64).decode()
 issuer = "korenet.cloud"

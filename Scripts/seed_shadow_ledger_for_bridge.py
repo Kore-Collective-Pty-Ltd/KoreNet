@@ -17,22 +17,27 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pathlib
+import pathlib as _sqle_plib
 import re
 import sys
+import sys as _sqle_sys
 import uuid
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
 import requests
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence"
@@ -77,7 +82,9 @@ FNB_HUB_REFS: Tuple[str, ...] = (
 )
 
 
-def _entry_hash(entry_id: str, kore_id: str, amount: float, currency: str, prev: Optional[str]) -> str:
+def _entry_hash(
+    entry_id: str, kore_id: str, amount: float, currency: str, prev: Optional[str]
+) -> str:
     created = datetime.now(timezone.utc).isoformat()
     payload = f"{entry_id}:{kore_id}:{amount}:{currency}:CREDIT:{created}:{prev or ''}"
     return sha256(payload.encode("utf-8")).hexdigest()
@@ -98,7 +105,10 @@ def kore_ids_from_evidence(root: Path = EVIDENCE_ROOT) -> Set[str]:
             text = p.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if "LEDGER_ENTRY_NOT_FOUND" not in text and "SHADOW_LEDGER_NOT_FOUND" not in text:
+        if (
+            "LEDGER_ENTRY_NOT_FOUND" not in text
+            and "SHADOW_LEDGER_NOT_FOUND" not in text
+        ):
             continue
         for m in re.finditer(r'"koreId"\s*:\s*"([^"]+)"', text):
             v = m.group(1).strip()
@@ -154,7 +164,12 @@ def seed_via_api(
         payload = resp.json() if resp.text else {}
     except Exception:
         payload = {"raw": resp.text[:500]}
-    return {"ok": resp.ok, "status": resp.status_code, "body": payload, "koreId": kore_id}
+    return {
+        "ok": resp.ok,
+        "status": resp.status_code,
+        "body": payload,
+        "koreId": kore_id,
+    }
 
 
 def verify_shadow_in_db(kore_ids: Iterable[str]) -> Dict[str, Any]:
@@ -164,7 +179,12 @@ def verify_shadow_in_db(kore_ids: Iterable[str]) -> Dict[str, Any]:
     if not ids:
         return {"ok": True, "present": [], "missing": []}
     conn = _sql_connect(
-        host=DB_HOST, dbname=DB_NAME, user=DB_USER, password=DB_PASS, port=DB_PORT, sslmode="require"
+        host=DB_HOST,
+        dbname=DB_NAME,
+        user=DB_USER,
+        password=DB_PASS,
+        port=DB_PORT,
+        sslmode="require",
     )
     try:
         with conn.cursor() as cur:
@@ -189,7 +209,12 @@ def verify_shadow_in_db(kore_ids: Iterable[str]) -> Dict[str, Any]:
                 }
         present = sorted(by_kore.keys())
         missing = sorted(set(ids) - set(present))
-        return {"ok": len(missing) == 0, "present": present, "missing": missing, "entries": list(by_kore.values())}
+        return {
+            "ok": len(missing) == 0,
+            "present": present,
+            "missing": missing,
+            "entries": list(by_kore.values()),
+        }
     finally:
         conn.close()
 
@@ -206,10 +231,21 @@ def seed_via_db(
     if not DB_PASS:
         return {"ok": False, "error": "KORENET_SQL_PASSWORD not set", "koreId": kore_id}
     if dry_run:
-        return {"ok": True, "dryRun": True, "wouldCreate": True, "koreId": kore_id, "entryId": entry_id}
+        return {
+            "ok": True,
+            "dryRun": True,
+            "wouldCreate": True,
+            "koreId": kore_id,
+            "entryId": entry_id,
+        }
 
     conn = _sql_connect(
-        host=DB_HOST, dbname=DB_NAME, user=DB_USER, password=DB_PASS, port=DB_PORT, sslmode="require"
+        host=DB_HOST,
+        dbname=DB_NAME,
+        user=DB_USER,
+        password=DB_PASS,
+        port=DB_PORT,
+        sslmode="require",
     )
     try:
         with conn.cursor() as cur:
@@ -219,7 +255,12 @@ def seed_via_db(
             )
             row = cur.fetchone()
             if row:
-                return {"ok": True, "created": False, "entryId": row[0], "koreId": kore_id}
+                return {
+                    "ok": True,
+                    "created": False,
+                    "entryId": row[0],
+                    "koreId": kore_id,
+                }
 
             cur.execute(
                 'SELECT TOP 1 "EntryHash" FROM "ShadowLedgerEntries" WHERE "KoreId" = ? ORDER BY "CreatedAt" DESC ',
@@ -281,7 +322,9 @@ def seed_one(
         return seed_via_db(kore_id, vault, eid, amount, currency, dry_run=dry_run)
     if dry_run:
         return {"ok": True, "dryRun": True, "koreId": kore_id, "api": api_base}
-    return seed_via_api(kore_id, vault, u, pay, f"ULB-SEED-{uuid.uuid4().hex[:12]}", bearer, api_base)
+    return seed_via_api(
+        kore_id, vault, u, pay, f"ULB-SEED-{uuid.uuid4().hex[:12]}", bearer, api_base
+    )
 
 
 def run_batch(
@@ -329,7 +372,11 @@ def run_batch(
         else:
             skipped += 1
 
-    verification = verify_shadow_in_db(kore_ids) if DB_PASS and not dry_run else {"ok": None, "note": "skipped verify (no pass or dry-run)"}
+    verification = (
+        verify_shadow_in_db(kore_ids)
+        if DB_PASS and not dry_run
+        else {"ok": None, "note": "skipped verify (no pass or dry-run)"}
+    )
 
     return {
         "mode": "batch",
@@ -349,7 +396,9 @@ def run_batch(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Seed ShadowLedger for UL blockchain bridge")
+    parser = argparse.ArgumentParser(
+        description="Seed ShadowLedger for UL blockchain bridge"
+    )
     parser.add_argument("--kore-id", default="", help="Single KoreId to seed")
     parser.add_argument("--vault-id", default="")
     parser.add_argument("--uetr", default="")
@@ -359,17 +408,42 @@ def main() -> int:
     parser.add_argument("--currency", default="USD")
     parser.add_argument("--api-base", default=DEFAULT_API_BASE)
     parser.add_argument("--bearer", default=os.getenv("KORENET_BEARER", ""))
-    parser.add_argument("--db-only", action="store_true", help="Insert via PostgreSQL only")
-    parser.add_argument("--batch-standard-corridors", action="store_true", help="Seed all standard nostro corridor vault KoreIds")
-    parser.add_argument("--from-evidence", action="store_true", help="Also include koreIds from sovereign evidence fail gates")
-    parser.add_argument("--extra-kore-id", action="append", default=[], help="Additional KoreId (repeatable)")
-    parser.add_argument("--verify-only", action="store_true", help="Only verify rows exist in ShadowLedgerEntries")
-    parser.add_argument("--dry-run", action="store_true", help="Plan seeds without writing")
+    parser.add_argument(
+        "--db-only", action="store_true", help="Insert via PostgreSQL only"
+    )
+    parser.add_argument(
+        "--batch-standard-corridors",
+        action="store_true",
+        help="Seed all standard nostro corridor vault KoreIds",
+    )
+    parser.add_argument(
+        "--from-evidence",
+        action="store_true",
+        help="Also include koreIds from sovereign evidence fail gates",
+    )
+    parser.add_argument(
+        "--extra-kore-id",
+        action="append",
+        default=[],
+        help="Additional KoreId (repeatable)",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Only verify rows exist in ShadowLedgerEntries",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Plan seeds without writing"
+    )
     args = parser.parse_args()
 
     api_base = args.api_base.rstrip("/")
 
-    batch = args.batch_standard_corridors or args.from_evidence or len(args.extra_kore_id) > 0
+    batch = (
+        args.batch_standard_corridors
+        or args.from_evidence
+        or len(args.extra_kore_id) > 0
+    )
 
     if batch:
         kore_ids = resolve_batch_kore_ids(
@@ -393,7 +467,12 @@ def main() -> int:
     if args.verify_only:
         kid = args.kore_id.strip()
         if not kid:
-            print(json.dumps({"ok": False, "error": "--kore-id required for --verify-only"}, indent=2))
+            print(
+                json.dumps(
+                    {"ok": False, "error": "--kore-id required for --verify-only"},
+                    indent=2,
+                )
+            )
             return 1
         out = verify_shadow_in_db([kid])
         print(json.dumps(out, indent=2, default=str))

@@ -12,18 +12,18 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 sys.path.insert(0, str(REPO / "tools"))
 
+# Minimal ISIN/CUSIP generators (same algorithm as ncd-portal app.py)
+import uuid  # noqa: E402
+
 from identifier_registry import IdentifierRegistry, validate_isin_format  # noqa: E402
 from sovereign_refresh import (  # noqa: E402
     apply_exchange_flags,
+    load_json_list,
     normalize_global_isin_registry,
     refresh_all_instruments,
     refresh_instrument_sovereign_stack,
     save_json_list,
-    load_json_list,
 )
-
-# Minimal ISIN/CUSIP generators (same algorithm as ncd-portal app.py)
-import uuid  # noqa: E402
 
 
 def _isin_check(country_and_nsin: str) -> str:
@@ -94,7 +94,9 @@ def _merge_isin_only_records(
         apply_exchange_flags_fn=apply_exchange_flags,
     )
     repair_duplicate_ncd_ids(merged)
-    print(f"  ISIN merge: added {stats.get('added', 0)}, total {stats.get('total', len(merged))}")
+    print(
+        f"  ISIN merge: added {stats.get('added', 0)}, total {stats.get('total', len(merged))}"
+    )
     return merged
 
 
@@ -164,7 +166,8 @@ def main() -> int:
                     "amount": str(int(float(rec.get("principal") or 0))),
                     "issue_date": str(rec.get("issue_date") or "")[:10],
                     "maturity_date": str(rec.get("maturity_date") or "")[:10],
-                    "period_years": (rec.get("additional_data") or {}).get("term_years") or 5,
+                    "period_years": (rec.get("additional_data") or {}).get("term_years")
+                    or 5,
                 }
             )
             pub = idreg.publish_public("isin", isin, stub)

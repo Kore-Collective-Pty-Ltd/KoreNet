@@ -22,20 +22,25 @@ _sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
 sys.modules.setdefault("korenet_infrastructure", _infra)
 sys.modules["korenet_infrastructure.sovereign"] = _sovereign
 
-from korenet_infrastructure.sovereign._evidence import load_hmac_key_from_env  # noqa: E402
+from korenet_infrastructure.sovereign._evidence import (  # noqa: E402
+    load_hmac_key_from_env,
+)
 from korenet_infrastructure.sovereign.bank_channel_ack import (  # noqa: E402
     assert_corridor_bank_channel_ack,
     record_corridor_bank_channel_ack,
 )
-from korenet_infrastructure.sovereign.emergency_payroll_config import load_emergency_payroll_config  # noqa: E402
+from korenet_infrastructure.sovereign.emergency_payroll_config import (  # noqa: E402
+    load_emergency_payroll_config,
+)
 
 
 def _ensure_lick_key() -> None:
     if os.environ.get("LICK_HMAC_KEY"):
         return
     try:
-        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: WPS433
         import base64
+
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: WPS433
 
         os.environ["LICK_HMAC_KEY"] = base64.b64encode(
             fetch_lick_hmac_key_from_azure()

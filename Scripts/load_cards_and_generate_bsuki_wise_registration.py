@@ -4,9 +4,9 @@ Load 2M EUR/USD/GBP on BSUKI_wise cards and generate vault registration docs
 Complete funding source registration with Wise and master vault sync
 """
 
+import json
 import os
 import sys
-import json
 import time
 import uuid
 from datetime import datetime, timezone

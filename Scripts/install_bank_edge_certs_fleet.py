@@ -5,6 +5,7 @@ where missing, then upserts the <nskey>-client-cert secret (tls.crt/tls.key/
 ca.crt/client-chain.pem). Idempotent. Usage:
     python install_bank_edge_certs_fleet.py <kube-context> [--all]
 """
+
 import hashlib
 import os
 import subprocess
@@ -34,19 +35,52 @@ def ensure_cert(code, host):
         return bd, crt, key, chain
     csr = os.path.join(bd, "client.csr.pem")
     ext = os.path.join(bd, "ext.cnf")
-    r = sh(["openssl", "req", "-newkey", "rsa:2048", "-sha256", "-nodes",
-            "-keyout", key, "-out", csr,
-            "-subj", f"/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Edge/CN=korenet-edge-client-{code.lower()}"])
+    r = sh(
+        [
+            "openssl",
+            "req",
+            "-newkey",
+            "rsa:2048",
+            "-sha256",
+            "-nodes",
+            "-keyout",
+            key,
+            "-out",
+            csr,
+            "-subj",
+            f"/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Edge/CN=korenet-edge-client-{code.lower()}",
+        ]
+    )
     if r.returncode != 0:
         return None
     with open(ext, "w") as f:
-        f.write("basicConstraints=critical,CA:FALSE\n"
-                "keyUsage=critical,digitalSignature,keyEncipherment\n"
-                "extendedKeyUsage=clientAuth\n"
-                f"subjectAltName=DNS:{host}\n")
-    r = sh(["openssl", "x509", "-req", "-sha256", "-days", "730",
-            "-in", csr, "-CA", CACRT, "-CAkey", CAKEY, "-CAcreateserial",
-            "-out", crt, "-extfile", ext])
+        f.write(
+            "basicConstraints=critical,CA:FALSE\n"
+            "keyUsage=critical,digitalSignature,keyEncipherment\n"
+            "extendedKeyUsage=clientAuth\n"
+            f"subjectAltName=DNS:{host}\n"
+        )
+    r = sh(
+        [
+            "openssl",
+            "x509",
+            "-req",
+            "-sha256",
+            "-days",
+            "730",
+            "-in",
+            csr,
+            "-CA",
+            CACRT,
+            "-CAkey",
+            CAKEY,
+            "-CAcreateserial",
+            "-out",
+            crt,
+            "-extfile",
+            ext,
+        ]
+    )
     if r.returncode != 0:
         return None
     if os.path.isfile(csr):
@@ -65,7 +99,7 @@ def main():
     print(f"{len(namespaces)} bank namespaces on {ctx}")
     ok = fail = 0
     for ns in sorted(namespaces):
-        key = ns[len("bank-"):].replace("-", "").upper()
+        key = ns[len("bank-") :].replace("-", "").upper()
         host = f"{ns[len('bank-'):]}.edge.korenet.cloud"
         made = ensure_cert(key, host)
         if not made:
@@ -74,10 +108,24 @@ def main():
             continue
         bd, crt, ckey, chain = made
         sec = f"{key.lower()}-client-cert"
-        r = kube(ctx, ["-n", ns, "create", "secret", "generic", sec,
-                       f"--from-file=tls.crt={crt}", f"--from-file=tls.key={ckey}",
-                       f"--from-file=ca.crt={CACRT}", f"--from-file=client-chain.pem={chain}",
-                       "--dry-run=client", "-o", "yaml"])
+        r = kube(
+            ctx,
+            [
+                "-n",
+                ns,
+                "create",
+                "secret",
+                "generic",
+                sec,
+                f"--from-file=tls.crt={crt}",
+                f"--from-file=tls.key={ckey}",
+                f"--from-file=ca.crt={CACRT}",
+                f"--from-file=client-chain.pem={chain}",
+                "--dry-run=client",
+                "-o",
+                "yaml",
+            ],
+        )
         ap = kube(ctx, ["apply", "-f", "-"], r.stdout)
         if ap.returncode == 0:
             ok += 1

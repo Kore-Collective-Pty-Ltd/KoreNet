@@ -71,8 +71,10 @@ def main() -> int:
     print(f"  principal:    {link.principal:,.0f} {link.currency}")
     print(f"  backing bank: {link.backing_bank} ({link.backing_bank_swift})")
     print(f"  backing vault:{link.backing_vault_id} / {link.backing_account_id}")
-    print(f"  backing amt:  {link.backing_amount:,.0f} {link.backing_currency} "
-          f"(vault total {link.backing_vault_total:,.0f})")
+    print(
+        f"  backing amt:  {link.backing_amount:,.0f} {link.backing_currency} "
+        f"(vault total {link.backing_vault_total:,.0f})"
+    )
     print(f"  coverage:     {link.coverage_ratio:.4f} -> {link.coverage_status}")
     print(f"  link hash:    {link.link_hash}")
     print(f"  registry:     {registry_path.relative_to(_REPO_ROOT)}")

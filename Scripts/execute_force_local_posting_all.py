@@ -15,18 +15,18 @@ Features:
 - Full audit logging and immutable event trail
 """
 
-import os
-import sys
-import json
-import time
-import hmac
+import argparse
 import base64
 import hashlib
+import hmac
+import json
+import os
+import sys
+import time
 import uuid
-import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 try:
     import requests
@@ -41,7 +41,9 @@ except ImportError:
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-FORCE_LOCAL_POSTING_ENDPOINT = f"{API_BASE_URL}/api/sentinel/force-local-posting/execute"
+FORCE_LOCAL_POSTING_ENDPOINT = (
+    f"{API_BASE_URL}/api/sentinel/force-local-posting/execute"
+)
 VALIDATE_ENDPOINT = f"{API_BASE_URL}/api/sentinel/force-local-posting/validate"
 PCEL_TRIGGER_ENDPOINT = f"{API_BASE_URL}/api/pcel/trigger"
 CERTIFICATES_ENDPOINT = f"{API_BASE_URL}/api/v1/certificates"
@@ -53,7 +55,11 @@ OUTPUT_DIR = os.getenv("FORCE_POSTING_OUTPUT_DIR", "force_posting_results")
 
 # LICK Authentication
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
-LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN") or os.getenv("KORENET_PROD_TOKEN")
+LICK_BEARER = (
+    os.getenv("LICK_BEARER")
+    or os.getenv("LICK_TOKEN")
+    or os.getenv("KORENET_PROD_TOKEN")
+)
 
 
 def _hmac_secret_bytes() -> Optional[bytes]:
@@ -112,9 +118,11 @@ def fetch_certificates_for_posting(session: Session) -> List[Dict[str, Any]]:
         params = {
             "status": "GLOBAL_FINAL_RELEASE",
             "localPostingStatus": "PENDING",
-            "pageSize": 1000
+            "pageSize": 1000,
         }
-        resp = session.get(CERTIFICATES_ENDPOINT, headers=headers, params=params, timeout=30)
+        resp = session.get(
+            CERTIFICATES_ENDPOINT, headers=headers, params=params, timeout=30
+        )
 
         if resp.status_code == 200:
             data = resp.json()
@@ -132,7 +140,9 @@ def fetch_certificates_for_posting(session: Session) -> List[Dict[str, Any]]:
     try:
         headers = _auth_headers()
         params = {"pageSize": 1000}
-        resp = session.get(PAYMENTS_ENDPOINT, headers=headers, params=params, timeout=30)
+        resp = session.get(
+            PAYMENTS_ENDPOINT, headers=headers, params=params, timeout=30
+        )
 
         if resp.status_code == 200:
             data = resp.json()
@@ -141,16 +151,22 @@ def fetch_certificates_for_posting(session: Session) -> List[Dict[str, Any]]:
             # Extract certificate IDs from payments
             for payment in payments:
                 cert_id = payment.get("certificateId") or payment.get("certificate_id")
-                if cert_id and not any(c.get("certificateId") == cert_id for c in certificates):
-                    certificates.append({
-                        "certificateId": cert_id,
-                        "transactionId": payment.get("transactionId") or payment.get("pid"),
-                        "uetr": payment.get("uetr") or payment.get("UETR"),
-                        "amount": payment.get("amount"),
-                        "currency": payment.get("currency") or payment.get("ccy"),
-                        "beneficiaryName": payment.get("beneficiaryName") or payment.get("beneficiary_name"),
-                        "status": "GLOBAL_FINAL_RELEASE"
-                    })
+                if cert_id and not any(
+                    c.get("certificateId") == cert_id for c in certificates
+                ):
+                    certificates.append(
+                        {
+                            "certificateId": cert_id,
+                            "transactionId": payment.get("transactionId")
+                            or payment.get("pid"),
+                            "uetr": payment.get("uetr") or payment.get("UETR"),
+                            "amount": payment.get("amount"),
+                            "currency": payment.get("currency") or payment.get("ccy"),
+                            "beneficiaryName": payment.get("beneficiaryName")
+                            or payment.get("beneficiary_name"),
+                            "status": "GLOBAL_FINAL_RELEASE",
+                        }
+                    )
 
             print(f"[INFO] Total certificates after payments scan: {len(certificates)}")
         else:
@@ -173,13 +189,12 @@ def validate_certificate(session: Session, certificate_id: str) -> Dict[str, Any
         else:
             return {
                 "isValid": False,
-                "failedChecks": [f"Validation returned {resp.status_code}: {resp.text}"]
+                "failedChecks": [
+                    f"Validation returned {resp.status_code}: {resp.text}"
+                ],
             }
     except Exception as e:
-        return {
-            "isValid": False,
-            "failedChecks": [f"Validation error: {str(e)}"]
-        }
+        return {"isValid": False, "failedChecks": [f"Validation error: {str(e)}"]}
 
 
 def execute_force_local_posting(
@@ -188,7 +203,7 @@ def execute_force_local_posting(
     force: bool = True,
     reason: str = "Automated force local posting execution",
     sla_minutes: int = DEFAULT_SLA_MINUTES,
-    notify_bank: bool = True
+    notify_bank: bool = True,
 ) -> Dict[str, Any]:
     """Execute force local posting for a certificate."""
 
@@ -199,17 +214,14 @@ def execute_force_local_posting(
         "slaMinutes": sla_minutes,
         "notifyBank": notify_bank,
         "requestedBy": "force_local_posting_script",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     headers = _auth_headers(request_body)
 
     try:
         resp = session.post(
-            FORCE_LOCAL_POSTING_ENDPOINT,
-            headers=headers,
-            json=request_body,
-            timeout=60
+            FORCE_LOCAL_POSTING_ENDPOINT, headers=headers, json=request_body, timeout=60
         )
 
         if resp.status_code == 200:
@@ -222,7 +234,7 @@ def execute_force_local_posting(
                 "httpStatus": resp.status_code,
                 "errorCode": f"HTTP_{resp.status_code}",
                 "errorMessage": resp.text,
-                "certificateId": certificate_id
+                "certificateId": certificate_id,
             }
     except Exception as e:
         return {
@@ -230,7 +242,7 @@ def execute_force_local_posting(
             "httpStatus": 0,
             "errorCode": "EXCEPTION",
             "errorMessage": str(e),
-            "certificateId": certificate_id
+            "certificateId": certificate_id,
         }
 
 
@@ -239,7 +251,7 @@ def trigger_pcel(
     certificate_id: str,
     force_posting: bool = True,
     notify_bank: bool = True,
-    sla_minutes: int = DEFAULT_SLA_MINUTES
+    sla_minutes: int = DEFAULT_SLA_MINUTES,
 ) -> Dict[str, Any]:
     """Trigger PCEL workflow for a certificate."""
 
@@ -247,17 +259,14 @@ def trigger_pcel(
         "certificateId": certificate_id,
         "forcePosting": force_posting,
         "notifyBank": notify_bank,
-        "slaMinutes": sla_minutes
+        "slaMinutes": sla_minutes,
     }
 
     headers = _auth_headers(request_body)
 
     try:
         resp = session.post(
-            PCEL_TRIGGER_ENDPOINT,
-            headers=headers,
-            json=request_body,
-            timeout=60
+            PCEL_TRIGGER_ENDPOINT, headers=headers, json=request_body, timeout=60
         )
 
         if resp.status_code == 200:
@@ -270,7 +279,7 @@ def trigger_pcel(
                 "httpStatus": resp.status_code,
                 "errorCode": f"HTTP_{resp.status_code}",
                 "errorMessage": resp.text,
-                "certificateId": certificate_id
+                "certificateId": certificate_id,
             }
     except Exception as e:
         return {
@@ -278,7 +287,7 @@ def trigger_pcel(
             "httpStatus": 0,
             "errorCode": "EXCEPTION",
             "errorMessage": str(e),
-            "certificateId": certificate_id
+            "certificateId": certificate_id,
         }
 
 
@@ -286,18 +295,22 @@ def process_certificate(
     session: Session,
     certificate: Dict[str, Any],
     force: bool = True,
-    sla_minutes: int = DEFAULT_SLA_MINUTES
+    sla_minutes: int = DEFAULT_SLA_MINUTES,
 ) -> Dict[str, Any]:
     """Process a single certificate for force local posting."""
 
-    cert_id = certificate.get("certificateId") or certificate.get("certificate_id") or certificate.get("id")
+    cert_id = (
+        certificate.get("certificateId")
+        or certificate.get("certificate_id")
+        or certificate.get("id")
+    )
 
     if not cert_id:
         return {
             "success": False,
             "errorCode": "NO_CERTIFICATE_ID",
             "errorMessage": "Certificate ID not found in record",
-            "certificate": certificate
+            "certificate": certificate,
         }
 
     result = {
@@ -307,7 +320,7 @@ def process_certificate(
         "amount": certificate.get("amount"),
         "currency": certificate.get("currency"),
         "beneficiaryName": certificate.get("beneficiaryName"),
-        "startedAt": datetime.now(timezone.utc).isoformat()
+        "startedAt": datetime.now(timezone.utc).isoformat(),
     }
 
     # Validate pre-checks
@@ -318,27 +331,30 @@ def process_certificate(
     if not validation.get("isValid", False) and not force:
         result["success"] = False
         result["errorCode"] = "VALIDATION_FAILED"
-        result["errorMessage"] = f"Pre-checks failed: {validation.get('failedChecks', [])}"
+        result["errorMessage"] = (
+            f"Pre-checks failed: {validation.get('failedChecks', [])}"
+        )
         result["completedAt"] = datetime.now(timezone.utc).isoformat()
         return result
 
     # Execute force local posting
     print(f"  [EXECUTE] Force local posting for {cert_id}")
     execution = execute_force_local_posting(
-        session,
-        cert_id,
-        force=force,
-        sla_minutes=sla_minutes
+        session, cert_id, force=force, sla_minutes=sla_minutes
     )
     result["execution"] = execution
 
     # Also trigger PCEL if force posting succeeded or was skipped
     if execution.get("success", False) or execution.get("httpStatus") == 404:
         print(f"  [PCEL] Triggering PCEL for {cert_id}")
-        pcel_result = trigger_pcel(session, cert_id, force_posting=force, sla_minutes=sla_minutes)
+        pcel_result = trigger_pcel(
+            session, cert_id, force_posting=force, sla_minutes=sla_minutes
+        )
         result["pcel"] = pcel_result
 
-    result["success"] = execution.get("success", False) or result.get("pcel", {}).get("success", False)
+    result["success"] = execution.get("success", False) or result.get("pcel", {}).get(
+        "success", False
+    )
     result["completedAt"] = datetime.now(timezone.utc).isoformat()
 
     status = "SUCCESS" if result["success"] else "FAILED"
@@ -351,7 +367,7 @@ def execute_all_force_local_posting(
     certificates: List[Dict[str, Any]],
     force: bool = True,
     sla_minutes: int = DEFAULT_SLA_MINUTES,
-    max_workers: int = MAX_WORKERS
+    max_workers: int = MAX_WORKERS,
 ) -> Dict[str, Any]:
     """Execute force local posting on all certificates in parallel."""
 
@@ -366,14 +382,16 @@ def execute_all_force_local_posting(
         "totalCertificates": len(certificates),
         "successful": 0,
         "failed": 0,
-        "results": []
+        "results": [],
     }
 
     session = Session()
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(process_certificate, session, cert, force, sla_minutes): cert
+            executor.submit(
+                process_certificate, session, cert, force, sla_minutes
+            ): cert
             for cert in certificates
         }
 
@@ -391,12 +409,14 @@ def execute_all_force_local_posting(
             except Exception as e:
                 cert_id = cert.get("certificateId") or cert.get("id")
                 print(f"  [ERROR] Exception processing {cert_id}: {e}")
-                results["results"].append({
-                    "certificateId": cert_id,
-                    "success": False,
-                    "errorCode": "EXECUTOR_EXCEPTION",
-                    "errorMessage": str(e)
-                })
+                results["results"].append(
+                    {
+                        "certificateId": cert_id,
+                        "success": False,
+                        "errorCode": "EXECUTOR_EXCEPTION",
+                        "errorMessage": str(e),
+                    }
+                )
                 results["failed"] += 1
 
     results["completedAt"] = datetime.now(timezone.utc).isoformat()
@@ -441,8 +461,12 @@ Certificate: {cert_id}
 """
 
         if not r.get("success"):
-            error_code = r.get("errorCode") or r.get("execution", {}).get("errorCode", "Unknown")
-            error_msg = r.get("errorMessage") or r.get("execution", {}).get("errorMessage", "Unknown error")
+            error_code = r.get("errorCode") or r.get("execution", {}).get(
+                "errorCode", "Unknown"
+            )
+            error_msg = r.get("errorMessage") or r.get("execution", {}).get(
+                "errorMessage", "Unknown error"
+            )
             report += f"  Error:       [{error_code}] {error_msg}\n"
 
     report += """
@@ -483,39 +507,37 @@ def main():
         "--sla-minutes",
         type=int,
         default=DEFAULT_SLA_MINUTES,
-        help=f"SLA deadline in minutes (default: {DEFAULT_SLA_MINUTES})"
+        help=f"SLA deadline in minutes (default: {DEFAULT_SLA_MINUTES})",
     )
     parser.add_argument(
         "--force",
         action="store_true",
         default=True,
-        help="Force execution even if pre-checks fail"
+        help="Force execution even if pre-checks fail",
     )
     parser.add_argument(
         "--no-force",
         action="store_true",
-        help="Do not force execution if pre-checks fail"
+        help="Do not force execution if pre-checks fail",
     )
     parser.add_argument(
         "--max-workers",
         type=int,
         default=MAX_WORKERS,
-        help=f"Maximum parallel workers (default: {MAX_WORKERS})"
+        help=f"Maximum parallel workers (default: {MAX_WORKERS})",
     )
     parser.add_argument(
         "--output-dir",
         default=OUTPUT_DIR,
-        help=f"Output directory for results (default: {OUTPUT_DIR})"
+        help=f"Output directory for results (default: {OUTPUT_DIR})",
     )
     parser.add_argument(
         "--certificate-ids",
         nargs="+",
-        help="Specific certificate IDs to process (optional)"
+        help="Specific certificate IDs to process (optional)",
     )
     parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Validate only, do not execute"
+        "--dry-run", action="store_true", help="Validate only, do not execute"
     )
 
     args = parser.parse_args()
@@ -545,8 +567,12 @@ def main():
 
     if not certificates:
         print("\n[ERROR] No certificates found for force local posting")
-        print("[INFO] Ensure the API is accessible and certificates exist with GLOBAL_FINAL_RELEASE status")
-        print("[INFO] You can also specify certificate IDs manually with --certificate-ids")
+        print(
+            "[INFO] Ensure the API is accessible and certificates exist with GLOBAL_FINAL_RELEASE status"
+        )
+        print(
+            "[INFO] You can also specify certificate IDs manually with --certificate-ids"
+        )
         sys.exit(1)
 
     # Execute force local posting
@@ -554,7 +580,7 @@ def main():
         certificates,
         force=force,
         sla_minutes=args.sla_minutes,
-        max_workers=args.max_workers
+        max_workers=args.max_workers,
     )
 
     # Save results

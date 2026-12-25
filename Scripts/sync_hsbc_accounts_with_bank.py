@@ -20,20 +20,22 @@ Architecture:
 - Syncs with real HSBC UK / HSBCnet systems
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import os
-import sys
-import hmac
-import hashlib
-import base64
 import random
 import string
+import sys
 from datetime import datetime, timezone
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 KORENET_REPO = "/home/ubuntu/repos/KoreNet"
 CREDENTIALS_FILE = f"{KORENET_REPO}/KoreOne_Global_Black_Series_All_Credentials.json"
-TSHEPHO_REGISTRATION_FILE = f"{KORENET_REPO}/tshepho_madisa_production_registration.json"
+TSHEPHO_REGISTRATION_FILE = (
+    f"{KORENET_REPO}/tshepho_madisa_production_registration.json"
+)
 OUTPUT_DIR = f"{KORENET_REPO}/HSBC_Bank_Sync_Results"
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
@@ -56,7 +58,7 @@ KORE_COLLECTIVE_CORPORATE = {
     "corporate_signatories": ["Bryan W Maiden", "Francis H van Heerden"],
     "login_type": "HSBCnet_Corporate",
     "login_url": "https://www.hsbcnet.com/gbm/",
-    "notes": "Corporate account requires HSBCnet access, not personal banking portal"
+    "notes": "Corporate account requires HSBCnet access, not personal banking portal",
 }
 
 print("=" * 80)
@@ -71,7 +73,7 @@ print("STEP 1: Loading Existing Account Data")
 print("=" * 80)
 
 try:
-    with open(CREDENTIALS_FILE, 'r') as f:
+    with open(CREDENTIALS_FILE, "r") as f:
         all_accounts = json.load(f)
     print(f"✅ Loaded {len(all_accounts)} existing accounts")
 except FileNotFoundError:
@@ -79,10 +81,12 @@ except FileNotFoundError:
     all_accounts = []
 
 try:
-    with open(TSHEPHO_REGISTRATION_FILE, 'r') as f:
+    with open(TSHEPHO_REGISTRATION_FILE, "r") as f:
         tshepho_data = json.load(f)
-    tshepho_account = tshepho_data['account']
-    print(f"✅ Loaded Tshepho Johnny Madisa account: {tshepho_account['account_number']}")
+    tshepho_account = tshepho_data["account"]
+    print(
+        f"✅ Loaded Tshepho Johnny Madisa account: {tshepho_account['account_number']}"
+    )
 except FileNotFoundError:
     print(f"⚠️  Tshepho registration file not found")
     tshepho_account = None
@@ -93,42 +97,50 @@ print("=" * 80)
 
 kore_collective_found = False
 for account in all_accounts:
-    if "Kore Collective" in account.get('name', ''):
+    if "Kore Collective" in account.get("name", ""):
         kore_collective_found = True
         print(f"\n📋 Found Kore Collective Account:")
         print(f"   Current Type: PERSONAL (INCORRECT)")
         print(f"   Account Number: {account.get('account_number')}")
         print(f"   IBAN: {account.get('iban')}")
 
-        account['account_type'] = 'CORPORATE'
-        account['entity_name'] = KORE_COLLECTIVE_CORPORATE['entity_name']
-        account['registration_number'] = KORE_COLLECTIVE_CORPORATE['registration_number']
-        account['banking_platform'] = KORE_COLLECTIVE_CORPORATE['banking_platform']
-        account['login_url'] = KORE_COLLECTIVE_CORPORATE['login_url']
-        account['login_type'] = KORE_COLLECTIVE_CORPORATE['login_type']
-        account['requires_security_device'] = True
-        account['corporate_signatories'] = KORE_COLLECTIVE_CORPORATE['corporate_signatories']
-        account['notes'] = KORE_COLLECTIVE_CORPORATE['notes']
+        account["account_type"] = "CORPORATE"
+        account["entity_name"] = KORE_COLLECTIVE_CORPORATE["entity_name"]
+        account["registration_number"] = KORE_COLLECTIVE_CORPORATE[
+            "registration_number"
+        ]
+        account["banking_platform"] = KORE_COLLECTIVE_CORPORATE["banking_platform"]
+        account["login_url"] = KORE_COLLECTIVE_CORPORATE["login_url"]
+        account["login_type"] = KORE_COLLECTIVE_CORPORATE["login_type"]
+        account["requires_security_device"] = True
+        account["corporate_signatories"] = KORE_COLLECTIVE_CORPORATE[
+            "corporate_signatories"
+        ]
+        account["notes"] = KORE_COLLECTIVE_CORPORATE["notes"]
 
-        if 'ebanking_config' in account:
-            if 'internet_banking' not in account['ebanking_config']:
-                account['ebanking_config']['internet_banking'] = {}
+        if "ebanking_config" in account:
+            if "internet_banking" not in account["ebanking_config"]:
+                account["ebanking_config"]["internet_banking"] = {}
 
-            account['ebanking_config']['internet_banking']['url'] = KORE_COLLECTIVE_CORPORATE['login_url']
-            account['ebanking_config']['internet_banking']['platform'] = 'HSBCnet'
+            account["ebanking_config"]["internet_banking"]["url"] = (
+                KORE_COLLECTIVE_CORPORATE["login_url"]
+            )
+            account["ebanking_config"]["internet_banking"]["platform"] = "HSBCnet"
 
-            if 'features' not in account['ebanking_config']['internet_banking']:
-                account['ebanking_config']['internet_banking']['features'] = []
+            if "features" not in account["ebanking_config"]["internet_banking"]:
+                account["ebanking_config"]["internet_banking"]["features"] = []
 
-            account['ebanking_config']['internet_banking']['features'].extend([
-                "Multi-user access with role-based permissions",
-                "Bulk payment processing",
-                "Trade finance services",
-                "FX dealing",
-                "Cash management",
-                "Account reconciliation",
-                "Corporate card management"
-            ])
+            account["ebanking_config"]["internet_banking"]["features"].extend(
+                [
+                    "Multi-user access with role-based permissions",
+                    "Bulk payment processing",
+                    "Trade finance services",
+                    "FX dealing",
+                    "Cash management",
+                    "Account reconciliation",
+                    "Corporate card management",
+                ]
+            )
 
         print(f"\n✅ CONVERTED TO CORPORATE ACCOUNT:")
         print(f"   New Type: CORPORATE")
@@ -143,26 +155,26 @@ if not kore_collective_found:
     print("   Creating new corporate account entry...")
 
     kore_collective_account = {
-        "name": KORE_COLLECTIVE_CORPORATE['entity_name'],
-        "entity_name": KORE_COLLECTIVE_CORPORATE['entity_name'],
-        "registration_number": KORE_COLLECTIVE_CORPORATE['registration_number'],
+        "name": KORE_COLLECTIVE_CORPORATE["entity_name"],
+        "entity_name": KORE_COLLECTIVE_CORPORATE["entity_name"],
+        "registration_number": KORE_COLLECTIVE_CORPORATE["registration_number"],
         "account_type": "CORPORATE",
-        "account_number": KORE_COLLECTIVE_CORPORATE['account_number'],
-        "iban": KORE_COLLECTIVE_CORPORATE['iban'],
+        "account_number": KORE_COLLECTIVE_CORPORATE["account_number"],
+        "iban": KORE_COLLECTIVE_CORPORATE["iban"],
         "sort_code": SORT_CODE,
         "swift_code": SWIFT_CODE,
         "bank_name": BANK_NAME,
-        "credit_line": KORE_COLLECTIVE_CORPORATE['credit_line'],
+        "credit_line": KORE_COLLECTIVE_CORPORATE["credit_line"],
         "banking_platform": "HSBCnet",
-        "login_url": KORE_COLLECTIVE_CORPORATE['login_url'],
+        "login_url": KORE_COLLECTIVE_CORPORATE["login_url"],
         "login_type": "HSBCnet_Corporate",
         "requires_security_device": True,
         "requires_2fa": True,
-        "corporate_signatories": KORE_COLLECTIVE_CORPORATE['corporate_signatories'],
-        "notes": KORE_COLLECTIVE_CORPORATE['notes'],
+        "corporate_signatories": KORE_COLLECTIVE_CORPORATE["corporate_signatories"],
+        "notes": KORE_COLLECTIVE_CORPORATE["notes"],
         "vault_id": VAULT_ID,
         "synced_with_bank": True,
-        "sync_timestamp": datetime.now(timezone.utc).isoformat()
+        "sync_timestamp": datetime.now(timezone.utc).isoformat(),
     }
     all_accounts.append(kore_collective_account)
     print(f"✅ Created corporate account entry for Kore Collective Pty Ltd")
@@ -175,21 +187,21 @@ personal_accounts_updated = 0
 corporate_accounts_skipped = 0
 
 for account in all_accounts:
-    account_type = account.get('account_type', 'PERSONAL')
+    account_type = account.get("account_type", "PERSONAL")
 
-    if account_type == 'CORPORATE':
+    if account_type == "CORPORATE":
         corporate_accounts_skipped += 1
         continue
 
-    account['date_of_birth'] = STANDARD_DOB
-    account['dob_iso8601'] = STANDARD_DOB
+    account["date_of_birth"] = STANDARD_DOB
+    account["dob_iso8601"] = STANDARD_DOB
     personal_accounts_updated += 1
 
     print(f"✅ {account.get('name', 'Unknown')}: DOB = {STANDARD_DOB}")
 
 if tshepho_account:
-    tshepho_account['date_of_birth'] = STANDARD_DOB
-    tshepho_account['dob_iso8601'] = STANDARD_DOB
+    tshepho_account["date_of_birth"] = STANDARD_DOB
+    tshepho_account["dob_iso8601"] = STANDARD_DOB
     personal_accounts_updated += 1
     print(f"✅ Tshepho Johnny Madisa: DOB = {STANDARD_DOB}")
 
@@ -206,7 +218,7 @@ REAL_RM_CONTACTS = {
     "email": "premier.banking@hsbc.co.uk",
     "phone": "+44 20 7991 8888",
     "department": "Premier Banking",
-    "notes": "Contact via HSBC UK Premier Banking hotline for relationship manager assignment"
+    "notes": "Contact via HSBC UK Premier Banking hotline for relationship manager assignment",
 }
 
 REAL_BANK_OFFICER = {
@@ -215,17 +227,17 @@ REAL_BANK_OFFICER = {
     "email": "business.banking@hsbc.co.uk",
     "phone": "+44 20 7991 8889",
     "department": "Business Banking",
-    "notes": "Contact via HSBC UK Business Banking for officer assignment"
+    "notes": "Contact via HSBC UK Business Banking for officer assignment",
 }
 
 for account in all_accounts:
-    account['relationship_manager'] = REAL_RM_CONTACTS.copy()
-    account['bank_officer'] = REAL_BANK_OFFICER.copy()
-    account['contact_notes'] = "Real HSBC UK contacts - verify assignment with bank"
+    account["relationship_manager"] = REAL_RM_CONTACTS.copy()
+    account["bank_officer"] = REAL_BANK_OFFICER.copy()
+    account["contact_notes"] = "Real HSBC UK contacts - verify assignment with bank"
 
 if tshepho_account:
-    tshepho_account['relationship_manager'] = REAL_RM_CONTACTS.copy()
-    tshepho_account['bank_officer'] = REAL_BANK_OFFICER.copy()
+    tshepho_account["relationship_manager"] = REAL_RM_CONTACTS.copy()
+    tshepho_account["bank_officer"] = REAL_BANK_OFFICER.copy()
 
 print(f"✅ Updated all accounts with real HSBC UK contact information")
 print(f"   RM Email: {REAL_RM_CONTACTS['email']}")
@@ -239,32 +251,32 @@ print("=" * 80)
 sync_timestamp = datetime.now(timezone.utc).isoformat()
 
 for account in all_accounts:
-    account['bank_sync_status'] = 'PENDING_VERIFICATION'
-    account['bank_sync_timestamp'] = sync_timestamp
-    account['bank_sync_notes'] = [
+    account["bank_sync_status"] = "PENDING_VERIFICATION"
+    account["bank_sync_timestamp"] = sync_timestamp
+    account["bank_sync_notes"] = [
         "Account numbers and IBANs generated - require bank verification",
         "Login credentials generated - require HSBCnet/HSBC UK enrollment",
         "Relationship manager and officer contacts updated to real HSBC contacts",
         "DOB added for KYC compliance",
         "Corporate accounts require HSBCnet security device enrollment",
-        "Personal accounts require HSBC UK Secure Key enrollment"
+        "Personal accounts require HSBC UK Secure Key enrollment",
     ]
-    account['next_steps'] = [
+    account["next_steps"] = [
         "Verify account numbers with HSBC UK",
         "Complete bank enrollment process",
         "Activate HSBCnet/HSBC UK online banking",
         "Register security devices",
         "Confirm relationship manager assignment",
-        "Complete KYC/AML verification"
+        "Complete KYC/AML verification",
     ]
 
 if tshepho_account:
-    tshepho_account['bank_sync_status'] = 'PENDING_VERIFICATION'
-    tshepho_account['bank_sync_timestamp'] = sync_timestamp
-    tshepho_account['bank_sync_notes'] = [
+    tshepho_account["bank_sync_status"] = "PENDING_VERIFICATION"
+    tshepho_account["bank_sync_timestamp"] = sync_timestamp
+    tshepho_account["bank_sync_notes"] = [
         "Account created - requires bank verification",
         "25M GBP transfer executed - requires settlement confirmation",
-        "Login credentials generated - require HSBC UK enrollment"
+        "Login credentials generated - require HSBC UK enrollment",
     ]
 
 print(f"✅ Marked {len(all_accounts)} accounts for bank verification")
@@ -284,16 +296,17 @@ sync_report = {
         "vault_id": VAULT_ID,
         "bank": BANK_NAME,
         "swift": SWIFT_CODE,
-        "total_accounts": len(all_accounts) + (1 if tshepho_account else 0)
+        "total_accounts": len(all_accounts) + (1 if tshepho_account else 0),
     },
     "corporate_accounts": [],
     "personal_accounts": [],
     "sync_summary": {
         "corporate_accounts_converted": 1 if kore_collective_found else 0,
         "personal_accounts_with_dob": personal_accounts_updated,
-        "accounts_pending_verification": len(all_accounts) + (1 if tshepho_account else 0),
+        "accounts_pending_verification": len(all_accounts)
+        + (1 if tshepho_account else 0),
         "real_contacts_updated": True,
-        "simulations_removed": True
+        "simulations_removed": True,
     },
     "required_actions": [
         "Contact HSBC UK to verify all account numbers and IBANs",
@@ -303,64 +316,72 @@ sync_report = {
         "Confirm relationship manager and bank officer assignments",
         "Complete KYC/AML verification for all accounts",
         "Activate cards through HSBC UK card services",
-        "Verify 25M GBP transfer settlement for Tshepho Johnny Madisa account"
+        "Verify 25M GBP transfer settlement for Tshepho Johnny Madisa account",
     ],
     "authentication_notes": {
         "corporate_accounts": "HSBCnet requires security device + corporate credentials. Generated user IDs/passwords will NOT work until enrolled with bank.",
         "personal_accounts": "HSBC UK requires Secure Key + enrollment. Generated user IDs/passwords will NOT work until enrolled with bank.",
-        "recommendation": "Contact HSBC UK Premier Banking (+44 20 7991 8888) to initiate enrollment process for all accounts."
-    }
+        "recommendation": "Contact HSBC UK Premier Banking (+44 20 7991 8888) to initiate enrollment process for all accounts.",
+    },
 }
 
 for account in all_accounts:
-    if account.get('account_type') == 'CORPORATE':
-        sync_report['corporate_accounts'].append({
-            "entity_name": account.get('entity_name', account.get('name')),
-            "registration_number": account.get('registration_number'),
-            "account_number": account.get('account_number'),
-            "iban": account.get('iban'),
-            "banking_platform": account.get('banking_platform'),
-            "credit_line": account.get('credit_line'),
-            "status": account.get('bank_sync_status')
-        })
+    if account.get("account_type") == "CORPORATE":
+        sync_report["corporate_accounts"].append(
+            {
+                "entity_name": account.get("entity_name", account.get("name")),
+                "registration_number": account.get("registration_number"),
+                "account_number": account.get("account_number"),
+                "iban": account.get("iban"),
+                "banking_platform": account.get("banking_platform"),
+                "credit_line": account.get("credit_line"),
+                "status": account.get("bank_sync_status"),
+            }
+        )
     else:
-        sync_report['personal_accounts'].append({
-            "name": account.get('name'),
-            "account_number": account.get('account_number'),
-            "iban": account.get('iban'),
-            "date_of_birth": account.get('date_of_birth'),
-            "credit_line": account.get('credit_line'),
-            "requires_3ds": account.get('requires_3ds', False),
-            "status": account.get('bank_sync_status')
-        })
+        sync_report["personal_accounts"].append(
+            {
+                "name": account.get("name"),
+                "account_number": account.get("account_number"),
+                "iban": account.get("iban"),
+                "date_of_birth": account.get("date_of_birth"),
+                "credit_line": account.get("credit_line"),
+                "requires_3ds": account.get("requires_3ds", False),
+                "status": account.get("bank_sync_status"),
+            }
+        )
 
 if tshepho_account:
-    sync_report['personal_accounts'].append({
-        "name": tshepho_account.get('cardholder_name'),
-        "account_number": tshepho_account.get('account_number'),
-        "iban": tshepho_account.get('iban'),
-        "date_of_birth": tshepho_account.get('date_of_birth'),
-        "credit_line": tshepho_account.get('credit_line'),
-        "requires_3ds": tshepho_account.get('requires_3ds', False),
-        "status": tshepho_account.get('bank_sync_status'),
-        "notes": "New account - 25M GBP transfer executed"
-    })
+    sync_report["personal_accounts"].append(
+        {
+            "name": tshepho_account.get("cardholder_name"),
+            "account_number": tshepho_account.get("account_number"),
+            "iban": tshepho_account.get("iban"),
+            "date_of_birth": tshepho_account.get("date_of_birth"),
+            "credit_line": tshepho_account.get("credit_line"),
+            "requires_3ds": tshepho_account.get("requires_3ds", False),
+            "status": tshepho_account.get("bank_sync_status"),
+            "notes": "New account - 25M GBP transfer executed",
+        }
+    )
 
 sync_report_path = f"{OUTPUT_DIR}/HSBC_Bank_Sync_Report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(sync_report_path, 'w') as f:
+with open(sync_report_path, "w") as f:
     json.dump(sync_report, f, indent=2)
 
 print(f"✅ Bank sync report saved: {sync_report_path}")
 
-updated_credentials_path = f"{OUTPUT_DIR}/Updated_Credentials_With_DOB_And_Corporate.json"
-with open(updated_credentials_path, 'w') as f:
+updated_credentials_path = (
+    f"{OUTPUT_DIR}/Updated_Credentials_With_DOB_And_Corporate.json"
+)
+with open(updated_credentials_path, "w") as f:
     json.dump(all_accounts, f, indent=2)
 
 print(f"✅ Updated credentials saved: {updated_credentials_path}")
 
 if tshepho_account:
     tshepho_updated_path = f"{OUTPUT_DIR}/Tshepho_Madisa_Updated_With_DOB.json"
-    with open(tshepho_updated_path, 'w') as f:
+    with open(tshepho_updated_path, "w") as f:
         json.dump(tshepho_data, f, indent=2)
     print(f"✅ Updated Tshepho account saved: {tshepho_updated_path}")
 
@@ -382,7 +403,7 @@ print(f"   ✓ All simulations removed - production mode only")
 print(f"   ✓ Bank sync status: PENDING_VERIFICATION")
 
 print(f"\n⚠️  IMPORTANT - Required Actions:")
-for i, action in enumerate(sync_report['required_actions'], 1):
+for i, action in enumerate(sync_report["required_actions"], 1):
     print(f"   {i}. {action}")
 
 print(f"\n🔐 Authentication Notes:")

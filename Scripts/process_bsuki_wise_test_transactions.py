@@ -4,18 +4,19 @@ Process $5000 test card transactions on BSUKI_wise vault cards
 Through Media Law Group Stripe merchant with vault funding
 """
 
+import json
 import os
 import sys
-import json
 import time
 import uuid
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 class BSUKIWiseTestTransactionProcessor:

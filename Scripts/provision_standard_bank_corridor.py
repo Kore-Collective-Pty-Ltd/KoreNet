@@ -28,12 +28,21 @@ from korenet_infrastructure.sovereign.standard_bank_corridor_provision import ( 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Standard Bank corridor provision confirm")
+    parser = argparse.ArgumentParser(
+        description="Standard Bank corridor provision confirm"
+    )
     parser.add_argument(
         "--config",
-        default=str(REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"),
+        default=str(
+            REPO
+            / "config"
+            / "vaults"
+            / "emergency-payroll-sovereign-vault-pairing.yaml"
+        ),
     )
-    parser.add_argument("--apply-yaml", action="store_true", help="Force corridor state ACTIVE in YAML")
+    parser.add_argument(
+        "--apply-yaml", action="store_true", help="Force corridor state ACTIVE in YAML"
+    )
     parser.add_argument("--output-json", default="")
     args = parser.parse_args()
 
@@ -64,7 +73,9 @@ def main() -> int:
     }
     print(json.dumps(payload, indent=2))
     if args.output_json:
-        Path(args.output_json).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        Path(args.output_json).write_text(
+            json.dumps(payload, indent=2), encoding="utf-8"
+        )
     return 0 if result.success else 1
 
 

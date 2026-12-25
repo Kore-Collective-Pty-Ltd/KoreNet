@@ -271,8 +271,7 @@ class TeamsRouter:
         if self._graph_token and time.time() < self._graph_token_exp - 60:
             return self._graph_token
         url = (
-            f"https://login.microsoftonline.com/{self._tenant_id}"
-            "/oauth2/v2.0/token"
+            f"https://login.microsoftonline.com/{self._tenant_id}" "/oauth2/v2.0/token"
         )
         data = urllib.parse.urlencode(
             {
@@ -317,9 +316,7 @@ class TeamsRouter:
         payload = {
             "body": {
                 "contentType": "html",
-                "content": (
-                    f"<attachment id=\"treasury-card\"></attachment>"
-                ),
+                "content": (f'<attachment id="treasury-card"></attachment>'),
             },
             "attachments": [
                 {

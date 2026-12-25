@@ -115,16 +115,26 @@ def ensure_korechain_vault(src, operator_pk):
     c = src.eth.contract(address=addr, abi=abi)
     for fn, label in [
         (c.functions.addSigner(acct.address), "addSigner"),
-        (c.functions.setAssetEnabled(Web3.to_checksum_address(KUSDV2), True), "enable_kusdv2"),
-        (c.functions.setAssetEnabled("0x0000000000000000000000000000000000000000", True), "enable_native"),
+        (
+            c.functions.setAssetEnabled(Web3.to_checksum_address(KUSDV2), True),
+            "enable_kusdv2",
+        ),
+        (
+            c.functions.setAssetEnabled(
+                "0x0000000000000000000000000000000000000000", True
+            ),
+            "enable_native",
+        ),
     ]:
-        tx = fn.build_transaction({
-            "from": acct.address,
-            "nonce": src.eth.get_transaction_count(acct.address),
-            "chainId": src.eth.chain_id,
-            "gas": 300000,
-            "gasPrice": src.eth.gas_price,
-        })
+        tx = fn.build_transaction(
+            {
+                "from": acct.address,
+                "nonce": src.eth.get_transaction_count(acct.address),
+                "chainId": src.eth.chain_id,
+                "gas": 300000,
+                "gasPrice": src.eth.gas_price,
+            }
+        )
         h, _ = send_tx(src, acct, tx)
         print(label, h)
     return addr
@@ -133,31 +143,113 @@ def ensure_korechain_vault(src, operator_pk):
 def relocate_and_lock(src, operator_pk, ksafe, treasury, amount_raw, vault_addr):
     op = Account.from_key(operator_pk)
     token_abi = [
-        {"inputs": [{"name": "from", "type": "address"}, {"name": "amount", "type": "uint256"}, {"name": "reason", "type": "string"}], "name": "burn", "outputs": [], "stateMutability": "nonpayable", "type": "function"},
-        {"inputs": [{"name": "to", "type": "address"}, {"name": "amount", "type": "uint256"}, {"name": "reason", "type": "string"}], "name": "mint", "outputs": [], "stateMutability": "nonpayable", "type": "function"},
-        {"constant": False, "inputs": [{"name": "spender", "type": "address"}, {"name": "value", "type": "uint256"}], "name": "approve", "outputs": [{"type": "bool"}], "type": "function"},
+        {
+            "inputs": [
+                {"name": "from", "type": "address"},
+                {"name": "amount", "type": "uint256"},
+                {"name": "reason", "type": "string"},
+            ],
+            "name": "burn",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+        },
+        {
+            "inputs": [
+                {"name": "to", "type": "address"},
+                {"name": "amount", "type": "uint256"},
+                {"name": "reason", "type": "string"},
+            ],
+            "name": "mint",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+        },
+        {
+            "constant": False,
+            "inputs": [
+                {"name": "spender", "type": "address"},
+                {"name": "value", "type": "uint256"},
+            ],
+            "name": "approve",
+            "outputs": [{"type": "bool"}],
+            "type": "function",
+        },
     ]
-    vault_abi = [{"inputs": [{"name": "token", "type": "address"}, {"name": "amount", "type": "uint256"}, {"name": "destChainId", "type": "uint256"}, {"name": "destRecipient", "type": "bytes32"}], "name": "lockERC20", "outputs": [{"name": "lockId", "type": "uint256"}], "stateMutability": "nonpayable", "type": "function"}]
+    vault_abi = [
+        {
+            "inputs": [
+                {"name": "token", "type": "address"},
+                {"name": "amount", "type": "uint256"},
+                {"name": "destChainId", "type": "uint256"},
+                {"name": "destRecipient", "type": "bytes32"},
+            ],
+            "name": "lockERC20",
+            "outputs": [{"name": "lockId", "type": "uint256"}],
+            "stateMutability": "nonpayable",
+            "type": "function",
+        }
+    ]
     token = src.eth.contract(address=Web3.to_checksum_address(KUSDV2), abi=token_abi)
-    vault = src.eth.contract(address=Web3.to_checksum_address(vault_addr), abi=vault_abi)
+    vault = src.eth.contract(
+        address=Web3.to_checksum_address(vault_addr), abi=vault_abi
+    )
     reason = "ACTION-ALL-ETH-WD-100"
     nonce = src.eth.get_transaction_count(op.address)
     gas = src.eth.gas_price
 
-    burn_tx = token.functions.burn(Web3.to_checksum_address(ksafe), amount_raw, reason).build_transaction({"from": op.address, "nonce": nonce, "chainId": src.eth.chain_id, "gas": 500000, "gasPrice": gas})
+    burn_tx = token.functions.burn(
+        Web3.to_checksum_address(ksafe), amount_raw, reason
+    ).build_transaction(
+        {
+            "from": op.address,
+            "nonce": nonce,
+            "chainId": src.eth.chain_id,
+            "gas": 500000,
+            "gasPrice": gas,
+        }
+    )
     bh, _ = send_tx(src, op, burn_tx)
     print("burn", bh)
     nonce += 1
-    mint_tx = token.functions.mint(op.address, amount_raw, reason).build_transaction({"from": op.address, "nonce": nonce, "chainId": src.eth.chain_id, "gas": 500000, "gasPrice": gas})
+    mint_tx = token.functions.mint(op.address, amount_raw, reason).build_transaction(
+        {
+            "from": op.address,
+            "nonce": nonce,
+            "chainId": src.eth.chain_id,
+            "gas": 500000,
+            "gasPrice": gas,
+        }
+    )
     mh, _ = send_tx(src, op, mint_tx)
     print("mint", mh)
     nonce += 1
-    approve_tx = token.functions.approve(Web3.to_checksum_address(vault_addr), amount_raw).build_transaction({"from": op.address, "nonce": nonce, "chainId": src.eth.chain_id, "gas": 120000, "gasPrice": gas})
+    approve_tx = token.functions.approve(
+        Web3.to_checksum_address(vault_addr), amount_raw
+    ).build_transaction(
+        {
+            "from": op.address,
+            "nonce": nonce,
+            "chainId": src.eth.chain_id,
+            "gas": 120000,
+            "gasPrice": gas,
+        }
+    )
     ah, _ = send_tx(src, op, approve_tx)
     print("approve", ah)
     nonce += 1
     dest_recipient = b"\x00" * 12 + bytes.fromhex(treasury[2:])
-    lock_tx = vault.functions.lockERC20(Web3.to_checksum_address(KUSDV2), amount_raw, 1, dest_recipient).build_transaction({"from": op.address, "nonce": nonce, "chainId": src.eth.chain_id, "gas": 500000, "gasPrice": gas})
+    lock_tx = vault.functions.lockERC20(
+        Web3.to_checksum_address(KUSDV2), amount_raw, 1, dest_recipient
+    ).build_transaction(
+        {
+            "from": op.address,
+            "nonce": nonce,
+            "chainId": src.eth.chain_id,
+            "gas": 500000,
+            "gasPrice": gas,
+        }
+    )
     lh, lr = send_tx(src, op, lock_tx)
     print("lock", lh, "status", lr.status, "logs", len(lr.logs))
     return lh, lr
@@ -172,11 +264,30 @@ def relay_mint(dst, bridge_addr, bridge_abi, deployer_pk, lock, origin_chain_id)
     wrapped = Web3.to_checksum_address(reg[0])
     if not reg[3]:
         raise RuntimeError("wrapped asset disabled")
-    digest = c.functions.mintDigest(origin_chain_id, lock["lock_id"], wrapped, recipient, lock["amount"]).call()
-    sig = Account.sign_message(encode_defunct(primitive=bytes(digest)), private_key=deployer_pk).signature
+    digest = c.functions.mintDigest(
+        origin_chain_id, lock["lock_id"], wrapped, recipient, lock["amount"]
+    ).call()
+    sig = Account.sign_message(
+        encode_defunct(primitive=bytes(digest)), private_key=deployer_pk
+    ).signature
     threshold = int(c.functions.threshold().call())
-    fn = c.functions.mintFromLock(origin_chain_id, lock["lock_id"], lock["asset"], recipient, lock["amount"], [sig][:threshold])
-    tx = fn.build_transaction({"from": acct.address, "nonce": dst.eth.get_transaction_count(acct.address), "chainId": dst.eth.chain_id, "gas": 900000, "gasPrice": dst.eth.gas_price})
+    fn = c.functions.mintFromLock(
+        origin_chain_id,
+        lock["lock_id"],
+        lock["asset"],
+        recipient,
+        lock["amount"],
+        [sig][:threshold],
+    )
+    tx = fn.build_transaction(
+        {
+            "from": acct.address,
+            "nonce": dst.eth.get_transaction_count(acct.address),
+            "chainId": dst.eth.chain_id,
+            "gas": 900000,
+            "gasPrice": dst.eth.gas_price,
+        }
+    )
     h, rc = send_tx(dst, acct, tx)
     print("mintFromLock", h, rc.status)
     return h
@@ -185,15 +296,38 @@ def relay_mint(dst, bridge_addr, bridge_abi, deployer_pk, lock, origin_chain_id)
 def transfer_usdc(dst, from_pk, to_addr, amount_raw):
     acct = Account.from_key(from_pk)
     abi = [
-        {"constant": False, "inputs": [{"name": "_to", "type": "address"}, {"name": "_value", "type": "uint256"}], "name": "transfer", "outputs": [{"name": "", "type": "bool"}], "type": "function"},
-        {"constant": True, "inputs": [{"name": "_owner", "type": "address"}], "name": "balanceOf", "outputs": [{"name": "balance", "type": "uint256"}], "type": "function"},
+        {
+            "constant": False,
+            "inputs": [
+                {"name": "_to", "type": "address"},
+                {"name": "_value", "type": "uint256"},
+            ],
+            "name": "transfer",
+            "outputs": [{"name": "", "type": "bool"}],
+            "type": "function",
+        },
+        {
+            "constant": True,
+            "inputs": [{"name": "_owner", "type": "address"}],
+            "name": "balanceOf",
+            "outputs": [{"name": "balance", "type": "uint256"}],
+            "type": "function",
+        },
     ]
     t = dst.eth.contract(address=Web3.to_checksum_address(USDC), abi=abi)
     bal = t.functions.balanceOf(acct.address).call()
     if bal < amount_raw:
         raise RuntimeError(f"USDC balance {bal} < {amount_raw}")
     fn = t.functions.transfer(Web3.to_checksum_address(to_addr), amount_raw)
-    tx = fn.build_transaction({"from": acct.address, "nonce": dst.eth.get_transaction_count(acct.address), "chainId": dst.eth.chain_id, "gas": 120000, "gasPrice": dst.eth.gas_price})
+    tx = fn.build_transaction(
+        {
+            "from": acct.address,
+            "nonce": dst.eth.get_transaction_count(acct.address),
+            "chainId": dst.eth.chain_id,
+            "gas": 120000,
+            "gasPrice": dst.eth.gas_price,
+        }
+    )
     h, rc = send_tx(dst, acct, tx)
     print("usdc_transfer", h, rc.status)
     return h
@@ -208,7 +342,9 @@ def main():
     usdc_amount = float(os.environ.get("USDC_AMOUNT", "387600"))
     amount_raw = int(usdc_amount * 1_000_000)
     operator_pk = pk(os.environ["OPERATOR_PRIVATE_KEY"])
-    deployer_pk = pk(os.environ.get("DEPLOYER_PRIVATE_KEY", os.environ["OPERATOR_PRIVATE_KEY"]))
+    deployer_pk = pk(
+        os.environ.get("DEPLOYER_PRIVATE_KEY", os.environ["OPERATOR_PRIVATE_KEY"])
+    )
 
     src = Web3(Web3.HTTPProvider(kore_rpc))
     src.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
@@ -218,10 +354,20 @@ def main():
 
     vault_addr = ensure_korechain_vault(src, operator_pk)
 
-    erc20_abi = [{"constant": True, "inputs": [{"name": "a", "type": "address"}], "name": "balanceOf", "outputs": [{"type": "uint256"}], "type": "function"}]
+    erc20_abi = [
+        {
+            "constant": True,
+            "inputs": [{"name": "a", "type": "address"}],
+            "name": "balanceOf",
+            "outputs": [{"type": "uint256"}],
+            "type": "function",
+        }
+    ]
     usdc_c = dst.eth.contract(address=Web3.to_checksum_address(USDC), abi=erc20_abi)
     print("operator_korechain", op.address, "native", src.eth.get_balance(op.address))
-    print("deployer_mainnet", dep.address, "eth", dst.eth.get_balance(dep.address) / 1e18)
+    print(
+        "deployer_mainnet", dep.address, "eth", dst.eth.get_balance(dep.address) / 1e18
+    )
     print("treasury_usdc", usdc_c.functions.balanceOf(treasury).call() / 1e6)
     print("treasury_eth", dst.eth.get_balance(treasury) / 1e18)
 
@@ -237,32 +383,66 @@ def main():
 
     if bridge_addr is None and dst.eth.get_balance(dep.address) >= int(0.03 * 1e18):
         print("deploying_mainnet_bridge...")
-        bridge_addr, bridge_abi = deploy_contract(dst, dep, "LockMintBridge.json", dep.address, 1)
-        wrapped, wabi = deploy_contract(dst, dep, "WrappedAsset.json", "Kore Bridged KUSD", "kKUSD", 6, KORECHAIN_ID, Web3.to_checksum_address(KUSDV2), dep.address)
+        bridge_addr, bridge_abi = deploy_contract(
+            dst, dep, "LockMintBridge.json", dep.address, 1
+        )
+        wrapped, wabi = deploy_contract(
+            dst,
+            dep,
+            "WrappedAsset.json",
+            "Kore Bridged KUSD",
+            "kKUSD",
+            6,
+            KORECHAIN_ID,
+            Web3.to_checksum_address(KUSDV2),
+            dep.address,
+        )
         bc = dst.eth.contract(address=bridge_addr, abi=bridge_abi)
         wc = dst.eth.contract(address=wrapped, abi=wabi)
         relayer_role = bc.functions.RELAYER_ROLE().call()
         for fn, args in [
             (bc.functions.grantRole(relayer_role, dep.address), "grantRelayer"),
-            (bc.functions.registerAsset(KORECHAIN_ID, Web3.to_checksum_address(KUSDV2), wrapped), "registerAsset"),
-            (wc.functions.grantRole(wc.functions.BRIDGE_ROLE().call(), bridge_addr), "grantBridge"),
+            (
+                bc.functions.registerAsset(
+                    KORECHAIN_ID, Web3.to_checksum_address(KUSDV2), wrapped
+                ),
+                "registerAsset",
+            ),
+            (
+                wc.functions.grantRole(wc.functions.BRIDGE_ROLE().call(), bridge_addr),
+                "grantBridge",
+            ),
         ]:
-            tx = fn.build_transaction({"from": dep.address, "nonce": dst.eth.get_transaction_count(dep.address), "chainId": 1, "gas": 500000, "gasPrice": dst.eth.gas_price})
+            tx = fn.build_transaction(
+                {
+                    "from": dep.address,
+                    "nonce": dst.eth.get_transaction_count(dep.address),
+                    "chainId": 1,
+                    "gas": 500000,
+                    "gasPrice": dst.eth.gas_price,
+                }
+            )
             h, _ = send_tx(dst, dep, tx)
             print(args, h)
         print("ETHEREUM_LOCKMINT_BRIDGE", bridge_addr)
     elif bridge_addr:
-        bridge_abi = json.loads((ARTIFACT_DIR / "LockMintBridge.json").read_text())["abi"]
+        bridge_abi = json.loads((ARTIFACT_DIR / "LockMintBridge.json").read_text())[
+            "abi"
+        ]
 
     treasury_usdc = usdc_c.functions.balanceOf(treasury).call()
     lock = None
     if treasury_usdc < amount_raw * 0.99:
-        lh, lr = relocate_and_lock(src, operator_pk, KORESAFE, treasury, amount_raw, vault_addr)
+        lh, lr = relocate_and_lock(
+            src, operator_pk, KORESAFE, treasury, amount_raw, vault_addr
+        )
         lock = parse_locked(src, lr, vault_addr)
         print("parsed_lock", lock)
         if lock and bridge_addr and bridge_abi:
             try:
-                relay_mint(dst, bridge_addr, bridge_abi, deployer_pk, lock, KORECHAIN_ID)
+                relay_mint(
+                    dst, bridge_addr, bridge_abi, deployer_pk, lock, KORECHAIN_ID
+                )
             except Exception as exc:
                 print("relay_mint_failed", exc)
         liq = os.environ.get("BRIDGE_USDC_LIQUIDITY_PRIVATE_KEY", "").strip()
@@ -274,19 +454,45 @@ def main():
         treasury_usdc = usdc_c.functions.balanceOf(treasury).call()
 
     treasury_eth = dst.eth.get_balance(treasury)
-    if treasury_eth < int(0.005 * 1e18) and src.eth.get_balance(op.address) > int(0.02 * 1e18):
-        vault_abi = [{"inputs": [{"name": "destChainId", "type": "uint256"}, {"name": "destRecipient", "type": "bytes32"}], "name": "lockNative", "outputs": [{"name": "lockId", "type": "uint256"}], "stateMutability": "payable", "type": "function"}]
-        vault = src.eth.contract(address=Web3.to_checksum_address(vault_addr), abi=vault_abi)
+    if treasury_eth < int(0.005 * 1e18) and src.eth.get_balance(op.address) > int(
+        0.02 * 1e18
+    ):
+        vault_abi = [
+            {
+                "inputs": [
+                    {"name": "destChainId", "type": "uint256"},
+                    {"name": "destRecipient", "type": "bytes32"},
+                ],
+                "name": "lockNative",
+                "outputs": [{"name": "lockId", "type": "uint256"}],
+                "stateMutability": "payable",
+                "type": "function",
+            }
+        ]
+        vault = src.eth.contract(
+            address=Web3.to_checksum_address(vault_addr), abi=vault_abi
+        )
         wei = Web3.to_wei(0.02, "ether")
         dest_recipient = b"\x00" * 12 + bytes.fromhex(treasury[2:])
-        tx = vault.functions.lockNative(1, dest_recipient).build_transaction({"from": op.address, "nonce": src.eth.get_transaction_count(op.address), "chainId": src.eth.chain_id, "gas": 300000, "gasPrice": src.eth.gas_price, "value": wei})
+        tx = vault.functions.lockNative(1, dest_recipient).build_transaction(
+            {
+                "from": op.address,
+                "nonce": src.eth.get_transaction_count(op.address),
+                "chainId": src.eth.chain_id,
+                "gas": 300000,
+                "gasPrice": src.eth.gas_price,
+                "value": wei,
+            }
+        )
         gh, gr = send_tx(src, op, tx)
         print("lock_native_gas", gh, gr.status)
         if bridge_addr and bridge_abi and gr.logs:
             gl = parse_locked(src, gr, vault_addr)
             if gl:
                 try:
-                    relay_mint(dst, bridge_addr, bridge_abi, deployer_pk, gl, KORECHAIN_ID)
+                    relay_mint(
+                        dst, bridge_addr, bridge_abi, deployer_pk, gl, KORECHAIN_ID
+                    )
                 except Exception as exc:
                     print("relay_native_failed", exc)
         treasury_eth = dst.eth.get_balance(treasury)
@@ -301,16 +507,35 @@ def main():
         sys.exit(3)
 
     api = os.environ["KORENET_API_INTERNAL_URL"].rstrip("/")
-    login = http_json("POST", f"{api}/api/auth/login", {"email": os.environ["KORENET_ADMIN_EMAIL"], "password": os.environ["KORENET_ADMIN_PASSWORD"]})
+    login = http_json(
+        "POST",
+        f"{api}/api/auth/login",
+        {
+            "email": os.environ["KORENET_ADMIN_EMAIL"],
+            "password": os.environ["KORENET_ADMIN_PASSWORD"],
+        },
+    )
     token = login.get("token") or login.get("access_token") or login.get("sessionToken")
-    swap = http_json("POST", f"{api}/api/blockchain/atomic-swap", {
-        "giveAsset": "USDC", "giveAmount": usdc_amount, "receiveAsset": "ETH",
-        "fromAddress": dest, "network": "ethereum",
-        "correlationId": os.environ.get("CORRELATION_ID", "eth-100-binance-20260612"),
-    }, token=token)
+    swap = http_json(
+        "POST",
+        f"{api}/api/blockchain/atomic-swap",
+        {
+            "giveAsset": "USDC",
+            "giveAmount": usdc_amount,
+            "receiveAsset": "ETH",
+            "fromAddress": dest,
+            "network": "ethereum",
+            "correlationId": os.environ.get(
+                "CORRELATION_ID", "eth-100-binance-20260612"
+            ),
+        },
+        token=token,
+    )
     print("swap", json.dumps(swap, indent=2))
     tx = swap.get("transactionHash") or swap.get("txHash") or swap.get("transactionId")
-    if not swap.get("success") or not (tx and str(tx).startswith("0x") and len(str(tx)) == 66):
+    if not swap.get("success") or not (
+        tx and str(tx).startswith("0x") and len(str(tx)) == 66
+    ):
         sys.exit(4)
     print("SUCCESS", tx)
 

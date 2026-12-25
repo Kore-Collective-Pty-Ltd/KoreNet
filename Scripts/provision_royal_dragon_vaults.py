@@ -13,16 +13,21 @@ from __future__ import annotations
 import json
 import logging
 import os
+import pathlib
+import pathlib as _sqle_plib
 import sys
+import sys as _sqle_sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 logging.basicConfig(
     level=logging.INFO,
@@ -61,23 +66,25 @@ def build_vault_defs() -> list[dict]:
     vaults = []
     for numeral, mandate, currency, role in ROYAL_DRAGON_VAULTS:
         vault_id = f"ROYAL-DRAGON-VAULT-{numeral}"
-        vaults.append({
-            "id": vault_id,
-            "name": f"Royal Dragon Vault {numeral} - {mandate}",
-            "currency": currency,
-            "balance": 0.0,
-            "type": 1,
-            "owner": OWNER,
-            "paired_wallets": [],
-            "tags": [
-                "ROYAL-DRAGON-VAULT",
-                "ROYAL-SECURE-VAULT",
-                "eternal-dragon-kingdom",
-                f"mandate-{numeral}",
-                role,
-                CORRELATION_ID,
-            ],
-        })
+        vaults.append(
+            {
+                "id": vault_id,
+                "name": f"Royal Dragon Vault {numeral} - {mandate}",
+                "currency": currency,
+                "balance": 0.0,
+                "type": 1,
+                "owner": OWNER,
+                "paired_wallets": [],
+                "tags": [
+                    "ROYAL-DRAGON-VAULT",
+                    "ROYAL-SECURE-VAULT",
+                    "eternal-dragon-kingdom",
+                    f"mandate-{numeral}",
+                    role,
+                    CORRELATION_ID,
+                ],
+            }
+        )
     return vaults
 
 
@@ -213,13 +220,15 @@ def seed(dry_run: bool = False) -> dict:
             (v["id"],),
         )
         row = cur.fetchone()
-        results["vaults"].append({
-            "id": row[0],
-            "name": row[3],
-            "balance": float(row[1]),
-            "currency": row[2],
-            "status": "provisioned",
-        })
+        results["vaults"].append(
+            {
+                "id": row[0],
+                "name": row[3],
+                "balance": float(row[1]),
+                "currency": row[2],
+                "status": "provisioned",
+            }
+        )
         logger.info("Provisioned %s (%s %s)", row[0], row[1], row[2])
 
     cur.close()

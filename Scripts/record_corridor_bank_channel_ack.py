@@ -22,7 +22,9 @@ _sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
 sys.modules.setdefault("korenet_infrastructure", _infra)
 sys.modules["korenet_infrastructure.sovereign"] = _sovereign
 
-from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import EmergencyPayrollOrchestrator  # noqa: E402
+from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (  # noqa: E402
+    EmergencyPayrollOrchestrator,
+)
 
 
 def _latest_blocked_runbook(evidence_root: Path) -> str | None:
@@ -61,15 +63,24 @@ def main() -> int:
         action="store_true",
         help="Use newest BLOCKED runbook under deployments/sovereign_evidence/emergency_payroll",
     )
-    parser.add_argument("--ack-reference", required=True, help="Bank ACK ref e.g. MT199-ACK-... or ACK-...")
-    parser.add_argument("--acknowledged-by", required=True, help="Bank officer or Guy Vandal Ops")
+    parser.add_argument(
+        "--ack-reference",
+        required=True,
+        help="Bank ACK ref e.g. MT199-ACK-... or ACK-...",
+    )
+    parser.add_argument(
+        "--acknowledged-by", required=True, help="Bank officer or Guy Vandal Ops"
+    )
     parser.add_argument("--channel", default="standard-bank-zar")
     parser.add_argument("--mt199-reference", default="")
     parser.add_argument("--settlement-id", default="")
     args = parser.parse_args()
 
     evidence_root = Path(
-        os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", str(REPO / "deployments" / "sovereign_evidence"))
+        os.environ.get(
+            "KORENET_SOVEREIGN_EVIDENCE_DIR",
+            str(REPO / "deployments" / "sovereign_evidence"),
+        )
     )
     os.environ.setdefault("KORENET_SOVEREIGN_EVIDENCE_DIR", str(evidence_root))
 
@@ -78,7 +89,12 @@ def main() -> int:
         runbook_id = _latest_blocked_runbook(evidence_root) or ""
         if not runbook_id:
             print(
-                json.dumps({"error": "no_blocked_runbook", "detail": str(evidence_root / "emergency_payroll")}),
+                json.dumps(
+                    {
+                        "error": "no_blocked_runbook",
+                        "detail": str(evidence_root / "emergency_payroll"),
+                    }
+                ),
                 file=sys.stderr,
             )
             return 2
@@ -86,14 +102,18 @@ def main() -> int:
         parser.error("runbook_id required (or use --latest-blocked)")
     if not os.environ.get("LICK_HMAC_KEY"):
         try:
-            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: E402
             import base64
+
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: E402
 
             os.environ["LICK_HMAC_KEY"] = base64.b64encode(
                 fetch_lick_hmac_key_from_azure()
             ).decode("ascii")
         except Exception as exc:
-            print(json.dumps({"error": "lick_key_unavailable", "detail": str(exc)}), file=sys.stderr)
+            print(
+                json.dumps({"error": "lick_key_unavailable", "detail": str(exc)}),
+                file=sys.stderr,
+            )
             return 1
 
     orch = EmergencyPayrollOrchestrator(env=os.environ)

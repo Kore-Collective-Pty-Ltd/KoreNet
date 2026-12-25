@@ -30,16 +30,20 @@ sys.path.insert(0, str(REPO / "Scripts"))
 from korenet_lick_client import (  # noqa: E402
     apply_lick_headers,
     canonicalize,
-    load_dotenv,
     lick_headers_for_method,
+    load_dotenv,
     post_json_headers_and_data,
 )
 
 load_dotenv(REPO)
 
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
-KORECARD_BASE = os.getenv("KORECARD_API_BASE", "https://korecard.korenet.cloud").rstrip("/")
-CARDS_PORTAL_BASE = os.getenv("KORENET_CARDS_PORTAL_BASE", "https://cards.korenet.cloud").rstrip("/")
+KORECARD_BASE = os.getenv("KORECARD_API_BASE", "https://korecard.korenet.cloud").rstrip(
+    "/"
+)
+CARDS_PORTAL_BASE = os.getenv(
+    "KORENET_CARDS_PORTAL_BASE", "https://cards.korenet.cloud"
+).rstrip("/")
 
 VAULT_CORRIDOR = os.getenv("PAYROLL_CORRIDOR_VAULT_ID", "STANDBANK_ZAR_CORRIDOR")
 VAULT_HUB = os.getenv("PAYROLL_HUB_VAULT_ID", "FNB_ZAR_NOMFC_PRIMARY")
@@ -114,7 +118,9 @@ def _req(
 ) -> Dict[str, Any]:
     """Default sign_lick=False: prod rejects local LICK keys; use JWT + sovereign override."""
     url = f"{base}{path}"
-    signed = lick_headers_for_method(headers, method, body) if sign_lick else dict(headers)
+    signed = (
+        lick_headers_for_method(headers, method, body) if sign_lick else dict(headers)
+    )
     record: Dict[str, Any] = {
         "base": base,
         "path": path,
@@ -157,12 +163,19 @@ def _req(
         return record
 
 
-def _discover_cards(headers: Dict[str, str]) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
+def _discover_cards(
+    headers: Dict[str, str]
+) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
     trace: Dict[str, Any] = {}
     refs: List[Dict[str, str]] = []
     seen: set[str] = set()
 
-    def _add(cid: Optional[str], vid: str, source: str, extra: Optional[Dict[str, Any]] = None) -> None:
+    def _add(
+        cid: Optional[str],
+        vid: str,
+        source: str,
+        extra: Optional[Dict[str, Any]] = None,
+    ) -> None:
         if not cid or cid in seen:
             return
         seen.add(cid)
@@ -449,7 +462,9 @@ def run(
         mirrors = mirror.get("virtualMirrors") or mirror.get("VirtualMirrors") or []
         if isinstance(mirrors, list):
             for m in mirrors:
-                mid = m.get("virtualMirrorId") or m.get("VirtualMirrorId") or m.get("id")
+                mid = (
+                    m.get("virtualMirrorId") or m.get("VirtualMirrorId") or m.get("id")
+                )
                 if mid is not None:
                     step[f"deactivateMirror_{mid}"] = _req(
                         API_BASE,
@@ -464,10 +479,7 @@ def run(
         removed_ok = (
             step["v1Close"].get("ok")
             or step["korecardBlock"].get("ok")
-            or (
-                pot.get("ok")
-                and pot_body.get("status") == "PROOF_OF_TRUTH_VERIFIED"
-            )
+            or (pot.get("ok") and pot_body.get("status") == "PROOF_OF_TRUTH_VERIFIED")
         )
         if removed_ok:
             result["removedCardIds"].append(cid)
@@ -536,7 +548,12 @@ def run(
     result["steps"]["issue"] = issue_trace
 
     new_card_id: Optional[str] = None
-    for key in ("koreOneIssue", "vaultIssueCard", "korecardIssueVirtual", "liquidityCardIssue"):
+    for key in (
+        "koreOneIssue",
+        "vaultIssueCard",
+        "korecardIssueVirtual",
+        "liquidityCardIssue",
+    ):
         body = (issue_trace.get(key) or {}).get("body") or {}
         for field in (
             "externalCardId",
@@ -709,15 +726,19 @@ def run(
     if not new_card_id:
         critical.append("ISSUE_FAILED")
     else:
-        act_ok = (result["steps"].get("activateNew") or {}).get("orchestrateActivate", {}).get(
-            "ok"
+        act_ok = (
+            (result["steps"].get("activateNew") or {})
+            .get("orchestrateActivate", {})
+            .get("ok")
         )
         if not act_ok:
             critical.append("ACTIVATE_ORCHESTRATE_FAILED")
     proof_ok = (result["steps"].get("proofOfTruth") or {}).get("ok")
     passport_sc = (result["steps"].get("auditPassport") or {}).get("status_code")
     if passport_sc == 401:
-        critical.append("AUDIT_PASSPORT_LICK_401: use production KORE_LICK_HMAC_KEY or omit --use-lick")
+        critical.append(
+            "AUDIT_PASSPORT_LICK_401: use production KORE_LICK_HMAC_KEY or omit --use-lick"
+        )
     if not result.get("passportRef"):
         if not proof_ok:
             critical.append("AUDIT_PASSPORT_FAILED")
@@ -735,14 +756,25 @@ def run(
 
     warnings: List[str] = []
     if not result.get("passportRef"):
-        warnings.append("AUDIT_PASSPORT_ISSUE_FAILED: used proof-of-truth UETR as symbolic audit anchor")
+        warnings.append(
+            "AUDIT_PASSPORT_ISSUE_FAILED: used proof-of-truth UETR as symbolic audit anchor"
+        )
     if not result.get("korechainAnchor"):
-        warnings.append("KORECHAIN_ANCHOR_FAILED: LEDGER_ENTRY_NOT_FOUND (expected without ledger row)")
-    if any((result["steps"].get("issue") or {}).get(k, {}).get("status_code") == 404 for k in ("koreOneIssue",)):
-        warnings.append("KOREONE_V1_CARD_ISSUANCE_NOT_DEPLOYED: used Vault issue-card path")
+        warnings.append(
+            "KORECHAIN_ANCHOR_FAILED: LEDGER_ENTRY_NOT_FOUND (expected without ledger row)"
+        )
+    if any(
+        (result["steps"].get("issue") or {}).get(k, {}).get("status_code") == 404
+        for k in ("koreOneIssue",)
+    ):
+        warnings.append(
+            "KOREONE_V1_CARD_ISSUANCE_NOT_DEPLOYED: used Vault issue-card path"
+        )
     result["warnings"] = warnings
     result["failures"].extend(critical)
-    result["status"] = "FAILED" if critical else ("PARTIAL" if warnings else "COMPLETED")
+    result["status"] = (
+        "FAILED" if critical else ("PARTIAL" if warnings else "COMPLETED")
+    )
     result["completedAtUtc"] = _utc_now()
 
     evidence_dir = EVIDENCE_ROOT / correlation_id
@@ -783,7 +815,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Emergency payroll virtual card replacement (fail-closed)"
     )
-    parser.add_argument("--correlation-id", default="", help="X-Correlation-Id override")
+    parser.add_argument(
+        "--correlation-id", default="", help="X-Correlation-Id override"
+    )
     parser.add_argument("--dry-run", action="store_true", help="Discovery only")
     parser.add_argument(
         "--use-lick",

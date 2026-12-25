@@ -11,7 +11,6 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-
 PUBLIC_CHECKS = [
     ("KoreNet API", "https://api.korenet.cloud/health"),
     ("PNR Control Plane", "https://pnr.korenet.cloud/health"),
@@ -22,16 +21,36 @@ PUBLIC_CHECKS = [
 
 
 def probe(name: str, url: str) -> dict:
-    req = urllib.request.Request(url, method="GET", headers={"Accept": "application/json"})
+    req = urllib.request.Request(
+        url, method="GET", headers={"Accept": "application/json"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             body = resp.read(500).decode("utf-8", errors="replace")
-            return {"name": name, "url": url, "ok": 200 <= resp.status < 300, "status": resp.status, "sample": body[:160]}
+            return {
+                "name": name,
+                "url": url,
+                "ok": 200 <= resp.status < 300,
+                "status": resp.status,
+                "sample": body[:160],
+            }
     except urllib.error.HTTPError as exc:
         detail = exc.read(500).decode("utf-8", errors="replace")
-        return {"name": name, "url": url, "ok": False, "status": exc.code, "sample": detail[:160]}
+        return {
+            "name": name,
+            "url": url,
+            "ok": False,
+            "status": exc.code,
+            "sample": detail[:160],
+        }
     except Exception as exc:  # noqa: BLE001
-        return {"name": name, "url": url, "ok": False, "status": None, "sample": str(exc)[:160]}
+        return {
+            "name": name,
+            "url": url,
+            "ok": False,
+            "status": None,
+            "sample": str(exc)[:160],
+        }
 
 
 def main() -> int:
@@ -40,7 +59,9 @@ def main() -> int:
         "public": [probe(n, u) for n, u in PUBLIC_CHECKS],
     }
     audit_script = Path(__file__).with_name("_audit_kors_validate.py")
-    audit = subprocess.run([sys.executable, str(audit_script)], capture_output=True, text=True, check=False)
+    audit = subprocess.run(
+        [sys.executable, str(audit_script)], capture_output=True, text=True, check=False
+    )
     report["korsSection1"] = audit.stdout.strip() or audit.stderr.strip()
     ok_public = all(item["ok"] for item in report["public"])
     ok_kors = '"allHealthy": true' in report["korsSection1"]

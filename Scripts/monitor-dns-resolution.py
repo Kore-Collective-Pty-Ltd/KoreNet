@@ -3,12 +3,12 @@
 KoreNet DNS Resolution Monitor
 Comprehensive DNS monitoring for all KoreNet subdomains
 """
+import json
 import socket
 import subprocess
-import json
 import time
 from datetime import datetime
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Optional, Tuple
 
 KORENET_SUBDOMAINS = [
     "api.korenet.cloud",

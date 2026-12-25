@@ -158,7 +158,9 @@ def probe(required_usdt: float) -> int:
     print("=" * 72)
     print(f"RPC: {rpc}")
     print(f"Required USDT: {required_usdt:,.2f}")
-    print("Master wallet JSON (MASTER-WALLET-PROD-20250923) is ledger-only, not on-chain")
+    print(
+        "Master wallet JSON (MASTER-WALLET-PROD-20250923) is ledger-only, not on-chain"
+    )
     print("-" * 72)
 
     funded = [r for r in rows if r["funds_transfer"]]
@@ -174,19 +176,32 @@ def probe(required_usdt: float) -> int:
     print("-" * 72)
     print("API payout: POST /api/Transfer/liquidity-bridge-crypto-transfer")
     print("  OVEX attempt, then ETHEREUM_PRIVATE_KEY direct ERC-20")
-    print("  Needs dotnetPrimary /api/Transfer in unified-api-rollout.yaml + API deploy")
+    print(
+        "  Needs dotnetPrimary /api/Transfer in unified-api-rollout.yaml + API deploy"
+    )
 
     if funded:
         best = max(funded, key=lambda r: r["usdt"])
-        print(f"FUNDED: {best['label']} has {best['usdt']:,.2f} USDT at {best['address']}")
+        print(
+            f"FUNDED: {best['label']} has {best['usdt']:,.2f} USDT at {best['address']}"
+        )
         exit_code = 0
     else:
-        print(f"BLOCKED: no probed address holds >= {required_usdt:,.2f} USDT on mainnet")
-        print("Next: deploy API rollout fix, verify OVEX_JWT_TOKEN, or fund signing wallet")
+        print(
+            f"BLOCKED: no probed address holds >= {required_usdt:,.2f} USDT on mainnet"
+        )
+        print(
+            "Next: deploy API rollout fix, verify OVEX_JWT_TOKEN, or fund signing wallet"
+        )
         exit_code = 2
 
     print("=" * 72)
-    print(json.dumps({"requiredUsdt": required_usdt, "candidates": rows, "funded": funded}, indent=2))
+    print(
+        json.dumps(
+            {"requiredUsdt": required_usdt, "candidates": rows, "funded": funded},
+            indent=2,
+        )
+    )
     return exit_code
 
 

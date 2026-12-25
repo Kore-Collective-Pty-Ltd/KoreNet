@@ -56,13 +56,7 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import (
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
@@ -186,9 +180,7 @@ def _jwt() -> str:
         or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     )
     now = dt.datetime.now(dt.timezone.utc)
-    email = (
-        os.getenv("KORENET_SUPERADMIN_EMAIL") or "bryan@korenet.cloud"
-    ).lower()
+    email = (os.getenv("KORENET_SUPERADMIN_EMAIL") or "bryan@korenet.cloud").lower()
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -244,8 +236,11 @@ def _headers(body: Optional[Dict[str, Any]], cid: str) -> Dict[str, str]:
 def _post(path, body, cid, params=None):
     try:
         r = requests.post(
-            f"{API_BASE}{path}", json=body, params=params,
-            headers=_headers(body, cid), timeout=120,
+            f"{API_BASE}{path}",
+            json=body,
+            params=params,
+            headers=_headers(body, cid),
+            timeout=120,
         )
         if r.status_code in (200, 201, 202):
             return {**(r.json() if r.content else {"status": "accepted"}), "api": True}
@@ -288,7 +283,9 @@ def master_sync_probe(vault, cid):
     kore_id = f"KORE-{vault['name']}-{cid[-8:]}"
     res = _post(
         f"/api/v1/vault-manager/{vault['server_id']}/master-sync",
-        None, cid, params={"kore_id": kore_id},
+        None,
+        cid,
+        params={"kore_id": kore_id},
     )
     return {"kore_id": kore_id, "response": res}
 
@@ -296,23 +293,31 @@ def master_sync_probe(vault, cid):
 # ── certificates + summary ────────────────────────────────────────────────────
 def _heading():
     return ParagraphStyle(
-        "h", parent=getSampleStyleSheet()["Heading1"], fontSize=13,
-        textColor=colors.HexColor("#1a1a1a"), spaceAfter=12, spaceBefore=18,
+        "h",
+        parent=getSampleStyleSheet()["Heading1"],
+        fontSize=13,
+        textColor=colors.HexColor("#1a1a1a"),
+        spaceAfter=12,
+        spaceBefore=18,
         alignment=TA_CENTER,
     )
 
 
 def _table(rows, widths=None):
     t = Table(rows, colWidths=widths or [2.1 * inch, 4.1 * inch])
-    t.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#555555")),
-        ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.whitesmoke, colors.white]),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#555555")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.whitesmoke, colors.white]),
+            ]
+        )
+    )
     return t
 
 
@@ -325,27 +330,35 @@ def certificate(vault, verified, cid, out_dir):
         Paragraph(f"Registration: {CUSTODIAN_REG}", styles["Normal"]),
         Spacer(1, 0.25 * inch),
         Paragraph(f"VAULT CERTIFICATE — {vault['title']}", _heading()),
-        _table([
-            ["Vault ID (server):", verified.get("vault_id", vault["server_id"])],
-            ["Vault name:", vault["name"]],
-            ["Amount:", f"{vault['currency']} {vault['amount']:,.2f}"],
-            ["Currency:", verified.get("currency", vault["currency"])],
-            ["Custodian:", CUSTODIAN],
-            ["Owner BIC:", verified.get("owner_bic", "KORECOZA")],
-            ["Purpose:", vault["purpose"]],
-            ["Status:", verified.get("status", "ACTIVE")],
-            ["Balance (verified):", f"{verified.get('balance', 0):,.2f}"],
-            ["Total received:", f"{verified.get('total_received', 0):,.2f}"],
-            ["Pairing ID:", vault["pairing_id"]],
-            ["Pairing account:", ESCROW_ACCOUNT_ID],
-            ["Global sync:", f"{SYNC_ID} — VAULT_SYNCED"],
-            ["CorrelationId:", cid],
-            ["Certified:", now],
-        ], [1.9 * inch, 4.3 * inch]),
+        _table(
+            [
+                ["Vault ID (server):", verified.get("vault_id", vault["server_id"])],
+                ["Vault name:", vault["name"]],
+                ["Amount:", f"{vault['currency']} {vault['amount']:,.2f}"],
+                ["Currency:", verified.get("currency", vault["currency"])],
+                ["Custodian:", CUSTODIAN],
+                ["Owner BIC:", verified.get("owner_bic", "KORECOZA")],
+                ["Purpose:", vault["purpose"]],
+                ["Status:", verified.get("status", "ACTIVE")],
+                ["Balance (verified):", f"{verified.get('balance', 0):,.2f}"],
+                ["Total received:", f"{verified.get('total_received', 0):,.2f}"],
+                ["Pairing ID:", vault["pairing_id"]],
+                ["Pairing account:", ESCROW_ACCOUNT_ID],
+                ["Global sync:", f"{SYNC_ID} — VAULT_SYNCED"],
+                ["CorrelationId:", cid],
+                ["Certified:", now],
+            ],
+            [1.9 * inch, 4.3 * inch],
+        ),
         Spacer(1, 0.15 * inch),
         Paragraph("PNC ESCROW / CUSTODY PAIRING (INVOICE 261016-1)", _heading()),
-        _table([[k.replace("_", " ").title() + ":", str(v)]
-                for k, v in PNC_ESCROW.items()], [2.1 * inch, 4.1 * inch]),
+        _table(
+            [
+                [k.replace("_", " ").title() + ":", str(v)]
+                for k, v in PNC_ESCROW.items()
+            ],
+            [2.1 * inch, 4.1 * inch],
+        ),
         Spacer(1, 0.15 * inch),
         Paragraph(
             "Custodian of record: KoreNation / Kore Collective (Pty) Ltd. "
@@ -372,40 +385,56 @@ def master_certificate(results, out_dir):
         Spacer(1, 0.3 * inch),
         Paragraph(
             "MASTER CERTIFICATE — PNC GG CUSTODY VAULTS\n"
-            "DEPLOYED · PAIRED · SYNCED · INITIALISED", _heading()),
-        _table([
-            ["CorrelationId:", results["correlationId"]],
-            ["Invoice ref:", INVOICE_REF],
-            ["Transaction code:", TRANSACTION_CODE],
-            ["Asset:", ASSET_REF],
-            ["Custodian:", CUSTODIAN],
-            ["Escrow registration:", ESCROW_REGISTRATION_ID],
-            ["Escrow bank:", f"{PNC_ESCROW['bank_name']} ({PNC_ESCROW['swift_code']})"],
-            ["Escrow account:", f"{PNC_ESCROW['account_name']} — {PNC_ESCROW['account_number']}"],
-            ["ABA routing:", PNC_ESCROW["aba_routing_no"]],
-            ["Global sync:", f"{SYNC_ID} — VAULT_SYNCED"],
-            ["Certified:", results["verifiedAt"]],
-        ]),
+            "DEPLOYED · PAIRED · SYNCED · INITIALISED",
+            _heading(),
+        ),
+        _table(
+            [
+                ["CorrelationId:", results["correlationId"]],
+                ["Invoice ref:", INVOICE_REF],
+                ["Transaction code:", TRANSACTION_CODE],
+                ["Asset:", ASSET_REF],
+                ["Custodian:", CUSTODIAN],
+                ["Escrow registration:", ESCROW_REGISTRATION_ID],
+                [
+                    "Escrow bank:",
+                    f"{PNC_ESCROW['bank_name']} ({PNC_ESCROW['swift_code']})",
+                ],
+                [
+                    "Escrow account:",
+                    f"{PNC_ESCROW['account_name']} — {PNC_ESCROW['account_number']}",
+                ],
+                ["ABA routing:", PNC_ESCROW["aba_routing_no"]],
+                ["Global sync:", f"{SYNC_ID} — VAULT_SYNCED"],
+                ["Certified:", results["verifiedAt"]],
+            ]
+        ),
         Spacer(1, 0.2 * inch),
     ]
     for i, v in enumerate(results["vaults"], 1):
         ver = v["verified"]
         story.append(Paragraph(f"{i}. {v['name']}", _heading()))
-        story.append(_table([
-            ["Server vault id:", ver.get("vault_id", "")],
-            ["Balance:", f"{ver.get('currency')} {ver.get('balance', 0):,.2f}"],
-            ["Status:", ver.get("status", "")],
-            ["Pairing id:", v["pairing_id"]],
-            ["Total received:", f"{ver.get('total_received', 0):,.2f}"],
-            ["Created:", ver.get("created_at", "")],
-        ]))
+        story.append(
+            _table(
+                [
+                    ["Server vault id:", ver.get("vault_id", "")],
+                    ["Balance:", f"{ver.get('currency')} {ver.get('balance', 0):,.2f}"],
+                    ["Status:", ver.get("status", "")],
+                    ["Pairing id:", v["pairing_id"]],
+                    ["Total received:", f"{ver.get('total_received', 0):,.2f}"],
+                    ["Created:", ver.get("created_at", "")],
+                ]
+            )
+        )
         story.append(Spacer(1, 0.12 * inch))
-    story.append(Paragraph(
-        "All operations fail closed. Multi-sig threshold 2 — Bryan Wayne Maiden "
-        "(Governor), General Benjii (COO), Kore Society Sovereign DAO Cooperative, "
-        "Notary Public.",
-        styles["Normal"],
-    ))
+    story.append(
+        Paragraph(
+            "All operations fail closed. Multi-sig threshold 2 — Bryan Wayne Maiden "
+            "(Governor), General Benjii (COO), Kore Society Sovereign DAO Cooperative, "
+            "Notary Public.",
+            styles["Normal"],
+        )
+    )
     SimpleDocTemplate(str(pdf), pagesize=A4).build(story)
     return pdf
 
@@ -484,8 +513,10 @@ def main() -> int:
         certs.append(certificate(v, verified, cid, out_dir))
         logger.info(
             "%s -> status=%s balance=%s pairings=%s",
-            v["name"], verified.get("status"),
-            verified.get("balance"), verified.get("active_pairings"),
+            v["name"],
+            verified.get("status"),
+            verified.get("balance"),
+            verified.get("active_pairings"),
         )
 
     results = {
@@ -518,7 +549,9 @@ def main() -> int:
             f"status={ver.get('status')} pairings={ver.get('active_pairings')} "
             f"pairing_id={v['pairing_id']}"
         )
-    print(f"  Global sync api: {sync.get('api')} status: {sync.get('data',{}).get('status')}")
+    print(
+        f"  Global sync api: {sync.get('api')} status: {sync.get('data',{}).get('status')}"
+    )
     print(f"  Artifacts: {out_dir}")
     print(f"  Summary: {sm}")
     print(f"  Master certificate: {mc}")

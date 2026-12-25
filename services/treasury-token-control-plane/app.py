@@ -264,19 +264,23 @@ def component_state(component):
     except Exception as exc:
         cid = _correlation_id()
         _eventing.publish_error(
-            "COMPONENT_STATE_READ", str(exc), "INFRASTRUCTURE", cid,
-            retryable=True)
+            "COMPONENT_STATE_READ", str(exc), "INFRASTRUCTURE", cid, retryable=True
+        )
         return jsonify({"error": "STATE_UNAVAILABLE"}), 503
-    return jsonify({
-        "component": component,
-        "source": "treasury-token-control-plane",
-        "retrieved_at": __import__("datetime").datetime.now(
-            __import__("datetime").timezone.utc).isoformat(),
-        "ledger_accounts": accounts,
-        "active_releases": [r.as_dict() for r in releases
-                            if r.state not in ("RELEASED", "REJECTED")],
-        "open_exceptions": exceptions,
-    })
+    return jsonify(
+        {
+            "component": component,
+            "source": "treasury-token-control-plane",
+            "retrieved_at": __import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .isoformat(),
+            "ledger_accounts": accounts,
+            "active_releases": [
+                r.as_dict() for r in releases if r.state not in ("RELEASED", "REJECTED")
+            ],
+            "open_exceptions": exceptions,
+        }
+    )
 
 
 # ---------------------------------------------------------------------------

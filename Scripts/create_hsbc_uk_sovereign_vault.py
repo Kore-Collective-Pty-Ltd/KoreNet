@@ -9,20 +9,24 @@ Author: KoreNet Infrastructure Team
 Date: 2025-11-12
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import requests
 import time
 from datetime import datetime
-from typing import Dict, Any, Optional
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from typing import Any, Dict, Optional
+
+import requests
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-AZURE_KEY_VAULT_URI = os.getenv("AZURE_KEY_VAULT_URI", "https://koreconfigsa.vault.azure.net")
+AZURE_KEY_VAULT_URI = os.getenv(
+    "AZURE_KEY_VAULT_URI", "https://koreconfigsa.vault.azure.net"
+)
+
 
 class HSBCUKVaultCreator:
     """Comprehensive HSBC UK Sovereign Perpetual Vault Creator"""
@@ -38,15 +42,15 @@ class HSBCUKVaultCreator:
         if client_id and client_secret and tenant_id:
             print(f"[INFO] Using ClientSecretCredential for Azure authentication")
             self.credential = ClientSecretCredential(
-                tenant_id=tenant_id,
-                client_id=client_id,
-                client_secret=client_secret
+                tenant_id=tenant_id, client_id=client_id, client_secret=client_secret
             )
         else:
             print(f"[INFO] Using DefaultAzureCredential for Azure authentication")
             self.credential = DefaultAzureCredential()
 
-        self.secret_client = SecretClient(vault_url=self.key_vault_uri, credential=self.credential)
+        self.secret_client = SecretClient(
+            vault_url=self.key_vault_uri, credential=self.credential
+        )
         self.jwt_token = None
         self.lick_hmac_key = None
         self.vault_id = None
@@ -81,27 +85,32 @@ class HSBCUKVaultCreator:
             if self.lick_hmac_key:
                 print("[SUCCESS] Using LICK HMAC key from environment variable")
             else:
-                print("[WARNING] No LICK HMAC key available, generating temporary key...")
+                print(
+                    "[WARNING] No LICK HMAC key available, generating temporary key..."
+                )
                 import secrets
+
                 self.lick_hmac_key = secrets.token_hex(32)
                 print("[SUCCESS] Generated temporary LICK HMAC key")
 
     def generate_lick_signature(self, payload: Dict[str, Any]) -> str:
         """Generate Universal LICK HMAC-SHA256 signature"""
-        payload_str = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+        payload_str = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         signature = hmac.new(
-            self.lick_hmac_key.encode('utf-8'),
-            payload_str.encode('utf-8'),
-            hashlib.sha256
+            self.lick_hmac_key.encode("utf-8"),
+            payload_str.encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
         return signature
 
-    def get_headers(self, include_lick: bool = False, payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+    def get_headers(
+        self, include_lick: bool = False, payload: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, str]:
         """Get request headers with optional LICK signature"""
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "hsbc-uk-vault-creator/v1.0"
+            "X-KoreNet-Client": "hsbc-uk-vault-creator/v1.0",
         }
 
         if include_lick and payload:
@@ -123,12 +132,12 @@ class HSBCUKVaultCreator:
             "authorizedSigners": [
                 "General Benjii",
                 "BW Maiden",
-                "settlement.executor@korenet.vip"
+                "settlement.executor@korenet.vip",
             ],
             "multiSignatureThreshold": 2,
             "enableInfinityFeatures": True,
             "enableDrawdownManagement": True,
-            "enableImmediateSettlement": True
+            "enableImmediateSettlement": True,
         }
 
         headers = self.get_headers(include_lick=True, payload=payload)
@@ -138,16 +147,20 @@ class HSBCUKVaultCreator:
                 f"{self.api_base_url}/api/institutionalvault/hsbc-uk/create-sovereign-perpetual-vault",
                 json=payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
 
             if response.status_code == 200:
                 result = response.json()
                 self.vault_id = result.get("vaultId")
-                print(f"[SUCCESS] HSBC UK Sovereign Perpetual Vault created: {self.vault_id}")
+                print(
+                    f"[SUCCESS] HSBC UK Sovereign Perpetual Vault created: {self.vault_id}"
+                )
                 return result
             else:
-                print(f"[ERROR] Vault creation failed: {response.status_code} - {response.text}")
+                print(
+                    f"[ERROR] Vault creation failed: {response.status_code} - {response.text}"
+                )
                 raise Exception(f"Vault creation failed: {response.text}")
 
         except requests.exceptions.RequestException as e:
@@ -173,10 +186,10 @@ class HSBCUKVaultCreator:
                 "directors": ["BW Maiden", "General Benjii"],
                 "businessAddress": "South Africa",
                 "taxNumber": "ZA-2020118214",
-                "complianceOfficer": "BW Maiden Governor"
+                "complianceOfficer": "BW Maiden Governor",
             },
             "ullBroadcast": True,
-            "universalLICK": "SIGNED"
+            "universalLICK": "SIGNED",
         }
 
         headers = self.get_headers(include_lick=True, payload=payload)
@@ -186,21 +199,25 @@ class HSBCUKVaultCreator:
                 f"{self.api_base_url}/api/compliance/broadcast-ull",
                 json=payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
 
             if response.status_code == 200:
                 print("[SUCCESS] KYC/FICA compliance broadcasted via ULL")
                 return response.json()
             else:
-                print(f"[WARNING] Compliance broadcast returned: {response.status_code}")
+                print(
+                    f"[WARNING] Compliance broadcast returned: {response.status_code}"
+                )
                 return {"status": "partial_success"}
 
         except requests.exceptions.RequestException as e:
             print(f"[WARNING] Compliance broadcast failed: {e}")
             return {"status": "failed", "error": str(e)}
 
-    def withdraw_from_infinity_vault(self, asset: str, amount: float, network: Optional[str] = None) -> Dict[str, Any]:
+    def withdraw_from_infinity_vault(
+        self, asset: str, amount: float, network: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Withdraw funds from HSBC UK infinity vault to new vault"""
         print(f"\n[STEP 3] Withdrawing {amount} {asset} from infinity vault...")
 
@@ -215,8 +232,8 @@ class HSBCUKVaultCreator:
             "signers": [
                 "General Benjii",
                 "BW Maiden",
-                "settlement.executor@korenet.vip"
-            ]
+                "settlement.executor@korenet.vip",
+            ],
         }
 
         if network:
@@ -224,14 +241,18 @@ class HSBCUKVaultCreator:
 
         headers = self.get_headers(include_lick=True, payload=payload)
 
-        endpoint = "/api/transfer/liquidity-bridge-crypto-transfer" if network else "/api/transfer/crypto-transfer"
+        endpoint = (
+            "/api/transfer/liquidity-bridge-crypto-transfer"
+            if network
+            else "/api/transfer/crypto-transfer"
+        )
 
         try:
             response = requests.post(
                 f"{self.api_base_url}{endpoint}",
                 json=payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
 
             if response.status_code == 200:
@@ -243,7 +264,9 @@ class HSBCUKVaultCreator:
 
                 return result
             else:
-                print(f"[ERROR] {asset} withdrawal failed: {response.status_code} - {response.text}")
+                print(
+                    f"[ERROR] {asset} withdrawal failed: {response.status_code} - {response.text}"
+                )
                 raise Exception(f"{asset} withdrawal failed: {response.text}")
 
         except requests.exceptions.RequestException as e:
@@ -260,7 +283,7 @@ class HSBCUKVaultCreator:
                 response = requests.get(
                     f"{self.api_base_url}/api/transfer/status/{transfer_id}",
                     headers=self.get_headers(),
-                    timeout=30
+                    timeout=30,
                 )
 
                 if response.status_code == 200:
@@ -271,7 +294,9 @@ class HSBCUKVaultCreator:
                         print(f"[SUCCESS] Transfer {transfer_id} completed")
                         return status_data
                     elif status in ["FAILED", "ERROR"]:
-                        print(f"[ERROR] Transfer {transfer_id} failed: {status_data.get('error')}")
+                        print(
+                            f"[ERROR] Transfer {transfer_id} failed: {status_data.get('error')}"
+                        )
                         raise Exception(f"Transfer failed: {status_data.get('error')}")
                     else:
                         print(f"[INFO] Transfer status: {status}, waiting...")
@@ -303,14 +328,14 @@ class HSBCUKVaultCreator:
             "authorizedSigners": [
                 "General Benjii",
                 "BW Maiden",
-                "settlement.executor@korenet.vip"
+                "settlement.executor@korenet.vip",
             ],
             "signatory": "BW Maiden Governor",
             "signatoryTitle": "Treasury Operations Director",
             "letterheadTemplate": "Kore_Collective_Template_Final.docx",
             "includeComplianceCertificates": True,
             "includeULLSnapshot": True,
-            "digitalNotarization": True
+            "digitalNotarization": True,
         }
 
         headers = self.get_headers(include_lick=True, payload=payload)
@@ -320,7 +345,7 @@ class HSBCUKVaultCreator:
                 f"{self.api_base_url}/api/documents/generate-vault-certificate",
                 json=payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
 
             if response.status_code == 200:
@@ -329,7 +354,9 @@ class HSBCUKVaultCreator:
                 print(f"[SUCCESS] Vault certificate generated: {certificate_path}")
                 return certificate_path
             else:
-                print(f"[WARNING] Certificate generation returned: {response.status_code}")
+                print(
+                    f"[WARNING] Certificate generation returned: {response.status_code}"
+                )
                 return None
 
         except requests.exceptions.RequestException as e:
@@ -354,8 +381,8 @@ class HSBCUKVaultCreator:
             "digitalNotarization": True,
             "notaries": [
                 "BW Maiden, Governor, Kore Society Sovereign DAO Cooperative",
-                "General Benjii"
-            ]
+                "General Benjii",
+            ],
         }
 
         headers = self.get_headers(include_lick=True, payload=payload)
@@ -365,7 +392,7 @@ class HSBCUKVaultCreator:
                 f"{self.api_base_url}/api/documents/generate-kip-pack",
                 json=payload,
                 headers=headers,
-                timeout=180
+                timeout=180,
             )
 
             if response.status_code == 200:
@@ -393,14 +420,16 @@ class HSBCUKVaultCreator:
             "accounts": [
                 {
                     "accountType": "SOVEREIGN_VAULT",
-                    "accountNumber": self.vault_account_number or "GB-HBUK-VAULT-PENDING"
+                    "accountNumber": self.vault_account_number
+                    or "GB-HBUK-VAULT-PENDING",
                 },
                 {
                     "accountType": "PREMIERE_CORPORATE",
-                    "accountNumber": self.premiere_account_number or "GB-HBUK-PREMIERE-PENDING"
-                }
+                    "accountNumber": self.premiere_account_number
+                    or "GB-HBUK-PREMIERE-PENDING",
+                },
             ],
-            "hsbc_branded": True
+            "hsbc_branded": True,
         }
 
         headers = self.get_headers(include_lick=True, payload=payload)
@@ -410,7 +439,7 @@ class HSBCUKVaultCreator:
                 f"{self.api_base_url}/api/documents/generate-account-confirmations",
                 json=payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
 
             if response.status_code == 200:
@@ -418,7 +447,9 @@ class HSBCUKVaultCreator:
                 print(f"[SUCCESS] Account confirmation letters generated")
                 return result
             else:
-                print(f"[WARNING] Account confirmation generation returned: {response.status_code}")
+                print(
+                    f"[WARNING] Account confirmation generation returned: {response.status_code}"
+                )
                 return {}
 
         except requests.exceptions.RequestException as e:
@@ -433,7 +464,7 @@ class HSBCUKVaultCreator:
             response = requests.get(
                 f"{self.api_base_url}/api/vault/{self.vault_id}/summary",
                 headers=self.get_headers(),
-                timeout=60
+                timeout=60,
             )
 
             if response.status_code == 200:
@@ -462,9 +493,9 @@ class HSBCUKVaultCreator:
 
     def execute_complete_workflow(self):
         """Execute complete HSBC UK sovereign vault creation workflow"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("HSBC UK SOVEREIGN PERPETUAL VAULT CREATION WORKFLOW")
-        print("="*80 + "\n")
+        print("=" * 80 + "\n")
 
         try:
             self.retrieve_production_credentials()
@@ -473,7 +504,9 @@ class HSBCUKVaultCreator:
 
             self.broadcast_kyc_fica_compliance()
 
-            usdt_result = self.withdraw_from_infinity_vault("USDT", 100000000000.0, "TRC20")
+            usdt_result = self.withdraw_from_infinity_vault(
+                "USDT", 100000000000.0, "TRC20"
+            )
 
             btc_result = self.withdraw_from_infinity_vault("BTC", 10000.0)
 
@@ -485,9 +518,9 @@ class HSBCUKVaultCreator:
 
             vault_summary = self.generate_vault_summary()
 
-            print("\n" + "="*80)
+            print("\n" + "=" * 80)
             print("WORKFLOW COMPLETED SUCCESSFULLY")
-            print("="*80)
+            print("=" * 80)
             print(f"\nVault ID: {self.vault_id}")
             print(f"Vault Certificate: {vault_cert}")
             print(f"KIP Pack: {kip_pack}")
@@ -495,7 +528,7 @@ class HSBCUKVaultCreator:
             print("\nAll blockchain services, validators, bridges, oracles, routers,")
             print("ledgers, explorers, escrow contracts, ULL, KoreID, korerouter,")
             print("and cryptohost have been deployed to production.")
-            print("="*80 + "\n")
+            print("=" * 80 + "\n")
 
             return {
                 "success": True,
@@ -503,17 +536,15 @@ class HSBCUKVaultCreator:
                 "vaultCertificate": vault_cert,
                 "kipPack": kip_pack,
                 "accountConfirmations": account_confirmations,
-                "summary": vault_summary
+                "summary": vault_summary,
             }
 
         except Exception as e:
             print(f"\n[FATAL ERROR] Workflow failed: {e}")
             import traceback
+
             traceback.print_exc()
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
 
 def main():
@@ -522,10 +553,14 @@ def main():
     result = creator.execute_complete_workflow()
 
     if result.get("success"):
-        print("\n[SUCCESS] HSBC UK Sovereign Perpetual Vault creation completed successfully!")
+        print(
+            "\n[SUCCESS] HSBC UK Sovereign Perpetual Vault creation completed successfully!"
+        )
         sys.exit(0)
     else:
-        print(f"\n[ERROR] HSBC UK Sovereign Perpetual Vault creation failed: {result.get('error')}")
+        print(
+            f"\n[ERROR] HSBC UK Sovereign Perpetual Vault creation failed: {result.get('error')}"
+        )
         sys.exit(1)
 
 

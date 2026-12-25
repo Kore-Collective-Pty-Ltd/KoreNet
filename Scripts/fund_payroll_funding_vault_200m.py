@@ -16,9 +16,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 AMOUNT_ZAR = 200_000_000.0
-SOURCE_VAULT = os.environ.get("PAYROLL_FUNDING_SOURCE_VAULT", "FNB-SOVEREIGN-PERPETUAL-20251203")
+SOURCE_VAULT = os.environ.get(
+    "PAYROLL_FUNDING_SOURCE_VAULT", "FNB-SOVEREIGN-PERPETUAL-20251203"
+)
 DEST_VAULT = os.environ.get("PAYROLL_FUNDING_DEST_VAULT", "FNB_ZAR_NOMFC_PRIMARY")
-CRM_FUNDING_VAULT = os.environ.get("CRM_PAYROLL_FUNDING_VAULT_ID", "VLT-aac55021-fd11-4c69-a21b-0c790bab7eb6")
+CRM_FUNDING_VAULT = os.environ.get(
+    "CRM_PAYROLL_FUNDING_VAULT_ID", "VLT-aac55021-fd11-4c69-a21b-0c790bab7eb6"
+)
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
 
 
@@ -40,7 +44,9 @@ def _load_env_file() -> None:
 
 
 def _resolve_crm_service_key() -> str:
-    from korenet_infrastructure.sovereign.emergency_payroll_crm import resolve_crm_service_key
+    from korenet_infrastructure.sovereign.emergency_payroll_crm import (
+        resolve_crm_service_key,
+    )
 
     return resolve_crm_service_key(os.environ)
 
@@ -48,8 +54,9 @@ def _resolve_crm_service_key() -> str:
 def _resolve_lick_key() -> bytes:
     if not os.environ.get("LICK_HMAC_KEY"):
         try:
-            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
             import base64
+
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
 
             os.environ["LICK_HMAC_KEY"] = base64.b64encode(
                 fetch_lick_hmac_key_from_azure()
@@ -133,7 +140,12 @@ def _update_crm_funding_vault_balance() -> dict:
     get_url = f"https://crm.korenet.cloud/api/vaults/{CRM_FUNDING_VAULT}"
     r = requests.get(get_url, headers=headers, timeout=60)
     if r.status_code != 200:
-        return {"ok": False, "step": "get", "status": r.status_code, "body": r.text[:500]}
+        return {
+            "ok": False,
+            "step": "get",
+            "status": r.status_code,
+            "body": r.text[:500],
+        }
     vault = r.json()
     before = float(vault.get("balance") or 0)
     after = before + AMOUNT_ZAR
@@ -158,7 +170,11 @@ def _update_crm_funding_vault_balance() -> dict:
 
 def _update_dotenv_balance() -> dict:
     env_path = REPO / ".env"
-    text = env_path.read_text(encoding="utf-8", errors="ignore") if env_path.exists() else ""
+    text = (
+        env_path.read_text(encoding="utf-8", errors="ignore")
+        if env_path.exists()
+        else ""
+    )
     updates = {
         "PAYROLL_VAULT_BALANCE_ZAR": str(int(AMOUNT_ZAR)),
         "KORELEDGER_BALANCE_ZAR": str(int(AMOUNT_ZAR)),
@@ -195,7 +211,9 @@ def main() -> int:
     result["api_transfer"] = _try_api_vault_transfer()
     result["crm_funding_vault"] = _update_crm_funding_vault_balance()
     result["env_updates"] = _update_dotenv_balance()
-    out_path = out_dir / f"payroll-funding-200m-{datetime.now(timezone.utc):%Y%m%d%H%M%S}.json"
+    out_path = (
+        out_dir / f"payroll-funding-200m-{datetime.now(timezone.utc):%Y%m%d%H%M%S}.json"
+    )
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
     api_ok = (

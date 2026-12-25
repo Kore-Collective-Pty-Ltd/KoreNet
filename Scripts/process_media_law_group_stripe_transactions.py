@@ -4,17 +4,18 @@ Process $5000 test transactions on BSUKI_wise cards through Media Law Group Stri
 Ensure vault covers transaction costs and generate PDF proofs
 """
 
+import json
 import os
 import sys
-import json
 import time
 import uuid
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 class MediaLawGroupStripeTransactionProcessor:

@@ -84,9 +84,13 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    fixlick = _run([sys.executable, str(REPO_ROOT / "execute_fixlick_global_coreledger_sync.py")], env)
+    fixlick = _run(
+        [sys.executable, str(REPO_ROOT / "execute_fixlick_global_coreledger_sync.py")],
+        env,
+    )
     (EXEC_EVIDENCE / "fixlick_tail.txt").write_text(
-        (fixlick.stdout or "")[-8000:] + (fixlick.stderr or "")[-2000:], encoding="utf-8"
+        (fixlick.stdout or "")[-8000:] + (fixlick.stderr or "")[-2000:],
+        encoding="utf-8",
     )
 
     seed = _run(
@@ -98,7 +102,10 @@ def main() -> int:
     )
     if seed.returncode != 0:
         fallback = _run(
-            [sys.executable, str(MORGAN_STANLEY_DIR / "seed_morgan_stanley_pacs008_sync_gates.py")],
+            [
+                sys.executable,
+                str(MORGAN_STANLEY_DIR / "seed_morgan_stanley_pacs008_sync_gates.py"),
+            ],
             env,
         )
         (EXEC_EVIDENCE / "sync_seed.json").write_text(
@@ -120,7 +127,9 @@ def main() -> int:
     approve = _run(
         [
             sys.executable,
-            str(MORGAN_STANLEY_DIR / "approve_morgan_stanley_pacs008_1b_elaine_papa.py"),
+            str(
+                MORGAN_STANLEY_DIR / "approve_morgan_stanley_pacs008_1b_elaine_papa.py"
+            ),
             "--actor",
             "bryan@korenet.cloud",
             "--approval-scope",
@@ -159,7 +168,12 @@ def main() -> int:
             return uetr_seed.returncode
 
     execute = _run(
-        [sys.executable, str(MORGAN_STANLEY_DIR / "execute_morgan_stanley_pacs008_1b_elaine_papa.py")],
+        [
+            sys.executable,
+            str(
+                MORGAN_STANLEY_DIR / "execute_morgan_stanley_pacs008_1b_elaine_papa.py"
+            ),
+        ],
         env,
     )
     result = {

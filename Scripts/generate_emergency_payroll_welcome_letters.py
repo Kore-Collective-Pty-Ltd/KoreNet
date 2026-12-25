@@ -63,7 +63,9 @@ def _write_welcome_for_employee(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate welcome letters for emergency payroll pack")
+    parser = argparse.ArgumentParser(
+        description="Generate welcome letters for emergency payroll pack"
+    )
     parser.add_argument(
         "--runbook-id",
         default="",
@@ -86,7 +88,9 @@ def main() -> int:
     )
     parser.add_argument(
         "--evidence-root",
-        default=os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "deployments/sovereign_evidence"),
+        default=os.environ.get(
+            "KORENET_SOVEREIGN_EVIDENCE_DIR", "deployments/sovereign_evidence"
+        ),
         help="Sovereign evidence root directory",
     )
     args = parser.parse_args()
@@ -98,12 +102,23 @@ def main() -> int:
     if args.all_crm:
         roster = crm.fetch_payroll_roster_from_crm(payable_only=False)
         employees = roster.get("all_employees") or roster.get("employees") or []
-        employee_ids = [str(e.get("beneficiaryId") or "") for e in employees if e.get("beneficiaryId")]
+        employee_ids = [
+            str(e.get("beneficiaryId") or "")
+            for e in employees
+            if e.get("beneficiaryId")
+        ]
 
         if crm.is_configured() and employee_ids:
-            logger.info("Provisioning KoreOne physical + virtual cards for %d CRM employees", len(employee_ids))
+            logger.info(
+                "Provisioning KoreOne physical + virtual cards for %d CRM employees",
+                len(employee_ids),
+            )
             result = crm.provision_koreone_cards(employee_ids)
-            logger.info("CRM provision success=%s detail=%s", result.get("success"), result.get("detail", "OK"))
+            logger.info(
+                "CRM provision success=%s detail=%s",
+                result.get("success"),
+                result.get("detail", "OK"),
+            )
 
         profiles: dict[str, dict] = {}
         for eid in employee_ids:
@@ -111,7 +126,9 @@ def main() -> int:
             if prof:
                 profiles[eid] = prof
 
-        emp_by_id = {str(e.get("beneficiaryId")): e for e in employees if e.get("beneficiaryId")}
+        emp_by_id = {
+            str(e.get("beneficiaryId")): e for e in employees if e.get("beneficiaryId")
+        }
 
         skip_in_payments: set[str] = set()
         pack_dir = None
@@ -123,7 +140,9 @@ def main() -> int:
                     eid = _employee_id_from_folder(folder.name)
                     if eid:
                         skip_in_payments.add(eid)
-                logger.info("Skipping %d employees already in payments/", len(skip_in_payments))
+                logger.info(
+                    "Skipping %d employees already in payments/", len(skip_in_payments)
+                )
             out_root = pack_dir / args.output_subdir
         else:
             out_root = evidence_root / args.output_subdir
@@ -159,9 +178,13 @@ def main() -> int:
             "employees": index_rows,
         }
         out_root.mkdir(parents=True, exist_ok=True)
-        (out_root / "WELCOME_LETTERS_INDEX.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
+        (out_root / "WELCOME_LETTERS_INDEX.json").write_text(
+            json.dumps(index, indent=2), encoding="utf-8"
+        )
         if pack_dir:
-            (pack_dir / "welcome_letters_summary.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
+            (pack_dir / "welcome_letters_summary.json").write_text(
+                json.dumps(index, indent=2), encoding="utf-8"
+            )
         logger.info("Done - %d welcome letter packs in %s", written, out_root)
         return 0
 
@@ -182,7 +205,10 @@ def main() -> int:
     employee_ids = [eid for eid in employee_ids if eid]
 
     if crm.is_configured() and employee_ids:
-        logger.info("Provisioning KoreOne physical + virtual cards for %d employees", len(employee_ids))
+        logger.info(
+            "Provisioning KoreOne physical + virtual cards for %d employees",
+            len(employee_ids),
+        )
         result = crm.provision_koreone_cards(employee_ids)
         logger.info("CRM provision: %s", result.get("detail", "OK"))
 
@@ -221,7 +247,9 @@ def main() -> int:
         "paymentsRoot": str(payments_dir),
         "welcomeLettersWritten": written,
     }
-    (pack_dir / "welcome_letters_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (pack_dir / "welcome_letters_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
     logger.info("Done - %d welcome letter packs written to %s", written, payments_dir)
     return 0
 

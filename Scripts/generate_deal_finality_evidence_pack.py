@@ -48,15 +48,29 @@ def _safe_folder_name(label: str, deal_id: str) -> str:
 
 def _normalize_uetr(raw: str) -> str:
     s = str(raw or "").strip().replace("-", "").upper()
-    return s[:32] if s else hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:32].upper()
+    return (
+        s[:32]
+        if s
+        else hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:32].upper()
+    )
 
 
 def _deal_key(row: Dict[str, Any]) -> str:
-    for field in ("koreId", "kore_id", "reference", "dealId", "deal_id", "uetr", "confirmation_code"):
+    for field in (
+        "koreId",
+        "kore_id",
+        "reference",
+        "dealId",
+        "deal_id",
+        "uetr",
+        "confirmation_code",
+    ):
         val = str(row.get(field) or "").strip()
         if val:
             return val.lower()
-    return hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(row, sort_keys=True, default=str).encode()
+    ).hexdigest()
 
 
 def _from_visibility(path: Path) -> List[Dict[str, Any]]:
@@ -86,9 +100,14 @@ def _from_visibility(path: Path) -> List[Dict[str, Any]]:
     return rows
 
 
-def _from_payment_history(since: Optional[str], until: Optional[str]) -> List[Dict[str, Any]]:
+def _from_payment_history(
+    since: Optional[str], until: Optional[str]
+) -> List[Dict[str, Any]]:
     try:
-        from Scripts.generate_pay_pack_v777_all_deals import PaymentFetcher, payment_to_tx_data
+        from Scripts.generate_pay_pack_v777_all_deals import (
+            PaymentFetcher,
+            payment_to_tx_data,
+        )
     except Exception:
         return []
     payments = PaymentFetcher().fetch_all(since=since, until=until)
@@ -127,7 +146,9 @@ def _from_crm_pipeline() -> List[Dict[str, Any]]:
 
         warmup_crm_payroll_auth()
         client = EmergencyPayrollCrmClient()
-        ok, data, _ = client._http_get("/api/pipelines/deals?limit=500&page=1", base=client.payroll_api_base())
+        ok, data, _ = client._http_get(
+            "/api/pipelines/deals?limit=500&page=1", base=client.payroll_api_base()
+        )
         if not ok:
             return []
         deals = data.get("deals") or data.get("data") or []
@@ -170,7 +191,10 @@ def load_deal_universe(
 
     for source_name, batch in (
         ("visibility", _from_visibility(visibility_path)),
-        ("payment_history", _from_payment_history(since, until) if include_history else []),
+        (
+            "payment_history",
+            _from_payment_history(since, until) if include_history else [],
+        ),
         ("crm_pipeline", _from_crm_pipeline() if include_crm else []),
     ):
         preflight["sources"][source_name] = len(batch)
@@ -195,7 +219,9 @@ def load_deal_universe(
 
 def lock_letterhead() -> Path:
     os.environ["KORE_PAYSLIP_TEMPLATE_PATH"] = str(LOCKED_TEMPLATE)
-    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import sync_locked_template_to_repo
+    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import (
+        sync_locked_template_to_repo,
+    )
 
     return sync_locked_template_to_repo()
 
@@ -226,8 +252,9 @@ def _deal_tokens(deal: Dict[str, Any], uetr: str) -> List[Dict[str, str]]:
 
 def _qr_png_bytes(payload: str) -> Optional[bytes]:
     try:
-        import qrcode
         from io import BytesIO
+
+        import qrcode
 
         img = qrcode.make(payload)
         buf = BytesIO()
@@ -237,8 +264,12 @@ def _qr_png_bytes(payload: str) -> Optional[bytes]:
         return None
 
 
-def _generate_qr_proof_pdf(path: Path, *, title: str, rows: List[List[str]], qr_payload: str, **kwargs: Any) -> None:
-    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import build_stamped_pdf
+def _generate_qr_proof_pdf(
+    path: Path, *, title: str, rows: List[List[str]], qr_payload: str, **kwargs: Any
+) -> None:
+    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import (
+        build_stamped_pdf,
+    )
 
     build_stamped_pdf(path, title=title, rows=rows, **kwargs)
     qr_bytes = _qr_png_bytes(qr_payload)
@@ -249,7 +280,12 @@ def _generate_qr_proof_pdf(path: Path, *, title: str, rows: List[List[str]], qr_
 
         doc = fitz.open(str(path))
         page = doc[0]
-        rect = fitz.Rect(page.rect.width - 110, page.rect.height - 110, page.rect.width - 20, page.rect.height - 20)
+        rect = fitz.Rect(
+            page.rect.width - 110,
+            page.rect.height - 110,
+            page.rect.width - 20,
+            page.rect.height - 20,
+        )
         page.insert_image(rect, stream=qr_bytes)
         doc.save(str(path), incremental=True, encryption=fitz.PDF_ENCRYPT_NONE)
         doc.close()
@@ -276,13 +312,19 @@ def _emit_pdf(
     if qr:
         _generate_qr_proof_pdf(path, title=title, rows=rows, qr_payload=qr, **kwargs)
     else:
-        from korenet_infrastructure.sovereign.payroll_letterhead_pdf import build_stamped_pdf
+        from korenet_infrastructure.sovereign.payroll_letterhead_pdf import (
+            build_stamped_pdf,
+        )
 
         build_stamped_pdf(path, title=title, rows=rows, **kwargs)
 
 
-def augment_deal_folder(folder: Path, deal: Dict[str, Any], ctx: DealPackContext) -> List[str]:
-    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import safe_employee_filename
+def augment_deal_folder(
+    folder: Path, deal: Dict[str, Any], ctx: DealPackContext
+) -> List[str]:
+    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import (
+        safe_employee_filename,
+    )
 
     generated: List[str] = []
     name = str(deal.get("beneficiary") or deal.get("dealId") or "DEAL")
@@ -293,7 +335,14 @@ def augment_deal_folder(folder: Path, deal: Dict[str, Any], ctx: DealPackContext
     bank = str(deal.get("bank") or "Correspondent Bank")
     status = str(deal.get("status") or "SPENDABLE")
 
-    def _emit(label: str, title: str, rows: List[List[str]], *, bank_subbrand: Optional[str] = None, qr: Optional[str] = None) -> None:
+    def _emit(
+        label: str,
+        title: str,
+        rows: List[List[str]],
+        *,
+        bank_subbrand: Optional[str] = None,
+        qr: Optional[str] = None,
+    ) -> None:
         fname = safe_employee_filename(name, did, label)
         path = folder / fname
         canonical = f"{did}|{label}|{amount}|{ccy}"
@@ -485,8 +534,12 @@ def augment_deal_folder(folder: Path, deal: Dict[str, Any], ctx: DealPackContext
     return generated
 
 
-def generate_root_summaries(ctx: DealPackContext, deals: List[Dict[str, Any]]) -> List[str]:
-    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import build_stamped_pdf
+def generate_root_summaries(
+    ctx: DealPackContext, deals: List[Dict[str, Any]]
+) -> List[str]:
+    from korenet_infrastructure.sovereign.payroll_letterhead_pdf import (
+        build_stamped_pdf,
+    )
 
     generated: List[str] = []
     total_by_ccy: Dict[str, float] = {}
@@ -494,7 +547,9 @@ def generate_root_summaries(ctx: DealPackContext, deals: List[Dict[str, Any]]) -
         ccy = str(d.get("currency") or "USD").upper()
         total_by_ccy[ccy] = total_by_ccy.get(ccy, 0.0) + float(d.get("amount") or 0)
 
-    bordereaux_rows = [["Deal ID", "Beneficiary", "Bank", "Amount", "Currency", "Status", "UETR"]]
+    bordereaux_rows = [
+        ["Deal ID", "Beneficiary", "Bank", "Amount", "Currency", "Status", "UETR"]
+    ]
     for d in deals:
         bordereaux_rows.append(
             [
@@ -518,12 +573,16 @@ def generate_root_summaries(ctx: DealPackContext, deals: List[Dict[str, Any]]) -
     )
     generated.append(bord_path.name)
 
-    summary_rows = [["Metric", "Value"]] + [
-        ["Deal count", str(len(deals))],
-        ["Finality target", "SINCE_INCEPTION"],
-        ["Runbook", ctx.runbook_id],
-        ["Correlation", ctx.correlation_id],
-    ] + [[f"Total {ccy}", f"{amt:,.2f}"] for ccy, amt in sorted(total_by_ccy.items())]
+    summary_rows = (
+        [["Metric", "Value"]]
+        + [
+            ["Deal count", str(len(deals))],
+            ["Finality target", "SINCE_INCEPTION"],
+            ["Runbook", ctx.runbook_id],
+            ["Correlation", ctx.correlation_id],
+        ]
+        + [[f"Total {ccy}", f"{amt:,.2f}"] for ccy, amt in sorted(total_by_ccy.items())]
+    )
     sum_path = ctx.output_dir / "Dealrun_Summary_Since_Inception.pdf"
     build_stamped_pdf(
         sum_path,
@@ -559,7 +618,9 @@ def generate_root_summaries(ctx: DealPackContext, deals: List[Dict[str, Any]]) -
 
 
 def register_orchestrator(ctx: DealPackContext, manifest: Dict[str, Any]) -> None:
-    from korenet_infrastructure.services.sovereign_stack_orchestrator import orchestrate_generation
+    from korenet_infrastructure.services.sovereign_stack_orchestrator import (
+        orchestrate_generation,
+    )
 
     orchestrate_generation(
         params={
@@ -568,28 +629,48 @@ def register_orchestrator(ctx: DealPackContext, manifest: Dict[str, Any]) -> Non
             "dealFinalityPack": str(ctx.output_dir),
             "dealCount": manifest.get("dealCount"),
         },
-        operations=["deal-finality-pack", "vault-pairing-signoff", "bank-integration-signoff"],
+        operations=[
+            "deal-finality-pack",
+            "vault-pairing-signoff",
+            "bank-integration-signoff",
+        ],
     )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate deal finality evidence packs (PDF per deal).")
+    parser = argparse.ArgumentParser(
+        description="Generate deal finality evidence packs (PDF per deal)."
+    )
     parser.add_argument("--visibility", type=Path, default=DEFAULT_VISIBILITY)
     parser.add_argument("--output-dir", type=Path, default=None)
-    parser.add_argument("--since", default=None, help="ISO date filter for payment history source")
-    parser.add_argument("--until", default=None, help="ISO date filter for payment history source")
+    parser.add_argument(
+        "--since", default=None, help="ISO date filter for payment history source"
+    )
+    parser.add_argument(
+        "--until", default=None, help="ISO date filter for payment history source"
+    )
     parser.add_argument("--limit", type=int, default=0, help="Limit deals (0 = all)")
-    parser.add_argument("--skip-history", action="store_true", help="Only use visibility_settlements.json")
-    parser.add_argument("--skip-crm", action="store_true", help="Skip CRM pipeline deals source")
+    parser.add_argument(
+        "--skip-history",
+        action="store_true",
+        help="Only use visibility_settlements.json",
+    )
+    parser.add_argument(
+        "--skip-crm", action="store_true", help="Skip CRM pipeline deals source"
+    )
     parser.add_argument("--register-orchestrator", action="store_true", default=True)
-    parser.add_argument("--no-register-orchestrator", dest="register_orchestrator", action="store_false")
+    parser.add_argument(
+        "--no-register-orchestrator", dest="register_orchestrator", action="store_false"
+    )
     args = parser.parse_args()
 
     template = lock_letterhead()
     print(json.dumps({"letterheadLocked": str(template)}, indent=2))
 
     try:
-        from Scripts.generate_pay_pack_v777_all_deals import bootstrap_payment_api_bearer
+        from Scripts.generate_pay_pack_v777_all_deals import (
+            bootstrap_payment_api_bearer,
+        )
 
         bootstrap_payment_api_bearer()
     except Exception:
@@ -629,7 +710,9 @@ def main() -> int:
     progress_every = max(1, int(os.environ.get("DEAL_FINALITY_PROGRESS_EVERY", "25")))
     for idx, deal in enumerate(deals, start=1):
         did = str(deal.get("dealId") or deal.get("koreId") or "")
-        folder = deals_root / _safe_folder_name(str(deal.get("beneficiary") or "DEAL"), did)
+        folder = deals_root / _safe_folder_name(
+            str(deal.get("beneficiary") or "DEAL"), did
+        )
         folder.mkdir(parents=True, exist_ok=True)
         files = augment_deal_folder(folder, deal, ctx)
         per_deal_manifest.append(
@@ -644,7 +727,9 @@ def main() -> int:
         )
         if idx == 1 or idx % progress_every == 0 or idx == len(deals):
             print(
-                json.dumps({"progress": {"completed": idx, "total": len(deals), "dealId": did}}),
+                json.dumps(
+                    {"progress": {"completed": idx, "total": len(deals), "dealId": did}}
+                ),
                 flush=True,
             )
 
@@ -704,7 +789,9 @@ def main() -> int:
             register_orchestrator(ctx, manifest)
         except Exception as exc:
             manifest["orchestrator"]["registrationError"] = str(exc)
-            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
 
     print(
         json.dumps(

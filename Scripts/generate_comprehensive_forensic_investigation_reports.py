@@ -29,16 +29,46 @@ from korenet_infrastructure.services.inspector_gadget_forensic_audit import (  #
 OUTPUT_ROOT = REPO_ROOT / "artifacts" / "comprehensive_forensic_investigation"
 
 HSBC_PAYMENTS = [
-    {"label": "Payment 1 (99M USD)", "amount_usd": 99_000_000, "status": "Settled", "mt199": "MT199 PDF generated", "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_1_99M_USD_20250918_080606.pdf"},
-    {"label": "Payment 2 (3B USD)", "amount_usd": 3_000_000_000, "status": "Settled", "mt199": "MT199 PDF generated", "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_2_3000M_USD_20250918_080606.pdf"},
-    {"label": "Payment 3 (16B USD)", "amount_usd": 16_000_000_000, "status": "Settled", "mt199": "MT199 PDF generated", "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_3_16901M_USD_20250918_080606.pdf"},
-    {"label": "Payment 4 (15B USD)", "amount_usd": 15_000_000_000, "status": "Documented", "mt199": "No MT199 generated yet", "artifact": "execute_15b_usd_hsbc_hk_foundation_star_comprehensive.py"},
+    {
+        "label": "Payment 1 (99M USD)",
+        "amount_usd": 99_000_000,
+        "status": "Settled",
+        "mt199": "MT199 PDF generated",
+        "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_1_99M_USD_20250918_080606.pdf",
+    },
+    {
+        "label": "Payment 2 (3B USD)",
+        "amount_usd": 3_000_000_000,
+        "status": "Settled",
+        "mt199": "MT199 PDF generated",
+        "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_2_3000M_USD_20250918_080606.pdf",
+    },
+    {
+        "label": "Payment 3 (16B USD)",
+        "amount_usd": 16_000_000_000,
+        "status": "Settled",
+        "mt199": "MT199 PDF generated",
+        "artifact": "HSBC_HK_Settlement_KIP_Pack_Tranche_3_16901M_USD_20250918_080606.pdf",
+    },
+    {
+        "label": "Payment 4 (15B USD)",
+        "amount_usd": 15_000_000_000,
+        "status": "Documented",
+        "mt199": "No MT199 generated yet",
+        "artifact": "execute_15b_usd_hsbc_hk_foundation_star_comprehensive.py",
+    },
 ]
 
 
 def _git_sha() -> str:
     try:
-        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+        r = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         return r.stdout.strip()[:12] if r.returncode == 0 else "UNKNOWN"
     except Exception:
         return "UNKNOWN"
@@ -83,9 +113,17 @@ def render_hsbc_report(*, report_id: str, ts: str) -> str:
         if v.get("authorized"):
             continue
         status = "BLOCKED" if v.get("blocked") else "OPEN"
-        viewers.append(f"- Unauthorized viewing attempt: {v.get('viewer_id')} - IP {v.get('source_ip', 'n/a')} - **{status}**.")
-    hold_open = any(a.get("operator_id") == "HSBC_INTERNAL_HOLD_003" and not a.get("blocked") for a in (report.get("operator_activities") or []))
-    payment_lines = "\n".join(f"- **{p['label']}:** {p['status']}. {p['mt199']}. {_ref(p['artifact'])}" for p in HSBC_PAYMENTS)
+        viewers.append(
+            f"- Unauthorized viewing attempt: {v.get('viewer_id')} - IP {v.get('source_ip', 'n/a')} - **{status}**."
+        )
+    hold_open = any(
+        a.get("operator_id") == "HSBC_INTERNAL_HOLD_003" and not a.get("blocked")
+        for a in (report.get("operator_activities") or [])
+    )
+    payment_lines = "\n".join(
+        f"- **{p['label']}:** {p['status']}. {p['mt199']}. {_ref(p['artifact'])}"
+        for p in HSBC_PAYMENTS
+    )
     team = ", ".join(f"{name} ({slug})" for slug, name, _, _ in INVESTIGATION_TEAM)
     return f"""**COMPREHENSIVE FORENSIC REPORT: HSBC HK PAYMENTS & MT199 ANALYSIS**
 
@@ -243,13 +281,20 @@ All forensic data extracted and analyzed.
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--correlation-id", default="cfi-" + datetime.now(timezone.utc).strftime("%Y%m%d"))
+    parser.add_argument(
+        "--correlation-id",
+        default="cfi-" + datetime.now(timezone.utc).strftime("%Y%m%d"),
+    )
     parser.add_argument("--only", choices=("hsbc", "fnb", "epr", "all"), default="all")
     args = parser.parse_args()
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-    manifest: Dict[str, Any] = {"generatedAt": ts, "gitCommitSha": _git_sha(), "reports": []}
+    manifest: Dict[str, Any] = {
+        "generatedAt": ts,
+        "gitCommitSha": _git_sha(),
+        "reports": [],
+    }
     targets = ["hsbc", "fnb", "epr"] if args.only == "all" else [args.only]
 
     if "hsbc" in targets:
@@ -257,7 +302,9 @@ def main() -> int:
         path = OUTPUT_ROOT / f"{rid}.md"
         path.write_text(render_hsbc_report(report_id=rid, ts=ts), encoding="utf-8")
         print(f"HSBC report: {path}")
-        manifest["reports"].append({"id": rid, "type": "hsbc_hk", "markdown": str(path.relative_to(REPO_ROOT))})
+        manifest["reports"].append(
+            {"id": rid, "type": "hsbc_hk", "markdown": str(path.relative_to(REPO_ROOT))}
+        )
 
     if "fnb" in targets:
         print("Collecting FNB 29.9M fleet intel...")
@@ -268,7 +315,14 @@ def main() -> int:
         path.write_text(render_fnb_report(data, report_id=rid, ts=ts), encoding="utf-8")
         json_path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
         print(f"FNB report: {path}")
-        manifest["reports"].append({"id": rid, "type": "fnb_299m", "markdown": str(path.relative_to(REPO_ROOT)), "json": str(json_path.relative_to(REPO_ROOT))})
+        manifest["reports"].append(
+            {
+                "id": rid,
+                "type": "fnb_299m",
+                "markdown": str(path.relative_to(REPO_ROOT)),
+                "json": str(json_path.relative_to(REPO_ROOT)),
+            }
+        )
 
     if "epr" in targets:
         print("Collecting emergency payroll intel...")
@@ -279,7 +333,14 @@ def main() -> int:
         path.write_text(render_epr_report(data, report_id=rid, ts=ts), encoding="utf-8")
         json_path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
         print(f"EPR report: {path}")
-        manifest["reports"].append({"id": rid, "type": "emergency_payroll", "markdown": str(path.relative_to(REPO_ROOT)), "json": str(json_path.relative_to(REPO_ROOT))})
+        manifest["reports"].append(
+            {
+                "id": rid,
+                "type": "emergency_payroll",
+                "markdown": str(path.relative_to(REPO_ROOT)),
+                "json": str(json_path.relative_to(REPO_ROOT)),
+            }
+        )
 
     manifest_path = OUTPUT_ROOT / f"CFI_MANIFEST_{stamp}.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")

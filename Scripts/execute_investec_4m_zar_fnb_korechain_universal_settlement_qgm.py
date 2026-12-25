@@ -50,7 +50,7 @@ import logging
 import os
 import sys
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -60,6 +60,8 @@ from requests.exceptions import RequestException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import urllib3
 
 # Durable payment idempotency + outcome decisions (W6-PY-EXEC): money-moving
 # dispatches are claimed on (payment_id, instruction_hash) BEFORE send —
@@ -71,8 +73,6 @@ from payment_idempotency import (  # noqa: E402
     payment_post,
     record_script_decision,
 )
-
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -86,9 +86,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(
-            "investec_4m_zar_fnb_korechain_execution.log"
-        ),
+        logging.FileHandler("investec_4m_zar_fnb_korechain_execution.log"),
         logging.StreamHandler(sys.stdout),
     ],
 )
@@ -158,9 +156,7 @@ PAYMENTS = [
         "label": "FNBKORECHAIN4M",
         "amount": 4000000.00,
         "formatted_amount": "R4,000,000.00",
-        "amount_words": (
-            "FOUR MILLION SOUTH AFRICAN RAND"
-        ),
+        "amount_words": ("FOUR MILLION SOUTH AFRICAN RAND"),
         "out_dir": "investec_4m_zar_fnb_korechain_us_qgm_t0",
         "beneficiary": {
             "name": "Kore Chain (Pty) Ltd",
@@ -209,21 +205,47 @@ def generate_jwt_token():
             "korevault.read",
         ],
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "payment:create", "payment:read",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "eft:execute", "treasury:access", "nostro:execute",
-            "nostro:hydrate", "infinity:fund:access",
-            "universal:settlement", "omniversal:orchestrate",
-            "omnifinal:execute", "mx:send", "pacs008:generate",
-            "monitoring:read", "monitoring:write",
-            "ledger:sync", "ledger:merge", "ull:broadcast",
-            "lick:all", "uv:all", "escrow:execute", "escrow:release",
-            "router:dispatch", "swift:send", "swift:receive",
-            "domestic:execute", "rtc:execute", "rtc:send",
-            "pasa:execute", "qgm:anchor", "qgm:observe",
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "payment:create",
+            "payment:read",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "eft:execute",
+            "treasury:access",
+            "nostro:execute",
+            "nostro:hydrate",
+            "infinity:fund:access",
+            "universal:settlement",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "mx:send",
+            "pacs008:generate",
+            "monitoring:read",
+            "monitoring:write",
+            "ledger:sync",
+            "ledger:merge",
+            "ull:broadcast",
+            "lick:all",
+            "uv:all",
+            "escrow:execute",
+            "escrow:release",
+            "router:dispatch",
+            "swift:send",
+            "swift:receive",
+            "domestic:execute",
+            "rtc:execute",
+            "rtc:send",
+            "pasa:execute",
+            "qgm:anchor",
+            "qgm:observe",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -276,8 +298,12 @@ def lick_key_bytes():
 
 
 _STJ_ESCAPES = {
-    "&": "\\u0026", "<": "\\u003C", ">": "\\u003E", "'": "\\u0027",
-    "`": "\\u0060", "+": "\\u002B",
+    "&": "\\u0026",
+    "<": "\\u003C",
+    ">": "\\u003E",
+    "'": "\\u0027",
+    "`": "\\u0060",
+    "+": "\\u002B",
 }
 
 
@@ -298,9 +324,8 @@ def _server_canonical(body_json):
     out = []
     i = 0
     while i < len(canonical):
-        if canonical[i] == "\\" and i + 5 < len(canonical) \
-                and canonical[i + 1] == "u":
-            out.append("\\u" + canonical[i + 2:i + 6].upper())
+        if canonical[i] == "\\" and i + 5 < len(canonical) and canonical[i + 1] == "u":
+            out.append("\\u" + canonical[i + 2 : i + 6].upper())
             i += 6
         else:
             out.append(canonical[i])
@@ -319,8 +344,7 @@ def generate_lick_signature(payload_json_str, variant="universal"):
 
 
 def _canonical(payload):
-    return json.dumps(payload, separators=(",", ":"), sort_keys=True,
-                      default=str)
+    return json.dumps(payload, separators=(",", ":"), sort_keys=True, default=str)
 
 
 def sign_full_ecosystem(payload):
@@ -354,8 +378,17 @@ def sign_full_ecosystem(payload):
     return signed, ts
 
 
-def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
-             method="POST", use_superadmin=False, lick_ts=None, idem=None):
+def call_api(
+    path,
+    payload,
+    kore_id,
+    lick_variant=None,
+    timeout=120,
+    method="POST",
+    use_superadmin=False,
+    lick_ts=None,
+    idem=None,
+):
     """POST/GET with JWT + optional LICK signature. Returns dict.
 
     ``idem`` is an optional ``(payment_id, instruction)`` pair: when set on a
@@ -396,8 +429,7 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}{path}"
     try:
         if method == "GET":
-            resp = requests.get(url, headers=headers, timeout=timeout,
-                                verify=False)
+            resp = requests.get(url, headers=headers, timeout=timeout, verify=False)
         elif idem is not None:
             # Durable (payment_id, instruction) claim before dispatch.
             resp = payment_post(
@@ -410,8 +442,9 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
                 verify=False,
             )
         else:
-            resp = requests.post(url, data=body_json, headers=headers,
-                                 timeout=timeout, verify=False)
+            resp = requests.post(
+                url, data=body_json, headers=headers, timeout=timeout, verify=False
+            )
         try:
             data = resp.json()
         except Exception:
@@ -421,16 +454,17 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
             "http_status": resp.status_code,
             "data": data,
         }
-    except (DuplicateSubmission, IndeterminateSubmission,
-            PaymentConflict) as exc:
-        logger.error("IDEMPOTENCY_GUARD %s %s: %s", path,
-                     type(exc).__name__, exc)
-        return {"success": False, "http_status": None, "data": {},
-                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
-                "idempotency_blocked": type(exc).__name__}
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        logger.error("IDEMPOTENCY_GUARD %s %s: %s", path, type(exc).__name__, exc)
+        return {
+            "success": False,
+            "http_status": None,
+            "data": {},
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            "idempotency_blocked": type(exc).__name__,
+        }
     except RequestException as e:
-        return {"success": False, "http_status": None,
-                "data": {}, "error": str(e)}
+        return {"success": False, "http_status": None, "data": {}, "error": str(e)}
 
 
 # W6-PY-EXEC: per-run payment identity for durable dispatch dedupe. Set by
@@ -440,19 +474,41 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
 _RUN_IDEM = {"slug": None, "base": None}
 
 
-def step(name, path, payload, kore_id, lick_variant=None, timeout=120,
-         method="POST", use_superadmin=False, lick_ts=None, idem=None):
+def step(
+    name,
+    path,
+    payload,
+    kore_id,
+    lick_variant=None,
+    timeout=120,
+    method="POST",
+    use_superadmin=False,
+    lick_ts=None,
+    idem=None,
+):
     logger.info("-" * 80)
     logger.info(f"STEP: {name} -> {path}")
-    if idem is None and method == "POST" and _RUN_IDEM.get("slug") \
-            and _RUN_IDEM.get("base"):
+    if (
+        idem is None
+        and method == "POST"
+        and _RUN_IDEM.get("slug")
+        and _RUN_IDEM.get("base")
+    ):
         idem = (
             f"{_RUN_IDEM['slug']}:{path}",
             {**_RUN_IDEM["base"], "step": path},
         )
-    r = call_api(path, payload, kore_id, lick_variant=lick_variant,
-                 timeout=timeout, method=method,
-                 use_superadmin=use_superadmin, lick_ts=lick_ts, idem=idem)
+    r = call_api(
+        path,
+        payload,
+        kore_id,
+        lick_variant=lick_variant,
+        timeout=timeout,
+        method=method,
+        use_superadmin=use_superadmin,
+        lick_ts=lick_ts,
+        idem=idem,
+    )
     status = r.get("http_status")
     if r["success"]:
         logger.info(f"  OK {status}: {json.dumps(r['data'])[:300]}")
@@ -478,9 +534,7 @@ def run_payment(payment):
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
     trn = f"MX-{now.strftime('%Y%m%d')}-{payment['label']}"
-    transaction_id = (
-        f"TXN-US-QGM-INVESTEC-{slug}-{now.strftime('%Y%m%d%H%M%S')}"
-    )
+    transaction_id = f"TXN-US-QGM-INVESTEC-{slug}-{now.strftime('%Y%m%d%H%M%S')}"
 
     logger.info("=" * 100)
     logger.info(
@@ -533,26 +587,44 @@ def run_payment(payment):
 
     # 1. Sovereign assertion + Omnivision activation + GBCC launch
     results["sovereignty"] = step(
-        "SOVEREIGN ASSERTION", "/api/v1/ledger-sync/sovereignty/assert",
-        {**base_payload, "scope": "PAYMENT_EXECUTION"}, kore_id)
+        "SOVEREIGN ASSERTION",
+        "/api/v1/ledger-sync/sovereignty/assert",
+        {**base_payload, "scope": "PAYMENT_EXECUTION"},
+        kore_id,
+    )
     results["omnivision"] = step(
-        "OMNIVISION ACTIVATE", "/api/v1/ledger-sync/omnivision/activate",
-        {**base_payload, "mode": "OMNIVISION_GODMODE"}, kore_id)
+        "OMNIVISION ACTIVATE",
+        "/api/v1/ledger-sync/omnivision/activate",
+        {**base_payload, "mode": "OMNIVISION_GODMODE"},
+        kore_id,
+    )
     results["gbcc"] = step(
-        "GBCC LAUNCH", "/api/v1/ledger-sync/gbcc/launch",
-        {**base_payload, "gbcc": GBCC_CONFIG}, kore_id)
+        "GBCC LAUNCH",
+        "/api/v1/ledger-sync/gbcc/launch",
+        {**base_payload, "gbcc": GBCC_CONFIG},
+        kore_id,
+    )
 
     # 2. GFO crossing + orchestrator
     results["gfo"] = step(
-        "GFO EXECUTE", "/api/v1/ledger-sync/gfo/execute",
-        {**base_payload, "gfoProtocol": "GFO-777"}, kore_id, timeout=180)
+        "GFO EXECUTE",
+        "/api/v1/ledger-sync/gfo/execute",
+        {**base_payload, "gfoProtocol": "GFO-777"},
+        kore_id,
+        timeout=180,
+    )
     results["orchestrator"] = step(
-        "ORCHESTRATOR EXECUTE", "/api/v1/ledger-sync/orchestrator/execute",
-        {**base_payload, "orchestration": "FULL"}, kore_id, timeout=180)
+        "ORCHESTRATOR EXECUTE",
+        "/api/v1/ledger-sync/orchestrator/execute",
+        {**base_payload, "orchestration": "FULL"},
+        kore_id,
+        timeout=180,
+    )
 
     # 3. pacs.008 ISO 20022 generation (.NET SettlementMxUllOmniFinal)
     results["pacs008"] = step(
-        "PACS.008 GENERATE", "/api/v1/mx/pacs008/generate",
+        "PACS.008 GENERATE",
+        "/api/v1/mx/pacs008/generate",
         {
             "koreId": kore_id,
             "uetr": uetr,
@@ -565,23 +637,37 @@ def run_payment(payment):
             "beneficiaryName": ben["name"],
             "beneficiaryAccount": ben["account_number"],
             "godmode": True,
-        }, kore_id)
+        },
+        kore_id,
+    )
 
     # 4. Ledger sync (double-entry ledger posting)
     results["ledger_sync"] = step(
-        "LEDGER SYNC", "/api/v1/ledger-sync/sync",
-        {**base_payload, "syncScope": "FULL", "doubleEntry": True}, kore_id,
-        timeout=180)
+        "LEDGER SYNC",
+        "/api/v1/ledger-sync/sync",
+        {**base_payload, "syncScope": "FULL", "doubleEntry": True},
+        kore_id,
+        timeout=180,
+    )
     results["ledger_merge"] = step(
-        "LEDGER MERGE", "/api/v1/ledger-sync/merge",
-        {**base_payload, "mergeMode": "COMMON_LEDGER"}, kore_id, timeout=180)
+        "LEDGER MERGE",
+        "/api/v1/ledger-sync/merge",
+        {**base_payload, "mergeMode": "COMMON_LEDGER"},
+        kore_id,
+        timeout=180,
+    )
     results["ledger_broadcast"] = step(
-        "LEDGER BROADCAST", "/api/v1/ledger-sync/broadcast",
-        {**base_payload}, kore_id, timeout=120)
+        "LEDGER BROADCAST",
+        "/api/v1/ledger-sync/broadcast",
+        {**base_payload},
+        kore_id,
+        timeout=120,
+    )
 
     # 5. Universal settlement (.NET) — T+0 RTC
     results["settlement"] = step(
-        "UNIVERSAL SETTLEMENT EXECUTE", "/api/v1/settlement/execute",
+        "UNIVERSAL SETTLEMENT EXECUTE",
+        "/api/v1/settlement/execute",
         {
             "koreId": kore_id,
             "uetr": uetr,
@@ -592,7 +678,9 @@ def run_payment(payment):
             "rail": PAYMENT_RAIL,
             "godmode": True,
             "sovereignOverride": True,
-        }, kore_id)
+        },
+        kore_id,
+    )
 
     # 6. ULL broadcast (settlement + perpetual) — Universal Liquidity Ledger
     # Full ecosystem auth: Bearer SUPERADMIN-JWT-TOKEN + 7-variant LICK
@@ -613,31 +701,48 @@ def run_payment(payment):
         results[f"ull_{tgt}"] = step(
             f"ULL BROADCAST {tgt.upper()}",
             f"/api/v1/ull/broadcast/{tgt}",
-            signed, kore_id, lick_variant="universal",
-            use_superadmin=True, lick_ts=env_ts)
+            signed,
+            kore_id,
+            lick_variant="universal",
+            use_superadmin=True,
+            lick_ts=env_ts,
+        )
 
     # 7. KIP resync (LICK-gated)
     results["kip_resync"] = step(
-        "KIP RESYNC", "/api/v1/kip/resync",
-        {**base_payload,
-         "transactionRef": trn,
-         "includeTraces": True,
-         "includeCompliance": True,
-         "includeVaultOps": True},
-        kore_id, lick_variant="omnifinal-mx")
+        "KIP RESYNC",
+        "/api/v1/kip/resync",
+        {
+            **base_payload,
+            "transactionRef": trn,
+            "includeTraces": True,
+            "includeCompliance": True,
+            "includeVaultOps": True,
+        },
+        kore_id,
+        lick_variant="omnifinal-mx",
+    )
 
     # 8. QGM anchoring via ledger-sync cross-integration (identity mesh)
     results["qgm_anchor"] = step(
         "QGM CROSS-INTEGRATION SYNC",
         "/api/v1/ledger-sync/cross-integration/sync",
-        {**base_payload,
-         "qgm": {"anchorKoreId": True, "entanglementMap": True,
-                 "bankTruthAssertion": True}},
-        kore_id, timeout=180)
+        {
+            **base_payload,
+            "qgm": {
+                "anchorKoreId": True,
+                "entanglementMap": True,
+                "bankTruthAssertion": True,
+            },
+        },
+        kore_id,
+        timeout=180,
+    )
 
     # 9. Transfer record (bank-confirmation gated — may 409 fail-closed)
     results["transfer_execute"] = step(
-        "TRANSFER EXECUTE", "/api/v1/transfers/execute",
+        "TRANSFER EXECUTE",
+        "/api/v1/transfers/execute",
         {
             "koreId": kore_id,
             "uetr": uetr,
@@ -651,27 +756,39 @@ def run_payment(payment):
             "senderAccount": SOURCE_TREASURY["account_number"],
             "senderName": SOURCE_TREASURY["account_name"],
             "settlementRail": "ZA-DOMESTIC-RTC",
-        }, kore_id)
+        },
+        kore_id,
+    )
 
     # 10. Transfer status / tracking (controller route is /track)
     results["track"] = step(
         "TRANSFER TRACK",
         f"/api/v1/transfers/track?uetr={uetr}",
-        {}, kore_id, method="GET")
+        {},
+        kore_id,
+        method="GET",
+    )
 
     # 11. Full orchestration closure
     results["full_orchestration"] = step(
-        "FULL ORCHESTRATION", "/api/v1/ledger-sync/full-orchestration",
-        {**base_payload}, kore_id, timeout=240)
+        "FULL ORCHESTRATION",
+        "/api/v1/ledger-sync/full-orchestration",
+        {**base_payload},
+        kore_id,
+        timeout=240,
+    )
 
     # ---- Artifacts ----
-    out_dir = Path(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ) / "payment_confirmations" / payment["out_dir"]
+    out_dir = (
+        Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        / "payment_confirmations"
+        / payment["out_dir"]
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    pacs008_xml = (results["pacs008"].get("data", {}).get("data", {})
-                   or {}).get("xmlContent", "")
+    pacs008_xml = (results["pacs008"].get("data", {}).get("data", {}) or {}).get(
+        "xmlContent", ""
+    )
     if pacs008_xml:
         p = out_dir / f"pacs008_{transaction_id}.xml"
         p.write_text(pacs008_xml)
@@ -689,8 +806,12 @@ def run_payment(payment):
         "source": SOURCE_TREASURY,
         "beneficiary": ben,
         "steps": {
-            k: {"success": v["success"], "http_status": v["http_status"],
-                "data": v.get("data", {}), "error": v.get("error")}
+            k: {
+                "success": v["success"],
+                "http_status": v["http_status"],
+                "data": v.get("data", {}),
+                "error": v.get("error"),
+            }
             for k, v in results.items()
         },
         "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -708,20 +829,13 @@ def run_payment(payment):
     # idempotency-blocked step or a failed money-moving dispatch is recorded
     # fail_closed; a fully-acknowledged run is accept_for_purpose scoped to
     # this payment — an internal opinion, never settlement evidence.
-    _blocked = [
-        k for k, v in results.items() if v.get("idempotency_blocked")
-    ]
-    _money_steps = [
-        k for k in ("settlement", "transfer_execute") if k in results
-    ]
-    _money_ok = bool(_money_steps) and all(
-        results[k]["success"] for k in _money_steps
-    )
+    _blocked = [k for k, v in results.items() if v.get("idempotency_blocked")]
+    _money_steps = [k for k in ("settlement", "transfer_execute") if k in results]
+    _money_ok = bool(_money_steps) and all(results[k]["success"] for k in _money_steps)
     record_script_decision(
         scope=f"{slug}:{transaction_id}",
         decision=(
-            "accept_for_purpose" if (_money_ok and not _blocked)
-            else "fail_closed"
+            "accept_for_purpose" if (_money_ok and not _blocked) else "fail_closed"
         ),
         rule_id="qgm_universal_settlement.run_payment",
         evidence_ref=uetr if (_money_ok and not _blocked) else "",
@@ -829,9 +943,7 @@ def main():
     records = []
     for payment in PAYMENTS:
         records.append(run_payment(payment))
-        logger.info(
-            f"DONE {payment['slug']}: UETR {records[-1]['uetr']}"
-        )
+        logger.info(f"DONE {payment['slug']}: UETR {records[-1]['uetr']}")
 
     logger.info("=" * 100)
     logger.info("BATCH SUMMARY")
@@ -843,8 +955,7 @@ def main():
         )
         for k, v in r["steps"].items():
             logger.info(
-                f"    {k}: {'OK' if v['success'] else 'FAIL'} "
-                f"({v['http_status']})"
+                f"    {k}: {'OK' if v['success'] else 'FAIL'} " f"({v['http_status']})"
             )
     logger.info("=" * 100)
 

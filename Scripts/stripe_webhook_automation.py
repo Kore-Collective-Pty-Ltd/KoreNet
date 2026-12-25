@@ -5,13 +5,14 @@ Automatically registers Stripe webhook endpoints across environments
 Integrates with Azure Key Vault for secret management
 """
 
+import argparse
+import json
+import logging
 import os
 import sys
-import json
-import argparse
-import logging
+from typing import Dict, List, Optional
+
 import requests
-from typing import Dict, Optional, List
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 

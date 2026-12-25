@@ -164,7 +164,10 @@ def send_report(
     resp = requests.post(
         url,
         json=message,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
         timeout=120,
     )
     if resp.status_code == 202:
@@ -178,7 +181,9 @@ def send_report(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Dispatch FNB 29.9M forensic PDF via Graph")
+    parser = argparse.ArgumentParser(
+        description="Dispatch FNB 29.9M forensic PDF via Graph"
+    )
     parser.add_argument("--to", default="bryan@korenet.cloud")
     parser.add_argument("--mailbox", default=DEFAULT_MAILBOX)
     parser.add_argument("--pdf", type=Path, default=None)

@@ -6,6 +6,7 @@ Real artifacts for the 777-chain evidence path. Output goes OUTSIDE the repo
   - per-bank client certs (RSA-2048, 24mo, clientAuth EKU, SAN = edge host)
 and emits sha256 fingerprints for evidence references.
 """
+
 import hashlib
 import json
 import os
@@ -44,11 +45,29 @@ def main():
     cakey = os.path.join(ca_dir, "korenet-bank-edge-client-ca.key.pem")
     cacrt = os.path.join(ca_dir, "korenet-bank-edge-client-ca.crt.pem")
     if not os.path.isfile(cacrt):
-        sh(["openssl", "req", "-x509", "-newkey", "rsa:4096", "-sha256", "-days", "3650",
-            "-nodes", "-keyout", cakey, "-out", cacrt,
-            "-subj", "/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Treasury Operations/CN=KoreNet Bank-Edge Client CA",
-            "-addext", "basicConstraints=critical,CA:TRUE,pathlen:1",
-            "-addext", "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"])
+        sh(
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:4096",
+                "-sha256",
+                "-days",
+                "3650",
+                "-nodes",
+                "-keyout",
+                cakey,
+                "-out",
+                cacrt,
+                "-subj",
+                "/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Treasury Operations/CN=KoreNet Bank-Edge Client CA",
+                "-addext",
+                "basicConstraints=critical,CA:TRUE,pathlen:1",
+                "-addext",
+                "keyUsage=critical,digitalSignature,keyCertSign,cRLSign",
+            ]
+        )
     evidence = {
         "ca": {
             "cert": cacrt,
@@ -66,22 +85,56 @@ def main():
         if not os.path.isfile(crt):
             csr = os.path.join(bd, "client.csr.pem")
             ext = os.path.join(bd, "ext.cnf")
-            sh(["openssl", "req", "-newkey", "rsa:2048", "-sha256", "-nodes",
-                "-keyout", key, "-out", csr,
-                "-subj", f"/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Edge/CN=korenet-edge-client-{code.lower()}"])
+            sh(
+                [
+                    "openssl",
+                    "req",
+                    "-newkey",
+                    "rsa:2048",
+                    "-sha256",
+                    "-nodes",
+                    "-keyout",
+                    key,
+                    "-out",
+                    csr,
+                    "-subj",
+                    f"/C=ZA/O=Kore Collective Pty Ltd/OU=KoreNet Edge/CN=korenet-edge-client-{code.lower()}",
+                ]
+            )
             with open(ext, "w") as f:
-                f.write("basicConstraints=critical,CA:FALSE\n"
-                        "keyUsage=critical,digitalSignature,keyEncipherment\n"
-                        "extendedKeyUsage=clientAuth\n"
-                        f"subjectAltName=DNS:{host}\n")
-            sh(["openssl", "x509", "-req", "-sha256", "-days", "730",
-                "-in", csr, "-CA", cacrt, "-CAkey", cakey, "-CAcreateserial",
-                "-out", crt, "-extfile", ext])
+                f.write(
+                    "basicConstraints=critical,CA:FALSE\n"
+                    "keyUsage=critical,digitalSignature,keyEncipherment\n"
+                    "extendedKeyUsage=clientAuth\n"
+                    f"subjectAltName=DNS:{host}\n"
+                )
+            sh(
+                [
+                    "openssl",
+                    "x509",
+                    "-req",
+                    "-sha256",
+                    "-days",
+                    "730",
+                    "-in",
+                    csr,
+                    "-CA",
+                    cacrt,
+                    "-CAkey",
+                    cakey,
+                    "-CAcreateserial",
+                    "-out",
+                    crt,
+                    "-extfile",
+                    ext,
+                ]
+            )
             os.remove(csr)
         with open(chain, "w") as out:
             out.write(open(crt).read() + open(cacrt).read())
         evidence["banks"][code] = {
-            "cert": crt, "chain": chain,
+            "cert": crt,
+            "chain": chain,
             "sha256": sha256_file(crt),
             "san": host,
         }

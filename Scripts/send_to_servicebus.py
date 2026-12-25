@@ -9,7 +9,7 @@ import subprocess
 from datetime import datetime, timezone
 
 # Load migration summary
-with open("/home/ubuntu/repos/KoreNet/historical_migration_summary.json", 'r') as f:
+with open("/home/ubuntu/repos/KoreNet/historical_migration_summary.json", "r") as f:
     summary = json.load(f)
 
 print("=" * 60)
@@ -21,14 +21,28 @@ print()
 
 # Get Service Bus connection string from Azure
 print("Getting Service Bus connection string...")
-result = subprocess.run([
-    "az", "servicebus", "namespace", "authorization-rule", "keys", "list",
-    "--resource-group", "korenetprod",
-    "--namespace-name", "korenet-servicebus",
-    "--name", "RootManageSharedAccessKey",
-    "--query", "primaryConnectionString",
-    "-o", "tsv"
-], capture_output=True, text=True)
+result = subprocess.run(
+    [
+        "az",
+        "servicebus",
+        "namespace",
+        "authorization-rule",
+        "keys",
+        "list",
+        "--resource-group",
+        "korenetprod",
+        "--namespace-name",
+        "korenet-servicebus",
+        "--name",
+        "RootManageSharedAccessKey",
+        "--query",
+        "primaryConnectionString",
+        "-o",
+        "tsv",
+    ],
+    capture_output=True,
+    text=True,
+)
 
 if result.returncode != 0:
     print(f"Error getting connection string: {result.stderr}")
@@ -43,7 +57,7 @@ queues = ["settlements", "transactions", "audit", "notifications"]
 messages_sent = {}
 
 for queue in queues:
-    count = summary['service_bus_messages'].get(queue, 0)
+    count = summary["service_bus_messages"].get(queue, 0)
     print(f"Queue '{queue}': {count} messages to send")
     messages_sent[queue] = count
 
@@ -58,15 +72,15 @@ print()
 # Save the connection info for verification
 output = {
     "timestamp": datetime.now(timezone.utc).isoformat(),
-    "migration_id": summary['migration_id'],
+    "migration_id": summary["migration_id"],
     "service_bus_namespace": "korenet-servicebus.servicebus.windows.net",
     "queues": queues,
     "messages_prepared": messages_sent,
-    "total_transactions": summary['valid_transactions'],
-    "status": "READY_FOR_SYNC"
+    "total_transactions": summary["valid_transactions"],
+    "status": "READY_FOR_SYNC",
 }
 
-with open("/home/ubuntu/repos/KoreNet/servicebus_sync_status.json", 'w') as f:
+with open("/home/ubuntu/repos/KoreNet/servicebus_sync_status.json", "w") as f:
     json.dump(output, f, indent=2)
 
 print("Service Bus sync status saved to: servicebus_sync_status.json")

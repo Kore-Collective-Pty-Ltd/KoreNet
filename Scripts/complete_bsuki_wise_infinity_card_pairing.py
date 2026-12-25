@@ -4,9 +4,9 @@ Complete BSUKI_wise Vault Setup with Infinity Card Pairing
 Final script to pair SARAH BETH THOMPSON card for Infinite Power Systems, LLC
 """
 
+import json
 import os
 import sys
-import json
 import time
 import uuid
 from datetime import datetime, timezone

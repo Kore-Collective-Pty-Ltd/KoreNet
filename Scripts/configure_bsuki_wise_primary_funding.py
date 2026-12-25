@@ -4,9 +4,9 @@ Configure BSUKI_wise Vault as Primary Funding Source for Cards and Accounts
 Complete 2-card setup with Infinity card pairing
 """
 
+import json
 import os
 import sys
-import json
 import time
 import uuid
 from datetime import datetime, timezone

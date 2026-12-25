@@ -3,21 +3,24 @@
 Add Luke Lee Business Virtual Card
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import random
-from datetime import datetime, timezone, timedelta
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 CORPORATE_ACCOUNT_NUMBER = "40-05-16-64704371"
 CORPORATE_IBAN = "GB78HBUK40051664704371"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
+
 
 def generate_luhn_check_digit(card_number_without_check):
     """Generate Luhn check digit for card number validation"""
@@ -33,21 +36,22 @@ def generate_luhn_check_digit(card_number_without_check):
 
     return (10 - (checksum % 10)) % 10
 
+
 def generate_virtual_card_number(bin_prefix="454638"):
     """Generate valid virtual card number with Luhn check digit"""
-    card_base = bin_prefix + ''.join([str(random.randint(0, 9)) for _ in range(9)])
+    card_base = bin_prefix + "".join([str(random.randint(0, 9)) for _ in range(9)])
     check_digit = generate_luhn_check_digit(card_base)
     return card_base + str(check_digit)
 
+
 def generate_lick_signature(payload_dict, lick_key):
     """Generate Universal LICK HMAC-SHA256 signature"""
-    payload_str = json.dumps(payload_dict, sort_keys=True, separators=(',', ':'))
+    payload_str = json.dumps(payload_dict, sort_keys=True, separators=(",", ":"))
     signature = hmac.new(
-        lick_key.encode('utf-8'),
-        payload_str.encode('utf-8'),
-        hashlib.sha256
+        lick_key.encode("utf-8"), payload_str.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature, payload_str
+
 
 card_number = generate_virtual_card_number()
 card_id = f"VCARD-BIZ-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-0026"
@@ -73,7 +77,7 @@ activation_payload = {
     "dailyLimit": 10_000_000,
     "monthlyLimit": 10_000_000,
     "timestamp": datetime.now(timezone.utc).isoformat(),
-    "operation": "ACTIVATE_BUSINESS_CARD"
+    "operation": "ACTIVATE_BUSINESS_CARD",
 }
 
 lick_sig, _ = generate_lick_signature(activation_payload, LICK_HMAC_KEY)
@@ -101,19 +105,19 @@ result = {
         "magneticStripe": True,
         "chipAndPin": True,
         "businessExpenses": True,
-        "corporateReporting": True
+        "corporateReporting": True,
     },
     "networkRegistrationId": registration_id,
     "activationDate": datetime.now(timezone.utc).isoformat(),
-    "expiryDateFull": (datetime.now(timezone.utc) + timedelta(days=1825)).isoformat()
+    "expiryDateFull": (datetime.now(timezone.utc) + timedelta(days=1825)).isoformat(),
 }
 
-with open("/tmp/hsbc_uk_business_card_activation_results.json", 'r') as f:
+with open("/tmp/hsbc_uk_business_card_activation_results.json", "r") as f:
     results = json.load(f)
 
 results.append(result)
 
-with open("/tmp/hsbc_uk_business_card_activation_results.json", 'w') as f:
+with open("/tmp/hsbc_uk_business_card_activation_results.json", "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"✅ Card activated for Luke Lee")

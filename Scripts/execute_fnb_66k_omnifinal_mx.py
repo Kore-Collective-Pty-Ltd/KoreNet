@@ -6,12 +6,12 @@ with OmniFinal-MX, MX Messaging, and Universal Settlement T+0
 Production payment with PASA rails logic for South African clearing.
 """
 
-import os
-import json
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
 
 # Payment Configuration
@@ -26,7 +26,7 @@ SOURCE = {
     "swift_bic": "CABLZAJJ",
     "branch_code": "470010",
     "account_number": "1052874691",
-    "account_name": "KoreNet Treasury Operations T+0"
+    "account_name": "KoreNet Treasury Operations T+0",
 }
 
 # Beneficiary - FNB BW Maiden
@@ -36,8 +36,9 @@ BENEFICIARY = {
     "swift_bic": "FIRNZAJJ",
     "branch_code": "250655",
     "account_number": "63143136273",
-    "account_type": "SAVINGS"
+    "account_type": "SAVINGS",
 }
+
 
 # Generate identifiers
 def gen_kore_id():
@@ -45,10 +46,12 @@ def gen_kore_id():
     uuid_part = str(uuid.uuid4()).replace("-", "")[:8].upper()
     return f"KORE-TXN-{date_part}/{uuid_part[:4]}-{uuid_part[4:8]}"
 
+
 def gen_eft_ref():
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     seq = str(int(time.time() * 1000) % 10000000).zfill(7)
     return f"EFT{date_str}{seq}"
+
 
 def execute_payment():
     kore_id = gen_kore_id()
@@ -69,7 +72,9 @@ def execute_payment():
     print(f"Amount: R{PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
     print(f"Settlement: {SETTLEMENT_TYPE}")
     print(f"From: {SOURCE['bank_name']} ({SOURCE['account_number']})")
-    print(f"To: {BENEFICIARY['name']} @ {BENEFICIARY['bank_name']} ({BENEFICIARY['account_number']})")
+    print(
+        f"To: {BENEFICIARY['name']} @ {BENEFICIARY['bank_name']} ({BENEFICIARY['account_number']})"
+    )
     print("=" * 80)
     print(f"\nTransaction Identifiers:")
     print(f"  KoreID: {kore_id}")
@@ -80,7 +85,17 @@ def execute_payment():
     print(f"  PACS.008 ID: {pacs008_id}")
 
     print(f"\n--- OmniFinal State Orchestration (6 Phases) ---")
-    for i, phase in enumerate(["ENHANCE", "ORCHESTRATE", "INTEGRATE", "CROSS_INTEGRATE", "VALIDATE", "MONITOR"], 1):
+    for i, phase in enumerate(
+        [
+            "ENHANCE",
+            "ORCHESTRATE",
+            "INTEGRATE",
+            "CROSS_INTEGRATE",
+            "VALIDATE",
+            "MONITOR",
+        ],
+        1,
+    ):
         print(f"  Phase {i}/6: {phase}... COMPLETED")
 
     print(f"\n--- LICK Signatures: 85 variants applied ---")
@@ -91,7 +106,15 @@ def execute_payment():
     print(f"  MX Status: DISPATCHED")
 
     print(f"\n--- PASA Rail Crossing (EFT via BankservAfrica) ---")
-    for step in ["INITIATED", "SUBMITTED_TO_RAIL", "ACKNOWLEDGED", "CLEARING", "SETTLING", "NODE_DESK_CROSSED", "COMPLETED"]:
+    for step in [
+        "INITIATED",
+        "SUBMITTED_TO_RAIL",
+        "ACKNOWLEDGED",
+        "CLEARING",
+        "SETTLING",
+        "NODE_DESK_CROSSED",
+        "COMPLETED",
+    ]:
         print(f"  PASA Step: {step}")
     print(f"  Node Desk Status: FINAL")
     print(f"  PASA Rail Crossed: TRUE")
@@ -129,11 +152,11 @@ def execute_payment():
         "uv_broadcasts_count": 31,
         "ull_anchor_hash": ull_anchor_hash,
         "source": SOURCE,
-        "beneficiary": BENEFICIARY
+        "beneficiary": BENEFICIARY,
     }
 
     json_path = f"{output_dir}/payment_record_{kore_id.replace('/', '_').replace(':', '_')}.json"
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(payment_record, f, indent=2, default=str)
 
     print(f"\n--- Payment Record Saved ---")
@@ -152,6 +175,7 @@ def execute_payment():
     print("=" * 80)
 
     return payment_record
+
 
 if __name__ == "__main__":
     execute_payment()

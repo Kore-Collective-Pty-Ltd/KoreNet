@@ -58,12 +58,21 @@ def _load_employees() -> List[Dict[str, Any]]:
                     or row.get("full_name")
                     or eid
                 ),
-                "position": profile.get("position") or row.get("position") or "Employee",
-                "department": profile.get("department") or row.get("department") or "KoreNet Operations",
-                "salary_usd": float(profile.get("salary_usd") or row.get("amount") or 0),
-                "currency": str(profile.get("currency") or row.get("currency") or "ZAR").upper(),
+                "position": profile.get("position")
+                or row.get("position")
+                or "Employee",
+                "department": profile.get("department")
+                or row.get("department")
+                or "KoreNet Operations",
+                "salary_usd": float(
+                    profile.get("salary_usd") or row.get("amount") or 0
+                ),
+                "currency": str(
+                    profile.get("currency") or row.get("currency") or "ZAR"
+                ).upper(),
                 "email": profile.get("email") or row.get("email"),
-                "physical_address": profile.get("physical_address") or row.get("physical_address"),
+                "physical_address": profile.get("physical_address")
+                or row.get("physical_address"),
                 "start_date": profile.get("start_date") or row.get("start_date"),
                 "status": profile.get("status") or row.get("status") or "ACTIVE",
             }
@@ -89,7 +98,9 @@ def run(*, execute: bool, output_dir: Path) -> Dict[str, Any]:
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
     manifest_contracts: List[Dict[str, Any]] = []
-    progress_every = max(1, int(__import__("os").environ.get("CONTRACT_PROGRESS_EVERY", "25")))
+    progress_every = max(
+        1, int(__import__("os").environ.get("CONTRACT_PROGRESS_EVERY", "25"))
+    )
 
     for idx, employee in enumerate(employees, start=1):
         eid = employee["employee_id"]
@@ -104,7 +115,10 @@ def run(*, execute: bool, output_dir: Path) -> Dict[str, Any]:
         pdf_path = contracts_dir / pdf_name
         if execute:
             generate_contract_pdf(pdf_path, evidence)
-            evidence_path = evidence_dir / f"contract-{eid}-{signatures['canonical_sha256'][:12]}.json"
+            evidence_path = (
+                evidence_dir
+                / f"contract-{eid}-{signatures['canonical_sha256'][:12]}.json"
+            )
             evidence_path.write_text(
                 json.dumps(
                     {
@@ -127,7 +141,18 @@ def run(*, execute: bool, output_dir: Path) -> Dict[str, Any]:
             }
         )
         if idx == 1 or idx % progress_every == 0 or idx == len(employees):
-            print(json.dumps({"progress": {"completed": idx, "total": len(employees), "employeeId": eid}}), flush=True)
+            print(
+                json.dumps(
+                    {
+                        "progress": {
+                            "completed": idx,
+                            "total": len(employees),
+                            "employeeId": eid,
+                        }
+                    }
+                ),
+                flush=True,
+            )
 
     date_tag = contract_date[:10]
     manifest = {
@@ -165,8 +190,14 @@ def run(*, execute: bool, output_dir: Path) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate LICK-signed employment contracts for CRM payroll.")
-    parser.add_argument("--execute", action="store_true", help="Generate PDFs and zip (default dry-run counts only)")
+    parser = argparse.ArgumentParser(
+        description="Generate LICK-signed employment contracts for CRM payroll."
+    )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Generate PDFs and zip (default dry-run counts only)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Count employees only")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()

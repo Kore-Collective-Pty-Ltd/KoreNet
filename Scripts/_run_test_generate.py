@@ -1,4 +1,8 @@
-import tempfile, shutil, json, os, sys
+import json
+import os
+import shutil
+import sys
+import tempfile
 
 repo = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, repo)

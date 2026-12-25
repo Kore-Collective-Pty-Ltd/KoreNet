@@ -10,22 +10,19 @@ RTGS participation requirements instead.
 Advisory drafting only: these letters authorize nothing and must be reviewed
 and signed off by the owner before dispatch.
 """
+
 import os
 from datetime import datetime, timezone
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import (
-    Image, Paragraph, SimpleDocTemplate, Spacer,
-)
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER_IMG = os.path.join(ROOT, "assets", "letterhead", "header_with_logo.png")
 FOOTER_IMG = os.path.join(ROOT, "assets", "letterhead", "footer_with_logo.png")
-SIGNATURE_IMG = os.path.join(
-    ROOT, "assets", "signatures", "bw_maiden_signature.png"
-)
+SIGNATURE_IMG = os.path.join(ROOT, "assets", "signatures", "bw_maiden_signature.png")
 
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
@@ -199,8 +196,7 @@ BANKS = [
             "transaction and payment-initiation scopes.",
             "Real-time rail access (PayShap/RTC) and/or SAMOS RTGS "
             "participation details via your settlement arrangement.",
-            "Payment-status callbacks and statement feed for nostro "
-            "reconciliation.",
+            "Payment-status callbacks and statement feed for nostro " "reconciliation.",
             "Sandbox access and a technical onboarding contact.",
         ],
     },
@@ -282,8 +278,11 @@ def styles():
     return {
         "title": ParagraphStyle("t", parent=ss["Title"], fontSize=15),
         "section": ParagraphStyle(
-            "s", parent=ss["Heading2"], fontSize=10.5,
-            spaceBefore=8, spaceAfter=4,
+            "s",
+            parent=ss["Heading2"],
+            fontSize=10.5,
+            spaceBefore=8,
+            spaceAfter=4,
             textColor=colors.HexColor("#1a1a1a"),
         ),
     }
@@ -314,10 +313,13 @@ def build(bank, out_root):
     )
     st = styles()
     body = ParagraphStyle(
-        "LBody", parent=getSampleStyleSheet()["Normal"],
-        fontSize=9.5, leading=13, spaceAfter=6)
-    item = ParagraphStyle(
-        "LItem", parent=body, leftIndent=14, firstLineIndent=-14)
+        "LBody",
+        parent=getSampleStyleSheet()["Normal"],
+        fontSize=9.5,
+        leading=13,
+        spaceAfter=6,
+    )
+    item = ParagraphStyle("LItem", parent=body, leftIndent=14, firstLineIndent=-14)
     story = []
 
     if os.path.isfile(HEADER_IMG):
@@ -333,30 +335,42 @@ def build(bank, out_root):
         if bank["code"] != "SARBZAJP"
         else "National Payment System / SAMOS settlement team"
     )
-    story.append(Paragraph(
-        f"{bank['name']}<br/>{recipient_team}<br/>"
-        f"SWIFT: {bank['bic']}", body))
+    story.append(
+        Paragraph(
+            f"{bank['name']}<br/>{recipient_team}<br/>" f"SWIFT: {bank['bic']}", body
+        )
+    )
     story.append(Spacer(1, 8))
-    story.append(Paragraph(
-        f"<b>Subject: Payment-initiation channel enablement and credential "
-        f"issuance for KoreNet bank rails - {bank['name']} ({bank['bic']})</b>",
-        body))
+    story.append(
+        Paragraph(
+            f"<b>Subject: Payment-initiation channel enablement and credential "
+            f"issuance for KoreNet bank rails - {bank['name']} ({bank['bic']})</b>",
+            body,
+        )
+    )
     story.append(Spacer(1, 6))
-    story.append(Paragraph(
-        f"Dear {bank['name']} team,", body))
-    story.append(Paragraph(
-        "Kore Collective Pty Ltd operates the KoreNet settlement platform, which "
-        "orchestrates ZAR payments on behalf of institutional clients across "
-        "South African banking rails. For payments to leave our ledger and "
-        "settle on the real bank rail - visible to you as an instructed payment "
-        "and spendable by the beneficiary - we require a live, authenticated "
-        "payment-initiation channel with your institution. Our retest of every "
-        "South African rail shows that no direct bank credential currently "
-        "authenticates end-to-end; this letter specifies exactly what is needed "
-        "to close that gap for your institution.", body))
-    story.append(Paragraph(
-        f"Reference coordinates: BIC <b>{bank['bic']}</b>; KoreNet edge "
-        f"<b>{bank['edge_host']}</b>.", body))
+    story.append(Paragraph(f"Dear {bank['name']} team,", body))
+    story.append(
+        Paragraph(
+            "Kore Collective Pty Ltd operates the KoreNet settlement platform, which "
+            "orchestrates ZAR payments on behalf of institutional clients across "
+            "South African banking rails. For payments to leave our ledger and "
+            "settle on the real bank rail - visible to you as an instructed payment "
+            "and spendable by the beneficiary - we require a live, authenticated "
+            "payment-initiation channel with your institution. Our retest of every "
+            "South African rail shows that no direct bank credential currently "
+            "authenticates end-to-end; this letter specifies exactly what is needed "
+            "to close that gap for your institution.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Reference coordinates: BIC <b>{bank['bic']}</b>; KoreNet edge "
+            f"<b>{bank['edge_host']}</b>.",
+            body,
+        )
+    )
     story.append(Paragraph(f"<b>Current finding</b>", st["section"]))
     story.append(Paragraph(bank["finding"], body))
 
@@ -365,31 +379,43 @@ def build(bank, out_root):
         story.append(Paragraph(f"{i}. {txt}", item))
 
     story.append(Paragraph("<b>What KoreNet provides in return</b>", st["section"]))
-    story.append(Paragraph(
-        "All credentials are held in Azure Key Vault under workload-identity "
-        "control and never appear in code or email. Payment instructions carry "
-        "a KoreNet UETR, idempotency key and full remittance detail; we poll and "
-        "reconcile status against your confirmations, and our ledger only marks "
-        "a payment settled on your bank-originated evidence (status advice, "
-        "camt.054/MT910-class confirmation or RTGS settlement record) - never on "
-        "our own instruction record.", body))
+    story.append(
+        Paragraph(
+            "All credentials are held in Azure Key Vault under workload-identity "
+            "control and never appear in code or email. Payment instructions carry "
+            "a KoreNet UETR, idempotency key and full remittance detail; we poll and "
+            "reconcile status against your confirmations, and our ledger only marks "
+            "a payment settled on your bank-originated evidence (status advice, "
+            "camt.054/MT910-class confirmation or RTGS settlement record) - never on "
+            "our own instruction record.",
+            body,
+        )
+    )
 
     story.append(Paragraph("<b>Acceptance boundary</b>", st["section"]))
-    story.append(Paragraph(
-        "This letter is a requirements request only. It authorizes no account "
-        "access, credential use or value movement. Issuance of credentials "
-        "through your approved secure channel constitutes the enablement step; "
-        "KoreNet will complete mutual authentication and certification testing "
-        "before any production payment is instructed.", body))
+    story.append(
+        Paragraph(
+            "This letter is a requirements request only. It authorizes no account "
+            "access, credential use or value movement. Issuance of credentials "
+            "through your approved secure channel constitutes the enablement step; "
+            "KoreNet will complete mutual authentication and certification testing "
+            "before any production payment is instructed.",
+            body,
+        )
+    )
 
     story.append(Spacer(1, 10))
     story.append(Paragraph("Kind regards,", body))
     story.append(Spacer(1, 8))
     if os.path.isfile(SIGNATURE_IMG):
         story.append(Image(SIGNATURE_IMG, width=90, height=90 * 74 / 224))
-    story.append(Paragraph(
-        "<b>Bryan Maiden</b><br/>Director - Kore Collective Pty Ltd<br/>"
-        "KoreNet Treasury Operations<br/>bryan@korenet.cloud", body))
+    story.append(
+        Paragraph(
+            "<b>Bryan Maiden</b><br/>Director - Kore Collective Pty Ltd<br/>"
+            "KoreNet Treasury Operations<br/>bryan@korenet.cloud",
+            body,
+        )
+    )
 
     if os.path.isfile(FOOTER_IMG):
         story.append(Spacer(1, 14))
@@ -397,9 +423,13 @@ def build(bank, out_root):
         story.append(Image(FOOTER_IMG, width=iw, height=iw * 80 / 1869.0))
 
     doc = SimpleDocTemplate(
-        fp, pagesize=(595.2756, 841.8898),
-        leftMargin=18 * mm, rightMargin=18 * mm,
-        topMargin=14 * mm, bottomMargin=14 * mm)
+        fp,
+        pagesize=(595.2756, 841.8898),
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+    )
     doc.build(story)
     print(f"  -> {bank['code']}: {os.path.basename(fp)}")
     return fp

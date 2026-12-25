@@ -3,14 +3,28 @@
 import json
 import subprocess
 
-ing = json.loads(subprocess.check_output(["kubectl", "get", "ingress", "-n", "default", "-o", "json"], text=True))
+ing = json.loads(
+    subprocess.check_output(
+        ["kubectl", "get", "ingress", "-n", "default", "-o", "json"], text=True
+    )
+)
 eps = {
-    i["metadata"]["name"]: sum(len(s.get("addresses", [])) for s in i.get("subsets", []) or [])
-    for i in json.loads(subprocess.check_output(["kubectl", "get", "endpoints", "-n", "default", "-o", "json"], text=True))["items"]
+    i["metadata"]["name"]: sum(
+        len(s.get("addresses", [])) for s in i.get("subsets", []) or []
+    )
+    for i in json.loads(
+        subprocess.check_output(
+            ["kubectl", "get", "endpoints", "-n", "default", "-o", "json"], text=True
+        )
+    )["items"]
 }
 deploys = {
     i["metadata"]["name"]: i
-    for i in json.loads(subprocess.check_output(["kubectl", "get", "deploy", "-n", "default", "-o", "json"], text=True))["items"]
+    for i in json.loads(
+        subprocess.check_output(
+            ["kubectl", "get", "deploy", "-n", "default", "-o", "json"], text=True
+        )
+    )["items"]
 }
 
 needed = set()
@@ -36,7 +50,18 @@ for svc in sorted(needed):
         continue
     replicas = deploys[dep_name]["spec"].get("replicas", 1)
     if replicas == 0:
-        subprocess.run(["kubectl", "scale", "deployment", dep_name, "-n", "default", "--replicas=1"], check=True)
+        subprocess.run(
+            [
+                "kubectl",
+                "scale",
+                "deployment",
+                dep_name,
+                "-n",
+                "default",
+                "--replicas=1",
+            ],
+            check=True,
+        )
         scaled.append(dep_name)
         print(f"scaled {dep_name}")
 

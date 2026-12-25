@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
+import json
 import os
 import sys
 import time
-import json
 import uuid
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 import requests
 from requests import Response
@@ -30,7 +30,9 @@ CURRENCY = os.getenv("VAULT_CURRENCY", "USD")
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "BOFA20M01126001"  # 16 characters - SWIFT standard TRN format
-PRODUCTION_UETR = "e5f6a7b8-c9d0-1234-efab-567890123456"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "e5f6a7b8-c9d0-1234-efab-567890123456"  # 36 characters - UUID v4 format
+)
 PRODUCTION_PID = "PROD-BOFA-MLG-20M-1736686800"  # Locked production PID
 INITIAL_RESERVE = float(os.getenv("VAULT_INITIAL_RESERVE", "5000000000"))  # 5B
 SOVEREIGN_RESERVE = float(os.getenv("VAULT_SOVEREIGN_RESERVE", "1000000000"))  # 1B

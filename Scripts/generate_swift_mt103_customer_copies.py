@@ -4,103 +4,120 @@ SWIFT MT103 Customer Copy Generator
 Generates official SWIFT MT103 customer copies in the exact format of the HSBC/East West Bank template.
 """
 
+import hashlib
 import json
 import os
-import hashlib
 import random
 import string
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
-from reportlab.lib.colors import black
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from io import BytesIO
+
 import barcode
 from barcode.writer import ImageWriter
-from io import BytesIO
 from PIL import Image
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from reportlab.lib.colors import black
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
 
 # Register Courier font for monospace output
 try:
-    pdfmetrics.registerFont(TTFont('Courier', '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf'))
-    pdfmetrics.registerFont(TTFont('Courier-Bold', '/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf'))
-    FONT_NAME = 'Courier'
-    FONT_BOLD = 'Courier-Bold'
+    pdfmetrics.registerFont(
+        TTFont(
+            "Courier", "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf"
+        )
+    )
+    pdfmetrics.registerFont(
+        TTFont(
+            "Courier-Bold",
+            "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+        )
+    )
+    FONT_NAME = "Courier"
+    FONT_BOLD = "Courier-Bold"
 except:
-    FONT_NAME = 'Courier'
-    FONT_BOLD = 'Courier-Bold'
+    FONT_NAME = "Courier"
+    FONT_BOLD = "Courier-Bold"
 
 # Bank configurations for sender
 SENDER_BANKS = {
-    'HSBC': {
-        'swift_code': 'TUBDDEDDXXX',
-        'bank_name': 'HSBC CONTINENTAL EUROPE SA GERMANY',
-        'bank_address': 'HANSAALLEE 3, 40549 DUSSELDORF, GERMANY',
-        'account_name': 'KING DEVELOPMENT OF NJ LLC',
-        'iban': 'DE17300308802500012154'
+    "HSBC": {
+        "swift_code": "TUBDDEDDXXX",
+        "bank_name": "HSBC CONTINENTAL EUROPE SA GERMANY",
+        "bank_address": "HANSAALLEE 3, 40549 DUSSELDORF, GERMANY",
+        "account_name": "KING DEVELOPMENT OF NJ LLC",
+        "iban": "DE17300308802500012154",
     }
 }
 
 # Receiver bank configurations by region
 RECEIVER_BANKS = {
-    'SA': {
-        'swift_code': 'FINEDSZAJJXXX',
-        'bank_name': 'FIRST NATIONAL BANK',
-        'bank_address': '4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA'
+    "SA": {
+        "swift_code": "FINEDSZAJJXXX",
+        "bank_name": "FIRST NATIONAL BANK",
+        "bank_address": "4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA",
     },
-    'ZA': {
-        'swift_code': 'FINEDSZAJJXXX',
-        'bank_name': 'FIRST NATIONAL BANK',
-        'bank_address': '4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA'
+    "ZA": {
+        "swift_code": "FINEDSZAJJXXX",
+        "bank_name": "FIRST NATIONAL BANK",
+        "bank_address": "4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA",
     },
-    'UK': {
-        'swift_code': 'BARCGB22XXX',
-        'bank_name': 'BARCLAYS BANK UK PLC',
-        'bank_address': '1 CHURCHILL PLACE, LONDON, E14 5HP, UNITED KINGDOM'
+    "UK": {
+        "swift_code": "BARCGB22XXX",
+        "bank_name": "BARCLAYS BANK UK PLC",
+        "bank_address": "1 CHURCHILL PLACE, LONDON, E14 5HP, UNITED KINGDOM",
     },
-    'NL': {
-        'swift_code': 'ABNANL2AXXX',
-        'bank_name': 'ABN AMRO BANK N.V.',
-        'bank_address': 'GUSTAV MAHLERLAAN 10, 1082 PP AMSTERDAM, NETHERLANDS'
-    }
+    "NL": {
+        "swift_code": "ABNANL2AXXX",
+        "bank_name": "ABN AMRO BANK N.V.",
+        "bank_address": "GUSTAV MAHLERLAAN 10, 1082 PP AMSTERDAM, NETHERLANDS",
+    },
 }
+
 
 def generate_tracking_code():
     """Generate a random tracking code like F28JOQ8OBWCFUYM0UX93"""
     chars = string.ascii_uppercase + string.digits
-    return ''.join(random.choices(chars, k=20))
+    return "".join(random.choices(chars, k=20))
+
 
 def generate_sender_reference():
     """Generate a sender reference number"""
-    return ''.join(random.choices(string.digits, k=12))
+    return "".join(random.choices(string.digits, k=12))
+
 
 def generate_chk_hash(data):
     """Generate a CHK hash for the message trailer"""
     hash_val = hashlib.sha256(data.encode()).hexdigest()[:16].upper()
     return f"{hash_val}HSBCDE{hash_val[:8]}"
 
+
 def generate_barcode_image(code):
     """Generate a Code128 barcode image"""
     try:
-        code128 = barcode.get_barcode_class('code128')
+        code128 = barcode.get_barcode_class("code128")
         rv = BytesIO()
         writer = ImageWriter()
-        writer.set_options({
-            'module_width': 0.2,
-            'module_height': 8,
-            'quiet_zone': 1,
-            'font_size': 0,
-            'text_distance': 0,
-            'write_text': False
-        })
+        writer.set_options(
+            {
+                "module_width": 0.2,
+                "module_height": 8,
+                "quiet_zone": 1,
+                "font_size": 0,
+                "text_distance": 0,
+                "write_text": False,
+            }
+        )
         code128(code, writer=writer).write(rv)
         rv.seek(0)
         return Image.open(rv)
     except Exception as e:
         print(f"Barcode generation error: {e}")
         return None
+
 
 def format_amount(amount_str):
     """Format amount string to proper currency format"""
@@ -110,17 +127,19 @@ def format_amount(amount_str):
         currency = parts[0]
         amount = parts[1]
         # Convert to proper format with currency symbol
-        currency_symbols = {'EUR': '\u20ac', 'GBP': '\u00a3', 'USD': '$', 'ZAR': 'R'}
-        symbol = currency_symbols.get(currency, currency + ' ')
+        currency_symbols = {"EUR": "\u20ac", "GBP": "\u00a3", "USD": "$", "ZAR": "R"}
+        symbol = currency_symbols.get(currency, currency + " ")
         return f"{symbol}{amount}"
     return amount_str
+
 
 def get_currency_code(amount_str):
     """Extract currency code from amount string"""
     parts = amount_str.split()
     if len(parts) >= 1:
         return parts[0]
-    return 'USD'
+    return "USD"
+
 
 class SwiftMT103CustomerCopyGenerator:
     def __init__(self, output_dir):
@@ -129,16 +148,16 @@ class SwiftMT103CustomerCopyGenerator:
 
     def generate_customer_copy(self, transaction_data):
         """Generate a SWIFT MT103 customer copy PDF for a transaction"""
-        entity = transaction_data['entity']
-        account_number = transaction_data['account_number']
-        region = transaction_data['region']
-        uetr = transaction_data['uetr']
-        trn = transaction_data['trn']
-        amount_str = transaction_data['test_payment_amount']
+        entity = transaction_data["entity"]
+        account_number = transaction_data["account_number"]
+        region = transaction_data["region"]
+        uetr = transaction_data["uetr"]
+        trn = transaction_data["trn"]
+        amount_str = transaction_data["test_payment_amount"]
 
         # Get bank configurations
-        sender = SENDER_BANKS['HSBC']
-        receiver = RECEIVER_BANKS.get(region, RECEIVER_BANKS['SA'])
+        sender = SENDER_BANKS["HSBC"]
+        receiver = RECEIVER_BANKS.get(region, RECEIVER_BANKS["SA"])
 
         # Generate unique identifiers
         tracking_code = generate_tracking_code()
@@ -146,10 +165,10 @@ class SwiftMT103CustomerCopyGenerator:
 
         # Current timestamp
         now = datetime.now()
-        date_str = now.strftime('%d/%m/%Y')
-        time_str = now.strftime('%H:%M:%S')
+        date_str = now.strftime("%d/%m/%Y")
+        time_str = now.strftime("%H:%M:%S")
         timestamp = f"{date_str} {time_str}(CET)"
-        end_time = now.strftime('%H:%M:%S') + '(CET)'
+        end_time = now.strftime("%H:%M:%S") + "(CET)"
 
         # Currency and amount
         currency = get_currency_code(amount_str)
@@ -160,7 +179,7 @@ class SwiftMT103CustomerCopyGenerator:
         chk_hash = generate_chk_hash(chk_data)
 
         # Create PDF
-        safe_entity = entity.replace(' ', '_').replace('/', '_')
+        safe_entity = entity.replace(" ", "_").replace("/", "_")
         filename = f"SWIFT_MT103_CustomerCopy_{safe_entity}_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(self.output_dir, filename)
 
@@ -170,9 +189,9 @@ class SwiftMT103CustomerCopyGenerator:
         # Set up font
         c.setFont(FONT_NAME, 8)
 
-        y = height - 20*mm
-        line_height = 3.5*mm
-        left_margin = 15*mm
+        y = height - 20 * mm
+        line_height = 3.5 * mm
+        left_margin = 15 * mm
 
         def draw_line(text, bold=False):
             nonlocal y
@@ -194,12 +213,18 @@ class SwiftMT103CustomerCopyGenerator:
         # Header
         c.setFont(FONT_NAME, 8)
         c.drawString(left_margin, y, timestamp)
-        c.drawRightString(width - left_margin, y, f"INTERNATIONAL SWIFT ACK- {now.strftime('%Y')}-{random.randint(1000,9999)} CUSTOMER COPY")
+        c.drawRightString(
+            width - left_margin,
+            y,
+            f"INTERNATIONAL SWIFT ACK- {now.strftime('%Y')}-{random.randint(1000,9999)} CUSTOMER COPY",
+        )
         y -= line_height
 
         # Instance Type and Transmission section
         draw_separator("INSTANCE TYPE AND TRANSMISSION")
-        draw_line(f"SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER VIA BRUSSELS SWIFT SYSTEM")
+        draw_line(
+            f"SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER VIA BRUSSELS SWIFT SYSTEM"
+        )
         draw_line(f"NOTIFICATION(TRANSMISSION)OF ORIGINAL SENT SWIFT (ACK)")
         draw_line(f"NETWORK DELIVERY STATUS: NETWORK ACK")
         draw_line(f"PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY")
@@ -218,11 +243,19 @@ class SwiftMT103CustomerCopyGenerator:
             if barcode_img:
                 barcode_path = f"/tmp/barcode_{safe_entity}.png"
                 barcode_img.save(barcode_path)
-                c.drawImage(barcode_path, width - 80*mm, y - 5*mm, width=50*mm, height=10*mm)
+                c.drawImage(
+                    barcode_path,
+                    width - 80 * mm,
+                    y - 5 * mm,
+                    width=50 * mm,
+                    height=10 * mm,
+                )
                 # Draw tracking code below barcode
                 c.setFont(FONT_NAME, 6)
-                spaced_code = ' '.join([tracking_code[i:i+4] for i in range(0, len(tracking_code), 4)])
-                c.drawString(width - 75*mm, y - 8*mm, spaced_code)
+                spaced_code = " ".join(
+                    [tracking_code[i : i + 4] for i in range(0, len(tracking_code), 4)]
+                )
+                c.drawString(width - 75 * mm, y - 8 * mm, spaced_code)
                 c.setFont(FONT_NAME, 8)
         except Exception as e:
             print(f"Barcode error: {e}")
@@ -277,13 +310,17 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"        ACCOUNT NUMBER: {account_number}")
         draw_line(f"*** F70: REMITTANCE INFORMATION")
         draw_line(f"        PURPOSE OF FUNDS: INVESTMENT")
-        draw_line(f"        KOREID: KORE-TXN-{trn.split('-')[-1][:8].upper()}-{now.strftime('%H%M')}")
+        draw_line(
+            f"        KOREID: KORE-TXN-{trn.split('-')[-1][:8].upper()}-{now.strftime('%H%M')}"
+        )
         draw_line(f"*** F71A:DETAILS OF CHARGES")
         draw_line(f"        OUR")
         draw_line(f"*** F72: SENDER TO RECEIVER'S INFORMATION")
         draw_line(f"        //PLEASE ADVISE THE BENEFICIARY")
         draw_line(f"        //THIS TRANSFER IS VALID FOR PAYMENT UPON IDENTIFICATION")
-        draw_line(f"        //THE DAY OF RECEIPT. THIS IRREVOCABLE CASH TRANSFER SWIFT MT103")
+        draw_line(
+            f"        //THE DAY OF RECEIPT. THIS IRREVOCABLE CASH TRANSFER SWIFT MT103"
+        )
         draw_line(f"        //CAN BE RELIED UPON FOR FULL CASH")
         draw_line(f"        //ACK/REQUEST ACKNOWLEDGMENT")
         draw_line(f"*** F77B: REGULATORY REPORTING")
@@ -292,7 +329,9 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"        // LEVEL IS REQUIRED")
 
         draw_line("")
-        draw_line(f"RECORD INFORMATION SWIFT ORDER IS MAC:(PAC)PEG ENC)CHK (INT)PED) (MAC).")
+        draw_line(
+            f"RECORD INFORMATION SWIFT ORDER IS MAC:(PAC)PEG ENC)CHK (INT)PED) (MAC)."
+        )
         draw_line(f"DATE RECORDED {now.strftime('%d %B, %Y').upper()}")
         draw_line("")
         draw_line(f"FOR AND ON BEHALF OF:")
@@ -313,46 +352,67 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"END TIME         : {end_time}")
 
         # Text block
-        text_block = "TEXT{:F1:1001 : 2236 " + sender['swift_code'] + "/" + sender['iban'] + "/SWHQBEBBXXX){2}{" + receiver['swift_code'] + account_number + "/" + trn.split('-')[-1] + "/3025){5632:258}{103}"
+        text_block = (
+            "TEXT{:F1:1001 : 2236 "
+            + sender["swift_code"]
+            + "/"
+            + sender["iban"]
+            + "/SWHQBEBBXXX){2}{"
+            + receiver["swift_code"]
+            + account_number
+            + "/"
+            + trn.split("-")[-1]
+            + "/3025){5632:258}{103}"
+        )
         draw_line(f"TEXT: {text_block[:100]}")
 
         # Footer section
         draw_separator("")
-        draw_line(f"CONF DATE: {date_str}++{time_str}(CET)+++ {sender['bank_name']} ++++{random.randint(10000000000, 99999999999)}2025")
-        draw_line(f"MSG NO 459+++TITLE+++ ISO 20022 MX-103 (PACS.008) CASH TRANSFER +++LOGICAL ANSWERBACK (Y)")
-        draw_line(f"VALUE DATE/END TIME +++{date_str}+++{end_time}+++MESSAGE HAS BEEN TRANSMITTED (01)")
+        draw_line(
+            f"CONF DATE: {date_str}++{time_str}(CET)+++ {sender['bank_name']} ++++{random.randint(10000000000, 99999999999)}2025"
+        )
+        draw_line(
+            f"MSG NO 459+++TITLE+++ ISO 20022 MX-103 (PACS.008) CASH TRANSFER +++LOGICAL ANSWERBACK (Y)"
+        )
+        draw_line(
+            f"VALUE DATE/END TIME +++{date_str}+++{end_time}+++MESSAGE HAS BEEN TRANSMITTED (01)"
+        )
         draw_line(f"                                    END OF MESSAGE")
 
         c.save()
 
         return {
-            'entity': entity,
-            'filepath': filepath,
-            'filename': filename,
-            'uetr': uetr,
-            'trn': trn,
-            'tracking_code': tracking_code,
-            'amount': amount_str,
-            'status': 'SUCCESS'
+            "entity": entity,
+            "filepath": filepath,
+            "filename": filename,
+            "uetr": uetr,
+            "trn": trn,
+            "tracking_code": tracking_code,
+            "amount": amount_str,
+            "status": "SUCCESS",
         }
+
 
 def main():
     # Load all transactions
-    all_results_path = '/home/ubuntu/repos/KoreNet/Comprehensive_Payment_Documentation_20251118_043029/all_results.json'
+    all_results_path = "/home/ubuntu/repos/KoreNet/Comprehensive_Payment_Documentation_20251118_043029/all_results.json"
 
-    with open(all_results_path, 'r') as f:
+    with open(all_results_path, "r") as f:
         transactions = json.load(f)
 
     print(f"Loaded {len(transactions)} transactions")
 
     # Create output directory
-    output_dir = '/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies'
+    output_dir = "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies"
     generator = SwiftMT103CustomerCopyGenerator(output_dir)
 
     # Generate customer copies in parallel
     results = []
     with ThreadPoolExecutor(max_workers=40) as executor:
-        futures = {executor.submit(generator.generate_customer_copy, txn): txn for txn in transactions}
+        futures = {
+            executor.submit(generator.generate_customer_copy, txn): txn
+            for txn in transactions
+        }
 
         for future in as_completed(futures):
             try:
@@ -362,22 +422,28 @@ def main():
             except Exception as e:
                 txn = futures[future]
                 print(f"Error generating for {txn.get('entity', 'unknown')}: {e}")
-                results.append({
-                    'entity': txn.get('entity', 'unknown'),
-                    'status': 'ERROR',
-                    'error': str(e)
-                })
+                results.append(
+                    {
+                        "entity": txn.get("entity", "unknown"),
+                        "status": "ERROR",
+                        "error": str(e),
+                    }
+                )
 
     # Save summary
-    summary_path = os.path.join(output_dir, 'generation_summary.json')
-    with open(summary_path, 'w') as f:
-        json.dump({
-            'generated_at': datetime.now().isoformat(),
-            'total_transactions': len(transactions),
-            'successful': len([r for r in results if r.get('status') == 'SUCCESS']),
-            'failed': len([r for r in results if r.get('status') == 'ERROR']),
-            'results': results
-        }, f, indent=2)
+    summary_path = os.path.join(output_dir, "generation_summary.json")
+    with open(summary_path, "w") as f:
+        json.dump(
+            {
+                "generated_at": datetime.now().isoformat(),
+                "total_transactions": len(transactions),
+                "successful": len([r for r in results if r.get("status") == "SUCCESS"]),
+                "failed": len([r for r in results if r.get("status") == "ERROR"]),
+                "results": results,
+            },
+            f,
+            indent=2,
+        )
 
     print(f"\nGeneration complete!")
     print(f"Total: {len(transactions)}")
@@ -386,5 +452,6 @@ def main():
     print(f"Output directory: {output_dir}")
     print(f"Summary: {summary_path}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

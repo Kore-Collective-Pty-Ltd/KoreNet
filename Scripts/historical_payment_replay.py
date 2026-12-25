@@ -26,7 +26,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-
 CONFIRM_PHRASE = "CONFIRM SUBSET REEXECUTION"
 DEFAULT_PATTERNS = [
     "Payment_*_E2E_*.json",
@@ -88,12 +87,18 @@ def _load_json(path: str) -> Optional[Dict[str, Any]]:
 
 def _extract_record(path: str, doc: Dict[str, Any]) -> PaymentRecord:
     cfg = doc.get("config", {}) if isinstance(doc.get("config"), dict) else {}
-    beneficiary = cfg.get("beneficiary", {}) if isinstance(cfg.get("beneficiary"), dict) else {}
-    source_vault = cfg.get("source_vault", {}) if isinstance(cfg.get("source_vault"), dict) else {}
+    beneficiary = (
+        cfg.get("beneficiary", {}) if isinstance(cfg.get("beneficiary"), dict) else {}
+    )
+    source_vault = (
+        cfg.get("source_vault", {}) if isinstance(cfg.get("source_vault"), dict) else {}
+    )
 
     raw_rail = cfg.get("rail", "")
     if not raw_rail:
-        raw_rail = _safe_get(doc, "results", "payment_instruction", "payment_rail", default="")
+        raw_rail = _safe_get(
+            doc, "results", "payment_instruction", "payment_rail", default=""
+        )
 
     status = "UNKNOWN"
     ms = _safe_get(doc, "results", "multisig_release", "release_status", default="")
@@ -113,7 +118,9 @@ def _extract_record(path: str, doc: Dict[str, Any]) -> PaymentRecord:
         currency=str(cfg.get("currency", "")),
         rail=str(raw_rail),
         reference=str(cfg.get("reference", "")),
-        beneficiary_name=str(beneficiary.get("account_name") or beneficiary.get("name") or ""),
+        beneficiary_name=str(
+            beneficiary.get("account_name") or beneficiary.get("name") or ""
+        ),
         beneficiary_account=str(beneficiary.get("account_number", "")),
         source_bank=str(source_vault.get("bank_name", "")),
         source_account=str(source_vault.get("account", "")),
@@ -217,7 +224,9 @@ def _record_preference_tuple(r: PaymentRecord) -> Tuple[int, str, str]:
     return (approved_penalty, ts, r.file_path)
 
 
-def _find_duplicate_groups(records: List[PaymentRecord], dupe_key: str) -> Dict[str, List[PaymentRecord]]:
+def _find_duplicate_groups(
+    records: List[PaymentRecord], dupe_key: str
+) -> Dict[str, List[PaymentRecord]]:
     buckets: Dict[str, List[PaymentRecord]] = {}
     for r in records:
         k = _duplicate_key(r, dupe_key)
@@ -243,7 +252,9 @@ def _apply_duplicate_policy(
             {
                 "key": gk,
                 "count": len(recs),
-                "transaction_ids": sorted({r.transaction_id for r in recs if r.transaction_id}),
+                "transaction_ids": sorted(
+                    {r.transaction_id for r in recs if r.transaction_id}
+                ),
                 "kore_ids": sorted({r.kore_id for r in recs if r.kore_id}),
                 "uetrs": sorted({r.uetr for r in recs if r.uetr}),
                 "files": sorted(r.file_path for r in recs),
@@ -290,7 +301,9 @@ def summarize(records: List[PaymentRecord]) -> Dict[str, Any]:
     for r in records:
         totals_by_status[r.status] = totals_by_status.get(r.status, 0) + 1
         if r.amount is not None:
-            totals_by_currency[r.currency] = totals_by_currency.get(r.currency, 0.0) + r.amount
+            totals_by_currency[r.currency] = (
+                totals_by_currency.get(r.currency, 0.0) + r.amount
+            )
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -359,7 +372,9 @@ def _payment_config_from_record(r: PaymentRecord) -> Dict[str, Any]:
         "amount": cfg.get("amount", r.amount),
         "currency": cfg.get("currency", r.currency),
         "rail": cfg.get("rail")
-        or _safe_get(r.raw, "results", "payment_instruction", "payment_rail", default="SWIFT"),
+        or _safe_get(
+            r.raw, "results", "payment_instruction", "payment_rail", default="SWIFT"
+        ),
         "settlement_type": cfg.get("value_date", "T+0"),
         "beneficiary": cfg.get("beneficiary", {}),
         "reference": cfg.get("reference", r.reference),
@@ -446,18 +461,32 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
     Uses CRM_DATABASE_URL or KORENET_SQL_CONNECTION_STRING_CRM.
     Table is created if missing.
     """
-    db_url = os.getenv("CRM_DATABASE_URL") or _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING_CRM")
+    db_url = os.getenv("CRM_DATABASE_URL") or _sql_connstr_opt(
+        "KORENET_SQL_CONNECTION_STRING_CRM"
+    )
     if not db_url:
-        return {"status": "SKIPPED", "reason": "CRM DB URL not configured", "upserted": 0}
+        return {
+            "status": "SKIPPED",
+            "reason": "CRM DB URL not configured",
+            "upserted": 0,
+        }
 
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
+        import pathlib as _sqle_plib
+        import sys as _sqle_sys
+
+        for _sqle_d in [
+            *_sqle_plib.Path(__file__).resolve().parents,
+            _sqle_plib.Path.cwd(),
+        ]:
+            if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+                break
+        from _sql_env import connect as _sql_connect  # noqa: E402
+        from _sql_env import sql_cmd as _sql_cmd
+        from _sql_env import sql_connection_string as _sql_connstr
+        from _sql_env import sql_errors as _sql_errors
+        from _sql_env import try_sql_connection_string as _sql_connstr_opt
     except Exception:
         return {
             "status": "SKIPPED",
@@ -546,9 +575,13 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
 
 
 def parse_args(argv: List[str]) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Historical payment summary and subset replay")
+    p = argparse.ArgumentParser(
+        description="Historical payment summary and subset replay"
+    )
     p.add_argument("--root", default=".", help="Repo root to scan")
-    p.add_argument("--mode", choices=["summarize", "plan", "reexecute"], default="summarize")
+    p.add_argument(
+        "--mode", choices=["summarize", "plan", "reexecute"], default="summarize"
+    )
     p.add_argument("--patterns", nargs="*", default=DEFAULT_PATTERNS)
 
     p.add_argument("--status", nargs="*", default=[])
@@ -568,11 +601,15 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
         default="ask",
     )
     p.add_argument("--confirm-dupes", action="store_true")
-    p.add_argument("--dupe-report-out", default=".tmp/historical_payment_duplicates.json")
+    p.add_argument(
+        "--dupe-report-out", default=".tmp/historical_payment_duplicates.json"
+    )
 
     p.add_argument("--out", default=".tmp/historical_payment_replay_summary.json")
     p.add_argument("--plan-out", default=".tmp/historical_payment_replay_plan.json")
-    p.add_argument("--replay-log", default=".tmp/historical_payment_reexecution_log.jsonl")
+    p.add_argument(
+        "--replay-log", default=".tmp/historical_payment_reexecution_log.jsonl"
+    )
 
     p.add_argument("--allow-reexecute", action="store_true")
     p.add_argument("--confirm", default="")
@@ -627,7 +664,9 @@ def main(argv: List[str]) -> int:
         "duplicate_report": {
             "group_count": dupe_report["group_count"],
             "total_duplicate_records": dupe_report["total_duplicate_records"],
-            "report_path": args.dupe_report_out if dupe_report["group_count"] > 0 else "",
+            "report_path": (
+                args.dupe_report_out if dupe_report["group_count"] > 0 else ""
+            ),
             "dupe_key": args.dupe_key,
             "dupe_policy": args.dupe_policy,
         },
@@ -657,7 +696,9 @@ def main(argv: List[str]) -> int:
             "duplicate_group_count": dupe_report["group_count"],
         }
         write_json(args.plan_out, plan)
-        print(f"[OK] Wrote plan: {args.plan_out} ({len(selected_effective)} candidates)")
+        print(
+            f"[OK] Wrote plan: {args.plan_out} ({len(selected_effective)} candidates)"
+        )
 
     elif args.mode == "reexecute":
         result = execute_subset(
@@ -668,7 +709,9 @@ def main(argv: List[str]) -> int:
         )
         payload["reexecution_result"] = result
         write_json(args.out, payload)
-        print(f"[OK] Reexecution result: {result['status']} (executed={result.get('executed', 0)})")
+        print(
+            f"[OK] Reexecution result: {result['status']} (executed={result.get('executed', 0)})"
+        )
 
     if args.crm_populate:
         crm_result = populate_crm_enrichment(selected_effective)

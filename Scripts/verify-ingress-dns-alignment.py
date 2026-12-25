@@ -3,8 +3,8 @@
 Verify Ingress DNS Alignment
 Checks that all Kubernetes ingress hosts have corresponding DNS records
 """
-import subprocess
 import json
+import subprocess
 import sys
 from typing import Dict, List, Set
 

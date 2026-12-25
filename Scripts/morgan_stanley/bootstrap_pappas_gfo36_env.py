@@ -4,17 +4,23 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
+import pathlib as _sqle_plib
 import subprocess
 import sys
+import sys as _sqle_sys
 from pathlib import Path
 from typing import Dict, Optional
-import sys as _sqle_sys, pathlib as _sqle_plib
+
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PREP_PARAMS = (
@@ -111,7 +117,9 @@ def _sql_connection_usable(value: str) -> bool:
 
 def _load_kv(env_key: str, names: tuple[str, ...]) -> Optional[str]:
     existing = os.environ.get(env_key, "").strip()
-    if existing and (env_key != "KORENET_SQL_CONNECTION_STRING" or _sql_connection_usable(existing)):
+    if existing and (
+        env_key != "KORENET_SQL_CONNECTION_STRING" or _sql_connection_usable(existing)
+    ):
         return existing
     for name in names:
         val = _az_secret(VAULT, name)
@@ -148,7 +156,9 @@ def _load_prep_defaults() -> None:
         os.environ.setdefault(
             "MORGAN_STANLEY_API_BASE_URL", "https://api.morganstanley.com/banking/v1"
         )
-        os.environ.setdefault("MORGAN_STANLEY_AUTH_URL", "https://api.morganstanley.com/oauth2/token")
+        os.environ.setdefault(
+            "MORGAN_STANLEY_AUTH_URL", "https://api.morganstanley.com/oauth2/token"
+        )
     os.environ.setdefault("MORGAN_STANLEY_OPERATOR_APPROVAL_KEYVAULT_NAME", VAULT)
     os.environ.setdefault(
         "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET_NAME",
@@ -199,10 +209,16 @@ def _alias_legacy_citibank_env() -> None:
         ("MORGAN_STANLEY_CLIENT_ID", "CITIBANK_CLIENT_ID"),
         ("MORGAN_STANLEY_CLIENT_SECRET", "CITIBANK_CLIENT_SECRET"),
         ("MORGAN_STANLEY_API_KEY", "CITIBANK_API_KEY"),
-        ("MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET", "CITIBANK_OPERATOR_APPROVAL_SECRET"),
+        (
+            "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET",
+            "CITIBANK_OPERATOR_APPROVAL_SECRET",
+        ),
     )
     for ms_key, legacy_key in pairs:
-        if not os.environ.get(ms_key, "").strip() and os.environ.get(legacy_key, "").strip():
+        if (
+            not os.environ.get(ms_key, "").strip()
+            and os.environ.get(legacy_key, "").strip()
+        ):
             os.environ[ms_key] = os.environ[legacy_key]
 
 
@@ -237,7 +253,9 @@ def apply_bootstrap() -> Dict[str, bool]:
     _alias_legacy_citibank_env()
     _load_lick_shim()
     _rewrite_sql_host_for_cluster()
-    loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
+    loaded["KORE_LICK_HMAC_KEY"] = bool(
+        os.environ.get("KORE_LICK_HMAC_KEY", "").strip()
+    )
     pem_ok = _normalize_mtls_pems()
     loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(
         os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()

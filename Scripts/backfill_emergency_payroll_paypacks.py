@@ -158,7 +158,9 @@ def _apply_confirmed_uetr(emp: dict, uetr_map: dict[str, str]) -> dict:
     return emp
 
 
-def _patch_payment_record_confirmed(rec_path: Path, *, uetr: str, bank_ack: str, eft_reference: str) -> None:
+def _patch_payment_record_confirmed(
+    rec_path: Path, *, uetr: str, bank_ack: str, eft_reference: str
+) -> None:
     if not rec_path.is_file():
         return
     rec = json.loads(rec_path.read_text(encoding="utf-8"))
@@ -261,7 +263,9 @@ def main() -> int:
     else:
         targets = []
         tag_map = {}
-        payable_ids = {str(e.get("beneficiaryId", "")) for e in roster.get("employees", [])}
+        payable_ids = {
+            str(e.get("beneficiaryId", "")) for e in roster.get("employees", [])
+        }
         for emp in all_employees:
             bid = str(emp.get("beneficiaryId", ""))
             if not bid or bid in indexed:
@@ -379,16 +383,18 @@ def main() -> int:
             print(f"FAIL [{reason}] {bid}: {exc}", file=sys.stderr)
 
     if new_rows:
-        merged = merge_payments_index(payments_root, new_rows, runbook_id=ctx.runbook_id)
+        merged = merge_payments_index(
+            payments_root, new_rows, runbook_id=ctx.runbook_id
+        )
         print(f"Updated PAYMENTS_INDEX.json - total folders: {merged['paymentCount']}")
 
     # Evidence completeness marker
     total_records = len(list(payments_root.rglob("payment_record.json")))
     completeness = {
         "runbook_id": ctx.runbook_id,
-        "generated_at_utc": __import__("datetime").datetime.now(
-            __import__("datetime").timezone.utc
-        ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at_utc": __import__("datetime")
+        .datetime.now(__import__("datetime").timezone.utc)
+        .strftime("%Y-%m-%dT%H:%M:%SZ"),
         "expected_payments": len(pay_by_id),
         "paypack_folders": total_records,
         "paypack_evidence_complete": total_records >= len(pay_by_id),

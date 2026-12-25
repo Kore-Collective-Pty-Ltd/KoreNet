@@ -5,12 +5,12 @@ Comprehensive validation for webhook configurations and operations
 Version: 7.7.7
 """
 
-import re
 import json
-from typing import Dict, List, Optional, Tuple
+import logging
+import re
 from dataclasses import dataclass
 from enum import Enum
-import logging
+from typing import Dict, List, Optional, Tuple
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
