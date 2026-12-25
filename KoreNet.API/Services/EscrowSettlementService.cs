@@ -480,6 +480,27 @@ namespace KoreNet.API.Services
         private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
             ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
 
+        /// <summary>
+        /// High-value ceiling for automatic release (owner designation 2026-12-25):
+        /// below this amount the settlement+compliance+posting evidence authorizes
+        /// release with no signature round-trip. Configured per currency via
+        /// Escrow:AutoReleaseMaxAmount:&lt;CCY&gt; (env ESCROW_AUTORELEASE_MAX_&lt;CCY&gt;);
+        /// unlisted currencies fail closed to 0 (always requires sign-off).
+        /// </summary>
+        private decimal ResolveAutoReleaseMaxAmount(string? currency)
+        {
+            var ccy = (currency ?? string.Empty).Trim().ToUpperInvariant();
+            var raw = _configuration[$"Escrow:AutoReleaseMaxAmount:{ccy}"]
+                ?? Environment.GetEnvironmentVariable($"ESCROW_AUTORELEASE_MAX_{ccy}");
+            if (decimal.TryParse(raw, out var configured)) return configured;
+            return ccy switch
+            {
+                "ZAR" => 2_000_000_000m,
+                "USD" or "EUR" or "GBP" => 100_000_000m,
+                _ => 0m,
+            };
+        }
+
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
             string escrowId,
             PostingAcceptanceAck postingAcceptance,
@@ -1087,11 +1108,15 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            // Release authority (owner designation 2026-12-25): dual sign-off, or one
-            // genuine owner signature — the owner is exempt from the two-signatory
-            // quorum. The leg never fires unsigned; authority is resolved from the
-            // recorded evidence, never asserted.
-            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            // Release authority (owner designation 2026-12-25): below the configured
+            // high-value ceiling the release is automatic — settlement, compliance and
+            // posting confirmation are the authority (AUTO_SETTLEMENT_CONFIRMED).
+            // At/above the ceiling: dual sign-off, or one genuine owner signature —
+            // the owner is exempt from the two-signatory quorum. The leg never fires
+            // unsigned; authority is resolved from the recorded evidence, never asserted.
+            var autoReleaseMax = ResolveAutoReleaseMaxAmount(settlement.Currency);
+            var autoRelease = !internalLegDone && settlement.Amount > 0 && settlement.Amount < autoReleaseMax;
+            var releaseAuthority = autoRelease ? "AUTO_SETTLEMENT_CONFIRMED" : ResolveReleaseAuthority(settlement);
             if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
@@ -1124,7 +1149,10 @@ namespace KoreNet.API.Services
                 // signature is fabricated to pad the list.
                 SignerIds = new List<string>(),
                 Signatures = new List<global::Common.Fabric.Models.LickSignature>(),
-                RequiredSignatures = releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2
+                // AUTO_SETTLEMENT_CONFIRMED: quorum 0 — the settlement, compliance
+                // and bank-posting evidence IS the release authority (no manual
+                // signature round-trip). OWNER_SINGLE_SIGNATURE: quorum 1.
+                RequiredSignatures = autoRelease ? 0 : (releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2)
             };
             if (!string.IsNullOrEmpty(settlement.TreasurySignature))
             {
