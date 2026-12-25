@@ -1667,9 +1667,7 @@ def reconcile_ef_migration_history(
         if first_unverified is not None:
             result["firstUnverifiedMigration"] = first_unverified["id"]
             missing_tables = [
-                table
-                for table in first_unverified["tables"]
-                if table not in existing
+                table for table in first_unverified["tables"] if table not in existing
             ]
             result["missingTables"] = missing_tables
             result["firstUnverifiedReason"] = (

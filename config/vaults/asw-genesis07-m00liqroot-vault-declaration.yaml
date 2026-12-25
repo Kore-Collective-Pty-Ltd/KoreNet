@@ -1,0 +1,174 @@
+# African Sovereign Wealth genesis block 07 vault family — owner-directed 2026-12-24.
+# m00liqroot hierarchy: every vault in this file sits under the M00LIQROOT root
+# (vault-id prefix M00LIQROOT-<BANK>-GENESIS07-*) anchored at BLOCK07_GENESIS.
+# Declaration layer only: no bank-side balance, account issuance, settlement
+# finality or spendability is asserted by this file.
+version: "1.0.0"
+pairingId: BAP-ASWMZAJJ-KORE-ZA-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_ASWMZAJJ_GENESIS07_M00LIQROOT
+ownerEntity: Kore Collective (Pty) Ltd
+holder: African Sovereign Wealth
+vaultClass: OMEGA777
+canonicalVaultType: SOVEREIGN
+purpose: GENESIS07_M00LIQROOT_CSRB_DISBURSEMENT
+rootVaultRef: M00LIQROOT
+
+genesis07:
+  anchor: BLOCK07_GENESIS
+  root: M00LIQROOT
+  ceremonyRunbook: RB-BLOCK07-SOVEREIGN-CEREMONY-001
+  verifyRunbook: RB-BLOCK07-CANONICAL-VERIFY-001
+  dayZeroAnchor: required
+
+bank:
+  name: African Sovereign Wealth
+  swiftBic: ASWMZAJJ
+  jurisdiction: ZA
+  edgeNodeId: asw-agent-node
+  settlementCorridorRef: ASWMZAJJ_ZAR_CORRIDOR
+  bankPairingRef: BAP-ASWMZAJJ-KORE-ZA-001
+  nostroAccountRef: 777-ASWMZAJJ
+  vostroAccountRef: 777-ASWMZAJJ
+  existingDeclarationRefs:
+    - config/vaults/asw-worldconvergence-vault-pairing.yaml
+
+governance:
+  evidenceState: OWNER_DECLARED_UNVERIFIED
+  postingScope: PAIRED_PENDING_GATED_SEED_EXECUTION
+  bankSideAuthority: EXTERNAL_APPROVAL_REQUIRED
+  financialExecution: RUNBOOK_CONFIRMATION_PNR_AND_SIGNED_APPROVAL_REQUIRED
+  amountBasis: OWNER_DIRECTED_5TRSB_SPLIT_500B_ZAR_500B_USD_REMAINDER_M1_2026-12-24
+  syncTargets:
+    - fabric.Vaults
+    - fabric.VaultBalances
+    - USETTL node-desk member registry
+    - bank-core-gateway institutions registry
+  errorTopics:
+    vault: korenet-vault-errors
+    settlement: korenet-settlement-errors
+    infrastructure: korenet-infrastructure-errors
+
+vaults:
+  - vault_id: M00LIQROOT-ASW-GENESIS07-ZAR
+    vault_name: African Sovereign Wealth Genesis-07 ZAR Vault
+    currency: ZAR
+    role: genesis_zar_disbursement
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_PENDING_CREATION_AND_FUNDING
+    bank_name: African Sovereign Wealth
+    swift_bic: ASWMZAJJ
+    settlement_corridor_ref: ASWMZAJJ_ZAR_CORRIDOR
+    bank_pairing_id: BAP-ASWMZAJJ-KORE-ZA-001
+    account_id: 777-ASWMZAJJ
+    parent_vault_ref: M00LIQROOT
+    genesis_block: 7
+    declared_balance_usd: 500000000000
+    balance: 500000000000
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL]
+    activationRequirements:
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - bank-signed pairing manifest before external activation
+      - bank-side confirmation evidence before ACTIVE settlement use
+
+  - vault_id: M00LIQROOT-ASW-GENESIS07-USD
+    vault_name: African Sovereign Wealth Genesis-07 USD Vault
+    currency: USD
+    role: genesis_usd_disbursement
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_PENDING_CREATION_AND_FUNDING
+    bank_name: African Sovereign Wealth
+    swift_bic: ASWMZAJJ
+    settlement_corridor_ref: ASWMZAJJ_ZAR_CORRIDOR
+    bank_pairing_id: BAP-ASWMZAJJ-KORE-ZA-001
+    account_id: 777-ASWMZAJJ
+    parent_vault_ref: M00LIQROOT
+    genesis_block: 7
+    declared_balance_usd: 500000000000
+    balance: 500000000000
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL]
+    activationRequirements:
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - bank-signed pairing manifest before external activation
+      - bank-side confirmation evidence before ACTIVE settlement use
+
+  - vault_id: M00LIQROOT-ASW-GENESIS07-M1
+    vault_name: African Sovereign Wealth Genesis-07 M1 Vault
+    currency: M1
+    role: genesis_m1_disbursement
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_PENDING_CREATION_AND_FUNDING
+    bank_name: African Sovereign Wealth
+    swift_bic: ASWMZAJJ
+    settlement_corridor_ref: ASWMZAJJ_ZAR_CORRIDOR
+    bank_pairing_id: BAP-ASWMZAJJ-KORE-ZA-001
+    account_id: 777-ASWMZAJJ
+    parent_vault_ref: M00LIQROOT
+    genesis_block: 7
+    declared_balance_usd: 4000000000000
+    balance: 4000000000000
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL]
+    asset:
+      symbol: M1
+      tokenName: KoreStable v2
+      tokenSymbol: KUSDv2
+      decimals: 6
+      chain: korechain-mainnet
+      chainId: 7777
+      contract: "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+      declaredTokenBalance: "4000000000000"
+      declaredBaseUnits: "4000000000000000000"
+      balanceChain: korechain-mainnet
+      balanceChainId: 7777
+    activationRequirements:
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - bank-signed pairing manifest before external activation
+      - bank-side confirmation evidence before ACTIVE settlement use
+
+treasuryPairing:
+  pairWithMemberTreasury: true
+  syncOnInitialize: true
+  treasuryVaultRef: ASWMZAJJ-TENANT-TREASURY
+  pairingId: BAP-ASWMZAJJ-KORE-ZA-001
+
+state:
+  registrationState: DECLARATION_ONLY
+  deployed: false
+  created: false
+  funded: false
+  synced: false
+  tradingEnabled: false
+  registeredAt: "2026-12-24T00:00:00+00:00"
+
+authorisers:
+  owner: Bryan Maiden
+
+truthNote: >-
+  Owner-directed 2026-12-24 genesis block 07 disbursement of the 5TRSB CSRB
+  allocation for African Sovereign Wealth: 500,000,000,000 ZAR plus 500,000,000,000 USD plus the
+  remainder 4,000,000,000,000 M1 (KUSDv2 on KoreChain chainId 7777). Amounts
+  are extraordinary registry-scale owner declarations, are not evidence of
+  funds, and are not bank-confirmed. Funding execution is separately gated and
+  must use RB-BANK-VAULT-CREATE-001 followed by RB-BANK-VAULT-FUND-001 for each
+  vault.

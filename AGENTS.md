@@ -214,12 +214,30 @@ hardcoded in manifests, code, or env values.
 | SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| Standard Bank ZA Bank Agent | `.github/agents/standardbank-za-bank.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| Standard Bank ZA Edge Agent | `.github/agents/standardbank-za-edge.agent.md` | Read-only Standard Bank South Africa edge/transport — reachability, Cloudflare Access and certificate integrity, egress policy, CSI hydration |
+| Standard Bank ZA Rail Agent | `.github/agents/standardbank-za-rail.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) rail — USETTL/universal-settlement channel state, prepared-instruction evidence, RTN evidence status |
 | EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| ADCB AE Bank Agent | `.github/agents/adcb-ae-bank.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ADCB AE Edge Agent | `.github/agents/adcb-ae-edge.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ADCB AE Rail Agent | `.github/agents/adcb-ae-rail.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| DIB AE Bank Agent | `.github/agents/dib-ae-bank.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| DIB AE Edge Agent | `.github/agents/dib-ae-edge.agent.md` | Read-only Dubai Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| DIB AE Rail Agent | `.github/agents/dib-ae-rail.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| EIB AE Bank Agent | `.github/agents/eib-ae-bank.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| EIB AE Edge Agent | `.github/agents/eib-ae-edge.agent.md` | Read-only Emirates Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| EIB AE Rail Agent | `.github/agents/eib-ae-rail.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| ENBD AE Bank Agent | `.github/agents/enbd-ae-bank.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ENBD AE Edge Agent | `.github/agents/enbd-ae-edge.agent.md` | Read-only Emirates NBD Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ENBD AE Rail Agent | `.github/agents/enbd-ae-rail.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| FAB AE Bank Agent | `.github/agents/fab-ae-bank.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| FAB AE Edge Agent | `.github/agents/fab-ae-edge.agent.md` | Read-only First Abu Dhabi Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| FAB AE Rail Agent | `.github/agents/fab-ae-rail.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
 | K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
-| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
+| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement; delegated orchestrator of settlement and treasury-routing operations (owner instruction, 2026-12-23) |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
 | Graph Agent | `.github/agents/graph-agent.agent.md` | Microsoft Graph and Teams bidirectional communication bridge |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
@@ -932,6 +950,31 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — KoreNetProd direct SQL as dbo from the owner workstation (learned 2026-12-25)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly reachable
+from the owner workstation with full dbo rights: the owner's signed-in Azure CLI
+identity is the server AAD admin. Pattern: `az account get-access-token
+--resource https://database.windows.net` (use `shell=True` on Windows), then
+pyodbc `ODBC Driver 17 for SQL Server` with `attrs_before={1256: struct.pack('=i',
+len(tokbytes)) + tokbytes}` where tokbytes is the token as utf-16-le. Connects as
+`dbo` — CREATE USER / GRANT / DDL all work. Use for repairs the in-cluster
+`wi-fa3e9230-7400` identity (mcp-sql-crm) cannot perform — that identity can
+CREATE TABLE in fabric but lacks ALTER ANY USER.
+
+Workload-identity database users must be created per managed identity resource
+NAME (e.g. `CREATE USER [korenet-fleet-wi-04] FROM EXTERNAL PROVIDER`), and they
+do not exist by default: on 2026-12-25 the koreid-bank-settlement-control module
+had ZERO database access (no user at all) — every SQL write it ever attempted
+silently failed, including the forced-settlement attempt log (0 rows since
+deployment). When a fleet module's writes "go nowhere", check
+`sys.database_principals` for the workload identity's user before anything else.
+
+Beware schema-name collisions: bare `audit_trail` in KoreNetProd resolves through
+a dbo SYNONYM into `fabric.audit_trail`, an incompatible table belonging to a
+different audit subsystem. The Common.Fabric SqlAuditPersistence target is the
+dedicated schema-qualified `fabric.sql_audit_trail`.
 
 ## Operational Notes — Ledger-of-record direct SQL access (learned 2026-12-16)
 
