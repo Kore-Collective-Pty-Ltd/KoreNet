@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Creating user account for {Email}", request.Email);
                 var result = await _certificateService.CreateUserWithCertificateAsync(
-                    request.Email, 
+                    request.Email,
                     request.Password);
                 await _auditTrail.LogAsync("user_created_with_certificate", new
                 {

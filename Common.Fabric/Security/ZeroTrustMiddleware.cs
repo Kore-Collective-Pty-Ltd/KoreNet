@@ -387,7 +387,7 @@ namespace Common.Fabric.Security
             // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
             // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
-            var hasSuperadminCert= context.User?.Claims?.Any(c => 
+            var hasSuperadminCert= context.User?.Claims?.Any(c =>
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
             {
@@ -412,7 +412,7 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var hasClientCertBypass = context.User?.Claims?.Any(c => 
+            var hasClientCertBypass = context.User?.Claims?.Any(c =>
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
             {
@@ -522,7 +522,7 @@ namespace Common.Fabric.Security
             // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
             // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
-            var hasSuperadminCert = context.User?.Claims?.Any(c => 
+            var hasSuperadminCert = context.User?.Claims?.Any(c =>
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
             {
