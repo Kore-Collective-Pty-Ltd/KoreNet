@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+
 from korenet_infrastructure.api import sovereign_bank_router
 from korenet_infrastructure.api.app import create_app
 
