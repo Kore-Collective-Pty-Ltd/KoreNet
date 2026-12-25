@@ -206,9 +206,9 @@ def render_manifest(client_id: str) -> str:
     rendered = (
         manifest_bytes()
         .decode("utf-8")
-        .replace("__AFRA_WORKLOAD_IDENTITY_CLIENT_ID__", client_id)
+        .replace("__ASW_WORKLOAD_IDENTITY_CLIENT_ID__", client_id)
     )
-    if "__AFRA_" in rendered:
+    if "__ASW_" in rendered:
         raise RunbookError("African Sovereign Wealth manifest contains unresolved placeholders")
     return rendered
 
