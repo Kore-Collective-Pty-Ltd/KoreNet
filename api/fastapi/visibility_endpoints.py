@@ -19,8 +19,9 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Header, HTTPException, status
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
 from pydantic import BaseModel, Field
+
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
 
 logger = logging.getLogger(__name__)
 

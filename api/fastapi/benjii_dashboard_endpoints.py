@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -19,7 +21,6 @@ from korenet_infrastructure.api.dashboard_live import (
     live_ok,
     live_readiness,
 )
-from pydantic import BaseModel
 
 VERSION = "7.7.7"
 

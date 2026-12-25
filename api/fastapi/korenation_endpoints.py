@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel
+from sqga_audit import GENESIS_ROOT, sqga_audit, sqga_signing_active
+
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -13,8 +16,6 @@ from korenet_infrastructure.api.dashboard_live import (
     live_ok,
     live_readiness,
 )
-from pydantic import BaseModel
-from sqga_audit import GENESIS_ROOT, sqga_audit, sqga_signing_active
 
 VERSION = "7.7.7"
 

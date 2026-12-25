@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from pydantic import BaseModel, Field
+
 from korenet_infrastructure.api.sovereign_compat_helpers import (
     LICK_VARIANTS,
     UV_VARIANTS,
@@ -23,7 +25,6 @@ from korenet_infrastructure.sovereign.sovereign_stack_override import (
     evaluate_sovereign_stack_override,
     sovereign_override_payload,
 )
-from pydantic import BaseModel, Field
 
 _ENHANCED_PREFIX = "/api/onboard/enhanced"
 
