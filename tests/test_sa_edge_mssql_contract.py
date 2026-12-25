@@ -70,8 +70,13 @@ def test_helm_contract_is_azuresql_only_and_fail_closed():
     assert "BANK_CODE_SCOPE" in bank_deployment
     assert "bankServer.apiTokenSecret" in bank_deployment
     assert "bankServer.image.repository" in bank_deployment
-    assert 'name: {{ printf "bank-%s-southafricanorth"' in bank_service
-    assert 'name: {{ printf "edge-%s-southafricanorth"' in edge_service
+    # Per-region service naming (#9513): the printf carries the bankRegion
+    # helper so JP/other regions can override, while the helper defaults to
+    # southafricanorth — SA renders still produce bank-/edge-<slug>-southafricanorth.
+    assert 'name: {{ printf "bank-%s-%s" .Values.bank.slug (include "korenet-edge.bankRegion" .)' in bank_service
+    assert 'name: {{ printf "edge-%s-%s" .Values.bank.slug (include "korenet-edge.bankRegion" .)' in edge_service
+    helpers = (chart / "templates/_helpers.tpl").read_text()
+    assert '.Values.bank.region | default "southafricanorth"' in helpers
 
 
 def test_terraform_is_shared_private_passwordless_azuresql_for_seven_banks():
