@@ -87,34 +87,149 @@ namespace KoreNet.API.Controllers
                     return Accepted(new { received = true, matched = false, rtnClass });
                 }
 
+                var scopeErrors = ValidateRtnEvidenceScope(request!, transfer);
+                if (scopeErrors.Count > 0)
+                {
+                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_ScopeConflict", new
+                    {
+                        rtnClass,
+                        transferId = transfer.TransferId,
+                        instructionId = request!.InstructionId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        conflicts = scopeErrors,
+                        correlationId = request.CorrelationId
+                    });
+                    return Conflict(new
+                    {
+                        error = "RTN evidence conflicts with the instruction of record",
+                        transferId = transfer.TransferId,
+                        conflicts = scopeErrors,
+                        correlationId = request.CorrelationId
+                    });
+                }
+
                 EarlyAckReleaseResult? releaseOutcome = null;
+                string? ledgerPostingError = null;
 
                 if (isCredit)
                 {
                     await _treasuryTransferService.RecordBeneficiaryCreditAsync(
                         transfer.TransferId, request!.KoreId, request.Uetr ?? transfer.Uetr,
                         request.ProviderReference, request.UpstreamDigest, ct);
-                    transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
-                        transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Completed, request.ProviderReference);
 
-                    // Escrow-side anchor — failure here must not swallow the bank
-                    // evidence; it is audited and surfaced, never silent.
                     try
                     {
-                        await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
+                        await _ledgerPostings.PostSettlementLegsAsync(
+                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.ProviderReference, request.UpstreamDigest, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Settlement ledger posting failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "SETTLEMENT_POSTING_REQUIRED",
+                            message = "Bank credit evidence was recorded, but the payment is not settled because the ledger settlement legs were not posted.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            ledgerPostingError,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
+                    bool escrowCreditConfirmed;
+                    try
+                    {
+                        escrowCreditConfirmed = await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
                             request.Uetr ?? transfer.Uetr ?? string.Empty,
                             request.ProviderReference, request.UpstreamDigest, ct);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Escrow credit confirmation failed for {Uetr}", request.Uetr);
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Escrow credit confirmation failed for {Uetr}", request.Uetr);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnEscrowCreditConfirmationFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "ESCROW_POSTING_REQUIRED",
+                            message = "Ledger settlement legs posted, but the escrow posting could not be confirmed; the transfer is not completed.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            ledgerPostingError,
+                            correlationId = request.CorrelationId
+                        });
                     }
+
+                    if (!escrowCreditConfirmed && IsPayrollEvidence(request, transfer))
+                    {
+                        await _auditTrail.LogAsync("SettlementCallback_RtnEscrowCreditUnmatched", new
+                        {
+                            transferId = transfer.TransferId,
+                            koreId = request.KoreId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "ESCROW_POSTING_REQUIRED",
+                            message = "Payroll credit evidence did not match an escrow settlement posting; the transfer is not completed.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
+                    transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
+                        transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Completed, request.ProviderReference);
 
                     await ProjectSafelyAsync(
                         p => p.ProjectBeneficiaryCreditAsync(BuildProjectionInput(request!, transfer), ct), request!);
                 }
                 else if (isRejection)
                 {
+                    try
+                    {
+                        await _ledgerPostings.PostReversalLegsAsync(
+                            transfer, request!.ErrorMessage ?? "RTN_REJECTION",
+                            rejected: true, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Settlement reversal posting failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "REVERSAL_POSTING_REQUIRED",
+                            message = "Bank rejection was recorded, but the payment is not failed because the funding reversal legs were not posted.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            ledgerPostingError,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
                     transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Failed,
                         request!.ProviderReference, request.ErrorMessage);
@@ -141,6 +256,24 @@ namespace KoreNet.API.Controllers
                     await _treasuryTransferService.RecordPostingAcceptanceAsync(
                         transfer.TransferId, ack.KoreId, ack.Uetr,
                         ack.NodeId, ack.AcceptanceReference, ack.UpstreamDigest, ack.BankId, ct);
+
+                    try
+                    {
+                        await _ledgerPostings.RecordPostingAcceptanceAsync(
+                            transfer, ack.KoreId, ack.Uetr, ack.NodeId, ack.BankId, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Ledger finality acknowledgement failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = ack.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                    }
 
                     await ProjectSafelyAsync(
                         p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer), ct), request!);
@@ -206,6 +339,7 @@ namespace KoreNet.API.Controllers
                     status = transfer.Status,
                     released = releaseOutcome?.Released,
                     releaseReason = releaseOutcome?.Reason,
+                    ledgerPostingError,
                     correlationId = request.CorrelationId
                 });
             }
@@ -245,6 +379,17 @@ namespace KoreNet.API.Controllers
             if (!string.IsNullOrWhiteSpace(request.Uetr))
                 return await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
             return null;
+        }
+
+        private static bool IsPayrollEvidence(RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            static bool ContainsPayroll(string? value) =>
+                !string.IsNullOrWhiteSpace(value) && value.Contains("PAYROLL", StringComparison.OrdinalIgnoreCase);
+
+            return ContainsPayroll(request.KoreId)
+                || ContainsPayroll(request.InstructionId)
+                || ContainsPayroll(transfer.TransferType)
+                || ContainsPayroll(transfer.Metadata);
         }
 
         /// <summary>

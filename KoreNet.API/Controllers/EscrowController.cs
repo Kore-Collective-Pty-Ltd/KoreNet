@@ -388,11 +388,10 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(escrowId))
                 return BadRequest(new { success = false, error = "escrowId is required" });
 
-            var settlement = await _dbContext.EscrowSettlements
-                .AsNoTracking()
-                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
-            if (settlement is null)
+            var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
+            if (evidence is null)
                 return NotFound(new { success = false, escrowId, error = "Escrow settlement not found" });
+            var settlement = evidence.Settlement;
 
             var entries = new List<object>
             {
@@ -475,7 +474,7 @@ namespace KoreNet.API.Controllers
                 auditEntries = entries,
                 totalEntries = entries.Count,
                 evidenceComplete = false,
-                auditSource = "korenet.EscrowSettlements projection",
+                auditSource = evidence.EvidenceSource,
                 persistentAuditTrail = "NOT_QUERYABLE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -496,11 +495,10 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(escrowId))
                 return BadRequest(new { success = false, error = "escrowId is required" });
 
-            var settlement = await _dbContext.EscrowSettlements
-                .AsNoTracking()
-                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
-            if (settlement is null)
+            var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
+            if (evidence is null)
                 return NotFound(new { success = false, escrowId, error = "Escrow settlement not found" });
+            var settlement = evidence.Settlement;
 
             var treasurySigned = settlement.TreasurySignedAt.HasValue || !string.IsNullOrEmpty(settlement.TreasurySignature);
             var legalSigned = settlement.LegalSignedAt.HasValue || !string.IsNullOrEmpty(settlement.LegalSignature);
@@ -540,7 +538,7 @@ namespace KoreNet.API.Controllers
                     completed,
                     items = projected
                 },
-                evidenceSource = "korenet.EscrowSettlements projection",
+                evidenceSource = evidence.EvidenceSource,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

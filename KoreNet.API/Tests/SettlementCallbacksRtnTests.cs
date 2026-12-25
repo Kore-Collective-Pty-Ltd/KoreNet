@@ -399,7 +399,7 @@ namespace KoreNet.API.Tests
             Assert.Equal("INS-L3", postings.AcceptedFor);
         }
         [Fact]
-        public async Task CreditEvidence_PostingFailure_IsFailSoft_AndSurfaced()
+        public async Task CreditEvidence_PostingFailure_IsNotCompleted_AndSurfaced()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-L4"));
             var audit = new RecordingAudit();
@@ -410,12 +410,54 @@ namespace KoreNet.API.Tests
                 RtnClass = "CREDIT_EVIDENCE",
                 InstructionId = "INS-L4"
             });
-            // Evidence is bank truth — the anchor + completion stand even when the
-            // ledger posting throws; the failure is surfaced, never swallowed.
-            var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
-            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            var payload = System.Text.Json.JsonSerializer.Serialize(conflict.Value);
+            Assert.Contains("SETTLEMENT_POSTING_REQUIRED", payload);
             Assert.Contains("ledgerPostingError", payload);
+        }
+
+        [Fact]
+        public async Task CreditEvidence_PayrollWithoutEscrowPosting_IsNotCompleted()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-PAY1"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            escrow.ConfirmResult = false;
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-PAY1",
+                KoreId = "KORE-PAYROLL-2026-12-EMP-001",
+                Uetr = "UETR-PAY1"
+            });
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            var payload = System.Text.Json.JsonSerializer.Serialize(conflict.Value);
+            Assert.Contains("ESCROW_POSTING_REQUIRED", payload);
+        }
+
+        [Fact]
+        public async Task CreditEvidence_AmountMismatch_ConflictsAndMutatesNothing()
+        {
+            var known = Transfer("INS-SCOPE");
+            known.Amount = 100m;
+            known.Currency = "ZAR";
+            var transfers = new StubTreasuryTransfers(known);
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, audit, out _, out _, postings);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-SCOPE",
+                Amount = 101m,
+                Currency = "ZAR"
+            });
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(postings.SettledFor);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_ScopeConflict");
         }
         [Fact]
         public async Task RegisterRtnTransfer_CreatesAndReplaysIdempotently()
@@ -546,10 +588,11 @@ namespace KoreNet.API.Tests
         private sealed class StubEscrowSettlement : IEscrowSettlementService
         {
             public List<string> ConfirmedUetrs { get; } = new();
+            public bool ConfirmResult { get; set; } = true;
             public Task<bool> ConfirmBeneficiaryCreditAsync(string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default)
             {
                 ConfirmedUetrs.Add(uetr);
-                return Task.FromResult(true);
+                return Task.FromResult(ConfirmResult);
             }
             public List<string> ReleaseAttempts { get; } = new();
             public bool ReleaseResult { get; set; }
