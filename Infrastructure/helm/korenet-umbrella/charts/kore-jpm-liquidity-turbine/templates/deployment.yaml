@@ -38,9 +38,10 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.targetGrpcPort }}
               protocol: TCP
-          {{- with .Values.env }}
           env:
+            {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -144,7 +145,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: ConnectionStrings__LedgerFinalityDb
-          {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
