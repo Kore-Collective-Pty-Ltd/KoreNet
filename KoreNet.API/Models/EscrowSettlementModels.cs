@@ -301,6 +301,21 @@ namespace KoreNet.API.Models
         public string SignerEmail { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
         public bool AutoApprove { get; set; } = false;
+        /// <summary>Optional signature evidence metadata — how the human signed
+        /// (drawn image / typed text / uploaded image, sha256 of the artifact, never
+        /// the artifact itself) and whether the signature was produced by the signer's
+        /// own pre-authorized auto-approval threshold. Carried into the audit record so
+        /// the evidence honestly distinguishes a manual ceremony from a threshold auto-sign.</summary>
+        public SignOffEvidence? Evidence { get; set; }
+    }
+
+    public class SignOffEvidence
+    {
+        public string? Method { get; set; }
+        public string? ArtifactSha256 { get; set; }
+        public bool AutoThreshold { get; set; }
+        public decimal? ThresholdAmount { get; set; }
+        public string? ThresholdCurrency { get; set; }
     }
 
     public class SignOffResult

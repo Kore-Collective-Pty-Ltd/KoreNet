@@ -1916,6 +1916,14 @@ namespace KoreNet.API.Services
                     signerEmail = request.SignerEmail,
                     signature = result.Signature,
                     autoApproved = false,
+                    evidence = request.Evidence is null ? null : new
+                    {
+                        method = request.Evidence.Method,
+                        artifactSha256 = request.Evidence.ArtifactSha256,
+                        autoThreshold = request.Evidence.AutoThreshold,
+                        thresholdAmount = request.Evidence.ThresholdAmount,
+                        thresholdCurrency = request.Evidence.ThresholdCurrency,
+                    },
                     signedAt = result.SignedAt
                 });
                 return result;
