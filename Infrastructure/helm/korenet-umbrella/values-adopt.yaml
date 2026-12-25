@@ -12681,7 +12681,7 @@ itt-dashboard:
   fullnameOverride: itt-dashboard
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261223-main-overlay2
+    tag: 20261224-main-lickfix1
   replicaCount: 1
   service:
     port: 80
@@ -14605,7 +14605,7 @@ korecrm:
     value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261223-main-overlay2
+    tag: 20261224-main-lickfix1
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -22861,7 +22861,7 @@ vale:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261223-main-overlay2
+    tag: 20261224-main-lickfix1
   replicaCount: 1
   resources:
     limits:

@@ -1,0 +1,56 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-ASWMZAJJ-KORE-ZA-001",
+  "bankNodeId": "asw",
+  "edgeNodeId": "asw-agent-node",
+  "bankTenantId": "ASWMZAJJ-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-ASWMZAJJ-KORE-ZA-001",
+  "mandateId": "MANDATE-BAP-ASWMZAJJ-KORE-ZA-001",
+  "delegationId": "DEL-BAP-ASWMZAJJ-KORE-ZA-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-ASWMZAJJ-KORE-ZA-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "ZA",
+  "issuedAt": "2026-12-24T00:00:00Z",
+  "expiresAt": "2027-12-24T00:00:00Z",
+  "postingEndpoint": "https://api.korenet.cloud",
+  "postingContract": "core-banking-posting",
+  "postingAccount": "777-ASWMZAJJ"
+}
