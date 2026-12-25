@@ -70,7 +70,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "2f5dc22bf156ffa2702c17da28f5b0563547137f9245e513266489c4ea010527",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/76"
     },
@@ -96,9 +96,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "de2b39d0-aace-53eb-8c86-be36cad6b8fe",
-  "eventTimeUtc": "2026-12-25T01:26:49Z",
-  "correlationId": "6d698bcb-ff56-5352-9809-364a6c5a8cee",
-  "runId": "d4b0c6e9-3e41-5a1e-9774-46a8c7e02493",
-  "idempotencyKey": "9c83313dcf94166fe778b0eced624c4c7ce12472c018fda766c95ba0e218836d"
+  "eventId": "b402e5ed-20ac-56c3-b225-b9787c47fb13",
+  "eventTimeUtc": "2026-12-25T14:57:43Z",
+  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
+  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
+  "idempotencyKey": "34835c2d38907989b2321fe13ed5d4bd5c93a9f15dea144596d462a357aa6c11"
 }
