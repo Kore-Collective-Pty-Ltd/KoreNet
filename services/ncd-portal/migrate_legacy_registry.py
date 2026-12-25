@@ -149,6 +149,7 @@ def run(
 
 def _from_environment() -> dict[str, Callable[..., Any]]:
     import ncd_sql_store
+
     from korenet_infrastructure.persistence import ncd_event_outbox
 
     store = ncd_sql_store.from_env()

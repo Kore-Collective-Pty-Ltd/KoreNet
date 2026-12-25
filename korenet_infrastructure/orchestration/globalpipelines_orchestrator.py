@@ -72,19 +72,19 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import yaml
-from korenet_infrastructure.services.virtual_card_readiness_verification import (
-    EmployeeHashBinding,
-    LicensedProviderVirtualCardRecord,
-    ReadinessVerificationPolicy,
-    VirtualCardReadinessVerificationError,
-    VirtualCardReadinessVerificationService,
-)
 
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     CycleResult,
     SovereignStackUnifiedOrchestrator,
     _correlation_id,
     _now_iso,
+)
+from korenet_infrastructure.services.virtual_card_readiness_verification import (
+    EmployeeHashBinding,
+    LicensedProviderVirtualCardRecord,
+    ReadinessVerificationPolicy,
+    VirtualCardReadinessVerificationError,
+    VirtualCardReadinessVerificationService,
 )
 
 logger = logging.getLogger(__name__)
