@@ -28,6 +28,7 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     PIPELINE_PROJECT_PLANNING_RECORD_PATH,
     PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
+    _validate_pairing_manifest_file,
 )
 from korenet_infrastructure.orchestration.globalpipelines_service import (
     _validate_runtime_config,
@@ -70,8 +71,66 @@ def test_node_desk_cycle_reconciles_usettl_members_and_manifests():
     joined = " ".join(desk.errors)
     assert "USETTL members:" in joined
     assert "signed pairing manifests verified:" in joined
+    assert "pairing activation addenda schema-verified: 1/1" in joined
     assert "node-desk inventory:" in joined
     assert "desk agent manifests:" in joined
+
+
+def test_activation_addendum_validates_against_base_manifest_schema():
+    repo_root = Path(__file__).resolve().parents[2]
+    addendum = (
+        repo_root
+        / "config"
+        / "usettl"
+        / "pairing-manifests"
+        / "peoples-bank-china.activation-addendum.json"
+    )
+
+    assert _validate_pairing_manifest_file(addendum, repo_root) == "activation_addendum"
+
+
+def test_activation_addendum_rejects_pairing_mismatch(tmp_path):
+    manifests_dir = tmp_path / "config" / "usettl" / "pairing-manifests"
+    manifests_dir.mkdir(parents=True)
+    (manifests_dir / "bank.json").write_text(
+        json.dumps({"pairingId": "PAIR-BASE", "bankNodeId": "bank-a"}),
+        encoding="utf-8",
+    )
+    addendum = manifests_dir / "bank.activation-addendum.json"
+    addendum.write_text(
+        json.dumps(
+            {
+                "documentType": "USETTL_PAIRING_ACTIVATION_ADDENDUM",
+                "signatureState": "UNSIGNED_PENDING_BANK_SIGNATURE",
+                "pairingId": "PAIR-DIFFERENT",
+                "baseManifestRef": "config/usettl/pairing-manifests/bank.json",
+                "bank": {"bankNodeId": "bank-a"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="pairingId does not match"):
+        _validate_pairing_manifest_file(addendum, tmp_path)
+
+
+def test_activation_addendum_rejects_base_ref_escape(tmp_path):
+    addendum = tmp_path / "bank.activation-addendum.json"
+    addendum.write_text(
+        json.dumps(
+            {
+                "documentType": "USETTL_PAIRING_ACTIVATION_ADDENDUM",
+                "signatureState": "UNSIGNED_PENDING_BANK_SIGNATURE",
+                "pairingId": "PAIR-BASE",
+                "baseManifestRef": "../outside.json",
+                "bank": {"bankNodeId": "bank-a"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="escapes repo root"):
+        _validate_pairing_manifest_file(addendum, tmp_path)
 
 
 def test_pipelines_cycle_reports_topology_honestly():
