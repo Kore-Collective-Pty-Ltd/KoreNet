@@ -1,0 +1,77 @@
+# Andile tenant + rail declaration
+#
+# STATUS: DECLARED, UNPROVISIONED. Provisioning runs through governed runbook
+# RB-ANDILE-TENANT-ONBOARD-001 (confirmation phrase + PNR preflight + approval envelope).
+# Bank admitted to USETTL 2026-12-20; hosted at Mercantile/LISAZAJJ (ZA).
+
+tenantId: andile
+applicationId: TENANT-ANDILE
+legalName: Andile
+displayName: Andile
+tenantType: BANK
+status: DECLARED_UNPROVISIONED
+createdBy: OWNER
+createdAt: "2026-12-20"
+posture: OMEGA777_QUANTUM_SOVEREIGN
+
+usettl:
+  bankNodeId: andile
+  pairingId: BAP-ANDILEJJ-KORE-ZA-001
+  membership: ADMITTED
+  hostBankNodeId: mercantile
+  hostBic: LISAZAJJ
+
+provisioning:
+  runbookRef: config/runbooks/RB-ANDILE-TENANT-ONBOARD-001.yaml
+  manifestRef: deploy/k8s/andile-tenant.yaml
+  rbacRef: deploy/k8s/mcp-runbook-executor/rbac-andile-tenant-onboard.yaml
+  scriptRef: Scripts/rb_andile_tenant_onboard_001.py
+  state: NOT_EXECUTED
+  requiredParameters:
+    - operatorEmail
+    - workloadIdentityClientId
+    - manifestSha256
+    - executionIntentObject
+
+jurisdictions:
+  - country: ZA
+    regulator: SARB
+    standing: DECLARED
+    rails: [PASA_EFT, RTC, PAYSHAP]
+
+hosts:
+  production:
+    host: andile.korenet.cloud
+    ingress: default/andile-gateway
+    tlsSecret: wildcardcloudcert-fullchain
+    mtlsClientCaSecret: default/andile-mtls-client-ca
+    deployState: pending-onboarding
+  admin:
+    host: andileadmin.korenet.cloud
+    state: DECLARED
+
+security:
+  mtlsRequired: true
+  minimumTlsVersion: "1.3"
+  workloadIdentityRequired: true
+  unifiedJwtRequired: true
+  lickRequired: true
+  secretsSource: Azure Key Vault
+  keyvaultName: koreconfigsa
+  hardcodedCredentialsAllowed: false
+  identity:
+    serviceAccount: default/andile-gateway
+    workloadIdentityClientId: PROVISIONED_AT_RUNBOOK
+    mtlsObjects:
+      - andile-mtls-client-cert
+      - andile-mtls-client-key
+      - andile-mtls-client-ca
+
+railsModules:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control

@@ -205,6 +205,45 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
+        /// Owner bulk release (owner designation 2026-12-25): one authenticated owner
+        /// ceremony signs and releases every escrow pending to date, regardless of the
+        /// quorum that would otherwise apply — the owner is exempt from the
+        /// two-signatory requirement. Roster-owner enforcement is fail-closed inside
+        /// the service; the confirmation phrase is the owner's explicit gate.
+        /// Each item carries its own genuine LICK signature, honestly labelled
+        /// OWNER_SINGLE_SIGNATURE — nothing is fabricated, failures are itemized.
+        /// </summary>
+        [HttpPost("settlement/owner-release-all")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+        [ProducesResponseType(typeof(OwnerBulkReleaseResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> OwnerReleaseAll(
+            [FromBody] OwnerBulkReleaseRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (!string.Equals(request?.ConfirmationPhrase, "CONFIRM OWNER RELEASE ALL PENDING", StringComparison.Ordinal))
+                {
+                    return BadRequest(new { error = "Exact confirmation phrase required: CONFIRM OWNER RELEASE ALL PENDING" });
+                }
+                _logger.LogWarning("Owner bulk release invoked by authenticated caller");
+                var result = await _escrowService.ExecuteOwnerReleaseAllAsync(request.AsOf, request.SignerName, ct);
+                if (!string.IsNullOrEmpty(result.ErrorMessage) && result.Candidates == 0 && result.Items.Count == 0)
+                {
+                    return StatusCode(403, new { error = result.ErrorMessage });
+                }
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing owner bulk release");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// </summary>
         [HttpPost("settlement/portal/{escrowId}")]
         [ProducesResponseType(typeof(ClientPortalUpdate), 200)]

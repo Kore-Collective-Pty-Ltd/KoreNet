@@ -1,0 +1,201 @@
+# Standard Bank South Africa (SBZAZAJJ) — open-banking / H2H edge
+#
+# Cluster:   aks-korenet-banks-southafricanorth (rg-korenet-banks-southafricanorth)
+# Channel:   Standard Bank open banking (openbanking.standardbank.co.za, 443)
+#            and H2H API (443, Cloudflare Access service token required on /as/*).
+#
+# Every bank-issued value arrives from Key Vault through the CSI driver. Nothing
+# in this file contains a credential, a host fingerprint or an account value.
+# The channel stays closed until STANDARD_BANK_H2H_ENABLED is set and the
+# secrets below hold bank-issued values (PROBE-ME / identical placeholders are
+# treated as absent by the credential-shape guard).
+#
+# Transmission is NOT performed by anything here. Settlement runs on USETTL /
+# unified / universal settlement rails; bank-leg dispatch is the governed
+# escrow dispatch-bank-leg path after dual sign-off.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bank-sbzazajj
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: sbzazajj
+    korenet.cloud/bank-country: za
+    korenet.cloud/channel: openbanking-h2h
+---
+# Inbound is never required: Standard Bank does not call us, we call the bank.
+# Egress is restricted to DNS and TLS, with the instance metadata endpoint
+# explicitly excluded so a compromised pod cannot mint tokens from IMDS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: standardbank-default-deny-ingress
+  namespace: bank-sbzazajj
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: standardbank-egress
+  namespace: bank-sbzazajj
+spec:
+  podSelector:
+    matchLabels:
+      korenet.cloud/channel: openbanking-h2h
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443 # open banking + H2H API, Key Vault, Entra
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: standardbank-rail
+  namespace: bank-sbzazajj
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+---
+# Operational contract. Bank-issued transport values live in Key Vault, not
+# here; this records only the shape of the channel and its current readiness.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: standardbank-network-contract
+  namespace: bank-sbzazajj
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+data:
+  bankName: "The Standard Bank of South Africa Limited"
+  bic: SBZAZAJJ
+  country: ZA
+  baseCurrency: ZAR
+  universalBranch: "051001"
+  channel: OPEN_BANKING_API
+  channelsSupported: OPEN_BANKING_API,H2H_API
+  supportedRails: USETTL_UNIFIED,UNIVERSAL_SETTLEMENT,SAMOS_RTGS,EFT,PAYSHAP
+  outboundMessageFormat: pain.001.001.09
+  inboundStatementFormat: open-banking-json
+  inboundStatusFormat: rtn-evidence
+  transmissionPath: escrow-dispatch-bank-leg
+  cfAccessRequired: "true"
+  credentialGuardEnforced: "true"
+  channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+  # BIC -> account for the ledger puller. Account numbers live in the
+  # bank-ledger-puller BANK_LEDGER_REGISTRY config (korenet namespace), not here.
+  agentNodeSlug: standardbank
+---
+# Values-free Key Vault references. Secrets materialise only while a pod mounts
+# this volume; nothing is written to the cluster ahead of that.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: standardbank-h2h
+  namespace: bank-sbzazajj
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "699d48ff-44da-4950-88ed-7e6071dcd55e"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: STANDARD-BANK-CLIENT-ID
+          objectAlias: STANDARD_BANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-CLIENT-SECRET
+          objectAlias: STANDARD_BANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-API-KEY
+          objectAlias: STANDARD_BANK_API_KEY
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-API-BASE-URL
+          objectAlias: STANDARD_BANK_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-API-BASE-URL
+          objectAlias: STANDARD_BANK_H2H_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-AUTH-URL
+          objectAlias: STANDARD_BANK_AUTH_URL
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-API-KEY
+          objectAlias: STANDARD_BANK_H2H_API_KEY
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-CLIENT-ID
+          objectAlias: STANDARD_BANK_H2H_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-CLIENT-SECRET
+          objectAlias: STANDARD_BANK_H2H_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-ACCOUNT-NUMBER
+          objectAlias: STANDARD_BANK_ACCOUNT_NUMBER
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-ACCOUNT-NAME
+          objectAlias: STANDARD_BANK_ACCOUNT_NAME
+          objectType: secret
+  secretObjects:
+    - secretName: standardbank-h2h
+      type: Opaque
+      data:
+        - objectName: STANDARD_BANK_CLIENT_ID
+          key: STANDARD_BANK_CLIENT_ID
+        - objectName: STANDARD_BANK_CLIENT_SECRET
+          key: STANDARD_BANK_CLIENT_SECRET
+        - objectName: STANDARD_BANK_API_KEY
+          key: STANDARD_BANK_API_KEY
+        - objectName: STANDARD_BANK_API_BASE_URL
+          key: STANDARD_BANK_API_BASE_URL
+        - objectName: STANDARD_BANK_H2H_API_BASE_URL
+          key: STANDARD_BANK_H2H_API_BASE_URL
+        - objectName: STANDARD_BANK_AUTH_URL
+          key: STANDARD_BANK_AUTH_URL
+        - objectName: STANDARD_BANK_H2H_API_KEY
+          key: STANDARD_BANK_H2H_API_KEY
+        - objectName: STANDARD_BANK_H2H_CLIENT_ID
+          key: STANDARD_BANK_H2H_CLIENT_ID
+        - objectName: STANDARD_BANK_H2H_CLIENT_SECRET
+          key: STANDARD_BANK_H2H_CLIENT_SECRET
+        - objectName: STANDARD_BANK_ACCOUNT_NUMBER
+          key: STANDARD_BANK_ACCOUNT_NUMBER
+        - objectName: STANDARD_BANK_ACCOUNT_NAME
+          key: STANDARD_BANK_ACCOUNT_NAME
