@@ -2,19 +2,15 @@
 
 Read-only against CRM; writes letters + a provisioning CSV. Sends nothing.
 """
+
 import csv
 import os
 import re
-import subprocess
+import sys
 from datetime import date
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _sql_env import connect as sql_connect  # noqa: E402
 
 OUT = os.path.join("artifacts", "onboarding")
 LETTERS = os.path.join(OUT, "welcome_letters")
@@ -71,27 +67,17 @@ COMPANY = "The 4one7 Movement"
 
 
 def main() -> None:
-    cs = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, shell=True,
-    ).stdout
-    pw = re.search(r"Password=([^;]+)", cs).group(1)
-    pg_user = re.search(r"Username=([^;]+)", cs)
-
-    conn = _sql_connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
-    )
+    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
+    conn = sql_connect(timeout=30)
     cur = conn.cursor()
     cur.execute(
         """SELECT e.employee_id, e.full_name, e.position, e.department, e.email,
                   e.username, e.start_date, e.bank_name, e.account_number,
                   e.m365_object_id, e.welcome_sent_at,
-                  (SELECT u.m365_user_id FROM dbo.crm_m365_users u
-                    WHERE lower(u.email) = lower(e.email)
-                      AND u.m365_user_id NOT LIKE 'local-%' LIMIT 1)
-           FROM dbo.crm_payroll_employees e
+                  (SELECT TOP (1) u.m365_user_id FROM crm.crm_m365_users u
+                    WHERE LOWER(u.email) = LOWER(e.email)
+                      AND u.m365_user_id NOT LIKE 'local-%')
+           FROM crm.crm_payroll_employees e
            WHERE e.status = 'ACTIVE'
            ORDER BY e.full_name"""
     )
@@ -104,7 +90,20 @@ def main() -> None:
     needs_m365 = []
     written = 0
 
-    for (emp, name, pos, dept, email, uname, start, bank, acct, m365id, sent, m365row) in rows:
+    for (
+        emp,
+        name,
+        pos,
+        dept,
+        email,
+        uname,
+        start,
+        bank,
+        acct,
+        m365id,
+        sent,
+        m365row,
+    ) in rows:
         has_account = bool(m365id) or bool(m365row)
         if not has_account:
             needs_m365.append([emp, name, email, uname or "", pos or "", dept or ""])
@@ -122,17 +121,23 @@ def main() -> None:
             username=uname or email or "(to be issued)",
             m365_status="Active" if has_account else "Being provisioned",
             bank_name=bank or "(on record)",
-            acct_tail=("****" + acct[-4:]) if acct and len(acct) >= 4 else "(on record)",
+            acct_tail=(
+                ("****" + acct[-4:]) if acct and len(acct) >= 4 else "(on record)"
+            ),
         )
         safe = re.sub(r"[^A-Za-z0-9]+", "_", name or emp).strip("_")
-        with open(os.path.join(LETTERS, f"{safe}_{emp}.txt"), "w", encoding="utf-8") as fh:
+        with open(
+            os.path.join(LETTERS, f"{safe}_{emp}.txt"), "w", encoding="utf-8"
+        ) as fh:
             fh.write(letter)
         written += 1
 
     gap = os.path.join(OUT, "M365_provisioning_required.csv")
     with open(gap, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["EmployeeId", "FullName", "Email", "Username", "Position", "Department"])
+        w.writerow(
+            ["EmployeeId", "FullName", "Email", "Username", "Position", "Department"]
+        )
         w.writerows(needs_m365)
 
     print(f"welcome letters written : {written}  -> {LETTERS}")

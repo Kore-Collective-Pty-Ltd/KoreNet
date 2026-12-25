@@ -44,7 +44,7 @@ deployment:
   tagRule: caller-supplied-tags-must-end-with-sourceCommit-first-12
   buildContext: PayLockX
   registry: korenetsacr
-  repository: korenet/paylockx-frontend
+  repository: korenetsacr.azurecr.io/korenet/paylockx-frontend
   namespace: default
   deployment: paylockx-frontend
   service: paylockx-frontend

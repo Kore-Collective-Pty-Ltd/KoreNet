@@ -1,8 +1,16 @@
-"""Prove the bank-rail integrity guards actually enforce, in a rolled-back transaction.
+"""Prove the bank-rail integrity guards actually enforce, in rolled-back transactions.
 
 Asserting that a trigger exists is not the same as proving it fires. This
-exercises each guard against the live schema and then ROLLS BACK, so no row,
-sequence value or side effect persists in korenet_fabric.
+exercises each guard against the live Azure SQL (KoreNetProd) schema and then
+ROLLS BACK, so no row or side effect persists.
+
+PostgreSQL is retired. On SQL Server an error raised inside a trigger aborts
+the whole user transaction (XACT_ABORT is implicitly ON in triggers), so a
+savepoint cannot survive a trigger probe. Each guard is therefore probed in
+its own transaction: seed the guard-test shadow row, run the probe, roll back.
+Errors are classified by SQL Server native error number, never by driver
+exception class alone, so an unrelated failure (NOT NULL, FK, ...) can never
+be mistaken for a guard rejecting the write — it propagates and the run fails.
 
   python Scripts/verify_bank_rail_guards.py
 """
@@ -13,40 +21,92 @@ import base64
 import json
 import re
 import subprocess
+import sys
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-DATABASE = "korenet_fabric"
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
+
+DATABASE = "KoreNetProd"
+
+# SQL Server native error numbers.
+UNIQUE_VIOLATION = frozenset({2601, 2627})  # unique index / UNIQUE constraint
+CONSTRAINT_CONFLICT = 547  # CHECK *and* FOREIGN KEY; disambiguated by message
+# THROW numbers of railsync.bank_shadow_ledger_no_delete /
+# _immutable_observation (see Scripts/apply_bank_rail_migration.py).
+APPEND_ONLY_RAISE = frozenset({51001, 51002})
+
+_NATIVE = re.compile(r"\((\d{3,6})\)\s*(?:\(SQL\w+\)|;|$)")
 
 
 def connection_string() -> str:
+    """Resolve the Azure SQL connection string, fail-closed. Never printed.
+
+    Env first (KORENET_SQL_CONNECTION_STRING et al. via _sql_env), then the
+    cluster secret default/korenet-secrets key ``sql-connection-string``.
+    """
+    env_value = try_sql_connection_string()
+    if env_value:
+        return env_value
     raw = subprocess.run(
         [
             "kubectl",
             "--context",
             "akskoreneet",
             "-n",
-            "korenet-copilot",
+            "default",
             "get",
             "secret",
-            "mcp-postgres-db",
+            "korenet-secrets",
             "-o",
-            "jsonpath={.data.SQL_CONNECTION_STRING}",
+            "jsonpath={.data.sql-connection-string}",
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
-    conn = base64.b64decode(raw).decode()
-    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
+    if not raw:
+        raise RuntimeError(
+            "FAIL-CLOSED: default/korenet-secrets has no sql-connection-string"
+        )
+    return base64.b64decode(raw).decode()
+
+
+def _message(exc: BaseException) -> str:
+    args = getattr(exc, "args", ())
+    if len(args) >= 2 and isinstance(args[1], str):
+        return args[1]
+    return str(exc)
+
+
+def native_errors(exc: BaseException) -> set[int]:
+    """All SQL Server native error numbers carried by a pyodbc exception."""
+    return {int(n) for n in _NATIVE.findall(_message(exc))}
+
+
+def is_unique_violation(exc: BaseException) -> bool:
+    return bool(native_errors(exc) & UNIQUE_VIOLATION)
+
+
+def is_check_violation(exc: BaseException) -> bool:
+    return CONSTRAINT_CONFLICT in native_errors(exc) and (
+        "CHECK constraint" in _message(exc)
+    )
+
+
+def is_append_only_raise(exc: BaseException) -> bool:
+    return bool(native_errors(exc) & APPEND_ONLY_RAISE)
+
+
+def first_line(exc: BaseException) -> str:
+    """Server message text without the ODBC driver prefix chain."""
+    text = _message(exc).splitlines()[0]
+    text = re.sub(r"^(?:\[[^\]]*\]\s*)+", "", text)
+    return text[:80]
 
 
 INSERT = """
@@ -55,119 +115,136 @@ INSERT INTO railsync.bank_shadow_ledger (
     destination_node_id, bank_transaction_id, uetr, account_id, value_date,
     amount, currency, direction, event_timestamp, raw_payload_sha256,
     canonical_sha256, canonical_payload, correlation_id, schema_version
-) VALUES (?,?,'FNB','development','guard-test','guard-test','GUARD-TXN',
-    NULL,'GUARD','2026-01-01', 1.000000,'ZAR','CREDIT', SYSUTCDATETIME(),
-    repeat('a',64), repeat('b',64), '{}', ?, '1.0.0')
+) VALUES (?,?,N'FNB',N'development',N'guard-test',N'guard-test',N'GUARD-TXN',
+    NULL,N'GUARD','2026-01-01', 1.000000,N'ZAR',N'CREDIT', SYSUTCDATETIME(),
+    REPLICATE(N'a',64), REPLICATE(N'b',64), N'{}', ?, N'1.0.0')
 """
 
 
 def main() -> int:
     results = {}
-    conn = _sql_connect(connection_string())
-    conn.autocommit = False
+    conn = _sql_connect(connection_string(), autocommit=False, database=DATABASE)
     try:
         cur = conn.cursor()
         shadow_id = str(uuid.uuid4())
         key = f"guard-test-{uuid.uuid4()}"
         correlation = str(uuid.uuid4())
 
-        cur.execute(INSERT, (shadow_id, key, correlation))
+        def seed() -> None:
+            # Fresh transaction holding only the guard-test shadow row.
+            conn.rollback()
+            cur.execute(INSERT, (shadow_id, key, correlation))
+
+        seed()
         results["insert"] = "accepted"
 
         # 1. Duplicate idempotency key must be rejected.
-        cur.execute("SAVEPOINT s1")
+        seed()
         try:
             cur.execute(INSERT, (str(uuid.uuid4()), key, correlation))
             results["duplicateIdempotencyKey"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.IntegrityError:
+        except Exception as exc:  # noqa: BLE001
+            if not is_unique_violation(exc):
+                raise
             results["duplicateIdempotencyKey"] = "rejected (unique constraint)"
-        cur.execute("ROLLBACK TO SAVEPOINT s1")
+        conn.rollback()
 
         # 2. DELETE must be rejected.
-        cur.execute("SAVEPOINT s2")
+        seed()
         try:
             cur.execute(
                 "DELETE FROM railsync.bank_shadow_ledger WHERE shadow_id=?",
                 (shadow_id,),
             )
             results["delete"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.ProgrammingError as exc:
-            results["delete"] = f"rejected ({str(exc).splitlines()[0][:80]})"
-        cur.execute("ROLLBACK TO SAVEPOINT s2")
+        except Exception as exc:  # noqa: BLE001
+            if not is_append_only_raise(exc):
+                raise
+            results["delete"] = f"rejected ({first_line(exc)})"
+        conn.rollback()
 
         # 3. Rewriting the amount must be rejected.
-        cur.execute("SAVEPOINT s3")
+        seed()
         try:
             cur.execute(
                 "UPDATE railsync.bank_shadow_ledger SET amount=999999 WHERE shadow_id=?",
                 (shadow_id,),
             )
             results["mutateAmount"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.ProgrammingError as exc:
-            results["mutateAmount"] = f"rejected ({str(exc).splitlines()[0][:80]})"
-        cur.execute("ROLLBACK TO SAVEPOINT s3")
+        except Exception as exc:  # noqa: BLE001
+            if not is_append_only_raise(exc):
+                raise
+            results["mutateAmount"] = f"rejected ({first_line(exc)})"
+        conn.rollback()
 
         # 4. Advancing the derived projection column must be ALLOWED.
-        cur.execute("SAVEPOINT s4")
+        seed()
         try:
             cur.execute(
-                "UPDATE railsync.bank_shadow_ledger SET ledger_state='SYNCED' WHERE shadow_id=?",
+                "UPDATE railsync.bank_shadow_ledger SET ledger_state=N'SYNCED' "
+                "WHERE shadow_id=?",
                 (shadow_id,),
             )
             results["advanceLedgerState"] = "allowed (derived projection)"
         except Exception as exc:  # noqa: BLE001
             results["advanceLedgerState"] = f"REJECTED - TOO STRICT: {exc}"
-        cur.execute("ROLLBACK TO SAVEPOINT s4")
+        conn.rollback()
 
         # 5. Two successful postings for one bank event must be rejected.
-        cur.execute("SAVEPOINT s5")
+        seed()
         try:
             for attempt in (1, 2):
                 cur.execute(
                     "INSERT INTO railsync.bank_ledger_sync (sync_id, shadow_id, "
                     "idempotency_key, bank_id, attempt, outcome, correlation_id) "
-                    "VALUES (?,?,?,'FNB',?,'POSTED',?)",
+                    "VALUES (?,?,?,N'FNB',?,N'POSTED',?)",
                     (str(uuid.uuid4()), shadow_id, key, attempt, correlation),
                 )
             results["doublePosting"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.IntegrityError:
+        except Exception as exc:  # noqa: BLE001
+            if not is_unique_violation(exc):
+                raise
             results["doublePosting"] = "rejected (single-posting unique index)"
-        cur.execute("ROLLBACK TO SAVEPOINT s5")
+        conn.rollback()
 
         # 6. An unknown reconciliation verdict must be rejected.
-        cur.execute("SAVEPOINT s6")
+        seed()
         try:
             cur.execute(
                 "INSERT INTO railsync.bank_reconciliation (reconciliation_id, bank_id, "
                 "environment, verdict, source_side, correlation_id) "
-                "VALUES (?,'FNB','development','FORCED_MATCH','{}',?)",
+                "VALUES (?,N'FNB',N'development',N'FORCED_MATCH',N'{}',?)",
                 (str(uuid.uuid4()), correlation),
             )
             results["forcedVerdict"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.IntegrityError:
+        except Exception as exc:  # noqa: BLE001
+            if not is_check_violation(exc):
+                raise
             results["forcedVerdict"] = "rejected (verdict check constraint)"
-        cur.execute("ROLLBACK TO SAVEPOINT s6")
+        conn.rollback()
 
         # 7. An over-broad vault permission must be rejected.
-        cur.execute("SAVEPOINT s7")
+        seed()
         try:
             cur.execute(
                 "INSERT INTO railsync.bank_agent_node (node_id, bank_id, bank_name, "
                 "node_side, environment, region, tenant_id, protocol, api_version) "
-                "VALUES ('guard-node','FNB','x','KORENET','development','r',"
-                "'c44685be-fd01-4433-a3b6-c46d3e11b82c','https','v1')"
+                "VALUES (N'guard-node',N'FNB',N'x',N'KORENET',N'development',N'r',"
+                "'c44685be-fd01-4433-a3b6-c46d3e11b82c',N'https',N'v1')"
             )
             cur.execute(
                 "INSERT INTO railsync.bank_vault_binding (binding_id, node_id, bank_id, "
                 "vault_id, currency, environment, ledger_reference, shadow_reference, "
-                "permissions) VALUES (?,'guard-node','FNB','V','ZAR','development',"
-                "'l','s', ARRAY['READ_LEDGER','ADMIN_EVERYTHING'])",
+                "permissions) VALUES (?,N'guard-node',N'FNB',N'V',N'ZAR',"
+                "N'development',N'l',N's', N'[\"READ_LEDGER\",\"ADMIN_EVERYTHING\"]')",
                 (str(uuid.uuid4()),),
             )
             results["overbroadPermission"] = "ACCEPTED - GUARD FAILED"
-        except _sql_errors.IntegrityError:
+        except Exception as exc:  # noqa: BLE001
+            if not is_check_violation(exc):
+                raise
             results["overbroadPermission"] = "rejected (permission check constraint)"
-        cur.execute("ROLLBACK TO SAVEPOINT s7")
+        conn.rollback()
 
     finally:
         conn.rollback()  # nothing from this run persists
@@ -180,11 +257,14 @@ def main() -> int:
         return 1
 
     # Confirm the rollback really left nothing behind.
-    with _sql_connect(connection_string()) as conn, conn.cursor() as cur:
-        cur.execute("SELECT count(*) FROM railsync.bank_shadow_ledger")
+    with (
+        _sql_connect(connection_string(), autocommit=False, database=DATABASE) as conn,
+        conn.cursor() as cur,
+    ):
+        cur.execute("SELECT COUNT(*) FROM railsync.bank_shadow_ledger")
         shadow_rows = cur.fetchone()[0]
         cur.execute(
-            "SELECT count(*) FROM railsync.bank_agent_node WHERE node_id='guard-node'"
+            "SELECT COUNT(*) FROM railsync.bank_agent_node WHERE node_id=N'guard-node'"
         )
         leaked = cur.fetchone()[0]
     print(

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild manifest.json from CRM employees and PDFs on disk."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,12 +8,18 @@ import json
 import os
 import re
 import sys
+from contextlib import nullcontext
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
+sys.path.insert(0, str(REPO / "Scripts"))
+
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
 
 import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
@@ -37,20 +44,18 @@ def _load_dotenv() -> None:
             os.environ[key] = val
 
 
-def _database_url() -> str:
-    for key in (
-        "CRM_SQL_CONNECTION_STRING",
-        "KORENET_CRM_CONNECTION",
-        "KORENET_CRM_SQL_CONNECTION_STRING",
-        "KORENET_CRM_CONNECTION_STRING",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    try:
-        return _sql_connstr()
-    except RuntimeError as exc:
-        raise SystemExit(str(exc))
+def _sql_connection_string() -> str:
+    """Resolve the Azure SQL (crm schema) connection string; never printed."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    val = try_sql_connection_string()
+    if val:
+        return val
+    raise SystemExit(
+        "Set KORENET_SQL_CONNECTION_STRING (or KORENET_CRM_SQL_CONNECTION_STRING) "
+        "to the Azure SQL connection string (crm schema)."
+    )
 
 
 def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> str:
@@ -64,37 +69,41 @@ def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> 
     return base
 
 
-def _build_profile(conn, employee_id: str) -> dict | None:
-    cur = conn.dict_cursor()
-    cur.execute(
-        "SELECT * FROM crm_payroll_employees WHERE employee_id = ?", (employee_id,)
+async def _build_profile(conn, employee_id: str) -> dict | None:
+    # Azure SQL (crm schema) via Scripts/_sql_env.py compat connection: the
+    # fetch/fetchrow (row-dict) helpers translate $n -> ? and return dict
+    # rows; DECIMAL columns arrive as decimal.Decimal (exact).
+    emp = conn.fetchrow(
+        "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
     emp = cur.fetchone()
     if not emp:
         return None
     emp_dict = dict(emp)
-    cur.execute(
+    ben_rows = conn.fetch(
         """SELECT eb.*, bs.name, bs.category, bs.value_type,
                   COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-           FROM crm_employee_benefits eb
-           JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
-           WHERE eb.employee_id = ? AND eb.status = 'ACTIVE'""",
-        (employee_id,),
+           FROM crm.crm_employee_benefits eb
+           JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+           WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'""",
+        employee_id,
     )
-    ben_rows = cur.fetchall()
-    salary = float(emp_dict.get("salary_usd") or 0)
+    salary = Decimal(str(emp_dict.get("salary_usd") or 0))
     benefits = [dict(r) for r in ben_rows]
     for r in benefits:
         if r.get("value_type") == "PCT_SALARY":
-            r["effective_value_usd"] = round(
-                salary * float(r.get("pct_salary") or 0) / 100, 2
-            )
+            r["effective_value_usd"] = (
+                salary * Decimal(str(r.get("pct_salary") or 0)) / Decimal(100)
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {"employee": emp_dict, "benefits": benefits}
 
 
 def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
-    from kore_collective_payslip import build_payslip_context, sync_bundled_payslip_template
+    from kore_collective_payslip import (
+        build_payslip_context,
+        sync_bundled_payslip_template,
+    )
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
     sync_bundled_payslip_template()
@@ -113,32 +122,15 @@ def _run(period: str, output_dir: Path) -> dict:
             "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
         ),
     }
-    conn = _sql_connect(_database_url())
+    sql_conn = sql_connect(_sql_connection_string(), timeout=30)
     used: set[str] = set()
     generated = []
     errors = []
     try:
-        cur = conn.dict_cursor()
-        cur.execute(
-            """SELECT employee_id, full_name FROM crm_payroll_employees
-               WHERE status='ACTIVE' ORDER BY employee_id"""
-        )
-        rows = cur.fetchall()
-        for row in rows:
-            eid = row["employee_id"]
-            stem = _employee_pdf_basename(row["full_name"], eid, used)
-            pdf_path = output_dir / f"{stem}.pdf"
-            if not pdf_path.is_file():
-                errors.append(
-                    {"employee_id": eid, "error": f"missing_pdf:{stem}.pdf"}
-                )
-                continue
-            profile = _build_profile(conn, eid)
-            if not profile:
-                errors.append({"employee_id": eid, "error": "not_found"})
-                continue
-            statutory_rows, stat_summary = compute_payslip_statutory_deductions(
-                profile, funding_vault=funding
+        with nullcontext(sql_conn) as conn:
+            rows = conn.fetch(
+                """SELECT employee_id, full_name FROM crm.crm_payroll_employees
+                   WHERE status='ACTIVE' ORDER BY employee_id"""
             )
             pay_run = {
                 "period_label": period,
@@ -163,7 +155,7 @@ def _run(period: str, output_dir: Path) -> dict:
                 }
             )
     finally:
-        conn.close()
+        sql_conn.close()
 
     summary = {
         "period_label": period,

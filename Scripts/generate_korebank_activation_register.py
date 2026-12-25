@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the KoreBank activation register from CRM payroll and issued KoreIDs.
 
-Read-only against CRM payroll: it opens a READ ONLY transaction and writes nothing
-back. Every eligibility check is marked PASS only where the source data evidences
+Read-only against CRM payroll (Azure SQL ``crm.crm_payroll_employees``): it issues
+a single SELECT inside a transaction that is always rolled back, never committed,
+and writes nothing back. Every eligibility check is marked PASS only where the source data evidences
 it, and the evidence source is recorded per check so an activation can be audited
 back to the row it came from.
 
@@ -22,43 +23,95 @@ import base64
 import csv
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 sys.path.insert(0, str(REPO_ROOT / "services" / "banking-portal"))
 
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
 from employee_activation import REQUIRED_ELIGIBILITY_CHECKS  # noqa: E402
 
 PORTAL_EMAIL_DOMAIN = "@korenet.cloud"
 NOT_EVIDENCED = "NOT_EVIDENCED"
 
+# Fallback secret when no KORENET_SQL_CONNECTION_STRING (or sibling) is set.
+SQL_SECRET_NAMESPACE = "default"
+SQL_SECRET_NAME = "korenet-secrets"
+SQL_SECRET_KEY = "sql-connection-string"
+
 EMPLOYEE_QUERY = """
-    SELECT employee_id, full_name, lower(btrim(email)) AS email, status,
+    SELECT employee_id, full_name, LOWER(TRIM(email)) AS email, status,
            salary_usd, kyc_status, sanctions_status, pep_status,
            account_number, beneficial_holder, payslip_generated_at
-    FROM dbo.crm_payroll_employees
-    WHERE email IS NOT NULL AND lower(email) LIKE ?
+    FROM [crm].[crm_payroll_employees]
+    WHERE email IS NOT NULL AND LOWER(email) LIKE ?
 """
 
 
-def connection_string(database: str) -> str:
-    """Resolve the Postgres connection string without printing it."""
-    explicit = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+def connection_string() -> str:
+    """Resolve the Azure SQL connection string without printing it."""
+    explicit = try_sql_connection_string()
     if explicit:
-        source = explicit
-    else:
-        raw = subprocess.run(
-            ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-             "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-             "-o", "jsonpath={.data.SQL_CONNECTION_STRING}", "--request-timeout=60s"],
-            stdout=subprocess.PIPE, check=True,
-        ).stdout.decode()
-        source = base64.b64decode(raw).decode()
-    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
+        return explicit
+    raw = subprocess.run(
+        [
+            "kubectl",
+            "--context",
+            os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+            "-n",
+            SQL_SECRET_NAMESPACE,
+            "get",
+            "secret",
+            SQL_SECRET_NAME,
+            "-o",
+            f"jsonpath={{.data.{SQL_SECRET_KEY}}}",
+            "--request-timeout=60s",
+        ],
+        stdout=subprocess.PIPE,
+        check=True,
+    ).stdout.decode()
+    source = base64.b64decode(raw).decode().strip()
+    if not source:
+        raise RuntimeError(
+            f"FAIL-CLOSED: {SQL_SECRET_NAMESPACE}/{SQL_SECRET_NAME} has no "
+            f"{SQL_SECRET_KEY}; set KORENET_SQL_CONNECTION_STRING"
+        )
+    return source
+
+
+def _as_utc(value):
+    """datetime2 columns hold UTC (were TIMESTAMPTZ); restore the offset."""
+    if isinstance(value, datetime) and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def fetch_employees(database: str | None = None) -> list[dict]:
+    """Read portal-domain payroll rows. The transaction is never committed."""
+    conn = sql_connect(connection_string(), timeout=30, database=database)
+    try:
+        cur = conn.cursor()
+        try:
+            cur.execute(EMPLOYEE_QUERY, (f"%{PORTAL_EMAIL_DOMAIN}",))
+            names = [column[0] for column in cur.description]
+            return [
+                {name: _as_utc(value) for name, value in zip(names, record)}
+                for record in cur.fetchall()
+            ]
+        finally:
+            cur.close()
+    finally:
+        try:
+            # READ ONLY: SQL Server has no SET TRANSACTION READ ONLY, so the
+            # read-only guarantee is a SELECT-only query plus rollback.
+            conn.rollback()
+        finally:
+            conn.close()
 
 
 def load_koreids(path: Path) -> dict[str, str]:
@@ -79,7 +132,9 @@ def evaluate_employee(row: dict, kore_id: str | None) -> tuple[dict, dict]:
     checks: dict[str, str] = {}
     evidence: dict[str, str] = {}
 
-    identity_verified = bool(kore_id) and (row["kyc_status"] or "").upper() == "VERIFIED"
+    identity_verified = (
+        bool(kore_id) and (row["kyc_status"] or "").upper() == "VERIFIED"
+    )
     checks["identityVerification"] = "PASS" if identity_verified else NOT_EVIDENCED
     evidence["identityVerification"] = (
         f"koreid-allocation:{kore_id}; crm_payroll_employees.kyc_status={row['kyc_status']}"
@@ -120,7 +175,9 @@ def evaluate_employee(row: dict, kore_id: str | None) -> tuple[dict, dict]:
     # No payment provider or card scheme is certified for employee use, so this
     # is never evidenced from payroll data.
     checks["providerOnboarding"] = NOT_EVIDENCED
-    evidence["providerOnboarding"] = "no certified provider or card scheme for employee use"
+    evidence["providerOnboarding"] = (
+        "no certified provider or card scheme for employee use"
+    )
 
     return checks, evidence
 
@@ -181,32 +238,27 @@ def build_register(rows: list[dict], issued: dict[str, str], approved_by: str) -
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--koreid-list", default="koreid-allocation-list.csv", type=Path)
+    parser.add_argument(
+        "--koreid-list", default="koreid-allocation-list.csv", type=Path
+    )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--approved-by", required=True)
-    parser.add_argument("--database", default="korenet_crm")
-    parser.add_argument("--dry-run", action="store_true", help="Summarise without writing.")
+    parser.add_argument(
+        "--database",
+        default=None,
+        help="Override the connection string's database (default: as resolved).",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Summarise without writing."
+    )
     args = parser.parse_args()
 
     if not args.koreid_list.is_file():
         print(f"KoreID allocation list not found: {args.koreid_list}", file=sys.stderr)
         return 2
 
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
-
     issued = load_koreids(args.koreid_list)
-    with _sql_connect(connection_string(args.database), connect_timeout=30) as cx:
-        with cx.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
-            cur.execute(EMPLOYEE_QUERY, (f"%{PORTAL_EMAIL_DOMAIN}",))
-            names = [column.name for column in cur.description]
-            rows = [dict(zip(names, record)) for record in cur.fetchall()]
+    rows = fetch_employees(args.database)
 
     register = build_register(rows, issued, args.approved_by)
     employees = register["employees"]
@@ -226,7 +278,9 @@ def main() -> int:
         return 0
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(register, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(register, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print(f"written: {args.output}")
     return 0
 

@@ -89,8 +89,15 @@ namespace KoreNet.API.Services
             // comes from the request and is validated in AuthorizeSigner. Dual sign-off
             // still requires two distinct people — one signer can never complete both legs.
             "dual" or "treasury_legal_dual" => "Dual_Signer",
+            // Owner designation 2026-12-25: the owner holds single-signature release
+            // authority — one genuine owner signature authorizes release, exempt from
+            // the two-distinct-signatories quorum. The owner may sign either leg.
+            "owner" => "Owner_Signer",
             _ => null,
         };
+
+        public static bool IsOwnerRole(string? rosterRole) =>
+            string.Equals(rosterRole, "owner", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The roster entry the authenticated caller is allowed to sign as, or null.</summary>
         public static EscrowSignerRosterEntry? ResolveSigner(

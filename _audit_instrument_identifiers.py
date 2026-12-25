@@ -7,20 +7,15 @@ issuer/CGS channel. This script performs SELECT statements only -- it never
 mutates instrument rows and it never fabricates or "forces" an identifier.
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-
-
-
 from __future__ import annotations
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
-import asyncio
 import csv
-import os
 import re
 import sys
+from pathlib import Path
 
-import asyncpg
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
 _CUSIP_VAL = {str(i): i for i in range(10)}
 for _i, _c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
@@ -80,23 +75,23 @@ def _clean(value: str | None) -> str:
     return (value or "").strip()
 
 
-async def run() -> None:
-    dsn = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
-    if not dsn:
-        raise SystemExit("KORENET_CRM_PG_CONNECTION_STRING not set (fail-closed)")
-
-    conn = await asyncpg.connect(dsn)
+def run() -> None:
+    # Azure SQL: CRM tables live in the [crm] schema. connect() resolves
+    # KORENET_SQL_CONNECTION_STRING and fails closed when it is unset.
+    conn = connect()
     try:
-        rows = await conn.fetch("""
+        rows = conn.fetch(
+            """
             SELECT instrument_id, name, instrument_type, currency,
                    isin, cusip, cins, euroclear_isin, clearstream_isin,
                    status, is_globally_searchable
-            FROM crm_instruments
-            WHERE COALESCE(is_archived, false) = false
+            FROM [crm].[crm_instruments]
+            WHERE COALESCE(is_archived, 0) = 0
             ORDER BY instrument_type, created_at DESC
-            """)
+            """
+        )
     finally:
-        await conn.close()
+        conn.close()
 
     # Optional remediation-worklist export: --csv <path> writes every DEFINITE
     # error (invalid check digit / broken linkage) to a CSV. Read-only: this only
@@ -217,4 +212,4 @@ async def run() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    run()

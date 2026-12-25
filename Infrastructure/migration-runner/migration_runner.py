@@ -212,6 +212,11 @@ EF_PROJECTS = [
         "context": "KoreNetLedgerDbContext",
     },
     {
+        "id": "efcore-approvalsdbcontext",
+        "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
+        "context": "ApprovalsDbContext",
+    },
+    {
         "id": "efcore-bankservdbcontext",
         "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
         "context": "BankservDbContext",
@@ -1689,9 +1694,7 @@ def reconcile_ef_migration_history(
         if first_unverified is not None:
             result["firstUnverifiedMigration"] = first_unverified["id"]
             missing_tables = [
-                table
-                for table in first_unverified["tables"]
-                if table not in existing
+                table for table in first_unverified["tables"] if table not in existing
             ]
             result["missingTables"] = missing_tables
             result["firstUnverifiedReason"] = (

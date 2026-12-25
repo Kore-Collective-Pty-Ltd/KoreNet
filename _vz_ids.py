@@ -1,26 +1,31 @@
+import sys
+from pathlib import Path
 
-# RETIRED (PostgreSQL): ad-hoc probe against the decommissioned
-# korenetprog estate. KoreNetProd (Azure SQL) is authoritative; this file is
-# provenance only.
-raise RuntimeError("RETIRED: PostgreSQL-era ad-hoc tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-import asyncio, asyncpg, os
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+# Azure SQL: CRM tables live in the [crm] schema (db/azure-sql/010_consolidated.sql).
 
-async def run():
-    conn = await asyncpg.connect(db)
 
-    rows = await conn.fetch(
-        "SELECT id, instrument_id, name, currency, face_value, status "
-        "FROM crm_instruments "
-        "WHERE instrument_id LIKE 'VAULT-%VZ%' OR instrument_id LIKE 'VAULT-VZ%' "
-        "ORDER BY instrument_id"
-    )
-    print(f"{'ACCOUNT ID (UUID)':<40}  {'INSTRUMENT ID':<25}  {'NAME':<45}  CCY      FACE VALUE")
-    print("-" * 145)
-    for r in rows:
-        print(f"{str(r['id']):<40}  {r['instrument_id']:<25}  {r['name']:<45}  {r['currency']:<8} {r['face_value']}")
+def run():
+    conn = connect()
+    try:
+        rows = conn.fetch(
+            "SELECT id, instrument_id, name, currency, face_value, status "
+            "FROM [crm].[crm_instruments] "
+            "WHERE instrument_id LIKE 'VAULT-%VZ%' OR instrument_id LIKE 'VAULT-VZ%' "
+            "ORDER BY instrument_id"
+        )
+        print(
+            f"{'ACCOUNT ID (UUID)':<40}  {'INSTRUMENT ID':<25}  {'NAME':<45}  CCY      FACE VALUE"
+        )
+        print("-" * 145)
+        for r in rows:
+            print(
+                f"{str(r['id']):<40}  {r['instrument_id']:<25}  {r['name']:<45}  {r['currency']:<8} {r['face_value']}"
+            )
+    finally:
+        conn.close()
 
-    await conn.close()
 
-asyncio.run(run())
+run()

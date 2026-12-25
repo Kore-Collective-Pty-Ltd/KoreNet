@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
 """
-KoreNet Financial SSOT - Azure SQL (KoreNetProd) single source of truth.
+KoreNet Financial SSOT - Azure SQL single source of truth (read path).
 
 All value-linked transactional records (NCDs, corporate NCDs, bonds, T-bills,
 vaults, payments, transfers, overdrafts, courtesy deposits) are read from
-crm.financial_ssot in KoreNetProd.
+crm.financial_ssot on Azure SQL (KoreNetProd). PostgreSQL is retired.
 
-Set KORENET_SQL_CONNECTION_STRING (or SQL_CONNECTION_STRING /
-ConnectionStrings__FabricSqlDb) before use.
+Connection: KORENET_SQL_CONNECTION_STRING (or the fallbacks documented in
+Scripts/_sql_env.py); in-cluster fallback reads key ``sql-connection-string``
+from the ``korenet-secrets`` Kubernetes secret. Fail-closed when unresolvable.
+
+Monetary columns (amount, face_value) are DECIMAL(24,4) and surface as
+``decimal.Decimal`` end-to-end; builders never route money through float.
+
+Write path (ensure_schema / upsert_record / upsert_many with dry_run=False)
+is NOT ported: the SSOT holds vault positions and value-linked instrument
+amounts and its import has no runbook/PNR gate. It fails closed pending an
+owner decision (pg2sql wave 2: EXCLUDED-UNGATED-FINANCIAL-WRITE). The table
+DDL lives in db/azure-sql/178_tools_node_python.sql and is applied only via
+the governed migration path.
 """
 
 from __future__ import annotations
@@ -17,17 +28,21 @@ import os
 import uuid
 from contextlib import contextmanager
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, Generator, Iterable, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_SQL = REPO_ROOT / "db" / "azure-sql" / "178_tools_node_python.sql"
+SSOT_TABLE = "crm.financial_ssot"
 
 import sys
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(REPO_ROOT / "Scripts") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+_SCRIPTS_DIR = REPO_ROOT / "Scripts"
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 try:
     from dotenv import load_dotenv
@@ -45,17 +60,30 @@ _BUCKET_TO_RECORD_TYPE = {
     "other_instruments": "OTHER",
 }
 
-SSOT_TABLE = "crm.financial_ssot"
+_WRITE_PATH_EXCLUDED = (
+    "FAIL-CLOSED: financial_ssot write path is not ported to Azure SQL "
+    "(EXCLUDED-UNGATED-FINANCIAL-WRITE, pg2sql wave 2). Writing value-linked "
+    "SSOT records requires an owner decision and a gated runbook; use "
+    "dry_run=True to count records."
+)
+
+
+def _dec(value: Any) -> Decimal:
+    """Exact Decimal from a JSON/DB value; never via float arithmetic."""
+    if value is None or value == "":
+        return Decimal("0")
+    if isinstance(value, Decimal):
+        return value
+    return Decimal(str(value))
 
 
 def _connection_string() -> str:
-    """Resolve the SQL Server DSN. Raises if unavailable (no JSON fallbacks)."""
+    """Resolve the Azure SQL connection string. Raises if unavailable."""
     resolved = _resolve_connection_string()
     if not resolved:
         raise RuntimeError(
             "Azure SQL SSOT required. Set KORENET_SQL_CONNECTION_STRING or ensure "
-            "kubectl access to korenet-secrets "
-            "(database-connection-string / sql-connection-string)."
+            "kubectl access to korenet-secrets (key sql-connection-string)."
         )
     return _ensure_prod_database(resolved)
 
@@ -66,28 +94,7 @@ def _resolve_connection_string() -> str:
     resolved = try_sql_connection_string()
     if resolved:
         return resolved
-    for key in (
-        "KORENET_CRM_SQL_CONNECTION_STRING",
-        "ConnectionStrings__FabricDb",
-        "FABRIC_DB_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
     return _load_connection_from_k8s_secret()
-
-
-def _ensure_prod_database(conn_str: str) -> str:
-    """Repoint the connstring's Database at KoreNetProd (consolidated SSOT)."""
-    import re
-
-    conn_str = conn_str.strip()
-    if re.search(r"(?i)(^|;)\s*database\s*=", conn_str):
-        return re.sub(
-            r"(?i)(^|;)\s*database\s*=[^;]*", r"\1Database=KoreNetProd", conn_str
-        )
-    return conn_str + ";Database=KoreNetProd"
 
 
 def _load_connection_from_k8s_secret() -> str:
@@ -95,18 +102,18 @@ def _load_connection_from_k8s_secret() -> str:
     import subprocess
 
     secret_keys = (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "database-connection-string",
         "sql-connection-string",
-        "ConnectionStrings__FabricSqlDb",
+        "KORENET_SQL_CONNECTION_STRING",
     )
     for ns in ("default", "korenet"):
-        proc = subprocess.run(
-            ["kubectl", "get", "secret", "korenet-secrets", "-n", ns, "-o", "json"],
-            capture_output=True,
-            text=True,
-        )
+        try:
+            proc = subprocess.run(
+                ["kubectl", "get", "secret", "korenet-secrets", "-n", ns, "-o", "json"],
+                capture_output=True,
+                text=True,
+            )
+        except OSError:
+            return ""
         if proc.returncode != 0:
             continue
         data = json.loads(proc.stdout).get("data") or {}
@@ -130,16 +137,16 @@ def require_sql() -> str:
     return _connection_string()
 
 
-# Compat alias — kept so existing importers do not break; returns a SQL connstring.
-def require_postgres() -> str:  # noqa: D401 - retired name, SQL-backed now
-    return _connection_string()
+# Backwards-compatible name used by existing callers
+# (generate_corporate_ncds_pdf.py, Scripts/import_financial_ssot_to_postgres.py).
+require_postgres = require_sql
 
 
 @contextmanager
-def connect(database: str = "KoreNetProd") -> Generator[Any, None, None]:
+def connect(database: Optional[str] = None) -> Generator[Any, None, None]:
     from _sql_env import connect as sql_connect
 
-    conn = sql_connect(require_sql(), database=database or None)
+    conn = sql_connect(require_sql(), database=database)
     conn.autocommit = False
     try:
         yield conn
@@ -200,9 +207,11 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_source_id
 
 
 def ensure_schema() -> None:
-    with connect() as conn:
-        with conn.cursor() as cur:
-            cur.execute(_SCHEMA_DDL)
+    raise RuntimeError(
+        _WRITE_PATH_EXCLUDED
+        + f" Schema: apply {SCHEMA_SQL.relative_to(REPO_ROOT).as_posix()} "
+        "through the governed Azure SQL migration path."
+    )
 
 
 def _parse_date(raw: Any) -> Optional[date]:
@@ -214,58 +223,11 @@ def _parse_date(raw: Any) -> Optional[date]:
         return None
 
 
-def _update_params(record: Dict[str, Any]) -> tuple:
-    return (
-        record["record_type"], record["category"], record.get("name"),
-        record.get("issuer"), record.get("holder"), record.get("currency"),
-        record.get("amount"), record.get("face_value"), record.get("isin"),
-        record.get("cusip"), record.get("instrument_kore_id"), record.get("uetr"),
-        record.get("status"), record.get("issue_date"), record.get("maturity_date"),
-        record.get("sector"), record.get("country"), record.get("source_path"),
-        json.dumps(record.get("metadata") or {}),
-        record["record_id"], record["source_system"],
-    )
-
-
-def _insert_params(record: Dict[str, Any]) -> tuple:
-    return (
-        record["record_id"], record["record_type"], record["category"],
-        record.get("name"), record.get("issuer"), record.get("holder"),
-        record.get("currency"), record.get("amount"), record.get("face_value"),
-        record.get("isin"), record.get("cusip"), record.get("instrument_kore_id"),
-        record.get("uetr"), record.get("status"), record.get("issue_date"),
-        record.get("maturity_date"), record.get("sector"), record.get("country"),
-        record["source_system"], record.get("source_path"),
-        json.dumps(record.get("metadata") or {}),
-    )
-
-
-_UPSERT_SQL = f"""
-UPDATE {SSOT_TABLE} SET
-    record_type = ?, category = ?, name = ?, issuer = ?, holder = ?,
-    currency = ?, amount = ?, face_value = ?, isin = ?, cusip = ?,
-    instrument_kore_id = ?, uetr = ?, status = ?, issue_date = ?,
-    maturity_date = ?, sector = ?, country = ?, source_path = ?,
-    metadata = ?, updated_at = sysdatetimeoffset()
-WHERE record_id = ? AND source_system = ?;
-IF @@ROWCOUNT = 0
-INSERT INTO {SSOT_TABLE} (
-    record_id, record_type, category, name, issuer, holder,
-    currency, amount, face_value, isin, cusip, instrument_kore_id,
-    uetr, status, issue_date, maturity_date, sector, country,
-    source_system, source_path, metadata
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-"""
-
-
 def upsert_record(record: Dict[str, Any], *, dry_run: bool = False) -> str:
     record_id = record["record_id"]
     if dry_run:
         return record_id
-    with connect() as conn:
-        with conn.cursor() as cur:
-            cur.execute(_UPSERT_SQL, _update_params(record) + _insert_params(record))
-    return record_id
+    raise RuntimeError(_WRITE_PATH_EXCLUDED)
 
 
 def upsert_many(records: Iterable[Dict[str, Any]], *, dry_run: bool = False) -> int:
@@ -274,11 +236,7 @@ def upsert_many(records: Iterable[Dict[str, Any]], *, dry_run: bool = False) -> 
         return len(batch)
     if not batch:
         return 0
-    with connect() as conn:
-        with conn.cursor() as cur:
-            for rec in batch:
-                cur.execute(_UPSERT_SQL, _update_params(rec) + _insert_params(rec))
-    return len(batch)
+    raise RuntimeError(_WRITE_PATH_EXCLUDED)
 
 
 def list_records(
@@ -289,10 +247,10 @@ def list_records(
     clauses = ["1=1"]
     params: List[Any] = []
     if record_types:
-        clauses.append("record_type IN (SELECT CAST(value AS nvarchar(50)) FROM STRING_SPLIT(?, ','))")
-        params.append(",".join(record_types))
+        clauses.append("record_type IN (" + ", ".join("?" for _ in record_types) + ")")
+        params.extend(record_types)
     if exclude_kore_issuer:
-        clauses.append("(issuer IS NULL OR issuer NOT LIKE ?)")
+        clauses.append("(issuer IS NULL OR LOWER(issuer) NOT LIKE ?)")
         params.append("%kore%")
 
     sql = f"""
@@ -308,7 +266,7 @@ def list_records(
     with connect() as conn:
         cur = conn.dict_cursor()
         try:
-            cur.execute(sql, tuple(params))
+            cur.execute(sql, tuple(params) if params else None)
             rows = cur.fetchall()
         finally:
             cur.close()
@@ -327,12 +285,15 @@ def list_records(
 
 def count_by_type() -> Dict[str, int]:
     with connect() as conn:
-        with conn.cursor() as cur:
+        cur = conn.cursor()
+        try:
             cur.execute(
                 f"SELECT record_type, COUNT(*) FROM {SSOT_TABLE} "
                 "GROUP BY record_type ORDER BY record_type"
             )
             return {r[0]: r[1] for r in cur.fetchall()}
+        finally:
+            cur.close()
 
 
 def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict:
@@ -342,7 +303,7 @@ def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict
     record_type = _BUCKET_TO_RECORD_TYPE.get(bucket, "OTHER")
     add = rec.get("additional_data") or {}
     si = rec.get("searchable_identifiers") or {}
-    principal = float(rec.get("principal") or add.get("face_value") or 0)
+    principal = _dec(rec.get("principal") or add.get("face_value") or 0)
     issuer = rec.get("issuer") or add.get("issuer") or ""
     holder = rec.get("holder") or add.get("holder") or ""
     itype = (rec.get("instrument_type") or "NCD").upper()
@@ -371,16 +332,24 @@ def record_from_isin_registry(isin: str, rec: dict, *, source_path: str) -> dict
         "face_value": principal,
         "isin": rec.get("isin") or isin,
         "cusip": si.get("cusip") or rec.get("cusip") or "",
-        "instrument_kore_id": rec.get("instrument_kore_id") or add.get("instrument_kore_id") or "",
+        "instrument_kore_id": rec.get("instrument_kore_id")
+        or add.get("instrument_kore_id")
+        or "",
         "uetr": rec.get("uetr") or add.get("uetr") or "",
         "status": rec.get("status") or "REGISTERED",
         "issue_date": _parse_date(rec.get("issue_date") or add.get("issue_date")),
-        "maturity_date": _parse_date(rec.get("maturity_date") or add.get("maturity_date")),
+        "maturity_date": _parse_date(
+            rec.get("maturity_date") or add.get("maturity_date")
+        ),
         "sector": add.get("sector") or "",
         "country": (rec.get("isin") or isin)[:2] if (rec.get("isin") or isin) else "",
         "source_system": "isin_registry",
         "source_path": source_path,
-        "metadata": {"instrument_type": itype, "ncd_type": add.get("ncd_type"), "bucket": bucket},
+        "metadata": {
+            "instrument_type": itype,
+            "ncd_type": add.get("ncd_type"),
+            "bucket": bucket,
+        },
     }
 
 
@@ -394,35 +363,54 @@ def records_from_corporate_ncds(manifest_path: Path, corporate_dir: Path) -> Lis
         if fp.exists():
             detail = json.loads(fp.read_text(encoding="utf-8"))
         issuer_obj = detail.get("issuer") or {}
-        issuer = issuer_obj.get("legal_name") if isinstance(issuer_obj, dict) else entry.get("issuer")
-        principal = float((detail.get("principal") or {}).get("amount") or entry.get("amount") or 0)
+        issuer = (
+            issuer_obj.get("legal_name")
+            if isinstance(issuer_obj, dict)
+            else entry.get("issuer")
+        )
+        principal = _dec(
+            (detail.get("principal") or {}).get("amount") or entry.get("amount") or 0
+        )
         dates = detail.get("dates") or {}
         isin = entry.get("isin") or detail.get("isin") or ""
         holder_obj = detail.get("holder")
-        holder = holder_obj.get("name") if isinstance(holder_obj, dict) else "Kore Collective Pty Ltd"
-        rows.append({
-            "record_id": detail.get("ncd_id") or f"CORP-NCD-{isin}",
-            "record_type": "CORPORATE_NCD",
-            "category": "instrument",
-            "name": f"Corporate NCD - {issuer}",
-            "issuer": issuer,
-            "holder": holder,
-            "currency": (entry.get("currency") or "USD").upper(),
-            "amount": principal,
-            "face_value": principal,
-            "isin": isin,
-            "cusip": "",
-            "instrument_kore_id": "",
-            "uetr": "",
-            "status": detail.get("status") or "ISSUED",
-            "issue_date": _parse_date(dates.get("issue_date")),
-            "maturity_date": _parse_date(dates.get("maturity_date")),
-            "sector": entry.get("sector") or (issuer_obj.get("sector") if isinstance(issuer_obj, dict) else "") or "",
-            "country": entry.get("country") or (issuer_obj.get("country") if isinstance(issuer_obj, dict) else "") or "",
-            "source_system": "corporate_ncds",
-            "source_path": str(fp if fp.exists() else manifest_path),
-            "metadata": {"filename": fn, "manifest_id": manifest.get("manifest_id")},
-        })
+        holder = (
+            holder_obj.get("name")
+            if isinstance(holder_obj, dict)
+            else "Kore Collective Pty Ltd"
+        )
+        rows.append(
+            {
+                "record_id": detail.get("ncd_id") or f"CORP-NCD-{isin}",
+                "record_type": "CORPORATE_NCD",
+                "category": "instrument",
+                "name": f"Corporate NCD - {issuer}",
+                "issuer": issuer,
+                "holder": holder,
+                "currency": (entry.get("currency") or "USD").upper(),
+                "amount": principal,
+                "face_value": principal,
+                "isin": isin,
+                "cusip": "",
+                "instrument_kore_id": "",
+                "uetr": "",
+                "status": detail.get("status") or "ISSUED",
+                "issue_date": _parse_date(dates.get("issue_date")),
+                "maturity_date": _parse_date(dates.get("maturity_date")),
+                "sector": entry.get("sector")
+                or (issuer_obj.get("sector") if isinstance(issuer_obj, dict) else "")
+                or "",
+                "country": entry.get("country")
+                or (issuer_obj.get("country") if isinstance(issuer_obj, dict) else "")
+                or "",
+                "source_system": "corporate_ncds",
+                "source_path": str(fp if fp.exists() else manifest_path),
+                "metadata": {
+                    "filename": fn,
+                    "manifest_id": manifest.get("manifest_id"),
+                },
+            }
+        )
     return rows
 
 
@@ -431,30 +419,32 @@ def records_from_vault_por(por_path: Path) -> List[dict]:
     rows = []
     for v in data.get("vaults") or []:
         vid = v.get("vault_id") or str(uuid.uuid4())
-        amount = float(v.get("amount") or 0)
-        rows.append({
-            "record_id": vid,
-            "record_type": "VAULT",
-            "category": "position",
-            "name": v.get("name") or vid,
-            "issuer": v.get("custodian") or v.get("beneficial_owner") or "",
-            "holder": v.get("beneficial_owner") or v.get("custodian") or "",
-            "currency": (v.get("currency") or "USD").upper(),
-            "amount": amount,
-            "face_value": amount,
-            "isin": "",
-            "cusip": "",
-            "instrument_kore_id": v.get("kore_id") or "",
-            "uetr": "",
-            "status": v.get("status") or "ACTIVE",
-            "issue_date": None,
-            "maturity_date": None,
-            "sector": "",
-            "country": "",
-            "source_system": "vault_por",
-            "source_path": str(por_path),
-            "metadata": {"vault_type": v.get("type"), "source": v.get("source")},
-        })
+        amount = _dec(v.get("amount") or 0)
+        rows.append(
+            {
+                "record_id": vid,
+                "record_type": "VAULT",
+                "category": "position",
+                "name": v.get("name") or vid,
+                "issuer": v.get("custodian") or v.get("beneficial_owner") or "",
+                "holder": v.get("beneficial_owner") or v.get("custodian") or "",
+                "currency": (v.get("currency") or "USD").upper(),
+                "amount": amount,
+                "face_value": amount,
+                "isin": "",
+                "cusip": "",
+                "instrument_kore_id": v.get("kore_id") or "",
+                "uetr": "",
+                "status": v.get("status") or "ACTIVE",
+                "issue_date": None,
+                "maturity_date": None,
+                "sector": "",
+                "country": "",
+                "source_system": "vault_por",
+                "source_path": str(por_path),
+                "metadata": {"vault_type": v.get("type"), "source": v.get("source")},
+            }
+        )
     return rows
 
 
@@ -466,28 +456,32 @@ def records_from_ncd_portal_snapshot(snapshot_path: Path) -> List[dict]:
     rows = []
     for item in items:
         ncd_id = item.get("ncd_id") or item.get("isin") or str(uuid.uuid4())
-        amount = float(item.get("amount") or 0)
-        rows.append({
-            "record_id": ncd_id,
-            "record_type": "NCD",
-            "category": "instrument",
-            "name": f"NCD - {item.get('bank_name', '')}",
-            "issuer": item.get("bank_name") or "",
-            "holder": item.get("beneficiary_name") or "",
-            "currency": (item.get("currency") or "USD").upper(),
-            "amount": amount,
-            "face_value": amount,
-            "isin": item.get("isin") or "",
-            "cusip": item.get("cusip") or "",
-            "instrument_kore_id": item.get("instrument_kore_id") or "",
-            "uetr": item.get("uetr") or "",
-            "status": item.get("status") or "ACTIVE",
-            "issue_date": _parse_date(item.get("issue_date")),
-            "maturity_date": _parse_date(item.get("maturity_date")),
-            "sector": "",
-            "country": item.get("bank_jurisdiction") or "",
-            "source_system": "ncd_portal",
-            "source_path": str(snapshot_path),
-            "metadata": {"instrument_type_label": item.get("instrument_type_label")},
-        })
+        amount = _dec(item.get("amount") or 0)
+        rows.append(
+            {
+                "record_id": ncd_id,
+                "record_type": "NCD",
+                "category": "instrument",
+                "name": f"NCD - {item.get('bank_name', '')}",
+                "issuer": item.get("bank_name") or "",
+                "holder": item.get("beneficiary_name") or "",
+                "currency": (item.get("currency") or "USD").upper(),
+                "amount": amount,
+                "face_value": amount,
+                "isin": item.get("isin") or "",
+                "cusip": item.get("cusip") or "",
+                "instrument_kore_id": item.get("instrument_kore_id") or "",
+                "uetr": item.get("uetr") or "",
+                "status": item.get("status") or "ACTIVE",
+                "issue_date": _parse_date(item.get("issue_date")),
+                "maturity_date": _parse_date(item.get("maturity_date")),
+                "sector": "",
+                "country": item.get("bank_jurisdiction") or "",
+                "source_system": "ncd_portal",
+                "source_path": str(snapshot_path),
+                "metadata": {
+                    "instrument_type_label": item.get("instrument_type_label")
+                },
+            }
+        )
     return rows

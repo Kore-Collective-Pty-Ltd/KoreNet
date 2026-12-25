@@ -2,9 +2,7 @@
  * KoreNet MCP Memory Server — Knowledge Memory Fabric
  *
  * Persistent, cross-agent cognitive memory for the KoreNet federated fleet.
- * Backed by Azure SQL (embeddings stored as JSON arrays; k-NN distance is
- * ranked in-process — Azure SQL has no pgvector operators). This is the
- * foundational substrate that the
+ * Backed by PostgreSQL + pgvector. This is the foundational substrate that the
  * rest of the Sovereign Intelligence program (Economic Brain, Genesis,
  * Dream/Training, Knowledge Graph, Presence, Intent) builds on.
  *
@@ -32,7 +30,7 @@
  *     mutations above and run parameterized, never as dynamic SQL.
  *
  * Auth: Microsoft Entra Workload Identity (DefaultAzureCredential) against
- * Azure SQL Database, or an explicit connection string. No embedded
+ * Azure Database for PostgreSQL, or an explicit connection string. No embedded
  * passwords.
  */
 
@@ -43,7 +41,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import sql from 'mssql';
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -58,14 +57,25 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const MEMORY_EVENT_TOPIC = process.env['MEMORY_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
+const PG_CONNECTION_STRING =
+  process.env['MEMORY_PG_CONNECTION_STRING'] ??
+  process.env['POSTGRES_CONNECTION_STRING'] ??
+  process.env['PG_CONNECTION_STRING'] ??
+  process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const STATEMENT_TIMEOUT_MS = parseInt(process.env['MEMORY_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
+const POOL_MAX = parseInt(process.env['MEMORY_POOL_MAX'] ?? '5', 10);
+
 const SCHEMA = process.env['MEMORY_SCHEMA'] ?? 'memory_fabric';
 const TABLE = process.env['MEMORY_TABLE'] ?? 'memories';
 const AUDIT_TABLE = process.env['MEMORY_AUDIT_TABLE'] ?? 'memory_audit';
 
 const MEMORY_TYPES = ['episodic', 'semantic', 'procedural', 'economic', 'collective'] as const;
-// Candidate rows fetched from Azure SQL before in-process distance ranking
-// (Azure SQL has no pgvector <=> / <-> / <#> operators).
-const SEARCH_CANDIDATE_CAP = parseInt(process.env['MEMORY_SEARCH_CANDIDATE_CAP'] ?? '2000', 10);
+const METRIC_OPERATORS: Record<string, string> = { cosine: '<=>', l2: '<->', ip: '<#>' };
 
 const DEFAULT_TOP_K = 10;
 const HARD_MAX_TOP_K = 200;
@@ -143,133 +153,50 @@ async function publishMemoryEvent(evt: {
 }
 
 // ---------------------------------------------------------------------------
-// Azure SQL connectivity (mssql + Entra workload identity)
+// PostgreSQL connectivity (Workload Identity or connection string)
 // ---------------------------------------------------------------------------
 
-const SQL_CONNECTION_STRING =
-  process.env['MEMORY_SQL_CONNECTION_STRING'] ??
-  process.env['KORENET_SQL_CONNECTION_STRING'] ??
-  process.env['SQL_CONNECTION_STRING'];
-const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
-const STATEMENT_TIMEOUT_MS = parseInt(process.env['MEMORY_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
-const POOL_MAX = parseInt(process.env['MEMORY_POOL_MAX'] ?? '5', 10);
+let pool: Pool | undefined;
 
 function poolConfigured(): boolean {
-  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
+  return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER));
 }
 
-function translateSql(text: string): string {
-  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
-  let t = text;
-  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
-  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
-  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
-  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
-  t = t.replace(/\$(\d+)/g, '@p$1');
-  return t;
-}
-
-interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
-
-async function runRequest(
-  request: sql.Request,
-  text: string,
-  values: unknown[] | undefined,
-): Promise<CompatResult> {
-  const translated = translateSql(text);
-  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-  values?.forEach((v, i) => {
-    const name = `p${i + 1}`;
-    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
-    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
-    else if (typeof v === 'number') request.input(name, sql.Float, v);
-    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
-    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
-    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
-    else request.input(name, sql.NVarChar(sql.MAX), String(v));
-  });
-  const r = await request.query(translated);
-  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
-}
-
-class CompatClient {
-  private tx?: sql.Transaction;
-  constructor(private readonly p: sql.ConnectionPool) {}
-  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
-    const text = typeof arg === 'string' ? arg : arg.text;
-    const vals = typeof arg === 'string' ? values : arg.values;
-    const translated = translateSql(text);
-    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
-      this.tx = new sql.Transaction(this.p);
-      await this.tx.begin();
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'COMMIT_SENTINEL') {
-      try { await this.tx?.commit(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'ROLLBACK_SENTINEL') {
-      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
-    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
-  }
-  release(): void {
-    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
-  }
-}
-
-let pool: sql.ConnectionPool | undefined;
-
-async function getPool(): Promise<sql.ConnectionPool> {
+async function getPool(): Promise<Pool> {
   if (pool) return pool;
   if (!poolConfigured()) {
-    throw new Error('Memory Azure SQL is not configured: set MEMORY_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
+    throw new Error('Memory PostgreSQL is not configured: set MEMORY_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER for Workload Identity');
   }
-  let config: sql.config;
-  if (SQL_CONNECTION_STRING) {
-    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
-    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
-    if (!connAuth.includes('active directory')) {
-      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
-    } else {
-      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
-      config = {
-        server: sm?.[1] ?? '',
-        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
-        database: connEntries['database'] ?? '',
-        options: { encrypt: true, trustServerCertificate: false },
-        authentication: connAuth.includes('service principal')
-          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-          : connAuth.includes('password')
-            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-            : { type: 'azure-active-directory-default', options: {} },
-      } as sql.config;
-    }
-  } else {
-    const token = await credential.getToken(SQL_AAD_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
-    config = {
-      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
-      options: { encrypt: true, trustServerCertificate: false },
-      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
-    };
-  }
-  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
-  p.on('error', (err: Error) => { void routeError(uuidv4(), 'MEMORY_POOL_ERROR', `Pool error: ${err.message}`); });
-  pool = await p.connect();
-  return pool;
-}
 
-/** Pool-level parameterized query (pg pool.query(text, values) equivalent). */
-async function poolQuery<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<CompatResult<T>> {
-  const client = new CompatClient(await getPool());
-  try { return await client.query<T>(text, values) as CompatResult<T>; } finally { client.release(); }
+  const base: PoolConfig = {
+    max: POOL_MAX,
+    statement_timeout: STATEMENT_TIMEOUT_MS,
+    idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS,
+    application_name: SERVICE_NAME,
+  };
+
+  if (PG_CONNECTION_STRING) {
+    pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING });
+  } else {
+    pool = new Pool({
+      ...base,
+      host: PG_HOST,
+      port: PG_PORT,
+      database: PG_DATABASE,
+      user: PG_USER,
+      ssl: { rejectUnauthorized: true },
+      password: async (): Promise<string> => {
+        const token = await credential.getToken(PG_AAD_SCOPE);
+        if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`);
+        return token.token;
+      },
+    });
+  }
+
+  pool.on('error', (err: Error) => {
+    void routeError(uuidv4(), 'MEMORY_POOL_ERROR', `Idle client error: ${err.message}`);
+  });
+  return pool;
 }
 
 // ---------------------------------------------------------------------------
@@ -287,8 +214,7 @@ function assertIdentifier(kind: string, value: string): string {
 const QUALIFIED = `"${assertIdentifier('schema', SCHEMA)}"."${assertIdentifier('table', TABLE)}"`;
 const QUALIFIED_AUDIT = `"${assertIdentifier('schema', SCHEMA)}"."${assertIdentifier('auditTable', AUDIT_TABLE)}"`;
 
-/** Serialize a numeric embedding into a JSON array literal (stored as
- * NVARCHAR(MAX) in Azure SQL), validating finiteness. */
+/** Serialize a numeric embedding into a pgvector literal, validating finiteness. */
 function toVectorLiteral(embedding: number[]): string {
   if (!Array.isArray(embedding) || embedding.length === 0) throw new Error('embedding must be a non-empty array of numbers');
   for (const n of embedding) {
@@ -297,58 +223,10 @@ function toVectorLiteral(embedding: number[]): string {
   return `[${embedding.join(',')}]`;
 }
 
-// ---- In-process vector distance (replaces pgvector <=> / <-> / <#>) --------
-
-type DistanceFn = (a: number[], b: number[]) => number;
-
-function dotProduct(a: number[], b: number[]): number {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += a[i]! * b[i]!;
-  return s;
-}
-
-/** Cosine distance = 1 - cos(theta) — equivalent to pgvector `<=>`. */
-function cosineDistance(a: number[], b: number[]): number {
-  const normA = Math.sqrt(dotProduct(a, a));
-  const normB = Math.sqrt(dotProduct(b, b));
-  if (normA === 0 || normB === 0) return 1; // undefined angle -> maximal distance
-  return 1 - dotProduct(a, b) / (normA * normB);
-}
-
-/** Euclidean (L2) distance — equivalent to pgvector `<->`. */
-function l2Distance(a: number[], b: number[]): number {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) {
-    const d = a[i]! - b[i]!;
-    s += d * d;
-  }
-  return Math.sqrt(s);
-}
-
-/** Negative inner product — equivalent to pgvector `<#>` ordering. */
-function innerProductDistance(a: number[], b: number[]): number {
-  return -dotProduct(a, b);
-}
-
-const METRIC_DISTANCES: Record<string, DistanceFn> = {
-  cosine: cosineDistance,
-  l2: l2Distance,
-  ip: innerProductDistance,
-};
-
-function metricDistance(metric: string): DistanceFn {
-  const fn = METRIC_DISTANCES[metric];
-  if (!fn) throw new Error(`Unsupported metric '${metric}'. Use one of: ${Object.keys(METRIC_DISTANCES).join(', ')}`);
-  return fn;
-}
-
-/** Parse a stored embedding (NVARCHAR(MAX) JSON array) into a number[]. */
-function parseStoredEmbedding(raw: unknown, dims: number): number[] {
-  const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  if (!Array.isArray(parsed) || parsed.length !== dims || parsed.some((n) => typeof n !== 'number' || !Number.isFinite(n))) {
-    throw new Error(`stored embedding is not a ${dims}-dimensional JSON array of finite numbers`);
-  }
-  return parsed as number[];
+function metricOperator(metric: string): string {
+  const op = METRIC_OPERATORS[metric];
+  if (!op) throw new Error(`Unsupported metric '${metric}'. Use one of: ${Object.keys(METRIC_OPERATORS).join(', ')}`);
+  return op;
 }
 
 /** Non-embedding projection — never returns the (large) embedding vector. */
@@ -356,11 +234,8 @@ const MEMORY_PROJECTION =
   'id, agent_id, memory_type, content, confidence, access_count, reinforcement_count, tags, metadata, ' +
   'parent_id, source_correlation_id, causation_id, status, superseded_by, created_at, updated_at, last_accessed_at';
 
-/** OUTPUT-clause form of MEMORY_PROJECTION (INSERTED.-prefixed, for T-SQL). */
-const MEMORY_OUTPUT = MEMORY_PROJECTION.split(',').map((c) => `INSERTED.${c.trim()}`).join(', ');
-
-async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
   try {
     await client.query('BEGIN TRANSACTION READ ONLY');
     await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
@@ -377,18 +252,18 @@ async function runReadOnly<T extends Record<string, unknown> = Record<string, un
  * receives a client already inside a read-write transaction; it must return the
  * mutated memory row and the audit detail. Commit only happens if both succeed.
  */
-async function runMutation<T extends Record<string, unknown> = Record<string, unknown>>(
+async function runMutation<T extends QueryResultRow = QueryResultRow>(
   auditEvent: { eventType: string; correlationId: string; causationId?: string; agentId: string },
-  work: (client: CompatClient) => Promise<{ memoryId: string; row: T | null; detail: Record<string, unknown> }>
+  work: (client: PoolClient) => Promise<{ memoryId: string; row: T | null; detail: Record<string, unknown> }>
 ): Promise<{ row: T | null; memoryId: string }> {
-  const client: CompatClient = new CompatClient(await getPool());
+  const client: PoolClient = await (await getPool()).connect();
   try {
     await client.query('BEGIN');
     await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
     const { memoryId, row, detail } = await work(client);
     await client.query(
       `INSERT INTO ${QUALIFIED_AUDIT} (memory_id, event_type, agent_id, correlation_id, causation_id, detail)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
       [memoryId, auditEvent.eventType, auditEvent.agentId, auditEvent.correlationId, auditEvent.causationId ?? auditEvent.correlationId, JSON.stringify(detail)]
     );
     await client.query('COMMIT');
@@ -470,17 +345,17 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return memTool('memory_store', corrId, async () => {
         const vec = args.embedding ? toVectorLiteral(args.embedding) : null;
-        const { row, memoryId } = await runMutation(
+        const { row, memoryId } = await runMutation<QueryResultRow>(
           { eventType: 'MEMORY_STORED', correlationId: corrId, causationId: args.causationId, agentId: args.agentId },
           async (client) => {
             const res = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               OUTPUT ${MEMORY_OUTPUT}
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-              // $4 is always bound: dropping it left $5..$10 with a 9-element array,
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
+               RETURNING ${MEMORY_PROJECTION}`,
+              // $4 is always bound: dropping it left $5..$10 with a 9-element array (42P18),
               // which rejected every non-embedded write.
-              [args.agentId, args.memoryType, args.content, vec, args.confidence, JSON.stringify(args.tags), JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
             );
             const stored = res.rows[0]!;
             return {
@@ -517,39 +392,22 @@ function createMcpServer(): McpServer {
     }) => {
       const corrId = args.correlationId ?? uuidv4();
       return memTool('memory_search', corrId, async () => {
-        const dist = metricDistance(args.metric);
-        // Validates finiteness/non-empty; the literal is unused in SQL because
-        // Azure SQL has no pgvector operators — ranking is done in-process.
-        toVectorLiteral(args.queryEmbedding);
-        const params: unknown[] = [];
+        const op = metricOperator(args.metric);
+        const vec = toVectorLiteral(args.queryEmbedding);
+        const params: unknown[] = [vec];
         const where: string[] = ['embedding IS NOT NULL'];
         if (!args.includeForgotten) where.push(`status = 'active'`);
         params.push(args.minConfidence); where.push(`confidence >= $${params.length}`);
         if (args.agentId) { params.push(args.agentId); where.push(`agent_id = $${params.length}`); }
         if (args.memoryType) { params.push(args.memoryType); where.push(`memory_type = $${params.length}`); }
-        // tags && $n (array overlap) -> JSON-array overlap via OPENJSON.
-        if (args.tags && args.tags.length > 0) {
-          params.push(JSON.stringify(args.tags));
-          where.push(`EXISTS (SELECT 1 FROM OPENJSON(tags) tg WHERE tg.[value] IN (SELECT [value] FROM OPENJSON($${params.length})))`);
-        }
-        // No pgvector operators on Azure SQL: fetch a bounded candidate set and
-        // rank in-process. ORDER BY id gives a deterministic candidate subset.
-        const cap = Math.max(args.topK, Math.min(SEARCH_CANDIDATE_CAP, HARD_MAX_ROWS * 10));
-        params.push(cap);
+        if (args.tags && args.tags.length > 0) { params.push(args.tags); where.push(`tags && $${params.length}`); }
+        params.push(args.topK);
         const sql =
-          `SELECT ${MEMORY_PROJECTION}, embedding ` +
+          `SELECT ${MEMORY_PROJECTION}, (embedding ${op} $1::vector) AS distance ` +
           `FROM ${QUALIFIED} WHERE ${where.join(' AND ')} ` +
-          `ORDER BY id ASC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`;
+          `ORDER BY embedding ${op} $1::vector LIMIT $${params.length}`;
         const result = await runReadOnly(sql, params);
-        const ranked = result.rows.map((row) => {
-          const distance = dist(args.queryEmbedding, parseStoredEmbedding(row['embedding'], args.queryEmbedding.length));
-          const out: Record<string, unknown> & { distance: number } = { ...row, distance };
-          delete out['embedding']; // never return the (large) embedding vector
-          return out;
-        });
-        ranked.sort((a, b) => a.distance - b.distance);
-        const matches = ranked.slice(0, args.topK);
-        return { correlationId: corrId, metric: args.metric, topK: args.topK, matches, count: matches.length };
+        return { correlationId: corrId, metric: args.metric, topK: args.topK, matches: result.rows, count: result.rowCount };
       }, { topK: args.topK, metric: args.metric, agentId: args.agentId, memoryType: args.memoryType });
     }
   );
@@ -562,7 +420,7 @@ function createMcpServer(): McpServer {
     async ({ id, correlationId }: { id: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return memTool('memory_get', corrId, async () => {
-        const result = await runReadOnly(`SELECT ${MEMORY_PROJECTION} FROM ${QUALIFIED} WHERE id = $1 ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [id]);
+        const result = await runReadOnly(`SELECT ${MEMORY_PROJECTION} FROM ${QUALIFIED} WHERE id = $1 LIMIT 1`, [id]);
         return { correlationId: corrId, found: result.rowCount > 0, memory: result.rows[0] ?? null };
       }, { id });
     }
@@ -591,7 +449,7 @@ function createMcpServer(): McpServer {
         const sql =
           `SELECT ${MEMORY_PROJECTION} FROM ${QUALIFIED} ` +
           `${where.length ? `WHERE ${where.join(' AND ')} ` : ''}` +
-          `ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`;
+          `ORDER BY created_at DESC LIMIT $${params.length}`;
         const result = await runReadOnly(sql, params);
         return { correlationId: corrId, memories: result.rows, count: result.rowCount };
       }, { agentId: args.agentId, memoryType: args.memoryType, limit: args.limit });
@@ -607,7 +465,7 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return memTool('memory_reinforce', corrId, async () => {
         const delta = step ?? REINFORCE_STEP;
-        const { row } = await runMutation(
+        const { row } = await runMutation<QueryResultRow>(
           { eventType: 'MEMORY_REINFORCED', correlationId: corrId, causationId, agentId: '' },
           async (client) => {
             const res = await client.query(
@@ -615,9 +473,9 @@ function createMcpServer(): McpServer {
                  SET confidence = LEAST(1, confidence + $2 * (1 - confidence)),
                      reinforcement_count = reinforcement_count + 1,
                      access_count = access_count + 1,
-                     last_accessed_at = SYSUTCDATETIME()
-               OUTPUT ${MEMORY_OUTPUT}
-               WHERE id = $1 AND status = 'active'`,
+                     last_accessed_at = now()
+               WHERE id = $1 AND status = 'active'
+               RETURNING ${MEMORY_PROJECTION}`,
               [id, delta]
             );
             if (res.rowCount === 0) throw new Error(`Memory ${id} not found or not active`);
@@ -639,14 +497,14 @@ function createMcpServer(): McpServer {
     async ({ id, reason, correlationId, causationId }: { id: string; reason?: string; correlationId?: string; causationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return memTool('memory_forget', corrId, async () => {
-        const { row } = await runMutation(
+        const { row } = await runMutation<QueryResultRow>(
           { eventType: 'MEMORY_FORGOTTEN', correlationId: corrId, causationId, agentId: '' },
           async (client) => {
             const res = await client.query(
               `UPDATE ${QUALIFIED}
                  SET status = 'forgotten', confidence = confidence * 0.5
-               OUTPUT ${MEMORY_OUTPUT}
-               WHERE id = $1 AND status <> 'forgotten'`,
+               WHERE id = $1 AND status <> 'forgotten'
+               RETURNING ${MEMORY_PROJECTION}`,
               [id]
             );
             if (res.rowCount === 0) throw new Error(`Memory ${id} not found or already forgotten`);
@@ -684,17 +542,17 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return memTool('memory_supersede', corrId, async () => {
         const vec = args.embedding ? toVectorLiteral(args.embedding) : null;
-        const { row, memoryId } = await runMutation(
+        const { row, memoryId } = await runMutation<QueryResultRow>(
           { eventType: 'MEMORY_SUPERSEDED', correlationId: corrId, causationId: args.causationId, agentId: args.agentId },
           async (client) => {
-            const oldRes = await client.query(`SELECT id FROM ${QUALIFIED} WITH (UPDLOCK) WHERE id = $1`, [args.supersedesId]);
+            const oldRes = await client.query(`SELECT id FROM ${QUALIFIED} WHERE id = $1 FOR UPDATE`, [args.supersedesId]);
             if (oldRes.rowCount === 0) throw new Error(`Memory to supersede ${args.supersedesId} not found`);
             const insRes = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               OUTPUT ${MEMORY_OUTPUT}
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-              [args.agentId, args.memoryType, args.content, vec, args.confidence, JSON.stringify(args.tags), JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
+               RETURNING ${MEMORY_PROJECTION}`,
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
             );
             const created = insRes.rows[0]!;
             await client.query(
@@ -719,7 +577,7 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return memTool('memory_lineage', corrId, async () => {
         const result = await runReadOnly(
-          `WITH chain AS (
+          `WITH RECURSIVE chain AS (
              SELECT ${MEMORY_PROJECTION}, 0 AS depth FROM ${QUALIFIED} WHERE id = $1
              UNION ALL
              SELECT m.id, m.agent_id, m.memory_type, m.content, m.confidence, m.access_count, m.reinforcement_count,
@@ -748,9 +606,9 @@ function createMcpServer(): McpServer {
         let filter = '';
         if (agentId) { params.push(agentId); filter = `WHERE agent_id = $${params.length}`; }
         const result = await runReadOnly(
-          `SELECT memory_type, status, COUNT_BIG(*) AS count,
-                  ROUND(AVG(confidence), 4) AS mean_confidence,
-                  COUNT_BIG(embedding) AS with_embedding
+          `SELECT memory_type, status, COUNT(*)::bigint AS count,
+                  ROUND(AVG(confidence)::numeric, 4) AS mean_confidence,
+                  COUNT(embedding)::bigint AS with_embedding
            FROM ${QUALIFIED} ${filter}
            GROUP BY memory_type, status ORDER BY memory_type, status`,
           params
@@ -793,13 +651,13 @@ async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> 
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) =>
-  res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() })
+  res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() })
 );
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Memory Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Memory PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) {
     return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   }

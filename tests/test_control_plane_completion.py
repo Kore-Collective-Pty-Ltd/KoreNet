@@ -253,7 +253,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     teams_image = umbrella["teams-approval-integration"]["image"]
     assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
     assert teams_image["digest"] == (
-        "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
+        "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
     )
     assert teams_image["tag"] == "9ccc3f589e95f527a12015664fd9cd19074893d9"
 
@@ -313,7 +313,7 @@ def test_payment_reconciliation_and_teams_render_validated_digests() -> None:
         ),
         "teams-approval-integration": (
             "korenetsacr.azurecr.io/korenet/approvals-host",
-            "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a",
+            "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff",
         ),
     }
 
