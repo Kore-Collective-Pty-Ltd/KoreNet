@@ -297,6 +297,14 @@
     "sovereign-cloud": [
       "github-write"
     ],
+    "standardbank-za-bank": [
+      "azure-sql-fabric-consume",
+      "koreoracle-consume"
+    ],
+    "standardbank-za-rail": [
+      "azure-sql-fabric-consume",
+      "koreoracle-consume"
+    ],
     "the-commander": [
       "devin-automation",
       "github-write"
