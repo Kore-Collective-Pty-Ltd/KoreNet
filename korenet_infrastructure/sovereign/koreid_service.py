@@ -17,11 +17,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
-from korenet_infrastructure.sovereign._evidence import (SovereignEvidenceError,
-                                                        evidence_dir,
-                                                        load_hmac_key_from_env,
-                                                        resolve_lick_hmac_key,
-                                                        seal_phase, utcnow)
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 logger = logging.getLogger("KoreNet.Sovereign.KoreIDService")
 
@@ -115,8 +118,9 @@ _IDENTITY_STORE = ScaffoldStore("koreid_identities")
 _TOKEN_STORE = ScaffoldStore("koreid_tokens")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import \
-        _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [koreid_service]: event_bus_singleton import failed -- "

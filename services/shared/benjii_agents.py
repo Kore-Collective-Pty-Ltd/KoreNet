@@ -17,8 +17,7 @@ import os
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from benjii_eventbus import ERROR_TOPIC_BY_CATEGORY
-from benjii_runtime_domain import (ExecutionResult, ExecutionStatus, new_id,
-                                   utcnow)
+from benjii_runtime_domain import ExecutionResult, ExecutionStatus, new_id, utcnow
 
 __all__ = [
     "ErrorRouter",

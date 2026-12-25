@@ -18,7 +18,10 @@ from pathlib import Path
 from typing import Any
 
 from korenet_infrastructure.services.sharepoint_document_service import (
-    SharePointDocumentService, get_sharepoint_service, upload_to_sharepoint)
+    SharePointDocumentService,
+    get_sharepoint_service,
+    upload_to_sharepoint,
+)
 
 logger = logging.getLogger(__name__)
 

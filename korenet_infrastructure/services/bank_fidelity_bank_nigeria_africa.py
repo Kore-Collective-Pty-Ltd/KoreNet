@@ -16,7 +16,9 @@ from datetime import timezone
 from typing import Any, Dict, List
 
 from korenet_infrastructure.services.scaffold_persistence import (
-    ScaffoldPersistedDict, ScaffoldPersistedRecords)
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 @dataclass

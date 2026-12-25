@@ -526,8 +526,9 @@ class AutonomousOrchestrator:
         # KORENET_PRIME / HARDKORE_TEAM) it also performs the submission.
         # A blocking report halts the legacy pipeline (fail-closed).
         try:
-            from korenet_infrastructure.services import \
-                unified_settlement_option as _uso
+            from korenet_infrastructure.services import (
+                unified_settlement_option as _uso,
+            )
 
             if _uso.enabled():
                 report = _uso.orchestrate(

@@ -73,8 +73,7 @@ def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
     }
     logger.error(json.dumps(payload))
     try:
-        from korenet_infrastructure.middleware.event_bus_singleton import \
-            _publish
+        from korenet_infrastructure.middleware.event_bus_singleton import _publish
 
         _publish("korenet-vault-errors", payload)
     except Exception as routing_error:

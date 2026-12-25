@@ -15,18 +15,27 @@ from functools import wraps
 
 import jwt as pyjwt
 import requests
-from flask import (Flask, jsonify, make_response, redirect,
-                   render_template_string, request)
+from flask import (
+    Flask,
+    jsonify,
+    make_response,
+    redirect,
+    render_template_string,
+    request,
+)
 from flask_cors import CORS
 from requests.exceptions import RequestException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 ORCHESTRATOR_ENABLED = False
 try:
-    from orchestrator import (KoreNetOrchestrator, PersonaType,
-                              TransactionContext,
-                              orchestrate_portal_transaction,
-                              validate_portal_transaction)
+    from orchestrator import (
+        KoreNetOrchestrator,
+        PersonaType,
+        TransactionContext,
+        orchestrate_portal_transaction,
+        validate_portal_transaction,
+    )
 
     ORCHESTRATOR_ENABLED = True
 except ImportError:
@@ -52,8 +61,8 @@ for _p in (_here, _shared):
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
-from settlement_reconciliation import (enrich_settlement,  # noqa: E402
-                                       normalize_reconciliation)
+from settlement_reconciliation import enrich_settlement  # noqa: E402
+from settlement_reconciliation import normalize_reconciliation
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")

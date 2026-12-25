@@ -8,8 +8,7 @@ import uuid
 from datetime import datetime, timezone
 
 import requests
-from flask import (Flask, jsonify, redirect, render_template_string, request,
-                   url_for)
+from flask import Flask, jsonify, redirect, render_template_string, request, url_for
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -26,10 +25,9 @@ import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
-from ledger_trace_source import (LedgerEntriesNotFound,  # noqa: E402
-                                 LedgerSourceUnavailable, build_ledger_trace)
-from live_settlements import (fetch_settlements_payload,  # noqa: E402
-                              settlements_index)
+from ledger_trace_source import LedgerEntriesNotFound  # noqa: E402
+from ledger_trace_source import LedgerSourceUnavailable, build_ledger_trace
+from live_settlements import fetch_settlements_payload, settlements_index  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
@@ -2285,9 +2283,11 @@ def verify_blockchain():
     endpoint is configured but unreachable/misbehaving; valid:false with an
     explicit error when the chain has no receipt for the hash.
     """
-    from external_verifiers import (VerificationSourceError,
-                                    VerificationSourceUnavailable,
-                                    verify_blockchain_transaction)
+    from external_verifiers import (
+        VerificationSourceError,
+        VerificationSourceUnavailable,
+        verify_blockchain_transaction,
+    )
 
     data = request.get_json(silent=True) or {}
     try:
@@ -2318,9 +2318,11 @@ def verify_certificate():
     Real KoreCert lookup (``KORECERT_URL``). 503 when unconfigured, 502 on
     upstream failure, valid:false/not_found when KoreCert has no record.
     """
-    from external_verifiers import (VerificationSourceError,
-                                    VerificationSourceUnavailable,
-                                    verify_korecert_certificate)
+    from external_verifiers import (
+        VerificationSourceError,
+        VerificationSourceUnavailable,
+        verify_korecert_certificate,
+    )
 
     data = request.get_json(silent=True) or {}
     try:

@@ -37,8 +37,14 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
-from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
-                   PaymentResponse, PaymentStatus, SlipCapture)
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Euroclear")
@@ -75,8 +81,9 @@ def rail_request_id(value: str) -> str:
 
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import \
-        _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [euroclear_connector]: event_bus_singleton import failed -- "
@@ -248,8 +255,9 @@ class EuroclearConnector(BankingRailConnector):
                 )
                 if _conn:
                     from azure.eventhub import EventData as _EHD
-                    from azure.eventhub import \
-                        EventHubProducerClient as _EHP  # type: ignore
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
 
                     _pl = json.dumps(
                         {

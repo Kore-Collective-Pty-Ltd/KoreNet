@@ -21,7 +21,9 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
 sys.path.insert(0, str(Path(__file__).parent))
 
 from korenet_infrastructure.services.sharepoint_document_service import (
-    _FOLDER_MAP, SharePointDocumentService)
+    _FOLDER_MAP,
+    SharePointDocumentService,
+)
 
 REPO_ROOT = Path(__file__).parent
 

@@ -21,11 +21,14 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from korenet_infrastructure.sovereign._evidence import (SovereignEvidenceError,
-                                                        evidence_dir,
-                                                        load_hmac_key_from_env,
-                                                        resolve_lick_hmac_key,
-                                                        seal_phase, utcnow)
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 logger = logging.getLogger("KoreNet.Sovereign.OmegaGovernanceLayer1")
 
@@ -47,8 +50,9 @@ AML_THRESHOLDS = {
 }
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import \
-        _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [omega_governance_layer_1]: event_bus_singleton import failed -- "

@@ -8,10 +8,12 @@ from pathlib import Path
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
-from korenet_infrastructure.api._sovereign_gate import (lick_sign,
-                                                        require_pnr_armed)
-from korenet_infrastructure.api.dashboard_live import (live_health, live_ok,
-                                                       live_readiness)
+from korenet_infrastructure.api._sovereign_gate import lick_sign, require_pnr_armed
+from korenet_infrastructure.api.dashboard_live import (
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"

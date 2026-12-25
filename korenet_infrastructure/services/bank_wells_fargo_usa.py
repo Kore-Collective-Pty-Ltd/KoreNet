@@ -28,7 +28,9 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.services.scaffold_persistence import (
-    ScaffoldPersistedDict, ScaffoldPersistedRecords)
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 # ---------------------------------------------------------------------------
 # Bank identity constants

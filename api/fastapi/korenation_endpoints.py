@@ -6,10 +6,13 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, status
-from korenet_infrastructure.api.dashboard_live import (domain_from_module,
-                                                       live_action_ok,
-                                                       live_health, live_ok,
-                                                       live_readiness)
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from pydantic import BaseModel
 from sqga_audit import GENESIS_ROOT, sqga_audit, sqga_signing_active
 

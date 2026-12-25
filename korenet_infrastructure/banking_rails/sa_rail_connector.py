@@ -47,8 +47,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
-                   PaymentResponse, PaymentStatus, SlipCapture)
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.SARail")
@@ -238,9 +244,11 @@ class SARailConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
-            from .sovereign_override_gate import (allow_sovereign_override,
-                                                  is_production,
-                                                  require_live_oauth_or_raise)
+            from .sovereign_override_gate import (
+                allow_sovereign_override,
+                is_production,
+                require_live_oauth_or_raise,
+            )
 
             if is_production() and not allow_sovereign_override():
                 self._connected = False

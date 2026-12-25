@@ -32,9 +32,15 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
-from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
-                   PaymentResponse, PaymentStatus, SlipCapture,
-                   StatementRetrievalUnavailableError)
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+    StatementRetrievalUnavailableError,
+)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Investec")
@@ -54,8 +60,9 @@ INVESTEC_API_BASE = os.environ.get(
 )
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import \
-        _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [investec_connector]: event_bus_singleton import failed -- "
@@ -123,8 +130,9 @@ class InvestecConnector(BankingRailConnector):
                 )
                 if _conn:
                     from azure.eventhub import EventData as _EHD
-                    from azure.eventhub import \
-                        EventHubProducerClient as _EHP  # type: ignore
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
 
                     _pl = json.dumps(
                         {

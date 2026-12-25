@@ -8,14 +8,21 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
 from korenet_infrastructure.api.sovereign_compat_helpers import (
-    LICK_VARIANTS, UV_VARIANTS, attach_sovereign_standard_routes,
-    lick_signature_payload)
-from korenet_infrastructure.api.sovereign_compat_helpers import \
-    utc_now as _compat_utc_now
-from korenet_infrastructure.services.bank_onboarding_compat_store import \
-    get_bank_onboarding_compat_store
+    LICK_VARIANTS,
+    UV_VARIANTS,
+    attach_sovereign_standard_routes,
+    lick_signature_payload,
+)
+from korenet_infrastructure.api.sovereign_compat_helpers import (
+    utc_now as _compat_utc_now,
+)
+from korenet_infrastructure.services.bank_onboarding_compat_store import (
+    get_bank_onboarding_compat_store,
+)
 from korenet_infrastructure.sovereign.sovereign_stack_override import (
-    evaluate_sovereign_stack_override, sovereign_override_payload)
+    evaluate_sovereign_stack_override,
+    sovereign_override_payload,
+)
 from pydantic import BaseModel, Field
 
 _ENHANCED_PREFIX = "/api/onboard/enhanced"

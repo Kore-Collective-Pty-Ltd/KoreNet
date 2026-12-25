@@ -40,8 +40,7 @@ import quest_security as qs
 import vectormesh as vm
 import vectormesh_ingest as vmi
 import vectorzulu as vz
-from benjii_prime import (AlignmentState, BenjiiPrime, BenjiiPrimeError,
-                          Decision)
+from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from korechain import KoreChain, KoreChainError

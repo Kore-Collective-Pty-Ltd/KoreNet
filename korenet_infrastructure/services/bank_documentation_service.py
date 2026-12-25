@@ -12,25 +12,39 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from korenet_infrastructure.services.bank_brand_profiles import \
-    resolve_bank_profile
-from korenet_infrastructure.services.bank_document_management_service import \
-    upload_bank_document
+from korenet_infrastructure.services.bank_brand_profiles import resolve_bank_profile
+from korenet_infrastructure.services.bank_document_management_service import (
+    upload_bank_document,
+)
 from korenet_infrastructure.services.bank_documentation_generator import (
-    DOC_VERSION, BankDocumentContext, generate_document,
-    generate_eternal_package, generate_full_package_zip, verify_settlement)
+    DOC_VERSION,
+    BankDocumentContext,
+    generate_document,
+    generate_eternal_package,
+    generate_full_package_zip,
+    verify_settlement,
+)
 from korenet_infrastructure.services.omega777_sovereign_seal import (
-    GFO_CODE, SOVEREIGN_MODE, gfo_execute_payload, lick_authenticate_payload,
-    uv_visibility_payload)
-from korenet_infrastructure.services.pay_pack_bridge import \
-    generate_pay_pack_pdf
-from korenet_infrastructure.services.payment_settlement_policy import \
-    normalize_payment_params
-from korenet_infrastructure.services.sharepoint_document_service import \
-    upload_to_sharepoint
+    GFO_CODE,
+    SOVEREIGN_MODE,
+    gfo_execute_payload,
+    lick_authenticate_payload,
+    uv_visibility_payload,
+)
+from korenet_infrastructure.services.pay_pack_bridge import generate_pay_pack_pdf
+from korenet_infrastructure.services.payment_settlement_policy import (
+    normalize_payment_params,
+)
+from korenet_infrastructure.services.sharepoint_document_service import (
+    upload_to_sharepoint,
+)
 from korenet_infrastructure.services.sovereign_stack_orchestrator import (
-    monitor_stack, orchestrate_generation, sovereign_stack_envelope,
-    stack_health, validate_document)
+    monitor_stack,
+    orchestrate_generation,
+    sovereign_stack_envelope,
+    stack_health,
+    validate_document,
+)
 from korenet_infrastructure.swift.swift_gpi_live import poll_gpi_payment
 
 # gpi statuses that evidence the beneficiary side completed.
