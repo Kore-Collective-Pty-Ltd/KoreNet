@@ -745,15 +745,19 @@ def test_missing_evidence_builder_is_reported_rather_than_offered_as_config(
     """The disabled message used to invite an operator to configure a mount, but
     the builder #6174 deleted is what is actually missing, and enabling it turns
     the domain ERROR - which fails /readyz."""
-    try:
-        from korenet_infrastructure.reconciliation.payments_population import (  # noqa: F401
-            build_repository_evidence_manifest,
-        )
-    except ImportError:
-        pass
-    else:
-        pytest.skip("evidence builder is present; unavailability path not reachable")
+    import builtins
 
+    real_import = builtins.__import__
+    evidence_module = "korenet_infrastructure.reconciliation.payments_population"
+
+    def import_without_evidence_builder(
+        name, globals=None, locals=None, fromlist=(), level=0
+    ):
+        if name == evidence_module:
+            raise ImportError("payment evidence builder unavailable")
+        return real_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", import_without_evidence_builder)
     monkeypatch.delenv("GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", raising=False)
     disabled = _run(GlobalPipelinesOrchestrator()._cycle_payment_evidence_ingestion())
     assert disabled.status == "SKIPPED"
