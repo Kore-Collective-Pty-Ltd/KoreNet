@@ -1,0 +1,28 @@
+version: 1.0.0
+pairingId: PAIR-PBOCCNBJ-MULTI
+bic: PBOCCNBJ
+bank: People's Bank of China
+jurisdictionLabel: CN
+edgeNodeId: peoples-bank-china-agent-node
+azureRegion: chinaeast2
+hubVaultId: KCSA-MASTER-VAULT-OMEGA777
+hubBic: KOREZAJJ
+vaultPairingConfig: config/vaults/peoples-bank-china-worldconvergence-vault-pairing.yaml
+seedPairDeclarationRef: config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml
+corridors:
+- currency: CNY
+  vault_id: PBOCCNBJ_CNY_CORRIDOR
+  account_ref: PENDING_BANK_ISSUE
+  treasury_account_id: PEOPLESBANKCHINA-TREASURY-USD
+  settlement_account_id: PEOPLESBANKCHINA-SETTLEMENT-USD
+  nostro_account_id: KORENET-NOSTRO-CNY
+  vostro_account_id: SOV-PBOCCNBJ-CNY-VOSTRO
+  liquidity_pool_id: POOL-PBOCCNBJ-CNY
+  bank_pairing_id: BAP-PBOCCNBJ-KORE-TREASURY-CN-001
+  rtgs: CNAPS
+  state: PAIRED_PENDING_BANK_CONFIRMATION
+  peer_edge_id: peoples-bank-china-agent-node
+truthNote: >-
+  Owner-directed local registry pairing only. PBoC has not signed the pairing
+  manifest, no bank-issued CNY account number is evidenced, and runtime bank
+  connectivity is not verified. This file does not assert bank-side activation.

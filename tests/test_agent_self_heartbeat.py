@@ -12,6 +12,7 @@ from services.shared.agent_self_heartbeat import (  # noqa: E402
     AgentHeartbeatConfig,
     HeartbeatConfigurationError,
     decode_lick_key,
+    emit_once,
     heartbeat_envelope,
     lick_headers_for_empty_body,
 )
@@ -100,3 +101,20 @@ def test_keyvault_reference_satisfies_http_auth_configuration():
     )
     assert cfg.lick_key_vault_secret_name == "fleet-agent-test-lick-hmac-key"
     cfg.validate()
+
+
+def test_keyvault_reference_without_hydrated_key_refuses_unsigned_emit():
+    cfg = AgentHeartbeatConfig.from_environment(
+        {
+            "FLEET_AGENT_ID": "agent-test",
+            "FLEET_LICK_KEYVAULT_SECRET_NAME": "fleet-agent-test-lick-hmac-key",
+            "AZURE_KEYVAULT_URL": "https://example.vault.azure.net/",
+        }
+    )
+
+    try:
+        emit_once(cfg)
+    except HeartbeatConfigurationError as exc:
+        assert "not hydrated" in str(exc)
+    else:
+        raise AssertionError("an unhydrated key must not emit an unsigned heartbeat")

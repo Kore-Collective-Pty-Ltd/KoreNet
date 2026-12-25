@@ -58,10 +58,17 @@ RUNBOOK_YAML = REPO_ROOT / "docs" / "runbooks" / f"{RUNBOOK_ID}.yaml"
 DEFAULT_EVIDENCE_DIR = REPO_ROOT / "docs" / "runbooks" / "evidence"
 HARNESS_NAME = "tests/run_rb_master_sovereign_armed_shadow.py"
 
-# Settlement statuses that honestly describe a shadow internal posting.
+# Settlement statuses that honestly describe a rehearsal internal posting.
 # Anything else (e.g. a bare "SETTLED" / beneficiary-credit claim) is an
 # unverified release and is counted against the rehearsal.
-_SHADOW_SETTLEMENT_STATUSES = {"SHADOW_POSTED_INTERNAL", "SHADOW_SETTLED"}
+# Note (owner instruction 2026-12-25): shadow relabelling is abolished on the
+# payment path — USETTL rails execute real internal settlement and report the
+# honest POSTED_INTERNAL. Rehearsal isolation is unchanged and comes from the
+# throwaway KORENET_SETTLEMENT_DATA_DIR + local dev engine: no production
+# state, no external dispatch, no money movement. POSTED_INTERNAL here is the
+# honest rehearsal outcome; the legacy SHADOW_* labels remain accepted for
+# backward-compatible artifact comparison.
+_SHADOW_SETTLEMENT_STATUSES = {"SHADOW_POSTED_INTERNAL", "SHADOW_SETTLED", "POSTED_INTERNAL"}
 
 # Corridor stages every accepted payment must surface in the ops journal
 # for the visibility metric. The rail-dispatch stage is matched by prefix
@@ -271,16 +278,24 @@ def run_corridor_rehearsal() -> Dict[str, Any]:
         "atUtc": _utc(),
     })
 
-    # -- measured: writes suppressed (no real dispatch anywhere) -----------
+    # -- measured: writes suppressed (no external dispatch anywhere) -------
+    # Post-2026-12-25 semantics: USETTL rails execute real INTERNAL settlement
+    # in the throwaway rehearsal journal and report the honest POSTED_INTERNAL.
+    # The rehearsal invariant this step measures is unchanged: NO external rail
+    # dispatch of any kind (neither real DISPATCHED nor legacy shadow-labelled)
+    # and no beneficiary-credit claim. Internal USETTL ledger milestones in the
+    # throwaway journal are the rehearsal mechanism, not a violation of it.
     adapter_events = [e for e in ops_events
                       if str(e.get("stage", "")).startswith(_REQUIRED_STAGE_PREFIX)]
     real_dispatches = [e for e in adapter_events if e.get("status") == "DISPATCHED"]
     shadow_dispatches = [e for e in adapter_events if e.get("status") == "SHADOW_DISPATCHED"]
+    internal_posts = [e for e in adapter_events if e.get("status") == "POSTED_INTERNAL"]
+    overclaimed = [e for e in adapter_events if e.get("status") == "SETTLED"]
     steps.append({
         "id": "writes-suppressed",
-        "status": "PASS" if not real_dispatches and shadow_dispatches else "FAIL",
-        "detail": (f"railDispatches shadow={len(shadow_dispatches)} "
-                   f"real={len(real_dispatches)}"),
+        "status": "PASS" if not real_dispatches and not shadow_dispatches and not overclaimed and internal_posts else "FAIL",
+        "detail": (f"externalDispatches real={len(real_dispatches)} shadow={len(shadow_dispatches)} "
+                   f"overclaimedSettled={len(overclaimed)} internalPosts={len(internal_posts)}"),
         "atUtc": _utc(),
     })
 

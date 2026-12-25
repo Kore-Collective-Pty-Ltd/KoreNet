@@ -42,9 +42,9 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// All ninety-one certifiable Omega capability services — the Ω01–Ω20
+    /// All seventy-seven certifiable Omega capability services — the Ω01–Ω20
     /// canonical register, the Tier-20 functional requirements, Tiers Ω21–Ω50
-    /// and the Advanced register ΩA01–ΩA31.
+    /// and the Advanced register ΩA01–ΩA17.
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -119,7 +119,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
-        // Advanced register (ΩA01–ΩA31).
+        // Advanced register (ΩA01–ΩA17).
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
@@ -138,23 +138,6 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaFederationService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaMemoryService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaCommandService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaTopologyService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaEnterpriseService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaQuantumService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaAiService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaBlockchainService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaFinancialEngineeringService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaGlobalComplianceService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedSecurityService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaPredictiveAnalyticsService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaCrossChainService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaSupremeService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaCreditService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaCollateralService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaExposureService>();
         return services;
     }
 
@@ -177,11 +160,21 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        // FinancialTruthCascadeHandler owns the stages that assert posted /
-        // settled / reconciled / available money and answers them through the
-        // scoped FTE services; every other stage falls through to
-        // DomainCascadeHandler, which fails closed on unimplemented stages.
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>();
+        // Stage chain: FinancialTruthCascadeHandler owns money-claiming stages
+        // (validated by the scoped FTE services); FamilyCascadeHandlers owns the
+        // remaining families' stages with real logic over the resolved payload
+        // (MeshCustody/JubileeWorkflow/policy checks); DomainCascadeHandler is
+        // the final fallback and fails closed on unimplemented stages.
+        services.AddSingleton<Cascades.ICascadePayloadResolver>(sp =>
+            new Cascades.FilePayloadResolver(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Cascades:PayloadDirectory"] ?? "config/cascade-payloads"));
+        services.AddSingleton<Cascades.FamilyCascadeHandlers>(sp =>
+            new Cascades.FamilyCascadeHandlers(
+                sp.GetRequiredService<Cascades.ICascadePayloadResolver>(),
+                sp.GetRequiredService<Cascades.DomainCascadeHandler>()));
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp =>
+            new Cascades.FinancialTruthCascadeHandler(sp, sp.GetRequiredService<Cascades.FamilyCascadeHandlers>()));
         services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
@@ -201,9 +194,22 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<Services.QuestHyperledgerQuantumService>();
 
         // DSM subsystem — concrete singleton, deliberately outside the
-        // IOmegaCapabilityService enumerable but injected by the desired-state
-        // endpoints and live-feed worker.
+        // IOmegaCapabilityService enumerable (registry stays exactly Ω01–Ω20)
+        // but injected by the desired-state endpoints and live-feed worker.
         services.AddSingleton<DesiredState.DesiredStateEvaluator>();
+
+        // Cascade ripple graph — built once from the validated definition
+        // registry; read-only fan-out computation for cascade-of-cascades.
+        services.AddSingleton(sp => new Cascades.RippleGraph(
+            sp.GetRequiredService<Cascades.CascadeDefinitionRegistry>().All));
+
+        // Omega777 shared stores — findings and instruction journal are
+        // estate-shared singletons; mandate usage is scoped per mandate at
+        // enforcement time. Control services (gate, enforcer, activation,
+        // monitor, dispatcher) are composed by the host with its configured
+        // sources and signers — never with inferred defaults.
+        services.AddSingleton<Omega777.IRouteFindingStore, Omega777.InMemoryRouteFindingStore>();
+        services.AddSingleton<Omega777.IInstructionJournal, Omega777.InMemoryInstructionJournal>();
 
         return services;
     }

@@ -1,12 +1,12 @@
 # user-portal
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:52:13.560158+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00806 |
+| Module ID | KORE-MOD-01107 |
 | Kind | module |
 | Category | portal-ux |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `user-portal`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00806` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-01107` for the full
 evidence map backing every truth state above.
