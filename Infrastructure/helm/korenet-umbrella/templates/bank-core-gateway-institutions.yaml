@@ -1209,6 +1209,21 @@ data:
         "accountName": "sarb beneficiary nostro at Mercantile (PA0009525)",
         "accountType": "NOSTRO",
         "currency": "ZAR"
+       },
+       "777-ASWMZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-AFRAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-ACBAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
        }
       }
      },
@@ -3414,6 +3429,75 @@ data:
         "evidence": "owner-directed registry pairing 2026-12-23; bank-side confirmation not evidenced"
        }
       }
+     },
+     "asw": {
+      "tenantVaultId": "ASWMZAJJ-TENANT",
+      "accounts": {
+       "777-ASWMZAJJ": {
+        "vaultId": "ASWMZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth ZAR vostro mirror - nostro 777-ASWMZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ASWMZAJJ-KORE": {
+        "vaultId": "ASWMZAJJ-TENANT-ACC-777-ASWMZAJJ-KORE",
+        "accountName": "African Sovereign Wealth ZAR vostro mirror - nostro 777-ASWMZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "afra": {
+      "tenantVaultId": "AFRAZAJJ-TENANT",
+      "accounts": {
+       "777-AFRAZAJJ": {
+        "vaultId": "AFRAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority ZAR vostro mirror - nostro 777-AFRAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-AFRAZAJJ-KORE": {
+        "vaultId": "AFRAZAJJ-TENANT-ACC-777-AFRAZAJJ-KORE",
+        "accountName": "African Financial Regulatory Authority ZAR vostro mirror - nostro 777-AFRAZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "acb": {
+      "tenantVaultId": "ACBAZAJJ-TENANT",
+      "accounts": {
+       "777-ACBAZAJJ": {
+        "vaultId": "ACBAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank ZAR vostro mirror - nostro 777-ACBAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ACBAZAJJ-KORE": {
+        "vaultId": "ACBAZAJJ-TENANT-ACC-777-ACBAZAJJ-KORE",
+        "accountName": "African Central Bank ZAR vostro mirror - nostro 777-ACBAZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "korenet": {
+      "tenantVaultId": "KOREZAJJ-TENANT",
+      "accounts": {
+       "777-KOREZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-KOREZAJJ",
+        "accountName": "KoreNet ZAR vostro mirror - nostro 777-KOREZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ASWMZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth nostro at KoreNet",
+        "accountType": "NOSTRO"
+       },
+       "777-AFRAZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at KoreNet",
+        "accountType": "NOSTRO"
+       },
+       "777-ACBAZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at KoreNet",
+        "accountType": "NOSTRO"
+       }
+      }
      }
     }
-    
