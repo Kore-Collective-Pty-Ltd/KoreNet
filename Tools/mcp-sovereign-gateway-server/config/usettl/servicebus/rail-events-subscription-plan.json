@@ -23,7 +23,8 @@
     "withAnomalies": 0,
     "members": 75,
     "membersByCanonicalStatus": {
-      "SUBSCRIPTION_LIVE": 75
+      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 1,
+      "SUBSCRIPTION_LIVE": 74
     }
   },
   "subscriptions": [
@@ -5608,24 +5609,13 @@
     },
     {
       "bankNodeId": "deutsche-bank",
-      "bic": "DEUTDEDB",
+      "bic": "DEUTDEFF",
       "membership": "ADMITTED",
       "canonicalSubscription": "deutsche-bank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
       "aliasSubscriptions": [],
       "bankKeys": [
         "DEUTSCHE_BANK"
-      ]
-    },
-    {
-      "bankNodeId": "deutsche-bank-deutdeff",
-      "bic": "DEUTDEFF",
-      "membership": "ADMITTED",
-      "canonicalSubscription": "deutsche-bank-deutdeff-ledger-sync",
-      "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
-      "bankKeys": [
-        "DEUTSCHE_BANK_DEUTDEFF"
       ]
     },
     {
@@ -5936,6 +5926,15 @@
       "bankKeys": [
         "NEDBANK"
       ]
+    },
+    {
+      "bankNodeId": "peoples-bank-china",
+      "bic": "PBOCCNBJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "peoples-bank-china-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
     },
     {
       "bankNodeId": "pnc",
