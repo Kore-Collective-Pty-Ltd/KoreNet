@@ -35,6 +35,7 @@ import sys
 import uuid
 from typing import Any, Dict, List, Optional
 
+import db as dbmod
 import models
 import store as storemod
 from events import EventPublisher, EventValidationError
@@ -50,8 +51,6 @@ from registry import (
     RegistryError,
     TransitionDenied,
 )
-
-import db as dbmod
 
 try:
     import agent_self_heartbeat as _agent_hb

@@ -33,17 +33,30 @@ MISSION 3 — PENDING EXECUTIONS:
 
 EVIDENCE RULES: verbatim outcomes, owner-declared labels, no bank confirmation asserted.
 """
-import json, sys, urllib.request, ssl
+import json
+import ssl
+import sys
+import urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.korenet.cloud/api/v1"
 PROBE = [
-    "/ledger-sync/sovereignty/assert", "/ledger-sync/omnivision/activate", "/ledger-sync/gbcc/launch",
-    "/ledger-sync/gfo/execute", "/ledger-sync/orchestrator/execute", "/mx/pacs008/generate",
-    "/ledger-sync/sync", "/ledger-sync/merge", "/ledger-sync/broadcast",
-    "/ull/broadcast/settlement", "/ull/broadcast/perpetual",
-    "/settlement/execute", "/kip/resync", "/ledger-sync/full-orchestration",
+    "/ledger-sync/sovereignty/assert",
+    "/ledger-sync/omnivision/activate",
+    "/ledger-sync/gbcc/launch",
+    "/ledger-sync/gfo/execute",
+    "/ledger-sync/orchestrator/execute",
+    "/mx/pacs008/generate",
+    "/ledger-sync/sync",
+    "/ledger-sync/merge",
+    "/ledger-sync/broadcast",
+    "/ull/broadcast/settlement",
+    "/ull/broadcast/perpetual",
+    "/settlement/execute",
+    "/kip/resync",
+    "/ledger-sync/full-orchestration",
 ]
+
 
 def probe():
     ctx = ssl.create_default_context()
@@ -51,7 +64,12 @@ def probe():
     ctx.verify_mode = ssl.CERT_NONE
     report = {"probedAt": datetime.now(timezone.utc).isoformat(), "endpoints": {}}
     for p in PROBE:
-        req = urllib.request.Request(API + p, data=b"{}", method="POST", headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            API + p,
+            data=b"{}",
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
         try:
             with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
                 report["endpoints"][p] = r.status
@@ -63,8 +81,16 @@ def probe():
     report["unified"] = len(missing) == 0
     report["missingCount"] = len(missing)
     print(json.dumps(report, indent=2))
-    print("UNIFIED-API-STATUS:", "SERVING" if report["unified"] else f"NOT_UNIFIED ({len(missing)} endpoints 404)")
+    print(
+        "UNIFIED-API-STATUS:",
+        (
+            "SERVING"
+            if report["unified"]
+            else f"NOT_UNIFIED ({len(missing)} endpoints 404)"
+        ),
+    )
     return 0 if report["unified"] else 1
+
 
 if __name__ == "__main__":
     sys.exit(probe())

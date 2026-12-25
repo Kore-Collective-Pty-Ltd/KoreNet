@@ -198,8 +198,15 @@ def deployment_document(unit: dict[str, Any], text: str) -> dict[str, Any]:
     return matches[0]
 
 
-def container_document(unit: dict[str, Any], deployment: dict[str, Any]) -> dict[str, Any]:
-    containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+def container_document(
+    unit: dict[str, Any], deployment: dict[str, Any]
+) -> dict[str, Any]:
+    containers = (
+        deployment.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [])
+    )
     matches = [
         container
         for container in containers
@@ -216,14 +223,18 @@ def validate_image(unit: dict[str, Any], image: Any) -> str:
     if not isinstance(image, str) or not image:
         raise RunbookError(f"{unit['deployment']}: reviewed image is missing")
     expected_suffix = f"@{unit['imageDigest']}"
-    if not image.startswith(unit["imageRepository"] + ":") or not image.endswith(expected_suffix):
+    if not image.startswith(unit["imageRepository"] + ":") or not image.endswith(
+        expected_suffix
+    ):
         raise RunbookError(
             f"{unit['deployment']}: reviewed image must be {unit['imageRepository']}:<immutable-tag>{expected_suffix}"
         )
     return image
 
 
-def extract_wave_patch(unit: dict[str, Any], text: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def extract_wave_patch(
+    unit: dict[str, Any], text: str
+) -> tuple[dict[str, Any], dict[str, Any]]:
     deployment = deployment_document(unit, text)
     container = container_document(unit, deployment)
     image = validate_image(unit, container.get("image"))
@@ -237,7 +248,9 @@ def extract_wave_patch(unit: dict[str, Any], text: str) -> tuple[dict[str, Any],
     }
     missing = sorted(unit["requiredEnv"] - set(by_name))
     if missing:
-        raise RunbookError(f"{unit['deployment']}: reviewed manifest missing env {missing}")
+        raise RunbookError(
+            f"{unit['deployment']}: reviewed manifest missing env {missing}"
+        )
     if by_name["FLEET_AGENT_KEY"].get("value") != unit["agentKey"]:
         raise RunbookError(f"{unit['deployment']}: FLEET_AGENT_KEY mismatch")
     if by_name["FLEET_AGENT_ID"].get("value") != unit["agentId"]:
@@ -249,7 +262,9 @@ def extract_wave_patch(unit: dict[str, Any], text: str) -> tuple[dict[str, Any],
             continue
         name = item["name"]
         if name in SENSITIVE_ENV_NAMES and "value" in item:
-            raise RunbookError(f"{unit['deployment']}: sensitive env {name} must use valueFrom")
+            raise RunbookError(
+                f"{unit['deployment']}: sensitive env {name} must use valueFrom"
+            )
         patch_env.append(copy.deepcopy(item))
 
     patch = {
@@ -274,14 +289,20 @@ def extract_wave_patch(unit: dict[str, Any], text: str) -> tuple[dict[str, Any],
     return patch, evidence
 
 
-def verify_request_binding(unit: dict[str, Any], request: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def verify_request_binding(
+    unit: dict[str, Any], request: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
     manifest_path = repo_root() / unit["manifest"]
     if not manifest_path.is_file():
-        raise RunbookError(f"{unit['deployment']}: reviewed manifest missing at {unit['manifest']}")
+        raise RunbookError(
+            f"{unit['deployment']}: reviewed manifest missing at {unit['manifest']}"
+        )
     actual_hash = sha256(manifest_path)
     declared_hash = str(request.get("manifestSha256", "")).strip().lower()
     if not SHA256_RE.fullmatch(declared_hash):
-        raise RunbookError(f"{unit['deployment']}: manifestSha256 must be lowercase hex sha256")
+        raise RunbookError(
+            f"{unit['deployment']}: manifestSha256 must be lowercase hex sha256"
+        )
     if declared_hash != actual_hash:
         raise RunbookError(
             f"{unit['deployment']}: manifest hash mismatch declared={declared_hash[:16]} actual={actual_hash[:16]}"
@@ -290,7 +311,9 @@ def verify_request_binding(unit: dict[str, Any], request: dict[str, Any]) -> tup
     if not DIGEST_RE.fullmatch(declared_digest):
         raise RunbookError(f"{unit['deployment']}: imageDigest must be sha256:<64 hex>")
     if declared_digest != unit["imageDigest"]:
-        raise RunbookError(f"{unit['deployment']}: imageDigest does not match fixed wave-2 digest")
+        raise RunbookError(
+            f"{unit['deployment']}: imageDigest does not match fixed wave-2 digest"
+        )
     return extract_wave_patch(unit, manifest_path.read_text(encoding="utf-8"))
 
 
@@ -485,7 +508,9 @@ def rollbackDeployments(snapshots: list[tuple[dict[str, Any], Path]]) -> list[st
     return outcomes
 
 
-def requested_units(parameters: dict[str, Any]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+def requested_units(
+    parameters: dict[str, Any]
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     requested = parameters.get("units")
     if not isinstance(requested, list) or not requested:
         raise RunbookError("parameters.units must be a non-empty list")
@@ -506,7 +531,9 @@ def requested_units(parameters: dict[str, Any]) -> list[tuple[dict[str, Any], di
 
 def main() -> int:
     if os.getenv("RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT"):
-        raise RunbookError("runbook disabled via RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT")
+        raise RunbookError(
+            "runbook disabled via RUNBOOK_DISABLE_FLEET_LIFE_WAVE2_ROLLOUT"
+        )
     require_identity_and_confirmation()
     parameters = load_parameters()
     validate_intent(parameters)

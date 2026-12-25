@@ -36,7 +36,6 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock
 
 import pytest
-
 from korenet_infrastructure.banking_rails.base import (
     BankingRailConnector,
     BankingRailType,
@@ -1071,14 +1070,18 @@ class TestSettlementPackGenerator:
         assert pack["sections"]["settlement_details"]["sarb_status"] == "PROCESSED"
         assert pack["sections"]["settlement_details"]["samos_status"] == "NOT_EVIDENCED"
         assert pack["sections"]["settlement_details"]["rtgs_status"] == "UNCONFIRMED"
-        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASE_UNCONFIRMED"
+        assert (
+            pack["sections"]["escrow_smart_contract"]["overall_status"]
+            == "RELEASE_UNCONFIRMED"
+        )
         assert len(pack["sections"]["escrow_smart_contract"]["layers"]) == 6
         assert len(pack["sections"]["gfo_force_local_post"]["operations"]) == 16
         assert pack["sections"]["lick_authentication"]["total_variants_applied"] == 33
         assert pack["sections"]["uv_authentication"]["total_variants_applied"] == 9
         assert pack["sections"]["compliance_certificate"]["aml_status"] == "UNVERIFIED"
         assert (
-            pack["sections"]["compliance_certificate"]["sanctions_status"] == "UNVERIFIED"
+            pack["sections"]["compliance_certificate"]["sanctions_status"]
+            == "UNVERIFIED"
         )
 
     def test_text_pack_format(self, tmp_output_dir):
@@ -2596,9 +2599,8 @@ class TestAPIAppCreation:
 
     def test_payment_request_validation_amount(self):
         """Test PaymentRequest rejects non-positive amounts."""
-        from pydantic import ValidationError
-
         from korenet_infrastructure.api.app import PaymentRequest
+        from pydantic import ValidationError
 
         with pytest.raises(ValidationError):
             PaymentRequest(
@@ -7368,7 +7370,6 @@ class TestVaultManager:
 
     def test_release_funds_fail_closed_without_korechain(self):
         import pytest
-
         from korenet_infrastructure.services.vault_manager import (
             KoreChainAnchorError,
             VaultManager,
@@ -8691,8 +8692,8 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            SqlRound4Persistence,
             RedisRateBackend,
+            SqlRound4Persistence,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )
@@ -10903,7 +10904,6 @@ class TestWebhookRetryBackoff:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.webhook_retry_backoff import (
             WebhookRetryBackoffManager,
         )
@@ -11002,7 +11002,6 @@ class TestWSEventPush:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.ws_event_push import WSEventPushManager
 
         mgr = WSEventPushManager()
@@ -11270,7 +11269,6 @@ class TestPaymentSchedulingEngine:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.payment_scheduling_engine import (
             PaymentSchedulingEngine,
         )
@@ -11375,7 +11373,6 @@ class TestFXHedging:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.fx_hedging import FXHedgingManager
 
         mgr = FXHedgingManager()
@@ -11468,7 +11465,6 @@ class TestAuditAnalytics:
 
     def test_acknowledge_anomaly(self):
         import pytest
-
         from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
 
         engine = AuditAnalyticsEngine()
@@ -93148,7 +93144,6 @@ class TestWebhookRetryBackoff:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.webhook_retry_backoff import (
             WebhookRetryBackoffManager,
         )
@@ -93247,7 +93242,6 @@ class TestWSEventPush:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.ws_event_push import WSEventPushManager
 
         mgr = WSEventPushManager()
@@ -93515,7 +93509,6 @@ class TestPaymentSchedulingEngine:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.payment_scheduling_engine import (
             PaymentSchedulingEngine,
         )
@@ -93620,7 +93613,6 @@ class TestFXHedging:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.fx_hedging import FXHedgingManager
 
         mgr = FXHedgingManager()
@@ -93713,7 +93705,6 @@ class TestAuditAnalytics:
 
     def test_acknowledge_anomaly(self):
         import pytest
-
         from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
 
         engine = AuditAnalyticsEngine()

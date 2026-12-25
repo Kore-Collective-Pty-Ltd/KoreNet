@@ -121,8 +121,7 @@ def _load_overrides() -> Dict[str, Dict[str, Any]]:
         return {}
     if not isinstance(doc, dict) or doc.get("schema") != OVERRIDES_SCHEMA:
         raise SystemExit(
-            f"{OVERRIDES_PATH}: must be an object with "
-            f"schema={OVERRIDES_SCHEMA!r}"
+            f"{OVERRIDES_PATH}: must be an object with " f"schema={OVERRIDES_SCHEMA!r}"
         )
     overrides = doc.get("overrides")
     if not isinstance(overrides, dict):
@@ -171,9 +170,7 @@ def build_matrix(generated_at: Optional[str] = None) -> Dict[str, Any]:
             revocation = str(pairing.get("revocationState") or "")
             channel = str(pairing.get("bankChannelStatus") or "")
             credential = str(pairing.get("credentialStatus") or "")
-            runtime_verified = bool(
-                pairing.get("bankRuntimeConnectivityVerified")
-            )
+            runtime_verified = bool(pairing.get("bankRuntimeConnectivityVerified"))
             pairing_id = str(pairing.get("pairingId") or "")
             if not bic:
                 bic = _manifest_bic(pairing)
@@ -189,9 +186,7 @@ def build_matrix(generated_at: Optional[str] = None) -> Dict[str, Any]:
                 transports = list(override["transports"])
 
         handover_ready = (
-            pairing is not None
-            and revocation == "Active"
-            and runtime_verified
+            pairing is not None and revocation == "Active" and runtime_verified
         )
         row = {
             "bankNodeId": node_id,
@@ -221,8 +216,7 @@ def build_matrix(generated_at: Optional[str] = None) -> Dict[str, Any]:
     ready = sum(1 for r in rows if r["handover"]["handoverReady"])
     return {
         "schema": SCHEMA,
-        "generatedAt": generated_at
-        or datetime.now(timezone.utc).isoformat(),
+        "generatedAt": generated_at or datetime.now(timezone.utc).isoformat(),
         "generatedBy": "Scripts/generate_global_bank_handover_matrix.py",
         "sources": {
             "memberRoots": "config/usettl/member-bank-roots.json",
@@ -232,7 +226,9 @@ def build_matrix(generated_at: Optional[str] = None) -> Dict[str, Any]:
         "counts": {
             "members": len(rows),
             "withPairingManifest": sum(
-                1 for r in rows if any("pairing-manifests/" in p for p in r["provenance"])
+                1
+                for r in rows
+                if any("pairing-manifests/" in p for p in r["provenance"])
             ),
             "handoverReady": ready,
             "overridesApplied": sum(
@@ -259,6 +255,7 @@ def main() -> int:
         existing = (
             OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.exists() else ""
         )
+
         # generatedAt is the only volatile field — compare the document with
         # it normalised out rather than asserting byte equality.
         def normalise(text: str) -> str:
@@ -272,7 +269,9 @@ def main() -> int:
         candidate = json.loads(rendered)
         candidate.pop("generatedAt", None)
         if normalise(existing) != json.dumps(candidate, indent=2) + "\n":
-            print(f"{OUTPUT_PATH}: stale — regenerate with this script", file=sys.stderr)
+            print(
+                f"{OUTPUT_PATH}: stale — regenerate with this script", file=sys.stderr
+            )
             return 1
         print(f"{OUTPUT_PATH}: up to date")
         return 0

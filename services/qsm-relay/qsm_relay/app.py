@@ -26,11 +26,7 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from qsm_relay import __version__
-from qsm_relay.handoff_matrix import (
-    HandoffMatrixError,
-    HandoffRejected,
-    get_matrix,
-)
+from qsm_relay.handoff_matrix import HandoffMatrixError, HandoffRejected, get_matrix
 
 try:
     import agent_self_heartbeat as _agent_self_heartbeat
@@ -307,7 +303,7 @@ async def relay(request: Request) -> JSONResponse:
                 {
                     "relayed": False,
                     "error": "E2E_TARGET_UNKNOWN: target is not in the "
-                             "handover matrix",
+                    "handover matrix",
                 },
                 422,
             )
@@ -323,8 +319,8 @@ async def relay(request: Request) -> JSONResponse:
                 {
                     "relayed": False,
                     "error": "E2E_TRANSPORT_DISALLOWED: qsm is not a "
-                             "declared handover transport for "
-                             f"{row.get('bankNodeId')}",
+                    "declared handover transport for "
+                    f"{row.get('bankNodeId')}",
                 },
                 422,
             )
@@ -334,7 +330,9 @@ async def relay(request: Request) -> JSONResponse:
     except HandoffRejected as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)
-        return JSONResponse({"relayed": False, "error": exc.code, "message": str(exc)}, 409)
+        return JSONResponse(
+            {"relayed": False, "error": exc.code, "message": str(exc)}, 409
+        )
     except (HandoffMatrixError, RuntimeError) as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)

@@ -46,18 +46,63 @@ def run(params, phrase=PHRASE, runbook_id=RB, pg=""):
 
 
 CASES = [
-    ("wrong confirmation phrase", dict(VALID), {"phrase": "CONFIRM RUNBOOK EXECUTION: RB-OTHER"}, "confirmation phrase mismatch"),
-    ("runbook id mismatch", dict(VALID), {"runbook_id": "RB-SOMETHING-ELSE"}, "runbook id mismatch"),
-    ("missing execution intent", {k: v for k, v in VALID.items() if k != "executionIntentObject"}, {}, "executionIntentObject is required"),
+    (
+        "wrong confirmation phrase",
+        dict(VALID),
+        {"phrase": "CONFIRM RUNBOOK EXECUTION: RB-OTHER"},
+        "confirmation phrase mismatch",
+    ),
+    (
+        "runbook id mismatch",
+        dict(VALID),
+        {"runbook_id": "RB-SOMETHING-ELSE"},
+        "runbook id mismatch",
+    ),
+    (
+        "missing execution intent",
+        {k: v for k, v in VALID.items() if k != "executionIntentObject"},
+        {},
+        "executionIntentObject is required",
+    ),
     ("funding parameter", {**VALID, "balance": 1000}, {}, "funding or unlock"),
     ("unlock parameter", {**VALID, "isLocked": False}, {}, "funding or unlock"),
     ("limit parameter", {**VALID, "dailyLimit": 500}, {}, "funding or unlock"),
-    ("undeclared vault id", {**VALID, "vaultId": "SOME_OTHER_VAULT"}, {}, "not declared in the bank declaration"),
-    ("currency mismatch", {**VALID, "currency": "USD"}, {}, "does not match the declared vault currency"),
-    ("path traversal", {**VALID, "bankDeclarationRef": "config/vaults/../../secrets.yaml"}, {}, "must be a path under config/vaults/"),
-    ("declaration outside root", {**VALID, "bankDeclarationRef": "config/accounts/x.yaml"}, {}, "must be a path under config/vaults/"),
-    ("missing declaration file", {**VALID, "bankDeclarationRef": "config/vaults/no-such-bank.yaml"}, {}, "bank declaration not found"),
-    ("valid params reach the db step", dict(VALID), {}, "KORENET_PG_CONNECTION_STRING is required"),
+    (
+        "undeclared vault id",
+        {**VALID, "vaultId": "SOME_OTHER_VAULT"},
+        {},
+        "not declared in the bank declaration",
+    ),
+    (
+        "currency mismatch",
+        {**VALID, "currency": "USD"},
+        {},
+        "does not match the declared vault currency",
+    ),
+    (
+        "path traversal",
+        {**VALID, "bankDeclarationRef": "config/vaults/../../secrets.yaml"},
+        {},
+        "must be a path under config/vaults/",
+    ),
+    (
+        "declaration outside root",
+        {**VALID, "bankDeclarationRef": "config/accounts/x.yaml"},
+        {},
+        "must be a path under config/vaults/",
+    ),
+    (
+        "missing declaration file",
+        {**VALID, "bankDeclarationRef": "config/vaults/no-such-bank.yaml"},
+        {},
+        "bank declaration not found",
+    ),
+    (
+        "valid params reach the db step",
+        dict(VALID),
+        {},
+        "KORENET_PG_CONNECTION_STRING is required",
+    ),
     (
         "operational vault type reaches the db step",
         {
@@ -95,7 +140,10 @@ def main() -> int:
 
     # A creation runbook must never report money movement.
     result = run(dict(VALID))
-    if result.get("movesMoney") is not False or result.get("createsNonZeroBalance") is not False:
+    if (
+        result.get("movesMoney") is not False
+        or result.get("createsNonZeroBalance") is not False
+    ):
         print("FAIL  event asserts money movement")
         failures += 1
     else:
