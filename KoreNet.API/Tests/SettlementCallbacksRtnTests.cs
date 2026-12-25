@@ -572,6 +572,7 @@ namespace KoreNet.API.Tests
             public Task<global::KoreNet.API.Models.EscrowRollbackResult> ExecuteRollbackAsync(global::KoreNet.API.Models.EscrowRollbackRequest request, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<global::KoreNet.API.Models.SignOffResult> ExecuteSignOffAsync(global::KoreNet.API.Models.SignOffRequest request, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<global::KoreNet.API.Models.EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(DateTime? asOf, string? signerDisplayName, CancellationToken ct = default) => throw new NotImplementedException();
         }
         private sealed class RecordingAudit : IAuditTrail
         {
