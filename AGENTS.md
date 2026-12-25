@@ -920,6 +920,31 @@ On all payments going forward:
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
 
+## Operational Notes — KoreNetProd direct SQL as dbo from the owner workstation (learned 2026-12-25)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly reachable
+from the owner workstation with full dbo rights: the owner's signed-in Azure CLI
+identity is the server AAD admin. Pattern: `az account get-access-token
+--resource https://database.windows.net` (use `shell=True` on Windows), then
+pyodbc `ODBC Driver 17 for SQL Server` with `attrs_before={1256: struct.pack('=i',
+len(tokbytes)) + tokbytes}` where tokbytes is the token as utf-16-le. Connects as
+`dbo` — CREATE USER / GRANT / DDL all work. Use for repairs the in-cluster
+`wi-fa3e9230-7400` identity (mcp-sql-crm) cannot perform — that identity can
+CREATE TABLE in fabric but lacks ALTER ANY USER.
+
+Workload-identity database users must be created per managed identity resource
+NAME (e.g. `CREATE USER [korenet-fleet-wi-04] FROM EXTERNAL PROVIDER`), and they
+do not exist by default: on 2026-12-25 the koreid-bank-settlement-control module
+had ZERO database access (no user at all) — every SQL write it ever attempted
+silently failed, including the forced-settlement attempt log (0 rows since
+deployment). When a fleet module's writes "go nowhere", check
+`sys.database_principals` for the workload identity's user before anything else.
+
+Beware schema-name collisions: bare `audit_trail` in KoreNetProd resolves through
+a dbo SYNONYM into `fabric.audit_trail`, an incompatible table belonging to a
+different audit subsystem. The Common.Fabric SqlAuditPersistence target is the
+dedicated schema-qualified `fabric.sql_audit_trail`.
+
 ## Operational Notes — Ledger-of-record direct SQL access (learned 2026-12-16)
 
 `korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly queryable
