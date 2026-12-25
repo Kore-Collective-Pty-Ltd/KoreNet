@@ -138,6 +138,24 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
+        // Advanced register (ΩA18–ΩA34).
+        services.AddSingleton<IOmegaCapabilityService, OmegaFederationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaMemoryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCommandService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaTopologyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEnterpriseService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaQuantumService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAiService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaBlockchainService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFinancialEngineeringService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGlobalComplianceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedSecurityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPredictiveAnalyticsService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCrossChainService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSupremeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCreditService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCollateralService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaExposureService>();
         return services;
     }
 
