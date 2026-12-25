@@ -82,7 +82,7 @@ def test_activation_addendum_validates_against_base_manifest_schema():
         repo_root
         / "config"
         / "usettl"
-        / "pairing-manifests"
+        / "pairing-addendums"
         / "peoples-bank-china.activation-addendum.json"
     )
 

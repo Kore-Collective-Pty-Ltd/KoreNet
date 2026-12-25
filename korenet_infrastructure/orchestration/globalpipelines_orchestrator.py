@@ -138,13 +138,13 @@ MASTER_TREASURY_REGISTRY_PATH = (
     / "treasury-accounts-global.yaml"
 )
 USETTL_MEMBER_ROOTS_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "config"
-    / "usettl"
-    / "member-bank-roots.json"
+    Path(__file__).resolve().parents[2] / "config" / "usettl" / "member-bank-roots.json"
 )
 USETTL_PAIRING_MANIFESTS_DIR = (
     Path(__file__).resolve().parents[2] / "config" / "usettl" / "pairing-manifests"
+)
+USETTL_PAIRING_ADDENDUMS_DIR = (
+    Path(__file__).resolve().parents[2] / "config" / "usettl" / "pairing-addendums"
 )
 NODE_DESK_INVENTORY_PATH = (
     Path(__file__).resolve().parents[2]
@@ -157,9 +157,7 @@ BANKING_RAILS_DIR = (
     Path(__file__).resolve().parents[2] / "korenet_infrastructure" / "banking_rails"
 )
 KORE_ORCHESTRATOR_MODULE = "korenet_infrastructure.sovereign.kore_orchestrator"
-DESK_AGENT_MANIFESTS_DIR = (
-    Path(__file__).resolve().parents[2] / ".github" / "agents"
-)
+DESK_AGENT_MANIFESTS_DIR = Path(__file__).resolve().parents[2] / ".github" / "agents"
 AZURE_PIPELINES_DIR = Path(__file__).resolve().parents[2] / ".azure" / "pipelines"
 
 
@@ -1124,22 +1122,30 @@ class GlobalPipelinesOrchestrator:
             addenda_total = 0
             addenda_ok = 0
             manifest_errors: list[str] = []
+            pairing_paths: list[Path] = []
             if USETTL_PAIRING_MANIFESTS_DIR.is_dir():
-                for path in sorted(USETTL_PAIRING_MANIFESTS_DIR.glob("*.json")):
-                    try:
-                        kind = _validate_pairing_manifest_file(path, self._repo_root)
-                        if kind == "activation_addendum":
-                            addenda_total += 1
-                            addenda_ok += 1
-                        else:
-                            manifests_total += 1
-                            manifests_ok += 1
-                    except (OSError, json.JSONDecodeError, ValueError) as exc:
-                        if ".activation-addendum." in path.name:
-                            addenda_total += 1
-                        else:
-                            manifests_total += 1
-                        manifest_errors.append(f"{path.name}: {exc}")
+                pairing_paths.extend(
+                    sorted(USETTL_PAIRING_MANIFESTS_DIR.glob("*.json"))
+                )
+            if USETTL_PAIRING_ADDENDUMS_DIR.is_dir():
+                pairing_paths.extend(
+                    sorted(USETTL_PAIRING_ADDENDUMS_DIR.glob("*.json"))
+                )
+            for path in pairing_paths:
+                try:
+                    kind = _validate_pairing_manifest_file(path, self._repo_root)
+                    if kind == "activation_addendum":
+                        addenda_total += 1
+                        addenda_ok += 1
+                    else:
+                        manifests_total += 1
+                        manifests_ok += 1
+                except (OSError, json.JSONDecodeError, ValueError) as exc:
+                    if ".activation-addendum." in path.name:
+                        addenda_total += 1
+                    else:
+                        manifests_total += 1
+                    manifest_errors.append(f"{path.name}: {exc}")
             desk_counts: dict[str, Any] = {}
             if NODE_DESK_INVENTORY_PATH.is_file():
                 inventory = json.loads(
@@ -1245,7 +1251,9 @@ class GlobalPipelinesOrchestrator:
         candidates = [
             p
             for p in candidates
-            if not any(part in excluded or part.startswith((".acr-", ".w")) for part in p.parts)
+            if not any(
+                part in excluded or part.startswith((".acr-", ".w")) for part in p.parts
+            )
         ]
         total = len(candidates)
         valid = 0
@@ -1253,9 +1261,7 @@ class GlobalPipelinesOrchestrator:
         errors: list[str] = []
         for path in candidates:
             try:
-                docs = list(
-                    yaml.safe_load_all(path.read_text(encoding="utf-8-sig"))
-                )
+                docs = list(yaml.safe_load_all(path.read_text(encoding="utf-8-sig")))
                 if not docs or not all(isinstance(doc, dict) for doc in docs):
                     raise ValueError("pipeline yaml did not parse to objects")
                 valid += 1
@@ -1285,7 +1291,9 @@ class GlobalPipelinesOrchestrator:
             importlib.import_module(
                 "korenet_infrastructure.banking_rails.account_registry"
             )
-            importlib.import_module("korenet_infrastructure.banking_rails.bank_profiles")
+            importlib.import_module(
+                "korenet_infrastructure.banking_rails.bank_profiles"
+            )
             base = importlib.import_module("korenet_infrastructure.banking_rails.base")
         except ModuleNotFoundError as exc:
             result.status = "SKIPPED"
@@ -1336,12 +1344,12 @@ class GlobalPipelinesOrchestrator:
                 f"banking rails enumerated: {len(members)} "
                 f"({realtime} real-time) — "
                 + ", ".join(
-                    f"{region}={len(names)}" for region, names in groups.items() if names
+                    f"{region}={len(names)}"
+                    for region, names in groups.items()
+                    if names
                 )
             )
-            result.errors.append(
-                "rail types: " + ", ".join(m.name for m in members)
-            )
+            result.errors.append("rail types: " + ", ".join(m.name for m in members))
         result.seal(self._lick_key)
         return result
 
