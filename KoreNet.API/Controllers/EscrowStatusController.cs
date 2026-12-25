@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using KoreNet.API.Utilities;
 using KoreNet.API.Services;
+using KoreNet.API.Authorization;
 using Microsoft.AspNetCore.Http;
 
 namespace KoreNet.API.Controllers
@@ -41,7 +42,7 @@ namespace KoreNet.API.Controllers
             status == "VAULT_DEBIT_FAILED" ? false : null;
 
         [HttpGet("settlement/status")]
-        [AllowAnonymous]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetSettlementStatus(
             [FromQuery] string escrowId,
             CancellationToken ct)
@@ -91,7 +92,7 @@ namespace KoreNet.API.Controllers
             }
         }
         [HttpGet("settlement/status/all")]
-        [AllowAnonymous]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetAllSettlementStatuses(
             [FromQuery] int page = 0,
             [FromQuery] int pageSize = 50,
@@ -143,7 +144,7 @@ namespace KoreNet.API.Controllers
         /// Read-only; authorization for signing itself stays in EscrowSettlementService.
         /// </summary>
         [HttpGet("settlement/signoff-queue")]
-        [Authorize]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetSignOffQueue(CancellationToken ct = default)
         {
             try

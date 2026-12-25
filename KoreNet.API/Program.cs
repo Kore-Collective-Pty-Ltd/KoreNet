@@ -1939,6 +1939,17 @@ builder.Services.AddAuthorization(options =>
         p.RequireAuthenticatedUser();
         p.RequireAssertion(context => KoreNet.API.Authorization.NostroAuthorization.HasManageScope(context.User));
     });
+    var entraAuditorClientIds = builder.Configuration["KORENET_ENTRA_AUDITOR_CLIENT_IDS"];
+    options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.EscrowReadPolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Authorization.NostroAuthorization.EntraScheme);
+        p.RequireAuthenticatedUser();
+        p.RequireAssertion(context => KoreNet.API.Authorization.NostroAuthorization.HasEscrowReadAccess(
+            context.User,
+            entraAuditorClientIds));
+    });
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
     // Machine-caller policy (service-auth contract, docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md):
