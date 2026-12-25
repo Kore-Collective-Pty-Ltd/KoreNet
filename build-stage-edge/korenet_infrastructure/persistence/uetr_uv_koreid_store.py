@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
+
 from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger(__name__)

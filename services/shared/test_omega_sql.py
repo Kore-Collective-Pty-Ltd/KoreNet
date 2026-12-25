@@ -54,6 +54,7 @@ def test_acquisition_closes_connection_and_pool_rejects_reuse(monkeypatch):
 
 def test_sql_roundtrip_and_metadata_length_rejection(monkeypatch):
     import pyodbc
+
     from korenet_infrastructure.testing.azure_sql import disposable_database
 
     with disposable_database("KoreOmegaAdapterTest", monkeypatch) as db:

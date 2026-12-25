@@ -32,6 +32,7 @@ REPO_ROOT = Path(__file__).parent
 sys.path.insert(0, str(REPO_ROOT / "Tools"))
 
 from financial_ssot import list_records, require_postgres
+
 from generate_ecosystem_proof_of_reserves import _to_usd
 
 KORE_COLLECTIVE_REG = "2020/118214/07"

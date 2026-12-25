@@ -36,10 +36,6 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
-from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
-    API_V1,
-    KoreNetClient,
-)
 from gfo36_transaction_parties import (  # noqa: E402
     party_fields,
     payment_reference_row,
@@ -52,6 +48,11 @@ from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
     _bootstrap_auth,
+)
+
+from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
+    API_V1,
+    KoreNetClient,
 )
 
 EVIDENCE = (
