@@ -147,7 +147,7 @@ jobs:
               --no-wait \
               "${context}" 2>&1)"
             printf '%s\n' "${build_output}"
-            run_id="$(sed -n 's/.*Queued a build with ID: \([A-Za-z0-9]\+\).*/\1/p' <<< "${build_output}" | tail -n 1)"
+            run_id='$(sed -n ''s/.*Queued a build with ID: \([A-Za-z0-9]\+\).*/\1/p'' <<< '${build_output}" | tail -n 1)"
             [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
             printf '%s\t%s\n' "${repository}" "${run_id}" >> "${ACR_RUNS_PATH}"
             deadline=$((SECONDS + ACR_BUILD_TIMEOUT_SECONDS))
@@ -236,7 +236,7 @@ jobs:
           receipt_dir = Path(os.environ["RECEIPT_DIR"])
           repositories = ("universal-core", "universal-node", "universal-validator", "korebtc-node")
           run_ids = dict(
-              line.split("\t", 1)
+              line.split('\t', 1)
               for line in Path(os.environ["ACR_RUNS_PATH"]).read_text(encoding="utf-8").splitlines()
           )
           if set(run_ids) != set(repositories):
@@ -251,7 +251,7 @@ jobs:
               },
           }
           output = receipt_dir / "receipt.json"
-          output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          output.write_text(json.dumps(receipt, indent=2) + '\n', encoding="utf-8")
           json.loads(output.read_text(encoding="utf-8"))
           PY
           cat "${receipt_dir}/receipt.json"
