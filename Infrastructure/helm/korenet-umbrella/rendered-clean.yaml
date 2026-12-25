@@ -1,50 +1,5 @@
 ---
 # Source: korenet-umbrella/charts/bank-onboarding/templates/networkpolicy.yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: bank-onboarding-isolation
-  labels:
-    app.kubernetes.io/name: bank-onboarding
-    app.kubernetes.io/component: network-policy
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: bank-onboarding
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: korenet
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: nginx-ingress
-      ports:
-        - protocol: TCP
-          port: 8080
-        - protocol: TCP
-          port: 50051
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 10.200.0.0/16
-      ports:
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 443
-        - protocol: TCP
-          port: 5671
-    - to:
-        - namespaceSelector: {}
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
 ---
 # Source: korenet-umbrella/charts/jpm-genesis/templates/pdb.yaml
 apiVersion: policy/v1
@@ -141,7 +96,6 @@ metadata:
     app.kubernetes.io/instance: korenet-umbrella
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
-automountServiceAccountToken: true
 ---
 # Source: korenet-umbrella/charts/bitcoin-service/templates/serviceaccount.yaml
 apiVersion: v1
@@ -739,43 +693,6 @@ metadata:
     app.kubernetes.io/instance: korenet-umbrella
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
-type: Opaque
-stringData:
-  # LICK Authentication Keys (all variants)
-  LICK_UNIVERSAL_KEY: "kv:KORE-LICK-HMAC-KEY"
-  LICK_SOVEREIGN_KEY: "kv:KORE-SOVEREIGN-LICK-KEY"
-  LICK_OMEGA_ULTRA_KEY: "kv:KORE-OMEGA-ULTRA-LICK-KEY"
-  LICK_PRIMEVAL_KEY: "kv:KORE-PRIMEVAL-LICK-KEY"
-
-  # UV Authentication Keys (all variants)
-  UV_UNIVERSAL_KEY: "kv:UV-API-KEY"
-  UV_SOVEREIGN_KEY: "kv:SOVEREIGN-UV-API-KEY"
-  UV_QUANTUM_KEY: "kv:QUANTUM-UV-API-KEY"
-  UV_CELESTIAL_KEY: "kv:CELESTIAL-UV-API-KEY"
-
-  # NoVision Authentication Keys (all variants)
-  NOVISION_STANDARD_KEY: "kv:NOVISION-API-KEY"
-  NOVISION_QUANTUM_KEY: "kv:NOVISION-QUANTUM-API-KEY"
-  NOVISION_CELESTIAL_KEY: "kv:NOVISION-CELESTIAL-API-KEY"
-
-  # Celestial Sovereign Quantum Prime Infinity+++ Authentication
-  CELESTIAL_SOVEREIGN_QUANTUM_KEY: "kv:CELESTIAL-SOVEREIGN-QUANTUM-KEY"
-  PRIME_INFINITY_PLUS_KEY: "kv:PRIME-INFINITY-PLUS-KEY"
-  PRIMEVAL_GRANDMASTER_KEY: "kv:PRIMEVAL-GRANDMASTER-KEY"
-  TOTALITY_GLOBAL_AUDIT_KEY: "kv:TOTALITY-GLOBAL-AUDIT-KEY"
-  IMAX_CREDENTIAL_KEY: "kv:IMAX-CREDENTIAL-KEY"
-
-  # Service Bus and Storage
-  SERVICEBUS_CONNECTION: "kv:ServiceBus-ConnectionString"
-  STORAGE_CONNECTION: "kv:Azure-Blob-ConnectionString"
-  APPINSIGHTS_CONNECTION: "kv:AppInsights-ConnectionString"
-
-  # KoreChain Anchoring
-  KORECHAIN_ANCHOR_KEY: "kv:KORECHAIN-ANCHOR-KEY"
-
-  # JWT Authentication
-  JWT_SECRET_KEY: "kv:jwt-secret"
-  JWT_API_KEY: "kv:JWT-API-KEY"
 ---
 # Source: korenet-umbrella/charts/acquisition-bond/templates/secrets.yaml
 apiVersion: v1
@@ -806,9 +723,6 @@ metadata:
   name: bitcoin-credentials
   namespace: default
 type: Opaque
-data:
-  rpc-user: a29yZW5ldA==
-  rpc-password: a29yZW5ldC1iaXRjb2luLXJwYy1wYXNzd29yZA==
 ---
 # Source: korenet-umbrella/templates/secrets.yaml
 apiVersion: v1
@@ -1356,13 +1270,6 @@ data:
     {
       "routes": [
         {
-          "name": "BEIJING_TO_GLOBAL",
-          "type": "LOCAL>GLOBAL",
-          "sourceZone": "BEIJING",
-          "destinationZone": "GLOBAL",
-          "brokerNodes": ["broker-beijing-01","broker-beijing-02"],
-          "bankRails": ["SWIFT","RTGS"],
-          "priority": 100
         },
         {
           "name": "GLOBAL_TO_LOCAL",
@@ -1613,7 +1520,6 @@ data:
 
     # Apply deployment patch
     kubectl patch deployment korenet-umbrella-lick -n default --type='json' -p='[
-      {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
       {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/healthz","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
@@ -1628,31 +1534,31 @@ data:
 
     # === OPERATION 2: Azure SQL Queue & Settlement Rebuild ===
     log "INFO" "Operation 2: Requeueing failed transactions in KoreNetProd..."
-    
+
     SQL_HOST="${SQL_HOST:-korenet-sql-san-prod.database.windows.net}"
     SQL_DB="${SQL_DB:-KoreNetProd}"
     SQLCMD_BIN="${SQLCMD_BIN:-sqlcmd}"
-    
+
     # Backup settlements table state
     SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.tsv"
     "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -W -s$'\t' \
       -Q "SET NOCOUNT ON; SELECT * FROM fabric.settlements WHERE status IN ('failed','stuck','pending');" \
       -o "${SETTLEMENTS_BACKUP}" 2>/dev/null
-    
+
     if [ $? -eq 0 ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
         add_rollback "'${SQLCMD_BIN}' -S '${SQL_HOST},1433' -d '${SQL_DB}' -G -b -Q \"UPDATE fabric.settlements SET status = 'failed' WHERE status = 'requeued';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
-    
+
     # Execute settlement requeue
     "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -b \
       -Q "BEGIN TRANSACTION; UPDATE fabric.settlements SET status = 'requeued', updated_at = SYSUTCDATETIME() WHERE status IN ('failed','stuck','pending'); COMMIT TRANSACTION;" \
       2>&1 | tee -a "${LOG_FILE}"
     "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G \
       -Q "UPDATE STATISTICS fabric.settlements;" 2>&1 | tee -a "${LOG_FILE}"
-    
+
     SQL_RESULT=${PIPESTATUS[0]}
     if [ $SQL_RESULT -eq 0 ]; then
         log "INFO" "Azure SQL settlement requeue completed successfully"
@@ -1661,7 +1567,7 @@ data:
         execute_rollback
         exit 1
     fi
-    
+
     # === OPERATION 3: Redis DLQ Recovery ===
     log "INFO" "Operation 3: Restoring DLQ messages to main queue..."
 
@@ -1679,10 +1585,6 @@ data:
     LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
     DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
 
-    def log(level, message):
-        timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
-        print(f"[{timestamp}] [{level}] {message}")
-
     try:
         r = redis.Redis(
             host=os.getenv('REDIS_HOST', 'korenet-redis.redis.cache.windows.net'),
@@ -1695,10 +1597,6 @@ data:
         # Backup DLQ state
         dlq_backup = {}
         dlq_keys = [key for key in r.keys('DLQ:*')]
-
-        for key in dlq_keys:
-            msgs = r.lrange(key, 0, -1)
-            dlq_backup[key] = msgs
 
         if dlq_backup:
             with open(DLQ_BACKUP, 'w') as f:
@@ -1865,23 +1763,6 @@ data:
 
             # Test LICK API health
             try:
-                req = urllib.request.Request(f"{lick_api_url}/healthz", headers=headers)
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    if response.status == 200:
-                        log('INFO', f'LICK API health check passed: {lick_api_url}')
-                        results["lick_api_health"] = "HEALTHY"
-                    else:
-                        log('WARN', f'LICK API health check returned {response.status}')
-                        results["lick_api_health"] = f"HTTP_{response.status}"
-            except urllib.error.HTTPError as e:
-                log('WARN', f'LICK API health check returned {e.code}')
-                results["lick_api_health"] = f"HTTP_{e.code}"
-            except urllib.error.URLError as e:
-                log('WARN', f'LICK API health check failed: {e}')
-                results["lick_api_health"] = "UNREACHABLE"
-
-            # Test KoreNet API health
-            try:
                 req = urllib.request.Request(f"{korenet_api_url}/health")
                 with urllib.request.urlopen(req, timeout=5) as response:
                     if response.status == 200:
@@ -1965,7 +1846,6 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: korenet
-    app.kubernetes.io/component: sentinel-enforcement
     app.kubernetes.io/component: vnextplus-enforcement
 data:
   # KoreNet vNext+++ Enforcement Rules Configuration
@@ -2047,10 +1927,6 @@ data:
           "triggerSeverity": "HIGH",
           "regulators": [
             {
-              "code": "FSCA",
-              "name": "Financial Sector Conduct Authority",
-              "jurisdiction": "ZA",
-              "endpoint": "https://fsca.co.za/api/submissions"
             },
             {
               "code": "SARB",
@@ -8943,8 +8819,6 @@ data:
           "sentinel-events": {
             "subscriptions": [
               {
-                "name": "sentinel-worker",
-                "filter": "eventType IN ('TxnSent', 'ProviderAck', 'ProviderNack', 'BankCreditObserved', 'BankDebitObserved', 'StatementIngested', 'ReconciliationMatched', 'ReconciliationMismatch')"
               },
               {
                 "name": "approval-orchestrator",
@@ -9012,9 +8886,6 @@ data:
     {
       "sources": [
         {
-          "name": "korenet-api",
-          "description": "KoreNet API Gateway",
-          "eventTypes": ["TxnSent"]
         },
         {
           "name": "provider-gateway",
@@ -9153,13 +9024,6 @@ data:
     {
       "rules": [
         {
-          "id": "SLA_BREACH_PROVIDER_ACK",
-          "name": "Provider ACK SLA Breach",
-          "description": "Escalate when provider ACK SLA is breached",
-          "triggerCondition": "state == 'SENT' && minutesSinceStateEntry > slaProviderAckMinutes",
-          "action": "ESCALATE",
-          "priority": 1,
-          "enabled": true
         },
         {
           "id": "SLA_BREACH_BANK_CREDIT",
@@ -9954,15 +9818,12 @@ data:
       fi
 
       if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" ]; then
-        echo "[tls-cert-sync] WARNING: Could not download certificate $KV_CERT_NAME"
         return 1
       fi
 
       openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
         -clcerts -nokeys \
         -out "$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
-        -passin pass:"${PFX_PASSWORD:-}" -nodes 2>/dev/null
-
       openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
         -nocerts -nodes \
         -out "$TEMP_DIR/${K8S_SECRET_NAME}.key" \
@@ -10245,51 +10106,6 @@ metadata:
     app.kubernetes.io/instance: korenet-umbrella
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
-rules:
-  - apiGroups:
-    - ""
-    resourceNames:
-    - korenet-secrets
-    - bitcoin-credentials
-    - bitcoin-service-secrets
-    - compliance-api-keys
-    - external-api-keys
-    resources:
-    - secrets
-    verbs:
-    - get
-    - list
-  - apiGroups:
-    - ""
-    resources:
-    - configmaps
-    verbs:
-    - get
-    - list
-    - watch
-  - apiGroups:
-    - ""
-    resources:
-    - services
-    verbs:
-    - get
-    - list
-  - apiGroups:
-    - ""
-    resources:
-    - pods
-    verbs:
-    - get
-    - list
-    - watch
-  - apiGroups:
-    - ""
-    resources:
-    - endpoints
-    verbs:
-    - get
-    - list
-    - watch
 ---
 # Source: korenet-umbrella/charts/cardcorrespondence/templates/rbac.yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -10425,14 +10241,6 @@ metadata:
     app.kubernetes.io/instance: korenet-umbrella
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: korenet-umbrella-bitcoin-service
-subjects:
-  - kind: ServiceAccount
-    name: korenet-umbrella-bitcoin-service
-    namespace: default
 ---
 # Source: korenet-umbrella/charts/cardcorrespondence/templates/rbac.yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -25203,7 +25011,6 @@ spec:
         app.kubernetes.io/version: "7.7.7"
         app.kubernetes.io/managed-by: Helm
         korenet.cloud/component: benjii-frontend
-        korenet.cloud/tier: omega-ultra-sovereign
         app.kubernetes.io/component: benjii-frontend
         korenet.cloud/ai-ml: "true"
         korenet.cloud/tier: omega-ultra-sovereign
@@ -52249,7 +52056,6 @@ spec:
         - emptyDir: {}
           name: tmp
         - configMap:
-            name: jpm-config
           name: config
 ---
 # Source: korenet-umbrella/charts/jurist/templates/deployment.yaml
@@ -61626,7 +61432,6 @@ spec:
           configMap:
             name: korenet-sentinel-yaml
         - configMap:
-            name: koreglobal-routes
           name: routes-config
 ---
 # Source: korenet-umbrella/charts/koreguard/templates/deployment.yaml
@@ -70383,7 +70188,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-client-secret
-        volumeMounts:
         - mountPath: /data
           name: korevault-data
         volumeMounts:
@@ -70417,7 +70221,6 @@ spec:
           requests:
             cpu: 100m
             memory: 128Mi
-      volumes:
       - name: korevault-data
         persistentVolumeClaim:
           claimName: korevault-data
@@ -93053,7 +92856,6 @@ spec:
         app.kubernetes.io/version: "7.7.7"
         app.kubernetes.io/managed-by: Helm
         korenet.cloud/component: sentinel
-        korenet.cloud/tier: omega-ultra-sovereign
         app.kubernetes.io/component: sentinel
         korenet.cloud/security: "true"
         korenet.cloud/tier: omega-ultra-sovereign
@@ -93762,7 +93564,6 @@ spec:
         app.kubernetes.io/version: "7.7.7"
         app.kubernetes.io/managed-by: Helm
         korenet.cloud/component: settlement-authority
-        korenet.cloud/tier: omega-ultra-sovereign
         app.kubernetes.io/component: settlement-authority
         korenet.cloud/settlement: "true"
         korenet.cloud/tier: omega-ultra-sovereign
@@ -99165,7 +98966,6 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
     korenet.cloud/component: superadmin-dashboard
-    korenet.cloud/tier: omega-ultra-sovereign
     korenet.cloud/tier: "omega-ultra-sovereign"
     korenet.cloud/military-grade: "true"
     korenet.cloud/omniversal: "true"
@@ -99187,7 +98987,6 @@ spec:
         app.kubernetes.io/version: "7.7.7"
         app.kubernetes.io/managed-by: Helm
         korenet.cloud/component: superadmin-dashboard
-        korenet.cloud/tier: omega-ultra-sovereign
         app.kubernetes.io/component: superadmin-dashboard
         korenet.cloud/military-grade: "true"
         korenet.cloud/tier: omega-ultra-sovereign
@@ -114144,9 +113943,6 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -116558,13 +116354,9 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -122176,12 +121968,6 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -124224,13 +124010,9 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -126786,13 +126568,9 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

@@ -210,10 +210,10 @@ namespace KoreNet.API.Services
             // Validate RM/BO information using CIF service for Emirates Islamic Bank accounts
             var relationshipManager = request.RelationshipManager;
             var bankOfficer = request.BankOfficer;
-            
+
             // Note: Emirates Islamic Bank CIF validation requires account number which is not available in CorporateAccountDetails
             // CIF validation is skipped when account number is not provided
-            if (_cifService != null && !string.IsNullOrEmpty(request.CorporateAccount?.EntityName) && 
+            if (_cifService != null && !string.IsNullOrEmpty(request.CorporateAccount?.EntityName) &&
                 request.CorporateAccount.EntityName.Contains("Emirates Islamic", StringComparison.OrdinalIgnoreCase))
             {
                 // Account number not available in CorporateAccountDetails - CIF validation skipped
@@ -223,16 +223,16 @@ namespace KoreNet.API.Services
                     try
                     {
                         _logger.LogInformation($"Validating RM/BO information for Emirates Islamic Bank account: {accountNumber}");
-                        
+
                         var cifInfo = await _cifService.GetCifInformationAsync(accountNumber);
                         if (cifInfo != null)
                         {
                             var validation = _cifService.ValidateCifInformation(cifInfo);
-                            
+
                             if (validation.IsValid)
                             {
                                 _logger.LogInformation($"✓ CIF validation passed for account {accountNumber}");
-                                
+
                                 // Use validated RM/BO information from CIF
                                 relationshipManager = new RelationshipManagerDetails
                                 {
@@ -242,7 +242,7 @@ namespace KoreNet.API.Services
                                     Phone = cifInfo.RmPhone,
                                     Department = cifInfo.RmDepartment
                                 };
-                                
+
                                 bankOfficer = new BankOfficerDetails
                                 {
                                     FullName = cifInfo.BoName,
@@ -251,7 +251,7 @@ namespace KoreNet.API.Services
                                     Phone = cifInfo.BoPhone,
                                     Department = cifInfo.BoDepartment
                                 };
-                                
+
                                 await _auditTrail.LogAsync("CifValidationSuccess", new
                                 {
                                     accountNumber,
@@ -265,11 +265,11 @@ namespace KoreNet.API.Services
                             else
                             {
                                 _logger.LogWarning($"⚠ CIF validation failed for account {accountNumber}: {string.Join(", ", validation.ValidationErrors)}");
-                                
+
                                 if (validation.RequiresCifRefresh)
                                 {
                                     _logger.LogWarning($"⚠ Account {accountNumber} may require CIF relationship refresh");
-                                    
+
                                     // Optionally request automatic CIF refresh
                                     if (!string.IsNullOrEmpty(cifInfo.CifNumber))
                                     {
@@ -280,7 +280,7 @@ namespace KoreNet.API.Services
                                         }
                                     }
                                 }
-                                
+
                                 await _auditTrail.LogAsync("CifValidationWarning", new
                                 {
                                     accountNumber,
@@ -302,7 +302,7 @@ namespace KoreNet.API.Services
                     }
                 }
             }
-            
+
             // Use defaults if RM/BO not provided and CIF validation didn't populate them
             relationshipManager = relationshipManager ?? new RelationshipManagerDetails
             {
@@ -680,13 +680,13 @@ namespace KoreNet.API.Services
                 content.AppendLine($"DOCUMENT: {doc.DocumentName}");
                 content.AppendLine($"═══════════════════════════════════════════════════════════════════");
                 content.AppendLine();
-                
+
                 if (File.Exists(doc.FilePath))
                 {
                     var docContent = await File.ReadAllTextAsync(doc.FilePath);
                     content.AppendLine(docContent);
                 }
-                
+
                 content.AppendLine();
                 content.AppendLine();
             }

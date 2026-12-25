@@ -16,11 +16,11 @@ namespace PaymentFinality.Module
 {
     /// <summary>
     /// Dependency injection configuration for Payment Finality module.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
+
     /// All services use real external integrations.
-    /// 
+    ///
     /// Uses Azure managed services:
     /// - Azure PostgreSQL for database
     /// - Azure Cache for Redis for caching
@@ -30,7 +30,7 @@ namespace PaymentFinality.Module
     {
         /// <summary>
         /// Adds Payment Finality services to the service collection.
-        
+
         /// Uses Azure managed services for all infrastructure.
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)

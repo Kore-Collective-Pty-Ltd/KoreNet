@@ -930,12 +930,6 @@ payshapBankCredentials:
   fallbackApiSecretKey: PAYSHAP_API_SECRET
   fallbackBankBicKey: PAYSHAP_BANK_BIC
   fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
-regionalEdgeRouting:
-  enabled: true
-  mountPath: /config/edge-routing
-emergencyPayrollPairing:
-  enabled: true
-  mountPath: /config/vaults
 livenessProbe: {}
 readinessProbe:
   httpGet:

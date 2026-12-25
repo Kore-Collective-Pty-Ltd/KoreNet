@@ -256,82 +256,82 @@ public class SovereignDbContext : DbContext
     {
         modelBuilder.Entity<SovereignDAO>().HasIndex(e => e.IsActive);
         modelBuilder.Entity<SovereignDAO>().HasIndex(e => e.CreatedAtUtc);
-        
+
         modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.Status);
         modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.SubmittedAtUtc);
         modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.SponsorId);
-        
+
         modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.EventType);
         modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.DetectedAtUtc);
         modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.IsActive);
-        
+
         modelBuilder.Entity<License>().HasIndex(e => e.Status);
         modelBuilder.Entity<License>().HasIndex(e => e.LicenseeId);
         modelBuilder.Entity<License>().HasIndex(e => e.ExpiryDateUtc);
-        
+
         modelBuilder.Entity<SupervisoryAction>().HasIndex(e => e.ActionType);
         modelBuilder.Entity<SupervisoryAction>().HasIndex(e => e.TargetEntityId);
-        
+
         modelBuilder.Entity<ResolutionAction>().HasIndex(e => e.ActionType);
         modelBuilder.Entity<ResolutionAction>().HasIndex(e => e.TargetEntityId);
-        
+
         modelBuilder.Entity<Budget>().HasIndex(e => e.Category);
         modelBuilder.Entity<Budget>().HasIndex(e => e.FiscalYearStart);
-        
+
         modelBuilder.Entity<SovereignGuarantee>().HasIndex(e => e.Type);
         modelBuilder.Entity<SovereignGuarantee>().HasIndex(e => e.BeneficiaryId);
-        
+
         modelBuilder.Entity<ReserveAsset>().HasIndex(e => e.AssetType);
         modelBuilder.Entity<ReserveAsset>().HasIndex(e => e.ValuationCurrency);
-        
+
         modelBuilder.Entity<ProofOfReserves>().HasIndex(e => e.AttestationDateUtc);
         modelBuilder.Entity<ProofOfReserves>().HasIndex(e => e.IsPublished);
-        
+
         modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.TitleType);
         modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.LegalOwnerId);
         modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.IsActive);
-        
+
         modelBuilder.Entity<BeneficialOwnership>().HasIndex(e => e.BeneficialOwnerId);
         modelBuilder.Entity<BeneficialOwnership>().HasIndex(e => e.LegalOwnerId);
-        
+
         modelBuilder.Entity<AuditEngagement>().HasIndex(e => e.AuditType);
         modelBuilder.Entity<AuditEngagement>().HasIndex(e => e.AuditeeId);
-        
+
         modelBuilder.Entity<AuditReport>().HasIndex(e => e.IsPublished);
         modelBuilder.Entity<AuditReport>().HasIndex(e => e.PublishedAtUtc);
-        
+
         modelBuilder.Entity<ForensicInvestigation>().HasIndex(e => e.IsCompleted);
         modelBuilder.Entity<ForensicInvestigation>().HasIndex(e => e.SubjectId);
-        
+
         modelBuilder.Entity<Certification>().HasIndex(e => e.Status);
         modelBuilder.Entity<Certification>().HasIndex(e => e.CertifiedEntityId);
         modelBuilder.Entity<Certification>().HasIndex(e => e.ExpiryDateUtc);
-        
+
         modelBuilder.Entity<ConformityAssessment>().HasIndex(e => e.IsConformant);
         modelBuilder.Entity<ConformityAssessment>().HasIndex(e => e.AssessedEntityId);
-        
+
         modelBuilder.Entity<Dispute>().HasIndex(e => e.Status);
         modelBuilder.Entity<Dispute>().HasIndex(e => e.Type);
         modelBuilder.Entity<Dispute>().HasIndex(e => e.ClaimantId);
         modelBuilder.Entity<Dispute>().HasIndex(e => e.RespondentId);
         modelBuilder.Entity<Dispute>().HasIndex(e => e.FiledAtUtc);
-        
+
         modelBuilder.Entity<ArbitrationRuling>().HasIndex(e => e.DisputeId);
         modelBuilder.Entity<ArbitrationRuling>().HasIndex(e => e.IssuedAtUtc);
-        
+
         modelBuilder.Entity<EnforcementAction>().HasIndex(e => e.IsExecuted);
         modelBuilder.Entity<EnforcementAction>().HasIndex(e => e.TargetEntityId);
-        
+
         modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.ClaimStatus);
         modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.ClaimantId);
         modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.FiledAtUtc);
-        
+
         modelBuilder.Entity<WaterfallExecution>().HasIndex(e => e.TriggerEvent);
         modelBuilder.Entity<WaterfallExecution>().HasIndex(e => e.TriggerEntityId);
-        
+
         modelBuilder.Entity<NetworkMember>().HasIndex(e => e.MemberType);
         modelBuilder.Entity<NetworkMember>().HasIndex(e => e.JoinedAtUtc);
-        
+
         modelBuilder.Entity<NetworkSettlement>().HasIndex(e => e.SettlementStatus);
         modelBuilder.Entity<NetworkSettlement>().HasIndex(e => e.SettlementDateUtc);
     }

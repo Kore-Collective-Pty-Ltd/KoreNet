@@ -1170,7 +1170,7 @@ namespace Common.Fabric.Services
         public int TotalAIMLModels { get; set; }
         public int TotalPaymentProviders { get; set; }
         public DateTime CheckedAt { get; set; }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

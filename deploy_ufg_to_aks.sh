@@ -48,18 +48,18 @@ echo "Starting parallel deployment of all 11 modules..."
 for module in "${MODULES[@]}"; do
   (
     CHART_PATH="Infrastructure/helm/korenet-umbrella/charts/${module}"
-    
+
     echo "Deploying ${module}..."
-    
+
     # Render templates using Helm
     helm template ${module} ${CHART_PATH} \
       --namespace ${NAMESPACE} \
       --set image.tag=${VERSION} \
       --set ingress.tls[0].secretName=wildcardcloudcert > /tmp/${module}_manifest.yaml
-    
+
     # Apply using kubectl
     kubectl apply -f /tmp/${module}_manifest.yaml -n ${NAMESPACE}
-    
+
     if [ $? -eq 0 ]; then
       echo "✓ Deployed ${module}"
     else

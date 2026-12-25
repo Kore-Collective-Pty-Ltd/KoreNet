@@ -899,7 +899,7 @@ namespace Common.Fabric.Services
         public int TotalOracleFeeds { get; set; }
         public int TotalCrossChainCorridors { get; set; }
         public DateTime CheckedAt { get; set; }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

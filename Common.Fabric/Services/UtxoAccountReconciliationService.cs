@@ -233,8 +233,8 @@ namespace Common.Fabric.Services
                 }
 
                 var creditSuccess = await CreditAccountAsync(
-                    request.TargetAccountId, 
-                    request.Amount, 
+                    request.TargetAccountId,
+                    request.Amount,
                     $"Bitcoin UTXO {request.BitcoinTxId}:{request.OutputIndex}");
 
                 if (!creditSuccess)

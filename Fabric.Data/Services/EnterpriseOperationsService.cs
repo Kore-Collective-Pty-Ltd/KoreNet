@@ -505,7 +505,7 @@ namespace Fabric.Data.Services
                 }
 
                 var operationResult = await ExecuteWithTimeout(operation, config.TimeoutMs);
-                
+
                 result.Success = true;
                 result.Result = operationResult;
                 result.CircuitState = "CLOSED";

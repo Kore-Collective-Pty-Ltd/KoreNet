@@ -93,7 +93,6 @@ items:
       # 2. Kubernetes probe + lifecycle patch
       echo "[STEP 1] Patching deployment for probes & lifecycle (namespace=${NAMESPACE}, deployment=${DEPLOYMENT})"
       kubectl patch deployment ${DEPLOYMENT} -n ${NAMESPACE} --type='json' -p='[
-        {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
         {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/healthz","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
         {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
         {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}

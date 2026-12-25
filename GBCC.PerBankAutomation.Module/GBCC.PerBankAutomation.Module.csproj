@@ -29,5 +29,5 @@
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
     <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
   </ItemGroup>
-  
+
 </Project>

@@ -426,15 +426,12 @@ spec:
       volumes:
       - configMap:
           defaultMode: 420
-          name: korechain-validators-config
         name: validator-config
       - configMap:
           defaultMode: 420
-          name: korenet-krpt-yaml
         name: krpt-config
       - configMap:
           defaultMode: 420
-          name: korenet-sentinel-yaml
         name: sentinel-config
 status:
   conditions:

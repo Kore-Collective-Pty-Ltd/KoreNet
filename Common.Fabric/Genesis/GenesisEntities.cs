@@ -8,7 +8,7 @@ namespace Common.Fabric.Genesis
     /// <summary>
     /// Entity Framework entities for KoreNet Phases 1-5
     /// Version: 7.7.7
-    /// 
+    ///
     /// All tables are append-only (INSERT-only) for forensic integrity.
     /// No UPDATE or DELETE operations are permitted on these entities.
     /// </summary>

@@ -21,7 +21,7 @@ namespace KoreReconcile.Core.Validation
     public class UetrValidator : IUetrValidator
     {
         private readonly ILogger<UetrValidator> _logger;
-        
+
         private static readonly Regex UuidRegex = new(
             @"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
             RegexOptions.Compiled);

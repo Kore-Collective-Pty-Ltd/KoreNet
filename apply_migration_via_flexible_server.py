@@ -118,9 +118,9 @@ print(f"Database: {database}")
 # Now connect to the flexible server
 if fqdn and username and password:
     print(f"\nConnecting to {fqdn}...")
-    
+
     import psycopg2
-    
+
     try:
         conn = psycopg2.connect(
             host=fqdn,
@@ -132,28 +132,28 @@ if fqdn and username and password:
         )
         conn.autocommit = True
         cursor = conn.cursor()
-        
+
         # Check if Custodian column exists
         print("\nChecking current schema...")
         cursor.execute("""
-            SELECT column_name 
-            FROM information_schema.columns 
+            SELECT column_name
+            FROM information_schema.columns
             WHERE table_name = 'Vaults' AND column_name = 'Custodian'
         """)
         result = cursor.fetchone()
-        
+
         if result:
             print("Custodian column ALREADY EXISTS!")
         else:
             print("Custodian column does NOT exist. Adding it now...")
-            
+
             # Add the Custodian column
             cursor.execute("""
-                ALTER TABLE "Vaults" 
+                ALTER TABLE "Vaults"
                 ADD COLUMN IF NOT EXISTS "Custodian" TEXT
             """)
             print("Custodian column added successfully!")
-            
+
             # Add other missing columns
             columns_to_add = [
                 ('"OwnerId"', 'TEXT'),
@@ -168,29 +168,29 @@ if fqdn and username and password:
                 ('"ModifiedBy"', 'TEXT'),
                 ('"ModifiedAt"', 'TIMESTAMP WITH TIME ZONE')
             ]
-            
+
             for col_name, col_type in columns_to_add:
                 try:
                     cursor.execute(f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}')
                     print(f"  Added {col_name}")
                 except Exception as e:
                     print(f"  {col_name}: {e}")
-        
+
         # Verify
         print("\nVerifying schema after migration...")
         cursor.execute("""
-            SELECT column_name 
-            FROM information_schema.columns 
+            SELECT column_name
+            FROM information_schema.columns
             WHERE table_name = 'Vaults'
             ORDER BY ordinal_position
         """)
         columns = cursor.fetchall()
         print(f"Vaults table columns: {[c[0] for c in columns]}")
-        
+
         cursor.close()
         conn.close()
         print("\n=== Migration Complete ===")
-        
+
     except Exception as e:
         print(f"Connection error: {e}")
 else:

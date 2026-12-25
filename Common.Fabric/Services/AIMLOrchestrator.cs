@@ -15,7 +15,7 @@ namespace Common.Fabric.Services;
 /// Version 7.7.7 — Master Prompt Rev 7.7.7
 ///
 /// Supreme AI/ML orchestration engine for KoreNet — integrates autonomous intelligence
-/// across every financial workflow, compliance check, fraud signal, risk model, and 
+/// across every financial workflow, compliance check, fraud signal, risk model, and
 /// settlement decision in real time.
 ///
 /// AI/ML Domains (12):
@@ -590,7 +590,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
             signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

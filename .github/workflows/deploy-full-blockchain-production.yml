@@ -356,7 +356,6 @@ jobs:
           echo "- All supporting infrastructure (Redis, RabbitMQ)"
           echo ""
           echo "🌐 Blockchain Endpoints Available:"
-          echo "- https://api.korenet.cloud (Main API)"
           echo "- https://vault.korenet.cloud (KoreVault)"
           echo "- https://chain.korenet.cloud (Blockchain Services)"
           echo "- https://explorer.korenet.cloud (Blockchain Explorer)"

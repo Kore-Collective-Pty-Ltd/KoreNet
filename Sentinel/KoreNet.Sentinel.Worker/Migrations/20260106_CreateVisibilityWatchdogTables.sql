@@ -47,8 +47,8 @@ CREATE INDEX IF NOT EXISTS idx_pvs_first_credit_confirmed_at ON payment_visibili
 CREATE INDEX IF NOT EXISTS idx_pvs_created_at ON payment_visibility_state(created_at);
 
 -- Create index for escalation query (visibility not confirmed and due for escalation)
-CREATE INDEX IF NOT EXISTS idx_pvs_escalation_due 
-    ON payment_visibility_state(next_escalation_at) 
+CREATE INDEX IF NOT EXISTS idx_pvs_escalation_due
+    ON payment_visibility_state(next_escalation_at)
     WHERE visibility_status != 'CONFIRMED' AND next_escalation_at IS NOT NULL;
 
 -- Create escalation_event_log table

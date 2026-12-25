@@ -37,7 +37,7 @@ namespace Common.Fabric.Services
             _auditTrail = auditTrail;
             _orchestrationClient = orchestrationClient;
             _httpClient = httpClientFactory.CreateClient("NvidiaAI");
-            
+
             // PRODUCTION: Require NVIDIA AI Foundry API credentials
             _nvidiaApiKey = Environment.GetEnvironmentVariable("NVIDIA_AI_FOUNDRY_API_KEY")
                 ?? throw new InvalidOperationException("NVIDIA_AI_FOUNDRY_API_KEY environment variable is required for production AI inference"); // Production: operation guard
@@ -48,7 +48,7 @@ namespace Common.Fabric.Services
         public async Task<NvidiaAIResponse> ProcessWithNvidiaAIAsync(NvidiaAIRequest request, CancellationToken ct = default)
         {
             var startTime = DateTime.UtcNow;
-            _logger.LogInformation("Processing NVIDIA AI request for model: {Model}, Task: {Task}", 
+            _logger.LogInformation("Processing NVIDIA AI request for model: {Model}, Task: {Task}",
                 request.ModelName, request.TaskType);
 
             await _auditTrail.LogAsync($"NvidiaAIFoundry_ProcessRequest", new
@@ -82,7 +82,7 @@ namespace Common.Fabric.Services
             var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_nvidiaApiEndpoint}/{request.ModelName}");
             httpRequest.Headers.Add("Authorization", $"Bearer {_nvidiaApiKey}");
             httpRequest.Headers.Add("Accept", "application/json");
-            
+
             var payload = new
             {
                 inputs = request.Inputs,
@@ -92,32 +92,32 @@ namespace Common.Fabric.Services
                     max_tokens = 1024
                 }
             };
-            
+
             httpRequest.Content = new StringContent(
-                JsonSerializer.Serialize(payload), 
-                Encoding.UTF8, 
+                JsonSerializer.Serialize(payload),
+                Encoding.UTF8,
                 "application/json");
-            
+
             var httpResponse = await _httpClient.SendAsync(httpRequest, ct);
-            
+
             if (!httpResponse.IsSuccessStatusCode)
             {
                 var errorContent = await httpResponse.Content.ReadAsStringAsync(ct);
                 _logger.LogError("NVIDIA AI Foundry API error: {StatusCode} - {Error}", httpResponse.StatusCode, errorContent);
-                
+
                 await _auditTrail.LogAsync("NvidiaAIFoundry_Error", new
                 {
                     modelName = request.ModelName,
                     statusCode = httpResponse.StatusCode,
                     error = errorContent
                 });
-                
+
                 throw new InvalidOperationException($"NVIDIA AI Foundry API error: {httpResponse.StatusCode} - {errorContent}");
             }
-            
+
             var responseContent = await httpResponse.Content.ReadAsStringAsync(ct);
             var apiResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-            
+
             var response = new NvidiaAIResponse
             {
                 Success = true,
@@ -420,7 +420,7 @@ namespace Common.Fabric.Services
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

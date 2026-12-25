@@ -75,28 +75,28 @@ try:
     )
     conn.autocommit = True
     cursor = conn.cursor()
-    
+
     # Check if Custodian column exists
     print("\nChecking current schema...")
     cursor.execute("""
-        SELECT column_name 
-        FROM information_schema.columns 
+        SELECT column_name
+        FROM information_schema.columns
         WHERE table_name = 'Vaults' AND column_name = 'Custodian'
     """)
     result = cursor.fetchone()
-    
+
     if result:
         print("Custodian column ALREADY EXISTS!")
     else:
         print("Custodian column does NOT exist. Adding it now...")
-        
+
         # Add the Custodian column
         cursor.execute("""
-            ALTER TABLE "Vaults" 
+            ALTER TABLE "Vaults"
             ADD COLUMN IF NOT EXISTS "Custodian" TEXT
         """)
         print("Custodian column added successfully!")
-        
+
         # Also add other missing columns from the migration
         print("\nAdding other missing columns...")
         columns_to_add = [
@@ -112,25 +112,25 @@ try:
             ('"ModifiedBy"', 'TEXT'),
             ('"ModifiedAt"', 'TIMESTAMP WITH TIME ZONE')
         ]
-        
+
         for col_name, col_type in columns_to_add:
             try:
                 cursor.execute(f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}')
                 print(f"  Added {col_name}")
             except Exception as e:
                 print(f"  {col_name}: {e}")
-    
+
     # Verify the column exists now
     print("\nVerifying schema after migration...")
     cursor.execute("""
-        SELECT column_name 
-        FROM information_schema.columns 
+        SELECT column_name
+        FROM information_schema.columns
         WHERE table_name = 'Vaults'
         ORDER BY ordinal_position
     """)
     columns = cursor.fetchall()
     print(f"Vaults table columns: {[c[0] for c in columns]}")
-    
+
     # Record the migration in EF migrations history
     print("\nRecording migration in __EFMigrationsHistory...")
     try:
@@ -142,11 +142,11 @@ try:
         print("Migration recorded in history table")
     except Exception as e:
         print(f"Could not record migration: {e}")
-    
+
     cursor.close()
     conn.close()
     print("\n=== Migration Complete ===")
-    
+
 except Exception as e:
     print(f"ERROR: {e}")
     import traceback

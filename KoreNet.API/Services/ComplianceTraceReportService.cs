@@ -296,7 +296,7 @@ Timestamp: {timestamp:yyyy-MM-dd HH:mm:ss UTC}
         private async Task<string> ExportToPdfAsync(ComplianceTraceReport report, CancellationToken ct)
         {
             var sb = new StringBuilder();
-            
+
             sb.AppendLine("═══════════════════════════════════════════════════════════════════");
             sb.AppendLine($"                COMPLIANCE TRACE REPORT - {report.ReportType}");
             sb.AppendLine("═══════════════════════════════════════════════════════════════════");
@@ -328,7 +328,7 @@ Timestamp: {timestamp:yyyy-MM-dd HH:mm:ss UTC}
         private string ExportToText(ComplianceTraceReport report)
         {
             var sb = new StringBuilder();
-            
+
             foreach (var section in report.Sections)
             {
                 sb.AppendLine($"=== {section.SectionName} ===");

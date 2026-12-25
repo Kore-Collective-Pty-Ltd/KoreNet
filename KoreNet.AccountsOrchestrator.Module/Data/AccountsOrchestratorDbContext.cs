@@ -8,9 +8,9 @@ namespace KoreNet.AccountsOrchestrator.Module.Data;
 /// </summary>
 public class AccountsOrchestratorDbContext : DbContext
 {
-    public AccountsOrchestratorDbContext(DbContextOptions<AccountsOrchestratorDbContext> options) 
-        : base(options) 
-    { 
+    public AccountsOrchestratorDbContext(DbContextOptions<AccountsOrchestratorDbContext> options)
+        : base(options)
+    {
     }
 
     public DbSet<BankCaseEntity> BankCases { get; set; } = null!;

@@ -112,7 +112,7 @@ public partial class DeployViewModel : ObservableObject
         try
         {
             AddLog("🔍 Validating deployment configuration...");
-            
+
 
         }
         catch (Exception ex)
@@ -134,7 +134,7 @@ public partial class DeployViewModel : ObservableObject
         try
         {
             AddLog("🔄 Initiating rollback procedure...");
-            
+
 
         }
         catch (Exception ex)
@@ -151,13 +151,13 @@ public partial class DeployViewModel : ObservableObject
     {
         IsBusy = true;
         DeploymentLogs.Clear();
-        
+
         try
         {
             AddLog($"🚀 Starting {deploymentType.ToUpper()} deployment...");
             AddLog($"📍 Target: {SelectedEnvironment} environment in {SelectedRegion}");
             AddLog($"🖥️ GPU Configuration: {GpuNodeCount} x {SelectedGpuNodeType}");
-            
+
             var deploymentConfig = new
             {
                 Type = deploymentType,
@@ -220,7 +220,7 @@ public partial class DeployViewModel : ObservableObject
 
             DeploymentStatus = "Deployment Successful";
             HasDeploymentStatus = true;
-            
+
             AddLog("🎉 Deployment completed successfully!");
         }
         catch (Exception ex)
@@ -239,7 +239,7 @@ public partial class DeployViewModel : ObservableObject
     {
         var timestamp = DateTime.Now.ToString("HH:mm:ss");
         DeploymentLogs.Add($"[{timestamp}] {message}");
-        
+
         while (DeploymentLogs.Count > 50)
         {
             DeploymentLogs.RemoveAt(0);

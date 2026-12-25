@@ -16,15 +16,6 @@
 # Governance: every server is READ-ONLY (HTTP GET only), fail-closed, no execution.
 # =============================================================================
 ---
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: mcp-readonly-sa
-  namespace: korenet-copilot
-  labels: { app.kubernetes.io/name: mcp-readonly, app.kubernetes.io/part-of: korenet-mcp }
-  annotations:
-    azure.workload.identity/client-id: "ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
-    azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 automountServiceAccountToken: false
 ---
 apiVersion: v1
@@ -49,29 +40,6 @@ metadata:
   name: mcp-kors
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-kors, app.kubernetes.io/part-of: korenet-mcp }
-spec:
-  replicas: 2
-  selector: { matchLabels: { app: mcp-kors } }
-  template:
-    metadata:
-      labels: { app: mcp-kors, app.kubernetes.io/name: mcp-kors, azure.workload.identity/use: "true" }
-    spec:
-      serviceAccountName: mcp-readonly-sa
-      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
-      containers:
-        - name: mcp-kors
-          image: "korenetsacr.azurecr.io/mcp/kors@sha256:f77b7550a896c0bf8ca9f3c5c307aecf8ba377653c86f60394f6927bd4f5187a"
-          imagePullPolicy: Always
-          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
-          env:
-            - { name: KORS_API_URL, value: "http://kors-golive.default.svc.cluster.local:8080" }
-          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
-          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
-          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
-          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
-          volumeMounts: [{ name: tmp, mountPath: /tmp }]
-      volumes: [{ name: tmp, emptyDir: {} }]
 ---
 apiVersion: v1
 kind: Service

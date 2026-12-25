@@ -811,7 +811,7 @@ namespace Common.Fabric.Services
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

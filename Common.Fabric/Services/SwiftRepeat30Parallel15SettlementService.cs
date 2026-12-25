@@ -901,7 +901,7 @@ namespace Common.Fabric.Services
         public int TotalBankCorridors { get; set; }
         public int TotalSettlementPhases { get; set; }
         public DateTime CheckedAt { get; set; }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

@@ -37,7 +37,7 @@ MIGRATION_SQL = [
         ELSE string_to_array("AuthorizedSigners", ',')
     END;
     """,
-    
+
     # Fix PairedWallets column from text to text[]
     """
     ALTER TABLE "Vaults"
@@ -47,7 +47,7 @@ MIGRATION_SQL = [
         ELSE string_to_array("PairedWallets", ',')
     END;
     """,
-    
+
     # Fix IssuedCards column from text to text[]
     """
     ALTER TABLE "Vaults"
@@ -57,7 +57,7 @@ MIGRATION_SQL = [
         ELSE string_to_array("IssuedCards", ',')
     END;
     """,
-    
+
     # Set NOT NULL constraint with default empty array for AuthorizedSigners
     """
     ALTER TABLE "Vaults"
@@ -70,7 +70,7 @@ MIGRATION_SQL = [
     ALTER TABLE "Vaults"
     ALTER COLUMN "AuthorizedSigners" SET NOT NULL;
     """,
-    
+
     # Set NOT NULL constraint with default empty array for PairedWallets
     """
     ALTER TABLE "Vaults"
@@ -83,7 +83,7 @@ MIGRATION_SQL = [
     ALTER TABLE "Vaults"
     ALTER COLUMN "PairedWallets" SET NOT NULL;
     """,
-    
+
     # Set NOT NULL constraint with default empty array for IssuedCards
     """
     ALTER TABLE "Vaults"
@@ -96,7 +96,7 @@ MIGRATION_SQL = [
     ALTER TABLE "Vaults"
     ALTER COLUMN "IssuedCards" SET NOT NULL;
     """,
-    
+
     # Record migration in __EFMigrationsHistory
     """
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
@@ -115,20 +115,20 @@ def apply_migration():
     print(f"Database Host: {DATABASE_HOST}")
     print(f"Database Name: {DATABASE_NAME}")
     print("="*70)
-    
+
     # Build connection string
     if DATABASE_URL:
         conn_string = DATABASE_URL
     else:
         conn_string = f"host={DATABASE_HOST} port={DATABASE_PORT} dbname={DATABASE_NAME} user={DATABASE_USER} password={DATABASE_PASSWORD} sslmode=require"
-    
+
     try:
         print("\n[1/3] Connecting to database...")
         conn = psycopg2.connect(conn_string)
         conn.autocommit = False
         cursor = conn.cursor()
         print("  [OK] Connected successfully")
-        
+
         print("\n[2/3] Checking current column types...")
         cursor.execute("""
             SELECT column_name, data_type, udt_name
@@ -140,19 +140,19 @@ def apply_migration():
         columns = cursor.fetchall()
         for col in columns:
             print(f"  {col[0]}: {col[1]} ({col[2]})")
-        
+
         # Check if migration already applied
         cursor.execute("""
             SELECT COUNT(*) FROM "__EFMigrationsHistory"
             WHERE "MigrationId" = '20251205041500_FixVaultArrayColumnTypes';
         """)
         already_applied = cursor.fetchone()[0] > 0
-        
+
         if already_applied:
             print("\n  [SKIP] Migration already applied")
             conn.close()
             return {"status": "ALREADY_APPLIED", "message": "Migration was already applied"}
-        
+
         print("\n[3/3] Applying migration...")
         for i, sql in enumerate(MIGRATION_SQL):
             try:
@@ -164,10 +164,10 @@ def apply_migration():
                     print(f"  [SKIP] Statement {i+1}/{len(MIGRATION_SQL)}: {str(e)[:50]}...")
                 else:
                     raise e
-        
+
         conn.commit()
         print("\n  [OK] Migration committed successfully")
-        
+
         # Verify the changes
         print("\n[VERIFY] Checking updated column types...")
         cursor.execute("""
@@ -181,20 +181,20 @@ def apply_migration():
         for col in columns:
             status = "[OK]" if col[2] == "_text" else "[--]"
             print(f"  {status} {col[0]}: {col[1]} ({col[2]})")
-        
+
         conn.close()
-        
+
         print("\n" + "="*70)
         print("MIGRATION COMPLETE")
         print("="*70)
-        
+
         return {
             "status": "SUCCESS",
             "message": "Migration applied successfully",
             "columns_updated": ["AuthorizedSigners", "PairedWallets", "IssuedCards"],
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
-        
+
     except Exception as e:
         print(f"\n  [ERROR] Migration failed: {e}")
         return {

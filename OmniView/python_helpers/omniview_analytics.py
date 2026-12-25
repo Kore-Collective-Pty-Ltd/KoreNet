@@ -174,7 +174,7 @@ class OmniViewAnalytics:
 
         try:
             query = text("""
-                SELECT 
+                SELECT
                     COUNT(*) as total_count,
                     SUM(CASE WHEN direction = 'Inbound' THEN amount ELSE 0 END) as total_inbound,
                     SUM(CASE WHEN direction = 'Outbound' THEN amount ELSE 0 END) as total_outbound,
@@ -256,26 +256,26 @@ class OmniViewAnalytics:
         try:
             for account_id in account_ids:
                 query = text("""
-                    SELECT 
-                        SUM(CASE 
+                    SELECT
+                        SUM(CASE
                             WHEN direction = 'Inbound' AND visibility_state >= 1 THEN amount
                             WHEN direction = 'Outbound' AND visibility_state >= 1 THEN -amount
-                            ELSE 0 
+                            ELSE 0
                         END) as visible_balance,
-                        SUM(CASE 
+                        SUM(CASE
                             WHEN direction = 'Inbound' AND visibility_state >= 2 THEN amount
                             WHEN direction = 'Outbound' AND visibility_state >= 2 THEN -amount
-                            ELSE 0 
+                            ELSE 0
                         END) as dependable_balance,
-                        SUM(CASE 
+                        SUM(CASE
                             WHEN direction = 'Inbound' AND visibility_state >= 3 THEN amount
                             WHEN direction = 'Outbound' AND visibility_state >= 3 THEN -amount
-                            ELSE 0 
+                            ELSE 0
                         END) as available_balance,
-                        SUM(CASE 
+                        SUM(CASE
                             WHEN direction = 'Inbound' AND visibility_state >= 4 THEN amount
                             WHEN direction = 'Outbound' AND visibility_state >= 4 THEN -amount
-                            ELSE 0 
+                            ELSE 0
                         END) as spendable_balance,
                         MAX(currency) as currency
                     FROM omniview_transactions
@@ -328,7 +328,7 @@ class OmniViewAnalytics:
 
         try:
             query = text("""
-                SELECT 
+                SELECT
                     visibility_state,
                     COUNT(*) as count
                 FROM omniview_transactions
@@ -418,7 +418,7 @@ class OmniViewAnalytics:
 
         try:
             query = text("""
-                SELECT 
+                SELECT
                     transaction_id,
                     uetr,
                     kore_id,

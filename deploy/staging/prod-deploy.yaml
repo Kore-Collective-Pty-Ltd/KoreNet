@@ -1,4 +1,3 @@
-apiVersion: v1
 items:
 - apiVersion: apps/v1
   kind: Deployment
@@ -402,11 +401,9 @@ items:
             claimName: acquisition-bond-pvc
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -595,7 +592,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     conditions:
@@ -793,11 +789,9 @@ items:
           name: tmp-volume
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -886,11 +880,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -979,11 +971,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -1156,7 +1146,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -1215,11 +1204,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -1772,11 +1759,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -1861,11 +1846,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -2141,11 +2124,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -2479,7 +2460,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -2498,7 +2478,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     conditions:
@@ -2787,7 +2766,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -2812,11 +2790,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -3134,11 +3110,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -3218,7 +3192,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -3243,11 +3216,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -3337,11 +3308,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -3704,11 +3673,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -3832,7 +3799,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -3851,7 +3817,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - emptyDir:
             sizeLimit: 500Mi
@@ -3971,7 +3936,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -3990,7 +3954,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -4480,7 +4443,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
@@ -4500,7 +4462,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
   status:
@@ -5168,7 +5129,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -5396,11 +5356,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -5782,11 +5740,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - name: bitcoin-data
@@ -5957,11 +5913,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -6449,12 +6403,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -6559,7 +6511,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -6578,7 +6529,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -6653,7 +6603,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -6710,7 +6659,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -6729,7 +6677,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -6804,7 +6751,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -6829,11 +6775,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -6922,11 +6866,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -7002,7 +6944,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -7027,11 +6968,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -7199,11 +7138,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -7444,7 +7381,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -7469,11 +7405,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -8034,7 +7968,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -8491,11 +8424,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -8575,7 +8506,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -8648,11 +8578,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -8728,7 +8656,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -8785,7 +8712,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -8804,7 +8730,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -9132,12 +9057,10 @@ items:
           name: tmp-volume
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 10
@@ -9253,7 +9176,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -9328,7 +9250,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -9353,11 +9274,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -9586,11 +9505,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -9699,7 +9616,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -9718,7 +9634,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -9902,7 +9817,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - emptyDir: {}
           name: tmp
@@ -10360,16 +10274,13 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: controlcenter-nginx-config
           name: nginx-config
   status:
     availableReplicas: 1
@@ -10609,7 +10520,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 292
-            name: crm-korenet-auth-fix
           name: korenet-auth-fix
         - emptyDir: {}
           name: tmp-dir
@@ -10686,7 +10596,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -10713,11 +10622,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -10910,7 +10817,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -10990,7 +10896,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -11015,11 +10920,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -11336,7 +11239,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: portal-visibility-settlements
           name: portal-visibility-settlements
   status:
     availableReplicas: 1
@@ -11424,11 +11326,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -11508,7 +11408,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -11533,11 +11432,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -11835,7 +11732,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -11870,11 +11766,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -11950,7 +11844,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -11977,11 +11870,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -12328,11 +12219,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -12404,7 +12293,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -12559,11 +12447,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -12653,11 +12539,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -12750,11 +12634,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -12835,7 +12717,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -13177,12 +13058,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -13338,7 +13217,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -13363,11 +13241,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -13704,11 +13580,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -13809,11 +13683,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -13983,11 +13855,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -14185,7 +14055,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -14305,11 +14174,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-core-config
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-triggers-config
           name: krpt-config
   status:
     availableReplicas: 1
@@ -14504,7 +14371,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -14523,7 +14389,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -14666,7 +14531,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -14782,12 +14646,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -14876,11 +14738,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -15218,16 +15078,13 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: controlcenter-nginx-config
           name: nginx-config
   status:
     availableReplicas: 1
@@ -15332,7 +15189,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -15351,7 +15207,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -15439,11 +15294,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -15853,12 +15706,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -15991,11 +15842,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -16419,7 +16268,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -16446,11 +16294,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -16544,11 +16390,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -16624,7 +16468,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -16649,11 +16492,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -16723,7 +16564,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -16750,11 +16590,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -17071,7 +16909,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -17090,7 +16927,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -17208,11 +17044,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -17306,11 +17140,9 @@ items:
           name: tmp
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -17532,11 +17364,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -17612,7 +17442,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -17671,11 +17500,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -17805,7 +17632,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -17824,7 +17650,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - emptyDir: {}
           name: grandmaster-data
@@ -17910,7 +17735,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -17945,11 +17769,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -18029,7 +17851,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -18054,11 +17875,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -18177,11 +17996,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -18329,7 +18146,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -18356,11 +18172,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -18547,12 +18361,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 5
@@ -18775,11 +18587,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -18853,7 +18663,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -18880,12 +18689,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -18960,7 +18767,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -18985,11 +18791,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -19405,7 +19209,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -19574,7 +19377,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -19635,11 +19437,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -19850,17 +19650,14 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp
         - configMap:
             defaultMode: 420
-            name: jpm-config
           name: config
   status:
     availableReplicas: 3
@@ -19977,11 +19774,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: primeval-data
@@ -20092,11 +19887,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -20191,11 +19984,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -20385,7 +20176,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -20490,7 +20280,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -20509,7 +20298,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -20848,11 +20636,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 5
@@ -21212,7 +20998,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -21247,11 +21032,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 3
@@ -21726,11 +21509,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 3
@@ -21863,7 +21644,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -21882,7 +21662,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 3
@@ -21998,11 +21777,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 3
@@ -22474,11 +22251,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 3
@@ -22607,7 +22382,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -22626,7 +22400,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 8
@@ -22760,7 +22533,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -22779,7 +22551,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - emptyDir: {}
           name: data
@@ -22950,11 +22721,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -23493,11 +23262,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -23653,11 +23420,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -23723,7 +23488,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -23752,11 +23516,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -23882,11 +23644,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: logs
@@ -24451,11 +24211,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp-volume
@@ -24627,11 +24385,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -25004,11 +24760,9 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -25214,11 +24968,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -25319,15 +25071,12 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korechain-validators-config
           name: validator-config
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -25403,7 +25152,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -25445,7 +25193,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -25464,7 +25211,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -25539,7 +25285,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -25566,11 +25311,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -25645,7 +25388,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -25687,7 +25429,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -25706,7 +25447,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -25790,7 +25530,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -25825,16 +25564,13 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: koreglobal-routes
           name: routes-config
   status:
     availableReplicas: 3
@@ -25913,7 +25649,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -25938,11 +25673,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -26010,7 +25743,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26099,7 +25831,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26126,11 +25857,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -26363,12 +26092,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -26443,7 +26170,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26473,11 +26199,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -26557,7 +26281,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26582,11 +26305,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -26656,7 +26377,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26683,11 +26403,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -26769,7 +26487,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -26814,7 +26531,6 @@ items:
           name: tmp-volume
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -26833,7 +26549,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -26950,7 +26665,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -27366,15 +27080,12 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-admin-portal-config
           name: config
         - emptyDir: {}
           name: nginx-cache
@@ -27775,11 +27486,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -29639,44 +29348,34 @@ items:
           name: fleet-manifests-work
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-1
           name: fleet-agent-manifests-1
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-2
           name: fleet-agent-manifests-2
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-3
           name: fleet-agent-manifests-3
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-4
           name: fleet-agent-manifests-4
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-5
           name: fleet-agent-manifests-5
         - configMap:
             defaultMode: 420
-            name: teams-static-tabs-wwwroot
           name: teams-static-tabs-www
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-payroll-pairing
           name: payroll-pairing-config
         - configMap:
             defaultMode: 420
-            name: unified-api-rollout
           name: unified-api-rollout
   status:
     availableReplicas: 2
@@ -29821,11 +29520,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
   status:
     availableReplicas: 1
@@ -30064,11 +29761,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - csi:
             driver: secrets-store.csi.k8s.io
@@ -30166,12 +29861,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -30373,11 +30066,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
   status:
     availableReplicas: 1
@@ -30478,12 +30169,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
   status:
@@ -30578,12 +30267,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -30677,12 +30364,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -30779,12 +30464,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -30877,11 +30560,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -30997,7 +30678,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -31093,12 +30773,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -31194,11 +30872,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -31277,7 +30953,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -31305,11 +30980,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -31404,12 +31077,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -31822,15 +31493,12 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-controlcenter-nginx-config
           name: nginx-config
   status:
     availableReplicas: 1
@@ -31925,12 +31593,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
   status:
@@ -32031,11 +31697,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -32104,7 +31768,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -32129,11 +31792,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -32315,11 +31976,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -32401,7 +32060,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -32429,11 +32087,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -32515,11 +32171,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -32619,11 +32273,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-core-config
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-triggers-config
           name: krpt-config
         - emptyDir: {}
           name: tmp
@@ -32820,11 +32472,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -32914,11 +32564,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -32990,7 +32638,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -33021,11 +32668,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -33231,11 +32876,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
   status:
     availableReplicas: 1
@@ -33509,7 +33152,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: payroll-rtgs-rail-fix
           name: payroll-rtgs-rail-fix
   status:
     availableReplicas: 1
@@ -33709,11 +33351,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - name: genesis-data
           persistentVolumeClaim:
@@ -33809,11 +33449,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -33905,11 +33543,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp
@@ -34039,7 +33675,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
@@ -34058,7 +33693,6 @@ items:
               path: sentinel/dashboard.schema.json
             - key: krpt.triggers.yaml
               path: krpt/triggers.yaml
-            name: sentinel-escalation-files
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -34199,12 +33833,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -34296,11 +33928,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -34373,7 +34003,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -34398,11 +34027,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -34475,7 +34102,6 @@ items:
           - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxueyJzdGF0dXMiOiJub3RfaW1wbGVtZW50ZWQifSc7CmV4ZWMoJ1xud2hpbGUgVHJ1ZTpcbiBjLGE9cy5hY2NlcHQoKVxuIGMuc2VuZGFsbChyKVxuIGMuY2xvc2UoKScp|base64
             -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxue1wic3RhdHVzXCI6XCJub3RfaW1wbGVtZW50ZWRcIn0iOwp3aGlsZSgxKXtteSAkYz0kcy0+YWNjZXB0fHxuZXh0O3ByaW50ICRjICRyO2Nsb3NlICRjfQo=|base64
             -d>/tmp/srv.pl;perl /tmp/srv.pl 2>/dev/null)||(printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
-            application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}'' >/tmp/r;printf
             ''#!/bin/sh\ncat /tmp/r\n'' >/tmp/s;chmod +x /tmp/s;nc -lk -p 8080 -e
             /tmp/s 2>/dev/null)||while true;do printf ''HTTP/1.1 503 Service Unavailable\r\nContent-Type:
             application/json\r\nConnection: close\r\n\r\n{"status":"not_implemented"}''|nc -l -p
@@ -34500,11 +34126,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -36982,31 +36606,24 @@ items:
           name: fleet-manifests-work
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-1
           name: fleet-agent-manifests-1
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-2
           name: fleet-agent-manifests-2
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-3
           name: fleet-agent-manifests-3
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-4
           name: fleet-agent-manifests-4
         - configMap:
             defaultMode: 420
-            name: fleet-agent-manifests-5
           name: fleet-agent-manifests-5
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp
@@ -37014,7 +36631,6 @@ items:
           name: var-log
         - configMap:
             defaultMode: 420
-            name: unified-api-rollout
           name: unified-api-rollout
   status:
     availableReplicas: 2
@@ -37582,11 +37198,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - emptyDir: {}
           name: tmp
@@ -37990,11 +37604,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -38084,11 +37696,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -38175,12 +37785,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -38271,11 +37879,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -38365,11 +37971,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -38455,11 +38059,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -38553,11 +38155,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -38735,11 +38335,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -38842,11 +38440,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -38932,11 +38528,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -39025,11 +38619,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -39359,11 +38951,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -39494,11 +39084,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - csi:
             driver: secrets-store.csi.k8s.io
@@ -39694,11 +39282,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 6
@@ -39809,11 +39395,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -40122,11 +39706,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -40231,11 +39813,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -40325,12 +39905,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
   status:
@@ -40422,11 +40000,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp
@@ -40550,11 +40126,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -41724,11 +41298,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -41819,11 +41391,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -42379,15 +41949,12 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-superadmin-dashboard-config
           name: config-volume
   status:
     availableReplicas: 3
@@ -42481,11 +42048,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -42604,11 +42169,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
   status:
     availableReplicas: 1
@@ -42701,11 +42264,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -42798,11 +42359,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 10
@@ -43368,11 +42927,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -43776,11 +43333,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -44108,11 +43663,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -44284,11 +43837,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -44450,11 +44001,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -44534,11 +44083,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -44692,11 +44239,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -44961,11 +44506,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -45089,11 +44632,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -45426,11 +44967,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -45521,11 +45060,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -45618,12 +45155,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir: {}
           name: tmp
@@ -45784,11 +45319,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -45869,11 +45402,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46035,11 +45566,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46129,11 +45658,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46359,11 +45886,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46533,11 +46058,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46620,11 +46143,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46707,11 +46228,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -46794,11 +46313,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47124,11 +46641,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -47210,11 +46725,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47297,11 +46810,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47384,11 +46895,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47471,11 +46980,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47558,11 +47065,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47657,11 +47162,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47785,11 +47288,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -47883,11 +47384,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -47972,11 +47471,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -48281,11 +47778,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -48412,11 +47907,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -48521,11 +48014,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -48726,11 +48217,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -48825,11 +48314,9 @@ items:
           name: tmp
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -48989,11 +48476,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -49077,11 +48562,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -49290,11 +48773,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -49432,11 +48913,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -49525,11 +49004,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -49612,11 +49089,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -50732,31 +50207,24 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-core
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-sla
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-esc
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-docs
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-tmpl
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-dash
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: k-trg
   status:
     availableReplicas: 10
@@ -50842,11 +50310,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -51235,11 +50701,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -51932,11 +51396,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -52025,11 +51487,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -52211,11 +51671,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - emptyDir:
             sizeLimit: 1Gi
@@ -52550,11 +52008,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 10
@@ -52782,11 +52238,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -52906,11 +52360,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -53058,11 +52510,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -53158,11 +52608,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -53254,11 +52702,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -53906,11 +53352,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -54065,12 +53509,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -54158,11 +53600,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -54322,11 +53762,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -54411,11 +53849,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -54499,11 +53935,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -54585,11 +54019,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -54672,11 +54104,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -54757,11 +54187,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -54913,7 +54341,6 @@ items:
           name: tmp
         - configMap:
             defaultMode: 420
-            name: quantum-launcher-boot-sequence
           name: boot-sequence-override
   status:
     availableReplicas: 1
@@ -55067,11 +54494,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -55190,11 +54615,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -55288,11 +54711,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -55380,11 +54801,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -55468,11 +54887,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -55560,11 +54977,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -55654,11 +55069,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -55746,11 +55159,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -55834,11 +55245,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -56008,11 +55417,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -56101,11 +55508,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -56218,11 +55623,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -56319,11 +55722,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -56750,11 +56151,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -56982,11 +56381,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -57281,11 +56678,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -57469,11 +56864,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 5
@@ -57560,11 +56953,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -57753,11 +57144,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -58080,11 +57469,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -58231,11 +57618,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -58444,11 +57829,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-web-config
           name: config
         - configMap:
             defaultMode: 420
-            name: sentinel-web-nginx
           name: nginx-config
   status:
     availableReplicas: 1
@@ -58530,11 +57913,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -58626,11 +58007,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -58954,11 +58333,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -59212,11 +58589,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -59302,11 +58677,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -59393,11 +58766,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -59482,11 +58853,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -59732,11 +59101,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     conditions:
@@ -59818,11 +59185,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -59911,11 +59276,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -60016,11 +59379,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -60108,11 +59469,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -60255,31 +59614,24 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-core
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-sla
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-esc
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-docs
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-tmpl
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: s-dash
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: k-trg
   status:
     availableReplicas: 2
@@ -60369,11 +59721,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -60527,11 +59877,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -60778,11 +60126,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -61200,11 +60546,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -61299,7 +60643,6 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: teams-static-tabs-wwwroot
           name: www
   status:
     availableReplicas: 1
@@ -61405,11 +60748,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -61543,11 +60884,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 2
@@ -61715,11 +61054,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -61830,11 +61167,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -62170,11 +61505,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -62264,11 +61597,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -62360,11 +61691,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -62472,15 +61801,12 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: teams-static-tabs-wwwroot
           name: teams-static-tabs-www
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -62577,11 +61903,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -63202,11 +62526,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -63414,22 +62736,18 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-cfg
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-cfg
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
             optional: true
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -63558,11 +62876,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
   status:
@@ -63732,11 +63048,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -63819,11 +63133,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -64369,11 +63681,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -64509,11 +63819,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -64594,11 +63902,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -65027,12 +64333,10 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: korenet-krpt-yaml
             optional: true
           name: krpt-config
         - configMap:
             defaultMode: 420
-            name: korenet-sentinel-yaml
           name: sentinel-config
   status:
     availableReplicas: 1
@@ -65118,11 +64422,9 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
-            name: sentinel-escalation-files
           name: sentinel-config
         - configMap:
             defaultMode: 420
-            name: krpt-config-files
             optional: true
           name: krpt-config
   status:
@@ -65140,10 +64442,6 @@ items:
       status: "True"
       type: Progressing
     observedGeneration: 23
-kind: List
-metadata:
-  resourceVersion: ""
-
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -65152,12 +64450,6 @@ metadata:
   namespace: default
   annotations:
     korenet.io/scale-down-requires: "human-instruction"
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: admin
-      app.kubernetes.io/name: admin
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
