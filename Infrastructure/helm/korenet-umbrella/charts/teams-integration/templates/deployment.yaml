@@ -98,7 +98,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientId
-            {{- if (.Values.workloadIdentity | default dict).enabled }}
+            {{- if ($.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
             - name: AZURE_CLIENT_SECRET
@@ -250,3 +250,4 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+{{- end }}

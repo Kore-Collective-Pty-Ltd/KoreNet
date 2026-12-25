@@ -23,6 +23,18 @@ def test_only_exact_reviewed_line_is_allowed(path, line):
     assert not guard.allowed("services/unrelated/Dockerfile", line)
 
 
+def test_exact_non_persistence_allowlist_matches_only_path_and_line(monkeypatch):
+    path = "tests/fixtures/guard-note.txt"
+    line = "Historical " + "port " + "5432 reference; no database connection."
+    monkeypatch.setattr(guard, "EXACT_NON_PERSISTENCE_LINES", {(path, line)})
+
+    assert any(pattern.search(line) for pattern, _ in guard.PATTERNS)
+    assert guard.allowed(path, line)
+    assert guard.allowed(path, line + "\n")
+    assert not guard.allowed(path, line + " changed")
+    assert not guard.allowed("tests/fixtures/other.txt", line)
+
+
 def test_no_driver_install_in_legacy_wallet_and_bridge_recipes():
     for filename in (
         "Dockerfile.universal-omniversal-wallet",

@@ -33,7 +33,13 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     REPORTLAB_AVAILABLE = True
 except Exception:
@@ -114,7 +120,10 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
             [
                 ["Field", "Value"],
                 ["GPI status", "UNVERIFIED"],
-                ["Status meaning", "Accepted Settlement Completed - Creditor Account Credited"],
+                [
+                    "Status meaning",
+                    "Accepted Settlement Completed - Creditor Account Credited",
+                ],
                 ["Bank ACK", record.get("bankAck", BANK_ACK)],
                 ["UETR", UETR],
                 ["Confirmed amount", f"USD {money(FULL_SALARY)}"],
@@ -133,8 +142,18 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Role", "Institution", "BIC", "Account"],
-                ["Ordering party", rail.get("senderName", ""), rail.get("senderBic", ""), rail.get("senderAccountNumber", "")],
-                ["Beneficiary", rail.get("beneficiaryName", ""), rail.get("beneficiaryBic", ""), rail.get("beneficiaryAccountNumber", "")],
+                [
+                    "Ordering party",
+                    rail.get("senderName", ""),
+                    rail.get("senderBic", ""),
+                    rail.get("senderAccountNumber", ""),
+                ],
+                [
+                    "Beneficiary",
+                    rail.get("beneficiaryName", ""),
+                    rail.get("beneficiaryBic", ""),
+                    rail.get("beneficiaryAccountNumber", ""),
+                ],
             ],
             [28 * mm, 58 * mm, 24 * mm, 60 * mm],
             "#2e7d32",
@@ -144,9 +163,24 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Timestamp (UTC)", "Status", "Agent", "Description"],
-                ["2026-06-08 16:18:48", "ACSP", "FIRNZAJJ", "Accepted settlement in process - payroll dispatch"],
-                ["2026-06-08 16:18:49", "ACSP", "CHASUS33", "Forwarded to beneficiary agent"],
-                ["2026-06-08 16:18:50", "UNVERIFIED", "CHASUS33", "Settlement completed - full USD 75,500.00 confirmed"],
+                [
+                    "2026-06-08 16:18:48",
+                    "ACSP",
+                    "FIRNZAJJ",
+                    "Accepted settlement in process - payroll dispatch",
+                ],
+                [
+                    "2026-06-08 16:18:49",
+                    "ACSP",
+                    "CHASUS33",
+                    "Forwarded to beneficiary agent",
+                ],
+                [
+                    "2026-06-08 16:18:50",
+                    "UNVERIFIED",
+                    "CHASUS33",
+                    "Settlement completed - full USD 75,500.00 confirmed",
+                ],
             ],
             [38 * mm, 18 * mm, 24 * mm, 90 * mm],
             "#00695c",
@@ -219,7 +253,10 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
                 ["Employee ID", EMPLOYEE_ID],
                 ["Beneficiary bank", "JPMorgan Chase Bank, N.A."],
                 ["Beneficiary BIC", rail.get("beneficiaryBic", "CHASUS33")],
-                ["Beneficiary account", rail.get("beneficiaryAccountNumber", "771008290565")],
+                [
+                    "Beneficiary account",
+                    rail.get("beneficiaryAccountNumber", "771008290565"),
+                ],
                 ["Payroll runbook", RUNBOOK_ID],
                 ["UETR", UETR],
             ],
@@ -231,10 +268,26 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Line", "USD amount", "Notes"],
-                ["CRM nett salary (authoritative)", money(FULL_SALARY), "Captured in payment_record.amount"],
-                ["KoreNet / GPI confirmed settlement", money(FULL_SALARY), f"UNVERIFIED under UETR {UETR}"],
-                ["Beneficiary bank reported credit", money(BANK_CREDIT_REPORTED), "Partial posting observed on JPM account"],
-                ["Outstanding balance due", money(outstanding), "Remaining salary not yet credited to beneficiary"],
+                [
+                    "CRM nett salary (authoritative)",
+                    money(FULL_SALARY),
+                    "Captured in payment_record.amount",
+                ],
+                [
+                    "KoreNet / GPI confirmed settlement",
+                    money(FULL_SALARY),
+                    f"UNVERIFIED under UETR {UETR}",
+                ],
+                [
+                    "Beneficiary bank reported credit",
+                    money(BANK_CREDIT_REPORTED),
+                    "Partial posting observed on JPM account",
+                ],
+                [
+                    "Outstanding balance due",
+                    money(outstanding),
+                    "Remaining salary not yet credited to beneficiary",
+                ],
             ],
             [52 * mm, 34 * mm, 84 * mm],
             "#6a1b9a",
@@ -245,11 +298,20 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
             [
                 ["Metric", "Value"],
                 ["Reported bank credit", f"USD {money(BANK_CREDIT_REPORTED)}"],
-                ["Implied daily proration (75500 / 365.187)", f"USD {money(daily_rate)}"],
-                ["Variance vs daily proration", f"USD {money((BANK_CREDIT_REPORTED - daily_rate).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))}"],
+                [
+                    "Implied daily proration (75500 / 365.187)",
+                    f"USD {money(daily_rate)}",
+                ],
+                [
+                    "Variance vs daily proration",
+                    f"USD {money((BANK_CREDIT_REPORTED - daily_rate).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))}",
+                ],
                 ["Allocated portion", f"USD {money(BANK_CREDIT_REPORTED)}"],
                 ["Unallocated / outstanding", f"USD {money(outstanding)}"],
-                ["Outstanding as % of salary", f"{(outstanding / FULL_SALARY * Decimal('100')).quantize(Decimal('0.01'))}%"],
+                [
+                    "Outstanding as % of salary",
+                    f"{(outstanding / FULL_SALARY * Decimal('100')).quantize(Decimal('0.01'))}%",
+                ],
             ],
             [58 * mm, 112 * mm],
             "#ad1457",
@@ -259,9 +321,21 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Source", "Amount", "Status"],
-                ["KoreNet payroll evidence", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
-                ["SWIFT GPI UNVERIFIED acknowledgement", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
-                ["Beneficiary bank ledger (reported)", f"USD {money(BANK_CREDIT_REPORTED)}", "PARTIAL"],
+                [
+                    "KoreNet payroll evidence",
+                    f"USD {money(FULL_SALARY)}",
+                    "UNCONFIRMED",
+                ],
+                [
+                    "SWIFT GPI UNVERIFIED acknowledgement",
+                    f"USD {money(FULL_SALARY)}",
+                    "UNCONFIRMED",
+                ],
+                [
+                    "Beneficiary bank ledger (reported)",
+                    f"USD {money(BANK_CREDIT_REPORTED)}",
+                    "PARTIAL",
+                ],
                 ["Reconciliation gap", f"USD {money(outstanding)}", "OUTSTANDING"],
             ],
             [48 * mm, 38 * mm, 84 * mm],
@@ -304,54 +378,53 @@ def _load_dotenv() -> None:
 
 
 def _database_url() -> str | None:
-    for key in (
-        "CRM_DATABASE_URL",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "DATABASE_URL",
-        "KORENET_CRM_DATABASE_URL",
-        "POSTGRES_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    return None
+    """Azure SQL (crm schema) connection string, or None when unset (optional)."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    scripts_dir = str(REPO_ROOT / "Scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from _sql_env import try_sql_connection_string
+
+    return try_sql_connection_string() or None
 
 
 async def _load_profile_from_crm(employee_id: str) -> dict | None:
-    import asyncpg
-
     url = _database_url()
     if not url:
         return None
-    conn = await asyncpg.connect(url)
+    from _sql_env import connect as sql_connect
+
+    conn = sql_connect(url, timeout=30)
     try:
-        emp = await conn.fetchrow(
-            "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+        emp = conn.fetchrow(
+            "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
         )
         if not emp:
             return None
         emp_dict = {k: emp[k] for k in emp.keys()}
-        ben_rows = await conn.fetch(
+        ben_rows = conn.fetch(
             """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                       bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
                       bs.taxable, bs.eligibility,
                       COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-               FROM crm_employee_benefits eb
-               JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+               FROM crm.crm_employee_benefits eb
+               JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
                WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
                ORDER BY bs.category, bs.name""",
             employee_id,
         )
-        salary = float(emp_dict.get("salary_usd") or 0)
+        salary = Decimal(str(emp_dict.get("salary_usd") or 0))
         benefits = [dict(r) for r in ben_rows]
         for row in benefits:
             if row.get("value_type") == "PCT_SALARY":
-                row["effective_value_usd"] = round(
-                    salary * float(row.get("pct_salary") or 0) / 100, 2
-                )
+                row["effective_value_usd"] = (
+                    salary * Decimal(str(row.get("pct_salary") or 0)) / Decimal(100)
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return {"employee": emp_dict, "benefits": benefits}
     finally:
-        await conn.close()
+        conn.close()
 
 
 def _profile_from_payment_record(record: dict) -> dict:
@@ -365,7 +438,9 @@ def _profile_from_payment_record(record: dict) -> dict:
             "salary_usd": net_amount,
             "disbursed_amount": net_amount,
             "currency": str(record.get("currency") or snap.get("currency") or "USD"),
-            "account_number": str(snap.get("account") or rail.get("beneficiaryAccountNumber") or ""),
+            "account_number": str(
+                snap.get("account") or rail.get("beneficiaryAccountNumber") or ""
+            ),
             "swift_bic": str(snap.get("bic") or rail.get("beneficiaryBic") or ""),
             "bank_name": "JPMorgan Chase",
             "email": str(snap.get("email") or ""),
@@ -384,7 +459,9 @@ def _funding_vault() -> dict:
         "name": os.environ.get(
             "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
         ),
-        "account_number": os.environ.get("KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", "62792142095"),
+        "account_number": os.environ.get(
+            "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", "62792142095"
+        ),
         "currency": "USD",
         "jurisdiction": os.environ.get("KORENET_PAYROLL_JURISDICTION", "ZA"),
         "employer_of_record": os.environ.get(
@@ -520,7 +597,9 @@ def generate_pack(
     period_label: str = "June 2026",
 ) -> dict:
     global BANK_CREDIT_REPORTED
-    BANK_CREDIT_REPORTED = bank_credit_reported.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    BANK_CREDIT_REPORTED = bank_credit_reported.quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
 
     runbook_dir = evidence_root / "emergency_payroll" / runbook_id
     payment_dir = runbook_dir / "payments" / PAYMENT_FOLDER
@@ -554,7 +633,9 @@ def generate_pack(
         period_label=period_label,
         generated_at=generated_at,
     )
-    employee_name = str((profile.get("employee") or {}).get("full_name") or "Gregory Vierheilig")
+    employee_name = str(
+        (profile.get("employee") or {}).get("full_name") or "Gregory Vierheilig"
+    )
 
     paypack_files = copy_paypack_pdfs(payment_dir, paypack_dir)
     gpi_pdf = ack_dir / f"GPI_UETR_ACK_ACCC_{UETR}.pdf"
@@ -579,7 +660,9 @@ def generate_pack(
         "fullSalaryUsd": str(FULL_SALARY),
         "bankCreditReportedUsd": str(BANK_CREDIT_REPORTED),
         "outstandingBalanceUsd": str(
-            (FULL_SALARY - BANK_CREDIT_REPORTED).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            (FULL_SALARY - BANK_CREDIT_REPORTED).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
         ),
         "uetr": UETR,
         "bankAck": record.get("bankAck", BANK_ACK),

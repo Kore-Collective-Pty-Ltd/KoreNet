@@ -4325,6 +4325,7 @@ config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml|config/runbooks/RB-MCP-GOLI
 config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml|config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml
 config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml|config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
 config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml|config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml
+config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml|config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml
 config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml|config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
 config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml|config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml
@@ -4931,3 +4932,15 @@ Scripts/rb_workload_identity_env_realign_001.py|Scripts/rb_workload_identity_env
 config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml|config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml
 Scripts/rb_kore_id_cards_vault_mint_001.py|Scripts/rb_kore_id_cards_vault_mint_001.py
 config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml|config/runbooks/RB-KORE-ID-CARDS-VAULT-MINT-001.yaml
+Scripts/rb_bank_pairing_nostro_classify_001.py|Scripts/rb_bank_pairing_nostro_classify_001.py
+Scripts/rb_bank_vault_create_001.py|Scripts/rb_bank_vault_create_001.py
+Scripts/rb_crm_payroll_koreid_backfill_001.py|Scripts/rb_crm_payroll_koreid_backfill_001.py
+Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py|Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+Scripts/rb_fnb_duplicate_pairing_retire_001.py|Scripts/rb_fnb_duplicate_pairing_retire_001.py
+Scripts/rb_koreid_registry_migrate_001.py|Scripts/rb_koreid_registry_migrate_001.py
+Scripts/rb_onboarding_backfill_purge_001.py|Scripts/rb_onboarding_backfill_purge_001.py
+Scripts/rb_pg_to_sql_migration_001.py|Scripts/rb_pg_to_sql_migration_001.py
+Scripts/rb_restore_vault_array_notnull.py|Scripts/rb_restore_vault_array_notnull.py
+Scripts/rb_settlement_dual_rail_supersession_001.py|Scripts/rb_settlement_dual_rail_supersession_001.py
+Scripts/rb_settlement_identity_repair_001.py|Scripts/rb_settlement_identity_repair_001.py
+Scripts/rb_settlement_supersession_001.py|Scripts/rb_settlement_supersession_001.py

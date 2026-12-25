@@ -2,34 +2,37 @@
 
 set -e
 
-echo "🗄️  Testing Database Connection for Bitcoin Service"
+echo "Testing Database Connection for Bitcoin Service"
 echo "=================================================="
 
 NAMESPACE=${NAMESPACE:-korenet}
-DATABASE_URL=${DATABASE_URL:-"postgresql://korenet:password@postgresql:5432/korenet"}
+SQL_HOST=${SQL_HOST:-mssql}
+SQL_PORT=${SQL_PORT:-1433}
+SQL_USER=${SQL_USER:-sa}
+SQL_DATABASE=${SQL_DATABASE:-korenet}
+SQL_PASSWORD=${SQL_PASSWORD:?SQL_PASSWORD must be set in the environment - no default credentials}
 
 echo "Namespace: $NAMESPACE"
-echo "Database URL: ${DATABASE_URL//:*@/:***@}"
+echo "SQL host: $SQL_HOST:$SQL_PORT  database: $SQL_DATABASE  user: $SQL_USER"
 echo ""
 
-echo "📡 Checking PostgreSQL pod status..."
-kubectl get pods -l app=postgresql -n $NAMESPACE || echo "PostgreSQL pods not found"
+echo "Checking mssql pod status..."
+kubectl get pods -l app=mssql -n "$NAMESPACE" || echo "mssql pods not found"
 
 echo ""
-echo "🔌 Testing database connectivity from within cluster..."
-kubectl run --rm -i --tty --restart=Never postgres-test \
-  --image=postgres:13 \
-  --namespace=$NAMESPACE \
-  --env="PGPASSWORD=password" \
-  -- psql -h postgresql -U korenet -d korenet -c "SELECT version();" || echo "Database connection test failed"
+echo "Testing database connectivity from within cluster..."
+kubectl run --rm -i --tty --restart=Never mssql-test \
+  --image=mcr.microsoft.com/mssql-tools \
+  --namespace="$NAMESPACE" \
+  --env="SQL_PASSWORD=$SQL_PASSWORD" \
+  -- /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SQL_PASSWORD" -d "$SQL_DATABASE" -Q "SELECT @@VERSION;" \
+  || echo "Database connection test failed"
 
 echo ""
-echo "📊 Checking if Bitcoin service tables exist..."
-kubectl run --rm -i --tty --restart=Never postgres-check \
-  --image=postgres:13 \
-  --namespace=$NAMESPACE \
-  --env="PGPASSWORD=password" \
-  -- psql -h postgresql -U korenet -d korenet -c "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE '%bitcoin%' OR table_name IN ('transactions', 'confirmations', 'compliance_checks');" || echo "Table check failed"
-
-echo ""
-echo "🎉 Database connection test completed!"
+echo "Checking if Bitcoin service tables exist..."
+kubectl run --rm -i --tty --restart=Never mssql-check \
+  --image=mcr.microsoft.com/mssql-tools \
+  --namespace="$NAMESPACE" \
+  --env="SQL_PASSWORD=$SQL_PASSWORD" \
+  -- /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SQL_PASSWORD" -d "$SQL_DATABASE" -l 5 -Q "SELECT name FROM sys.tables ORDER BY name;" \
+  || echo "Table check failed"

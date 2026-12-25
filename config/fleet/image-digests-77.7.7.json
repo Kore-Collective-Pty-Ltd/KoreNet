@@ -2,8 +2,8 @@
   "version": 1,
   "tag": "77.7.7",
   "registry": "korenetsacr.azurecr.io",
-  "generated": "2026-09-24T16:07:47.757263+00:00",
-  "note": "digest = newest build per repo; 77.7.7 retagged to newest where stale",
+  "generated": "2026-12-24T00:27:24.362325+00:00",
+  "note": "digest = newest build per repo; 77.7.7 retagged to newest where stale | +230 admitted after real-build/retag campaign 2026-12-23",
   "images": {
     "acb-module": {
       "digest": "sha256:aebd87a946f60f99f5a731bd1177409acf4476cc96dd76cd0e7a99db923d8c87",
@@ -2998,6 +2998,1156 @@
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
       "tag": "77.7.7",
       "resolvedFrom": "existing-77.7.7"
+    },
+    "acquisition-bond": {
+      "digest": "sha256:37a2315ad87fc131a7f3e33fb71511bf7b719aff650179c9710a5829e45a9f78",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "apex-elite-console": {
+      "digest": "sha256:10c3085df2538cfc4128e5b4b6993a2a730d0b906c104eeab40c5d4289c10c33",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "approved-payments": {
+      "digest": "sha256:a785f16633cb8550208b36e62137f73f37e7417ec1ad00c7ac6bc1ef89c2d6a1",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "arena": {
+      "digest": "sha256:ef539a56cdf59803927fbb6097481934ef80c09154d92e3afcb4dfac458327cf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "azure-event-grid-integration": {
+      "digest": "sha256:141c185c58289bfb906c13d0beb72efec5e6346ac3a7b92fb46a3de61d4eaca2",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-acceptance-fabric": {
+      "digest": "sha256:233d473af2ca444841610122bd7479714c0e048f77a2ff38c84d146bc7b40d86",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-acceptance-factory": {
+      "digest": "sha256:029be186170cbc1bdb90b299f389013d8a0165b9d2e6ea6140dc6238f7bf3d6e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-agent-node": {
+      "digest": "sha256:39dbb3a16987aa7e2aba0f35b58b5ee296f4a3fb889819cfdb6bdebf0a992507",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-core-gateway": {
+      "digest": "sha256:ac3468e11622001dfdbfed8a9cf766a7adb2a73992e8f5435b67ef813090254d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-ledger-sync": {
+      "digest": "sha256:666d7444fb8a8ccf92bab8b3c9105b366cacca77daf8f3d6bbbd0352e6fbde25",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-node": {
+      "digest": "sha256:0dc5fa960a26a7b30062076edb0d0d4027e30d8d6e3271551dd79fa25f757cd4",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "bank-proxy": {
+      "digest": "sha256:ca16c4b3d2a44c81fba9f9fa9feb5891a08997d2c7925cfb19f52f1e797d141d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "banking-portal": {
+      "digest": "sha256:fe8bce6fdd6b39cbce38386e9eb8c403cf9529d6695309cb7a96c50bf1a53d44",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "benjii-prime": {
+      "digest": "sha256:8574c4330ed1ef9588f4e99a9cdcb8d8e4ddf70e48c616fd168f725117f3c1cf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "block07-module": {
+      "digest": "sha256:b6e3482e54eaecab29a9a6dec3b7976efebff235586c8e7fa4aff5d49128aed7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "blockchain-monitor": {
+      "digest": "sha256:a3a69b54e8466536996846e324fc48c3e53e72fc4d3eec33e2b8d99c0abcebd3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "command-dashboard": {
+      "digest": "sha256:8f64a4b8473100f8e825015982eee1e4a275a72d1cc225536c346499b17107ba",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "continental-bridge": {
+      "digest": "sha256:caf26a64bdc9d623cd0c2c01c587c78299f57ecfc2b4570fc478b2d8aade70dc",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "coordinator": {
+      "digest": "sha256:730fa3c7ce1e14b41de6e4d89b37dfe34f1504b81fc2eaecf5f1931c9a36c89a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "crm-portal": {
+      "digest": "sha256:32077d93db2e5c69619887c27a914750cfee575b4049be2baae37c366598fbdf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "dream": {
+      "digest": "sha256:efc2bf9af9b3376772eb0f6e6c01fb673a773411ae9195443442619874b5c48d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "economic-brain": {
+      "digest": "sha256:9d4341819a5ebc7b9638de2be22503b5b04344da4e197e24b02997ce7593b25e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "edge-gateway": {
+      "digest": "sha256:2e8a9354b5d56fed00b8879775590ba77adcd39dc48a0f7e019cf2200c4bc210",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "event-compliance-monitor": {
+      "digest": "sha256:952e3978585414a1feeab9837af69fc8d9adda1d76bdd16bb1d3f200bfdf9e9d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "finalisation-orchestrator": {
+      "digest": "sha256:ea27c5af626f02c5c155e5d275a8e57e07bb7c7c9bb097c32a89b374fd61ab09",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "gadget-portal": {
+      "digest": "sha256:62ff2ef8ab922bb86d05aca27ddec710869b04271f7a69cefa043bf44cecabc9",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "intent": {
+      "digest": "sha256:8f0f782b8479f1795b6c45d838fa64e0e38ca3738e2533292c319d0a5243dbd3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "investec-pb": {
+      "digest": "sha256:78722c268bdbcddb65ffa7cd105c31b04a14b28524b471aa6f9016cf9ace7d54",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "inward-confirmation-ingestor": {
+      "digest": "sha256:0ef6da1a0d83328ee6bfa0c3d8901a834c6bc24cf465d43ab740a21de6a720fb",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "kalef": {
+      "digest": "sha256:2d0ab0e79f85ebb8073d8d12aba6b2f097b58d52cbc74e9fcc12adf3a1287f88",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "kcm1-trading-frontend": {
+      "digest": "sha256:0af4df00666b371c65f0e4a5c8df346e9d6e01f911fb047968febb1f4b0529b7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "knowledge-graph": {
+      "digest": "sha256:b7e5ade654ae55305197e5c3899fe1499b7b2df9f94128c327c813f04cbdc156",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "kore-aegis": {
+      "digest": "sha256:ddff312a5774cce357d42284dade300c5ea40c9143d18d3adf1a8261985ad4bf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "kore-ops/rails-exec": {
+      "digest": "sha256:845a4a5db1859f0a624409f6063cb3d3c4a65901846e9a7c755c0b35cd038086",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "kore-orchestrator": {
+      "digest": "sha256:fd07f8188f5e352d7a0ecd7f45b9bc1cebcf353a6818e3a4c4b33fd6beccf639",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korebank-portal": {
+      "digest": "sha256:f93645d1690f8e94e2a09d062d25fd019949318f01760e17b2466e1ebd9e0fe3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korecard": {
+      "digest": "sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korecard-issuing": {
+      "digest": "sha256:7fe2daa2abe23e16ca638897416fc9bd6c234c120cfb038ae0d051b4a378296b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korechain-deployer": {
+      "digest": "sha256:2f6e71b072a9755a24e9c4b1a44761cd5cbca76759f16be9b6760f19fb4266b8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreglobal": {
+      "digest": "sha256:49f385d0c356ca2e34544d7a3ac6743b8103acc9fff4d39d059b1703747e3812",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korehq": {
+      "digest": "sha256:8f9a2a6b6655707390303acb4532c880865de7a4be2f1f65afad25d965d438ff",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korehq-dashboard": {
+      "digest": "sha256:37b1f4f63b9b15d8f2313b2c6fe6b869c48f428595078cbafaaa0e96d364fa8e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreid-bank-settlement-control": {
+      "digest": "sha256:beaa7338c48e3e3b71ff7bf2ecd9817035057849e4fdf2a765d10682b280fc71",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korekyc-register-sync": {
+      "digest": "sha256:88c1f4dc04f0155a5d92f4ffc808e01f75780de871a1ad3d4b8e98376b55c324",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-azuresql-host": {
+      "digest": "sha256:4b6a30985320109356f6ff9b323d5e4f36daa1e1f696b283a102bc1749d0da03",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-fastapi": {
+      "digest": "sha256:bb3aa54745856ea6fb9f69de5545143bd9baa61c9cfc148b3661d270a63e474a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-koredoctor": {
+      "digest": "sha256:4b196da27531ee51d28567c2c04e9c61770ad760bdcf7562d2b89f97f7f8cd1d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-koremesh": {
+      "digest": "sha256:4dcae9388703a639aa1bcd580aa4051b732229add207b7284b42e3d2c0335e1c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-korevalues": {
+      "digest": "sha256:683a503227abf98179a87405bdb1f37b7e1ccbdd6b2919b76aba8814db4999a2",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-liquiditycard": {
+      "digest": "sha256:6d9cfc2065960e2ff534addd8d816cd5b5eada9f206a899a44aa878e5ec9c042",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-monitoring": {
+      "digest": "sha256:e674fc7ed8eee483f5fe2e7dd7eb4df612ac2deb5b44017933835df346a63096",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-omegaengine-host": {
+      "digest": "sha256:eb23829173a9a7fbf57b0f1320c712fcba9cf9b9a3d137fb55c1b51a72805d00",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-ops-dashboard": {
+      "digest": "sha256:ea23959a8b12888f856ad768e762197099fdf5522121bc9efcd00c539ceb6f67",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-ops-workers": {
+      "digest": "sha256:93c4ff7474346706d571c936aabec66f054bfc5fa2e655ad953c424d0c9b3223",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-posting": {
+      "digest": "sha256:67eb146a5ffd34a9bbba44ec933695af02fca91cf486ec72c6ccfc02d22fb9f8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-prime": {
+      "digest": "sha256:57fb97025b73e98e9da09ad3efad2a5ce7f0fe1ecfeb09b847167025c1232892",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-smartcontract": {
+      "digest": "sha256:297a5d43ea50a1a1eb79082df9636ec2021ed861c184681f9931b515f19fed5e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-validation": {
+      "digest": "sha256:74a417075b89452ea34ae4c04599005787a3000001b3e032186b5fcdb7386965",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-whitepapers": {
+      "digest": "sha256:ba841b6402029d178a2caa042de27e15b7ad6563283e29b42e44407d03d320fc",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet-workers": {
+      "digest": "sha256:d62993f2ca13625e1ea8bc75177370f24fd09f2d7411a0f6edb9109dea8e96e0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/alie": {
+      "digest": "sha256:fdecd36837408d704c5e2033385da70ea191f8ce47297f8b9325cad36db7737b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/benjii-dashboard": {
+      "digest": "sha256:98ce7eb8daab4b3878b9bda662598d213be76ec67a472241a8341d48072819ab",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/customer-portal": {
+      "digest": "sha256:88ff4abefed1f51dec892398dbb476cfbe836790d8c87fcc54627534669d3777",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/ethereum-geth": {
+      "digest": "sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/fabric-data": {
+      "digest": "sha256:8df54c3af7907730720e23bd27326bd380ed5a228704c303e635007dca89e0c7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/globalpipelines": {
+      "digest": "sha256:c30f94977efe7cdabc96e171e5a93ff6571c1cda8461e2eb5563fc57b8db7ec0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/kcm1-frontend": {
+      "digest": "sha256:368d316f3421b0394a80d62b5e0630ec56649b241f01ec78cef7406b8d7cb1b8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/kcm2-portal": {
+      "digest": "sha256:462e225f66a6de842949f8b764ef361eefff480282a315bf5f93361338a076ed",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/korenet-infrastructure-fastapi": {
+      "digest": "sha256:18155addf2a772435226c95f31e1c6b007b304c0d621647d2d8d7099931c8900",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/mcp-quantum-v13-server": {
+      "digest": "sha256:76fae362a2ce84adf76ffaae9e951ac9ff08ab10cbce15ae68398f5979d80c2d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/quantum-v13-dashboard": {
+      "digest": "sha256:6d5f2c7887c63a4f731d63099fdc8e915f215caadc0a8fa749d5ca5595fa41e0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/quantum-v13-router": {
+      "digest": "sha256:c4747e3008982bbabec236b79135442dc968a8bd5ffa4a50f29c2ff6fc7240ec",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/rtn-service": {
+      "digest": "sha256:59a7c7396aa31c2eef9946d8070349570809f6add7a34711590e792de12074ae",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/teams-integration": {
+      "digest": "sha256:b539514f1e47671167d9e400df1e2efc58beea16cda98786700907c90119e878",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/tier-one-trading": {
+      "digest": "sha256:802b3dada2625fed16e733f1a64b93063bcb258bc5f0f3f75cdbabf72f521c9d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenet/treasury-token-control-plane": {
+      "digest": "sha256:5127a0d5bf3528ee5348c60636a8a70c00444119dc0b027e78e6c7694abf2a20",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korenow": {
+      "digest": "sha256:bbea395394a5ca461040a340755fd2de821da0b1352538ba1cc2f27021bbd983",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreone-chip": {
+      "digest": "sha256:8e92af6417864b9894c14809a843aa2e61ccece37ad5f8c97090f4c2d6d41bf3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreops-autorem": {
+      "digest": "sha256:80e90a9b27bd0c549d6b24131b924cb942605a1d7538fd55c50f024393e78b37",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreops-pnr": {
+      "digest": "sha256:23493459f0bc0e90afb628686af2f4e4055775c02e658e2013e5bd22e9fcef72",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koreswiftnet": {
+      "digest": "sha256:265654b6990c4e5d628e1e71da6b1c22a252001fae02d4d66f09c5a0737d79df",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "koretradex-platform": {
+      "digest": "sha256:83f7712ec4e654eb173eeb11ecacaada4cb969a313051e51f80f258a13c5c832",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korevault-credit-reconciliation": {
+      "digest": "sha256:7eec55b4a17d40896f9a176eddf44c10ddbf1dfe12044f36599329303e6b8301",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "korewf-fabric": {
+      "digest": "sha256:ff7c85e826696dff8e010943b7d59219bc33cdbe47e9e74533bf8f7df2ddae12",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-access-intelligence-server": {
+      "digest": "sha256:64c0a5a4495a859b8e9d663cc5feff8a874cda37eecb856657b914802c20e74b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-aml-intelligence-server": {
+      "digest": "sha256:3122c2ed7d6efbab5c6d9f54e21d8c0a72199443361a4ff33b37a6d65b8e27c2",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-api-contract-intelligence-server": {
+      "digest": "sha256:2491ab427567d9077244c2bb7568e074b1339dbc8b890084fe7a13e263e552d1",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-capacity-intelligence-server": {
+      "digest": "sha256:e2cda3f6336823e38385a88c140aa65f0e65cd9159005a02a7f766389beec2e8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-carbon-intelligence-server": {
+      "digest": "sha256:2d231115ee0eb8a5dd00443ff7bb49e48db31b990a859780b99fedd373cef8d3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-churn-intelligence-server": {
+      "digest": "sha256:edbd0829646e007e9104a53f19be1b76e579f1dd964bda764c4888bb32412863",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-collective-intelligence-server": {
+      "digest": "sha256:6b415704c18aef74c3668c0536cdc8fc4be5177204eb050306a6d3487ba75a15",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-compliance-mesh-server": {
+      "digest": "sha256:c94bebae905f633c2340de456307b54829cbd0524b5d4456590f4d97ab866fd6",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-config-drift-intelligence-server": {
+      "digest": "sha256:2876470ee5fa90c7da13a59e71403d24f9d34a99ed05f7344c97e8b841fd10f2",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-corridor-intelligence-server": {
+      "digest": "sha256:1611f32e7e37927409c761a97fea889e3ee35b2d964d0fcc1ae02b72c6b95a4e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-counterparty-intelligence-server": {
+      "digest": "sha256:858f05dfad59023b56da6620b68eafe655048d4cec55aa0bc0709fb6bd7477e0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-cx-intelligence-server": {
+      "digest": "sha256:5e23bbb82cdf12675b163beaace405c63107e28b95d6ccb8155dcce2cce12dbf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-data-quality-intelligence-server": {
+      "digest": "sha256:a2849def224781ad9792078e21cad8c9b122654a381a54699f034bfe54deee52",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-delivery-intelligence-server": {
+      "digest": "sha256:b121a7fd080e09e0757db5dfb1ee0c456bd888e25a9737cdf5c3f5f7f93598f3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-enterprise-kg-server": {
+      "digest": "sha256:5bf948dd732b774420aba35d6bb72c450eae8aaa3831fc5492880fd1cec1e2fd",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-finops-intelligence-server": {
+      "digest": "sha256:56272afd93253abc4721aed3a8b75fddb428c56e1407f34826ef32502d69e7d7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-fraud-intelligence-server": {
+      "digest": "sha256:3f3f82f3d12976cc49ba4b9d53969451a6b25943104ad2c28a527e6708627492",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-incident-pattern-intelligence-server": {
+      "digest": "sha256:3cbc2512fae7bf5c8498839c9fb1ff7f8935595f16b1d92adf834ae4263fd03d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-lineage-intelligence-server": {
+      "digest": "sha256:784d1e31aa95dc6f6d0625ff126418bad563624808786db98be896aabe54a69b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-liquidity-intelligence-server": {
+      "digest": "sha256:72d91846023af595c8333627a2754967ef771cbbeaaf892a8a6cde3d9d716f0c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-network-intelligence-server": {
+      "digest": "sha256:053c3bd2d544efe10dcf5a01864adf57d5cbfddf315b6154fa830a4125f654ca",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-recon-intelligence-server": {
+      "digest": "sha256:5722aa3e4c39a9fa878afde132a7b05c43b12c0e7ec86b19fff0dd93af7e3397",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-regreporting-intelligence-server": {
+      "digest": "sha256:3c5e7aac2c8565803ad7e4e3b20805b9ecf0c42ccd7b7eaf0a45a05e6a6dd6ea",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-release-intelligence-server": {
+      "digest": "sha256:db50783022f629e2dabccb1217c2b681af2caf5d8fea3a8fbf5182756758d79c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-residency-intelligence-server": {
+      "digest": "sha256:c25cf23c612695078bfec55e1c4cc46fc64cac7e2a35b0284640ef18a1ba7b61",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-sanctions-intelligence-server": {
+      "digest": "sha256:b7ccb01e77a839ca557a3b1c1c787be7b2d644e0813efbf8f6c5fe14b73043a9",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-secrets-intelligence-server": {
+      "digest": "sha256:98ff79c32d176a37855b8d4a57664c1429c90f3587a9a69088db569f1fec2c30",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-self-healing-server": {
+      "digest": "sha256:2454f0e2588ee5e6db97c567995111c1ccb6e0e3e5f248a0807af88d1868d277",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-settlement-intelligence-server": {
+      "digest": "sha256:b1fe1a3049ed762dd122ac36634d127a19184c82ce2f97781d2af3297832d08e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-settlement-risk-intelligence-server": {
+      "digest": "sha256:8f94010b31d4012ad43e4c7028ab4b58bef2512b47fc23eacfda0ad6e0047126",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-slo-intelligence-server": {
+      "digest": "sha256:27167c0b0c3d4bfb3fa6cff1d464833372f28e35effa9841f5250958738b637e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-software-factory-server": {
+      "digest": "sha256:b495f88c1edc37c3c828dc357b7939b56440eff237612cc78b665a34c1e06269",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-supplychain-intelligence-server": {
+      "digest": "sha256:eef1f0bcc8932becd7cc30a7f95aebab1f84fdde055c80ae312d077218203dbf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-surveillance-intelligence-server": {
+      "digest": "sha256:efecc936b1004214f85142a5c0c0e819169b7be902f857796e4ec1cf5cb66312",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp-vendor-intelligence-server": {
+      "digest": "sha256:05d1ccab68c7264c92336f725555f2ec598ee43d6d554276d48e1bf8b8b9ff6c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/atomic-settlement": {
+      "digest": "sha256:00ae91b352896bb4e04a033c21ef8389865dd7278751ef2b14b1b86e3e4e280a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/benjii-prime": {
+      "digest": "sha256:d144006bf399a3ada08569a02df158d52c6c99d25c81e57cfa6282559a96cf2e",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/bob": {
+      "digest": "sha256:074fc11a698e056a59207738cd13d734f82a0b418d47f3c5f36310c44eef4e12",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/churn-intelligence": {
+      "digest": "sha256:53fc4839fb7f79362419679d436817df0a4b3bfab72ac49c68359d6767063d99",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/compliance": {
+      "digest": "sha256:becc833817f2afce97914dba6ef2e794ccd1577d9c7a129d62993fb477b1eb04",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/control-plane": {
+      "digest": "sha256:4e460c1e0929ebd7d501e633e8f5f82a6d95d8faf2cc0e646224448fe07c4150",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/corebanking": {
+      "digest": "sha256:b8b443f1b593999f385ac4331de5fcbe15e4c0902600213f3edc1ad60877ac52",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/devin": {
+      "digest": "sha256:6d82d2dead71e23bdd61b53725ea3d9b68088d10b2e1ad5ab900d065882d022a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/entra-edge": {
+      "digest": "sha256:9ed75a8059439efe168fa32b96547bc1251a39e029b37f71042b380155100868",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/escrow-smart-contracts": {
+      "digest": "sha256:c09e233f26894e59a57f5aa530ae2a3d7208a8d55b2b3f54c18962f04ef078c9",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/eventbus": {
+      "digest": "sha256:4bc21aa72da315cad2d17c8835f38baf286f2b70213a6f21b47fcdc33af18b43",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/executor-deploy-guard": {
+      "digest": "sha256:343180a72a2910a0677bfda77bee6fe7a8354809555420c8c56cb3656f001580",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/fabric-proxy": {
+      "digest": "sha256:ecb3d02274a1e4bccba4fbd8cfa364810e66c5f492d91767686a9154eb898f2d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/flashloan": {
+      "digest": "sha256:d843bd3c0013856487cfea3ddd8a89d39cde138163f4fa6699880a22d433d527",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/foundry-toolkit": {
+      "digest": "sha256:1d4e0e4f3a0f2c1873e60cf21064d57cefe9de099de6928932573ef1a80f8d11",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/github": {
+      "digest": "sha256:8b4970cf90e463107069e1b1a3cd77b776acb7df5a72cc77e4b1d4f667d55994",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/golive": {
+      "digest": "sha256:9c4c72d5c79f5e4f0923b59ff8dc1575ec336b100bbd02b3de462dcb5aa59464",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/graph": {
+      "digest": "sha256:16f8a056c8adc0a9473192629e421f567db8740777adb345165bdbc12a0c9afe",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/koreid": {
+      "digest": "sha256:38899428fc46fd3d29ccb0c1c467ced1d4c33c3d55134101e8036680c78a15f4",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/korenet": {
+      "digest": "sha256:56573cb9ea2f3d198c8d98faefd91dbcf19eae96fad98a913ee4b3b3b67417ad",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/koreoracle": {
+      "digest": "sha256:53640cb1b8f2cbe5b6063086b86e2f21f985a90eadfc88ccf88b8bb77842e206",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/lighthouse": {
+      "digest": "sha256:3ecc05288854ee56b63f55062e88418f57918fa8f3d7cb4b4abe35b7477a6daf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/payments": {
+      "digest": "sha256:416df18e29999f330ed8a357628359282dccc9f956db3392c7c92a87291d5ba4",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/presence": {
+      "digest": "sha256:84f681f02cbb83c33d9312bb07b3e7b71c665e4f6cf64d160d1b9b6d18c68544",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/redis": {
+      "digest": "sha256:7a80bee3e35a0ba58e5b5b762346d77936fe6468bc18f1e2c2a6b6f873859d25",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/runbook-executor": {
+      "digest": "sha256:f9008becdcd3c8c0b969ec9e375ea4092e0935f640f430a9a2bedc6acbbad474",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/settlement": {
+      "digest": "sha256:fd788f2a037fd268f108ce2bab3fd64df00b37772cd31d8f0f8b3e907985e266",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/sovereign-signing": {
+      "digest": "sha256:20f445483473f04c010602978af739c509badcdb9160e10b54efce2412f889f0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/sql": {
+      "digest": "sha256:c49194309e224c2aa86dc3a10308171264a2f74e8ba5574396e2bea25d38a7dc",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/treasury-ops": {
+      "digest": "sha256:6ef3a1f75b994011460e718557937da526cea20af8cc825bfeb067b68237d69b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/ull": {
+      "digest": "sha256:2c3bb8c3095e4936021afe30849a7a0a421061663c1b2ceebacc47539b162bf6",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/workiq-copilot": {
+      "digest": "sha256:6ab4b48428d72dae90cde7f98f4e82079d8e1adf2014ebcfbfaa960be4e000eb",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/workiq-onedrive": {
+      "digest": "sha256:c8c6b825f36777968bf95128308cde7d441027ccc2cc153bfac3e5d45b01abc9",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/workiq-sharepoint": {
+      "digest": "sha256:6c3eed1a997321d9261bb77ae03ed30a58342d4f4bb0c483e0d3cffafc2c4050",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "mcp/workiq-teams": {
+      "digest": "sha256:719395611bcdd92d35d479c8669d84f71f489060e70c3eae6450dd7e7c4b68e8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "memory": {
+      "digest": "sha256:ee7da7ca882b1f5806cea57de9bc0310d94c0ca6cd7280dd665d0d99832f6805",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "memory-mesh": {
+      "digest": "sha256:cf1c232ca40328928aa6349579fb4216ccd9a2691728b92ef212b6d22656b682",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "nodedesk": {
+      "digest": "sha256:16d85f62d51e6d6db4b90c0eec617925395abfac6f2854bed8610cc89801dc20",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "oauth2-proxy": {
+      "digest": "sha256:6e96b8cd507607c569fea37144488d9d374395a1e448257f32ea358263c1b2cf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "observer-node": {
+      "digest": "sha256:2efdaa96819406ad4976f1cbace8b6232977a4abb572fccdedf0591de9da989c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega-engine": {
+      "digest": "sha256:bf263cacc2aedf8ce4205bea23cadb595b885a46528d14e27bc7d55521001ea8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-autonomous-software-factory": {
+      "digest": "sha256:782d37da0ba631a725f65955303e783a02d955d45b1a59a72f659ef4e4f9a380",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-collective-intelligence": {
+      "digest": "sha256:b36288af91a7083fd6c19958cfd702eaf983863d75df096ac1598f6714f226ac",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-compliance-mesh": {
+      "digest": "sha256:015985c715d37d80017267d49bdcb5f2e5d3d377550a5b75a064cda8729a4bdf",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-enterprise-knowledge-graph": {
+      "digest": "sha256:18060be452b57abe1f8804d6ecf2362f68efc5ba57929ff4b81384c3e804a4d3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-self-healing": {
+      "digest": "sha256:91d5e281fc0d628a07bfc34eb46ec37a745691430ce2a59a3f6663ef4023fe40",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-settlement-intelligence": {
+      "digest": "sha256:e35618438fdfac31065c7232d2a95e7d0b9534ccdbe07180c55ddeee6659754d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega10-treasury-os": {
+      "digest": "sha256:e058fc0b65a3ddbc3ad9b108dfa067e7ecd79bddd44a5570614f421aca69225f",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-access-intelligence": {
+      "digest": "sha256:bed61ed85fe912a9f54b7f03bbbfa6c5fd296b7af0244fec25fce37e72415aee",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-api-contract-intelligence": {
+      "digest": "sha256:bf4584b91fce9d18cd9f14833c9c63cd605403fda581743d5612c9902a0f5b90",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-capacity-intelligence": {
+      "digest": "sha256:bad6016dd6a8dbbd34b9636e874cf713efb382ebf50465494feecd3e96de2579",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-carbon-intelligence": {
+      "digest": "sha256:234dde174f966c293d355200a049dcb16baa23ea8fc019006f150a98958dcf42",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-config-drift-intelligence": {
+      "digest": "sha256:b96811b5aea57948f9accc661c79490baa08351b8e1ce0bc0e73b1af44c39dc6",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-data-quality-intelligence": {
+      "digest": "sha256:cf177ff4e958450964df4c80fba9f487b1851350109c3406546425dc10af1884",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-dr-intelligence": {
+      "digest": "sha256:2607e011389b89b2c1344e47d13c332790211b72b82bf597598ef3b500f8d8b3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-finops-intelligence": {
+      "digest": "sha256:1d9735442b9bc554bd4af38f4bac97ba1263daa0256c735817f9182925f241ee",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-incident-pattern-intelligence": {
+      "digest": "sha256:26adc0433a2e49b4b1f964a43553e4114355866101ee7f8506e030c695761f85",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-lineage-intelligence": {
+      "digest": "sha256:882cae0541a8989f7ce6b29feb5bf7b02bddf7e6f733dbe22d1c3dfea48e0347",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-network-intelligence": {
+      "digest": "sha256:6f0ca9e925c57bd8a6763b7af6fe7aa2dd39ef29e06402bcfb86474f80edb8cb",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-obs-coverage-intelligence": {
+      "digest": "sha256:d1c05ae4238ee466ab8ccda22906e2afa3596a3cb6606191caca39fd7370adc9",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-release-intelligence": {
+      "digest": "sha256:f1bf77d95b2c00d21cabf03b9ab0ede4f04c2ef86c7e5c81e291e8a7a7f2e56a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-residency-intelligence": {
+      "digest": "sha256:7ee3c4be660e508836e7287bad9d3bb33472932aa4933a814c94aa7045fbdc72",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-resilience-intelligence": {
+      "digest": "sha256:07b76c2404f44168e172a9beceb50b3513a857322019aad4291f985063a29b3b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-secrets-intelligence": {
+      "digest": "sha256:c799bc255b2a5dc2d46242cd66f375bd794a18cd3cbd059ecaa47ebfde795c6b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-slo-intelligence": {
+      "digest": "sha256:c0b5102e274b9970f42213e7df0bdbdb31bc3addfe28c4d2caba817a4c62bf5b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-supplychain-intelligence": {
+      "digest": "sha256:8953716ae8f0de67e09f990fdc197625a124971a9b930a20595d6869adce04b1",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-treasury-efficiency-intelligence": {
+      "digest": "sha256:a98b27fefb497f5a155606020527b46a500b9c2b9bcb039fc83a483b412f23b6",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega20-vendor-intelligence": {
+      "digest": "sha256:101a530ba3247efd62f61dd391ee71205d2f481e886c7afe3d152056a910d988",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-aml-intelligence": {
+      "digest": "sha256:003a6bfd3e6b49e77db272701d43258c5a82cef511c33ba5df39107528b8695b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-counterparty-intelligence": {
+      "digest": "sha256:8c3994bf3bee742ebda6ec351b2b551816fa27013e8c3cc182d77e1a34d0099f",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-fraud-intelligence": {
+      "digest": "sha256:867626770291be2587ebfe271ef8816b4e598f9e94eea23f67ce48120524f623",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-kyc-intelligence": {
+      "digest": "sha256:e737c944a3cfa3601209b1b551672f9444174bb152b07617d32a88b34fa2a5dc",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-liquidity-intelligence": {
+      "digest": "sha256:b9e630b9b5ad0edc00a26e7c2bef4326045cec2f8a4f301d05d0947c9b550d8c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-recon-intelligence": {
+      "digest": "sha256:687631baebe3c1d14084cc345fe344ee469559f7bbaaa95063f8404fa2a1e28f",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-regreporting-intelligence": {
+      "digest": "sha256:2fff0c5cffdbbcf5e03dfebbb5ebda8e5a44cf5ff63ce63995dbeb11e427b55b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-sanctions-intelligence": {
+      "digest": "sha256:08940065693d11ef672342eb8583e9c17dc25c578dd5b8a0f8c8192485ac9acc",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-settlement-risk-intelligence": {
+      "digest": "sha256:4cae0c63c0bfa2145765bf006b142d732f84513d9174ed00e6f91c77fa26dc03",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega30-surveillance-intelligence": {
+      "digest": "sha256:e9e26323f594da2107403df3ead165094bb882f29415a89ae8c4350d0fea313c",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega40-churn-intelligence": {
+      "digest": "sha256:ea7ad95dba6828eecd009583b58287fb201ae3d0a3d037a80dd7c1b13e61d996",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega40-corridor-intelligence": {
+      "digest": "sha256:5312fe76aaa1f17cdbd4021e1ede14caecf20a592a61933c28f3b3d34c292cc7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega40-cx-intelligence": {
+      "digest": "sha256:21a19caa7fbc339a7a14af0c5f7f172d0edf859b3e7f625fdbe0ef4fd994c2ac",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omega40-delivery-intelligence": {
+      "digest": "sha256:9aca15c355555711a355b8869f4dfe3a4d0d1f8d371839cd5a9b88729d21bdba",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omegaomega-korenet-portal": {
+      "digest": "sha256:7c5cf92328797f77af68c54541c31dc26134b3a94c01bb024a3106ec5bc9f984",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "omegaprime": {
+      "digest": "sha256:34bb273cd573474a46b84dc01c506280b81a95ecf0e1bc44a36a5336045e90fb",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "payment-confirmation-fabric": {
+      "digest": "sha256:e919ce5f4997d591a86b808989b6bee25e9f54983269db1ae5bcf4b4d55d71b4",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "payment-confirmation-reconciler": {
+      "digest": "sha256:edd8b3643a2202e561bc1dc286ca0f896dcdfee74b0d722aba355fe2fbe7c28d",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "postman": {
+      "digest": "sha256:c7f04b91c225e09182602d476848a944b439d1fb8e53d81c09379465c831bf98",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "quantumhandshake": {
+      "digest": "sha256:e64d82114b40efe5f9694ddf3bd6575879659c9b20eb339ebab80d62f75bf726",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "quest-dashboard": {
+      "digest": "sha256:e18edc0146b0abf5d2dada0510e4644172f44f17e96a804f3d13089a60f946d3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "rails": {
+      "digest": "sha256:46032c15f0dc8977c8ddcbb9bf0eed45fe90ab80f36e817c776fc5c38b638fb3",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sars-efiling": {
+      "digest": "sha256:e5013fd7fff5621985c842ca1d7fd944584baa447b5a37f76f78e4e7c1f3663a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sb-event-archiver": {
+      "digest": "sha256:0fff715cd705a29e511871c2f9e54c8c8058cc19df2e29d76cf208a55535c871",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sentinel-krpt-api": {
+      "digest": "sha256:e8648a9d8d9fb8b28ac89dc5f98e05a454d0aca54e0d6adc1045683065e0e4d0",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sentinel-web-api": {
+      "digest": "sha256:e0dc964cfb3d814cfd157eda49c89ac4838fb3c8a2003c21b1273f877b61821b",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sentinel-web-app": {
+      "digest": "sha256:a486f9dfcc0cc39478e213e0f7ab8f51268d9c4c430898a92ad3708f9083d438",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "signing-portal": {
+      "digest": "sha256:56fc3735ade1e143b590853b29399c4453da51d130eefa0c43fe5b2b3ca6d1a1",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "simulation": {
+      "digest": "sha256:62a545640b112ff0a592eaaa84601fad052b0b9aa97d2049324bba3dfdd9baae",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "sovereign-chat": {
+      "digest": "sha256:627f84e0ed5f149f596a90b671c9dc99e5f67910b7512c9cc75a43238ec3d880",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "stp-engine": {
+      "digest": "sha256:2c4e27de19956f9fb944c78e21893b7d5878eac60e7615bb997e389054cc8277",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "stp-module": {
+      "digest": "sha256:94840a26f8791152bf9f8b3d007feffc735f181799ea68f241f721a49f457e7a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "superadmin-dashboard": {
+      "digest": "sha256:d734203a3c4e7ff439abf57d92902534bfc342c881e694b704d58c3e204bb3c7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "swift-gateway": {
+      "digest": "sha256:31bfbfcc79c5c6f21ad16956594c78f4271fb3cacb534d555101f7bd64fd15d6",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "swift-gpi-oracle": {
+      "digest": "sha256:6bbbfe31e86e606bc9729a72fb450f3fde7d19311d0336213e965b7908d002d7",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "treasury-dashboard": {
+      "digest": "sha256:61528f976ea5b1ac212f248ad38b1612d7a13bd899b48d7c84cc9a2451bdd6ce",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "treasury-dashboard-build": {
+      "digest": "sha256:84d8895bc037a96a23e17c8f06b55fe3af26d4612f6c4003c4806eb9585f5341",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "uetr-event-reader": {
+      "digest": "sha256:272634d97bd189ba887f121695e5f23f509651d1cd2cafb7a2cba4df6e27f1cb",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "ull-module": {
+      "digest": "sha256:f6a38dd9d212c0d01c1c35b8a63d794e8a6fcdc4fb7b6bc74211300d0630d458",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "usettl-site": {
+      "digest": "sha256:3b563f067c7b4b22b463a9df99f4286f5eb017933bfb9f199df953e08c24b50a",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "vault-dashboard": {
+      "digest": "sha256:4c4b8c0ab07c2f7aa3242793cb404a3db57fa9cc60ade9cd5670b8dd0e349cb1",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "vectormesh": {
+      "digest": "sha256:0efa62241e6aafa3851550ed1a85cac2333f183cd4082126b06c3c9150ff47d8",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
+    },
+    "verification-portal": {
+      "digest": "sha256:881ef67c7a351ec06fb8d4c460071255a53c1b1217b70004e1c05f1e6169bf59",
+      "tag": "77.7.7",
+      "resolvedFrom": "build-or-retag-2026-12-23"
     }
   },
   "blocked": {
@@ -3105,10 +4255,6 @@
       "error": "HTTP Error 404: Not Found",
       "status": "BLOCKED"
     },
-    "mcp-churn-intelligence-server": {
-      "error": "HTTP Error 404: Not Found",
-      "status": "BLOCKED"
-    },
     "mcp/": {
       "error": "HTTP Error 401: Unauthorized",
       "status": "BLOCKED"
@@ -3126,10 +4272,6 @@
       "status": "BLOCKED"
     },
     "observability": {
-      "error": "HTTP Error 404: Not Found",
-      "status": "BLOCKED"
-    },
-    "omega40-churn-intelligence": {
       "error": "HTTP Error 404: Not Found",
       "status": "BLOCKED"
     },
@@ -3157,18 +4299,6 @@
       "error": "HTTP Error 404: Not Found",
       "status": "BLOCKED"
     },
-    "acquisition-bond": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "apex-elite-console": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:b3ea794ac4eafde4756dfff7a43f9aa0a62391b7563d374799627358f666e5c5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "azure-event-grid-integration": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e1396fa83a419d91657ab6d97c99ec2d0bb5455ee415159b0c74948e7a042ae6 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "bank-dashboard": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:bfbb46cd283a765c2d59cd0f7a7f8f04eb9b0c521ce972630af6b6380c000935 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
@@ -3176,22 +4306,6 @@
     "bank-ledger-puller": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "banking-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:aba444f98e1ca4a16d13657dd3347ed8ea3f286706836a4175a93f3d6a3ab65f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "benjii-prime": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "block07-module": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:45e372ec4b6458907a476e2a6780360ce820b46f32e6f52ca10bf50bacfa93b3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "blockchain-monitor": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c4eb4c724a960f42c8cfa1b99af39bb80b010d77536aa3118cb78182c24a4aa0 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "blockchainmonitor": {
       "status": "BLOCKED",
@@ -3201,21 +4315,9 @@
       "status": "BLOCKED",
       "error": "pinned digest sha256:d9e84e78b40fbd30f0737d4f8812e9b127688643a8788686965ba1914b3d1b66 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "command-dashboard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:77c1853381e511d12ed9d69eb5a0cbc1fba953e3f31f3ecd77f4a4babb2cd5e9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "crm-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:6f95f65a803591294d6c5afdbe13a236bb9b7294789aa4367db77bec1f66fe23 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "escrow": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:fa1b451d09fc832539421b589a37b1939e7012abbf7e4c610e868ecdad0d52c9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "event-compliance-monitor": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:ebfb8d351482bac1f15e94b76b5e45bf65ea10d926b62a4b54dd063c346a2d4c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "fabric-data": {
       "status": "BLOCKED",
@@ -3233,317 +4335,41 @@
       "status": "BLOCKED",
       "error": "pinned digest sha256:465c65457acfc402bf9bc5128d42ee8e1e591d4ba377dabe1502167e3bc85de3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "gadget-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:1bc0b303e4fc5e587b64fd5ee1ceb28abefba19c231c9fbb921edb967e63ce8b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "investec-pb": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0fd908631db033c04ac05912f7bee01d03ba7132c6bc6f5d74f73d660517dd87 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "inward-confirmation-ingestor": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4e19f4e024f4cf8c16679e01b015cde3f0fa0259fad75098789a2610d9a8f54a not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "kcm1-trading-frontend": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cf58391d23d2782b348bb53b6a219a5816c0dd4ac7cf4fd6bf0e83e2ea2e5a70 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "kore-aegis": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8ef21394e65329827403d80f7ae8495cee65ffb9af439d855ee7652f3e567ca5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "kore-orchestrator": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:de4d06e032b85400e7e30a37cd840c285808347b4e5c238bef6fa0abde80edd0 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korebank-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korecard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korecard-issuing": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:077ab14f31cee14eeebde18046c4204c5feee2915936e2d999943a20d2015055 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "koreid": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:b809eb4516029ba8ffd679e09939eabbb8db7f79e35dd3baf6c6db1448801584 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "koreid-bank-settlement-control": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:61748fc51d946223bd79d3820105f7a89ea0cb070dd3c47fef87c66f877bd1ba not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet-azuresql-host": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:18f4a6dcee2cda7cb2a60334cb45b59af448818e5e5fd212100054405bc75c22 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet-fastapi": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:aeea9e27b890f73a020d80fac916fba0c2afa644e13a01d68bd96f2f1e5a56a6 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet-posting": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e0138ad44df785881bba6e9d7deb25937b655891bed15d23ae22359b9da4e2cf not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet-prime": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:9f2801c5d68f8d6a9876750db3a5e5451a8b40a2114f4b5d3e68ae953f11c0f5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "korenet-sa-payment-visibility": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:ebb976cd99376fe1092dd07c218075cce2160c83b8e3cd908c0473d5914e2443 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "korenet/alie": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c99b1cea4a0adb6b06d4f28e70341b36638d66b52694d29959ea39f9500c5a18 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "korenet/api": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:3bf9205613c68085ea888b13d9028602efcf1e7dec11b234443b68a0d8c9d1fe not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/benjii-dashboard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "korenet/cardportal": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "korenet/customer-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:67f177fab57f1f69eb08abe0354512b6eb91b436628ff7b0ec942a0effb15fd9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/fabric-data": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/globalpipelines": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f9c8f2551cbc80a156755e2dda29637ded3d00b6fa77e565ea0802c3c05c07be not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/kcm1-frontend": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:065756c0bba8f92eece4fbe5a281bca8f62a06f2aa420cae597a8c0abe6cc9c3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/kcm2-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:44e564ff1ccc9ddf4d939e730c67be6f09a6a9b6057564b193183a54e448a788 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/korenet-infrastructure-fastapi": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "korenet/ncd-portal": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:17d385b13b570966807b5d0ab21eaf2df170af9e67778ee80cf4eb3b62c56d38 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/teams-integration": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e00b937bd19fda0dad6bffbf6532662cb37d90efa3ea4076528f1cbfbaa93db3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenet/tier-one-trading": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7801bc01dd4ab8e0423e6e1ba27a1c471bf3003f2875032fa367f68f26a5bd3f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korenow": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:929bbcc98c9a3545e8db026aceab4524d59303eb2a732fc66cf6dd38b66f396b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "koreone-chip": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:215e3084699b42f79b2df480495122e13599943012290c3cb34288c2b2c4eaa5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "koreops-pnr": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "koreoracle": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "koreswiftnet": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4e838e969f381f0bf17ac06648be18c0ccad699314ad0c4453d337b7546c3cd3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "koretradex": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:6d821ffaaf76027626b87fa825decb08c75bec5fe86e329411f98cb601d51f87 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "koretradex-platform": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:d5a1be9d8dece0e147d1bafa9a58b8199fdb53038ed1058930a9441da4e4f8c7 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "korevault-credit-reconciliation": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:606fb440e48777f17862447b10d570c54250700b7635cefa5301c14f96d6d7b4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "ledger-dashboard": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:f748e41e9103ac936587dee56daba65a715dff83a0adffb6bd0215defade1bab not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "mcp-access-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:55b2fcbc7fc4ac4f4e09d09151477bace6342ba61289b88ce55f5280967f8458 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-aml-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8219594ddb7283124906aa4a330a5f051f7a8d41a877fd634619d9c2cda4246e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-api-contract-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:75ee791378b59a259e7ce8218e9d5458e53231c5bf79b7131a9b0ac5049f6d8e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-capacity-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c02762191a46a2c9dfbbb3dd5ef4e477440632802545336760d7aa4d37dbe307 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-carbon-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e3a676107ee73721a7c38ee487c8f5fe49b445d54af1d2bba337c7e5ba56f4f8 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-collective-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:822f48c019bb21e007fe7be5ba8ff540f09ccad379c44faa09683ff3584fd829 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-compliance-mesh-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:666c1fd1b7c56285b153ad31f9558c4284bab398039a98694100adf0a74c3532 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-config-drift-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c8bd4198b9519359841974523c073f85978b48d300086a1006551241097e884b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-corridor-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e76c4ef00f40211f42e007bfb21f28f933f2f56fe9e2327fc2b7cd27927b2b5f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-counterparty-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:b112684872239e4ace287fcc7bd6261233b9b9379634904e1c7ae247c55a6437 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-data-quality-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:48e17dc2c59f3159d2fda03384367aa19df8cbeb8f7d8370142959521d193a3c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-enterprise-kg-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:6060f362a6bebdeb1ac5aebf733a894f821d712ca9bbc255ce2c9c77b7720cb2 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-finops-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:dfb6ee12ef606596e357cbbb4c945f34a4b0b78974ac89767604027a0c2fe7d9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-fraud-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7f55364ae4d5fa267b5c22eb3fa687ba930f42bc6d3829a350c86ba6abc3e2c5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-incident-pattern-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:073a137ace8d999417a88c00d8601922158c8f60a586666c5facd79c9bfcfcc5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-lineage-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:47409a1f43d673268446edd1c90c328ac4862bbb4ab94bdb0e3b2c39ab597d5c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-liquidity-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f114575ff2c017d4161d60a8393b8939729ff6828e05b2f985ef85a3c77c303d not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-network-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:1a549598408235ff9900d2e37186d5b0cb39a767dbc6d79ca34ca2c8b14fdb91 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-recon-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7842ac54c5024f85b71311fa55fa5764702acc8b20e094ba9b7624a62f9b2a76 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-regreporting-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0cf58d477784319e16109ada88010a10abef6bbaa5ed03f3c7993b68e7336aca not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-release-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e29226e91b1c09af5b9df050bb2385713a5b4a9efd9882104cba504b9d2988b4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-residency-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:6e3b50236347fd059591820b4384a8014d5075b3da56162fb1303142c1e533af not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-sanctions-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3c03fb1181e35ceb9ff84372bb21f660ce1d1f0ea8a443f0fa1d320f084b547e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-secrets-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8bf7ad2c707776e4fa88c1bde0b81e9d6aed910725745b66c6b467fc841bf169 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-self-healing-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3137163f8df5a952188b1b8793fb66e9d24ccfa03cfe5dbb670aa1463222f7d0 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-settlement-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:71c5fd63c7e04d01023a1b0724dd47d3e74c9cbbd621ad57d2634506ea6cd98e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-settlement-risk-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:bcd0225a14363d98ef4b52d5b9ee46d3630cabf004e09426ca4e44f29bb10257 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-slo-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0076685defb15c5d9be1997535dd84d8953d4d4555e6f4d9107ab87897a50ff3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-software-factory-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4cecb281c78de5bbe6d2e27bb53114038ef5e4cbaa9715a6eb296335f584f7d6 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-supplychain-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8fc43874ce6488749dbc8f1132815255301e9a19c8c49003f81c016233f216fa not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-surveillance-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:652f75f43aa18e27db4a222e4c537540540738bcbfc9a45e24e822798af7e07e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp-vendor-intelligence-server": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:d470860eccc47d43611945f0eda41911a1f26a76034c307cbaa0bc37f576359a not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/atomic-settlement": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:dcd4de7688a48367168d232779dc91fdf815a67bfa3eab5cda786d27e6c1b731 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/bob": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:2bd7e3ee89dced35cd3eed0e8ed8339d8da61f016722142c1cea5c0e742187a5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/churn-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:336e3b47af40c5b25fb735c7cc689cbbeaef911f0a80b1aa18f5b7e626fe87df not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/compliance": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7e71cc6790733d9c90c2576d95849f31799856ee30bdd71e278c929ff287d58b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/control-plane": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:44c7eb1f472e21faca4fd06418f2a0a3c7eb0a0acc900076650474c3859304ad not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "mcp/coordinator": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:f172fdc278ab46f8aa8b99cb105cc3a1c01354ef215580e525d006bcb099150b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/corebanking": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:47b9ada1d299c56337dfdccdc71f9d0ca268f4dddf355a2fd47e2165901211d1 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/devin": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:a237d8dbb1c48c3575512bb7894f3d4179608d7d2e0d029c19f7c4ddd4bb7a37 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "mcp/dream": {
       "status": "BLOCKED",
@@ -3553,41 +4379,9 @@
       "status": "BLOCKED",
       "error": "pinned digest sha256:0a07f471f0b8b38d1b0fa6f9e06a2804c25d10c46523f66671cc4419e9d6ae3e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "mcp/escrow-smart-contracts": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4212294153cdad119a44bb2b9c25a9aa06984cfa3389952b50efd0753d14302f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/eventbus": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:452239ed2c3eafee9a21a63d4098a2d33e448882d18ec189fb7a43624eb8a677 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/fabric-proxy": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:055753e84b3973c2ecb654defcbab8c21f1f688ead88650b99aa3e4f08aac113 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/flashloan": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:66e63060695917a9bddc06b62372d9f698e43401ded6e62e156dc6d096941ad2 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/foundry-toolkit": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0ce7e8feeef221e21e52aca41bdac95da7fc73c885427e2f1f2e803f84de336c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "mcp/genesis": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:f0736ffbd68874b334d3fdcfe7cb4c45486b96db0fd4a5d8cedf74637f639de3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/github": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e11eaeb980db63d6fbff65e79f3cc5c52412ebe041ecbbf0db44782f5e6c2510 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/golive": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:928116a1f78a132d7b822028d762eff6b1cb47a98c95bd76c57f847b8ae15ab5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/graph": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:a9d7e4b3458b692c04977545ae2783e106e89e0a644f94f9daaa8780cd9dffb7 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "mcp/intent": {
       "status": "BLOCKED",
@@ -3597,237 +4391,17 @@
       "status": "BLOCKED",
       "error": "pinned digest sha256:ca4c70356d581247f7a437221823afdbcf419909e162d6132227c160bd2f3fe0 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "mcp/koreid": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:124b18c649ec5fa8f77e1de22cc5b280d74ccda4b24dbe8de0ada13deb08325d not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/korenet": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:2bf67925eb731ca8366f3b500f058ab4043bae8e5532a972785efa8b43b54fd1 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/koreoracle": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:65dece080185ae57d75d900055b846467bb183270472faadc1b397320277dbfd not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "mcp/memory": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:d70f0c5e637ce41f19976ce77d7bbb20ca7270e795fcfbdfc5819af4171a964f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/payments": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:34647f8f615861fa66e8e92f525d4224bd64b92cf66eae581fac1336cb851439 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/presence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4d33b14bb04fcd884f8d2852bafec5d433564c0967fbdd8c66eba9f603ea612b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/redis": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:a01353adec792615fda07b2e2ea4121a0914b92dd4c5ace5c28e52baa17f05fc not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/runbook-executor": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/settlement": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:69ebbded5a720603f02054444283a7369972e57da8959369fc1074e450249118 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "mcp/simulation": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:5ddc2909b96f26afdc5f28381132673572fbe35451a922a1361cee61e551f087 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "mcp/sovereign-signing": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c4de527011ce5e215af57f72fdf37a9b8f75b00d5330ab84bd82bdf9c8cfeea9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/treasury-ops": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:d4851ec18229e724c17b5d1fbd5359a2a99b96c5e4f93c84f44fd4045109c12d not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/ull": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:b4960d3cd93d55e93b55cc1d39e2ea88bd1c31856b2a9f83a905489fc83e56e2 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "mcp/vectormesh": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:e881b0834822141f59ee523a00e56fab1cd28492330f0160c82464c78107ca2c not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/workiq-copilot": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:295f210e8bdfda60e56948be9f38a5395d8cc9cde96ea6069e24e2902f398cdf not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/workiq-onedrive": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:56bf2687b52ee516bf9650b4b4cfcfa1f985771902aad617f808f6dba0594f31 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/workiq-sharepoint": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "mcp/workiq-teams": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-autonomous-software-factory": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:a9cfc48dce5881bbe9b8038e72f83e8887097002f0302876c670af7f53cebe28 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-collective-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:1d4141a1d8659cbdcf56c0873ba3313ad1e8414e59651131b3800a6a05d3b95b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-compliance-mesh": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:ff73da78d7cf658e4175230078c0de3710c17b8ddca0d4740bf1e7c1caea81f4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-enterprise-knowledge-graph": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e3ce283595f0ca28bc3804170a6ec0d72600a961035eb9312e093d684d1f3e46 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-self-healing": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c9750b62038c0733f50f1067662bd41262be87f6f687de243c4739c647742ae4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-settlement-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:5903109d807e3fb9fb54d6788b8f187ccd7da11d4a175e4664f69bc7edba3a08 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega10-treasury-os": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:2302b3db635a7921391d135f613196d05607decbfa09bb760921b7a8a34417dd not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-access-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e90f9aff03c7cd949936a11c65af9e067f6b22d4cb39d3c8bdab6b4a8a4de259 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-api-contract-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cedf414216b2c53ebcf0f7c1606b708169e739c77638cd6817bbb5fc9ba648d6 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-capacity-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:786c6241cf9c8fd754d7f0597f378fb643470e2e9c7ff6945cda37215350a61f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-carbon-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:57a04da3130b794ca2c2d66e7a168802e033fa95824d490d0f85b64acee559c8 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-config-drift-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8a1e0b12ee8e234fed7c83b84c35e4f03aed321c459a065730ca9f1c172cf09f not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-data-quality-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:5e3acd131edc98d9d76f8a980f2595fe4495d76ff0d7a0b824f7b49ac1c58015 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-dr-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3f1799f612cb367162c631204e95616e4c66b9db4a57fac1e057c506375073d6 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-finops-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:573f1352ddd3dfed0a5ce5897777fc907e346bc539da08f8dc6055e28699a4ea not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-incident-pattern-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f39d01be4ab532cf9ddf9ca7fe136499e2e17e6479d7baa591c360625ba7de9a not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-lineage-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7b4af70629eb55d0a6c2e66dec636fa58f07b79a78e6ba5f78f18156204b4619 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-network-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3b28ff78aa385ccc3e76584387bd567d530ef2f02c6f4ccbbb641249d9cfd7ba not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-obs-coverage-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:18e126ade042202bc5357af452584a2221ef91168a5629ddfeae1fda88536071 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-release-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:7f1e96756e61915f3106edb1fb3fe1d227a51b3ec1d940c32ba7bc5fd6015f28 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-residency-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:b15d10c4324ae89d37da5d2cc82dc5dddbf88c210eb82a7dab79da588ecaa53b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-resilience-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:1405c70338951e5163b4a72f51138479b9d2eca96b3590fef881802efd12a139 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-secrets-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:3cbd80af49d87cc99fadef2390339a49151c6f2d328a53407eec961ba8ee3200 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-slo-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8d3ef6a6b2741ee3e1698259519c43f7829a9edc413410d676b4b27eeb7b8df8 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-supplychain-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:69441251f15cc331b22295e7e8416cf67d994617d52731b1a9848912cb591a19 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-treasury-efficiency-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:c4dddc852faf9928236b04e11b4effdaf48cf9668eac7ef86c3f843d64af457d not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega20-vendor-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:6d877772912257369a6dbf1ef8fa45b1a7626b258f0b116c3b5246c92d7956ed not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-aml-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-counterparty-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:d4b01665cf1029400ead7242d6a25cc88feca9af17c2145cfd28a3347d826417 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-fraud-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:e4cf302b168e55e8ec3b1ca9e4a71a764ac5c368157961f004e7c74274088b31 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-kyc-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cdf88741f81779eda4458b62f6d92868ee434da02657e1721b25f3ab502c8554 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-liquidity-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:a9b473ced3c46668f759651c7405d93b299b43997e98d7f17c45ee549bdfcdb5 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-recon-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f63f27486ab3e9775c6f46c317b9c5489f996a1aa47f231151ed9f9d8fd3152b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-regreporting-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f02d87f8733a537b0141120e40446d7c9aedb5519f33ce27780dd2010fc23e1e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-sanctions-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:cf3b597b7446fc73e0bf85a4a42837ebf7f99ecbedef16a1dfe3b1a285ed6ee3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-settlement-risk-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:bcdc0718a703575887ca87c310d9d375ad7d5390afd23bc3555385a79c1de260 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega30-surveillance-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:920456287f89e589c2afbbe10baebe5fd7e1994c0a5fd8cbbe6452aa8da9cfd2 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omega40-corridor-intelligence": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:31ee876a8c4d2d27b73637a4a679156816bee7bc26a746346f8d94d301c87716 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "omegaomega-korenet-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:8e9580a97d40be057ab49f404721518c128435f51b2dd6d5839d3b09808e488e not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "payment-confirmation-reconciler": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:86c23ba4059a141da3db70b214ffdc3f66ae4a55afe73a605bf90081a764bdbb not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "sentinel-dashboard": {
       "status": "BLOCKED",
@@ -3837,10 +4411,6 @@
       "status": "BLOCKED",
       "error": "pinned digest sha256:a33d1c1932dbfb7cfa7d61f41e945d699e17c03acede6449a7f4ab44377ec426 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
-    "sentinel-krpt-api": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:f1f3a507784f59d82bfa2a80fb27c58b3b17a8852477f175f3718970c90bbd2b not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
     "sentinel-ledger-finality": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:d3b80c58e09803a28fca9ca6572f1665b914d83f2c1753a818bc19918cd48050 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
@@ -3848,34 +4418,6 @@
     "settlements-dashboard": {
       "status": "BLOCKED",
       "error": "pinned digest sha256:5cf4c372aba44812cf5b57b618e33f972da0a2b5dd06a7676c2296f58fbfc618 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "superadmin-dashboard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4266769a0dd26c95233239caee91ee4cbf9bf21e2e2e29c570b126c3367342a9 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "swift-gateway": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:4e838e969f381f0bf17ac06648be18c0ccad699314ad0c4453d337b7546c3cd3 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "treasury-dashboard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:54190e302c0cf86d79d590bc5194d4b6878cd291c214d0756e9850fcf6306d21 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "treasury-dashboard-build": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0cebba7b625e756592f87af0feac3a538ccfa29673bdcbe236e986cc4728b4e4 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "ull-module": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "vault-dashboard": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:612a167b2f97816e37fdd185edfd92f00194bd0f6975e7fc7fff5c8d42d2c525 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
-    },
-    "verification-portal": {
-      "status": "BLOCKED",
-      "error": "pinned digest sha256:fc1b16c054cd087211e226cf50279d338306568f23a4fb25522868185878b950 not found in ACR and no 77.7.7 tag exists (no-77.7.7-tag); needs image rebuild or manifest repoint"
     },
     "ai-personas": {
       "status": "BLOCKED",
@@ -3914,18 +4456,6 @@
       "tag": "77.7.7"
     },
     "korechain.validators": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "koreglobal": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "korehq": {
       "status": "BLOCKED",
       "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
@@ -3991,19 +4521,7 @@
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7"
     },
-    "korenet-koredoctor": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
     "korenet-koreid": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "korenet-koremesh": {
       "status": "BLOCKED",
       "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
@@ -4021,37 +4539,13 @@
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7"
     },
-    "korenet-korevalues": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
     "korenet-korevaultdao": {
       "status": "BLOCKED",
       "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
       "tag": "77.7.7"
     },
-    "korenet-liquiditycard": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "korenet-monitoring": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
     "korenet-onofframp": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "korenet-smartcontract": {
       "status": "BLOCKED",
       "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
@@ -4070,12 +4564,6 @@
       "tag": "77.7.7"
     },
     "korenet-ucc": {
-      "status": "BLOCKED",
-      "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
-      "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
-      "tag": "77.7.7"
-    },
-    "korenet-validation": {
       "status": "BLOCKED",
       "error": "hollow-stub 77.7.7 tag: digest e840f777 is a netcat health-check deception, not a service binary (verified by pod process inspection)",
       "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
