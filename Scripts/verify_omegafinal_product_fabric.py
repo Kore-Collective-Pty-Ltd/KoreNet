@@ -421,7 +421,8 @@ def validate(
             "PipelineProject cannot claim unverified readiness",
         )
         _require(
-            _read_json(receipt_path).get("correlationId") == record.get("correlationId"),
+            _read_json(receipt_path).get("correlationId")
+            == record.get("correlationId"),
             f"PipelineProject {key} receipt correlationId mismatch",
         )
     _require(

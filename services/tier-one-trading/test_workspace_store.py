@@ -5,9 +5,10 @@
 # explicitly evidenced upstream.
 from __future__ import annotations
 
-import pytest
 import json
 from decimal import Decimal
+
+import pytest
 from workspace_store import (
     WorkspaceConflict,
     WorkspaceError,
@@ -191,10 +192,10 @@ def test_production_mode_requires_sql_configuration():
         WorkspaceStore(dsn="", require_persistence=True)
 
 
-
 def test_configured_sql_failure_cannot_fallback(monkeypatch):
     def fail_connect(self):
         raise RuntimeError("unavailable")
+
     monkeypatch.setattr(WorkspaceStore, "_connect", fail_connect)
     with pytest.raises(WorkspaceError, match="WORKSPACE_PERSISTENCE_INIT_FAILED"):
         WorkspaceStore(dsn="test-double", tenant_id=CID, require_persistence=False)
@@ -208,7 +209,16 @@ def test_configured_sql_requires_tenant():
 def test_memory_replays_original_version_after_later_changes():
     store = WorkspaceStore(dsn="")
     original = create_record(store)
-    store.update("order-drafts", original.record_id, 1, {"title": "Changed"}, "operator", CID, CID, "update")
+    store.update(
+        "order-drafts",
+        original.record_id,
+        1,
+        {"title": "Changed"},
+        "operator",
+        CID,
+        CID,
+        "update",
+    )
     assert create_record(store) == original
 
 
@@ -216,7 +226,9 @@ def test_memory_rejects_replay_for_another_resource():
     store = WorkspaceStore(dsn="")
     create_record(store)
     with pytest.raises(WorkspaceConflict, match="IDEMPOTENCY_KEY_REUSED"):
-        store.create("audit-notes", "Other", "DRAFT", {}, "operator", CID, CID, "create-1")
+        store.create(
+            "audit-notes", "Other", "DRAFT", {}, "operator", CID, CID, "create-1"
+        )
 
 
 class SqlCursor:
@@ -270,10 +282,12 @@ class SqlConnection:
 @pytest.fixture
 def sql_store(monkeypatch):
     connections = []
+
     def connect(self):
         connection = SqlConnection()
         connections.append(connection)
         return connection
+
     monkeypatch.setattr(WorkspaceStore, "_connect", connect)
     store = WorkspaceStore(dsn="test-double", tenant_id=CID)
     return store, connections
@@ -289,7 +303,16 @@ def test_sql_startup_only_validates_schema(sql_store):
 def test_sql_create_binds_exact_json_and_commits_record_and_event(sql_store):
     store, connections = sql_store
     amount = "12345678901234567890.000000000000000001"
-    record = store.create("order-drafts", "Exact", "DRAFT", {"amount": Decimal(amount)}, "operator", CID, CID, "key")
+    record = store.create(
+        "order-drafts",
+        "Exact",
+        "DRAFT",
+        {"amount": Decimal(amount)},
+        "operator",
+        CID,
+        CID,
+        "key",
+    )
     connection = connections[-1]
     writes = [(sql, values) for sql, values in connection.calls if "INSERT" in sql]
     assert len(writes) == 2
@@ -324,9 +347,18 @@ def test_sql_reads_are_tenant_scoped(sql_store):
 
 
 def row_for(record):
-    return (record.record_id, record.resource_type, record.title, record.status,
-            json.dumps(record.data), record.version, record.created_by, record.updated_by,
-            record.created_at, record.updated_at)
+    return (
+        record.record_id,
+        record.resource_type,
+        record.title,
+        record.status,
+        json.dumps(record.data),
+        record.version,
+        record.created_by,
+        record.updated_by,
+        record.created_at,
+        record.updated_at,
+    )
 
 
 @pytest.mark.parametrize("operation", ["update", "delete"])
@@ -389,6 +421,7 @@ def test_sql_lock_failure_is_not_retried_or_written(sql_store, monkeypatch):
         create_record(store)
     assert connection.rollbacks == 1
     assert not any("INSERT" in query for query, _ in connection.calls)
+
 
 def test_odbc_dsn_with_driver_still_exposes_sp_credentials():
     from workspace_store import _odbc_dsn

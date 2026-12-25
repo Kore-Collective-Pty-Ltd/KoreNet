@@ -124,7 +124,9 @@ def test_entra_modes_use_access_token_instead_of_driver_login(monkeypatch):
     )
     assert sp._entra and "authentication" not in sp._dsn.lower()
     assert "uid=" not in sp._dsn.lower() and "pwd=" not in sp._dsn.lower()
-    assert mssql_store._TOKEN_ATTR in mssql_store._entra_token_attrs(sp._client_id, sp._client_secret)
+    assert mssql_store._TOKEN_ATTR in mssql_store._entra_token_attrs(
+        sp._client_id, sp._client_secret
+    )
     assert issued[-1] == ("ClientSecretCredential", ("tenant", "app", "secret"))
 
     default = MssqlLearnerStore(

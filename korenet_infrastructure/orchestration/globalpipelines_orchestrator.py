@@ -72,19 +72,19 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import yaml
-
-from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
-    CycleResult,
-    SovereignStackUnifiedOrchestrator,
-    _correlation_id,
-    _now_iso,
-)
 from korenet_infrastructure.services.virtual_card_readiness_verification import (
     EmployeeHashBinding,
     LicensedProviderVirtualCardRecord,
     ReadinessVerificationPolicy,
     VirtualCardReadinessVerificationError,
     VirtualCardReadinessVerificationService,
+)
+
+from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
+    CycleResult,
+    SovereignStackUnifiedOrchestrator,
+    _correlation_id,
+    _now_iso,
 )
 
 logger = logging.getLogger(__name__)
@@ -436,14 +436,20 @@ def _require_evidenced_verification_claims(
         if not isinstance(record, dict) or key not in bound:
             raise RuntimeError("Pipeline Project cannot claim unverified readiness")
         domains = record.get("domains")
-        if not isinstance(domains, list) or set(domains) != bound[key] or len(domains) != len(bound[key]):
+        if (
+            not isinstance(domains, list)
+            or set(domains) != bound[key]
+            or len(domains) != len(bound[key])
+        ):
             raise RuntimeError(f"Pipeline Project evidence domain drift for {key}")
         receipt = record.get("receiptRef")
         approver = record.get("approvedBy")
         try:
             uuid.UUID(str(record.get("correlationId")))
         except ValueError as exc:
-            raise RuntimeError(f"Pipeline Project evidence correlationId invalid for {key}") from exc
+            raise RuntimeError(
+                f"Pipeline Project evidence correlationId invalid for {key}"
+            ) from exc
         if (
             not isinstance(receipt, str)
             or not receipt.startswith("config/")

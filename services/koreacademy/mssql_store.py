@@ -28,16 +28,28 @@ def _normalize_ado_to_odbc(dsn: str) -> str:
     if not dsn:
         return dsn
     out = dsn
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
-                 ";Authentication=ActiveDirectoryServicePrincipal;", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
-                 ";Authentication=ActiveDirectoryDefault;", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
+        ";Authentication=ActiveDirectoryServicePrincipal;",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
+        ";Authentication=ActiveDirectoryDefault;",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*User Id\s*=", ";UID=", out)
     out = re.sub(r"(?i)(?:^|;)\s*Password\s*=", ";PWD=", out)
-    out = re.sub(r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
-                 lambda m: f";Encrypt={'yes' if m.group(1).lower() == 'true' else 'no'};", out)
-    out = re.sub(r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
-                 lambda m: f";TrustServerCertificate={'yes' if m.group(1).lower() == 'true' else 'no'};", out)
+    out = re.sub(
+        r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
+        lambda m: f";Encrypt={'yes' if m.group(1).lower() == 'true' else 'no'};",
+        out,
+    )
+    out = re.sub(
+        r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
+        lambda m: f";TrustServerCertificate={'yes' if m.group(1).lower() == 'true' else 'no'};",
+        out,
+    )
     out = re.sub(r"(?i)(?:^|;)\s*Server\s*=\s*tcp:", ";Server=", out)
     if not re.search(r"(?i)(?:^|;)\s*Driver\s*=", out):
         out = "Driver={ODBC Driver 18 for SQL Server};" + out.lstrip(";")
@@ -62,21 +74,36 @@ def _token_login(odbc_dsn: str) -> tuple:
     when UID/PWD are present, otherwise DefaultAzureCredential.
     """
     parts = [part for part in odbc_dsn.split(";") if part.strip()]
-    options = {part.split("=", 1)[0].strip().lower(): part.split("=", 1)[-1].strip() for part in parts}
+    options = {
+        part.split("=", 1)[0].strip().lower(): part.split("=", 1)[-1].strip()
+        for part in parts
+    }
     auth = options.get("authentication", "").replace(" ", "").lower()
-    if not (auth.startswith("activedirectory") or (_needs_entra_token(odbc_dsn) and "uid" not in options)):
+    if not (
+        auth.startswith("activedirectory")
+        or (_needs_entra_token(odbc_dsn) and "uid" not in options)
+    ):
         return odbc_dsn, False, None, None
-    kept = [part for part in parts
-            if part.split("=", 1)[0].strip().lower() not in {"authentication", "uid", "pwd"}]
-    return ";".join(kept) + ";", True, options.get("uid") or None, options.get("pwd") or None
+    kept = [
+        part
+        for part in parts
+        if part.split("=", 1)[0].strip().lower() not in {"authentication", "uid", "pwd"}
+    ]
+    return (
+        ";".join(kept) + ";",
+        True,
+        options.get("uid") or None,
+        options.get("pwd") or None,
+    )
 
 
 _TOKEN_CACHE: Dict[str, Any] = {}
 _TOKEN_LOCK = threading.Lock()
 
 
-def _entra_token_attrs(client_id: Optional[str] = None,
-                       client_secret: Optional[str] = None) -> Dict[int, bytes]:
+def _entra_token_attrs(
+    client_id: Optional[str] = None, client_secret: Optional[str] = None
+) -> Dict[int, bytes]:
     cache_key = client_id or "default"
     with _TOKEN_LOCK:
         cached = _TOKEN_CACHE.get(cache_key)
@@ -120,7 +147,9 @@ class MssqlLearnerStore(LearnerStore):
             timeout = 2 if operation == "health" else 10
             kwargs: Dict[str, Any] = {"timeout": timeout, "autocommit": False}
             if self._entra:
-                kwargs["attrs_before"] = _entra_token_attrs(self._client_id, self._client_secret)
+                kwargs["attrs_before"] = _entra_token_attrs(
+                    self._client_id, self._client_secret
+                )
             with closing(pyodbc.connect(self._dsn, **kwargs)) as connection:
                 connection.timeout = timeout
                 with connection:

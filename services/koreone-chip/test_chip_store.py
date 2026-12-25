@@ -13,10 +13,14 @@ from chip_store import ConcurrencyError, EventStore, _decode_event, normalize_ds
 
 
 def test_event_roundtrip_preserves_identity_and_time():
-    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
+    chip, event = Chip.provision(
+        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
+    )
     restored = _decode_event(json.dumps(event.envelope()))
     assert restored == event
-    assert Chip.rehydrate(chip.aggregate_id, [restored]).aggregate_id == chip.aggregate_id
+    assert (
+        Chip.rehydrate(chip.aggregate_id, [restored]).aggregate_id == chip.aggregate_id
+    )
 
 
 def test_memory_identity_mismatch_and_stale_version(monkeypatch):
@@ -24,7 +28,9 @@ def test_memory_identity_mismatch_and_stale_version(monkeypatch):
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
     store = EventStore()
-    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
+    chip, event = Chip.provision(
+        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
+    )
     with pytest.raises(ChipError):
         store.append("OTHER", 0, [event])
     store.append(chip.aggregate_id, 0, [event])
@@ -78,10 +84,18 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
         def close(self):
             state["closed"] += 1
 
-    monkeypatch.setitem(sys.modules, "pyodbc", SimpleNamespace(connect=lambda *args, **kwargs: Connection()))
-    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture")
+    monkeypatch.setitem(
+        sys.modules,
+        "pyodbc",
+        SimpleNamespace(connect=lambda *args, **kwargs: Connection()),
+    )
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture"
+    )
     store = EventStore()
-    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
+    chip, event = Chip.provision(
+        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
+    )
     store.append(chip.aggregate_id, 0, [event])
     assert EventStore().load(chip.aggregate_id) == [event]
     with pytest.raises(ConcurrencyError):
@@ -99,18 +113,27 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
     assert insert[5] == event.occurred_at.isoformat()
 
 
-
 def test_sql_connection_contract():
     assert "pwd={semi;brace}}value}" in normalize_dsn(
-        "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}")
-    dotnet = normalize_dsn("Server=offline;Database=fixture;"
-                           "Authentication=Active Directory Service Principal;User Id=app;Password=x")
+        "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}"
+    )
+    dotnet = normalize_dsn(
+        "Server=offline;Database=fixture;"
+        "Authentication=Active Directory Service Principal;User Id=app;Password=x"
+    )
     assert "authentication=ActiveDirectoryServicePrincipal" in dotnet
-    assert dotnet.startswith("server=offline;") and "driver={ODBC Driver 18 for SQL Server}" in dotnet
-    for value in ("postgresql://offline/fixture", "Host=offline;Database=fixture",
-                  "Server=offline", "Server=offline;Database=fixture;Encrypt=no",
-                  "Server=offline;Database=fixture;TrustServerCertificate=yes",
-                  "Server=offline;Database=fixture;Server=other"):
+    assert (
+        dotnet.startswith("server=offline;")
+        and "driver={ODBC Driver 18 for SQL Server}" in dotnet
+    )
+    for value in (
+        "postgresql://offline/fixture",
+        "Host=offline;Database=fixture",
+        "Server=offline",
+        "Server=offline;Database=fixture;Encrypt=no",
+        "Server=offline;Database=fixture;TrustServerCertificate=yes",
+        "Server=offline;Database=fixture;Server=other",
+    ):
         with pytest.raises(ValueError):
             normalize_dsn(value)
 
@@ -134,22 +157,34 @@ def test_entra_logins_use_access_token_not_driver_auth(monkeypatch):
     class DefaultAzureCredential(Credential):
         pass
 
-    monkeypatch.setitem(sys.modules, "azure.identity", SimpleNamespace(
-        ClientSecretCredential=ClientSecretCredential, DefaultAzureCredential=DefaultAzureCredential))
+    monkeypatch.setitem(
+        sys.modules,
+        "azure.identity",
+        SimpleNamespace(
+            ClientSecretCredential=ClientSecretCredential,
+            DefaultAzureCredential=DefaultAzureCredential,
+        ),
+    )
     monkeypatch.setattr(chip_store, "_TOKEN_CACHE", {})
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
 
-    dsn, kwargs = chip_store.connect_args(normalize_dsn(
-        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;Database=fixture;"
-        "Authentication=Active Directory Service Principal;User Id=app;Password={p;w}}d}"))
+    dsn, kwargs = chip_store.connect_args(
+        normalize_dsn(
+            "Driver={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;Database=fixture;"
+            "Authentication=Active Directory Service Principal;User Id=app;Password={p;w}}d}"
+        )
+    )
     assert "authentication" not in dsn and "uid=" not in dsn and "pwd=" not in dsn
     assert issued == [("ClientSecretCredential", ("tenant", "app", "p;w}d"))]
     token = "tok".encode("utf-16-le")
     assert kwargs["attrs_before"] == {1256: len(token).to_bytes(4, "little") + token}
 
-    dsn, kwargs = chip_store.connect_args(normalize_dsn(
-        "Server=tcp:db.database.windows.net,1433;Database=fixture"))
+    dsn, kwargs = chip_store.connect_args(
+        normalize_dsn("Server=tcp:db.database.windows.net,1433;Database=fixture")
+    )
     assert issued[-1][0] == "DefaultAzureCredential" and 1256 in kwargs["attrs_before"]
 
-    dsn, kwargs = chip_store.connect_args(normalize_dsn("Server=offline;Database=fixture;UID=u;PWD=p"))
+    dsn, kwargs = chip_store.connect_args(
+        normalize_dsn("Server=offline;Database=fixture;UID=u;PWD=p")
+    )
     assert "attrs_before" not in kwargs and "pwd=p" in dsn

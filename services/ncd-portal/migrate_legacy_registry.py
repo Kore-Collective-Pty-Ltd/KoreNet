@@ -135,8 +135,14 @@ def run(
     if confirmation != CONFIRMATION_PHRASE:
         raise PermissionError(f"Exact confirmation required: {CONFIRMATION_PHRASE}")
     if outbox_enabled():
-        raise RuntimeError("Refusing legacy migration while the NCD event outbox is enabled")
-    report.update(apply_migration(store, plan["migratable"], actor=actor, correlation_id=correlation_id))
+        raise RuntimeError(
+            "Refusing legacy migration while the NCD event outbox is enabled"
+        )
+    report.update(
+        apply_migration(
+            store, plan["migratable"], actor=actor, correlation_id=correlation_id
+        )
+    )
     report["liveCountAfter"] = len(store.load_registry())
     return report
 

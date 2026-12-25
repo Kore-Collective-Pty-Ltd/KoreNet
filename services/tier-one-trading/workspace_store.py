@@ -104,8 +104,13 @@ def _odbc_dsn(dsn: str) -> str:
             server = f"{server},{port or '1433'}"
         pairs["server"] = f"tcp:{server}"
     pairs.pop("port", None)
-    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
-                     ("password", "pwd"), ("initial catalog", "database")):
+    for src, dst in (
+        ("user id", "uid"),
+        ("username", "uid"),
+        ("user", "uid"),
+        ("password", "pwd"),
+        ("initial catalog", "database"),
+    ):
         if src in pairs and dst not in pairs:
             pairs[dst] = pairs.pop(src)
     auth = pairs.get("authentication", "").lower().replace(" ", "")
@@ -135,7 +140,10 @@ def _entra_token_attrs(uid: str | None, pwd: str | None) -> dict[int, bytes]:
     DefaultAzureCredential (Workload Identity in-cluster).
     """
     with _ENTRA_LOCK:
-        if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
+        if (
+            _ENTRA_TOKEN["token"] is None
+            or time.time() > _ENTRA_TOKEN["expires_on"] - 300
+        ):
             if uid and pwd:
                 from azure.identity import ClientSecretCredential
 
@@ -155,14 +163,20 @@ def _entra_token_attrs(uid: str | None, pwd: str | None) -> dict[int, bytes]:
             _ENTRA_TOKEN["expires_on"] = access.expires_on
         token = _ENTRA_TOKEN["token"]
     exptoken = b"".join(bytes([b, 0]) for b in token.encode())
-    return {_SQL_ACCESS_TOKEN_ATTR: struct.pack(f"<i{len(exptoken)}s", len(exptoken), exptoken)}
+    return {
+        _SQL_ACCESS_TOKEN_ATTR: struct.pack(
+            f"<i{len(exptoken)}s", len(exptoken), exptoken
+        )
+    }
 
 
 def _validate_payload(payload: object) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise WorkspaceError("WORKSPACE_DATA_INVALID")
     try:
-        encoded = json.dumps(payload, separators=(",", ":"), default=str, allow_nan=False).encode()
+        encoded = json.dumps(
+            payload, separators=(",", ":"), default=str, allow_nan=False
+        ).encode()
     except (TypeError, ValueError) as error:
         raise WorkspaceError("WORKSPACE_DATA_INVALID") from error
     if len(encoded) > MAX_PAYLOAD_BYTES:
@@ -189,7 +203,10 @@ class WorkspaceRecord:
 
 class WorkspaceStore:
     def __init__(
-        self, dsn: str | None = None, *, require_persistence: bool | None = None,
+        self,
+        dsn: str | None = None,
+        *,
+        require_persistence: bool | None = None,
         tenant_id: str | None = None,
     ):
         self._dsn = (
@@ -350,7 +367,9 @@ class WorkspaceStore:
                 event_context,
             )
         with self._lock:
-            replay = self._replay_memory(idempotency_key, operation, resource_type, record_id)
+            replay = self._replay_memory(
+                idempotency_key, operation, resource_type, record_id
+            )
             if replay:
                 return replay
             current = self.get(resource_type, record_id)
@@ -437,7 +456,9 @@ class WorkspaceStore:
                 idempotency_key,
             )
         with self._lock:
-            replay = self._replay_memory(idempotency_key, "deleted", resource_type, record_id)
+            replay = self._replay_memory(
+                idempotency_key, "deleted", resource_type, record_id
+            )
             if replay:
                 return replay
             current = self.get(resource_type, record_id)
@@ -515,22 +536,31 @@ class WorkspaceStore:
         self._idempotency[idempotency_key] = event
 
     def _replay_memory(
-        self, idempotency_key: str, operation: str, resource_type: str,
+        self,
+        idempotency_key: str,
+        operation: str,
+        resource_type: str,
         record_id: str | None = None,
     ) -> WorkspaceRecord | None:
         self._validate_key(idempotency_key)
         existing = self._idempotency.get(idempotency_key)
         if existing is None:
             return None
-        if (existing["eventType"] != f"tier_one.workspace.{operation}"
-                or existing["resourceType"] != resource_type
-                or (record_id is not None and existing["recordId"] != record_id)):
+        if (
+            existing["eventType"] != f"tier_one.workspace.{operation}"
+            or existing["resourceType"] != resource_type
+            or (record_id is not None and existing["recordId"] != record_id)
+        ):
             raise WorkspaceConflict("IDEMPOTENCY_KEY_REUSED")
         return WorkspaceRecord(**copy.deepcopy(existing["record"]))
 
     @staticmethod
     def _validate_key(key: str) -> None:
-        if not isinstance(key, str) or not key.strip() or len(key.encode("utf-16-le")) > 400:
+        if (
+            not isinstance(key, str)
+            or not key.strip()
+            or len(key.encode("utf-16-le")) > 400
+        ):
             raise WorkspaceError("IDEMPOTENCY_KEY_INVALID")
 
     def _connect(self):
@@ -552,7 +582,9 @@ class WorkspaceStore:
         pwd = pairs.pop("pwd", None)
         dsn = ";".join(f"{k}={v}" for k, v in pairs.items())
         return pyodbc.connect(
-            dsn, timeout=10, autocommit=False,
+            dsn,
+            timeout=10,
+            autocommit=False,
             attrs_before=_entra_token_attrs(uid, pwd),
         )
 
@@ -574,12 +606,20 @@ class WorkspaceStore:
             raise WorkspaceError("WORKSPACE_PERSISTENCE_FAILED") from error
 
     def _lock_sqlserver(self, connection: Any, kind: str, value: str) -> None:
-        resource = "tier-one:" + self._tenant_id + ":" + kind + ":" + hashlib.sha256(value.encode()).hexdigest()
+        resource = (
+            "tier-one:"
+            + self._tenant_id
+            + ":"
+            + kind
+            + ":"
+            + hashlib.sha256(value.encode()).hexdigest()
+        )
         result = connection.execute(
             """DECLARE @result int;
                EXEC @result = sys.sp_getapplock @Resource=?, @LockMode='Exclusive',
                     @LockOwner='Transaction', @LockTimeout=10000;
-               SELECT @result""", (resource,),
+               SELECT @result""",
+            (resource,),
         ).fetchone()
         if result is None or result[0] < 0:
             raise WorkspaceConflict("WORKSPACE_LOCK_UNAVAILABLE")
@@ -600,7 +640,11 @@ class WorkspaceStore:
         )
 
     def _idempotent_sqlserver(
-        self, connection: Any, key: str, operation: str, resource_type: str,
+        self,
+        connection: Any,
+        key: str,
+        operation: str,
+        resource_type: str,
         record_id: str | None = None,
     ) -> WorkspaceRecord | None:
         self._validate_key(key)
@@ -612,10 +656,12 @@ class WorkspaceStore:
         if row is None:
             return None
         event = json.loads(row[1])
-        if (row[0] != f"tier_one.workspace.{operation}"
+        if (
+            row[0] != f"tier_one.workspace.{operation}"
             or event["tenantId"] != self._tenant_id
             or event["resourceType"] != resource_type
-            or (record_id is not None and event["recordId"] != record_id)):
+            or (record_id is not None and event["recordId"] != record_id)
+        ):
             raise WorkspaceConflict("IDEMPOTENCY_KEY_REUSED")
         return WorkspaceRecord(**event["record"])
 
@@ -626,7 +672,7 @@ class WorkspaceStore:
                     actor, idempotency_key, occurred_at, payload)
                     VALUES (?,?,?,?,?,?,?,?,?,CAST(? AS datetimeoffset(7)),?)""",
             (
-                     self._tenant_id,
+                self._tenant_id,
                 event["eventId"],
                 event["recordId"],
                 event["version"],
@@ -652,7 +698,9 @@ class WorkspaceStore:
         key: str,
     ) -> WorkspaceRecord:
         with self._transaction() as connection:
-            replay = self._idempotent_sqlserver(connection, key, "created", resource_type)
+            replay = self._idempotent_sqlserver(
+                connection, key, "created", resource_type
+            )
             if replay:
                 return replay
             now = _utcnow()
@@ -674,7 +722,7 @@ class WorkspaceStore:
                         updated_by, created_at, updated_at)
                          VALUES (?,?,?,?,?,?,?,?,?,CAST(? AS datetimeoffset(7)),CAST(? AS datetimeoffset(7)))""",
                 (
-                          self._tenant_id,
+                    self._tenant_id,
                     record.record_id,
                     resource_type,
                     title,
@@ -702,7 +750,7 @@ class WorkspaceStore:
                           created_by, updated_by, CONVERT(varchar(40), created_at, 127), CONVERT(varchar(40), updated_at, 127)
                    FROM tier_one.workspace_records
                          WHERE tenant_id = ? AND resource_type = ? AND deleted_at IS NULL ORDER BY updated_at DESC, record_id""",
-                     (self._tenant_id, resource_type),
+                (self._tenant_id, resource_type),
             ).fetchall()
         return [self._record_from_row(row) for row in rows]
 
@@ -719,7 +767,7 @@ class WorkspaceStore:
                       created_by, updated_by, CONVERT(varchar(40), created_at, 127), CONVERT(varchar(40), updated_at, 127)
                FROM tier_one.workspace_records
                     WHERE tenant_id = ? AND record_id = ? AND resource_type = ? AND deleted_at IS NULL""",
-                (self._tenant_id, record_id, resource_type),
+            (self._tenant_id, record_id, resource_type),
         ).fetchone()
 
     def _update_sqlserver(
@@ -736,7 +784,9 @@ class WorkspaceStore:
         event_context: dict[str, Any] | None,
     ) -> WorkspaceRecord:
         with self._transaction() as connection:
-            replay = self._idempotent_sqlserver(connection, key, operation, resource_type, record_id)
+            replay = self._idempotent_sqlserver(
+                connection, key, operation, resource_type, record_id
+            )
             if replay:
                 return replay
             self._lock_sqlserver(connection, "record", record_id)
@@ -765,7 +815,7 @@ class WorkspaceStore:
                 now.isoformat(),
             )
             changed = connection.execute(
-                  """UPDATE tier_one.workspace_records SET title=?, status=?, data=?,
+                """UPDATE tier_one.workspace_records SET title=?, status=?, data=?,
                          version=?, updated_by=?, updated_at=CAST(? AS datetimeoffset(7))
                      WHERE tenant_id=? AND record_id=? AND resource_type=? AND version=? AND deleted_at IS NULL""",
                 (
@@ -808,7 +858,9 @@ class WorkspaceStore:
         key: str,
     ) -> WorkspaceRecord:
         with self._transaction() as connection:
-            replay = self._idempotent_sqlserver(connection, key, "deleted", resource_type, record_id)
+            replay = self._idempotent_sqlserver(
+                connection, key, "deleted", resource_type, record_id
+            )
             if replay:
                 return replay
             self._lock_sqlserver(connection, "record", record_id)
@@ -832,7 +884,7 @@ class WorkspaceStore:
                 now.isoformat(),
             )
             changed = connection.execute(
-                  """UPDATE tier_one.workspace_records SET status='ARCHIVED', version=?,
+                """UPDATE tier_one.workspace_records SET status='ARCHIVED', version=?,
                          updated_by=?, updated_at=CAST(? AS datetimeoffset(7)), deleted_at=CAST(? AS datetimeoffset(7))
                      WHERE tenant_id=? AND record_id=? AND resource_type=? AND version=? AND deleted_at IS NULL""",
                 (
