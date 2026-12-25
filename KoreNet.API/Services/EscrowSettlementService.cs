@@ -1454,15 +1454,45 @@ namespace KoreNet.API.Services
             var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
             if (slug.Length == 0)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary bank is unknown — the bank side cannot be routed");
-            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
-                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
-                ?? "https://gateway.korenet.cloud").TrimEnd('/');
             var connectorId = _configuration[$"Escrow:BankLeg:Connectors:{slug}"]
                 ?? _configuration["Escrow:BankLeg:ConnectorId"]
                 ?? slug;
             var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
             if (beneficiaryAccount.Length == 0)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary account number is missing");
+            if (AtomicH2HEnabledFor(slug))
+            {
+                // H2H-only payment leg: the pain.001 IS the bank post. No
+                // connector-ledger write happens for H2H-routed banks — a
+                // refused transmission leaves nothing posted anywhere.
+                var h2hOnly = await DispatchAtomicH2HAsync(settlement, settlement.EscrowId, ct);
+                if (h2hOnly is null || !h2hOnly.Success)
+                    throw new InvalidOperationException(
+                        $"Atomic bank leg refused for '{settlement.EscrowId}': H2H pain.001 to '{slug}' was not accepted by the bank"
+                        + $" ({h2hOnly?.Error ?? "no response"}) — nothing was posted");
+                var h2hEvidence = new AtomicBankLegEvidence
+                {
+                    ConnectorId = connectorId,
+                    Channel = $"STANDARD_BANK_H2H:{slug}",
+                    PostingId = h2hOnly.StandardBankPaymentId ?? settlement.EscrowId,
+                    TransactionId = settlement.EscrowId,
+                    MemberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct),
+                    H2H = new { h2hOnly.StandardBankPaymentId, h2hOnly.Transmitted, h2hOnly.Channel, uetr = h2hOnly.Uetr }
+                };
+                await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
+                {
+                    escrowId = settlement.EscrowId,
+                    uetr = settlement.Uetr,
+                    channel = h2hEvidence.Channel,
+                    standardBankPaymentId = h2hOnly.StandardBankPaymentId,
+                    memberNode = h2hEvidence.MemberNode,
+                    postedAt = DateTime.UtcNow
+                });
+                return h2hEvidence;
+            }
+            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                ?? "https://gateway.korenet.cloud").TrimEnd('/');
             var lickKey = ResolveConnectorLickKey();
             if (lickKey is null)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': no connector LICK key configured — bank-side posting cannot be signed");
@@ -1498,26 +1528,6 @@ namespace KoreNet.API.Services
             }
             var memberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct);
             object? h2h = null;
-            if (AtomicH2HEnabledFor(slug))
-            {
-                var h2hResult = await DispatchAtomicH2HAsync(settlement, transactionId, ct);
-                if (h2hResult is null || !h2hResult.Success)
-                {
-                    var reversal = await TryAtomicBankLegReversalAsync(settlement,
-                        new AtomicBankLegEvidence
-                        {
-                            ConnectorId = connectorId,
-                            Channel = $"CORE_BANKING:{connectorId}",
-                            PostingId = postingId ?? transactionId,
-                            TransactionId = transactionId
-                        }, ct);
-                    throw new InvalidOperationException(
-                        $"Atomic bank leg refused for '{settlement.EscrowId}': H2H pain.001 to '{slug}' was not accepted by the bank"
-                        + $" ({h2hResult?.Error ?? "no response"}) — bank-side posting reversal"
-                        + $" {(reversal?.Reversed == true ? "POSTED" : "FAILED/UNAVAILABLE")}");
-                }
-                h2h = new { h2hResult.StandardBankPaymentId, h2hResult.Transmitted, h2hResult.Channel, uetr = h2hResult.Uetr };
-            }
             var evidence = new AtomicBankLegEvidence
             {
                 ConnectorId = connectorId,
