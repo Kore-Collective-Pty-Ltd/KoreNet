@@ -2,20 +2,25 @@
 
 This profile is deliberately narrower and stronger than the synthetic
 Omega Ultra fleet orchestration path: it performs no deployment, no financial
-execution, and no mutation.  It verifies the OmegaSupreme/Totality and
+execution, and no production mutation. It verifies the OmegaSupreme/Totality and
 Sentinel contracts that are actually present in the repository, executes five
 independent verification lanes in parallel, and emits LICK-signed evidence.
 
-A successful non-live run means STATIC_CONTRACT_VERIFIED only.  Runtime
-readiness is claimed only when the operator explicitly enables live health
-probes, and even then health is reported as a readiness signal — never as
-end-to-end settlement or bank-evidence finality.
+A successful non-live behavioral run means BEHAVIORAL_CONTRACT_VERIFIED:
+the implementation compiled, its non-zero xUnit suites passed with zero skips,
+and the Sentinel deployment chart rendered. Runtime readiness is claimed only
+when the operator explicitly enables live health probes, and even then health
+is reported as a readiness signal — never as end-to-end settlement or
+bank-evidence finality.
 """
 
 from __future__ import annotations
 
 import concurrent.futures
 import os
+import re
+import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -35,7 +40,7 @@ from korenet_infrastructure.sovereign._evidence import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 PROFILE_NAME = "OMEGA111_SENTINEL_SUPREME"
-PROFILE_VERSION = "1.0.0"
+PROFILE_VERSION = "1.1.0"
 PROFILE_PARALLEL_WIDTH = 5
 
 PASS = "PASS"
@@ -50,7 +55,10 @@ class Omega111SentinelSupremeConfig:
     parallel: int = PROFILE_PARALLEL_WIDTH
     repeat: int = 1
     live_probes: bool = False
+    behavioral_verification: bool = True
     probe_timeout_seconds: float = 5.0
+    dotnet_test_timeout_seconds: float = 300.0
+    helm_timeout_seconds: float = 120.0
     sentinel_base_url: Optional[str] = None
     ledger_finality_base_url: Optional[str] = None
     evidence_dir: Optional[Path] = None
@@ -67,6 +75,10 @@ class Omega111SentinelSupremeConfig:
             raise ValueError("repeat must be at least 1")
         if self.probe_timeout_seconds <= 0:
             raise ValueError("probe_timeout_seconds must be positive")
+        if self.dotnet_test_timeout_seconds <= 0:
+            raise ValueError("dotnet_test_timeout_seconds must be positive")
+        if self.helm_timeout_seconds <= 0:
+            raise ValueError("helm_timeout_seconds must be positive")
         self.repo_root = Path(self.repo_root)
         if self.evidence_dir is not None:
             self.evidence_dir = Path(self.evidence_dir)
@@ -125,7 +137,7 @@ def sign_evidence(report: Dict[str, Any]) -> Dict[str, str]:
 class Omega111SentinelSupremeOrchestrator:
     """Five-lane evidence verification profile for OmegaSupreme + Sentinel.
 
-    The five lanes are independent and intentionally read-only:
+    The five lanes are independent and operationally read-only:
 
     1. OmegaSupreme/Totality capability and independence contract
     2. Sentinel evidence-ingestion/state-transition contract
@@ -144,6 +156,7 @@ class Omega111SentinelSupremeOrchestrator:
 
     def __init__(self, config: Optional[Omega111SentinelSupremeConfig] = None) -> None:
         self.config = config or Omega111SentinelSupremeConfig()
+        self._dotnet_build_lock = threading.Lock()
         self.execution_id = (
             f"OMEGA111-SENTINEL-SUPREME-"
             f"{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-"
@@ -184,11 +197,12 @@ class Omega111SentinelSupremeOrchestrator:
         finished = _utc_now()
         verification_level = "FAILED"
         if success:
-            verification_level = (
-                "LIVE_CONTRACT_VERIFIED"
-                if self.config.live_probes
-                else "STATIC_CONTRACT_VERIFIED"
-            )
+            if self.config.live_probes and self.config.behavioral_verification:
+                verification_level = "LIVE_CONTRACT_VERIFIED"
+            elif self.config.behavioral_verification:
+                verification_level = "BEHAVIORAL_CONTRACT_VERIFIED"
+            else:
+                verification_level = "STATIC_CONTRACT_VERIFIED"
 
         report: Dict[str, Any] = {
             "profile": PROFILE_NAME,
@@ -199,6 +213,7 @@ class Omega111SentinelSupremeOrchestrator:
             "verification_level": verification_level,
             "parallel": self.config.parallel,
             "profile_parallel_width": PROFILE_PARALLEL_WIDTH,
+            "behavioral_verification": self.config.behavioral_verification,
             "repeat": self.config.repeat,
             "cycles_completed": len(cycles),
             "cycles_requested": self.config.repeat,
@@ -207,6 +222,7 @@ class Omega111SentinelSupremeOrchestrator:
             "duration_seconds": time.time() - t0,
             "repo_root": str(self.config.repo_root),
             "mutation_performed": False,
+            "local_build_outputs_written": self.config.behavioral_verification,
             "financial_execution_performed": False,
             "deployment_performed": False,
             "cycles": cycles,
@@ -228,10 +244,18 @@ class Omega111SentinelSupremeOrchestrator:
 
     def _limitations(self) -> List[str]:
         limitations = [
-            "This profile is read-only: it performs no settlement, ledger mutation, deployment, or financial execution.",
+            "This profile is operationally read-only: it performs no settlement, ledger mutation, deployment, or financial execution; behavioral verification may write local compiler/test build outputs.",
             "Static contract verification does not prove production runtime readiness, database state, bank acknowledgement, or settlement finality.",
             "Sentinel Tier-5 regulatory readiness remains human-gated; this profile verifies the gate contract but does not approve or trigger it.",
         ]
+        if self.config.behavioral_verification:
+            limitations.append(
+                "Compile and test evidence proves repository implementation behavior only; it does not by itself prove deployed production versions match this commit."
+            )
+        else:
+            limitations.append(
+                "Behavioral compile/test verification was disabled; hollow or non-compiling implementations cannot be excluded by this run."
+            )
         if self.config.live_probes:
             limitations.append(
                 "Live health probes are readiness signals only, not end-to-end transaction, ledger-finality, or bank-evidence proof."
@@ -336,6 +360,396 @@ class Omega111SentinelSupremeOrchestrator:
             detail=f"{len(markers)} required marker(s) present",
         )
 
+    def _no_forbidden_markers(
+        self,
+        check_id: str,
+        description: str,
+        relative_paths: Sequence[str],
+        forbidden_markers: Sequence[str],
+    ) -> CheckResult:
+        files: List[Path] = []
+        missing: List[str] = []
+        evidence_refs: List[str] = []
+        for relative_path in relative_paths:
+            path = self.config.repo_root / Path(relative_path)
+            evidence_refs.append(relative_path)
+            if path.is_dir():
+                files.extend(
+                    sorted(
+                        candidate
+                        for candidate in path.rglob("*.cs")
+                        if not {"bin", "obj"}.intersection(candidate.parts)
+                    )
+                )
+            elif path.is_file():
+                files.append(path)
+            else:
+                missing.append(relative_path)
+
+        if missing:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=evidence_refs,
+                detail="required source path(s) missing: " + ", ".join(missing),
+            )
+
+        violations: List[str] = []
+        for path in files:
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError as exc:
+                violations.append(f"{path}: unreadable: {exc}")
+                continue
+            for marker in forbidden_markers:
+                index = text.find(marker)
+                if index >= 0:
+                    line = text[:index].count("\n") + 1
+                    relative = path.relative_to(self.config.repo_root).as_posix()
+                    violations.append(f"{relative}:{line}: {marker}")
+
+        if violations:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=evidence_refs,
+                detail="forbidden hollow/stub marker(s): " + "; ".join(violations[:8]),
+            )
+
+        return CheckResult(
+            check_id=check_id,
+            description=description,
+            status=PASS,
+            evidence_refs=evidence_refs,
+            detail=f"{len(files)} source file(s) contain no forbidden hollow/stub markers",
+        )
+
+    def _run_command(
+        self, command: Sequence[str], timeout_seconds: float
+    ) -> Dict[str, Any]:
+        try:
+            completed = subprocess.run(
+                list(command),
+                cwd=self.config.repo_root,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+                check=False,
+            )
+            return {
+                "exit_code": completed.returncode,
+                "output": (completed.stdout or "") + "\n" + (completed.stderr or ""),
+            }
+        except FileNotFoundError as exc:
+            return {"error": f"required executable missing: {exc.filename}"}
+        except subprocess.TimeoutExpired as exc:
+            output = ""
+            for part in (exc.stdout, exc.stderr):
+                if isinstance(part, bytes):
+                    output += part.decode("utf-8", errors="replace") + "\n"
+                elif isinstance(part, str):
+                    output += part + "\n"
+            return {
+                "error": f"command timed out after {timeout_seconds} seconds",
+                "output": output,
+            }
+        except OSError as exc:
+            return {"error": f"command could not start: {exc}"}
+
+    @staticmethod
+    def _output_tail(output: str, max_chars: int = 700) -> str:
+        compact = " ".join(output.split())
+        if len(compact) <= max_chars:
+            return compact
+        return "..." + compact[-max_chars:]
+
+    @staticmethod
+    def _dotnet_test_summary_error(output: str) -> Optional[str]:
+        match = re.search(
+            r"Passed!\s+-\s+Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*"
+            r"Skipped:\s*(\d+),\s*Total:\s*(\d+)",
+            output,
+        )
+        if match is None:
+            return "dotnet test did not emit a passing xUnit summary; compile/test proof is absent"
+        failed, passed, skipped, total = (int(group) for group in match.groups())
+        if failed != 0:
+            return f"dotnet test reported {failed} failed test(s)"
+        if total == 0 or passed == 0:
+            return "dotnet test executed zero tests; hollow test proof rejected"
+        if skipped != 0:
+            return f"dotnet test reported {skipped} skipped test(s); incomplete proof rejected"
+        if passed + skipped != total:
+            return "dotnet test summary counts are inconsistent"
+        return None
+
+    def _command_check(
+        self,
+        check_id: str,
+        description: str,
+        command: Sequence[str],
+        timeout_seconds: float,
+        evidence_refs: Sequence[str],
+        output_markers: Sequence[str] = (),
+        output_validator: Optional[Callable[[str], Optional[str]]] = None,
+        success_detail: Optional[Callable[[str], str]] = None,
+    ) -> CheckResult:
+        result = self._run_command(command, timeout_seconds)
+        output = result.get("output") or ""
+        refs = list(evidence_refs) + [" ".join(command)]
+        if "error" in result:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=result["error"] + self._command_output_suffix(output),
+            )
+        if result.get("exit_code") != 0:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=(
+                    f"command exited {result.get('exit_code')}"
+                    + self._command_output_suffix(output)
+                ),
+            )
+
+        missing = [marker for marker in output_markers if marker not in output]
+        if missing:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=(
+                    "required command output marker(s) missing: "
+                    + ", ".join(missing)
+                    + self._command_output_suffix(output)
+                ),
+            )
+
+        validation_error = output_validator(output) if output_validator else None
+        if validation_error:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=validation_error + self._command_output_suffix(output),
+            )
+
+        return CheckResult(
+            check_id=check_id,
+            description=description,
+            status=PASS,
+            evidence_refs=refs,
+            detail=(
+                success_detail(output)
+                if success_detail
+                else "command exited 0 and satisfied its output evidence contract"
+            ),
+        )
+
+    def _command_sequence_check(
+        self,
+        check_id: str,
+        description: str,
+        commands: Sequence[Sequence[str]],
+        timeout_seconds: float,
+        evidence_refs: Sequence[str],
+        output_markers: Sequence[str] = (),
+        output_validator: Optional[Callable[[str], Optional[str]]] = None,
+        success_detail: Optional[Callable[[str], str]] = None,
+    ) -> CheckResult:
+        refs = list(evidence_refs) + [" && ".join(" ".join(cmd) for cmd in commands)]
+        final_output = ""
+        for index, command in enumerate(commands, start=1):
+            if list(command[:2]) in (["dotnet", "restore"], ["dotnet", "build"]):
+                with self._dotnet_build_lock:
+                    result = self._run_command(command, timeout_seconds)
+            else:
+                result = self._run_command(command, timeout_seconds)
+            output = result.get("output") or ""
+            final_output = output
+            if "error" in result:
+                return CheckResult(
+                    check_id=check_id,
+                    description=description,
+                    status=FAIL,
+                    evidence_refs=refs,
+                    detail=(
+                        f"command {index}/{len(commands)} failed to start or complete: "
+                        + result["error"]
+                        + self._command_output_suffix(output)
+                    ),
+                )
+            if result.get("exit_code") != 0:
+                return CheckResult(
+                    check_id=check_id,
+                    description=description,
+                    status=FAIL,
+                    evidence_refs=refs,
+                    detail=(
+                        f"command {index}/{len(commands)} exited {result.get('exit_code')}"
+                        + self._command_output_suffix(output)
+                    ),
+                )
+
+        missing = [marker for marker in output_markers if marker not in final_output]
+        if missing:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=(
+                    "required final command output marker(s) missing: "
+                    + ", ".join(missing)
+                    + self._command_output_suffix(final_output)
+                ),
+            )
+
+        validation_error = output_validator(final_output) if output_validator else None
+        if validation_error:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=FAIL,
+                evidence_refs=refs,
+                detail=validation_error + self._command_output_suffix(final_output),
+            )
+
+        return CheckResult(
+            check_id=check_id,
+            description=description,
+            status=PASS,
+            evidence_refs=refs,
+            detail=(
+                success_detail(final_output)
+                if success_detail
+                else "command sequence exited 0 and satisfied its output evidence contract"
+            ),
+        )
+
+    def _command_output_suffix(self, output: str) -> str:
+        tail = self._output_tail(output)
+        return f"; output: {tail}" if tail else ""
+
+    @staticmethod
+    def _dotnet_test_success_detail(output: str) -> str:
+        match = re.search(
+            r"Passed!\s+-\s+Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*"
+            r"Skipped:\s*(\d+),\s*Total:\s*(\d+)",
+            output,
+        )
+        if match is None:
+            return "command exited 0 and satisfied its output evidence contract"
+        failed, passed, skipped, total = match.groups()
+        return (
+            f"dotnet test passed {passed}/{total} tests; "
+            f"failed={failed}; skipped={skipped}; compile completed"
+        )
+
+    def _dotnet_test_check(
+        self, check_id: str, description: str, project_path: str
+    ) -> CheckResult:
+        if not self.config.behavioral_verification:
+            return CheckResult(
+                check_id=check_id,
+                description=description,
+                status=NOT_RUN,
+                evidence_refs=[project_path],
+                detail="behavioral compile/test verification disabled",
+            )
+        result = self._command_sequence_check(
+            check_id=check_id,
+            description=description,
+            commands=[
+                [
+                    "dotnet",
+                    "restore",
+                    project_path,
+                    "--locked-mode",
+                    "--nologo",
+                    "--verbosity",
+                    "minimal",
+                ],
+                [
+                    "dotnet",
+                    "build",
+                    project_path,
+                    "--no-restore",
+                    "--nologo",
+                    "--verbosity",
+                    "minimal",
+                ],
+                [
+                    "dotnet",
+                    "test",
+                    project_path,
+                    "--no-build",
+                    "--no-restore",
+                    "--nologo",
+                    "--verbosity",
+                    "minimal",
+                ],
+            ],
+            timeout_seconds=self.config.dotnet_test_timeout_seconds,
+            evidence_refs=[project_path],
+            output_markers=("Passed!",),
+            output_validator=self._dotnet_test_summary_error,
+            success_detail=self._dotnet_test_success_detail,
+        )
+        return result
+
+    def _helm_lint_check(self) -> CheckResult:
+        chart = "Infrastructure/helm/korenet-umbrella"
+        if not self.config.behavioral_verification:
+            return CheckResult(
+                check_id="sentinel_umbrella_helm_lint",
+                description="KoreNet umbrella Helm chart passes helm lint",
+                status=NOT_RUN,
+                evidence_refs=[chart],
+                detail="behavioral compile/test verification disabled",
+            )
+        return self._command_check(
+            check_id="sentinel_umbrella_helm_lint",
+            description="KoreNet umbrella Helm chart passes helm lint",
+            command=["helm", "lint", chart],
+            timeout_seconds=self.config.helm_timeout_seconds,
+            evidence_refs=[chart],
+            output_markers=("0 chart(s) failed",),
+        )
+
+    def _helm_template_check(self) -> CheckResult:
+        chart = "Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality"
+        if not self.config.behavioral_verification:
+            return CheckResult(
+                check_id="sentinel_ledger_finality_helm_template",
+                description="Sentinel ledger-finality Helm chart renders deployable Kubernetes resources",
+                status=NOT_RUN,
+                evidence_refs=[chart],
+                detail="behavioral compile/test verification disabled",
+            )
+        return self._command_check(
+            check_id="sentinel_ledger_finality_helm_template",
+            description="Sentinel ledger-finality Helm chart renders deployable Kubernetes resources",
+            command=["helm", "template", "omega111-lf", chart],
+            timeout_seconds=self.config.helm_timeout_seconds,
+            evidence_refs=[chart],
+            output_markers=(
+                "kind: Deployment",
+                'humanGateRequired":true',
+                "NO_STUBS",
+                "ledger-finality-events",
+            ),
+        )
+
     def _lane_omega_supreme_totality(self) -> LaneResult:
         started, t0 = self._lane_start()
         checks = [
@@ -387,6 +801,25 @@ class Omega111SentinelSupremeOrchestrator:
                     "never assumes a criterion",
                 ],
             ),
+            self._no_forbidden_markers(
+                "omega_no_hollow_stub_markers",
+                "OmegaSupreme/Totality implementation source contains no forbidden hollow or stub markers",
+                [
+                    "KoreNet.OmegaEngine/Capabilities",
+                    "KoreNet.OmegaEngine/EndState",
+                ],
+                [
+                    "NotImplementedException",
+                    "TODO:",
+                    "FIXME:",
+                    "return null!",
+                ],
+            ),
+            self._dotnet_test_check(
+                "omega_engine_compile_and_behavioral_tests",
+                "KoreNet.OmegaEngine compiles and its complete xUnit behavioral suite passes with zero skips",
+                "KoreNet.OmegaEngine.Tests/KoreNet.OmegaEngine.Tests.csproj",
+            ),
         ]
         return self._lane_result("omega_supreme_totality", started, t0, checks)
 
@@ -429,6 +862,22 @@ class Omega111SentinelSupremeOrchestrator:
                     'MapHealthChecks("/health")',
                 ],
             ),
+            self._no_forbidden_markers(
+                "sentinel_core_no_hollow_stub_markers",
+                "Sentinel core service implementation contains no forbidden hollow or stub markers",
+                ["Sentinel.Module/Services"],
+                [
+                    "NotImplementedException",
+                    "TODO:",
+                    "FIXME:",
+                    "return null!",
+                ],
+            ),
+            self._dotnet_test_check(
+                "sentinel_core_compile_and_behavioral_tests",
+                "Sentinel.Module compiles and its complete xUnit behavioral suite passes with zero skips",
+                "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj",
+            ),
         ]
         return self._lane_result("sentinel_core_evidence", started, t0, checks)
 
@@ -467,6 +916,22 @@ class Omega111SentinelSupremeOrchestrator:
                     "EscalationTaskType.REGULATORY_PREP",
                     "HumanGateRequired = true",
                 ],
+            ),
+            self._no_forbidden_markers(
+                "sentinel_escalation_no_hollow_stub_markers",
+                "Sentinel escalation implementation contains no forbidden hollow or stub markers",
+                ["Sentinel.Escalation.Module"],
+                [
+                    "NotImplementedException",
+                    "TODO:",
+                    "FIXME:",
+                    "return null!",
+                ],
+            ),
+            self._dotnet_test_check(
+                "sentinel_escalation_compile_and_behavioral_tests",
+                "Sentinel escalation compiles and its complete xUnit behavioral suite passes with zero skips",
+                "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj",
             ),
         ]
         return self._lane_result("sentinel_sla_escalation", started, t0, checks)
@@ -526,6 +991,22 @@ class Omega111SentinelSupremeOrchestrator:
                     "StatusCodes.Status503ServiceUnavailable",
                 ],
             ),
+            self._no_forbidden_markers(
+                "ledger_finality_no_hollow_stub_markers",
+                "Ledger-finality implementation contains no forbidden hollow or stub markers",
+                ["Sentinel.LedgerFinality/Services"],
+                [
+                    "NotImplementedException",
+                    "TODO:",
+                    "FIXME:",
+                    "return null!",
+                ],
+            ),
+            self._dotnet_test_check(
+                "ledger_finality_compile_and_behavioral_tests",
+                "Sentinel ledger-finality compiles and its complete xUnit behavioral suite passes with zero skips",
+                "Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj",
+            ),
         ]
         return self._lane_result("ledger_finality_truth", started, t0, checks)
 
@@ -567,6 +1048,8 @@ class Omega111SentinelSupremeOrchestrator:
                     "ledger-finality-events",
                 ],
             ),
+            self._helm_lint_check(),
+            self._helm_template_check(),
         ]
 
         sentinel_url = self._sentinel_health_url()

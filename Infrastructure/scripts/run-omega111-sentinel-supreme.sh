@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# OMEGA111 Sentinel Supreme — read-only, five-lane verification runner.
-# Default: parallel 5, repeat 1, LICK-signed atomic evidence packs to artifacts/.
+# OMEGA111 Sentinel Supreme — operationally read-only, five-lane verification runner.
+# Default: parallel 5, repeat 1, compile/test-backed behavioral verification,
+# LICK-signed atomic evidence packs to artifacts/.
 # Requires LICK_HMAC_KEY, LICK_HMAC_SECRET, or KORE_LICK_HMAC_KEY; fails closed otherwise.
 set -euo pipefail
 

@@ -182,7 +182,8 @@ def main() -> int:
         print(
             "Verification: "
             f"parallel={config111.parallel} repeat={config111.repeat} "
-            f"live_probes={config111.live_probes} read_only=True"
+            f"behavioral_verification={config111.behavioral_verification} "
+            f"live_probes={config111.live_probes} operationally_read_only=True"
         )
         print(f"correlationId: {config111.correlation_id}")
         print("=" * 80)

@@ -24,6 +24,7 @@ def _config(tmp_path, **overrides):
         "parallel": PROFILE_PARALLEL_WIDTH,
         "repeat": 1,
         "live_probes": False,
+        "behavioral_verification": False,
         "evidence_dir": tmp_path,
         "correlation_id": "test-omega111-001",
     }
@@ -182,3 +183,219 @@ def test_live_probe_failure_prevents_live_contract_claim(tmp_path, monkeypatch) 
     assert len(probe_checks) == 2
     assert all(check["status"] == FAIL for check in probe_checks)
     assert report["verification_level"] != "LIVE_CONTRACT_VERIFIED"
+
+
+def test_behavioral_verification_defaults_enabled(tmp_path) -> None:
+    config = Omega111SentinelSupremeConfig(
+        parallel=1,
+        repeat=1,
+        live_probes=False,
+        evidence_dir=tmp_path,
+        correlation_id="test-omega111-defaults",
+    )
+
+    assert config.behavioral_verification is True
+
+
+def test_static_run_marks_behavioral_checks_not_run(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("LICK_HMAC_KEY", "omega111-test-key")
+
+    report = Omega111SentinelSupremeOrchestrator(_config(tmp_path)).run()
+
+    assert report["verification_level"] == "STATIC_CONTRACT_VERIFIED"
+    behavioral_checks = [
+        check
+        for lane in report["cycles"][0]["lanes"]
+        for check in lane["checks"]
+        if check["check_id"]
+        in {
+            "omega_engine_compile_and_behavioral_tests",
+            "sentinel_core_compile_and_behavioral_tests",
+            "sentinel_escalation_compile_and_behavioral_tests",
+            "ledger_finality_compile_and_behavioral_tests",
+            "sentinel_umbrella_helm_lint",
+            "sentinel_ledger_finality_helm_template",
+        }
+    ]
+    assert len(behavioral_checks) == 6
+    assert all(check["status"] == NOT_RUN for check in behavioral_checks)
+
+
+def test_behavioral_report_level_when_compile_test_contracts_pass(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setenv("LICK_HMAC_KEY", "omega111-test-key")
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, behavioral_verification=True)
+    )
+    monkeypatch.setattr(
+        orch,
+        "_run_command",
+        lambda _command, _timeout: {
+            "exit_code": 0,
+            "output": "\n".join(
+                [
+                    "Passed!  - Failed: 0, Passed: 5, Skipped: 0, Total: 5",
+                    "0 chart(s) failed",
+                    "kind: Deployment",
+                    'humanGateRequired":true',
+                    "NO_STUBS",
+                    "ledger-finality-events",
+                ]
+            ),
+        },
+    )
+
+    report = orch.run()
+
+    assert report["success"] is True
+    assert report["verification_level"] == "BEHAVIORAL_CONTRACT_VERIFIED"
+    behavioral_checks = [
+        check
+        for lane in report["cycles"][0]["lanes"]
+        for check in lane["checks"]
+        if "compile_and_behavioral_tests" in check["check_id"]
+        or check["check_id"].startswith("sentinel_umbrella_helm")
+        or check["check_id"] == "sentinel_ledger_finality_helm_template"
+    ]
+    assert len(behavioral_checks) == 6
+    assert all(check["status"] == PASS for check in behavioral_checks)
+
+
+def test_dotnet_test_check_rejects_exit_zero_without_xunit_summary(
+    tmp_path, monkeypatch
+) -> None:
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, behavioral_verification=True)
+    )
+    monkeypatch.setattr(
+        orch,
+        "_run_command",
+        lambda _command, _timeout: {"exit_code": 0, "output": "Passed!"},
+    )
+
+    result = orch._dotnet_test_check(
+        "test_compile_behavior",
+        "test compile behavior",
+        "Example.Tests/Example.Tests.csproj",
+    )
+
+    assert result.status == FAIL
+    assert "xUnit summary" in result.detail
+
+
+@pytest.mark.parametrize(
+    "summary,expected_detail",
+    [
+        (
+            "Passed! - Failed: 0, Passed: 0, Skipped: 0, Total: 0",
+            "zero tests",
+        ),
+        (
+            "Passed! - Failed: 0, Passed: 4, Skipped: 1, Total: 5",
+            "skipped test",
+        ),
+    ],
+)
+def test_dotnet_test_check_rejects_hollow_or_incomplete_test_proof(
+    tmp_path, monkeypatch, summary, expected_detail
+) -> None:
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, behavioral_verification=True)
+    )
+    monkeypatch.setattr(
+        orch,
+        "_run_command",
+        lambda _command, _timeout: {"exit_code": 0, "output": summary},
+    )
+
+    result = orch._dotnet_test_check(
+        "test_compile_behavior",
+        "test compile behavior",
+        "Example.Tests/Example.Tests.csproj",
+    )
+
+    assert result.status == FAIL
+    assert expected_detail in result.detail
+
+
+def test_dotnet_test_check_accepts_nonzero_passing_suite(tmp_path, monkeypatch) -> None:
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, behavioral_verification=True)
+    )
+    commands = []
+
+    def run_command(command, _timeout):
+        commands.append(list(command))
+        return {
+            "exit_code": 0,
+            "output": "Passed! - Failed: 0, Passed: 5, Skipped: 0, Total: 5",
+        }
+
+    monkeypatch.setattr(orch, "_run_command", run_command)
+
+    result = orch._dotnet_test_check(
+        "test_compile_behavior",
+        "test compile behavior",
+        "Example.Tests/Example.Tests.csproj",
+    )
+
+    assert result.status == PASS
+    assert "passed 5/5 tests" in result.detail
+    assert commands[0][:2] == ["dotnet", "restore"]
+    assert "--locked-mode" in commands[0]
+    assert commands[1][:2] == ["dotnet", "build"]
+    assert "--no-restore" in commands[1]
+    assert commands[2][:2] == ["dotnet", "test"]
+    assert "--no-build" in commands[2]
+    assert "--no-restore" in commands[2]
+
+
+def test_dotnet_test_check_fails_closed_when_locked_restore_fails(
+    tmp_path, monkeypatch
+) -> None:
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, behavioral_verification=True)
+    )
+
+    def run_command(command, _timeout):
+        if command[1] == "restore":
+            return {"exit_code": 1, "output": "NU1101: locked restore failed"}
+        return {
+            "exit_code": 0,
+            "output": "Passed! - Failed: 0, Passed: 5, Skipped: 0, Total: 5",
+        }
+
+    monkeypatch.setattr(orch, "_run_command", run_command)
+
+    result = orch._dotnet_test_check(
+        "test_compile_behavior",
+        "test compile behavior",
+        "Example.Tests/Example.Tests.csproj",
+    )
+
+    assert result.status == FAIL
+    assert "command 1/3 exited 1" in result.detail
+    assert "NU1101" in result.detail
+
+
+def test_no_forbidden_markers_detects_hollow_source(tmp_path) -> None:
+    source_dir = tmp_path / "Service"
+    source_dir.mkdir()
+    (source_dir / "Implementation.cs").write_text(
+        "public class Implementation { public void Run() { throw new NotImplementedException(); } }",
+        encoding="utf-8",
+    )
+    orch = Omega111SentinelSupremeOrchestrator(
+        _config(tmp_path, repo_root=tmp_path, behavioral_verification=True)
+    )
+
+    result = orch._no_forbidden_markers(
+        "test_no_hollow",
+        "test no hollow implementation",
+        ["Service"],
+        ["NotImplementedException"],
+    )
+
+    assert result.status == FAIL
+    assert "NotImplementedException" in result.detail
