@@ -3706,9 +3706,11 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
+  enabled: true
   ingress:
     enabled: false
 orchestration:
+  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
@@ -3832,3 +3834,25 @@ usettl-control-plane:
   memberRegistrySecret:
     name: ""
     key: members.json
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+tenant-provisioning:
+  enabled: true
+
