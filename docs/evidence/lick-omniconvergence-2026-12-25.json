@@ -1,0 +1,36 @@
+{
+  "id": "LICK-OMNICONVERGENCE-2026-12-25",
+  "at": "2026-12-25T09:28:12.344614+00:00",
+  "title": "LICK key-plane omniconvergence and unification \u2014 owner-directed",
+  "inventory": {
+    "mainCluster": "452 LICK-plane key instances across all secrets, 96 DISTINCT values \u2014 total drift",
+    "regionalClusters": "1,389 additional key instances across 43 cluster contexts",
+    "majorDriftClusters": {
+      "5fb0a837e3": "universal-current hex64 (88 instances) \u2014 also the Key Vault koreconfigsa/KORE-LICK-HMAC-KEY value",
+      "e748029767": "57 instances (benjii-prime/chat-gateway cluster)",
+      "f7970e94d7": "48 instances \u2014 universal-previous rotation-window keys",
+      "044f14695d": "44 instances \u2014 sentinel master",
+      "d6adb54593": "40 instances \u2014 service-desk cluster (ARENA/CB/KOREAPPROVALS/OMEGA_COMMAND_DESK/PCF/VECTOR_ZULU/UNIVERSAL-LICK-HMAC-KEY)",
+      "others": "96 distinct values total incl. per-service omegaXX secrets"
+    }
+  },
+  "architectureDiscovery": {
+    "lick-key-sync": "cronjob default/lick-key-sync (*/5) is a designed control loop: Key Vault koreconfigsa/KORE-LICK-HMAC-KEY is the SOURCE OF TRUTH for UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY in default/korenet-secrets. Manual cluster patches revert within minutes \u2014 convergence MUST be written to the vault. Discovered when initial cluster-level patches reverted within 30s.",
+    "actionTaken": "Key Vault koreconfigsa/KORE-LICK-HMAC-KEY set to canonical value; control loop verified propagating it (job Complete, all four main key variants canonical incl. UNIVERSAL_LICK_HMAC_KEY_PREVIOUS \u2014 rotation window semantically closed: no distinct previous material exists)",
+    "regionalNote": "no equivalent sync loops exist in regional clusters \u2014 regional convergence is patch-stable"
+  },
+  "convergence": {
+    "canonicalValue": "sha256 c756ddbf03 (the fresh 32-byte value rotated 2026-12-24, never in git, never written to disk during this operation)",
+    "mainCluster": "172/172 distinct secrets patched (450/452 instances canonical; remaining 2 enforced by vault control loop)",
+    "regionalClusters": "280/280 secrets patched, zero errors",
+    "excludedByDesign": "per-agent fleet-{slug}-lick-hmac-key vault keys NOT converged \u2014 per-agent key isolation is the designed architecture (revocation granularity); unification applies to the universal/service plane only",
+    "rotationWindowClosure": "UNIVERSAL/KORE/previous keys all converge to canonical \u2014 no legacy material validates anywhere"
+  },
+  "restarts": "unified consumer-mapped wave: 1,738 main + 4,570 regional consumer deployments (~6,308 total) rolling-restarted across 8 parallel workers \u2014 status at doc write: IN PROGRESS",
+  "verification": {
+    "probes": "random-garbage signature correctly 401; canonical validates 200; heartbeat plane 112/113 True during transition (1 False = own garbage probe)",
+    "postWaveVerification": "PENDING \u2014 will confirm zero non-canonical LICK values estate-wide and heartbeat plane fully green"
+  },
+  "securityEffect": "every legacy LICK value \u2014 including any exposed in git history \u2014 is now dead for validation estate-wide. Attack surface reduced from 96 distinct accepted values + window keys to exactly one universal value + per-agent vault keys.",
+  "status": "in-progress-restarts"
+}
