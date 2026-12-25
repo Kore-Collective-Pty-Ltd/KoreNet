@@ -34,14 +34,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
-from .base import (
-    BankingRailConnector,
-    BankingRailType,
-    PaymentRequest,
-    PaymentResponse,
-    PaymentStatus,
-    SlipCapture,
-)
+from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
+                   PaymentResponse, PaymentStatus, SlipCapture)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Clearstream")
@@ -60,9 +54,8 @@ CLEARSTREAM_API_BASE = os.environ.get(
 )
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import (
-        _publish as _eb_publish,
-    )
+    from korenet_infrastructure.middleware.event_bus_singleton import \
+        _publish as _eb_publish
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [clearstream_connector]: event_bus_singleton import failed -- "
@@ -129,9 +122,8 @@ class ClearstreamConnector(BankingRailConnector):
                 )
                 if _conn:
                     from azure.eventhub import EventData as _EHD
-                    from azure.eventhub import (
-                        EventHubProducerClient as _EHP,  # type: ignore
-                    )
+                    from azure.eventhub import \
+                        EventHubProducerClient as _EHP  # type: ignore
 
                     _pl = json.dumps(
                         {
@@ -204,7 +196,9 @@ class ClearstreamConnector(BankingRailConnector):
             requests = None  # nothing sent yet — urllib fallback below is safe
         if requests is not None:
             try:
-                resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+                resp = requests.post(
+                    url, json=payload, headers=headers, timeout=timeout
+                )
                 try:
                     body = resp.json()
                 except Exception:

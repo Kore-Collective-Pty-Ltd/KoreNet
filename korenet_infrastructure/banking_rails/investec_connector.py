@@ -32,15 +32,9 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
-from .base import (
-    BankingRailConnector,
-    BankingRailType,
-    PaymentRequest,
-    PaymentResponse,
-    PaymentStatus,
-    SlipCapture,
-    StatementRetrievalUnavailableError,
-)
+from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
+                   PaymentResponse, PaymentStatus, SlipCapture,
+                   StatementRetrievalUnavailableError)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Investec")
@@ -60,9 +54,8 @@ INVESTEC_API_BASE = os.environ.get(
 )
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import (
-        _publish as _eb_publish,
-    )
+    from korenet_infrastructure.middleware.event_bus_singleton import \
+        _publish as _eb_publish
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [investec_connector]: event_bus_singleton import failed -- "
@@ -102,7 +95,9 @@ class InvestecConnector(BankingRailConnector):
         self._oauth_token: Optional[str] = None
         self._token_expiry: Optional[datetime] = None
         self._client_id = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_ID", ""))
-        self._client_secret = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_SECRET", ""))
+        self._client_secret = self._unwrap_secret(
+            os.environ.get("INVESTEC_CLIENT_SECRET", "")
+        )
         self._api_key = self._unwrap_secret(os.environ.get("INVESTEC_API_KEY", ""))
 
     # ------------------------------------------------------------------
@@ -128,9 +123,8 @@ class InvestecConnector(BankingRailConnector):
                 )
                 if _conn:
                     from azure.eventhub import EventData as _EHD
-                    from azure.eventhub import (
-                        EventHubProducerClient as _EHP,  # type: ignore
-                    )
+                    from azure.eventhub import \
+                        EventHubProducerClient as _EHP  # type: ignore
 
                     _pl = json.dumps(
                         {
@@ -249,7 +243,11 @@ class InvestecConnector(BankingRailConnector):
         if requests is not None:
             try:
                 resp = requests.post(
-                    url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
+                    url,
+                    json=payload,
+                    headers=headers,
+                    timeout=timeout,
+                    proxies=_proxies,
                 )
                 try:
                     body = resp.json()
@@ -370,7 +368,9 @@ class InvestecConnector(BankingRailConnector):
         if credentials.get("investec_client_id"):
             self._client_id = self._unwrap_secret(credentials["investec_client_id"])
         if credentials.get("investec_client_secret"):
-            self._client_secret = self._unwrap_secret(credentials["investec_client_secret"])
+            self._client_secret = self._unwrap_secret(
+                credentials["investec_client_secret"]
+            )
         if credentials.get("investec_api_key"):
             self._api_key = self._unwrap_secret(credentials["investec_api_key"])
 

@@ -9,18 +9,19 @@ KoreNet KIP Documentation Endpoints
 Handles comprehensive KIP documentation generation
 """
 
-from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any, List
-from datetime import datetime, timezone
-from uuid import uuid4
 import hashlib
 import hmac
-import os
-import logging
 import json
+import logging
+import os
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+from uuid import uuid4
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +164,7 @@ def generate_kip_documentation(
         "payment_reference": payment_reference,
         "amount": amount,
         "currency": currency,
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "sections": {},
     }
 
@@ -194,7 +195,9 @@ def generate_kip_documentation(
             },
             "pacs008": {
                 "message_id": f"PACS-{uuid4().hex[:16].upper()}",
-                "creation_date_time": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                "creation_date_time": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 "instructed_amount": amount,
                 "currency": currency,
             },
@@ -219,12 +222,16 @@ def generate_kip_documentation(
             "approvals": [
                 {
                     "approver": "Treasury Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                     "status": "UNVERIFIED",
                 },
                 {
                     "approver": "Compliance Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                     "status": "UNVERIFIED",
                 },
             ],
@@ -354,6 +361,6 @@ async def get_kip_pack(kip_pack_id: str):
         "status": "AVAILABLE",
         "format": "PDF",
         "size_bytes": 2457600,  # ~2.4 MB
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "download_url": f"/kip/packs/{kip_pack_id}/download",
     }

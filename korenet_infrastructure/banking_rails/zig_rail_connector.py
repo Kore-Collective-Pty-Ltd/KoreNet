@@ -29,14 +29,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from .base import (
-    BankingRailConnector,
-    BankingRailType,
-    PaymentRequest,
-    PaymentResponse,
-    PaymentStatus,
-    SlipCapture,
-)
+from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
+                   PaymentResponse, PaymentStatus, SlipCapture)
 from .sa_rail_connector import SARailConnector
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
@@ -52,9 +46,8 @@ ZIG_API_BASE = os.environ.get("ZIG_API_BASE", "https://api.rbz.co.zw/payments/v1
 ZIMSWITCH_API = os.environ.get("ZIMSWITCH_API_BASE", "https://api.zimswitch.co.zw/v1")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import (
-        _publish as _eb_publish,
-    )
+    from korenet_infrastructure.middleware.event_bus_singleton import \
+        _publish as _eb_publish
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [zig_rail_connector]: event_bus_singleton import failed -- "
@@ -156,9 +149,8 @@ class ZIGRailConnector(BankingRailConnector):
                 )
                 if _conn:
                     from azure.eventhub import EventData as _EHD
-                    from azure.eventhub import (
-                        EventHubProducerClient as _EHP,  # type: ignore
-                    )
+                    from azure.eventhub import \
+                        EventHubProducerClient as _EHP  # type: ignore
 
                     _pl = json.dumps(
                         {
@@ -233,7 +225,9 @@ class ZIGRailConnector(BankingRailConnector):
             requests = None  # nothing sent yet — urllib fallback below is safe
         if requests is not None:
             try:
-                resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+                resp = requests.post(
+                    url, json=payload, headers=headers, timeout=timeout
+                )
                 try:
                     body = resp.json()
                 except Exception:
@@ -420,7 +414,10 @@ class ZIGRailConnector(BankingRailConnector):
         code = int(result.get("status_code") or 0)
         outcome = idem.http_status_outcome(code)
         idem.finish_leg(
-            guard, leg_id, instruction, outcome,
+            guard,
+            leg_id,
+            instruction,
+            outcome,
             detail=f"http={code} ok={result.get('ok')}",
         )
         return result

@@ -15,27 +15,18 @@ from functools import wraps
 
 import jwt as pyjwt
 import requests
-from flask import (
-    Flask,
-    jsonify,
-    make_response,
-    redirect,
-    render_template_string,
-    request,
-)
+from flask import (Flask, jsonify, make_response, redirect,
+                   render_template_string, request)
 from flask_cors import CORS
 from requests.exceptions import RequestException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 ORCHESTRATOR_ENABLED = False
 try:
-    from orchestrator import (
-        KoreNetOrchestrator,
-        PersonaType,
-        TransactionContext,
-        orchestrate_portal_transaction,
-        validate_portal_transaction,
-    )
+    from orchestrator import (KoreNetOrchestrator, PersonaType,
+                              TransactionContext,
+                              orchestrate_portal_transaction,
+                              validate_portal_transaction)
 
     ORCHESTRATOR_ENABLED = True
 except ImportError:
@@ -60,12 +51,9 @@ for _p in (_here, _shared):
         _sys.path.insert(0, _p)
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
-
 from korenet_auth import register_auth  # noqa: E402
-from settlement_reconciliation import (
-    enrich_settlement,
-    normalize_reconciliation,
-)  # noqa: E402
+from settlement_reconciliation import (enrich_settlement,  # noqa: E402
+                                       normalize_reconciliation)
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -87,6 +75,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "customer")
 except Exception:  # pragma: no cover
     pass
@@ -359,7 +348,7 @@ def generate_mt103_pdf(payment_data):
     return {
         "pdf_path": f"/documents/mt103_{payment_data['reference']}.pdf",
         "pdf_url": f"https://api.korenet.cloud/documents/mt103_{payment_data['reference']}.pdf",
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
 
 
@@ -1531,22 +1520,27 @@ def create_bank_payment():
             "bank_name": data.get("bank_name"),
             "currency": data.get("currency"),
             "amount": float(data.get("amount")),
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
         # Truthful blocked behaviour: no bank-rail dispatch is wired behind
         # this endpoint — the instruction is NOT submitted anywhere. Name the
         # dependency rather than returning a fabricated initiation.
-        return jsonify(
-            {
-                "success": False,
-                "reference": reference,
-                "status": "NOT_DISPATCHED",
-                "error": "no bank-rail dispatch configured (missing payment submission dependency)",
-                "documentation": documentation,
-                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-            }
-        ), 503
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "reference": reference,
+                    "status": "NOT_DISPATCHED",
+                    "error": "no bank-rail dispatch configured (missing payment submission dependency)",
+                    "documentation": documentation,
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                }
+            ),
+            503,
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1601,15 +1595,20 @@ def create_bond_operation():
                 ),
                 402,
             )
-        return jsonify(
-            {
-                "success": False,
-                "reference": reference,
-                "status": "NOT_DISPATCHED",
-                "error": "no bond-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-            }
-        ), 503
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "reference": reference,
+                    "status": "NOT_DISPATCHED",
+                    "error": "no bond-rail dispatch configured (missing payment submission dependency)",
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                }
+            ),
+            503,
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1664,15 +1663,20 @@ def create_card_operation():
                 ),
                 402,
             )
-        return jsonify(
-            {
-                "success": False,
-                "reference": reference,
-                "status": "NOT_DISPATCHED",
-                "error": "no card-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-            }
-        ), 503
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "reference": reference,
+                    "status": "NOT_DISPATCHED",
+                    "error": "no card-rail dispatch configured (missing payment submission dependency)",
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                }
+            ),
+            503,
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1728,27 +1732,40 @@ def create_crypto_payment():
                 ),
                 402,
             )
-        return jsonify(
-            {
-                "success": False,
-                "reference": reference,
-                "status": "NOT_DISPATCHED",
-                "error": "no crypto-rail dispatch configured (missing payment submission dependency)",
-                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
-            }
-        ), 503
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "reference": reference,
+                    "status": "NOT_DISPATCHED",
+                    "error": "no crypto-rail dispatch configured (missing payment submission dependency)",
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                }
+            ),
+            503,
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/health")
 def health():
-    return jsonify(truth_panel.process_health('customer-portal'))
+    return jsonify(truth_panel.process_health("customer-portal"))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'customer-portal', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "customer-portal",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request

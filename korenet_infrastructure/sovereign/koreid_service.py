@@ -17,14 +17,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
-from korenet_infrastructure.sovereign._evidence import (
-    SovereignEvidenceError,
-    evidence_dir,
-    load_hmac_key_from_env,
-    resolve_lick_hmac_key,
-    seal_phase,
-    utcnow,
-)
+from korenet_infrastructure.sovereign._evidence import (SovereignEvidenceError,
+                                                        evidence_dir,
+                                                        load_hmac_key_from_env,
+                                                        resolve_lick_hmac_key,
+                                                        seal_phase, utcnow)
 
 logger = logging.getLogger("KoreNet.Sovereign.KoreIDService")
 
@@ -47,11 +44,11 @@ KILL_SWITCH_CODE = "KOREID-KILL-OVERRIDE-OMEGA"
 # specific subject kind (agent / user / app / biometric / control-plane) is a
 # Tier-2 claim on the record, not a separate id format.
 # ---------------------------------------------------------------------------
-_IDENTITY_ID_TYPE = "05"          # canonical "identity" id-type code
-_KORENET_PARENT_NETWORK = "40001"     # KoreChain (origin/parent network)
+_IDENTITY_ID_TYPE = "05"  # canonical "identity" id-type code
+_KORENET_PARENT_NETWORK = "40001"  # KoreChain (origin/parent network)
 _KORENET_CURRENT_NETWORK = "0a1b03e8"  # KoreChain Mainnet (where identities live)
-_KORENET_SOVEREIGN_TREASURY = "5"     # KoreNet Sovereign treasury family
-_IDENTITY_CURRENCY_ISO = 840          # USD — platform convention for entity/identity KoreIDs
+_KORENET_SOVEREIGN_TREASURY = "5"  # KoreNet Sovereign treasury family
+_IDENTITY_CURRENCY_ISO = 840  # USD — platform convention for entity/identity KoreIDs
 
 _CANONICAL_DISPLAY_MODULE = None
 
@@ -71,7 +68,9 @@ def _load_canonical_display_generator():
 
         gen_path = (
             Path(__file__).resolve().parents[2]
-            / "symbolic" / "core" / "koreid_display_service.py"
+            / "symbolic"
+            / "core"
+            / "koreid_display_service.py"
         )
         spec = importlib.util.spec_from_file_location(
             "korenet_koreid_display_canonical", gen_path
@@ -116,7 +115,8 @@ _IDENTITY_STORE = ScaffoldStore("koreid_identities")
 _TOKEN_STORE = ScaffoldStore("koreid_tokens")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import \
+        _publish as _eb_publish
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [koreid_service]: event_bus_singleton import failed -- "
@@ -277,7 +277,9 @@ class KoreIDService:
                 "ts": utcnow(),
             },
         )
-        logger.info("KoreIDService: identity issued — %s (%s)", identity_id, entity_name)
+        logger.info(
+            "KoreIDService: identity issued — %s (%s)", identity_id, entity_name
+        )
         return record
 
     def issue_token(
@@ -390,7 +392,12 @@ class KoreIDService:
                 "ts": utcnow(),
             },
         )
-        return {"ok": True, "kore_id": identity_id, "identity_id": identity_id, "status": "REVOKED"}
+        return {
+            "ok": True,
+            "kore_id": identity_id,
+            "identity_id": identity_id,
+            "status": "REVOKED",
+        }
 
     def reconcile_identity(
         self,

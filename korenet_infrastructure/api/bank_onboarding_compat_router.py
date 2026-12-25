@@ -7,22 +7,16 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from pydantic import BaseModel, Field
-
-from korenet_infrastructure.services.bank_onboarding_compat_store import (
-    get_bank_onboarding_compat_store,
-)
 from korenet_infrastructure.api.sovereign_compat_helpers import (
-    LICK_VARIANTS,
-    UV_VARIANTS,
-    attach_sovereign_standard_routes,
-    lick_signature_payload,
-    utc_now as _compat_utc_now,
-)
+    LICK_VARIANTS, UV_VARIANTS, attach_sovereign_standard_routes,
+    lick_signature_payload)
+from korenet_infrastructure.api.sovereign_compat_helpers import \
+    utc_now as _compat_utc_now
+from korenet_infrastructure.services.bank_onboarding_compat_store import \
+    get_bank_onboarding_compat_store
 from korenet_infrastructure.sovereign.sovereign_stack_override import (
-    evaluate_sovereign_stack_override,
-    sovereign_override_payload,
-)
+    evaluate_sovereign_stack_override, sovereign_override_payload)
+from pydantic import BaseModel, Field
 
 _ENHANCED_PREFIX = "/api/onboard/enhanced"
 
@@ -559,7 +553,9 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
     store = get_bank_onboarding_compat_store()
     app = store.get_application(application_id)
     if app is None:
-        raise HTTPException(status_code=404, detail=f"Application not found: {application_id}")
+        raise HTTPException(
+            status_code=404, detail=f"Application not found: {application_id}"
+        )
     # W12 de-fabrication: .NET returns isValid = (ValidationResult == "pass")
     # derived from stored state. The previous unconditional verified:True /
     # checks-passed was fabricated — derive from the recorded validation
@@ -574,7 +570,11 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
         "status": app.status,
         "validationResult": (gate or {}).get("overallResult", "not_evaluated"),
         "checks": (gate or {}).get("checks", []),
-        "detail": None if gate else "No validation gate has been executed for this application",
+        "detail": (
+            None
+            if gate
+            else "No validation gate has been executed for this application"
+        ),
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -608,7 +608,12 @@ async def enhanced_lick_generate(
     app_id = str(body.get("applicationId") or "")
     variant = str(body.get("lickVariant") or "omega")
     store = get_bank_onboarding_compat_store()
-    store.record_event(app_id, "lick_signature_generated", "info", f"LICK {variant} signature generated")
+    store.record_event(
+        app_id,
+        "lick_signature_generated",
+        "info",
+        f"LICK {variant} signature generated",
+    )
     payload = lick_signature_payload(app_id, variant)
     # W12: persist real signatures so /lick/verify derives from records
     # (.NET parity) instead of asserting valid:True unconditionally.
@@ -653,7 +658,9 @@ async def enhanced_lick_verify(
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/verify-all/{{application_id}}")
-async def enhanced_lick_verify_all(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_lick_verify_all(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     # W12: derived from stored signature records (.NET VerifyAllVariantsAsync
     # parity: AllValid = no invalid AND at least one valid).
     store = get_bank_onboarding_compat_store()
@@ -670,11 +677,18 @@ async def enhanced_lick_lifecycle(
         str(body.get("applicationId") or ""), str(body.get("action") or "")
     )
     result["operationId"] = body.get("operationId")
-    return {**result, "success": True, **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        **result,
+        "success": True,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/lick/signatures/{{application_id}}")
-async def enhanced_lick_signatures(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_lick_signatures(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     # W12: return persisted signature records (.NET GetSignaturesAsync
     # parity) — empty list when none were generated, not freshly minted
     # payloads that look like stored signatures.
@@ -765,7 +779,9 @@ async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, An
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/results/{{application_id}}")
-async def enhanced_uv_results(application_id: str, request: Request) -> List[Dict[str, Any]]:
+async def enhanced_uv_results(
+    application_id: str, request: Request
+) -> List[Dict[str, Any]]:
     # .NET GetUvResults returns the persisted check list — empty when no
     # checks have genuinely run. Never fabricate pass rows.
     store = get_bank_onboarding_compat_store()
@@ -773,7 +789,9 @@ async def enhanced_uv_results(application_id: str, request: Request) -> List[Dic
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/compliance/{{application_id}}")
-async def enhanced_uv_compliance(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_uv_compliance(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     # Derived from persisted UV results — with none recorded this reports
     # all flags False / score 0 / not_ready, matching .NET for zero checks.
     store = get_bank_onboarding_compat_store()
@@ -983,13 +1001,20 @@ async def open_banking_payment_initiation(
     }
 
 
-@open_banking_router.get("/api/open-banking/payment-initiation/payments/{payment_id}/status")
-async def open_banking_payment_status(payment_id: str, request: Request) -> Dict[str, Any]:
+@open_banking_router.get(
+    "/api/open-banking/payment-initiation/payments/{payment_id}/status"
+)
+async def open_banking_payment_status(
+    payment_id: str, request: Request
+) -> Dict[str, Any]:
     # No payment store or bank rail is bound to this compat surface, so no
     # settlement state can be evidenced. Fail closed instead of claiming SETTLED.
     raise HTTPException(
         status_code=404,
-        detail={"error": "PAYMENT_NOT_FOUND", "message": "No record of this payment exists on this surface"},
+        detail={
+            "error": "PAYMENT_NOT_FOUND",
+            "message": "No record of this payment exists on this surface",
+        },
     )
 
 
@@ -1006,7 +1031,9 @@ async def open_banking_webhook_settlement(
 
 
 @open_banking_router.get("/api/open-banking/regions/{region}/compliance")
-async def open_banking_region_compliance(region: str, request: Request) -> Dict[str, Any]:
+async def open_banking_region_compliance(
+    region: str, request: Request
+) -> Dict[str, Any]:
     # W12 de-fabrication: .NET resolves real compliance info per region
     # (404/null when unknown). No compliance service is wired here —
     # report UNVERIFIED, never compliant:True.

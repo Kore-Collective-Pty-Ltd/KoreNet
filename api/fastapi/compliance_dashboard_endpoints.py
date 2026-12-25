@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/compliance-dashboard", tags=["Compliance Dashboa
 
 
 @router.get("/health")
-async def health(): return live_health("ComplianceDashboard", "compliance_dashboard_endpoints")
+async def health():
+    return live_health("ComplianceDashboard", "compliance_dashboard_endpoints")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("ComplianceDashboard", "compliance_dashboard_endpoints")
+async def readiness():
+    return live_readiness("ComplianceDashboard", "compliance_dashboard_endpoints")
+
 
 @router.get("/status")
 async def status():
     return _live("ComplianceDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("ComplianceDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("ComplianceDashboard", "metrics")
+
 
 @router.get("/cases")
 async def cases():
@@ -98,21 +105,26 @@ async def cases():
 async def case_detail(case_id: str):
     return _live("ComplianceDashboard", "cases/{case_id}", case_id=case_id)
 
+
 @router.get("/aml/alerts")
 async def aml_alerts():
     return _live("ComplianceDashboard", "aml/alerts")
+
 
 @router.get("/kyc/status")
 async def kyc_status():
     return _live("ComplianceDashboard", "kyc/status")
 
+
 @router.get("/sanctions/screening")
 async def sanctions_screening():
     return _live("ComplianceDashboard", "sanctions/screening")
 
+
 @router.get("/regulatory/filings")
 async def regulatory_filings():
     return _live("ComplianceDashboard", "regulatory/filings")
+
 
 @router.get("/audit/trail")
 async def audit_trail():
@@ -123,29 +135,40 @@ async def audit_trail():
 async def risk_overview():
     return _live("ComplianceDashboard", "risk/overview")
 
+
 @router.post("/case/create")
 async def case_create(body: SovereignPayload):
     return _live_post("ComplianceDashboard", "case/create", body=body)
 
+
 @router.post("/case/{case_id}/resolve")
 async def case_resolve(case_id: str, body: SovereignPayload):
-    return _live_post("ComplianceDashboard", "case/{case_id}/resolve", body=body, case_id=case_id)
+    return _live_post(
+        "ComplianceDashboard", "case/{case_id}/resolve", body=body, case_id=case_id
+    )
+
 
 @router.post("/alert/{alert_id}/clear")
 async def alert_clear(alert_id: str, body: SovereignPayload):
-    return _live_post("ComplianceDashboard", "alert/{alert_id}/clear", body=body, alert_id=alert_id)
+    return _live_post(
+        "ComplianceDashboard", "alert/{alert_id}/clear", body=body, alert_id=alert_id
+    )
+
 
 @router.get("/reporting/summary")
 async def reporting_summary():
     return _live("ComplianceDashboard", "reporting/summary")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("ComplianceDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("ComplianceDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

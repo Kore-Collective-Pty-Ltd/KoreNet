@@ -17,7 +17,8 @@ import os
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from benjii_eventbus import ERROR_TOPIC_BY_CATEGORY
-from benjii_runtime_domain import ExecutionResult, ExecutionStatus, new_id, utcnow
+from benjii_runtime_domain import (ExecutionResult, ExecutionStatus, new_id,
+                                   utcnow)
 
 __all__ = [
     "ErrorRouter",
@@ -376,9 +377,7 @@ class NotificationAgent(Agent):
             self._sender(level, category, channel, title, message, correlation_id)
         )
         if not delivered:
-            raise RuntimeError(
-                f"{level} notification to {channel} was not delivered"
-            )
+            raise RuntimeError(f"{level} notification to {channel} was not delivered")
         return f"{level} notification -> {channel}", {
             "level": level,
             "category": category,

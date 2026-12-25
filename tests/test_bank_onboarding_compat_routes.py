@@ -4,16 +4,11 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
 from korenet_infrastructure.api.bank_onboarding_compat_router import (
-    admin_router,
-    bank_registration_router,
-    intake_router,
-    onboard_router,
-    open_banking_router,
-    vault_pairing_router,
-)
-from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    admin_router, bank_registration_router, intake_router, onboard_router,
+    open_banking_router, vault_pairing_router)
+from korenet_infrastructure.api.sovereign_stack_router import \
+    sovereign_stack_router
 
 
 def _client() -> TestClient:

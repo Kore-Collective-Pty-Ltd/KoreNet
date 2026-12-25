@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -75,22 +75,29 @@ router = APIRouter(prefix="/api/ncd", tags=["NCD Portal"])
 
 
 @router.get("/health")
-async def health(): return live_health("NCD", "ncd-portal")
+async def health():
+    return live_health("NCD", "ncd-portal")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("NCD", "ncd-portal")
+async def readiness():
+    return live_readiness("NCD", "ncd-portal")
+
 
 @router.get("/status")
 async def status():
     return _live("NCD", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("NCD", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("NCD", "metrics")
+
 
 @router.get("/currencies")
 async def currencies():
@@ -101,6 +108,7 @@ async def currencies():
 async def currency_balance(currency: str):
     return _live("NCD", "currencies/{currency}/balance", currency=currency)
 
+
 @router.get("/deposits")
 async def deposits():
     return _live("NCD", "deposits")
@@ -110,9 +118,11 @@ async def deposits():
 async def deposit_detail(ref: str):
     return _live("NCD", "deposits/{ref}", ref=ref)
 
+
 @router.post("/deposit/initiate")
 async def deposit_initiate(body: SovereignPayload):
     return _live_post("NCD", "deposit/initiate", body=body)
+
 
 @router.get("/withdrawals")
 async def withdrawals():
@@ -123,13 +133,16 @@ async def withdrawals():
 async def withdrawal_detail(ref: str):
     return _live("NCD", "withdrawals/{ref}", ref=ref)
 
+
 @router.post("/withdrawal/initiate")
 async def withdrawal_initiate(body: SovereignPayload):
     return _live_post("NCD", "withdrawal/initiate", body=body)
 
+
 @router.post("/withdrawal/{ref}/approve")
 async def withdrawal_approve(ref: str, body: SovereignPayload):
     return _live_post("NCD", "withdrawal/{ref}/approve", body=body, ref=ref)
+
 
 @router.get("/corridors")
 async def corridors():
@@ -139,6 +152,7 @@ async def corridors():
 @router.get("/rails/status")
 async def rails_status():
     return _live("NCD", "rails/status")
+
 
 @router.get("/nostro/positions")
 async def nostro_positions():
@@ -154,17 +168,21 @@ async def certifications():
 async def certification_issue(body: SovereignPayload):
     return _live_post("NCD", "certification/issue", body=body)
 
+
 @router.get("/reporting/summary")
 async def reporting_summary():
     return _live("NCD", "reporting/summary")
+
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("NCD", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("NCD", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

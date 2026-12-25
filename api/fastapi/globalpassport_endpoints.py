@@ -8,14 +8,14 @@ from pathlib import Path
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api._sovereign_gate import (lick_sign,
+                                                        require_pnr_armed)
+from korenet_infrastructure.api.dashboard_live import (live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
-
-from korenet_infrastructure.api._sovereign_gate import lick_sign, require_pnr_armed
-from korenet_infrastructure.api.dashboard_live import live_health, live_ok, live_readiness
 
 VERSION = "7.7.7"
 _MODULE_DOMAIN = "globalpassport"
-
 
 
 class SovereignPayload(BaseModel):
@@ -166,15 +166,18 @@ async def metrics():
 async def passports():
     records = _load_passport_records()
     active = len([r for r in records if r.get("state") != "REVOKED"])
-    return _ok(service="GlobalPassport", passports=records, total=len(records), active=active)
-
+    return _ok(
+        service="GlobalPassport", passports=records, total=len(records), active=active
+    )
 
 
 @router.get("/passports/{passport_id}")
 async def passport_detail(passport_id: str):
     for record in _load_passport_records():
         if record.get("passportId") == passport_id:
-            return _ok(service="GlobalPassport", **record, issuedBy="KoreNet", expiresAt=None)
+            return _ok(
+                service="GlobalPassport", **record, issuedBy="KoreNet", expiresAt=None
+            )
     return _ok(
         service="GlobalPassport",
         passportId=passport_id,
@@ -239,8 +242,9 @@ async def digital_id_verify(id: str):
 async def jurisdictions():
     records = _load_passport_records()
     codes = sorted({r.get("jurisdiction") for r in records if r.get("jurisdiction")})
-    return _ok(service="GlobalPassport", jurisdictions=codes, recognised=len(codes), pending=0)
-
+    return _ok(
+        service="GlobalPassport", jurisdictions=codes, recognised=len(codes), pending=0
+    )
 
 
 @router.get("/jurisdictions/{code}/requirements")
@@ -309,8 +313,12 @@ async def audit_trail(passport_id: str):
                     events.append(row)
             except json.JSONDecodeError:
                 continue
-    return _ok(service="GlobalPassport", passportId=passport_id, events=events, total=len(events))
-
+    return _ok(
+        service="GlobalPassport",
+        passportId=passport_id,
+        events=events,
+        total=len(events),
+    )
 
 
 @router.post("/passport/issue")
@@ -322,8 +330,12 @@ async def passport_issue(body: SovereignPayload):
     koreid = KoreIDIntegration()
     try:
         identity = await koreid.create_identity(
-            owner_id=payload.get("holderRef") or payload.get("owner_id") or "sovereign-holder",
-            identity_type=payload.get("identityType") or payload.get("identity_type") or "individual",
+            owner_id=payload.get("holderRef")
+            or payload.get("owner_id")
+            or "sovereign-holder",
+            identity_type=payload.get("identityType")
+            or payload.get("identity_type")
+            or "individual",
             verification_level=payload.get("verificationLevel")
             or payload.get("verification_level")
             or "quantum_safe",
@@ -383,12 +395,16 @@ async def passport_revoke(passport_id: str, body: SovereignPayload):
 async def passport_verify(passport_id: str, body: SovereignPayload):
     records = _load_passport_records()
     found = any(r.get("passportId") == passport_id for r in records)
-    return _ok(verified=found, passportId=passport_id, valid=found, service="GlobalPassport")
+    return _ok(
+        verified=found, passportId=passport_id, valid=found, service="GlobalPassport"
+    )
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return live_ok("GlobalPassport", _MODULE_DOMAIN, "lick/authenticate", version=VERSION)
+    return live_ok(
+        "GlobalPassport", _MODULE_DOMAIN, "lick/authenticate", version=VERSION
+    )
 
 
 @router.post("/gfo/execute")
@@ -398,4 +414,6 @@ async def gfo_execute(body: SovereignPayload):
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return live_ok("GlobalPassport", _MODULE_DOMAIN, "cross-integration/sync", version=VERSION)
+    return live_ok(
+        "GlobalPassport", _MODULE_DOMAIN, "cross-integration/sync", version=VERSION
+    )

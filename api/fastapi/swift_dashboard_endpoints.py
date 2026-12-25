@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/swift-dashboard", tags=["Swift Dashboard"])
 
 
 @router.get("/health")
-async def health(): return live_health("SwiftDashboard", "swift-dashboard")
+async def health():
+    return live_health("SwiftDashboard", "swift-dashboard")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("SwiftDashboard", "swift-dashboard")
+async def readiness():
+    return live_readiness("SwiftDashboard", "swift-dashboard")
+
 
 @router.get("/status")
 async def status():
     return _live("SwiftDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("SwiftDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("SwiftDashboard", "metrics")
+
 
 @router.get("/messages")
 async def messages():
@@ -103,6 +110,7 @@ async def message_detail(msg_ref: str):
 async def gpi_status():
     return _live("SwiftDashboard", "gpi/status")
 
+
 @router.get("/gpi/payments")
 async def gpi_payments():
     return _live("SwiftDashboard", "gpi/payments")
@@ -117,6 +125,7 @@ async def correspondents():
 async def queues():
     return _live("SwiftDashboard", "queues")
 
+
 @router.get("/exceptions")
 async def exceptions():
     return _live("SwiftDashboard", "exceptions")
@@ -126,25 +135,35 @@ async def exceptions():
 async def mt_summary():
     return _live("SwiftDashboard", "mt/summary")
 
+
 @router.post("/message/retry/{msg_ref}")
 async def message_retry(msg_ref: str, body: SovereignPayload):
-    return _live_post("SwiftDashboard", "message/retry/{msg_ref}", body=body, msg_ref=msg_ref)
+    return _live_post(
+        "SwiftDashboard", "message/retry/{msg_ref}", body=body, msg_ref=msg_ref
+    )
+
 
 @router.post("/message/cancel/{msg_ref}")
 async def message_cancel(msg_ref: str, body: SovereignPayload):
-    return _live_post("SwiftDashboard", "message/cancel/{msg_ref}", body=body, msg_ref=msg_ref)
+    return _live_post(
+        "SwiftDashboard", "message/cancel/{msg_ref}", body=body, msg_ref=msg_ref
+    )
+
 
 @router.get("/reporting/daily")
 async def reporting_daily():
     return _live("SwiftDashboard", "reporting/daily")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("SwiftDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("SwiftDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

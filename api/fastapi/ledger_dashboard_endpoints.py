@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/ledger-dashboard", tags=["Ledger Dashboard"])
 
 
 @router.get("/health")
-async def health(): return live_health("LedgerDashboard", "ledger-dashboard")
+async def health():
+    return live_health("LedgerDashboard", "ledger-dashboard")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("LedgerDashboard", "ledger-dashboard")
+async def readiness():
+    return live_readiness("LedgerDashboard", "ledger-dashboard")
+
 
 @router.get("/status")
 async def status():
     return _live("LedgerDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("LedgerDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("LedgerDashboard", "metrics")
+
 
 @router.get("/layers")
 async def layers():
@@ -98,6 +105,7 @@ async def layers():
 async def layer_detail(layer_id: str):
     return _live("LedgerDashboard", "layers/{layer_id}", layer_id=layer_id)
 
+
 @router.get("/entries/recent")
 async def entries_recent():
     return _live("LedgerDashboard", "entries/recent")
@@ -107,21 +115,26 @@ async def entries_recent():
 async def finality_status():
     return _live("LedgerDashboard", "finality/status")
 
+
 @router.get("/truth/state")
 async def truth_state():
     return _live("LedgerDashboard", "truth/state")
+
 
 @router.get("/balkc/status")
 async def balkc_status():
     return _live("LedgerDashboard", "balkc/status")
 
+
 @router.get("/core/health")
 async def core_health():
     return _live("LedgerDashboard", "core/health")
 
+
 @router.post("/reconcile/trigger")
 async def reconcile_trigger(body: SovereignPayload):
     return _live_post("LedgerDashboard", "reconcile/trigger", body=body)
+
 
 @router.get("/audit/log")
 async def audit_log():
@@ -132,13 +145,16 @@ async def audit_log():
 async def reporting_snapshot():
     return _live("LedgerDashboard", "reporting/snapshot")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("LedgerDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("LedgerDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

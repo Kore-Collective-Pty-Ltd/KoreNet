@@ -30,14 +30,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from .base import (
-    BankingRailConnector,
-    BankingRailType,
-    PaymentRequest,
-    PaymentResponse,
-    PaymentStatus,
-    SlipCapture,
-)
+from .base import (BankingRailConnector, BankingRailType, PaymentRequest,
+                   PaymentResponse, PaymentStatus, SlipCapture)
 from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.International")
@@ -2425,7 +2419,8 @@ class InternationalConnector(BankingRailConnector):
                 rail_type=self._rail_type,
             )
 
-        from .sovereign_override_gate import allow_sovereign_override, is_production
+        from .sovereign_override_gate import (allow_sovereign_override,
+                                              is_production)
 
         if (
             self._is_sovereign_override()

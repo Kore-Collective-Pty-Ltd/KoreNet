@@ -6,18 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
 
 from datetime import datetime, timezone
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -25,7 +22,6 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
-
 
 
 _MODULE_DOMAIN = domain_from_module("admin_endpoints")
@@ -40,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {

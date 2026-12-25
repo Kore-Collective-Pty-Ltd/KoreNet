@@ -10,17 +10,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from korenet_infrastructure.sovereign.emergency_payroll_config import load_emergency_payroll_config
+from korenet_infrastructure.sovereign.emergency_payroll_config import \
+    load_emergency_payroll_config
 from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
-    EmergencyPayrollOrchestrator,
-    HumanApproval,
-    REQUIRED_APPROVAL_STATEMENT,
-    CEO_AUTHORITY,
-    CFO_AUTHORITY,
-)
-from korenet_infrastructure.sovereign.emergency_payroll_waypoints import (
-    EmergencyPayrollWaypointRunner,
-)
+    CEO_AUTHORITY, CFO_AUTHORITY, REQUIRED_APPROVAL_STATEMENT,
+    EmergencyPayrollOrchestrator, HumanApproval)
+from korenet_infrastructure.sovereign.emergency_payroll_waypoints import \
+    EmergencyPayrollWaypointRunner
 
 
 def test_config_loads_waypoints_and_vaults():
@@ -143,9 +139,8 @@ def test_dispatch_payment_connection_refused_not_settled(tmp_path, monkeypatch):
         "destinationAccountNumber": "123",
         "bic": "SBZAZAJJ",
     }
-    from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
-        EmergencyPayrollOrchestrationResult,
-    )
+    from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import \
+        EmergencyPayrollOrchestrationResult
 
     result = EmergencyPayrollOrchestrationResult(
         runbook_id="EPR-TEST",

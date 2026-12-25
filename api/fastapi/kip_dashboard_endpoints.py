@@ -1,16 +1,15 @@
 """KIP (KoreNet Interoperability Protocol) Dashboard Endpoints — v7.7.7"""
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -32,6 +31,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -67,22 +67,29 @@ router = APIRouter(prefix="/api/kip-dashboard", tags=["KIP Dashboard"])
 
 
 @router.get("/health")
-async def health(): return live_health("KIPDashboard", "kip-dashboard")
+async def health():
+    return live_health("KIPDashboard", "kip-dashboard")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("KIPDashboard", "kip-dashboard")
+async def readiness():
+    return live_readiness("KIPDashboard", "kip-dashboard")
+
 
 @router.get("/status")
 async def status():
     return _live("KIPDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("KIPDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("KIPDashboard", "metrics")
+
 
 @router.get("/channels")
 async def channels():
@@ -93,6 +100,7 @@ async def channels():
 async def channel_detail(channel_id: str):
     return _live("KIPDashboard", "channels/{channel_id}", channel_id=channel_id)
 
+
 @router.get("/rails")
 async def rails():
     return _live("KIPDashboard", "rails")
@@ -101,6 +109,7 @@ async def rails():
 @router.get("/rails/{rail_id}")
 async def rail_detail(rail_id: str):
     return _live("KIPDashboard", "rails/{rail_id}", rail_id=rail_id)
+
 
 @router.get("/corridors")
 async def corridors():
@@ -111,6 +120,7 @@ async def corridors():
 async def corridor_map(corridor_id: str):
     return _live("KIPDashboard", "corridors/{corridor_id}/map", corridor_id=corridor_id)
 
+
 @router.get("/fees")
 async def fees():
     return _live("KIPDashboard", "fees")
@@ -120,21 +130,26 @@ async def fees():
 async def fee_schedule(corridor_id: str):
     return _live("KIPDashboard", "fees/{corridor_id}/schedule", corridor_id=corridor_id)
 
+
 @router.get("/payment-types")
 async def payment_types():
     return _live("KIPDashboard", "payment-types")
+
 
 @router.post("/channel/activate")
 async def channel_activate(body: SovereignPayload):
     return _live_post("KIPDashboard", "channel/activate", body=body)
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("KIPDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("KIPDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

@@ -936,9 +936,7 @@ async def swift_dispatch(
     if dispatcher is not None and record["status"] == "TRANSMITTED":
         try:
             from korenet_infrastructure.banking_rails.base import (
-                BankingRailType,
-                PaymentRequest,
-            )
+                BankingRailType, PaymentRequest)
 
             rail_req = PaymentRequest(
                 kore_id=request.koreId,

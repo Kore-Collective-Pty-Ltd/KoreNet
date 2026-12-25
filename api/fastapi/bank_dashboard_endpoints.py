@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/bank-dashboard", tags=["Bank Dashboard"])
 
 
 @router.get("/health")
-async def health(): return live_health("BankDashboard", "bank_dashboard_endpoints")
+async def health():
+    return live_health("BankDashboard", "bank_dashboard_endpoints")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("BankDashboard", "bank_dashboard_endpoints")
+async def readiness():
+    return live_readiness("BankDashboard", "bank_dashboard_endpoints")
+
 
 @router.get("/status")
 async def status():
     return _live("BankDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("BankDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("BankDashboard", "metrics")
+
 
 @router.get("/banks")
 async def banks():
@@ -98,6 +105,7 @@ async def banks():
 async def bank_detail(bank_code: str):
     return _live("BankDashboard", "banks/{bank_code}", bank_code=bank_code)
 
+
 @router.get("/correspondents")
 async def correspondents():
     return _live("BankDashboard", "correspondents")
@@ -107,13 +115,16 @@ async def correspondents():
 async def onboarding_queue():
     return _live("BankDashboard", "onboarding/queue")
 
+
 @router.get("/connectivity/status")
 async def connectivity_status():
     return _live("BankDashboard", "connectivity/status")
 
+
 @router.get("/nostro/coverage")
 async def nostro_coverage():
     return _live("BankDashboard", "nostro/coverage")
+
 
 @router.get("/transactions/recent")
 async def transactions_recent():
@@ -124,25 +135,35 @@ async def transactions_recent():
 async def bank_onboard(body: SovereignPayload):
     return _live_post("BankDashboard", "bank/onboard", body=body)
 
+
 @router.post("/bank/{bank_code}/suspend")
 async def bank_suspend(bank_code: str, body: SovereignPayload):
-    return _live_post("BankDashboard", "bank/{bank_code}/suspend", body=body, bank_code=bank_code)
+    return _live_post(
+        "BankDashboard", "bank/{bank_code}/suspend", body=body, bank_code=bank_code
+    )
+
 
 @router.post("/bank/{bank_code}/activate")
 async def bank_activate(bank_code: str, body: SovereignPayload):
-    return _live_post("BankDashboard", "bank/{bank_code}/activate", body=body, bank_code=bank_code)
+    return _live_post(
+        "BankDashboard", "bank/{bank_code}/activate", body=body, bank_code=bank_code
+    )
+
 
 @router.get("/reporting/summary")
 async def reporting_summary():
     return _live("BankDashboard", "reporting/summary")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("BankDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("BankDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

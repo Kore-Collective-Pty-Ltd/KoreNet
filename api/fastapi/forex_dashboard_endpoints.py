@@ -1,16 +1,15 @@
 """FX / Forex Dashboard Endpoints — v7.7.7"""
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -32,6 +31,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -67,30 +67,39 @@ router = APIRouter(prefix="/api/forex", tags=["FX Dashboard"])
 
 
 @router.get("/health")
-async def health(): return live_health("ForexDashboard", "forex_dashboard_endpoints")
+async def health():
+    return live_health("ForexDashboard", "forex_dashboard_endpoints")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("ForexDashboard", "forex_dashboard_endpoints")
+async def readiness():
+    return live_readiness("ForexDashboard", "forex_dashboard_endpoints")
+
 
 @router.get("/status")
 async def status():
     return _live("ForexDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("ForexDashboard", "overview")
+
 
 @router.get("/metrics")
 async def metrics():
     return _live("ForexDashboard", "metrics")
 
+
 @router.get("/rates")
 async def rates():
     return _live("ForexDashboard", "rates")
 
+
 @router.get("/rates/{base}")
 async def rates_by_base(base: str):
     return _live("ForexDashboard", "rates/{base}", base=base)
+
 
 @router.get("/pairs")
 async def pairs():
@@ -101,9 +110,11 @@ async def pairs():
 async def pair_detail(pair: str):
     return _live("ForexDashboard", "pairs/{pair}", pair=pair)
 
+
 @router.get("/pairs/{pair}/history")
 async def pair_history(pair: str):
     return _live("ForexDashboard", "pairs/{pair}/history", pair=pair)
+
 
 @router.get("/corridors")
 async def corridors():
@@ -112,7 +123,10 @@ async def corridors():
 
 @router.get("/corridors/{corridor_id}/rates")
 async def corridor_rates(corridor_id: str):
-    return _live("ForexDashboard", "corridors/{corridor_id}/rates", corridor_id=corridor_id)
+    return _live(
+        "ForexDashboard", "corridors/{corridor_id}/rates", corridor_id=corridor_id
+    )
+
 
 @router.get("/orders/open")
 async def orders_open():
@@ -128,13 +142,16 @@ async def ndf_status():
 async def order_execute(body: SovereignPayload):
     return _live_post("ForexDashboard", "order/execute", body=body)
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("ForexDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("ForexDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

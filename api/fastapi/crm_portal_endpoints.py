@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/crm", tags=["CRM Portal"])
 
 
 @router.get("/health")
-async def health(): return live_health("CRM", "crm_portal_endpoints")
+async def health():
+    return live_health("CRM", "crm_portal_endpoints")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("CRM", "crm_portal_endpoints")
+async def readiness():
+    return live_readiness("CRM", "crm_portal_endpoints")
+
 
 @router.get("/status")
 async def status():
     return _live("CRM", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("CRM", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("CRM", "metrics")
+
 
 @router.get("/clients")
 async def clients():
@@ -98,17 +105,25 @@ async def clients():
 async def client_detail(client_id: str):
     return _live("CRM", "clients/{client_id}", client_id=client_id)
 
+
 @router.post("/clients/create")
 async def client_create(body: SovereignPayload):
     return _live_post("CRM", "clients/create", body=body)
 
+
 @router.post("/clients/{client_id}/update")
 async def client_update(client_id: str, body: SovereignPayload):
-    return _live_post("CRM", "clients/{client_id}/update", body=body, client_id=client_id)
+    return _live_post(
+        "CRM", "clients/{client_id}/update", body=body, client_id=client_id
+    )
+
 
 @router.post("/clients/{client_id}/suspend")
 async def client_suspend(client_id: str, body: SovereignPayload):
-    return _live_post("CRM", "clients/{client_id}/suspend", body=body, client_id=client_id)
+    return _live_post(
+        "CRM", "clients/{client_id}/suspend", body=body, client_id=client_id
+    )
+
 
 @router.get("/leads")
 async def leads():
@@ -119,9 +134,11 @@ async def leads():
 async def lead_create(body: SovereignPayload):
     return _live_post("CRM", "leads/create", body=body)
 
+
 @router.post("/leads/{lead_id}/convert")
 async def lead_convert(lead_id: str, body: SovereignPayload):
     return _live_post("CRM", "leads/{lead_id}/convert", body=body, lead_id=lead_id)
+
 
 @router.get("/cases")
 async def cases():
@@ -132,13 +149,16 @@ async def cases():
 async def case_detail(case_id: str):
     return _live("CRM", "cases/{case_id}", case_id=case_id)
 
+
 @router.post("/cases/create")
 async def case_create(body: SovereignPayload):
     return _live_post("CRM", "cases/create", body=body)
 
+
 @router.post("/cases/{case_id}/resolve")
 async def case_resolve(case_id: str, body: SovereignPayload):
     return _live_post("CRM", "cases/{case_id}/resolve", body=body, case_id=case_id)
+
 
 @router.get("/instruments")
 async def instruments():
@@ -159,13 +179,16 @@ async def notifications():
 async def reporting_summary():
     return _live("CRM", "reporting/summary")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("CRM", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("CRM", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

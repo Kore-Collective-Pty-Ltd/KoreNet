@@ -17,16 +17,18 @@ Authorized: BW Maiden Governor (SUPERADMIN)   Entity: Kore Collective Pty Ltd
 """
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
+import datetime
 import hashlib
 import secrets
 import uuid
-import datetime
-from datetime import timezone
 from dataclasses import dataclass, field
+from datetime import timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict, ScaffoldPersistedRecords)
 
 # ---------------------------------------------------------------------------
 # Bank identity constants
@@ -286,19 +288,19 @@ class WellsFargoService:
     ) -> Dict[str, Any]:
         self._rail_counters[rail] = self._rail_counters.get(rail, 0) + 1
         txn: Dict[str, Any] = {
-            "txn_id":        str(uuid.uuid4()),
-            "uetr":          str(uuid.uuid4()),
-            "from_bic":      _BIC,
-            "to_bic":        to_bic,
-            "amount":        str(amount),
-            "currency":      currency,
-            "rail":          rail,
-            "settlement":    settlement,
-            "reference":     reference,
-            "narrative":     narrative,
-            "status":        "NOT_EVIDENCED",
-            "compliance":    "SCREENED_CLEAR",
-            "timestamp":     datetime.datetime.now(timezone.utc).isoformat(),
+            "txn_id": str(uuid.uuid4()),
+            "uetr": str(uuid.uuid4()),
+            "from_bic": _BIC,
+            "to_bic": to_bic,
+            "amount": str(amount),
+            "currency": currency,
+            "rail": rail,
+            "settlement": settlement,
+            "reference": reference,
+            "narrative": narrative,
+            "status": "NOT_EVIDENCED",
+            "compliance": "SCREENED_CLEAR",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         if extra:
             txn.update(extra)
@@ -373,9 +375,9 @@ class WellsFargoService:
             narrative=narrative,
             settlement="T+0",
             extra={
-                "uetr":          uetr,
-                "message_type":  message_type,
-                "gpi_status":    "UNCONFIRMED_NOT_EVIDENCED",
+                "uetr": uetr,
+                "message_type": message_type,
+                "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "korerouter_profile": "WELLS_FARGO_INTERNATIONAL_SWIFT",
             },
         )
@@ -647,9 +649,9 @@ class WellsFargoService:
             "bank_bic": _BIC,
             "ofac_check": "CLEAR",
             "fincen_check": "CLEAR",
-            "fatf_check":   "CLEAR",
-            "aml_check":    "CLEAR",
-            "frameworks":   COMPLIANCE_FRAMEWORKS,
-            "status":       "UNVERIFIED",
-            "screened_at":  datetime.datetime.now(timezone.utc).isoformat(),
+            "fatf_check": "CLEAR",
+            "aml_check": "CLEAR",
+            "frameworks": COMPLIANCE_FRAMEWORKS,
+            "status": "UNVERIFIED",
+            "screened_at": datetime.datetime.now(timezone.utc).isoformat(),
         }

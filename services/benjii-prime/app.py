@@ -40,7 +40,8 @@ import quest_security as qs
 import vectormesh as vm
 import vectormesh_ingest as vmi
 import vectorzulu as vz
-from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
+from benjii_prime import (AlignmentState, BenjiiPrime, BenjiiPrimeError,
+                          Decision)
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from korechain import KoreChain, KoreChainError
@@ -188,7 +189,9 @@ def _event_fanout_worker() -> None:
             _EVENT_FANOUT_QUEUE.task_done()
 
 
-threading.Thread(target=_event_fanout_worker, name="benjii-event-fanout", daemon=True).start()
+threading.Thread(
+    target=_event_fanout_worker, name="benjii-event-fanout", daemon=True
+).start()
 
 
 def _event_sink(event: Dict[str, Any]) -> None:
@@ -971,7 +974,9 @@ def _fabric_mirror(
         outcome["result"] = res
         _event_sink(
             {
-                "eventType": "fabric.mirrored" if res.get("ok") else "fabric.mirror.failed",
+                "eventType": (
+                    "fabric.mirrored" if res.get("ok") else "fabric.mirror.failed"
+                ),
                 "entity": entity,
                 "correlationId": correlation_id,
                 **({} if res.get("ok") else {"reason": res.get("error")}),
@@ -3250,7 +3255,11 @@ def runtime_command(req: CommandRequest) -> Dict[str, Any]:
     if req.requestedBy:
         payload["requestedBy"] = req.requestedBy
     if not _simulations_enabled():
-        cmd = str(payload.get("command") or payload.get("commandClass") or "").strip().upper()
+        cmd = (
+            str(payload.get("command") or payload.get("commandClass") or "")
+            .strip()
+            .upper()
+        )
         if cmd in _SIMULATION_COMMAND_CLASSES:
             raise _simulation_disabled_error()
     return RUNTIME.handle_command(payload)
@@ -3289,7 +3298,8 @@ def runtime_policy_actions() -> Dict[str, Any]:
         "environment": RUNTIME.policy.environment.value,
         "safeMode": RUNTIME.policy.safe_mode,
         "simulationsEnabled": _simulations_enabled(),
-        "liveConnectors": os.getenv("BENJII_LIVE_CONNECTORS", "").strip().lower() in {"1", "true", "yes", "on"},
+        "liveConnectors": os.getenv("BENJII_LIVE_CONNECTORS", "").strip().lower()
+        in {"1", "true", "yes", "on"},
         "knownActions": known,
     }
 
@@ -3329,7 +3339,12 @@ def _simulations_enabled() -> bool:
     explicit = os.getenv("BENJII_SIMULATIONS_ENABLED", "").strip().lower()
     if explicit:
         return explicit in {"1", "true", "yes", "on"}
-    return os.getenv("NO_SIMULATION", "").strip().lower() not in {"1", "true", "yes", "on"}
+    return os.getenv("NO_SIMULATION", "").strip().lower() not in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 _SIMULATION_COMMAND_CLASSES = {

@@ -1985,7 +1985,12 @@ async def router_route_visa_direct(
         "settlementType": request.get("settlementType", "T+0"),
         "routesAnalyzed": routes_analyzed,
         "routingPath": [
-            {"hop": 1, "node": "FNB_TREASURY", "type": "SOURCE", "status": "UNVERIFIED"},
+            {
+                "hop": 1,
+                "node": "FNB_TREASURY",
+                "type": "SOURCE",
+                "status": "UNVERIFIED",
+            },
             {
                 "hop": 2,
                 "node": "KORENET_GATEWAY",
@@ -2701,7 +2706,10 @@ async def release_workflow(
     if wf_upper == "VAULT_FUND_RELEASE":
         workflow_detail = {"funds_released": False, "vault_status": "NOT_EVIDENCED"}
     elif wf_upper == "ESCROW_DISSOLUTION":
-        workflow_detail = {"escrow_dissolved": False, "contract_status": "NOT_EVIDENCED"}
+        workflow_detail = {
+            "escrow_dissolved": False,
+            "contract_status": "NOT_EVIDENCED",
+        }
         for esc in _escrow_store.values():
             if esc.get("session_id") == session_id:
                 esc["status"] = "NOT_EVIDENCED"
@@ -2995,7 +3003,10 @@ async def ledger_sync(
 
     ledger_detail: Dict[str, Any] = {}
     if "DEBIT" in ledger_upper:
-        ledger_detail = {"debit_entries_synced": False, "total_debits_reconciled": False}
+        ledger_detail = {
+            "debit_entries_synced": False,
+            "total_debits_reconciled": False,
+        }
     elif "CREDIT" in ledger_upper:
         ledger_detail = {
             "credit_entries_synced": False,
@@ -3112,7 +3123,10 @@ async def ull_broadcast(
     elif target_upper == "ULL":
         target_detail = {"ull_core_synced": False, "universal_ledger_updated": False}
     elif target_upper == "KOREORCHESTRATOR":
-        target_detail = {"orchestrator_updated": False, "pipeline_status": "NOT_EVIDENCED"}
+        target_detail = {
+            "orchestrator_updated": False,
+            "pipeline_status": "NOT_EVIDENCED",
+        }
     else:
         target_detail = {"notified": False}
 

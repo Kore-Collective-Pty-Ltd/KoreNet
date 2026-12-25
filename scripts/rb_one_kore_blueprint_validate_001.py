@@ -79,56 +79,133 @@ ALL_TIERS = ["defined", "bound", "deployed", "monitored", "audited"]
 # prove the component is bound/deployed/monitored/audited — those tiers require
 # live status endpoints and default to UNVERIFIED (fail-closed).
 BLUEPRINT_COMPONENTS: dict[str, dict[str, Any]] = {
-    "genesis_block07": {"label": "Genesis Block07 (immutable origin)",
-                        "patterns": [r"genesis.?block", r"genesis"]},
-    "koreid_chain": {"label": "KoreID Chain (identity + lineage + authority)",
-                     "patterns": [r"kore.?id"]},
-    "vault": {"label": "Vault (truth/evidence/audit/governance repositories)",
-              "patterns": [r"vault"]},
+    "genesis_block07": {
+        "label": "Genesis Block07 (immutable origin)",
+        "patterns": [r"genesis.?block", r"genesis"],
+    },
+    "koreid_chain": {
+        "label": "KoreID Chain (identity + lineage + authority)",
+        "patterns": [r"kore.?id"],
+    },
+    "vault": {
+        "label": "Vault (truth/evidence/audit/governance repositories)",
+        "patterns": [r"vault"],
+    },
     "gov_afra": {"label": "Governance — AFRA", "patterns": [r"afra"]},
-    "gov_acb": {"label": "Governance — ACB", "patterns": [r"[/_\-]acb[/_\-]", r"\bacb\b"]},
+    "gov_acb": {
+        "label": "Governance — ACB",
+        "patterns": [r"[/_\-]acb[/_\-]", r"\bacb\b"],
+    },
     "gov_ifich": {"label": "Governance — IFICH", "patterns": [r"ifich"]},
-    "gov_srb": {"label": "Governance — Sovereign Reserve Bank",
-                "patterns": [r"sovereign.?reserve", r"reserve.?bank"]},
-    "gov_uak": {"label": "Governance — UAK", "patterns": [r"[/_\-]uak[/_\-]", r"\buak\b"]},
-    "monetary_layer": {"label": "Accounting + Monetary Layer (Layer 2, M1)",
-                       "patterns": [r"monetary", r"layer.?2", r"\bm1\b"]},
-    "foundation_accounts": {"label": "Infinity + Foundation Accounts + AFRA-AID",
-                            "patterns": [r"infinity.?account", r"foundation.?account", r"afra.?aid"]},
-    "royal_dragon_vaults": {"label": "Royal Dragon Vaults (liquidity control)",
-                            "patterns": [r"royal.?dragon", r"dragon.?vault"]},
-    "cap_bpm": {"label": "Capability — BPM (business-process / workflow orchestration)",
-                "patterns": [r"[/_\-]bpm[/_\-]", r"\bbpm\b", r"workflow.?engine", r"koreorchestrator", r"process.?orchestrat"]},
-    "cap_kore": {"label": "Capability — Kore", "patterns": [r"[/_\-]kore[/_\-]", r"korenet"]},
+    "gov_srb": {
+        "label": "Governance — Sovereign Reserve Bank",
+        "patterns": [r"sovereign.?reserve", r"reserve.?bank"],
+    },
+    "gov_uak": {
+        "label": "Governance — UAK",
+        "patterns": [r"[/_\-]uak[/_\-]", r"\buak\b"],
+    },
+    "monetary_layer": {
+        "label": "Accounting + Monetary Layer (Layer 2, M1)",
+        "patterns": [r"monetary", r"layer.?2", r"\bm1\b"],
+    },
+    "foundation_accounts": {
+        "label": "Infinity + Foundation Accounts + AFRA-AID",
+        "patterns": [r"infinity.?account", r"foundation.?account", r"afra.?aid"],
+    },
+    "royal_dragon_vaults": {
+        "label": "Royal Dragon Vaults (liquidity control)",
+        "patterns": [r"royal.?dragon", r"dragon.?vault"],
+    },
+    "cap_bpm": {
+        "label": "Capability — BPM (business-process / workflow orchestration)",
+        "patterns": [
+            r"[/_\-]bpm[/_\-]",
+            r"\bbpm\b",
+            r"workflow.?engine",
+            r"koreorchestrator",
+            r"process.?orchestrat",
+        ],
+    },
+    "cap_kore": {
+        "label": "Capability — Kore",
+        "patterns": [r"[/_\-]kore[/_\-]", r"korenet"],
+    },
     "cap_korenext": {"label": "Capability — KoreNext", "patterns": [r"korenext"]},
     "cap_korepay": {"label": "Capability — KorePay", "patterns": [r"korepay"]},
     "cap_koreup": {"label": "Capability — KoreUp", "patterns": [r"koreup"]},
     "cap_koreops": {"label": "Capability — KoreOps", "patterns": [r"koreops"]},
     "cap_sentinel": {"label": "Capability — Sentinel", "patterns": [r"sentinel"]},
     "cap_watchdog": {"label": "Capability — Watchdog", "patterns": [r"watchdog"]},
-    "cap_grc": {"label": "Capability — GRC (governance / risk / compliance)",
-                "patterns": [r"[/_\-]grc[/_\-]", r"\bgrc\b", r"governance", r"compliance.?module", r"korecompliance", r"[/_\-]compliance[/_\-]"]},
+    "cap_grc": {
+        "label": "Capability — GRC (governance / risk / compliance)",
+        "patterns": [
+            r"[/_\-]grc[/_\-]",
+            r"\bgrc\b",
+            r"governance",
+            r"compliance.?module",
+            r"korecompliance",
+            r"[/_\-]compliance[/_\-]",
+        ],
+    },
     "cap_legal": {"label": "Capability — Legal", "patterns": [r"legal"]},
-    "cap_alie": {"label": "Capability — ALIE", "patterns": [r"[/_\-]alie[/_\-]", r"\balie\b"]},
-    "cap_nexus_quantum": {"label": "Capability — Nexus Quantum",
-                          "patterns": [r"nexus.?quantum", r"quantum.?nexus", r"quantum.?sovereign", r"quantum.?satellite", r"quantum.?mesh"]},
-    "cap_global_stability": {"label": "Capability — Global Stability",
-                             "patterns": [r"global.?stability", r"[/_\-]gssc[/_\-]", r"\bgssc\b", r"systemic.?stability"]},
+    "cap_alie": {
+        "label": "Capability — ALIE",
+        "patterns": [r"[/_\-]alie[/_\-]", r"\balie\b"],
+    },
+    "cap_nexus_quantum": {
+        "label": "Capability — Nexus Quantum",
+        "patterns": [
+            r"nexus.?quantum",
+            r"quantum.?nexus",
+            r"quantum.?sovereign",
+            r"quantum.?satellite",
+            r"quantum.?mesh",
+        ],
+    },
+    "cap_global_stability": {
+        "label": "Capability — Global Stability",
+        "patterns": [
+            r"global.?stability",
+            r"[/_\-]gssc[/_\-]",
+            r"\bgssc\b",
+            r"systemic.?stability",
+        ],
+    },
     "commodity_sahara": {"label": "Commodity — Sahara", "patterns": [r"sahara"]},
-    "commodity_rrr": {"label": "Commodity — RRR", "patterns": [r"[/_\-]rrr[/_\-]", r"\brrr\b"]},
-    "commodity_afri_nexus": {"label": "Commodity — Afri Commodity Nexus",
-                             "patterns": [r"afri.?commodity", r"commodity.?nexus"]},
-    "orchestration_benjii_prime": {"label": "Orchestration — Benjii Prime control plane",
-                                   "patterns": [r"benjii.?prime", r"benjii"]},
-    "validation_cycle": {"label": "Validation Cycle + Certification + Readiness Gate",
-                         "patterns": [r"readiness.?gate", r"certification", r"golive_readiness", r"validation.?cycle"]},
-    "nat_multi_egress": {"label": "NAT multi-egress + infrastructure policies",
-                         "patterns": [r"multi.?egress", r"nat.?gateway", r"nat.?multi"],
-                         # Tight content tokens: only genuine NAT-gateway infra
-                         # declarations (Terraform / Bicep / ARM), never docs/stubs.
-                         "content_patterns": [r"nat_gateway", r"natgateway",
-                                              r"azurerm_nat_gateway",
-                                              r"Microsoft\.Network/natGateways"]},
+    "commodity_rrr": {
+        "label": "Commodity — RRR",
+        "patterns": [r"[/_\-]rrr[/_\-]", r"\brrr\b"],
+    },
+    "commodity_afri_nexus": {
+        "label": "Commodity — Afri Commodity Nexus",
+        "patterns": [r"afri.?commodity", r"commodity.?nexus"],
+    },
+    "orchestration_benjii_prime": {
+        "label": "Orchestration — Benjii Prime control plane",
+        "patterns": [r"benjii.?prime", r"benjii"],
+    },
+    "validation_cycle": {
+        "label": "Validation Cycle + Certification + Readiness Gate",
+        "patterns": [
+            r"readiness.?gate",
+            r"certification",
+            r"golive_readiness",
+            r"validation.?cycle",
+        ],
+    },
+    "nat_multi_egress": {
+        "label": "NAT multi-egress + infrastructure policies",
+        "patterns": [r"multi.?egress", r"nat.?gateway", r"nat.?multi"],
+        # Tight content tokens: only genuine NAT-gateway infra
+        # declarations (Terraform / Bicep / ARM), never docs/stubs.
+        "content_patterns": [
+            r"nat_gateway",
+            r"natgateway",
+            r"azurerm_nat_gateway",
+            r"Microsoft\.Network/natGateways",
+        ],
+    },
     "sharepoint_mapping": {"label": "SharePoint mapping", "patterns": [r"sharepoint"]},
 }
 
@@ -185,7 +262,11 @@ class RunbookContext:
     def required_tiers(self) -> list[str]:
         raw = self._param("requiredTiers", "required_tiers")
         if isinstance(raw, list) and raw:
-            tiers = [str(t).strip().lower() for t in raw if str(t).strip().lower() in ALL_TIERS]
+            tiers = [
+                str(t).strip().lower()
+                for t in raw
+                if str(t).strip().lower() in ALL_TIERS
+            ]
             if tiers:
                 return tiers
         return list(ALL_TIERS)
@@ -230,7 +311,9 @@ def load_context() -> RunbookContext:
         if not isinstance(parameters, dict):
             raise ValueError("KORENET_RUNBOOK_PARAMETERS must decode to a JSON object")
     except Exception as exc:
-        raise RuntimeError(f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}") from exc
+        raise RuntimeError(
+            f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}"
+        ) from exc
 
     if not runbook_id:
         raise RuntimeError("Missing KORENET_RUNBOOK_ID")
@@ -266,7 +349,9 @@ def list_tracked_paths(repo_root: Path) -> list[str]:
             timeout=120,
             check=True,
         )
-        paths = [line.strip().lower() for line in out.stdout.splitlines() if line.strip()]
+        paths = [
+            line.strip().lower() for line in out.stdout.splitlines() if line.strip()
+        ]
         if paths:
             return paths
     except Exception:
@@ -282,7 +367,9 @@ def list_tracked_paths(repo_root: Path) -> list[str]:
     return paths
 
 
-def http_get_json(url: str, token: str = "") -> tuple[dict[str, Any] | None, str | None]:
+def http_get_json(
+    url: str, token: str = ""
+) -> tuple[dict[str, Any] | None, str | None]:
     """Best-effort GET returning (json_or_none, error_or_none). Never raises."""
     req = urllib.request.Request(url, method="GET")
     req.add_header("Accept", "application/json")
@@ -367,8 +454,10 @@ def evaluate_live_tier(ctx: RunbookContext, url: Any) -> tuple[str, str]:
     if err is not None:
         return "UNVERIFIED", f"status endpoint not readable ({err})"
     ok = parse_bool(data.get("ok"), False)
-    return ("PASS", "status endpoint reported ok") if ok else (
-        "FAIL", f"status endpoint reported not-ok: {data}"
+    return (
+        ("PASS", "status endpoint reported ok")
+        if ok
+        else ("FAIL", f"status endpoint reported not-ok: {data}")
     )
 
 
@@ -414,17 +503,23 @@ def evaluate_components(ctx: RunbookContext) -> list[dict[str, Any]]:
         else:
             comp_status = "PASS"
 
-        results.append({
-            "component": key,
-            "label": spec["label"],
-            "status": comp_status,
-            "tiers": tiers,
-        })
+        results.append(
+            {
+                "component": key,
+                "label": spec["label"],
+                "status": comp_status,
+                "tiers": tiers,
+            }
+        )
     return results
 
 
-def build_verdict(ctx: RunbookContext, components: list[dict[str, Any]]) -> dict[str, Any]:
-    missing = [c["component"] for c in components if c["tiers"]["defined"]["status"] == "FAIL"]
+def build_verdict(
+    ctx: RunbookContext, components: list[dict[str, Any]]
+) -> dict[str, Any]:
+    missing = [
+        c["component"] for c in components if c["tiers"]["defined"]["status"] == "FAIL"
+    ]
     failing = [c["component"] for c in components if c["status"] == "FAIL"]
     unverified = [c["component"] for c in components if c["status"] == "UNVERIFIED"]
     go = not failing and not unverified and not missing
@@ -546,12 +641,25 @@ def main() -> int:
         "verdictDetail": verdict,
     }
     evidence_file = evidence_root / f"{context.correlation_id}.json"
-    evidence_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    evidence_file.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
-    summary = {k: payload[k] for k in (
-        "runbookId", "correlationId", "status", "mode", "verdict", "go",
-        "emitted", "missingBlueprint", "failing", "unverified",
-    )}
+    summary = {
+        k: payload[k]
+        for k in (
+            "runbookId",
+            "correlationId",
+            "status",
+            "mode",
+            "verdict",
+            "go",
+            "emitted",
+            "missingBlueprint",
+            "failing",
+            "unverified",
+        )
+    }
     summary["evidenceFile"] = str(evidence_file)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
@@ -564,10 +672,16 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:  # surface as a clean fail-closed error
-        print(json.dumps({
-            "runbookId": RUNBOOK_ID,
-            "status": "FAILED",
-            "error": str(exc),
-            "timestamp": utc_now_iso(),
-        }, ensure_ascii=False), file=sys.stderr)
+        print(
+            json.dumps(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "status": "FAILED",
+                    "error": str(exc),
+                    "timestamp": utc_now_iso(),
+                },
+                ensure_ascii=False,
+            ),
+            file=sys.stderr,
+        )
         sys.exit(1)

@@ -9,18 +9,18 @@ KoreNet Visibility Blanket Lift Endpoints
 Handles global visibility blanket lift operations with LICK authentication
 """
 
-from fastapi import APIRouter, HTTPException, Header, status
-from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from datetime import datetime, timezone
-from uuid import uuid4
-import logging
-import hmac
 import hashlib
+import hmac
 import json
+import logging
 import os
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+from uuid import uuid4
 
+from fastapi import APIRouter, Header, HTTPException, status
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,9 @@ def _store_put(store: ScaffoldStore, item_id: str, payload: Dict[str, Any]) -> N
     store.append_audit("UPSERT", item_id, payload)
 
 
-def _store_delete_by_payment(store: ScaffoldStore, payment_reference: str, key: str = "payment_reference") -> int:
+def _store_delete_by_payment(
+    store: ScaffoldStore, payment_reference: str, key: str = "payment_reference"
+) -> int:
     removed = 0
     for item in store.list_all():
         item_id = (
@@ -108,7 +110,9 @@ async def get_customer_layer_settlements() -> Dict[str, Any]:
         "count": len(settlements),
         "settlements": settlements,
         "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
-        "sovereignProfile": data.get("sovereignProfile", "OMEGA_ULTRA omega777 godmode eternal"),
+        "sovereignProfile": data.get(
+            "sovereignProfile", "OMEGA_ULTRA omega777 godmode eternal"
+        ),
         "customerLayer": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -259,11 +263,13 @@ async def lift_payment_invisibility_blanket(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     _store_put(_visibility_store, operation_id, visibility_operation)
-    
-    logger.info(f"Lifted invisibility blanket for payment {request.payment_reference} (operation {operation_id})")
-    
+
+    logger.info(
+        f"Lifted invisibility blanket for payment {request.payment_reference} (operation {operation_id})"
+    )
+
     return {
         "status": "success",
         "operation_id": operation_id,
@@ -328,9 +334,9 @@ async def broadcast_to_ull_systems(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     _store_put(_ull_store, broadcast_id, broadcast_operation)
-    
+
     logger.info(
         f"Broadcast to ULL systems completed (broadcast {broadcast_id}) | "
         f"KoreID: {request.kore_id} | "
@@ -431,9 +437,9 @@ async def generate_kip_documentation_pack(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     _store_put(_kip_store, doc_id, documentation_operation)
-    
+
     logger.info(
         f"Generated KIP documentation pack for payment {request.payment_reference} (doc {doc_id}) | "
         f"KoreID: {request.kore_id} | "
@@ -466,7 +472,7 @@ async def get_visibility_operation(operation_id: str):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Visibility operation {operation_id} not found",
         )
-    
+
     return record
 
 
@@ -479,7 +485,7 @@ async def get_ull_broadcast(broadcast_id: str):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"ULL broadcast {broadcast_id} not found",
         )
-    
+
     return record
 
 
@@ -492,7 +498,7 @@ async def get_kip_documentation(doc_id: str):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"KIP documentation {doc_id} not found",
         )
-    
+
     return record
 
 
@@ -545,7 +551,7 @@ async def reset_payment(
     if request.reset_visibility:
         if _store_delete_by_payment(_visibility_store, request.payment_reference):
             reset_operations.append("visibility_cleared")
-    
+
     if request.reset_ull:
         for broadcast in _ull_store.list_all():
             payment_data = broadcast.get("payment_data", {})
@@ -554,13 +560,15 @@ async def reset_payment(
                 bid = broadcast.get("broadcast_id")
                 if bid and _ull_store.delete(bid):
                     reset_operations.append("ull_broadcasts_cleared")
-    
+
     if request.reset_documentation:
         if _store_delete_by_payment(_kip_store, request.payment_reference):
             reset_operations.append("documentation_cleared")
-    
-    logger.info(f"Reset payment {request.payment_reference} (reset {reset_id}): {reset_operations}")
-    
+
+    logger.info(
+        f"Reset payment {request.payment_reference} (reset {reset_id}): {reset_operations}"
+    )
+
     return {
         "status": "success",
         "reset_id": reset_id,
@@ -616,28 +624,34 @@ async def bulk_reset_payments(
         if request.reset_visibility:
             if _store_delete_by_payment(_visibility_store, payment_ref):
                 reset_operations.append("visibility_cleared")
-        
+
         if request.reset_ull:
             for broadcast in _ull_store.list_all():
                 payment_data = broadcast.get("payment_data", {})
-                ref = payment_data.get("payment_ref") or broadcast.get("payment_reference")
+                ref = payment_data.get("payment_ref") or broadcast.get(
+                    "payment_reference"
+                )
                 if ref == payment_ref:
                     bid = broadcast.get("broadcast_id")
                     if bid and _ull_store.delete(bid):
                         reset_operations.append("ull_broadcasts_cleared")
-        
+
         if request.reset_documentation:
             if _store_delete_by_payment(_kip_store, payment_ref):
                 reset_operations.append("documentation_cleared")
-        
-        results.append({
-            "payment_reference": payment_ref,
-            "operations_performed": reset_operations,
-            "reset_complete": True,
-        })
-    
-    logger.info(f"Bulk reset {len(request.payment_references)} payments (bulk reset {bulk_reset_id})")
-    
+
+        results.append(
+            {
+                "payment_reference": payment_ref,
+                "operations_performed": reset_operations,
+                "reset_complete": True,
+            }
+        )
+
+    logger.info(
+        f"Bulk reset {len(request.payment_references)} payments (bulk reset {bulk_reset_id})"
+    )
+
     return {
         "status": "success",
         "bulk_reset_id": bulk_reset_id,

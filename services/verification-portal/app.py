@@ -1,15 +1,15 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 
 import requests
-from flask import Flask, jsonify, redirect, render_template_string, request, url_for
-
-import logging
-import uuid
+from flask import (Flask, jsonify, redirect, render_template_string, request,
+                   url_for)
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -25,14 +25,11 @@ if _shared not in _sys.path:
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
-
 from korenet_auth import register_auth  # noqa: E402
-from ledger_trace_source import (  # noqa: E402
-    LedgerEntriesNotFound,
-    LedgerSourceUnavailable,
-    build_ledger_trace,
-)
-from live_settlements import fetch_settlements_payload, settlements_index  # noqa: E402
+from ledger_trace_source import (LedgerEntriesNotFound,  # noqa: E402
+                                 LedgerSourceUnavailable, build_ledger_trace)
+from live_settlements import (fetch_settlements_payload,  # noqa: E402
+                              settlements_index)
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
@@ -45,6 +42,7 @@ register_identity(app)
 # ──────────── UX enhancement layer (fail-safe) ───────────────────────────
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Verification Portal")
 except Exception:
     pass
@@ -62,6 +60,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "verification")
 except Exception:  # pragma: no cover
     pass
@@ -2222,12 +2221,20 @@ def settlement(reference):
 
 @app.route("/health")
 def health():
-    return jsonify(truth_panel.process_health('verification-portal'))
+    return jsonify(truth_panel.process_health("verification-portal"))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'verification-portal', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "verification-portal",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.route("/api/verify/lick", methods=["POST"])
@@ -2257,7 +2264,9 @@ def verify_lick():
         return jsonify(
             {
                 "valid": is_valid,
-                "verified": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                "verified": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 "timestamp": timestamp,
                 "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
                 "signature_match": is_valid,
@@ -2276,11 +2285,9 @@ def verify_blockchain():
     endpoint is configured but unreachable/misbehaving; valid:false with an
     explicit error when the chain has no receipt for the hash.
     """
-    from external_verifiers import (
-        VerificationSourceError,
-        VerificationSourceUnavailable,
-        verify_blockchain_transaction,
-    )
+    from external_verifiers import (VerificationSourceError,
+                                    VerificationSourceUnavailable,
+                                    verify_blockchain_transaction)
 
     data = request.get_json(silent=True) or {}
     try:
@@ -2290,9 +2297,17 @@ def verify_blockchain():
             expected_anchor=data.get("anchor"),
         )
     except VerificationSourceUnavailable as exc:
-        return jsonify({"valid": False, "error": "verifier_not_configured", "detail": str(exc)}), 503
+        return (
+            jsonify(
+                {"valid": False, "error": "verifier_not_configured", "detail": str(exc)}
+            ),
+            503,
+        )
     except VerificationSourceError as exc:
-        return jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}), 502
+        return (
+            jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}),
+            502,
+        )
     return jsonify(result)
 
 
@@ -2303,11 +2318,9 @@ def verify_certificate():
     Real KoreCert lookup (``KORECERT_URL``). 503 when unconfigured, 502 on
     upstream failure, valid:false/not_found when KoreCert has no record.
     """
-    from external_verifiers import (
-        VerificationSourceError,
-        VerificationSourceUnavailable,
-        verify_korecert_certificate,
-    )
+    from external_verifiers import (VerificationSourceError,
+                                    VerificationSourceUnavailable,
+                                    verify_korecert_certificate)
 
     data = request.get_json(silent=True) or {}
     try:
@@ -2316,9 +2329,17 @@ def verify_certificate():
             provided_signature=data.get("signature"),
         )
     except VerificationSourceUnavailable as exc:
-        return jsonify({"valid": False, "error": "verifier_not_configured", "detail": str(exc)}), 503
+        return (
+            jsonify(
+                {"valid": False, "error": "verifier_not_configured", "detail": str(exc)}
+            ),
+            503,
+        )
     except VerificationSourceError as exc:
-        return jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}), 502
+        return (
+            jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}),
+            502,
+        )
     # Echo the caller-supplied cert_type; KoreCert records do not carry the
     # portal's UI category, so it is reported as submitted, not asserted.
     result["cert_type"] = data.get("cert_type") or result.get("cert_type")
@@ -2422,9 +2443,7 @@ def deep_root_trace():
     payload, status = unimplemented_write(
         "trace.deep_root",
         "the EventBus and the ledger posting engine",
-        previously=(
-            "a fixed trace asserting completion without inspecting anything"
-        ),
+        previously=("a fixed trace asserting completion without inspecting anything"),
     )
     return jsonify(payload), status
 
@@ -2483,9 +2502,7 @@ def sniff_trace():
     payload, status = unimplemented_write(
         "trace.sniff",
         "the EventBus and the ledger posting engine",
-        previously=(
-            "SUCCESS without inspecting anything"
-        ),
+        previously=("SUCCESS without inspecting anything"),
     )
     return jsonify(payload), status
 
@@ -2495,9 +2512,7 @@ def downstream_trace():
     payload, status = unimplemented_write(
         "trace.downstream",
         "the EventBus and the settlement reconciliation store",
-        previously=(
-            "COMPLETED without querying any downstream system"
-        ),
+        previously=("COMPLETED without querying any downstream system"),
     )
     return jsonify(payload), status
 

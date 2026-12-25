@@ -11,23 +11,17 @@ from datetime import datetime, timezone
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException, status
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
+from korenet_infrastructure.api.unified_live import (_service_health_matrix,
+                                                     build_fleet_summary,
+                                                     build_unified_dashboard,
+                                                     build_unified_metrics,
+                                                     build_unified_overview,
+                                                     build_unified_status)
 from pydantic import BaseModel
-
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
-from korenet_infrastructure.api.unified_live import (
-    _service_health_matrix,
-    build_fleet_summary,
-    build_unified_dashboard,
-    build_unified_metrics,
-    build_unified_overview,
-    build_unified_status,
-)
 
 VERSION = "7.7.7"
 
@@ -60,7 +54,8 @@ unified_router = APIRouter(prefix="/api/unified", tags=["Unified"])
 
 @unified_router.get("/registry")
 async def unified_registry():
-    from korenet_infrastructure.api.unified_api_registry import discover_external_router_modules
+    from korenet_infrastructure.api.unified_api_registry import \
+        discover_external_router_modules
 
     modules = discover_external_router_modules()
     return _ok(
@@ -129,7 +124,9 @@ async def unified_cross_module_sync(body: SovereignPayload):
 @unified_router.post("/broadcast")
 async def unified_broadcast(body: SovereignPayload):
     result = _live_post("Unified", "broadcast", body=body)
-    result["broadcastId"] = f"UBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}"
+    result["broadcastId"] = (
+        f"UBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}"
+    )
     return result
 
 
@@ -149,13 +146,18 @@ async def unified_reporting_consolidated():
 
 @unified_router.post("/search")
 async def unified_search(body: SovereignPayload):
-    from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+    from korenet_infrastructure.services.transaction_search import \
+        TransactionSearchEngine
 
     payload = body.model_dump() if hasattr(body, "model_dump") else body.dict()
     query = payload.get("query") or payload.get("q") or ""
     engine = TransactionSearchEngine()
     results = engine.search(query) if query and hasattr(engine, "search") else []
-    return _ok(service="Unified", results=results, total=len(results) if isinstance(results, list) else 0)
+    return _ok(
+        service="Unified",
+        results=results,
+        total=len(results) if isinstance(results, list) else 0,
+    )
 
 
 @unified_router.get("/health/all-services")

@@ -6,16 +6,15 @@ Covers:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.api.dashboard_live import (
-    domain_from_module,
-    live_action_ok,
-    live_health,
-    live_ok,
-    live_readiness,
-)
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
+from korenet_infrastructure.api.dashboard_live import (domain_from_module,
+                                                       live_action_ok,
+                                                       live_health, live_ok,
+                                                       live_readiness)
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -37,6 +36,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
     if body is not None:
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -72,22 +72,29 @@ router = APIRouter(prefix="/api/settlements-dashboard", tags=["Settlements Dashb
 
 
 @router.get("/health")
-async def health(): return live_health("SettlementsDashboard", "settlements-dashboard")
+async def health():
+    return live_health("SettlementsDashboard", "settlements-dashboard")
+
 
 @router.get("/readiness")
-async def readiness(): return live_readiness("SettlementsDashboard", "settlements-dashboard")
+async def readiness():
+    return live_readiness("SettlementsDashboard", "settlements-dashboard")
+
 
 @router.get("/status")
 async def status():
     return _live("SettlementsDashboard", "status")
 
+
 @router.get("/overview")
 async def overview():
     return _live("SettlementsDashboard", "overview")
 
+
 @router.get("/metrics")
 async def metrics():
     return _live("SettlementsDashboard", "metrics")
+
 
 @router.get("/queue")
 async def queue():
@@ -113,6 +120,7 @@ async def corridors_summary():
 async def sla_status():
     return _live("SettlementsDashboard", "sla/status")
 
+
 @router.get("/banks/status")
 async def banks_status():
     return _live("SettlementsDashboard", "banks/status")
@@ -125,27 +133,39 @@ async def nostro_positions():
 
 @router.post("/exception/{ref}/resolve")
 async def exception_resolve(ref: str, body: SovereignPayload):
-    return _live_post("SettlementsDashboard", "exception/{ref}/resolve", body=body, ref=ref)
+    return _live_post(
+        "SettlementsDashboard", "exception/{ref}/resolve", body=body, ref=ref
+    )
+
 
 @router.post("/exception/{ref}/escalate")
 async def exception_escalate(ref: str, body: SovereignPayload):
-    return _live_post("SettlementsDashboard", "exception/{ref}/escalate", body=body, ref=ref)
+    return _live_post(
+        "SettlementsDashboard", "exception/{ref}/escalate", body=body, ref=ref
+    )
+
 
 @router.post("/settlement/retry/{ref}")
 async def settlement_retry(ref: str, body: SovereignPayload):
-    return _live_post("SettlementsDashboard", "settlement/retry/{ref}", body=body, ref=ref)
+    return _live_post(
+        "SettlementsDashboard", "settlement/retry/{ref}", body=body, ref=ref
+    )
+
 
 @router.get("/reporting/daily")
 async def reporting_daily():
     return _live("SettlementsDashboard", "reporting/daily")
 
+
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("SettlementsDashboard", "lick/authenticate", body=body)
 
+
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("SettlementsDashboard", "gfo/execute", body=body)
+
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

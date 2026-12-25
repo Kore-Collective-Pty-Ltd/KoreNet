@@ -526,9 +526,9 @@ class AutonomousOrchestrator:
         # KORENET_PRIME / HARDKORE_TEAM) it also performs the submission.
         # A blocking report halts the legacy pipeline (fail-closed).
         try:
-            from korenet_infrastructure.services import (
-                unified_settlement_option as _uso,
-            )
+            from korenet_infrastructure.services import \
+                unified_settlement_option as _uso
+
             if _uso.enabled():
                 report = _uso.orchestrate(
                     self._instruction_to_pacs008(instruction),
@@ -541,7 +541,8 @@ class AutonomousOrchestrator:
                 if report and report.get("state") in ("REVIEW", "BLOCKED"):
                     raise RuntimeError(
                         "unified settlement gate blocked: "
-                        f"{report.get('error_code')} {report.get('blocked_rule')}")
+                        f"{report.get('error_code')} {report.get('blocked_rule')}"
+                    )
         except ImportError:
             pass
 
@@ -566,7 +567,8 @@ class AutonomousOrchestrator:
             "Document": {
                 "FIToFICstmrCdtTrf": {
                     "GrpHdr": {
-                        "MsgId": instruction.reference or f"AEX-{uuid.uuid4().hex[:10]}",
+                        "MsgId": instruction.reference
+                        or f"AEX-{uuid.uuid4().hex[:10]}",
                         "NbOfTxs": "1",
                     },
                     "CdtTrfTxInf": {
@@ -578,7 +580,9 @@ class AutonomousOrchestrator:
                         "Dbtr": {"Nm": instruction.sender_name},
                         "DbtrAgt": {"FinInstnId": {"BICFI": instruction.sender_bic}},
                         "Cdtr": {"Nm": instruction.beneficiary_name},
-                        "CdtrAgt": {"FinInstnId": {"BICFI": instruction.beneficiary_bic}},
+                        "CdtrAgt": {
+                            "FinInstnId": {"BICFI": instruction.beneficiary_bic}
+                        },
                         "CdtrAcct": {
                             "Id": {"Othr": {"Id": instruction.beneficiary_account}}
                         },
@@ -1451,7 +1455,9 @@ class AutonomousOrchestrator:
         lines.append(f"  Reference:           {payment_reference_full}")
         lines.append(f"  Settlement:          {inst.settlement_type}")
         lines.append(f"  Date:                {date_str}")
-        lines.append(f"  Status:              UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED")
+        lines.append(
+            f"  Status:              UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED"
+        )
         lines.append(
             f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"
         )
@@ -1658,7 +1664,9 @@ class AutonomousOrchestrator:
         lines.append(
             f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases NOT_EVIDENCED -- CLOSED_SETTLED"
         )
-        lines.append(f"  5. Force Local Posting:      FORCED_POSTED -- APO: NOT_EVIDENCED")
+        lines.append(
+            f"  5. Force Local Posting:      FORCED_POSTED -- APO: NOT_EVIDENCED"
+        )
         lines.append(
             f"  6. GFO:                      {len(GFO_OPERATIONS)} operations NOT_EVIDENCED"
         )
