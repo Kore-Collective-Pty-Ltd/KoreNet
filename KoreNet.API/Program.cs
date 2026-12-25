@@ -2479,6 +2479,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister, KoreNet.API.Services.StandardBank.StandardBankBankAckPersister>();
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankAckEvidenceIntake, KoreNet.API.Services.StandardBank.StandardBankAckEvidenceIntake>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBank.IStandardBankAckPcfPublisher, KoreNet.API.Services.StandardBank.StandardBankAckPcfPublisher>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
