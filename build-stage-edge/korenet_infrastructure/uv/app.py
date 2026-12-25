@@ -27,14 +27,16 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Fail-gate: required configuration
 # ---------------------------------------------------------------------------
-DATABASE_CONNECTION_STRING = os.environ.get("DATABASE_CONNECTION_STRING") or \
-                             os.environ.get("FABRIC_DB_CONNECTION_STRING") or \
-                             os.environ.get("KORENET_SQL_CONNECTION_STRING") or \
-                             os.environ.get("SQL_CONNECTION_STRING") or \
-                             os.environ.get("ConnectionStrings__SqlConnection") or \
-                             os.environ.get("ConnectionStrings__FabricSqlDb") or \
-                             os.environ.get("ConnectionStrings__KoreNetDb") or \
-                             ""
+DATABASE_CONNECTION_STRING = (
+    os.environ.get("DATABASE_CONNECTION_STRING")
+    or os.environ.get("FABRIC_DB_CONNECTION_STRING")
+    or os.environ.get("KORENET_SQL_CONNECTION_STRING")
+    or os.environ.get("SQL_CONNECTION_STRING")
+    or os.environ.get("ConnectionStrings__SqlConnection")
+    or os.environ.get("ConnectionStrings__FabricSqlDb")
+    or os.environ.get("ConnectionStrings__KoreNetDb")
+    or ""
+)
 
 if not DATABASE_CONNECTION_STRING and os.environ.get("SQL_SERVER", "").strip():
     # SQL_SERVER + SQL_DATABASE pair (Entra token auth handled by pyodbc layer
@@ -55,7 +57,9 @@ if not DATABASE_CONNECTION_STRING:
         "KORENET_SQL_CONNECTION_STRING env var."
     )
 
-LICK_HMAC_KEY_RAW = os.environ.get("LICK__HmacKey") or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+LICK_HMAC_KEY_RAW = os.environ.get("LICK__HmacKey") or os.environ.get(
+    "UNIVERSAL_LICK_HMAC_KEY"
+)
 if not LICK_HMAC_KEY_RAW:
     raise RuntimeError(
         "[UV-FATAL] LICK__HmacKey is required (UNIVERSAL_LICK_HMAC_KEY). "
@@ -90,6 +94,7 @@ app = FastAPI(
     version="77.7.7",
 )
 
+
 def _pyodbc_connstr(raw: str) -> str:
     """Convert an ADO-style or ODBC SQL connstring into a pyodbc connstr.
 
@@ -119,9 +124,7 @@ def _pyodbc_connstr(raw: str) -> str:
         params[k.strip().lower()] = v.strip()
     server = params.get("server") or params.get("host") or params.get("data source")
     if not server:
-        raise RuntimeError(
-            "[UV-FATAL] SQL connection string has no Server= component"
-        )
+        raise RuntimeError("[UV-FATAL] SQL connection string has no Server= component")
     if not server.lower().startswith("tcp:"):
         server = f"tcp:{server}"
     if "," not in server:
@@ -243,6 +246,7 @@ async def shutdown() -> None:
 # HMAC signing
 # ---------------------------------------------------------------------------
 
+
 def _sign_payload(payload: Dict[str, Any]) -> str:
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     sig = hmac.new(LICK_HMAC_KEY, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -252,6 +256,7 @@ def _sign_payload(payload: Dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 # Health
 # ---------------------------------------------------------------------------
+
 
 @app.get("/health")
 async def health() -> JSONResponse:
@@ -277,6 +282,7 @@ async def health() -> JSONResponse:
 # ---------------------------------------------------------------------------
 # Transaction Visibility
 # ---------------------------------------------------------------------------
+
 
 class TransactionVisibility(BaseModel):
     uetr: str
@@ -326,7 +332,9 @@ async def get_transaction_status(
         )
 
     if not row:
-        raise HTTPException(status_code=404, detail=f"UETR {uetr!r} not found in UV visibility store")
+        raise HTTPException(
+            status_code=404, detail=f"UETR {uetr!r} not found in UV visibility store"
+        )
 
     payload: Dict[str, Any] = {
         "uetr": row["uetr"],
@@ -358,7 +366,9 @@ async def get_transaction_status(
 async def list_transactions(
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
-    status: Optional[str] = Query(None, description="Filter by status: PENDING, POSTED, SETTLED"),
+    status: Optional[str] = Query(
+        None, description="Filter by status: PENDING, POSTED, SETTLED"
+    ),
     corridor: Optional[str] = Query(None, description="Filter by corridor"),
 ) -> JSONResponse:
     """List transactions visible in the UV store."""
@@ -398,17 +408,23 @@ async def list_transactions(
 
     results = []
     for row in rows:
-        results.append({
-            "uetr": row["uetr"],
-            "status": row["status"],
-            "rails_status": row["rails_status"],
-            "ledger_status": row["ledger_status"],
-            "amount": float(row["amount"]) if row["amount"] is not None else None,
-            "currency": row["currency"],
-            "corridor": row["corridor"],
-            "created_at": row["created_at"].isoformat() if row["created_at"] else None,
-            "settled_at": row["settled_at"].isoformat() if row["settled_at"] else None,
-        })
+        results.append(
+            {
+                "uetr": row["uetr"],
+                "status": row["status"],
+                "rails_status": row["rails_status"],
+                "ledger_status": row["ledger_status"],
+                "amount": float(row["amount"]) if row["amount"] is not None else None,
+                "currency": row["currency"],
+                "corridor": row["corridor"],
+                "created_at": (
+                    row["created_at"].isoformat() if row["created_at"] else None
+                ),
+                "settled_at": (
+                    row["settled_at"].isoformat() if row["settled_at"] else None
+                ),
+            }
+        )
 
     return JSONResponse(
         content={
@@ -455,7 +471,9 @@ async def get_visibility_summary() -> JSONResponse:
             {
                 "status": r["status"],
                 "count": r["count"],
-                "total_amount": float(r["total_amount"]) if r["total_amount"] is not None else 0,
+                "total_amount": (
+                    float(r["total_amount"]) if r["total_amount"] is not None else 0
+                ),
                 "latest": r["latest"].isoformat() if r["latest"] else None,
             }
             for r in summary
@@ -474,5 +492,7 @@ async def get_visibility_summary() -> JSONResponse:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s — %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s — %(message)s"
+    )
     uvicorn.run("app:app", host="0.0.0.0", port=8080, log_level="info")

@@ -312,9 +312,10 @@ class StandardBankConnector(SARailConnector):
         if basic_auth:
             import base64
 
-            headers["Authorization"] = "Basic " + base64.b64encode(
-                f"{basic_auth[0]}:{basic_auth[1]}".encode()
-            ).decode()
+            headers["Authorization"] = (
+                "Basic "
+                + base64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
+            )
         headers.update(self._cf_access_headers())
         try:
             import requests as _requests
@@ -901,9 +902,7 @@ class StandardBankConnector(SARailConnector):
             )
         closing = bal.get("available_balance") or bal.get("booked_balance")
         if closing is None:
-            raise ConnectionError(
-                f"Standard Bank balance missing for {account}"
-            )
+            raise ConnectionError(f"Standard Bank balance missing for {account}")
 
         # Standard Bank exposes no opening balance; derive it exactly as
         # closing - net(entries).
@@ -929,7 +928,11 @@ class StandardBankConnector(SARailConnector):
                 or ""
             ).upper()
             signed = Decimal(str(amt))
-            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
+            net += (
+                signed
+                if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW")
+                else -signed
+            )
         opening = Decimal(str(closing)) - net
 
         return statement_from_api(

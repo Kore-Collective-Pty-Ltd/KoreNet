@@ -239,7 +239,13 @@ def statement_from_api(
 
     raw_entries = (
         _pick(
-            body, "transactions", "entries", "entry", "statementEntries", "Ntry", "transaction"
+            body,
+            "transactions",
+            "entries",
+            "entry",
+            "statementEntries",
+            "Ntry",
+            "transaction",
         )
         or []
     )
@@ -350,9 +356,7 @@ def _forward_to_bank_agent(
     ledger-sync worker, and invokes the inward-confirmation callback. Returns
     False on refusal or transport failure — never raises; the caller reports.
     """
-    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
-        "utf-8"
-    )
+    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
     request = urllib.request.Request(
         url,
         data=body,

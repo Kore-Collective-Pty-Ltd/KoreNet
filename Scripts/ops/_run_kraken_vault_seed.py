@@ -32,7 +32,9 @@ def _load_conn_from_fabric_data(namespace: str = "default") -> None:
     os.environ["KORENET_SQL_HOST"] = parts.get("host") or parts.get("server", "")
     os.environ["KORENET_SQL_USER"] = parts.get("username") or parts.get("user id", "")
     os.environ["KORENET_SQL_PASSWORD"] = parts.get("password", "")
-    os.environ["KORENET_SQL_DATABASE"] = parts.get("database") or parts.get("initial catalog", "korenet_fabric")
+    os.environ["KORENET_SQL_DATABASE"] = parts.get("database") or parts.get(
+        "initial catalog", "korenet_fabric"
+    )
     os.environ["KORENET_SQL_PORT"] = parts.get("port", "5432")
 
 

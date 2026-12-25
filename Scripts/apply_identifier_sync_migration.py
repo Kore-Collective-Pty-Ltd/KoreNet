@@ -27,7 +27,9 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     sync_ledger_database_name,
 )
 
-MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260527_identifier_sync_searchable.sql"
+MIGRATION_SQL = (
+    REPO_ROOT / "db" / "migrations" / "20260527_identifier_sync_searchable.sql"
+)
 
 # PostgreSQL-only markers — if the legacy .sql file still carries these it
 # must not be executed against Azure SQL; fall back to the inline T-SQL.

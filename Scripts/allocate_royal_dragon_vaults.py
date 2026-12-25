@@ -16,20 +16,26 @@ from __future__ import annotations
 import json
 import logging
 import os
+import pathlib
+import pathlib as _sqle_plib
 import subprocess
 import sys
+import sys as _sqle_sys
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
@@ -141,8 +147,8 @@ def _kv_secret(name: str) -> str:
     if os.getenv(env_key):
         return os.environ[env_key]
     cmd = (
-        f'az keyvault secret show --vault-name koreconfigsa '
-        f'--name {name} --query value -o tsv'
+        f"az keyvault secret show --vault-name koreconfigsa "
+        f"--name {name} --query value -o tsv"
     )
     return subprocess.check_output(cmd, shell=True, text=True).strip()
 
@@ -267,14 +273,16 @@ def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
 
     if dry_run:
         for numeral, mandate, currency, source, amount in ALLOCATIONS:
-            report["allocations"].append({
-                "vaultId": _vault_id(numeral),
-                "mandate": mandate,
-                "currency": currency,
-                "amount": str(_q8(amount)),
-                "sourceVaultId": source,
-                "usdNotional": str(PER_VAULT_NOTIONAL),
-            })
+            report["allocations"].append(
+                {
+                    "vaultId": _vault_id(numeral),
+                    "mandate": mandate,
+                    "currency": currency,
+                    "amount": str(_q8(amount)),
+                    "sourceVaultId": source,
+                    "usdNotional": str(PER_VAULT_NOTIONAL),
+                }
+            )
         report["status"] = "dry_run"
         return report
 
@@ -319,7 +327,9 @@ def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
                 raise RuntimeError(f"{vault_id} currency {dest_ccy} != {currency}")
 
             if source == SOURCE_USD:
-                debit_amt = PER_VAULT_NOTIONAL if currency in ("BTC", "ETH") else credit_amt
+                debit_amt = (
+                    PER_VAULT_NOTIONAL if currency in ("BTC", "ETH") else credit_amt
+                )
                 debit_ccy = "USD"
             else:
                 debit_amt = credit_amt
@@ -409,7 +419,11 @@ def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
                         skip_api=False,
                     )
                 except Exception as exc:
-                    ev = {"vaultId": entry["vaultId"], "published": False, "error": str(exc)}
+                    ev = {
+                        "vaultId": entry["vaultId"],
+                        "published": False,
+                        "error": str(exc),
+                    }
                 report["events"].append(ev)
 
     except Exception:

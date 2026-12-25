@@ -5,7 +5,9 @@ from uuid import UUID
 
 import pytest
 
-spec = importlib.util.spec_from_file_location("omega_sql", Path(__file__).with_name("omega_sql.py"))
+spec = importlib.util.spec_from_file_location(
+    "omega_sql", Path(__file__).with_name("omega_sql.py")
+)
 omega_sql = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(omega_sql)
 
@@ -18,7 +20,9 @@ def test_parameter_order_repetition_and_quoted_literals():
     assert identifiers == (str(UUID(int=1)),)
 
 
-@pytest.mark.parametrize("sql,arguments", [("SELECT @p2", (1,)), ("SELECT 1", (1,)), ("SELECT '@p1", ())])
+@pytest.mark.parametrize(
+    "sql,arguments", [("SELECT @p2", (1,)), ("SELECT 1", (1,)), ("SELECT '@p1", ())]
+)
 def test_invalid_bindings_fail_closed(sql, arguments):
     with pytest.raises(ValueError):
         omega_sql.bind_parameters(sql, arguments)
@@ -31,7 +35,9 @@ def test_acquisition_closes_connection_and_pool_rejects_reuse(monkeypatch):
         def close(self):
             closed.append(True)
 
-    monkeypatch.setattr(omega_sql.pyodbc, "connect", lambda *args, **kwargs: Connection())
+    monkeypatch.setattr(
+        omega_sql.pyodbc, "connect", lambda *args, **kwargs: Connection()
+    )
 
     async def check():
         pool = omega_sql.SqlPool("test-setting", 1)
@@ -48,24 +54,39 @@ def test_acquisition_closes_connection_and_pool_rejects_reuse(monkeypatch):
 
 def test_sql_roundtrip_and_metadata_length_rejection(monkeypatch):
     import pyodbc
-
     from korenet_infrastructure.testing.azure_sql import disposable_database
 
     with disposable_database("KoreOmegaAdapterTest", monkeypatch) as db:
         dsn = db.dsn
-        db.execute("CREATE TABLE dbo.reports (id int IDENTITY PRIMARY KEY, metadata nvarchar(256), payload nvarchar(max))")
+        db.execute(
+            "CREATE TABLE dbo.reports (id int IDENTITY PRIMARY KEY, metadata nvarchar(256), payload nvarchar(max))"
+        )
 
         async def check():
             pool = await omega_sql.create_pool(dsn=dsn)
             try:
                 async with pool.acquire() as connection:
-                    identity = await connection.fetchval("INSERT dbo.reports (metadata,payload) OUTPUT INSERTED.id VALUES (@p2,@p1)", "{" + "x" * 10000 + "}", "HIGH")
-                    rows = await connection.fetch("SELECT metadata,payload FROM dbo.reports WHERE id=@p1", identity)
+                    identity = await connection.fetchval(
+                        "INSERT dbo.reports (metadata,payload) OUTPUT INSERTED.id VALUES (@p2,@p1)",
+                        "{" + "x" * 10000 + "}",
+                        "HIGH",
+                    )
+                    rows = await connection.fetch(
+                        "SELECT metadata,payload FROM dbo.reports WHERE id=@p1",
+                        identity,
+                    )
                     assert rows[0]["metadata"] == "HIGH"
                     assert len(rows[0]["payload"]) == 10002
                     with pytest.raises(pyodbc.Error):
-                        await connection.execute("INSERT dbo.reports (metadata,payload) VALUES (@p1,@p2)", "x" * 257, "{}")
-                    assert await connection.fetchval("SELECT COUNT(*) FROM dbo.reports") == 1
+                        await connection.execute(
+                            "INSERT dbo.reports (metadata,payload) VALUES (@p1,@p2)",
+                            "x" * 257,
+                            "{}",
+                        )
+                    assert (
+                        await connection.fetchval("SELECT COUNT(*) FROM dbo.reports")
+                        == 1
+                    )
             finally:
                 await pool.close()
 

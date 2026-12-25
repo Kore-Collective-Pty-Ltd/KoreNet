@@ -569,8 +569,15 @@ def _sqlcmd_base(conn_parts: Dict[str, str]) -> list:
     """Build the sqlcmd invocation prefix. Password travels via SQLCMDPASSWORD."""
     host = conn_parts.get("host", "localhost")
     port = conn_parts.get("port", "1433")
-    cmd = ["sqlcmd", "-S", f"{host},{port}", "-d",
-           conn_parts.get("database", "KoreNetProd"), "-b", "-C"]
+    cmd = [
+        "sqlcmd",
+        "-S",
+        f"{host},{port}",
+        "-d",
+        conn_parts.get("database", "KoreNetProd"),
+        "-b",
+        "-C",
+    ]
     if conn_parts.get("username"):
         cmd += ["-U", conn_parts["username"]]
     else:

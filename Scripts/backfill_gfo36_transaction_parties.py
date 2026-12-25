@@ -121,9 +121,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
             if existing_row and existing_row[0]:
                 raw_data = existing_row[0]
                 existing_data = (
-                    raw_data
-                    if isinstance(raw_data, dict)
-                    else json.loads(raw_data)
+                    raw_data if isinstance(raw_data, dict) else json.loads(raw_data)
                 )
             merged_data = {**existing_data, **data}
 
@@ -278,7 +276,9 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Backfill GFO-36 transaction party fields")
+    parser = argparse.ArgumentParser(
+        description="Backfill GFO-36 transaction party fields"
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     result = backfill(dry_run=args.dry_run)

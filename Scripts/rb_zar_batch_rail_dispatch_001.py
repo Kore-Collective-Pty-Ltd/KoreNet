@@ -600,17 +600,14 @@ def main() -> int:
         _guard = _get_payment_guard()
         _leg_pid = f"{RUNBOOK}:{leg['kore_id']}"
         _leg_instruction = {
-            k: v for k, v in leg.items()
-            if k not in ("operator_approval_signature",)
+            k: v for k, v in leg.items() if k not in ("operator_approval_signature",)
         }
         resp = None
         if _guard is not None:
             try:
-                _claim = _guard.claim(
-                    _leg_pid, _leg_instruction, channel=sender_bic)
+                _claim = _guard.claim(_leg_pid, _leg_instruction, channel=sender_bic)
             except Exception as exc:
-                leg_out["error"] = (
-                    f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}")
+                leg_out["error"] = f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"
                 leg_out["ambiguous"] = True
                 results.append(leg_out)
                 continue
@@ -621,17 +618,16 @@ def main() -> int:
                     "dedupe": "already_acknowledged",
                     "canonicalEvidenceClass": None,
                     "truthNote": "identical leg already acknowledged on "
-                                 "a prior run — not resubmitted",
+                    "a prior run — not resubmitted",
                 }
                 results.append(leg_out)
-                print(
-                    f"  {leg['kore_id']:40} -> DEDUPE already_acknowledged"
-                )
+                print(f"  {leg['kore_id']:40} -> DEDUPE already_acknowledged")
                 continue
             if _claim.status == "indeterminate":
                 leg_out["error"] = (
                     "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
-                    "attempt outcome unknown — reconcile, never resubmit")
+                    "attempt outcome unknown — reconcile, never resubmit"
+                )
                 leg_out["ambiguous"] = True
                 results.append(leg_out)
                 continue
@@ -640,9 +636,12 @@ def main() -> int:
         except Exception as exc:  # connector raised after/around submit
             if _guard is not None:
                 try:
-                    _guard.finish(_leg_pid, _leg_instruction,
-                                  "indeterminate",
-                                  detail=f"{type(exc).__name__}:{exc}")
+                    _guard.finish(
+                        _leg_pid,
+                        _leg_instruction,
+                        "indeterminate",
+                        detail=f"{type(exc).__name__}:{exc}",
+                    )
                 except Exception:
                     pass
             leg_out["error"] = f"DISPATCH_EXCEPTION:{type(exc).__name__}:{exc}"
@@ -653,14 +652,17 @@ def main() -> int:
             _sub = resp.status == PaymentStatus.SUBMITTED
             try:
                 _guard.finish(
-                    _leg_pid, _leg_instruction,
+                    _leg_pid,
+                    _leg_instruction,
                     "acknowledged" if _sub else "indeterminate",
                     detail=f"rail_status={resp.rail_status} "
-                           f"error_code={resp.error_code}")
+                    f"error_code={resp.error_code}",
+                )
             except Exception:
                 pass
         if record_script_decision is not None and resp.status in (
-            PaymentStatus.SUBMITTED, PaymentStatus.PROCESSING,
+            PaymentStatus.SUBMITTED,
+            PaymentStatus.PROCESSING,
         ):
             record_script_decision(
                 scope=f"{RUNBOOK}:{leg['kore_id']}",
@@ -670,7 +672,8 @@ def main() -> int:
                 next_authorised_action=(
                     "poll connector get_payment_status and await bank "
                     "settlement confirmation before treating leg as "
-                    "complete — SUBMITTED is transport evidence only"),
+                    "complete — SUBMITTED is transport evidence only"
+                ),
                 service=RUNBOOK,
             )
 

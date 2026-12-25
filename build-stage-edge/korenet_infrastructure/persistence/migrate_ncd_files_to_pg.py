@@ -19,6 +19,7 @@ lines.
 Exit codes: 0 success, 2 no SQL connection string, 3 a source file was
 corrupt/unreadable (fail-closed — does not partially migrate silently).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -98,7 +99,9 @@ def migrate(*, skip_audit: bool = False) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Migrate NCD file store to Azure SQL (KoreNetProd)")
+    parser = argparse.ArgumentParser(
+        description="Migrate NCD file store to Azure SQL (KoreNetProd)"
+    )
     parser.add_argument(
         "--skip-audit",
         action="store_true",

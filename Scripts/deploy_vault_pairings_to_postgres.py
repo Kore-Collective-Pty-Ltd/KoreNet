@@ -4,7 +4,9 @@ Deploy Vault Pairing Records to KoreNetProd (Azure SQL).
 Connects via pyodbc and inserts all vault-bank account pairings.
 """
 # RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import json
 import os
@@ -29,7 +31,11 @@ def deploy_vault_pairings():
     print()
 
     print("Loading vault pairing records...")
-    with open(ROOT / 'Complete_Investec_Deliverables_Final/vault_bank_pairings_all_33_accounts.json', 'r') as f:
+    with open(
+        ROOT
+        / "Complete_Investec_Deliverables_Final/vault_bank_pairings_all_33_accounts.json",
+        "r",
+    ) as f:
         pairings = json.load(f)
 
     print(f"Loaded {len(pairings)} vault pairing records")
@@ -41,12 +47,15 @@ def deploy_vault_pairings():
     print()
 
     print("Checking BankAccountPairings table...")
-    cursor.execute("SELECT CASE WHEN OBJECT_ID('dbo.BankAccountPairings', 'U') IS NULL THEN 0 ELSE 1 END")
+    cursor.execute(
+        "SELECT CASE WHEN OBJECT_ID('dbo.BankAccountPairings', 'U') IS NULL THEN 0 ELSE 1 END"
+    )
     table_exists = bool(cursor.fetchone()[0])
 
     if not table_exists:
         print("BankAccountPairings table does not exist. Creating it...")
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE [BankAccountPairings] (
                 [Id] NVARCHAR(64) PRIMARY KEY,
                 [VaultId] NVARCHAR(64) NOT NULL,
@@ -71,7 +80,8 @@ def deploy_vault_pairings():
                 [MoneyCreationEnabled] BIT DEFAULT 1,
                 [GoldCertificatesEnabled] BIT DEFAULT 1
             );
-        """)
+        """
+        )
         conn.commit()
         print("Created BankAccountPairings table")
     else:
@@ -84,11 +94,15 @@ def deploy_vault_pairings():
 
     for i, pairing in enumerate(pairings, 1):
         try:
-            cursor.execute('SELECT [Id] FROM [BankAccountPairings] WHERE [Id] = ?', (pairing['id'],))
+            cursor.execute(
+                "SELECT [Id] FROM [BankAccountPairings] WHERE [Id] = ?",
+                (pairing["id"],),
+            )
             exists = cursor.fetchone()
 
             if exists:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     UPDATE [BankAccountPairings] SET
                         [VaultId] = ?,
                         [BankName] = ?,
@@ -111,33 +125,38 @@ def deploy_vault_pairings():
                         [MoneyCreationEnabled] = ?,
                         [GoldCertificatesEnabled] = ?
                     WHERE [Id] = ?
-                """, (
-                    pairing['vault_id'],
-                    pairing['bank_name'],
-                    pairing['swift_code'],
-                    pairing['routing_number'],
-                    pairing['iban'],
-                    pairing['account_number'],
-                    ','.join(pairing['authorized_signers']),
-                    pairing['jurisdiction'],
-                    pairing['is_active'],
-                    pairing['last_modified'],
-                    pairing['is_global_collateral_account'],
-                    pairing['is_nostro_account'],
-                    pairing['is_infinity_account'],
-                    pairing['collateral_account_type'],
-                    pairing['nostro_account_reference'],
-                    pairing['escrow_enabled'],
-                    pairing['ledger_sync_enabled'],
-                    pairing['stp_enabled'],
-                    pairing['money_creation_enabled'],
-                    pairing['gold_certificates_enabled'],
-                    pairing['id']
-                ))
+                """,
+                    (
+                        pairing["vault_id"],
+                        pairing["bank_name"],
+                        pairing["swift_code"],
+                        pairing["routing_number"],
+                        pairing["iban"],
+                        pairing["account_number"],
+                        ",".join(pairing["authorized_signers"]),
+                        pairing["jurisdiction"],
+                        pairing["is_active"],
+                        pairing["last_modified"],
+                        pairing["is_global_collateral_account"],
+                        pairing["is_nostro_account"],
+                        pairing["is_infinity_account"],
+                        pairing["collateral_account_type"],
+                        pairing["nostro_account_reference"],
+                        pairing["escrow_enabled"],
+                        pairing["ledger_sync_enabled"],
+                        pairing["stp_enabled"],
+                        pairing["money_creation_enabled"],
+                        pairing["gold_certificates_enabled"],
+                        pairing["id"],
+                    ),
+                )
                 updated_count += 1
-                print(f"[{i}/{len(pairings)}] Updated: {pairing['id']} -> {pairing['vault_id']}")
+                print(
+                    f"[{i}/{len(pairings)}] Updated: {pairing['id']} -> {pairing['vault_id']}"
+                )
             else:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO [BankAccountPairings] (
                         [Id], [VaultId], [BankName], [SwiftCode], [RoutingNumber],
                         [IBAN], [AccountNumber], [AuthorizedSigners], [Jurisdiction],
@@ -149,32 +168,36 @@ def deploy_vault_pairings():
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                     )
-                """, (
-                    pairing['id'],
-                    pairing['vault_id'],
-                    pairing['bank_name'],
-                    pairing['swift_code'],
-                    pairing['routing_number'],
-                    pairing['iban'],
-                    pairing['account_number'],
-                    ','.join(pairing['authorized_signers']),
-                    pairing['jurisdiction'],
-                    pairing['is_active'],
-                    pairing['created_at'],
-                    pairing['last_modified'],
-                    pairing['is_global_collateral_account'],
-                    pairing['is_nostro_account'],
-                    pairing['is_infinity_account'],
-                    pairing['collateral_account_type'],
-                    pairing['nostro_account_reference'],
-                    pairing['escrow_enabled'],
-                    pairing['ledger_sync_enabled'],
-                    pairing['stp_enabled'],
-                    pairing['money_creation_enabled'],
-                    pairing['gold_certificates_enabled']
-                ))
+                """,
+                    (
+                        pairing["id"],
+                        pairing["vault_id"],
+                        pairing["bank_name"],
+                        pairing["swift_code"],
+                        pairing["routing_number"],
+                        pairing["iban"],
+                        pairing["account_number"],
+                        ",".join(pairing["authorized_signers"]),
+                        pairing["jurisdiction"],
+                        pairing["is_active"],
+                        pairing["created_at"],
+                        pairing["last_modified"],
+                        pairing["is_global_collateral_account"],
+                        pairing["is_nostro_account"],
+                        pairing["is_infinity_account"],
+                        pairing["collateral_account_type"],
+                        pairing["nostro_account_reference"],
+                        pairing["escrow_enabled"],
+                        pairing["ledger_sync_enabled"],
+                        pairing["stp_enabled"],
+                        pairing["money_creation_enabled"],
+                        pairing["gold_certificates_enabled"],
+                    ),
+                )
                 inserted_count += 1
-                print(f"[{i}/{len(pairings)}] Inserted: {pairing['id']} -> {pairing['vault_id']}")
+                print(
+                    f"[{i}/{len(pairings)}] Inserted: {pairing['id']} -> {pairing['vault_id']}"
+                )
 
             conn.commit()
 
@@ -193,7 +216,7 @@ def deploy_vault_pairings():
     print()
 
     print("Verifying deployment...")
-    cursor.execute('SELECT COUNT(*) FROM [BankAccountPairings]')
+    cursor.execute("SELECT COUNT(*) FROM [BankAccountPairings]")
     total_count = cursor.fetchone()[0]
     print(f"Total records in BankAccountPairings table: {total_count}")
 
@@ -203,14 +226,17 @@ def deploy_vault_pairings():
     return inserted_count + updated_count
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         count = deploy_vault_pairings()
         print()
-        print(f"Successfully deployed {count} vault-bank account pairings to Azure SQL!")
+        print(
+            f"Successfully deployed {count} vault-bank account pairings to Azure SQL!"
+        )
         sys.exit(0)
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

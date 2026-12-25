@@ -15,7 +15,9 @@ SQL_CONNECTION_STRING, ConnectionStrings__FabricSqlDb,
 ConnectionStrings__DefaultConnection, else DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASS.
 """
 # RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import hashlib
 import os
@@ -32,7 +34,9 @@ except ImportError:
     import pyodbc
 
 
-DB_HOST = os.environ.get("DB_HOST", "")  # e.g. korenet-sql-san-prod.database.windows.net
+DB_HOST = os.environ.get(
+    "DB_HOST", ""
+)  # e.g. korenet-sql-san-prod.database.windows.net
 DB_PORT = os.environ.get("DB_PORT", "1433")
 DB_NAME = os.environ.get("DB_NAME", "korenet_fabric")
 DB_USER = os.environ.get("DB_USER", "")
@@ -48,8 +52,12 @@ def _to_odbc(cs: str) -> str:
             pairs[k.strip().lower()] = v.strip()
     if "driver" not in pairs:
         pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
-    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
-                     ("password", "pwd")):
+    for src, dst in (
+        ("user id", "uid"),
+        ("username", "uid"),
+        ("user", "uid"),
+        ("password", "pwd"),
+    ):
         if src in pairs and dst not in pairs:
             pairs[dst] = pairs.pop(src)
     pairs.setdefault("encrypt", "yes")

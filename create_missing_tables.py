@@ -1,8 +1,11 @@
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
+import os as _os
+
 import psycopg2
 
-import os as _os
 _cs = _os.environ.get("POSTGRES_CONNECTION_STRING")
 _p = {k: v for part in _cs.split(";") if "=" in part for k, v in [part.split("=", 1)]}
 if not _p.get("Password", _p.get("password")):
@@ -13,7 +16,7 @@ conn = psycopg2.connect(
     dbname=_p.get("Database", _p.get("database")),
     user=_p.get("Username", _p.get("username")),
     password=_p.get("Password", _p.get("password")),
-    sslmode='require'
+    sslmode="require",
 )
 conn.autocommit = True
 cur = conn.cursor()
@@ -55,12 +58,12 @@ statements = [
 ]
 
 for stmt in statements:
-    name = stmt.strip().split('\n')[0].strip()[:60]
+    name = stmt.strip().split("\n")[0].strip()[:60]
     try:
         cur.execute(stmt)
-        print(f'OK: {name}')
+        print(f"OK: {name}")
     except Exception as e:
-        print(f'FAIL ({name}): {e}')
+        print(f"FAIL ({name}): {e}")
 
 conn.close()
-print('\nDone.')
+print("\nDone.")

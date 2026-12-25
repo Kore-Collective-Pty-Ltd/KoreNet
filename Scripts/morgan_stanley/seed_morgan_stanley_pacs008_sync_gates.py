@@ -5,15 +5,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pathlib
+import pathlib as _sqle_plib
 import sys
+import sys as _sqle_sys
 from pathlib import Path
-import sys as _sqle_sys, pathlib as _sqle_plib
+
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -71,7 +77,7 @@ def seed_sync(
     row = cur.fetchone()
     cur.close()
     conn.close()
-    synced, pending, failed = (row or (0, 0, 0))
+    synced, pending, failed = row or (0, 0, 0)
     return {
         "serviceName": service_name,
         "database": db or "(from connection string)",
@@ -83,9 +89,15 @@ def seed_sync(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Seed morgan_stanley PACS.008 sync gates")
-    parser.add_argument("--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger")
-    parser.add_argument("--correlation-id", default=os.environ.get("CORRELATION_ID", ""))
+    parser = argparse.ArgumentParser(
+        description="Seed morgan_stanley PACS.008 sync gates"
+    )
+    parser.add_argument(
+        "--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger"
+    )
+    parser.add_argument(
+        "--correlation-id", default=os.environ.get("CORRELATION_ID", "")
+    )
     args = parser.parse_args()
     result = seed_sync(
         uetr=(args.uetr or "").strip() or None,

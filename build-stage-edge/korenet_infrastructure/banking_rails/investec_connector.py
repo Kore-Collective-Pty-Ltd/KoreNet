@@ -95,7 +95,9 @@ class InvestecConnector(BankingRailConnector):
         self._oauth_token: Optional[str] = None
         self._token_expiry: Optional[datetime] = None
         self._client_id = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_ID", ""))
-        self._client_secret = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_SECRET", ""))
+        self._client_secret = self._unwrap_secret(
+            os.environ.get("INVESTEC_CLIENT_SECRET", "")
+        )
         self._api_key = self._unwrap_secret(os.environ.get("INVESTEC_API_KEY", ""))
 
     # ------------------------------------------------------------------
@@ -349,7 +351,9 @@ class InvestecConnector(BankingRailConnector):
         if credentials.get("investec_client_id"):
             self._client_id = self._unwrap_secret(credentials["investec_client_id"])
         if credentials.get("investec_client_secret"):
-            self._client_secret = self._unwrap_secret(credentials["investec_client_secret"])
+            self._client_secret = self._unwrap_secret(
+                credentials["investec_client_secret"]
+            )
         if credentials.get("investec_api_key"):
             self._api_key = self._unwrap_secret(credentials["investec_api_key"])
 

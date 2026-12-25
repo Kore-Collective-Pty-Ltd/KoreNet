@@ -14,10 +14,18 @@ from _sql_env import connect, to_pyodbc
 def get_conn_str() -> str:
     if len(sys.argv) > 1:
         return sys.argv[1]
-    out = subprocess.check_output([
-        "kubectl", "get", "secret", "eternal-gateway-secrets", "-n", "kore-gateway",
-        "-o", "jsonpath={.data.db-connection-string}",
-    ])
+    out = subprocess.check_output(
+        [
+            "kubectl",
+            "get",
+            "secret",
+            "eternal-gateway-secrets",
+            "-n",
+            "kore-gateway",
+            "-o",
+            "jsonpath={.data.db-connection-string}",
+        ]
+    )
     return base64.b64decode(out).decode()
 
 
@@ -71,14 +79,19 @@ IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '2026
 def main() -> int:
     conn = connect(to_pyodbc(get_conn_str()), autocommit=True, timeout=15)
     cur = conn.cursor()
-    cur.execute("SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1")
+    cur.execute(
+        "SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1"
+    )
     before = [r[0] for r in cur.fetchall()]
     print("before:", before)
     import re
+
     for batch in re.split(r"(?im)^\s*GO\s*$", FIXUP_SQL):
         if batch.strip():
             cur.execute(batch)
-    cur.execute("SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1")
+    cur.execute(
+        "SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1"
+    )
     after = [r[0] for r in cur.fetchall()]
     print("after:", after)
     conn.close()

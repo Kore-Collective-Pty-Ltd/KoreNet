@@ -2,11 +2,13 @@
 """Apply migration via Azure PostgreSQL Flexible Server"""
 
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 
-import subprocess
 import json
 import os
+import subprocess
 
 print("=== Applying Migration via Azure PostgreSQL Flexible Server ===")
 
@@ -18,20 +20,41 @@ tenant_id = azure_creds.get("tenantId")
 
 # Login to Azure
 print("Logging into Azure...")
-subprocess.run([
-    "az", "login", "--service-principal",
-    "-u", client_id, "-p", client_secret, "--tenant", tenant_id,
-    "--output", "none"
-], check=True)
+subprocess.run(
+    [
+        "az",
+        "login",
+        "--service-principal",
+        "-u",
+        client_id,
+        "-p",
+        client_secret,
+        "--tenant",
+        tenant_id,
+        "--output",
+        "none",
+    ],
+    check=True,
+)
 
 # Get PostgreSQL flexible server details
 print("\nGetting PostgreSQL flexible server details...")
-result = subprocess.run([
-    "az", "postgres", "flexible-server", "show",
-    "--resource-group", "korenetprod",
-    "--name", "korenetprog",
-    "-o", "json"
-], capture_output=True, text=True)
+result = subprocess.run(
+    [
+        "az",
+        "postgres",
+        "flexible-server",
+        "show",
+        "--resource-group",
+        "korenetprod",
+        "--name",
+        "korenetprog",
+        "-o",
+        "json",
+    ],
+    capture_output=True,
+    text=True,
+)
 
 if result.returncode == 0:
     server_info = json.loads(result.stdout)
@@ -49,17 +72,29 @@ secret_names = [
     "postgres-admin-password",
     "korenetprog-password",
     "FabricDb-Password",
-    "postgres-password"
+    "postgres-password",
 ]
 
 password = None
 for secret_name in secret_names:
-    result = subprocess.run([
-        "az", "keyvault", "secret", "show",
-        "--vault-name", "koreconfigsa",
-        "-n", secret_name,
-        "--query", "value", "-o", "tsv"
-    ], capture_output=True, text=True)
+    result = subprocess.run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            "koreconfigsa",
+            "-n",
+            secret_name,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+    )
     if result.returncode == 0 and result.stdout.strip():
         print(f"Found password in secret: {secret_name}")
         password = result.stdout.strip()
@@ -67,15 +102,31 @@ for secret_name in secret_names:
 
 # Also try to get username
 print("\nTrying to get PostgreSQL username...")
-username_secrets = ["PostgreSQL-Admin-Username", "postgres-admin-username", "korenetprog-username"]
+username_secrets = [
+    "PostgreSQL-Admin-Username",
+    "postgres-admin-username",
+    "korenetprog-username",
+]
 username = None
 for secret_name in username_secrets:
-    result = subprocess.run([
-        "az", "keyvault", "secret", "show",
-        "--vault-name", "koreconfigsa",
-        "-n", secret_name,
-        "--query", "value", "-o", "tsv"
-    ], capture_output=True, text=True)
+    result = subprocess.run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            "koreconfigsa",
+            "-n",
+            secret_name,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+    )
     if result.returncode == 0 and result.stdout.strip():
         print(f"Found username in secret: {secret_name}")
         username = result.stdout.strip()
@@ -83,12 +134,25 @@ for secret_name in username_secrets:
 
 # Get the full connection string and parse it differently
 print("\nParsing connection string for credentials...")
-result = subprocess.run([
-    "az", "keyvault", "secret", "show",
-    "--vault-name", "koreconfigsa",
-    "-n", "FabricDb-ConnectionString",
-    "--query", "value", "-o", "tsv"
-], capture_output=True, text=True, check=True)
+result = subprocess.run(
+    [
+        "az",
+        "keyvault",
+        "secret",
+        "show",
+        "--vault-name",
+        "koreconfigsa",
+        "-n",
+        "FabricDb-ConnectionString",
+        "--query",
+        "value",
+        "-o",
+        "tsv",
+    ],
+    capture_output=True,
+    text=True,
+    check=True,
+)
 
 conn_string = result.stdout.strip()
 print(f"Connection string format: {conn_string[:50]}...")
@@ -107,6 +171,7 @@ if "Host=" in conn_string:
 elif "postgresql://" in conn_string:
     # URI format: postgresql://user:pass@host:port/database
     import urllib.parse
+
     parsed = urllib.parse.urlparse(conn_string)
     username = parsed.username
     password = parsed.password
@@ -128,18 +193,20 @@ if fqdn and username and password:
             user=username,
             password=password,
             port=5432,
-            sslmode="require"
+            sslmode="require",
         )
         conn.autocommit = True
         cursor = conn.cursor()
 
         # Check if Custodian column exists
         print("\nChecking current schema...")
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT column_name
             FROM information_schema.columns
             WHERE table_name = 'Vaults' AND column_name = 'Custodian'
-        """)
+        """
+        )
         result = cursor.fetchone()
 
         if result:
@@ -148,42 +215,48 @@ if fqdn and username and password:
             print("Custodian column does NOT exist. Adding it now...")
 
             # Add the Custodian column
-            cursor.execute("""
+            cursor.execute(
+                """
                 ALTER TABLE "Vaults"
                 ADD COLUMN IF NOT EXISTS "Custodian" TEXT
-            """)
+            """
+            )
             print("Custodian column added successfully!")
 
             # Add other missing columns
             columns_to_add = [
-                ('"OwnerId"', 'TEXT'),
-                ('"OwnerType"', 'TEXT'),
-                ('"ParentVaultId"', 'TEXT'),
-                ('"VaultType"', 'TEXT'),
-                ('"Status"', 'TEXT'),
-                ('"Metadata"', 'TEXT'),
-                ('"Tags"', 'TEXT'),
-                ('"IsActive"', 'BOOLEAN DEFAULT TRUE'),
-                ('"CreatedBy"', 'TEXT'),
-                ('"ModifiedBy"', 'TEXT'),
-                ('"ModifiedAt"', 'TIMESTAMP WITH TIME ZONE')
+                ('"OwnerId"', "TEXT"),
+                ('"OwnerType"', "TEXT"),
+                ('"ParentVaultId"', "TEXT"),
+                ('"VaultType"', "TEXT"),
+                ('"Status"', "TEXT"),
+                ('"Metadata"', "TEXT"),
+                ('"Tags"', "TEXT"),
+                ('"IsActive"', "BOOLEAN DEFAULT TRUE"),
+                ('"CreatedBy"', "TEXT"),
+                ('"ModifiedBy"', "TEXT"),
+                ('"ModifiedAt"', "TIMESTAMP WITH TIME ZONE"),
             ]
 
             for col_name, col_type in columns_to_add:
                 try:
-                    cursor.execute(f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}')
+                    cursor.execute(
+                        f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}'
+                    )
                     print(f"  Added {col_name}")
                 except Exception as e:
                     print(f"  {col_name}: {e}")
 
         # Verify
         print("\nVerifying schema after migration...")
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT column_name
             FROM information_schema.columns
             WHERE table_name = 'Vaults'
             ORDER BY ordinal_position
-        """)
+        """
+        )
         columns = cursor.fetchall()
         print(f"Vaults table columns: {[c[0] for c in columns]}")
 

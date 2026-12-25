@@ -9,17 +9,26 @@ Targeted fix for the 5 contexts that failed in the main run:
 """
 
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 
 
-import subprocess, os, re, glob, logging
+import glob
+import logging
+import os
+import re
+import subprocess
+
 import psycopg2
 
-logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 log = logging.getLogger()
 
 ROOT = r"c:\Code\KoreNetFinal\KoreNet"
-CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get("DATABASE_CONNECTION_STRING")
+CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get(
+    "DATABASE_CONNECTION_STRING"
+)
 if not CONN:
     raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")
 _p = {k: v for part in CONN.split(";") if "=" in part for k, v in [part.split("=", 1)]}
@@ -38,30 +47,41 @@ env["DATABASE_CONNECTION_STRING"] = CONN
 
 # (context, rel_project_path, migrations_dir_override, history_schema, history_table)
 CONTEXTS = [
-    ("GSSCDbContext",
-     "GSSC.Module/GSSC.Module.csproj",
-     None,
-     "gssc", "__EFMigrationsHistory"),
-
-    ("SAPaymentVisibilityDbContext",
-     "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",
-     "KoreNet.SAPaymentVisibility.Module/Data/Migrations",
-     "public", "__EFMigrationsHistory"),
-
-    ("MLGAnomalyHuntDbContext",
-     "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",
-     None,
-     "public", "__EFMigrationsHistory"),
-
-    ("KoreNetLedgerDbContext",
-     "src/KoreNet.Data/KoreNet.Data.csproj",
-     None,
-     "ledger", "__EFMigrationsHistory"),
-
-    ("SentinelDbContext",
-     "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
-     None,
-     "public", "__EFMigrationsHistory"),
+    (
+        "GSSCDbContext",
+        "GSSC.Module/GSSC.Module.csproj",
+        None,
+        "gssc",
+        "__EFMigrationsHistory",
+    ),
+    (
+        "SAPaymentVisibilityDbContext",
+        "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",
+        "KoreNet.SAPaymentVisibility.Module/Data/Migrations",
+        "public",
+        "__EFMigrationsHistory",
+    ),
+    (
+        "MLGAnomalyHuntDbContext",
+        "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",
+        None,
+        "public",
+        "__EFMigrationsHistory",
+    ),
+    (
+        "KoreNetLedgerDbContext",
+        "src/KoreNet.Data/KoreNet.Data.csproj",
+        None,
+        "ledger",
+        "__EFMigrationsHistory",
+    ),
+    (
+        "SentinelDbContext",
+        "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+        None,
+        "public",
+        "__EFMigrationsHistory",
+    ),
 ]
 
 
@@ -87,7 +107,8 @@ def get_migration_ids(rel_path, override=None):
 def baseline_schema(migration_ids, schema, table, exclude_pattern=None):
     """Insert migration IDs into schema.table, creating schema+table if needed."""
     to_insert = [
-        mid for mid in migration_ids
+        mid
+        for mid in migration_ids
         if not exclude_pattern or not re.search(exclude_pattern, mid)
     ]
     with psycopg2.connect(**DB_KW) as conn:
@@ -95,19 +116,21 @@ def baseline_schema(migration_ids, schema, table, exclude_pattern=None):
             # Ensure the schema exists
             cur.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
             # Ensure the migrations history table exists in that schema
-            cur.execute(f'''
+            cur.execute(
+                f"""
                 CREATE TABLE IF NOT EXISTS "{schema}"."{table}" (
                     "MigrationId" character varying(150) NOT NULL,
                     "ProductVersion" character varying(32) NOT NULL,
                     CONSTRAINT "PK_{table}" PRIMARY KEY ("MigrationId")
                 )
-            ''')
+            """
+            )
             inserted = 0
             for mid in to_insert:
                 cur.execute(
                     f'INSERT INTO "{schema}"."{table}" ("MigrationId", "ProductVersion") '
-                    f'VALUES (%s, %s) ON CONFLICT DO NOTHING',
-                    (mid, "9.0.6")
+                    f"VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (mid, "9.0.6"),
                 )
                 inserted += cur.rowcount
         conn.commit()
@@ -118,13 +141,20 @@ def build_proj(rel_path):
     full_proj = os.path.join(ROOT, rel_path.replace("/", os.sep))
     pdir = os.path.dirname(full_proj)
     cmd = [
-        "dotnet", "build", full_proj,
-        "--configuration", "Release",
+        "dotnet",
+        "build",
+        full_proj,
+        "--configuration",
+        "Release",
         "/p:EnableSourceLink=false",
         "/p:PublishRepositoryUrl=false",
-        "--nologo", "-v", "q",
+        "--nologo",
+        "-v",
+        "q",
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+    )
     return result.returncode, result.stdout + result.stderr
 
 
@@ -132,11 +162,21 @@ def run_ef(args, rel_path):
     full_proj = os.path.join(ROOT, rel_path.replace("/", os.sep))
     pdir = os.path.dirname(full_proj)
     cmd = (
-        ["dotnet", "ef"] + args
-        + ["--project", full_proj, "--startup-project", full_proj,
-           "--configuration", "Release", "--no-build"]
+        ["dotnet", "ef"]
+        + args
+        + [
+            "--project",
+            full_proj,
+            "--startup-project",
+            full_proj,
+            "--configuration",
+            "Release",
+            "--no-build",
+        ]
     )
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+    )
     return result.returncode, result.stdout + result.stderr
 
 
@@ -156,7 +196,13 @@ for context, rel_path, mig_ovr, hist_schema, hist_table in CONTEXTS:
     mids = get_migration_ids(rel_path, mig_ovr)
     if mids:
         n = baseline_schema(mids, hist_schema, hist_table)
-        log.info("  Baselined %d migration IDs into %s.%s (%d inserted)", len(mids), hist_schema, hist_table, n)
+        log.info(
+            "  Baselined %d migration IDs into %s.%s (%d inserted)",
+            len(mids),
+            hist_schema,
+            hist_table,
+            n,
+        )
     else:
         log.info("  No migrations found")
 
@@ -169,7 +215,9 @@ for context, rel_path, mig_ovr, hist_schema, hist_table in CONTEXTS:
     log.info("  Build OK")
 
     # Step 2: database update
-    code, out = run_ef(["database", "update", "--context", context, "--connection", CONN], rel_path)
+    code, out = run_ef(
+        ["database", "update", "--context", context, "--connection", CONN], rel_path
+    )
 
     if code == 0:
         log.info("  OK")
@@ -182,18 +230,35 @@ for context, rel_path, mig_ovr, hist_schema, hist_table in CONTEXTS:
         pdir = os.path.dirname(full_proj)
         mig_name = f"PendingModelSync_{context}"
         add_cmd = [
-            "dotnet", "ef", "migrations", "add", mig_name, "--context", context,
-            "--project", full_proj, "--startup-project", full_proj,
-            "--configuration", "Release", "--no-build"
+            "dotnet",
+            "ef",
+            "migrations",
+            "add",
+            mig_name,
+            "--context",
+            context,
+            "--project",
+            full_proj,
+            "--startup-project",
+            full_proj,
+            "--configuration",
+            "Release",
+            "--no-build",
         ]
-        add_res = subprocess.run(add_cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+        add_res = subprocess.run(
+            add_cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+        )
         if add_res.returncode != 0:
-            log.error("  migrations add FAILED:\n%s", (add_res.stdout + add_res.stderr)[-600:])
+            log.error(
+                "  migrations add FAILED:\n%s", (add_res.stdout + add_res.stderr)[-600:]
+            )
             results["fail"].append((label, "migrations add failed"))
             continue
 
         mids_new = get_migration_ids(rel_path, mig_ovr)
-        baseline_schema(mids_new, hist_schema, hist_table, exclude_pattern=re.escape(mig_name))
+        baseline_schema(
+            mids_new, hist_schema, hist_table, exclude_pattern=re.escape(mig_name)
+        )
 
         bcode2, bout2 = build_proj(rel_path)
         if bcode2 != 0:
@@ -201,7 +266,9 @@ for context, rel_path, mig_ovr, hist_schema, hist_table in CONTEXTS:
             results["fail"].append((label, "rebuild after add failed"))
             continue
 
-        code2, out2 = run_ef(["database", "update", "--context", context, "--connection", CONN], rel_path)
+        code2, out2 = run_ef(
+            ["database", "update", "--context", context, "--connection", CONN], rel_path
+        )
         if code2 == 0:
             log.info("  OK after adding migration")
             results["ok"].append(label)

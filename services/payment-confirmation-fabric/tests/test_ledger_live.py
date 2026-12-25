@@ -1064,7 +1064,6 @@ def client(monkeypatch):
     from fastapi.testclient import TestClient
     from pcf import app as app_mod
     from pcf import ledger_api
-    from types import SimpleNamespace
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())

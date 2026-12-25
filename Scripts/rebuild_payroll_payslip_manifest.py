@@ -18,15 +18,19 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
 sys.path.insert(0, str(REPO / "Scripts"))
 
+import pathlib as _sqle_plib
+import sys as _sqle_sys
+
 from _sql_env import connect as sql_connect  # noqa: E402
 from _sql_env import try_sql_connection_string  # noqa: E402
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
 
 
 def _load_dotenv() -> None:

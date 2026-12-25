@@ -5,6 +5,7 @@ korechain-api can start without 'Invalid column name settlement_status'
 errors. Originally written for PostgreSQL; converted during the repo-wide
 PostgreSQL -> Azure SQL retirement.
 """
+
 import json
 import os
 import sys
@@ -37,9 +38,7 @@ cur = conn.cursor()
 applied = []
 
 # 1. Create settlement schema
-cur.execute(
-    "SELECT name FROM sys.schemas WHERE name = 'settlement'"
-)
+cur.execute("SELECT name FROM sys.schemas WHERE name = 'settlement'")
 if not cur.fetchone():
     cur.execute("CREATE SCHEMA settlement")
     applied.append("CREATE SCHEMA settlement")
@@ -50,7 +49,8 @@ cur.execute(
     "WHERE s.name='settlement' AND t.name='settlement_payments'"
 )
 if not cur.fetchone():
-    cur.execute("""
+    cur.execute(
+        """
         CREATE TABLE settlement.settlement_payments (
             id                  BIGINT IDENTITY(1,1) PRIMARY KEY,
             payment_id          UNIQUEIDENTIFIER,
@@ -70,7 +70,8 @@ if not cur.fetchone():
             created_at          DATETIME2 DEFAULT SYSUTCDATETIME(),
             updated_at          DATETIME2 DEFAULT SYSUTCDATETIME()
         )
-    """)
+    """
+    )
     applied.append("CREATE TABLE settlement.settlement_payments")
 
 # 3. Create payment_status_view (CREATE OR ALTER VIEW must be the only
@@ -116,7 +117,8 @@ cur.execute(
     "WHERE s.name IN ('dbo','settlement') AND t.name='settlement_transactions'"
 )
 if not cur.fetchone():
-    cur.execute("""
+    cur.execute(
+        """
         CREATE TABLE settlement_transactions (
             id                      BIGINT IDENTITY(1,1) PRIMARY KEY,
             payment_id              NVARCHAR(256),
@@ -132,13 +134,12 @@ if not cur.fetchone():
             created_at              DATETIME2 DEFAULT SYSUTCDATETIME(),
             updated_at              DATETIME2 DEFAULT SYSUTCDATETIME()
         )
-    """)
+    """
+    )
     applied.append("CREATE TABLE settlement_transactions")
 
 # 5. Ensure ledger_finality schema + transactions table exist
-cur.execute(
-    "SELECT name FROM sys.schemas WHERE name = 'ledger_finality'"
-)
+cur.execute("SELECT name FROM sys.schemas WHERE name = 'ledger_finality'")
 if not cur.fetchone():
     cur.execute("CREATE SCHEMA ledger_finality")
     applied.append("CREATE SCHEMA ledger_finality")
@@ -148,7 +149,8 @@ cur.execute(
     "WHERE s.name='ledger_finality' AND t.name='transactions'"
 )
 if not cur.fetchone():
-    cur.execute("""
+    cur.execute(
+        """
         CREATE TABLE ledger_finality.transactions (
             [Id]            UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
             [KoreId]        NVARCHAR(256),
@@ -158,7 +160,8 @@ if not cur.fetchone():
             [CreatedAt]     DATETIME2 DEFAULT SYSUTCDATETIME(),
             [UpdatedAt]     DATETIME2 DEFAULT SYSUTCDATETIME()
         )
-    """)
+    """
+    )
     applied.append("CREATE TABLE ledger_finality.transactions")
 
 conn.commit()

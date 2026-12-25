@@ -12,8 +12,6 @@ from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 
-
-
 def _truthy(val: str) -> bool:
     return val.strip().lower() in ("1", "true", "yes", "on")
 
@@ -141,27 +139,28 @@ def _upsert_settlement(
                     @p6, @p15, SYSUTCDATETIME(), SYSUTCDATETIME(), @p16, @p17);
         """,
         [
-            str(uuid.uuid4()),                                        # p0  id
-            kore_id,                                                  # p1  payment_id
+            str(uuid.uuid4()),  # p0  id
+            kore_id,  # p1  payment_id
             "POSTED" if gl_posted else "ACCEPTED_SETTLEMENT_IN_PROCESS",  # p2 status
-            1 if gl_posted else 0,                                    # p3  gl_posted (insert)
-            1 if gl_posted else 0,                                    # p4  gl_posted (update flag)
-            uetr,                                                     # p5  (unused)
-            uetr,                                                     # p6  uetr
-            ms_reference,                                             # p7  (unused)
-            amount,                                                   # p8  amount
-            currency,                                                 # p9  currency
-            beneficiary_name,                                         # p10 customer_name
-            ms_reference,                                             # p11 settlement_reference
-            "Morgan Stanley Bank, N.A.",                              # p12 bank_name
-            (beneficiary_bic or "MSNYUS33")[:11],                     # p13 bank_swift
-            beneficiary_account,                                      # p14 account_number
-            "GFO-36 PACS.008 via ms-vale-proxy",                      # p15 description
-            now if gl_posted else None,                               # p16 posted_at
-            meta,                                                     # p17 metadata
+            1 if gl_posted else 0,  # p3  gl_posted (insert)
+            1 if gl_posted else 0,  # p4  gl_posted (update flag)
+            uetr,  # p5  (unused)
+            uetr,  # p6  uetr
+            ms_reference,  # p7  (unused)
+            amount,  # p8  amount
+            currency,  # p9  currency
+            beneficiary_name,  # p10 customer_name
+            ms_reference,  # p11 settlement_reference
+            "Morgan Stanley Bank, N.A.",  # p12 bank_name
+            (beneficiary_bic or "MSNYUS33")[:11],  # p13 bank_swift
+            beneficiary_account,  # p14 account_number
+            "GFO-36 PACS.008 via ms-vale-proxy",  # p15 description
+            now if gl_posted else None,  # p16 posted_at
+            meta,  # p17 metadata
         ],
         correlation_id=str(uuid.uuid4()),
     )
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:

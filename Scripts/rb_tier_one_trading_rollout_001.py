@@ -456,9 +456,7 @@ def main() -> int:
                 "name",
             ]
         )
-        credential_cleanup_dry_run = run(
-            legacy_azure_env_cleanup_args(dry_run=True)
-        )
+        credential_cleanup_dry_run = run(legacy_azure_env_cleanup_args(dry_run=True))
         full_dry_run = run(
             [
                 "kubectl",
@@ -505,9 +503,7 @@ def main() -> int:
             )
             if reconciled.returncode != 0:
                 raise RuntimeError((reconciled.stderr or reconciled.stdout)[-3000:])
-            credential_cleanup = run(
-                legacy_azure_env_cleanup_args(dry_run=False)
-            )
+            credential_cleanup = run(legacy_azure_env_cleanup_args(dry_run=False))
             if credential_cleanup.returncode != 0:
                 raise RuntimeError(
                     (credential_cleanup.stderr or credential_cleanup.stdout)[-3000:]

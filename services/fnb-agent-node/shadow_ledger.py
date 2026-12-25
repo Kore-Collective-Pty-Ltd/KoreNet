@@ -29,8 +29,6 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-import sqlserver
-
 import schemas
 import sqlserver
 

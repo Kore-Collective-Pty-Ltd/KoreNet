@@ -87,9 +87,7 @@ class CRMPostgresStore:
     # connection management
     # ------------------------------------------------------------------
     def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         conn = pyodbc_connect(
             self._dsn,

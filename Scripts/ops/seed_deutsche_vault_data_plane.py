@@ -10,22 +10,30 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-SEED-DEUTSCHE-VAULT-2026
 Requires KORENET_SQL_PASSWORD or fabric-data ConnectionStrings__FabricDb via _run_deutsche_vault_seed.py.
 """
 from __future__ import annotations
+
 # RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import json
 import logging
 import os
+import pathlib
+import pathlib as _sqle_plib
 import sys
+import sys as _sqle_sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 logging.basicConfig(
     level=logging.INFO,
@@ -192,10 +200,18 @@ def seed(dry_run: bool = False) -> dict:
             (v["id"], v["currency"], v["balance"], now),
         )
 
-        cur.execute('SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = ?', (v["id"],))
+        cur.execute(
+            'SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = ?',
+            (v["id"],),
+        )
         row = cur.fetchone()
         results["vaults"].append(
-            {"id": row[0], "balance": float(row[1]), "currency": row[2], "status": "upserted"}
+            {
+                "id": row[0],
+                "balance": float(row[1]),
+                "currency": row[2],
+                "status": "upserted",
+            }
         )
         logger.info("Upserted vault %s (%s %s)", v["id"], row[1], row[2])
 

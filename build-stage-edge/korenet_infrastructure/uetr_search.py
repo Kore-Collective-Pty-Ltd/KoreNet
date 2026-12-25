@@ -25,7 +25,9 @@ def _sql_connection_string() -> str:
 
 
 def _sql_database_name() -> str:
-    from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        sync_ledger_database_name,
+    )
 
     return sync_ledger_database_name()
 
@@ -74,6 +76,8 @@ class _AsyncSqlConn:
         import asyncio
 
         await asyncio.to_thread(self._conn.close)
+
+
 GRAPH_API_ENDPOINT = os.getenv(
     "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
@@ -291,16 +295,24 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
 
     # Fallback: bank-api SettlementTransactions (same store as TransferExecution track)
     if kore_id is None:
-        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        bank_api = os.getenv(
+            "KORENET_BANK_API_URL", "https://bank-api.korenet.cloud"
+        ).rstrip("/")
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
-                resp = await client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+                resp = await client.get(
+                    f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr}
+                )
                 if resp.status_code == 200:
                     data = resp.json()
                     kore_id = data.get("koreId")
                     core_status = data.get("status") or data.get("gpiStatus")
                     kore_status = data.get("apoState") or "POSTED"
-                    amount = float(data["amount"]) if data.get("amount") is not None else None
+                    amount = (
+                        float(data["amount"])
+                        if data.get("amount") is not None
+                        else None
+                    )
                     currency = data.get("currency")
                     beneficiary_name = data.get("beneficiaryName")
                     beneficiary_account = data.get("beneficiaryAccount")
@@ -547,9 +559,13 @@ async def validate_topology_sync(service_name: str) -> dict:
     }
 
 
-async def search_by_uetr_with_failover(uetr: str, source: str = "engines_router") -> UetrSearchResult:
+async def search_by_uetr_with_failover(
+    uetr: str, source: str = "engines_router"
+) -> UetrSearchResult:
     """Multi-tier UETR search: SQL -> UV service -> bank-api -> evidence failover."""
-    from korenet_infrastructure.persistence.uetr_uv_koreid_store import search_uetr_with_failover
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import (
+        search_uetr_with_failover,
+    )
 
     row = await search_uetr_with_failover(uetr, source=source)
     return UetrSearchResult(
@@ -559,13 +575,19 @@ async def search_by_uetr_with_failover(uetr: str, source: str = "engines_router"
         core_status=row.core_status or None,
         kore_status=row.kore_status or None,
         source=source,
-        additional_data={**row.additional, "failoverTier": row.tier, "uvState": row.uv_state},
+        additional_data={
+            **row.additional,
+            "failoverTier": row.tier,
+            "uvState": row.uv_state,
+        },
     )
 
 
 async def search_by_uv(uetr: str, source: str = "engines_router") -> dict:
     """Resolve UV ladder state for a UETR with failover tiers."""
-    from korenet_infrastructure.persistence.uetr_uv_koreid_store import search_uv_by_uetr
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import (
+        search_uv_by_uetr,
+    )
 
     result = await search_uv_by_uetr(uetr, source=source)
     return result.to_dict()
@@ -586,7 +608,9 @@ async def persist_uetr_uv_bundle(
     beneficiary_account: str = "",
 ) -> dict:
     """Persist UETR + UV + KoreID linkage with SQL primary and evidence failover."""
-    from korenet_infrastructure.persistence.uetr_uv_koreid_store import persist_payment_bundle
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import (
+        persist_payment_bundle,
+    )
 
     result = await persist_payment_bundle(
         uetr=uetr,

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Apply 4one7 FNB virtual card link to bryan@korenet.cloud (KoreNetProd migration SQL)."""
 from __future__ import annotations
+
 # RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
-raise RuntimeError("RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import argparse
 import sys
@@ -12,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Scripts"))
 from _sql_env import connect, sql_connection_string  # noqa: E402
 
-SQL_PATH = ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+SQL_PATH = (
+    ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+)
 
 
 def main() -> int:

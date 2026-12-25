@@ -270,7 +270,9 @@ class ArmingStateStore:
 
     def __init__(self, *, dsn: str, hmac_key: bytes) -> None:
         if not dsn:
-            raise RuntimeError("ArmingStateStore: SQL connstr is required (fail-closed)")
+            raise RuntimeError(
+                "ArmingStateStore: SQL connstr is required (fail-closed)"
+            )
         if not hmac_key:
             raise RuntimeError("ArmingStateStore: hmac_key is required (fail-closed)")
         self._dsn = dsn
@@ -297,9 +299,7 @@ class ArmingStateStore:
     # ---- schema / load -----------------------------------------------
 
     def _connect(self):
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         return pyodbc_connect(self._dsn)
 
@@ -866,10 +866,9 @@ def build_sql_connstr_from_env(env: Optional[Mapping[str, str]] = None) -> str:
     ``ARMING_SQL_USER`` / ``ARMING_SQL_PASSWORD``).
     """
     env = env if env is not None else os.environ
-    explicit = (
-        (env.get("ARMING_SQL_CONNECTION_STRING") or "").strip()
-        or (env.get("ARMING_SQL_DSN") or "").strip()
-    )
+    explicit = (env.get("ARMING_SQL_CONNECTION_STRING") or "").strip() or (
+        env.get("ARMING_SQL_DSN") or ""
+    ).strip()
     if explicit:
         return explicit
 

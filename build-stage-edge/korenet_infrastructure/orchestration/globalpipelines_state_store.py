@@ -37,9 +37,7 @@ def _database_override() -> str | None:
     if not value:
         return None
     if not _SQL_DATABASE_RE.fullmatch(value):
-        raise ValueError(
-            f"{_SQL_DATABASE_ENV} is not a valid SQL Server database name"
-        )
+        raise ValueError(f"{_SQL_DATABASE_ENV} is not a valid SQL Server database name")
     return value
 
 
@@ -245,8 +243,12 @@ class AzureManagedPipelineStateStore:
 
         conn = self._conn
         await asyncio.to_thread(
-            self._persist_sync, conn, correlation_id, causation_id,
-            cycle_number, encoded,
+            self._persist_sync,
+            conn,
+            correlation_id,
+            causation_id,
+            cycle_number,
+            encoded,
         )
         await self._redis.set(
             self.CACHE_KEY,
@@ -264,9 +266,13 @@ class AzureManagedPipelineStateStore:
     ) -> None:
         with self._lock:
             self._exec(
-                conn, _INSERT_SQL,
-                correlation_id, correlation_id, causation_id,
-                cycle_number, encoded,
+                conn,
+                _INSERT_SQL,
+                correlation_id,
+                correlation_id,
+                causation_id,
+                cycle_number,
+                encoded,
             )
 
     async def latest(self) -> dict[str, Any] | None:
@@ -280,9 +286,7 @@ class AzureManagedPipelineStateStore:
 
         conn = self._conn
         with self._lock:
-            value = await asyncio.to_thread(
-                self._query_scalar, conn, _LATEST_SQL
-            )
+            value = await asyncio.to_thread(self._query_scalar, conn, _LATEST_SQL)
         if value is None:
             return None
         snapshot = value if isinstance(value, dict) else json.loads(value)
@@ -303,9 +307,9 @@ class AzureManagedPipelineStateStore:
         try:
             conn = self._conn
             with self._lock:
-                sql_ok = await asyncio.to_thread(
-                    self._query_scalar, conn, "SELECT 1"
-                ) == 1
+                sql_ok = (
+                    await asyncio.to_thread(self._query_scalar, conn, "SELECT 1") == 1
+                )
         except Exception as exc:
             logger.error("GlobalPipelines SQL health failed: %s", exc)
         try:

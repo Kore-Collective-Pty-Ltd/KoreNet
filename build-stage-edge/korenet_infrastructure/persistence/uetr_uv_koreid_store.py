@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
-
 from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger(__name__)
@@ -24,7 +23,11 @@ VALID_UV_STATES = frozenset(
 FAILOVER_ROOT = Path(
     os.getenv(
         "UETR_UV_FAILOVER_DIR",
-        str(Path(__file__).resolve().parents[2] / "artifacts" / "uetr_uv_koreid_failover"),
+        str(
+            Path(__file__).resolve().parents[2]
+            / "artifacts"
+            / "uetr_uv_koreid_failover"
+        ),
     )
 )
 
@@ -43,7 +46,9 @@ def _sql_connection_string() -> str:
 
 
 def _sql_database_name() -> str:
-    from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        sync_ledger_database_name,
+    )
 
     return sync_ledger_database_name()
 
@@ -321,7 +326,13 @@ async def search_uetr_with_failover(uetr: str, source: str = "store") -> SearchR
     try:
         uetr_norm = canonical_uetr(uetr)
     except ValueError as exc:
-        return SearchResult(success=False, tier="none", uetr=uetr or "", source=source, additional={"error": str(exc)})
+        return SearchResult(
+            success=False,
+            tier="none",
+            uetr=uetr or "",
+            source=source,
+            additional={"error": str(exc)},
+        )
 
     # Tier 1: Azure SQL
     try:
@@ -377,10 +388,14 @@ async def search_uetr_with_failover(uetr: str, source: str = "store") -> SearchR
         logger.warning("UV service search failed: %s", exc)
 
     # Tier 3: bank-api track
-    bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+    bank_api = os.getenv(
+        "KORENET_BANK_API_URL", "https://bank-api.korenet.cloud"
+    ).rstrip("/")
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr_norm})
+            resp = await client.get(
+                f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr_norm}
+            )
             if resp.status_code == 200:
                 data = resp.json()
                 return SearchResult(
@@ -445,7 +460,9 @@ async def search_uv_by_uetr(uetr: str, source: str = "store") -> SearchResult:
                     source=source,
                     additional={
                         "serviceName": row["service_name"],
-                        "updatedAt": row["updated_at"].isoformat() if row["updated_at"] else None,
+                        "updatedAt": (
+                            row["updated_at"].isoformat() if row["updated_at"] else None
+                        ),
                         "uvSearchable": True,
                     },
                 )
@@ -457,11 +474,19 @@ async def search_uv_by_uetr(uetr: str, source: str = "store") -> SearchResult:
     return base
 
 
-async def search_koreid_with_failover(kore_id: str, source: str = "store") -> SearchResult:
+async def search_koreid_with_failover(
+    kore_id: str, source: str = "store"
+) -> SearchResult:
     """Search KoreID and resolve linked UETR + UV state."""
     kid = (kore_id or "").strip()
     if not kid:
-        return SearchResult(success=False, tier="none", kore_id="", source=source, additional={"error": "kore_id required"})
+        return SearchResult(
+            success=False,
+            tier="none",
+            kore_id="",
+            source=source,
+            additional={"error": "kore_id required"},
+        )
 
     try:
         conn = await _sql_connect()
@@ -481,7 +506,9 @@ async def search_koreid_with_failover(kore_id: str, source: str = "store") -> Se
             if row and row["uetr"]:
                 uetr_result = await search_uv_by_uetr(row["uetr"], source=source)
                 uetr_result.kore_id = kid
-                uetr_result.tier = "sql_koreid" if uetr_result.tier == "sql" else uetr_result.tier
+                uetr_result.tier = (
+                    "sql_koreid" if uetr_result.tier == "sql" else uetr_result.tier
+                )
                 uetr_result.additional["koreIdSearchable"] = True
                 return uetr_result
             if row:
@@ -521,7 +548,13 @@ async def search_koreid_with_failover(kore_id: str, source: str = "store") -> Se
                     additional={"koreIdSearchable": True, "failoverRecord": data},
                 )
 
-    return SearchResult(success=False, tier="none", kore_id=kid, source=source, additional={"koreIdSearchable": False})
+    return SearchResult(
+        success=False,
+        tier="none",
+        kore_id=kid,
+        source=source,
+        additional={"koreIdSearchable": False},
+    )
 
 
 def map_portal_status_to_uv_state(status: str, portal_visibility: str = "") -> str:
@@ -650,10 +683,14 @@ async def backfill_uv_from_settlements(
 
     for item in settlements:
         uetr_raw = str(item.get("uetr") or "").strip()
-        kore_id = str(item.get("koreId") or item.get("kore_id") or item.get("reference") or "").strip()
+        kore_id = str(
+            item.get("koreId") or item.get("kore_id") or item.get("reference") or ""
+        ).strip()
         if not uetr_raw:
             skip_count += 1
-            results.append({"koreId": kore_id, "skipped": True, "reason": "missing_uetr"})
+            results.append(
+                {"koreId": kore_id, "skipped": True, "reason": "missing_uetr"}
+            )
             continue
 
         uv_state = map_portal_status_to_uv_state(

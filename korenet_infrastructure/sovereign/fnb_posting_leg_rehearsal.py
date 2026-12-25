@@ -71,9 +71,7 @@ def ensure_rehearsal_pack(evidence_root: Path, runbook_id: str) -> Path:
     marked REHEARSAL in every artefact and carries zero instructions."""
     pack = evidence_root / "4one7_multi_currency" / runbook_id
     pack.mkdir(parents=True, exist_ok=True)
-    (pack / "pain001_initiation.xml").write_text(
-        _PAIN001_REHEARSAL, encoding="utf-8"
-    )
+    (pack / "pain001_initiation.xml").write_text(_PAIN001_REHEARSAL, encoding="utf-8")
     (pack / "pain001_initiation_meta.json").write_text(
         json.dumps(
             {
@@ -201,7 +199,10 @@ def rehearse_fnb_posting_leg(
         gates["PACK_READY"] = (
             {"verdict": "PASS", "detail": "execution_status=READY (rehearsal pack)"}
             if ready
-            else {"verdict": "FAIL", "detail": f"status={loaded.get('execution_status')}"}
+            else {
+                "verdict": "FAIL",
+                "detail": f"status={loaded.get('execution_status')}",
+            }
         )
         gates["UETR_RESOLVED"] = (
             {"verdict": "PASS", "detail": f"uetr={loaded['uetr'][:8]}… (rehearsal)"}
@@ -268,11 +269,7 @@ def rehearse_fnb_posting_leg(
         "correlationId": correlation_id,
         "timestamp": _now_iso(),
         "runbookId": runbook_id,
-        "verdict": (
-            "ATTESTED_SHADOW_REHEARSAL"
-            if not bad
-            else f"INCOMPLETE — {bad}"
-        ),
+        "verdict": ("ATTESTED_SHADOW_REHEARSAL" if not bad else f"INCOMPLETE — {bad}"),
         "transmission": "NONE — shadow rehearsal only",
         "gates": gates,
         "required_for_live_fire": [

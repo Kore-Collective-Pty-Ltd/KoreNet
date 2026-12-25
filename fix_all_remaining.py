@@ -9,20 +9,30 @@ Strategy for each context:
 """
 
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 
 
-import subprocess, os, re, glob, logging
+import glob
+import logging
+import os
+import re
+import subprocess
+
 import psycopg2
 
-logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 log = logging.getLogger()
 
 ROOT = r"c:\Code\KoreNetFinal\KoreNet"
-CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get("DATABASE_CONNECTION_STRING")
+CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get(
+    "DATABASE_CONNECTION_STRING"
+)
 if not CONN:
     raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")
 import urllib.parse as _up
+
 _p = {k: v for part in CONN.split(";") if "=" in part for k, v in [part.split("=", 1)]}
 DB_KW = {
     "host": _p.get("Host", _p.get("host", "")),
@@ -41,44 +51,117 @@ env["DATABASE_CONNECTION_STRING"] = CONN
 # (context_name, rel_project_path, migrations_subdir_override_or_None)
 CONTEXTS = [
     # --- Group 1: Previously build-failed (SourceLink lock) ---
-    ("GSSCDbContext",                "GSSC.Module/GSSC.Module.csproj",                                   None),
-    ("CardOrchestratorDbContext",    "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",   None),
-    ("AccountsOrchestratorDbContext","KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj", None),
-    ("SAPaymentVisibilityDbContext", "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",   None),
-    ("MLGAnomalyHuntDbContext",      "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",            None),
-    ("SentinelInboundDbContext",     "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",          None),
-    ("KoreNetLedgerDbContext",       "src/KoreNet.Data/KoreNet.Data.csproj",                            None),
-    ("SentinelDbContext",            "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj", None),
-
+    ("GSSCDbContext", "GSSC.Module/GSSC.Module.csproj", None),
+    (
+        "CardOrchestratorDbContext",
+        "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",
+        None,
+    ),
+    (
+        "AccountsOrchestratorDbContext",
+        "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",
+        None,
+    ),
+    (
+        "SAPaymentVisibilityDbContext",
+        "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",
+        None,
+    ),
+    (
+        "MLGAnomalyHuntDbContext",
+        "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",
+        None,
+    ),
+    (
+        "SentinelInboundDbContext",
+        "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+        None,
+    ),
+    ("KoreNetLedgerDbContext", "src/KoreNet.Data/KoreNet.Data.csproj", None),
+    (
+        "SentinelDbContext",
+        "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+        None,
+    ),
     # --- Group 2: 42P07 after PendingModelSync was added ---
-    ("CasesDbContext",      "src/modules/KoreNet.Cases/KoreNet.Cases.Infrastructure/KoreNet.Cases.Infrastructure.csproj",                                                        None),
-    ("ComplianceDbContext", "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Infrastructure/KoreNet.Compliance.SA.Infrastructure.csproj",                               None),
-    ("GLControlDbContext",  "src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Infrastructure/KoreNet.GLControl.SA.Infrastructure.csproj",                                   None),
-    ("TreasuryDbContext",   "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",                                     None),
-
+    (
+        "CasesDbContext",
+        "src/modules/KoreNet.Cases/KoreNet.Cases.Infrastructure/KoreNet.Cases.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "ComplianceDbContext",
+        "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Infrastructure/KoreNet.Compliance.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "GLControlDbContext",
+        "src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Infrastructure/KoreNet.GLControl.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "TreasuryDbContext",
+        "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",
+        None,
+    ),
     # --- Group 3: Original 42P07 from first migration_runner run ---
-    ("WatchdogDbContext",         "Watchdog.Module/Watchdog.Module.csproj",                                                                                                     None),
-    ("ApprovalsDbContext",        "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",                                     None),
-    ("BankservDbContext",         "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",                               None),
-    ("ChannelDbContext",          "src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Infrastructure/KoreNet.Channel.SA.Infrastructure.csproj",                                 None),
-    ("ClearingDbContext",         "src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Infrastructure/KoreNet.Clearing.SA.Infrastructure.csproj",                               None),
-    ("PaymentsSADbContext",       "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj",                               None),
-    ("VisibilityEngineDbContext", "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj",       None),
-    ("CreditReconciliationDbContext", "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj",                                                                   None),
-    ("SentinelDbContext",         "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",                                                                               None),
-    ("SentinelDbContext",         "Sentinel.Module/Sentinel.Module.csproj",                                                                                                     None),
+    ("WatchdogDbContext", "Watchdog.Module/Watchdog.Module.csproj", None),
+    (
+        "ApprovalsDbContext",
+        "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "BankservDbContext",
+        "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "ChannelDbContext",
+        "src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Infrastructure/KoreNet.Channel.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "ClearingDbContext",
+        "src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Infrastructure/KoreNet.Clearing.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "PaymentsSADbContext",
+        "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "VisibilityEngineDbContext",
+        "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj",
+        None,
+    ),
+    (
+        "CreditReconciliationDbContext",
+        "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj",
+        None,
+    ),
+    (
+        "SentinelDbContext",
+        "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+        None,
+    ),
+    ("SentinelDbContext", "Sentinel.Module/Sentinel.Module.csproj", None),
 ]
 
 
 # ─── Helpers ────────────────────────────────────────────────────────────────
 
+
 def proj_dir(rel_path):
     return os.path.dirname(os.path.join(ROOT, rel_path.replace("/", os.sep)))
+
 
 def migrations_dir(rel_path, override=None):
     if override:
         return os.path.join(ROOT, override.replace("/", os.sep))
     return os.path.join(proj_dir(rel_path), "Migrations")
+
 
 def get_migration_ids(rel_path, override=None):
     """Return sorted list of migration IDs from *.cs files (excl. Designer.cs)."""
@@ -89,10 +172,12 @@ def get_migration_ids(rel_path, override=None):
     files = [f for f in files if not f.endswith(".Designer.cs")]
     return sorted(os.path.basename(f).replace(".cs", "") for f in files)
 
+
 def baseline(migration_ids, exclude_pattern=None):
     """Insert migration IDs into __EFMigrationsHistory. Returns inserted count."""
     to_insert = [
-        mid for mid in migration_ids
+        mid
+        for mid in migration_ids
         if not exclude_pattern or not re.search(exclude_pattern, mid)
     ]
     if not to_insert:
@@ -102,35 +187,54 @@ def baseline(migration_ids, exclude_pattern=None):
             for mid in to_insert:
                 cur.execute(
                     'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
-                    'VALUES (%s, %s) ON CONFLICT DO NOTHING',
-                    (mid, "9.0.6")
+                    "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (mid, "9.0.6"),
                 )
         conn.commit()
     return len(to_insert)
+
 
 def build_proj(rel_path):
     """Build the project with SourceLink disabled. Returns (code, output)."""
     full_proj = os.path.join(ROOT, rel_path.replace("/", os.sep))
     pdir = os.path.dirname(full_proj)
     cmd = [
-        "dotnet", "build", full_proj,
-        "--configuration", "Release",
+        "dotnet",
+        "build",
+        full_proj,
+        "--configuration",
+        "Release",
         "/p:EnableSourceLink=false",
         "/p:PublishRepositoryUrl=false",
-        "--nologo", "-v", "q",
+        "--nologo",
+        "-v",
+        "q",
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+    )
     return result.returncode, result.stdout + result.stderr
+
 
 def run_ef(args, rel_path):
     full_proj = os.path.join(ROOT, rel_path.replace("/", os.sep))
     pdir = os.path.dirname(full_proj)
     cmd = (
-        ["dotnet", "ef"] + args
-        + ["--project", full_proj, "--startup-project", full_proj,
-           "--configuration", "Release", "--no-build"]
+        ["dotnet", "ef"]
+        + args
+        + [
+            "--project",
+            full_proj,
+            "--startup-project",
+            full_proj,
+            "--configuration",
+            "Release",
+            "--no-build",
+        ]
     )
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+    )
     return result.returncode, result.stdout + result.stderr
 
 
@@ -165,7 +269,9 @@ for context, rel_path, mig_ovr in CONTEXTS:
     log.info("  Build OK")
 
     # Step 1: try database update
-    code, out = run_ef(["database", "update", "--context", context, "--connection", CONN], rel_path)
+    code, out = run_ef(
+        ["database", "update", "--context", context, "--connection", CONN], rel_path
+    )
 
     if code == 0:
         log.info("  OK")
@@ -179,13 +285,28 @@ for context, rel_path, mig_ovr in CONTEXTS:
         full_proj = os.path.join(ROOT, rel_path.replace("/", os.sep))
         pdir = os.path.dirname(full_proj)
         add_cmd = [
-            "dotnet", "ef", "migrations", "add", mig_name, "--context", context,
-            "--project", full_proj, "--startup-project", full_proj,
-            "--configuration", "Release", "--no-build"
+            "dotnet",
+            "ef",
+            "migrations",
+            "add",
+            mig_name,
+            "--context",
+            context,
+            "--project",
+            full_proj,
+            "--startup-project",
+            full_proj,
+            "--configuration",
+            "Release",
+            "--no-build",
         ]
-        add_res = subprocess.run(add_cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir)
+        add_res = subprocess.run(
+            add_cmd, capture_output=True, text=True, timeout=300, env=env, cwd=pdir
+        )
         if add_res.returncode != 0:
-            log.error("  migrations add FAILED:\n%s", (add_res.stdout + add_res.stderr)[-600:])
+            log.error(
+                "  migrations add FAILED:\n%s", (add_res.stdout + add_res.stderr)[-600:]
+            )
             results["fail"].append((label, "migrations add failed"))
             continue
 
@@ -200,7 +321,9 @@ for context, rel_path, mig_ovr in CONTEXTS:
             results["fail"].append((label, "rebuild after add failed"))
             continue
 
-        code2, out2 = run_ef(["database", "update", "--context", context, "--connection", CONN], rel_path)
+        code2, out2 = run_ef(
+            ["database", "update", "--context", context, "--connection", CONN], rel_path
+        )
         if code2 == 0:
             log.info("  OK after adding migration")
             results["ok"].append(label)
