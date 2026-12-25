@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "acb:BAP-ACBAZAJJ-KORE-ZA-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "ACBAZAJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-ACBAZAJJ-KORE-ZA-001",
+    "ACBAZAJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "ACBAZAJJ",
+    "nodeId": "acb",
+    "pairingId": "BAP-ACBAZAJJ-KORE-ZA-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_AGENT_NODE_DESK_DECLARED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ]
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "acb",
+      "bic": "ACBAZAJJ",
+      "bankName": "African Central Bank",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-ACBAZAJJ-KORE-ZA-001",
+      "routes": [
+        "USETTL",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "unsigned-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/acb.json",
+      "pairingId": "BAP-ACBZZXXX-KORE-TREASURY-ZA-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": false,
+      "name": null,
+      "namespace": null,
+      "cluster": null,
+      "deploymentEvidence": "NONE",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "2f5dc22bf156ffa2702c17da28f5b0563547137f9245e513266489c4ea010527",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/76"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/acb.json",
+      "sha256": "b457260aef5aa0c02f8b783bdfc4915b67c366b5315a041f0403879617ca8c26",
+      "kind": "ksscp-pairing-manifest"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "acb",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "de2b39d0-aace-53eb-8c86-be36cad6b8fe",
+  "eventTimeUtc": "2026-12-25T01:26:49Z",
+  "correlationId": "6d698bcb-ff56-5352-9809-364a6c5a8cee",
+  "runId": "d4b0c6e9-3e41-5a1e-9774-46a8c7e02493",
+  "idempotencyKey": "9c83313dcf94166fe778b0eced624c4c7ce12472c018fda766c95ba0e218836d"
+}

@@ -1,0 +1,96 @@
+{
+  "amendmentVersion": "v1.32",
+  "amends": "config/blockchain/csrb-allocation-register.v1.json + v1.31 amendments",
+  "amendsMethod": "owner-directed genesis-07 m00liqroot CSRB disbursement authorization 2026-12-24",
+  "note": "Genesis-07 m00liqroot disbursement for Andile (ANDILEJJ): 1T ZAR + 1T USD + 8T M1 (KUSDv2) = 10T total estate, per owner instruction 2026-12-25",
+  "allocations": [
+    {
+      "id": "ALLOC-226",
+      "beneficiary": "Andile Genesis-07 ZAR Vault (m00liqroot)",
+      "sovereignBeneficiary": "Andile / m00liqroot genesis-07 estate",
+      "amount": "1000000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "Andile",
+      "destinationBic": "ANDILEJJ",
+      "bankNodeId": "andile",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "receivingVaultId": "M00LIQROOT-ANDILE-GENESIS07-ZAR",
+      "vaultDeclarationRef": "config/vaults/andile-genesis07-m00liqroot-vault-declaration.yaml",
+      "purpose": "Genesis-07 ZAR disbursement leg for Andile (m00liqroot) \u2014 10T estate",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-24: genesis block 07 disbursement of the 5TRSB CSRB allocation under the m00liqroot root (500B ZAR + 500B USD + remainder M1 per bank). Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear."
+    },
+    {
+      "id": "ALLOC-227",
+      "beneficiary": "Andile Genesis-07 USD Vault (m00liqroot)",
+      "sovereignBeneficiary": "Andile / m00liqroot genesis-07 estate",
+      "amount": "1000000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "Andile",
+      "destinationBic": "ANDILEJJ",
+      "bankNodeId": "andile",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "receivingVaultId": "M00LIQROOT-ANDILE-GENESIS07-USD",
+      "vaultDeclarationRef": "config/vaults/andile-genesis07-m00liqroot-vault-declaration.yaml",
+      "purpose": "Genesis-07 USD disbursement leg for Andile (m00liqroot) \u2014 10T estate",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-24: genesis block 07 disbursement of the 5TRSB CSRB allocation under the m00liqroot root (500B ZAR + 500B USD + remainder M1 per bank). Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear."
+    },
+    {
+      "id": "ALLOC-228",
+      "beneficiary": "Andile Genesis-07 M1 Vault (m00liqroot)",
+      "sovereignBeneficiary": "Andile / m00liqroot genesis-07 estate",
+      "amount": "8000000000000",
+      "currency": "M1",
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "Andile",
+      "destinationBic": "ANDILEJJ",
+      "bankNodeId": "andile",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "receivingVaultId": "M00LIQROOT-ANDILE-GENESIS07-M1",
+      "vaultDeclarationRef": "config/vaults/andile-genesis07-m00liqroot-vault-declaration.yaml",
+      "purpose": "Genesis-07 M1 (KUSDv2) remainder leg for Andile (m00liqroot) \u2014 10T estate",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-24: genesis block 07 disbursement of the 5TRSB CSRB allocation under the m00liqroot root (500B ZAR + 500B USD + remainder M1 per bank). Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear.",
+      "asset": {
+        "symbol": "M1",
+        "tokenSymbol": "KUSDv2",
+        "decimals": 6,
+        "chainId": 7777,
+        "contract": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+      }
+    }
+  ],
+  "execution": {
+    "state": "PREPARED_NOT_EXECUTED",
+    "requiredSequence": [
+      "RB-BANK-VAULT-CREATE-001 for each declared vault",
+      "RB-BANK-VAULT-FUND-001 for each declared vault"
+    ],
+    "externalActivationRequires": [
+      "bank-signed pairing manifest",
+      "executed agreement",
+      "bank-issued/confirmed nostro arrangement",
+      "runtime connectivity verification"
+    ]
+  },
+  "seal": {
+    "version": "v1.32",
+    "status": "SEALED",
+    "note": "sealed per owner instruction 2026-12-25 (genesis-07 m00liqroot disbursement for Andile); sha256 over canonical JSON of all fields except seal",
+    "sealedAt": "2026-12-25T00:00:00Z",
+    "sealedBy": "devin-cli governed seal (owner directive)",
+    "sha256": "0b3b9b621aa2fe21d672302042cddcd8894d4598ab423fa53e70b78095916813"
+  }
+}

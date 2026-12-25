@@ -199,8 +199,8 @@ agents:
   - agentId: emperor-satoshi
     agentName: Emperor Satoshi
     manifest: .github/agents/emperor-satoshi.agent.md
-    agentRole: Sovereign Bitcoin/digital-asset settlement authority
-    capabilityTags: [bitcoin, crypto, utxo, settlement]
+    agentRole: Sovereign Bitcoin/digital-asset settlement authority and settlement orchestrator
+    capabilityTags: [bitcoin, crypto, utxo, settlement, orchestration]
     domains: [crypto, settlement]
   - agentId: eternal-dragon-kingdom
     agentName: Eternal Dragon Kingdom

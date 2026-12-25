@@ -3473,7 +3473,7 @@ kores2siban:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
   image:
-    repository: korenet/kores2siban
+    repository: korenetsacr.azurecr.io/korenet/kores2siban
     tag: "7.7.7"
 ledger-truth:
   env:

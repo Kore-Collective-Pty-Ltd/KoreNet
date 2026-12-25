@@ -89,7 +89,7 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 // migrate by default; the gate exists only for deliberately controlled,
 // one-instance migration runs (e.g. a fresh database).
 var startupMigrationsEnabled = string.Equals(
-    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    builder.Configuration["KORENET_STARTUP_MIGRATIONS"],
     "true",
     StringComparison.OrdinalIgnoreCase);
 if (!recoveryStartup && startupMigrationsEnabled)

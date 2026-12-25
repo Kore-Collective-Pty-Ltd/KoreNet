@@ -12,6 +12,8 @@ echo "Creating Bitcoin service secrets for namespace: $NAMESPACE"
 echo "Connecting to AKS cluster..."
 az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
 
+: "${DATABASE_URL:?DATABASE_URL must be set - no default credentials}"
+
 echo "Creating bitcoin-credentials secret..."
 kubectl create secret generic bitcoin-credentials \
   --from-literal=rpc-user="${BITCOIN_RPC_USER:-bitcoinrpc}" \

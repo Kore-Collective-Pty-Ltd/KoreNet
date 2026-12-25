@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 export const SENTINEL_RECOVERY_RUNBOOK_ID = 'RB-SENTINEL-RECOVERY-001';
 export const SENTINEL_RECOVERY_TARGETS = {
+  'korenet-akskoreneet-sentinel': { container: 'sentinel', repository: 'korenet/sentinel' },
   'korenet-akskoreneet-sentinel-ledger-finality': { container: 'sentinel-ledger-finality', repository: 'sentinel-ledger-finality' },
   'korenet-akskoreneet-sentinel-persona': { container: 'sentinel-persona', repository: 'sentinel-persona' },
   'korenet-akskoreneet-sentinel-worker': { container: 'sentinel-worker', repository: 'korenet/sentinel-worker' },
@@ -18,7 +19,7 @@ const WORKER_ESCALATION_SETTINGS = ['Escalation__Bank__ConnectionString', 'Escal
 const LEDGER_TARGET = 'korenet-akskoreneet-sentinel-ledger-finality';
 const RECOVERY_SETTING = 'LedgerFinality__RecoveryStartup';
 const parametersSchema = z.object({
-  target: z.enum(['korenet-akskoreneet-sentinel-ledger-finality', 'korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker', 'sentinel-chat', 'sentinelcli']),
+  target: z.enum(['korenet-akskoreneet-sentinel', 'korenet-akskoreneet-sentinel-ledger-finality', 'korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker', 'sentinel-chat', 'sentinelcli']),
   image: z.string(),
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
   expectedUid: z.string().uuid(),
@@ -169,15 +170,15 @@ export async function dispatchSentinelRecoveryRunbook(
     return deployment;
   };
   const patch = (current: Deployment, spec: Deployment['spec'], dryRun = false) => {
-    const args = ['--context', 'akskoreneet', '-n', 'korenet', 'patch', 'deployment', input.target, '--type=json', '--patch-file=/dev/stdin'];
-    if (dryRun) args.push('--dry-run=server');
     const operations = [
       { op: 'test', path: '/metadata/uid', value: current.metadata.uid },
       { op: 'test', path: '/metadata/resourceVersion', value: current.metadata.resourceVersion },
       { op: 'test', path: '/spec', value: current.spec },
       { op: 'replace', path: '/spec/template', value: spec.template },
     ];
-    return ports.kubectl(args, JSON.stringify(operations));
+    const args = ['--context', 'akskoreneet', '-n', 'korenet', 'patch', 'deployment', input.target, '--type=json', `--patch=${JSON.stringify(operations)}`];
+    if (dryRun) args.push('--dry-run=server');
+    return ports.kubectl(args);
   };
   try {
     stage = 'BASELINE';

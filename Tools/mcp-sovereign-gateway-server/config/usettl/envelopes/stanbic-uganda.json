@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/stanbic-uganda.json",
-      "sha256": "bcc121d6eecaec5c1fe37c9bb3cd9879f63c055d60fd1854e07afc5293368b3e",
+      "sha256": "71b94047949c47eb3609e5720f0cc528dede4ed36bf09f220c4e858ec399d7f1",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "3bf02953-ea30-51b8-b976-3ec1ccf310a8",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "bdbbf06040d6f7a01f1925e545b9bacd1ffe62dc0d626785086cb41805f9f741"
+  "eventId": "59f8aa0b-b263-57d1-b975-873b09ee136b",
+  "eventTimeUtc": "2026-12-25T08:35:24Z",
+  "correlationId": "62f15124-30d7-5e22-a869-20c5e0485201",
+  "runId": "f0c472a4-659f-5a7e-a126-db343b751fa4",
+  "idempotencyKey": "3519dd89e8a67bb1d96418bfb1b156b21bcbffcfcdcb793ef4459e7f1ee7d2e3"
 }

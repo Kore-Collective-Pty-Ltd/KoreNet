@@ -144,6 +144,7 @@ tools:
   korenet.mcp_tools: UNBOUNDED_PROXY
   # --- node-desk / agent-fabric surface (added by sovereign-gateway merge) ---
   agents.ask: WORKFLOW_INITIATION
+  agents.reply: WORKFLOW_INITIATION
   agents.inbox: READ_SENSITIVE
   agents.memory_get: MEMORY_READ
   agents.memory_lineage: MEMORY_READ
@@ -173,13 +174,13 @@ tools:
   nodedesk.crossing_create: WORKFLOW_INITIATION
   nodedesk.crossing_status: READ
   nodedesk.crossings_list: READ
-  nodedesk.crossing_evidence: READ
+  nodedesk.crossing_evidence: REVIEW_REQUIRED
   nodedesk.crossing_match: WORKFLOW_INITIATION
   # State transitions that move or reserve value; rule XX.12 keeps these
   # away from ChatGPT.
   nodedesk.crossing_settle: FINANCIAL_EXECUTION
   nodedesk.ledger_post: FINANCIAL_EXECUTION
-  nodedesk.ledger_sync: FINANCIAL_EXECUTION
+  nodedesk.ledger_sync: REVIEW_REQUIRED
   nodedesk.reservation_create: FINANCIAL_EXECUTION
   nodedesk.settlement_register: FINANCIAL_EXECUTION
   nodedesk.sovereign_status: READ
@@ -200,6 +201,7 @@ tools:
   # --- fabric-proxy read surface (write tools deliberately not registered) ---
   # fabric.execute / fabric.sqlExecute / fabric.confirmRoute are state-changing
   # and are NOT exposed to ChatGPT (FINANCIAL_EXECUTION posture).
+  fabric.execute: FINANCIAL_EXECUTION
   fabric.query: READ
   fabric.health: READ
   fabric.repair: READ
