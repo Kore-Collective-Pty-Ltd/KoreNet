@@ -67,6 +67,7 @@ namespace KoreNet.API.Services
         private readonly INotificationService _notificationService;
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly IKoreChainEscrowContractClient _koreChainEscrow;
+        private readonly IStandardBankIso20022OrchestrationService _h2hOrchestration;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -85,6 +86,7 @@ namespace KoreNet.API.Services
             INotificationService notificationService,
             IAtomicSettlementService atomicSettlementService,
             IKoreChainEscrowContractClient koreChainEscrow,
+            IStandardBankIso20022OrchestrationService h2hOrchestration,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
@@ -103,6 +105,7 @@ namespace KoreNet.API.Services
             _notificationService = notificationService;
             _atomicSettlementService = atomicSettlementService;
             _koreChainEscrow = koreChainEscrow;
+            _h2hOrchestration = h2hOrchestration;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -1280,6 +1283,7 @@ namespace KoreNet.API.Services
             public required string PostingId { get; init; }
             public required string TransactionId { get; init; }
             public object? MemberNode { get; set; }
+            public object? H2H { get; set; }
         }
         private sealed class AtomicBankLegReversalResult
         {
@@ -1493,13 +1497,35 @@ namespace KoreNet.API.Services
                 transactionId = doc.Value.TryGetProperty("transactionId", out var tx) ? tx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
             }
             var memberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct);
+            object? h2h = null;
+            if (AtomicH2HEnabledFor(slug))
+            {
+                var h2hResult = await DispatchAtomicH2HAsync(settlement, transactionId, ct);
+                if (h2hResult is null || !h2hResult.Success)
+                {
+                    var reversal = await TryAtomicBankLegReversalAsync(settlement,
+                        new AtomicBankLegEvidence
+                        {
+                            ConnectorId = connectorId,
+                            Channel = $"CORE_BANKING:{connectorId}",
+                            PostingId = postingId ?? transactionId,
+                            TransactionId = transactionId
+                        }, ct);
+                    throw new InvalidOperationException(
+                        $"Atomic bank leg refused for '{settlement.EscrowId}': H2H pain.001 to '{slug}' was not accepted by the bank"
+                        + $" ({h2hResult?.Error ?? "no response"}) — bank-side posting reversal"
+                        + $" {(reversal?.Reversed == true ? "POSTED" : "FAILED/UNAVAILABLE")}");
+                }
+                h2h = new { h2hResult.StandardBankPaymentId, h2hResult.Transmitted, h2hResult.Channel, uetr = h2hResult.Uetr };
+            }
             var evidence = new AtomicBankLegEvidence
             {
                 ConnectorId = connectorId,
                 Channel = $"CORE_BANKING:{connectorId}",
                 PostingId = postingId ?? transactionId,
                 TransactionId = transactionId,
-                MemberNode = memberNode
+                MemberNode = memberNode,
+                H2H = h2h
             };
             await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
             {
@@ -1608,6 +1634,49 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "Atomic member-node dispatch failed for escrow {EscrowId} (best-effort)", settlement.EscrowId);
                 return new { error = ex.Message };
+            }
+        }
+        private bool AtomicH2HEnabledFor(string slug)
+        {
+            var enabled = _configuration["Escrow:BankLeg:H2H:Enabled"]
+                ?? Environment.GetEnvironmentVariable("ESCROW_BANKLEG_H2H_ENABLED");
+            if (!string.Equals(enabled, "true", System.StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(enabled, "1", System.StringComparison.Ordinal))
+                return false;
+            var slugs = (_configuration["Escrow:BankLeg:H2H:Slugs"] ?? "standardbank")
+                .Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+            return slugs.Contains(slug, System.StringComparer.OrdinalIgnoreCase);
+        }
+        private async Task<KoreNet.API.Models.StandardBankIso20022InitiationResult?> DispatchAtomicH2HAsync(
+            EscrowSettlementEntity settlement, string transactionId, CancellationToken ct)
+        {
+            try
+            {
+                return await _h2hOrchestration.SubmitPain001Async(new KoreNet.API.Models.StandardBankIso20022InitiationRequest
+                {
+                    Uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? Guid.NewGuid().ToString() : settlement.Uetr!,
+                    KoreId = settlement.EscrowId,
+                    TransactionId = transactionId,
+                    CorrelationId = $"ESCROW-ATOMIC-H2H-{settlement.EscrowId}",
+                    IdempotencyKey = $"ESCROW-H2H-{settlement.EscrowId}",
+                    SourceVaultId = _configuration["Escrow:BankLeg:H2H:SourceVaultId"] ?? "KV-MASTER-ZAR-500B",
+                    OrderingAccountId = _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
+                    SenderAccount = _configuration["Escrow:BankLeg:H2H:SenderAccount"]
+                        ?? _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
+                    BeneficiaryBic = _configuration[$"Escrow:BankLeg:H2H:BeneficiaryBic:{NormalizeBankSlug(settlement.BeneficiaryBankName)}"]
+                        ?? _configuration["Escrow:BankLeg:H2H:BeneficiaryBic"] ?? "SBZAZAJJ",
+                    BeneficiaryAccount = settlement.BeneficiaryAccountNumber,
+                    BeneficiaryName = settlement.BeneficiaryAccountName,
+                    Amount = settlement.Amount,
+                    Currency = settlement.Currency ?? "ZAR",
+                    Channel = "HOST_TO_HOST",
+                    PaymentType = "INTRA"
+                }, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Atomic H2H dispatch failed for escrow {EscrowId}", settlement.EscrowId);
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult { Success = false, Transmitted = false, Error = ex.Message };
             }
         }
         private async Task<AtomicBankLegReversalResult?> TryAtomicBankLegReversalAsync(
