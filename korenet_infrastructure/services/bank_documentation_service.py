@@ -12,8 +12,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from korenet_infrastructure.swift.swift_gpi_live import poll_gpi_payment
-
 from korenet_infrastructure.services.bank_brand_profiles import resolve_bank_profile
 from korenet_infrastructure.services.bank_document_management_service import (
     upload_bank_document,
@@ -47,6 +45,7 @@ from korenet_infrastructure.services.sovereign_stack_orchestrator import (
     stack_health,
     validate_document,
 )
+from korenet_infrastructure.swift.swift_gpi_live import poll_gpi_payment
 
 # gpi statuses that evidence the beneficiary side completed.
 _GPI_SETTLED = {"ACCC", "ACSC"}

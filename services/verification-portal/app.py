@@ -24,10 +24,11 @@ if _shared not in _sys.path:
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
-from korenet_auth import register_auth  # noqa: E402
 from ledger_trace_source import LedgerEntriesNotFound  # noqa: E402
 from ledger_trace_source import LedgerSourceUnavailable, build_ledger_trace
 from live_settlements import fetch_settlements_payload, settlements_index  # noqa: E402
+
+from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")

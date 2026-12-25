@@ -60,9 +60,10 @@ for _p in (_here, _shared):
         _sys.path.insert(0, _p)
 import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
-from korenet_auth import register_auth  # noqa: E402
 from settlement_reconciliation import enrich_settlement  # noqa: E402
 from settlement_reconciliation import normalize_reconciliation
+
+from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
