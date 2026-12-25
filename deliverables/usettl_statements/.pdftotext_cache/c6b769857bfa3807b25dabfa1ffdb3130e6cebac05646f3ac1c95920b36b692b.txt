@@ -47,4 +47,3 @@ Time:                       10:04:23 UTC
                                                                4 First Place, Bank City, Johannesburg, 2001, South Africa
 
                                      Document Hash: 59d4982e9e1b39e8d8dcd1bdd4091bc0233e458e59ce598e703561d227b8ec86
-

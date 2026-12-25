@@ -35,5 +35,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 HSBC UK Bank PLC | Reg. No. 9928412 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom
 Document Hash: cd23e134ddcb50d07acebaa004d956fbf8431b995c102bb86ad095f62e7b58fa
-
-

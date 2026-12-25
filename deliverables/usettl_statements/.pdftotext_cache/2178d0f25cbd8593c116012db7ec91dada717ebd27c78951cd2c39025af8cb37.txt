@@ -35,5 +35,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 Absa Bank Uganda Limited | Reg. No. BOU-LIC-ABSA_BANK_UGANDA | FSP N/A | Regulated by Bank of Uganda 2 Hannington Road, Kampala, Uganda
 Document Hash: afd4176ac240b74ec31d85b9b9b0123d9c6b885ffb795eff2d0884e3910db644
-
-

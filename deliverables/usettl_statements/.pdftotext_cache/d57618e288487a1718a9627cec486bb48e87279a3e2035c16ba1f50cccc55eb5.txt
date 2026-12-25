@@ -2988,5 +2988,3 @@ Bank-side countersignature
 ________________________________ South African Reserve Bank node desk
 
 SEALED · USETTL
-
-

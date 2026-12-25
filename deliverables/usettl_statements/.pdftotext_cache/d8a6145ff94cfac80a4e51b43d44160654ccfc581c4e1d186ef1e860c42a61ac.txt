@@ -655,5 +655,3 @@ Bank-side countersignature
 ________________________________ Truist Bank node desk
 
 SEALED · USETTL
-
-

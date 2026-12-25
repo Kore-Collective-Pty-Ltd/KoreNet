@@ -675,5 +675,3 @@ Bank-side countersignature
 ________________________________ Central Bank of Nigeria node desk
 
 SEALED · USETTL
-
-

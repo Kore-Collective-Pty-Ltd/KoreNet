@@ -487,5 +487,3 @@ Bank-side countersignature
 ________________________________ Stanbic Bank Uganda Limited node desk
 
 SEALED · USETTL
-
-

@@ -659,5 +659,3 @@ Bank-side countersignature
 ________________________________ Standard Bank Eswatini Limited node desk
 
 SEALED · USETTL
-
-

@@ -47,4 +47,3 @@ Time:                       10:04:23 UTC
                                                                                     37-45 Kampala Road, Kampala, Uganda
 
                                                 Document Hash: a70ac3110b1b56f55716e48dc55a20cd07e45e4029d0495fbf07120b3a1ad0f0
-

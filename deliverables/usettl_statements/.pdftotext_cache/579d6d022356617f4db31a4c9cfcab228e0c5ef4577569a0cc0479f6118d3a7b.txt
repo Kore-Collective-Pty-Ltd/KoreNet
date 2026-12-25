@@ -949,5 +949,3 @@ SEALED · USETTL
 
 Bank-side countersignature
 ________________________________ Bank of Uganda node desk
-
-

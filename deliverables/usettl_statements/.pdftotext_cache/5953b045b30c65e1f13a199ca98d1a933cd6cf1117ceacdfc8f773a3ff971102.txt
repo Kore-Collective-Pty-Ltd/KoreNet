@@ -41,5 +41,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 Wise Payments Limited | Reg. No. 07209813 | FSP N/A | Regulated by Financial Conduct Authority (FCA) 6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom
 Document Hash: 4ccf12d5ef9631479405d411c3266dd06d2df7aa0a73b90e86604cbb55110d3a
-
-

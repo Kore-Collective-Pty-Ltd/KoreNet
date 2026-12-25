@@ -37,5 +37,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 Barclays Bank PLC | Reg. No. 1026167 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA) 1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
 Document Hash: 109d654cf5913d7187c58e73d5314a1467f35a97600b6e55c29b12ec0d6a44cc
-
-

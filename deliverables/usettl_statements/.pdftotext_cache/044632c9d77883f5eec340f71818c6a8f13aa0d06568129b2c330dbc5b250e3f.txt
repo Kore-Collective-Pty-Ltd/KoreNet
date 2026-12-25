@@ -859,5 +859,3 @@ Bank-side countersignature
 ________________________________ HSBC node desk
 
 SEALED · USETTL
-
-

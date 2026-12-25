@@ -242,5 +242,3 @@ Bank-side countersignature
 ________________________________ De Nederlandsche Bank node desk
 
 SEALED · USETTL
-
-

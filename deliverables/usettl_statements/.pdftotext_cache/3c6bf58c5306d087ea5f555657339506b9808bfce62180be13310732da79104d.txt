@@ -1146,5 +1146,3 @@ Bank-side countersignature
 ________________________________ Barclays Bank PLC node desk
 
 SEALED · USETTL
-
-

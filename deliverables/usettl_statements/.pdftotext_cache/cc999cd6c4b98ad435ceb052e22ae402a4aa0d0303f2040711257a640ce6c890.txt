@@ -332,5 +332,3 @@ Bank-side countersignature
 ________________________________ Emirates Islamic Bank node desk
 
 SEALED · USETTL
-
-

@@ -246,5 +246,3 @@ SEALED · USETTL
 
 Bank-side countersignature
 ________________________________ Dubai Islamic Bank node desk
-
-

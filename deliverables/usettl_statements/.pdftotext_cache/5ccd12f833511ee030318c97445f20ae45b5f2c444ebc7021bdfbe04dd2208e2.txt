@@ -506,5 +506,3 @@ Bank-side countersignature
 ________________________________ European Central Bank node desk
 
 SEALED · USETTL
-
-

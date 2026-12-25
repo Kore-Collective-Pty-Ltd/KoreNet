@@ -35,5 +35,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 African Bank Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator ZA
 Document Hash: 8f7ae5d24a7547263276590176dc5a75ca89417b60c862fd31dcf0cd3a92149d
-
-

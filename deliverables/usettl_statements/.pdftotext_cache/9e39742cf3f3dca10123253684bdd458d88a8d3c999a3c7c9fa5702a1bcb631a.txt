@@ -952,5 +952,3 @@ Bank-side countersignature
 ________________________________ Revolut Ltd node desk
 
 SEALED · USETTL
-
-

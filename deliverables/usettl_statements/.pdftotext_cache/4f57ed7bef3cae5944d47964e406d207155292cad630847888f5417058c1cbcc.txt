@@ -1754,5 +1754,3 @@ Bank-side countersignature
 ________________________________ First National Bank node desk
 
 SEALED · USETTL
-
-

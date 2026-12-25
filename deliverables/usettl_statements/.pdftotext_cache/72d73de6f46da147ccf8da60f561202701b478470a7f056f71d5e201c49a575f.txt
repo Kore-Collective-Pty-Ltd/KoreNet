@@ -35,5 +35,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 Absa Bank Uganda Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator UG
 Document Hash: c7ef79c45776e5a612877a4ae2544528a47542362aead49c8aa465c1f683189c
-
-

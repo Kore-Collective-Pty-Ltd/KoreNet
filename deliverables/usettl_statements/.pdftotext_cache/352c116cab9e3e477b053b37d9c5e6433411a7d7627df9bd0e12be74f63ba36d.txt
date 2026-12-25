@@ -527,5 +527,3 @@ Bank-side countersignature
 ________________________________ Eswatini Development and Savings Bank node desk
 
 SEALED · USETTL
-
-

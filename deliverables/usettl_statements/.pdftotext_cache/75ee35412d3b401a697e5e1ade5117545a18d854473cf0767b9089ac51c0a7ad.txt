@@ -1133,5 +1133,3 @@ Bank-side countersignature
 ________________________________ Capitec Business Bank node desk
 
 SEALED · USETTL
-
-

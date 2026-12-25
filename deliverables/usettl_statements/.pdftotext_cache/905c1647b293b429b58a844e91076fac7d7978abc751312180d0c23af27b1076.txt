@@ -260,5 +260,3 @@ Bank-side countersignature
 ________________________________ Banco Reservo node desk
 
 SEALED · USETTL
-
-

@@ -500,5 +500,3 @@ SEALED · USETTL
 
 Bank-side countersignature
 ________________________________ Abu Dhabi Commercial Bank node desk
-
-

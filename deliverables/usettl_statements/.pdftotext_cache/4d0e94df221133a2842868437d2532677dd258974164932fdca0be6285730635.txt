@@ -1007,5 +1007,3 @@ Bank-side countersignature
 ________________________________ HSBC UK Bank plc node desk
 
 SEALED · USETTL
-
-

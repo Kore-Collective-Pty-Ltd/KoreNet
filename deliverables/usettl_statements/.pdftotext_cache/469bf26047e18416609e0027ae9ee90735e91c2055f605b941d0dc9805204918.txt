@@ -280,5 +280,3 @@ Bank-side countersignature
 ________________________________ Deutsche Bundesbank node desk
 
 SEALED · USETTL
-
-

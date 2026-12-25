@@ -779,5 +779,3 @@ Bank-side countersignature
 ________________________________ Wells Fargo Bank, N.A. node desk
 
 SEALED · USETTL
-
-

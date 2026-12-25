@@ -7,19 +7,6 @@
 # memory persist on an Azure Files (RWX) PVC mounted at /data, so the hash-chained
 # ledger and sovereign memory survive pod restarts/reschedules (persistence
 # between instances). RWX is reschedulable with no Multi-Attach lock.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: benjii-prime-korechain
-  namespace: default
-  labels:
-    app: benjii-prime
-spec:
-  accessModes: ["ReadWriteMany"]
-  storageClassName: azurefile-csi
-  resources:
-    requests:
-      storage: 1Gi
 ---
 apiVersion: apps/v1
 kind: Deployment

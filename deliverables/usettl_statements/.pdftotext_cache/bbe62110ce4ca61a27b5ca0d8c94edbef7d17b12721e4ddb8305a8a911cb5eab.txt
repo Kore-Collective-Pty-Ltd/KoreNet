@@ -597,5 +597,3 @@ Bank-side countersignature
 ________________________________ Emirates NBD node desk
 
 SEALED · USETTL
-
-

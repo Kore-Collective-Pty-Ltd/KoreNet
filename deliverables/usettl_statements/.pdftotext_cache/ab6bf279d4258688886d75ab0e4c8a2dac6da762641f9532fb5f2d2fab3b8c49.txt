@@ -35,5 +35,3 @@ BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
 
 Bank of Uganda | Reg. No. Central Bank of the Republic of Uganda | FSP N/A | Regulated by Bank of Uganda (Central Bank) 37-45 Kampala Road, Kampala, Uganda
 Document Hash: 22ec7027de48f61fcfb0cfda36764897775b548bfd83fc01de894f1f9f9f4688
-
-

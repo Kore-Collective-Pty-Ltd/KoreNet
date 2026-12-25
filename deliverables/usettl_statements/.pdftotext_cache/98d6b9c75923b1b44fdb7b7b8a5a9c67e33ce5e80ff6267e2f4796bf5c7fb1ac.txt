@@ -239,5 +239,3 @@ Bank-side countersignature
 ________________________________ United Bank for Africa Nigeria node desk
 
 SEALED · USETTL
-
-
