@@ -1,51 +1,17 @@
-"""Infinity Engine for TymeBank Limited (R302)."""
+"""PaymentInfinityTymeEngineR302 - deprecated duplicate of the canonical TymeBank Limited Infinity engine.
 
+Reclassified as an alias of PaymentInfinityTymeBankEngineR223: the r302 generator emitted a second
+scaffold for a bank already covered by the canonical engine. Kept for
+import compatibility; evaluates identical readiness.
+"""
 from __future__ import annotations
 
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-
-from korenet_infrastructure.services.scaffold_persistence import (
-    ScaffoldPersistedDict,
-    ScaffoldPersistedRecords,
+from korenet_infrastructure.services.payment_infinity_tyme_engine_r223 import (
+    PaymentInfinityTymeBankEngineR223,
 )
 
 
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+class PaymentInfinityTymeEngineR302(PaymentInfinityTymeBankEngineR223):
+    """Alias of PaymentInfinityTymeBankEngineR223 — same bank, same readiness wiring."""
 
-
-@dataclass
-class Record:
-    record_id: str = field(
-        default_factory=lambda: f"INF-{uuid.uuid4().hex[:12].upper()}"
-    )
-    bank_name: str = "TymeBank Limited"
-    service_type: str = "Infinity Engine"
-    bic: str = "CBZAZAJJ"
-    status: str = "ACTIVE"
-    created_at: str = field(default_factory=_utcnow)
-
-
-class PaymentInfinityTymeEngineR302:
-    """TymeBank Limited Infinity Engine."""
-
-    def __init__(self) -> None:
-        self._records = ScaffoldPersistedRecords(
-            "payment_infinity_tyme_engine_r302", Record, id_field="record_id"
-        )
-
-    def create(self, **kwargs) -> Record:
-        rec = Record()
-        self._records.append(rec)
-        return rec
-
-    def get_dashboard(self) -> dict:
-        return {
-            "bank": "TymeBank Limited",
-            "service_type": "Infinity Engine",
-            "bic": "CBZAZAJJ",
-            "total_records": len(self._records),
-            "status": "ACTIVE",
-        }
+    alias_of = "PaymentInfinityTymeBankEngineR223"
