@@ -93,10 +93,10 @@ public class OmegaCertificationTests
     }
 
     [Fact]
-    public void The_catalogue_seed_covers_all_seventy_seven_entries()
+    public void The_catalogue_seed_covers_all_ninety_four_entries()
     {
         var catalogue = OmegaSeedProfiles.BuildCatalogue();
-        catalogue.Should().HaveCount(77,
+        catalogue.Should().HaveCount(94,
             "the canonical OmegaCapabilityCatalogue.All() is the registry source of truth");
         catalogue.Select(p => p.CapabilityId).Should().OnlyHaveUniqueItems();
         catalogue.Should().OnlyContain(p => p.Scope == OmegaScope.Omega);
@@ -347,14 +347,14 @@ public class OmegaCertificationTests
         var (db, svc) = Service();
         var runner = new OmegaEvaluationRunner(db);
         (await runner.EnsureSeededAsync("test-seed", CancellationToken.None))
-            .Should().Be(78,
+            .Should().Be(95,
                 "twenty hand-seeded Omega profiles, the ABIF connector and the " +
-                "57 catalogue entries not already covered by the profiles " +
+                "74 catalogue entries not already covered by the profiles " +
                 "(OMEGA-01..OMEGA-20 overlap and are skipped)");
         await db.SaveChangesAsync();
 
         var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
-        matrix.TotalCount.Should().Be(77,
+        matrix.TotalCount.Should().Be(94,
             "the OMEGA matrix counts the full canonical catalogue — " +
             "the twenty profiles plus the directive-numbered, functional and " +
             "advanced entries; ABIF connectors live under their own scope");
@@ -606,20 +606,28 @@ public class OmegaCertificationTests
             DataPoints = { ["probe_case"] = "admit" },
         }, TestServerCallContext.Create());
 
-        // The probe's digest becomes one committed evidence item, provenance
+        // The probe's digest becomes one committed evidence item PER COVERED
+        // DIMENSION (C01 implementation + C09 functional — F04), provenance
         // honestly marked INTERNAL_GENERATED with self-probe scope.
-        var evidence = await db.OmegaEvidenceItems.SingleAsync();
-        evidence.EvidenceType.Should().Be(OmegaEvidenceType.TestResult);
-        evidence.Provenance.Should().Be("INTERNAL_GENERATED");
-        evidence.Sha256.Should().Be(digest);
-        evidence.Uri.Should().Be("omega-engine://probe/OMEGA-99");
-        evidence.Scope.Should().Be("self-probe");
+        var evidence = await db.OmegaEvidenceItems.ToListAsync();
+        evidence.Should().HaveCount(2);
+        evidence.Should().OnlyContain(e =>
+            e.EvidenceType == OmegaEvidenceType.TestResult
+            && e.Provenance == "INTERNAL_GENERATED"
+            && e.Sha256 == digest
+            && e.Uri == "omega-engine://probe/OMEGA-99"
+            && e.Scope == "self-probe");
+        evidence.Select(e => e.Dimension).Should().BeEquivalentTo(
+            [OmegaDimension.ImplementationCompleteness, OmegaDimension.FunctionalTesting]);
 
-        // C01 and C09 stand on the probe digest.
+        // C01 and C09 stand on the probe digest — each commits to the
+        // recomputed evidence root over its dimension-tagged evidence, not
+        // the raw digest itself (F04 intake contract).
         var assessments = await db.OmegaDimensionAssessments.ToListAsync();
+        var expectedRoot = OmegaEvidenceRoot.Compute([digest]);
         assessments.Should().HaveCount(2);
         assessments.Should().OnlyContain(a =>
-            a.Outcome == OmegaOutcome.Pass && a.EvidenceRootSha256 == digest);
+            a.Outcome == OmegaOutcome.Pass && a.EvidenceRootSha256 == expectedRoot);
 
         // Two dimensions of sixteen pass: partially implemented, and nothing
         // more — probe evidence cannot move a capability to production.

@@ -38,7 +38,7 @@ public sealed class OmegaEvaluationRunner
 
     /// <summary>
     /// Idempotent registration of the Omega profiles, the ABIF connector
-    /// profiles, the canonical 77-entry capability catalogue and the OMEGA
+    /// profiles, the canonical 94-entry capability catalogue and the OMEGA
     /// scorecard weight set (directive §3, §10). Inserts missing identities
     /// only — it never moves a status. The caller saves.
     /// </summary>
