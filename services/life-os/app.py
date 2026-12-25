@@ -51,6 +51,7 @@ import event_lineage as elg  # noqa: E402
 import exchange_network as ex  # noqa: E402
 import governance_constitution as gc  # noqa: E402
 import koreid  # noqa: E402
+import life_fleet  # noqa: E402
 import monetary_ledger as ml  # noqa: E402
 import netting as nt  # noqa: E402
 import policy_engine as pe  # noqa: E402
@@ -65,7 +66,6 @@ import trust_registry as tr  # noqa: E402
 import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
-import life_fleet  # noqa: E402
 
 # Canonical payment-truth controls (same shared dir already on sys.path).
 # Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
