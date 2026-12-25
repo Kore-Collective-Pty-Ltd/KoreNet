@@ -73,7 +73,7 @@ modules:
     enabled: true
     name: fastpass
     image: fastpass
-    digest: sha256:54e87aa87c0cec15d5d5f3ff26ff266753166056bd11df4c222a77b314ac0288
+    digest: sha256:3d467ce3c0ef728f2e7892c90a3b2359ce62abaf4654cf3e3bdb63af99032f3f
     fabricDbSecret:
       name: korenet-secrets
       key: database-connection-string
@@ -84,7 +84,7 @@ modules:
     enabled: true
     name: eternal-gateway
     image: eternal-gateway
-    digest: sha256:7746c860aa0ea989570ca1016da5052037095b53c8f9a92023a5001a1e54e42e
+    digest: sha256:9cf562ef01d89d35ce6e2250ba6f24adda7fd47cf02a2e9c0a77b09051fd07ee
     fabricDbSecret:
       name: korenet-secrets
       key: database-connection-string

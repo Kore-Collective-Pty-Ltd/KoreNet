@@ -38,3 +38,15 @@ public class SovereignParticipantConfiguration : IEntityTypeConfiguration<Sovere
         entity.Ignore(x => x.IsActive);
     }
 }
+
+public class SovereignProductEntitlementConfiguration : IEntityTypeConfiguration<SovereignProductEntitlement>
+{
+    public void Configure(EntityTypeBuilder<SovereignProductEntitlement> entity)
+    {
+        entity.ToTable("ProductEntitlements");
+        entity.HasKey(x => x.EntitlementId);
+        entity.HasIndex(x => new { x.PersonSovereignId, x.ProductCode, x.ProductSovereignId });
+        entity.HasIndex(x => new { x.ProductCode, x.Status });
+        entity.Ignore(x => x.IsActive);
+    }
+}

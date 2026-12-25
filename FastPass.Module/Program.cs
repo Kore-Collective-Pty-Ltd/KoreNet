@@ -22,6 +22,17 @@ builder.Services.AddSingleton(sbClient);
 // Primary sender: transit events; SettlementService also uses for error topic
 builder.Services.AddSingleton(_ => sbClient.CreateSender("korenet-transit-events"));
 
+// Eternal Gateway treaty authority — fail-closed enforcement on submit.
+var eternalGatewayUrl = Environment.GetEnvironmentVariable("ETERNAL_GATEWAY_BASE_URL")
+    ?? builder.Configuration["EternalGateway:BaseUrl"]
+    ?? Environment.GetEnvironmentVariable("ETERNAL_GATEWAY_URL")
+    ?? "http://eternal-gateway.korenet.svc.cluster.local";
+builder.Services.AddHttpClient<ITreatyAuthority, TreatyAuthorityClient>(c =>
+{
+    c.BaseAddress = new Uri(eternalGatewayUrl.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(15);
+});
+
 // Services
 builder.Services.AddScoped<ISettlementService, SettlementService>();
 

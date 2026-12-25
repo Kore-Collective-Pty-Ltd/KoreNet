@@ -42,15 +42,18 @@ public sealed class SettlementService : ISettlementService
 
     private readonly FabricDbContext _db;
     private readonly ServiceBusSender _sender;
+    private readonly ITreatyAuthority _treatyAuthority;
     private readonly ILogger<SettlementService> _logger;
 
     public SettlementService(
         FabricDbContext db,
         ServiceBusSender sender,
+        ITreatyAuthority treatyAuthority,
         ILogger<SettlementService> logger)
     {
         _db = db;
         _sender = sender;
+        _treatyAuthority = treatyAuthority;
         _logger = logger;
     }
 
@@ -63,6 +66,19 @@ public sealed class SettlementService : ISettlementService
     {
         if (amount <= 0)
             throw new ArgumentException("Amount must be positive. No zero or negative settlements.");
+
+        // Doctrine: "No sovereign shall transact without a treaty." Enforced —
+        // not advisory. Fail-closed on denial AND on registry unavailability.
+        var authorized = await _treatyAuthority.IsAuthorizedAsync(
+            debtorSovereignId, creditSovereignId, "SETTLEMENT", ct);
+        if (!authorized)
+        {
+            _logger.LogWarning(
+                "Settlement rejected: no active SETTLEMENT treaty. Debtor={Debtor} Credit={Credit} Amount={Amount} {Currency}",
+                debtorSovereignId, creditSovereignId, amount, currency);
+            throw new TreatyAuthorizationException(
+                $"No active SETTLEMENT treaty between {debtorSovereignId} and {creditSovereignId}.");
+        }
 
         var instruction = new SettlementInstruction
         {
