@@ -9,8 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-
-from test_durable_outbox import Client as OutboxTestClient, setup as outbox_setup
+from test_durable_outbox import Client as OutboxTestClient
+from test_durable_outbox import setup as outbox_setup
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -951,8 +951,8 @@ def real_state_store(dsn, tenant, errors):
 
 
 def test_sql_balance_observation_restart_recovers_original_comparison(isolated_sql_dsn):
-    from pcf.durable_outbox import DurableBalanceObservations
     from pcf import ledger_live as ll
+    from pcf.durable_outbox import DurableBalanceObservations
     from test_ledger_live import ev
 
     tenant = str(uuid4())

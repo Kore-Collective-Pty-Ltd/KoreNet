@@ -153,8 +153,8 @@ def test_reconcile_endpoint_escalates_once(monkeypatch):
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
-    from test_durable_outbox import Store
     from pcf.durable_outbox import DurableLedgerInbox
+    from test_durable_outbox import Store
 
     store = Store()
     monkeypatch.setattr(

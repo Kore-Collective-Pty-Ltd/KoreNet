@@ -1,14 +1,14 @@
 from copy import deepcopy
 
 import pytest
-
-from test_durable_outbox import Store, setup as outbox_setup
 from pcf import ledger_live as ll
 from pcf.durable_outbox import (
     DurableBalanceObservations,
     DurableLedgerInbox,
     DurableLedgerOutbox,
 )
+from test_durable_outbox import Store
+from test_durable_outbox import setup as outbox_setup
 from test_ledger_live import client, ev
 
 
@@ -839,6 +839,7 @@ def test_reconciliation_rejects_changed_frozen_manifest(pipeline):
 )
 def test_reconciliation_identity_includes_semantic_fields(field, value):
     from dataclasses import replace
+
     from pcf import ledger_recon as lr
 
     item = lr.ReconItem.from_mapping(reconciliation_request()["actual"][0])

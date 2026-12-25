@@ -346,9 +346,10 @@ def run() -> None:
 
     # closing() releases the connection; the inner ``with connection`` commits on
     # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with closing(
-        connect_sql(connection_string, correlation_id)
-    ) as connection, connection:
+    with (
+        closing(connect_sql(connection_string, correlation_id)) as connection,
+        connection,
+    ):
         with connection.cursor() as cursor:
             # SERIALIZABLE, as before. SQL Server has no session read-only mode;
             # the dry-run path issues only a SELECT and always rolls back.

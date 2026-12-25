@@ -1067,8 +1067,8 @@ def client(monkeypatch):
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
-    from test_durable_outbox import Store
     from pcf.durable_outbox import DurableBalanceObservations
+    from test_durable_outbox import Store
 
     balance_stores = {}
 
