@@ -16,6 +16,8 @@ BANKS = [
     ("asw", "ASW", "ASWMZAJJ", "African Sovereign Wealth"),
     ("afra", "AFRA", "AFRAZAJJ", "African Financial Regulatory Authority"),
     ("acb", "ACB", "ACBAZAJJ", "African Central Bank"),
+    ("andile", "ANDILE", "ANDILEJJ", "Andile"),
+    ("korenet", "KORENET", "KOREZAJJ", "KoreNet"),
 ]
 VAULT = "koreconfigsa"
 NS = "korenet"

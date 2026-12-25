@@ -1058,6 +1058,19 @@
         "RTGS"
       ],
       "evidence": "unsigned-manifest"
+    },
+    {
+      "bankNodeId": "andile",
+      "bic": "ANDILEJJ",
+      "bankName": "Andile",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "routes": [
+        "USETTL",
+        "RTGS"
+      ],
+      "evidence": "unsigned-manifest"
     }
   ]
 }
