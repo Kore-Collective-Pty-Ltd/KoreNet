@@ -6,6 +6,7 @@ committed corridor vault pairing and the SA Infinity prefunding registry.
 Only a live rail signal and a BANK_CONFIRMED prefunding attestation can
 raise this engine to INFINITY_READY.
 """
+
 from __future__ import annotations
 
 from korenet_infrastructure.engines.bank_infinity_engine import (
