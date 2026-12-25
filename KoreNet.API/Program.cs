@@ -2452,6 +2452,44 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
+
+// Omega777 final outbound execution boundary — durable journal, sovereign mandate,
+// release-trust attestation and recovery posture. Fail-closed by design: a missing
+// release digest, an unactivated route or a denying mandate blocks transmission.
+// The SQL journal is shared across replicas so a (route, uetr) pair can never be
+// transmitted twice, and an unresolved outcome is never blindly resent.
+builder.Services.AddOmega777ExecutionControls(options =>
+{
+    options.ReleaseDigest = builder.Configuration["Omega777:ReleaseDigest"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_RELEASE_DIGEST");
+    options.Environment = builder.Configuration["Omega777:Environment"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_ENVIRONMENT")
+        ?? builder.Environment.EnvironmentName;
+    var omegaConnStr = builder.Configuration.GetConnectionString("KoreNetDb");
+    if (!string.IsNullOrWhiteSpace(omegaConnStr))
+    {
+        options.SqlConnectionFactory = _ => new Microsoft.Data.SqlClient.SqlConnection(omegaConnStr);
+    }
+    var activatedRoutes = builder.Configuration["Omega777:ActivatedRoutes"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_ACTIVATED_ROUTES")
+        ?? "STANDARD-BANK-ISO20022-H2H;FNB-ISO20022-H2H;CAPITEC-ISO20022-H2H";
+    foreach (var route in activatedRoutes.Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        options.ActivatedRoutes.Add(route);
+    }
+    var mandateLimitRaw = builder.Configuration["Omega777:MandatePerInstructionLimit"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_MANDATE_PER_INSTRUCTION_LIMIT");
+    options.MandateSource = new KoreNet.OmegaEngine.Omega777.LimitMandateSource(
+        decimal.TryParse(mandateLimitRaw, out var mandateLimit) ? mandateLimit : (decimal?)null);
+    options.RailRecoveryProfiles.Add(new KoreNet.OmegaEngine.Omega777.RailRecoveryProfile(
+        KoreNet.API.Services.Omega777.Omega777BankBoundary.Rail, SafeReplay: false, SupportsStatusEnquiry: true));
+});
+builder.Services.AddSingleton<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
+builder.Services.AddHttpClient("Omega777BankStatusEnquiry");
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.H2HBankStatusEnquiry>();
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Omega777.IBankStatusEnquiry, KoreNet.API.Services.Omega777.ScopedBankStatusEnquiry>();
+builder.Services.AddHostedService<KoreNet.API.Services.Omega777.Omega777RecoveryWorker>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
     {
@@ -2468,6 +2506,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister, KoreNet.API.Services.StandardBank.StandardBankBankAckPersister>();
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankAckEvidenceIntake, KoreNet.API.Services.StandardBank.StandardBankAckEvidenceIntake>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBank.IStandardBankAckPcfPublisher, KoreNet.API.Services.StandardBank.StandardBankAckPcfPublisher>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();

@@ -39,7 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ARM = "https://management.azure.com"
 API_VERSIONS = {
-    "pg": "2023-06-01-preview",
+    "pgflex": "2023-06-01-preview",
     "sql_servers": "2023-08-01",
     "sql_dbs": "2023-08-01",
     "sql_links": "2023-08-01",
@@ -239,7 +239,7 @@ def survey(subscription: str) -> Dict[str, Any]:
     pgs = arm.list(
         f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"
         f"/flexibleServers",
-        API_VERSIONS["pg"],
+        API_VERSIONS["pgflex"],
     )
     pg_drills = _drill_map(pgs)
     for s in pgs:

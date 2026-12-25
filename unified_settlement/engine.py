@@ -297,6 +297,7 @@ class UnifiedSettlementEngine:
         self.states_dlt: Dict[str, str] = {}
         self.routes: Dict[str, RouteCandidate] = {}
         self.suspended: Dict[str, str] = {}
+        self.suspended_detail: Dict[str, str] = {}
         self._pending_auth: Dict[str, str] = {}
         self._external_refs: Dict[str, str] = {}
         self._standard_bank_bookings: Dict[str, BankPayment] = {}
@@ -356,6 +357,7 @@ class UnifiedSettlementEngine:
         )
         self.states[instruction.payment_id] = "REVIEW" if exc.review else "BLOCKED"
         self.suspended[instruction.payment_id] = exc.rule
+        self.suspended_detail[instruction.payment_id] = str(exc)[:400]
 
     def state_of(self, payment_id: str) -> str:
         return self.states.get(payment_id, "RECEIVED")
@@ -1402,10 +1404,19 @@ class UnifiedSettlementEngine:
                 resp = self.bank_gateway.submit(route, ins)
                 accepted = resp.get("accepted") is True
             if not accepted:
+                gw_err = ""
+                if isinstance(resp, dict):
+                    gw_err = str(
+                        resp.get("error")
+                        or resp.get("error_message")
+                        or resp.get("detail")
+                        or ""
+                    )[:350]
                 raise SettlementBlocked(
                     "BLOCK_IF_ROUTE_IS_NOT_ELIGIBLE",
                     "EXTERNAL_REJECTION",
-                    "external network rejected submission",
+                    "external network rejected submission"
+                    + (f": {gw_err}" if gw_err else ""),
                     category="SETTLEMENT",
                     correlation_id=ins.correlation_id,
                     payment_id=ins.payment_id,
@@ -1416,7 +1427,16 @@ class UnifiedSettlementEngine:
             self.authorizations.consume(auth_id)
         except SettlementBlocked as exc:
             self._block(ins, exc)
-        return SettlementResult(payment_id=payment_id, state=self.state_of(payment_id))
+        return SettlementResult(
+            payment_id=payment_id,
+            state=self.state_of(payment_id),
+            detail=self.suspended_detail.get(payment_id, ""),
+            error_code=(
+                self.error_router.emitted[-1].error_code
+                if self.error_router.emitted
+                else ""
+            ),
+        )
 
     def _pre_submission_check(self, ins: SettlementInstruction, check: str) -> None:
         state_i = self._state_index(ins.payment_id)
