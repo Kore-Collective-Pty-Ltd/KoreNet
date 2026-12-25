@@ -43,6 +43,14 @@ namespace KoreNet.API.Services
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
         Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
+        /// <summary>
+        /// Owner bulk release (owner designation 2026-12-25): one authenticated owner
+        /// ceremony signs and releases every pending releasable escrow to date. The
+        /// caller must resolve to a roster owner — enforcement is fail-closed. Each
+        /// item carries its own genuine LICK signature; nothing is fabricated, and
+        /// per-item failures are itemized honestly, never silently absorbed.
+        /// </summary>
+        Task<OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(DateTime? asOf, string? signerDisplayName, CancellationToken ct = default);
         Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default);
     }
     public class EscrowSettlementService : IEscrowSettlementService
@@ -136,7 +144,9 @@ namespace KoreNet.API.Services
                 error = $"Roster entry '{entry.SignerId}' has no signing designation — fail closed.";
                 return null;
             }
-            var roleAccepted = string.Equals(requiredRole, "Dual_Signer", StringComparison.Ordinal)
+            var eitherLeg = string.Equals(requiredRole, "Dual_Signer", StringComparison.Ordinal)
+                || string.Equals(requiredRole, "Owner_Signer", StringComparison.Ordinal);
+            var roleAccepted = eitherLeg
                 ? string.Equals(request.SignerRole, "Treasury_Signer", StringComparison.Ordinal)
                     || string.Equals(request.SignerRole, "Legal_Signer", StringComparison.Ordinal)
                 : string.Equals(request.SignerRole, requiredRole, StringComparison.Ordinal);
@@ -413,6 +423,63 @@ namespace KoreNet.API.Services
                 CreditConfirmed = false
             };
         }
+        /// <summary>
+        /// Extracts the canonical signer id (roster email) embedded in a recorded
+        /// signer-name field ("Display Name &lt;signer@id&gt;"), or null when the
+        /// record predates identity embedding. Never guesses — absence is honest.
+        /// </summary>
+        private static string? ExtractRecordedSignerId(string? recordedName)
+        {
+            if (string.IsNullOrWhiteSpace(recordedName)) return null;
+            var open = recordedName.LastIndexOf('<');
+            var close = recordedName.LastIndexOf('>');
+            if (open >= 0 && close > open + 1)
+            {
+                var id = recordedName.Substring(open + 1, close - open - 1).Trim();
+                return id.Contains('@') ? id : null;
+            }
+            return recordedName.Trim().Contains('@') ? recordedName.Trim() : null;
+        }
+
+        private static string DisplayNameOf(string? recordedName)
+        {
+            if (string.IsNullOrWhiteSpace(recordedName)) return string.Empty;
+            var open = recordedName.LastIndexOf('<');
+            return (open > 0 ? recordedName.Substring(0, open) : recordedName).Trim();
+        }
+
+        /// <summary>True when the recorded signer identity resolves to a roster owner.</summary>
+        private bool RecordedSignerIsOwner(string? recordedName)
+        {
+            var signerId = ExtractRecordedSignerId(recordedName);
+            if (string.IsNullOrEmpty(signerId)) return false;
+            var roster = EscrowSignerRoster.Load(_configuration, _logger);
+            return roster.Any(e => EscrowSignerRoster.IsOwnerRole(e.Role)
+                && string.Equals(e.SignerId, signerId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Release authority (owner designation 2026-12-25): release is authorized when
+        /// both legs carry genuine signatures (DUAL_SIGNOFF), or when any single leg is
+        /// signed by the roster owner (OWNER_SINGLE_SIGNATURE — the owner is exempt from
+        /// the two-signatory quorum; the evidence label says exactly what happened,
+        /// no second signature is ever fabricated). Null = not authorized, fail closed.
+        /// </summary>
+        private string? ResolveReleaseAuthority(string? treasurySignature, string? treasurySignerName,
+            string? legalSignature, string? legalSignerName)
+        {
+            var treasurySigned = !string.IsNullOrEmpty(treasurySignature);
+            var legalSigned = !string.IsNullOrEmpty(legalSignature);
+            if (treasurySigned && legalSigned) return "DUAL_SIGNOFF";
+            if ((treasurySigned && RecordedSignerIsOwner(treasurySignerName))
+                || (legalSigned && RecordedSignerIsOwner(legalSignerName)))
+                return "OWNER_SINGLE_SIGNATURE";
+            return null;
+        }
+
+        private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
+            ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
+
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
             string escrowId,
             PostingAcceptanceAck postingAcceptance,
@@ -441,32 +508,43 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' not found");
             }
-            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
-                string.IsNullOrEmpty(settlement.LegalSignature))
+            // Release authority (owner designation 2026-12-25): dual sign-off, or a
+            // single genuine owner signature. Only genuinely recorded signatures are
+            // presented — the approvals list is evidence and never carries fabrication.
+            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            if (releaseAuthority is null)
             {
-                _logger.LogWarning("Multisig release blocked for {EscrowId}: dual sign-off incomplete (treasury={Treasury}, legal={Legal})",
+                _logger.LogWarning("Multisig release blocked for {EscrowId}: sign-off incomplete (treasury={Treasury}, legal={Legal})",
                     LogSanitizer.Safe(escrowId, 100),
-                    settlement.TreasurySignature is not null,
-                    settlement.LegalSignature is not null);
+                    !string.IsNullOrEmpty(settlement.TreasurySignature),
+                    !string.IsNullOrEmpty(settlement.LegalSignature));
                 throw new InvalidOperationException(
-                    "Escrow release failed: dual sign-off incomplete — both Treasury_Signer and Legal_Signer signatures must be recorded first");
+                    "Escrow release failed: sign-off incomplete — dual sign-off, or a single owner signature, must be recorded first");
             }
-            releaseRequest.Approvals.Add(new SignerApproval
+            if (!string.IsNullOrEmpty(settlement.TreasurySignature))
             {
-                SignerRole = "Treasury_Signer",
-                SignerName = settlement.TreasurySignerName ?? string.Empty,
-                Signature = settlement.TreasurySignature,
-                SignedAt = settlement.TreasurySignedAt ?? DateTime.UtcNow,
-                LickSignature = settlement.TreasurySignature
-            });
-            releaseRequest.Approvals.Add(new SignerApproval
+                releaseRequest.Approvals.Add(new SignerApproval
+                {
+                    SignerRole = releaseAuthority == "OWNER_SINGLE_SIGNATURE" && RecordedSignerIsOwner(settlement.TreasurySignerName)
+                        ? "Treasury_Signer(OWNER_SINGLE_SIGNATURE)" : "Treasury_Signer",
+                    SignerName = settlement.TreasurySignerName ?? string.Empty,
+                    Signature = settlement.TreasurySignature,
+                    SignedAt = settlement.TreasurySignedAt ?? DateTime.UtcNow,
+                    LickSignature = settlement.TreasurySignature
+                });
+            }
+            if (!string.IsNullOrEmpty(settlement.LegalSignature))
             {
-                SignerRole = "Legal_Signer",
-                SignerName = settlement.LegalSignerName ?? string.Empty,
-                Signature = settlement.LegalSignature,
-                SignedAt = settlement.LegalSignedAt ?? DateTime.UtcNow,
-                LickSignature = settlement.LegalSignature
-            });
+                releaseRequest.Approvals.Add(new SignerApproval
+                {
+                    SignerRole = releaseAuthority == "OWNER_SINGLE_SIGNATURE" && RecordedSignerIsOwner(settlement.LegalSignerName)
+                        ? "Legal_Signer(OWNER_SINGLE_SIGNATURE)" : "Legal_Signer",
+                    SignerName = settlement.LegalSignerName ?? string.Empty,
+                    Signature = settlement.LegalSignature,
+                    SignedAt = settlement.LegalSignedAt ?? DateTime.UtcNow,
+                    LickSignature = settlement.LegalSignature
+                });
+            }
             if (settlement.FinalStatus == "SETTLED" || settlement.FinalStatus == "RELEASED_PENDING_CREDIT")
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already released ({settlement.FinalStatus})");
@@ -1009,11 +1087,15 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            if (!internalLegDone && (string.IsNullOrEmpty(settlement.TreasurySignature) ||
-                string.IsNullOrEmpty(settlement.LegalSignature)))
+            // Release authority (owner designation 2026-12-25): dual sign-off, or one
+            // genuine owner signature — the owner is exempt from the two-signatory
+            // quorum. The leg never fires unsigned; authority is resolved from the
+            // recorded evidence, never asserted.
+            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
-                    $"Settlement leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the leg must not fire unsigned");
+                    $"Settlement leg dispatch failed: settlement '{escrowId}' lacks sign-off authority — the leg must not fire unsigned");
             }
             // ATOMIC BOTH-SIDE ORDERING: the bank leg fires FIRST. If the
             // creditor-bank connector refuses, nothing internal is released —
@@ -1030,37 +1112,56 @@ namespace KoreNet.API.Services
             {
             // Settlement IS the payment here: the escrow release executes on our
             // ledger via universal settlement — no SWIFT, no rail connection.
-            var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
-                new SettlementEscrowReleaseRequest
+            var escrowReleaseRequest = new SettlementEscrowReleaseRequest
+            {
+                EscrowId = escrowId,
+                Amount = settlement.Amount,
+                Currency = settlement.Currency ?? string.Empty,
+                BeneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty,
+                // Only genuinely recorded signatures are presented. Owner authority
+                // (owner designation 2026-12-25) adjusts the quorum level to 1 — the
+                // owner's single verified signature satisfies release; no second
+                // signature is fabricated to pad the list.
+                SignerIds = new List<string>(),
+                Signatures = new List<global::Common.Fabric.Models.LickSignature>(),
+                RequiredSignatures = releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2
+            };
+            if (!string.IsNullOrEmpty(settlement.TreasurySignature))
+            {
+                var signerId = settlement.TreasurySignerName ?? "Treasury_Signer";
+                escrowReleaseRequest.SignerIds.Add(signerId);
+                escrowReleaseRequest.Signatures.Add(new global::Common.Fabric.Models.LickSignature
                 {
-                    EscrowId = escrowId,
-                    Amount = settlement.Amount,
-                    Currency = settlement.Currency ?? string.Empty,
-                    BeneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty,
-                    SignerIds = new List<string>
-                    {
-                        settlement.TreasurySignerName ?? "Treasury_Signer",
-                        settlement.LegalSignerName ?? "Legal_Signer"
-                    },
-                    Signatures = new List<global::Common.Fabric.Models.LickSignature>
-                    {
-                        new()
-                        {
-                            SignerId = settlement.TreasurySignerName ?? "Treasury_Signer",
-                            Signature = settlement.TreasurySignature,
-                            Payload = escrowId,
-                            Timestamp = (settlement.TreasurySignedAt ?? DateTime.UtcNow).ToString("O")
-                        },
-                        new()
-                        {
-                            SignerId = settlement.LegalSignerName ?? "Legal_Signer",
-                            Signature = settlement.LegalSignature,
-                            Payload = escrowId,
-                            Timestamp = (settlement.LegalSignedAt ?? DateTime.UtcNow).ToString("O")
-                        }
-                    },
-                    RequiredSignatures = 2
-                },
+                    SignerId = signerId,
+                    Signature = settlement.TreasurySignature,
+                    Payload = escrowId,
+                    Timestamp = (settlement.TreasurySignedAt ?? DateTime.UtcNow).ToString("O")
+                });
+            }
+            if (!string.IsNullOrEmpty(settlement.LegalSignature))
+            {
+                var signerId = settlement.LegalSignerName ?? "Legal_Signer";
+                escrowReleaseRequest.SignerIds.Add(signerId);
+                escrowReleaseRequest.Signatures.Add(new global::Common.Fabric.Models.LickSignature
+                {
+                    SignerId = signerId,
+                    Signature = settlement.LegalSignature,
+                    Payload = escrowId,
+                    Timestamp = (settlement.LegalSignedAt ?? DateTime.UtcNow).ToString("O")
+                });
+            }
+            await _auditTrail.LogAsync("EscrowReleaseAuthorityResolved", new
+            {
+                escrowId,
+                authority = releaseAuthority,
+                requiredSignatures = escrowReleaseRequest.RequiredSignatures,
+                presentedSignatures = escrowReleaseRequest.Signatures.Count,
+                treasurySigned = !string.IsNullOrEmpty(settlement.TreasurySignature),
+                legalSigned = !string.IsNullOrEmpty(settlement.LegalSignature),
+                resolvedAt = DateTime.UtcNow
+            });
+            var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
+                escrowReleaseRequest,
                 ct);
             if (!internalRelease.Success)
             {
@@ -1752,8 +1853,16 @@ namespace KoreNet.API.Services
                 var counterpartySigner = request.SignerRole == "Treasury_Signer"
                     ? entity.LegalSignerName
                     : entity.TreasurySignerName;
-                if (!string.IsNullOrWhiteSpace(counterpartySigner)
-                    && string.Equals(counterpartySigner.Trim(), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase))
+                // Same-person detection compares canonical identity, not display text:
+                // the roster signer id embedded in the recorded name wins; display-name
+                // comparison is the fallback for records predating identity embedding.
+                var counterpartySignerId = ExtractRecordedSignerId(counterpartySigner);
+                var samePerson = !string.IsNullOrWhiteSpace(counterpartySigner) &&
+                    ((!string.IsNullOrEmpty(counterpartySignerId)
+                        && string.Equals(counterpartySignerId, rosterEntry.SignerId, StringComparison.OrdinalIgnoreCase))
+                     || string.Equals(DisplayNameOf(counterpartySigner), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(counterpartySigner.Trim(), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (samePerson)
                 {
                     result.ErrorMessage = "FAILED: dual sign-off requires two distinct signers — this person has already signed the other leg.";
                     _logger.LogWarning("Same-person dual sign-off rejected for escrow {EscrowId} by {Signer}",
@@ -1771,15 +1880,22 @@ namespace KoreNet.API.Services
                     result.Success = true;
                     _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
                         request.SignerName, request.EscrowId);
+                    // Recorded signer names embed the canonical roster identity
+                    // ("Display Name <signer@id>") so release-authority resolution can
+                    // attribute ownership cryptographically honestly — display text alone
+                    // is not evidence of who signed. Owner-authority release resolution
+                    // depends on this embedding; records predating it simply cannot
+                    // claim owner authority and fall back to the dual path.
+                    var recordedSignerName = $"{request.SignerName} <{rosterEntry.SignerId}>";
                     if (request.SignerRole == "Treasury_Signer")
                     {
-                        entity.TreasurySignerName = request.SignerName;
+                        entity.TreasurySignerName = recordedSignerName;
                         entity.TreasurySignature = signature;
                         entity.TreasurySignedAt = result.SignedAt;
                     }
                     else if (request.SignerRole == "Legal_Signer")
                     {
-                        entity.LegalSignerName = request.SignerName;
+                        entity.LegalSignerName = recordedSignerName;
                         entity.LegalSignature = signature;
                         entity.LegalSignedAt = result.SignedAt;
                     }
@@ -1811,6 +1927,131 @@ namespace KoreNet.API.Services
                 return result;
             }
         }
+        public async Task<OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(
+            DateTime? asOf, string? signerDisplayName, CancellationToken ct = default)
+        {
+            var result = new OwnerBulkReleaseResult { ExecutedAt = DateTime.UtcNow };
+            // Fail-closed owner enforcement: the authenticated caller must resolve to a
+            // roster entry whose designation is owner. No owner principal, no release —
+            // this path can never be invoked by a service identity or a non-owner human.
+            var callerEntry = EscrowSignerRoster.ResolveSigner(_configuration, _httpContextAccessor?.HttpContext?.User, _logger);
+            if (callerEntry is null || !EscrowSignerRoster.IsOwnerRole(callerEntry.Role))
+            {
+                result.ErrorMessage = "Owner bulk release refused: the authenticated caller is not a roster owner.";
+                _logger.LogWarning("Owner bulk release refused for non-owner caller {Caller}",
+                    LogSanitizer.Safe(callerEntry?.SignerId ?? "(unresolved)", 100));
+                return result;
+            }
+            result.OwnerSignerId = callerEntry.SignerId;
+            var cutoff = asOf ?? DateTime.UtcNow;
+            var displayName = string.IsNullOrWhiteSpace(signerDisplayName) ? callerEntry.SignerId : signerDisplayName.Trim();
+
+            // Candidates: everything in a releasable-but-incomplete state created up to
+            // the cutoff — INITIATED_AWAITING_BANK_CONFIRMATION (awaiting sign-off/release)
+            // and SETTLED_INTERNAL (internal release done, bank leg never fired). Terminal
+            // and failed states are not pending sign-off and are never force-released here.
+            var candidates = await _dbContext.EscrowSettlements
+                .Where(e => (e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION" || e.FinalStatus == "SETTLED_INTERNAL")
+                    && e.CreatedAt <= cutoff)
+                .OrderBy(e => e.CreatedAt)
+                .ToListAsync(ct);
+            result.Candidates = candidates.Count;
+            var manifestHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(string.Join("\n", candidates.Select(c => c.EscrowId)) + "|" + cutoff.ToString("O"))))[..16];
+            result.ManifestHash = manifestHash;
+
+            foreach (var entity in candidates)
+            {
+                var item = new OwnerBulkReleaseItemResult
+                {
+                    EscrowId = entity.EscrowId,
+                    Amount = entity.Amount,
+                    Currency = entity.Currency ?? string.Empty,
+                    PriorStatus = entity.FinalStatus ?? string.Empty,
+                };
+                try
+                {
+                    // Sign one leg only when the owner has not already signed one — owner
+                    // single-signature authority means exactly one genuine owner signature
+                    // is required; if the owner is already on a leg, signing is complete.
+                    var ownerOnTreasury = string.Equals(ExtractRecordedSignerId(entity.TreasurySignerName), callerEntry.SignerId, StringComparison.OrdinalIgnoreCase);
+                    var ownerOnLegal = string.Equals(ExtractRecordedSignerId(entity.LegalSignerName), callerEntry.SignerId, StringComparison.OrdinalIgnoreCase);
+                    if (ownerOnTreasury || ownerOnLegal)
+                    {
+                        item.SignOffSkipped = true;
+                        item.SignOffSkipReason = "owner signature already recorded";
+                    }
+                    else if (ResolveReleaseAuthority(entity) is not null)
+                    {
+                        // Both legs already signed by others (dual complete) — signing
+                        // is satisfied; adding the owner would hit overwrite protection.
+                        item.SignOffSkipped = true;
+                        item.SignOffSkipReason = "sign-off already complete";
+                    }
+                    else if (!string.IsNullOrEmpty(entity.TreasurySignature) && !string.IsNullOrEmpty(entity.LegalSignature))
+                    {
+                        // Defensive: both legs signed but authority unresolved (e.g. a
+                        // legacy record) — never overwrite a recorded signature.
+                        item.Success = false;
+                        item.Error = "both legs signed but release authority unresolved — manual review required";
+                        result.Failed++;
+                        result.Items.Add(item);
+                        continue;
+                    }
+                    else
+                    {
+                        var leg = string.IsNullOrEmpty(entity.TreasurySignature) ? "Treasury_Signer" : "Legal_Signer";
+                        var signOff = await ExecuteSignOffAsync(new SignOffRequest
+                        {
+                            EscrowId = entity.EscrowId,
+                            SignerName = displayName,
+                            SignerRole = leg,
+                            SignerEmail = callerEntry.SignerId,
+                        }, ct);
+                        if (!signOff.Success)
+                        {
+                            item.Success = false;
+                            item.Error = $"sign-off failed: {signOff.ErrorMessage}";
+                            result.Failed++;
+                            result.Items.Add(item);
+                            continue;
+                        }
+                        item.SignedLeg = leg;
+                        item.SignerRole = leg;
+                    }
+
+                    var dispatch = await DispatchBankLegAsync(entity.EscrowId, ct);
+                    item.Dispatched = dispatch.Dispatched;
+                    item.Success = dispatch.Dispatched || dispatch.Skipped;
+                    if (!item.Success) item.Error = dispatch.Reason;
+                    if (item.Success) result.Released++; else result.Failed++;
+                }
+                catch (Exception ex)
+                {
+                    item.Success = false;
+                    item.Error = ex.Message;
+                    result.Failed++;
+                    _logger.LogWarning(ex, "Owner bulk release item failed for {EscrowId}", LogSanitizer.Safe(entity.EscrowId, 100));
+                }
+                result.Items.Add(item);
+            }
+
+            result.Success = result.Failed == 0;
+            await _auditTrail.LogAsync("OwnerBulkRelease", new
+            {
+                ownerSignerId = callerEntry.SignerId,
+                manifestHash,
+                cutoff,
+                candidates = result.Candidates,
+                released = result.Released,
+                failed = result.Failed,
+                items = result.Items.Select(i => new { i.EscrowId, i.Success, i.SignedLeg, i.Dispatched, i.Error }).ToList(),
+                executedAt = result.ExecutedAt,
+                authority = "OWNER_SINGLE_SIGNATURE"
+            });
+            return result;
+        }
+
         public async Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting settlement status for escrow {EscrowId}", escrowId);
