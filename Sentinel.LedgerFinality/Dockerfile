@@ -7,6 +7,10 @@ EXPOSE 50051
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.targets", "./"]
+COPY ["Directory.Packages.props", "./"]
+COPY ["NuGet.config", "./"]
+COPY ["global.json", "./"]
 COPY ["Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj", "Sentinel.LedgerFinality/"]
 COPY ["Sentinel.LedgerFinality/packages.lock.json", "Sentinel.LedgerFinality/"]
 COPY ["Sentinel.Module/Sentinel.Module.csproj", "Sentinel.Module/"]
