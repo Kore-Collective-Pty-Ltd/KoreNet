@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/andile.json",
-      "sha256": "c37185987214169130f1332e2d762e6a765222de973926e57b753051fb31713a",
+      "sha256": "7f74d11489d8ac25900e5cf9e194e78ecbaafdfb6d5fe216604c495482232d58",
       "kind": "ksscp-pairing-manifest"
     }
   ],
@@ -95,9 +95,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "e451ca86-51f5-5abc-a57a-57e51ecbe11d",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "5f505d9d15b2a3b76e8891e869c460aa22f931c91892472a2dac5dbe2c8d28f7"
+  "eventId": "262ae652-3612-5566-9748-47a4ddf80675",
+  "eventTimeUtc": "2026-12-25T17:16:00Z",
+  "correlationId": "06043089-8964-5cd3-aa3c-b54808ff6f9d",
+  "runId": "fbbf55cc-6e24-59a2-b435-80ac12f2ba0d",
+  "idempotencyKey": "2ecdd232fe6f961bb668f97a03a3d3f7e7c47abda3c16e1150d32d4419b382da"
 }
