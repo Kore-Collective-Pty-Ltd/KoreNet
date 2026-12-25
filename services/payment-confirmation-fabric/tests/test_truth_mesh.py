@@ -153,6 +153,24 @@ def test_reconcile_endpoint_escalates_once(monkeypatch):
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
+    from test_durable_outbox import Store
+    from pcf.durable_outbox import DurableLedgerInbox
+
+    store = Store()
+    monkeypatch.setattr(
+        ledger_api,
+        "INBOX",
+        DurableLedgerInbox(
+            lambda: store,
+            ledger_api._process_ingest,
+            completion_processor=ledger_api._complete_reconciliation,
+        ),
+    )
+    monkeypatch.setitem(
+        app_mod.app.dependency_overrides,
+        ledger_api._principal_dep,
+        lambda: "synthetic-http-source",
+    )
     monkeypatch.setattr(ledger_api, "DISCREPANCIES", tm.DiscrepancyRegister())
     monkeypatch.setattr(ledger_api, "_DECISIONS", {})
     monkeypatch.setattr(app_mod.watch, "start", lambda: None)

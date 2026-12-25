@@ -73,14 +73,20 @@ class MssqlStateStore:
                 "FROM sys.check_constraints cc "
                 "JOIN sys.tables t ON t.object_id = cc.parent_object_id "
                 "JOIN sys.schemas s ON s.schema_id = t.schema_id "
-                "JOIN sys.columns c ON c.object_id = t.object_id AND c.column_id = cc.parent_column_id "
-                "WHERE s.name = 'pcf' AND t.name = 'StateRecords' AND c.name = 'Domain'"
+                "JOIN sys.columns c ON c.object_id = t.object_id AND c.name = 'Domain' "
+                "WHERE s.name = 'pcf' AND t.name = 'StateRecords' "
+                "AND (cc.parent_column_id = c.column_id OR (cc.parent_column_id = 0 "
+                "AND cc.name = 'CK_pcf_StateRecords_Domain')) "
+                "AND cc.is_disabled = 0 AND cc.is_not_trusted = 0"
             ).fetchall()
             required = (
                 "TRANSACTION_TWIN",
                 "CASE_STATE",
                 "PAYMENT_COVERAGE",
                 "FAILED_RESPONSE_INCIDENT",
+                "LEDGER_OUTBOX",
+                "LEDGER_INBOX",
+                "LEDGER_BALANCE_OBSERVATION",
             )
             definitions = [str(row[0]).upper() for row in rows]
             if not any(
@@ -88,7 +94,7 @@ class MssqlStateStore:
                 for definition in definitions
             ):
                 raise RuntimeError(
-                    "pcf.StateRecords Domain constraint does not admit the v1.4 state domains"
+                    "pcf.StateRecords Domain constraint does not admit the required operational/outbox state domains"
                 )
         finally:
             cursor.close()
@@ -126,6 +132,31 @@ class MssqlStateStore:
             from uuid import uuid4
 
             self.report_error("PCF_STATE_READ_FAILED", str(uuid4()))
+            raise
+
+    def load_operation(self, domain: str, operation_id: str, record_id: str):
+        try:
+            with closing(self.connect()) as connection:
+                row = (
+                    connection.cursor()
+                    .execute(
+                        "SELECT RecordId,Version,Payload,PayloadHash FROM pcf.StateHistory "
+                        "WHERE TenantId=? AND Domain=? AND OperationId=?",
+                        self.tenant_id,
+                        domain,
+                        operation_id,
+                    )
+                    .fetchone()
+                )
+                if row is None:
+                    return None
+                if row[0] != record_id:
+                    raise StateConflict("Operation ID reused for another state record")
+                return self._decode((row[1], row[2], row[3], row[2]))
+        except Exception:
+            from uuid import uuid4
+
+            self.report_error("PCF_STATE_OPERATION_READ_FAILED", str(uuid4()))
             raise
 
     def records(self, domain: str):
@@ -174,6 +205,72 @@ class MssqlStateStore:
             self.report_error("PCF_STATE_READ_FAILED", str(uuid4()))
             raise
 
+    def outbox_items(self, limit=500, now=None, domain="LEDGER_OUTBOX"):
+        if domain not in ("LEDGER_OUTBOX", "LEDGER_INBOX"):
+            raise ValueError("Invalid durable queue domain")
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or not 1 <= limit <= 5000
+        ):
+            raise ValueError("Invalid outbox query limit")
+        due = (
+            (
+                " AND COALESCE(TRY_CONVERT(float,JSON_VALUE(records.Payload,'$.nextAttemptAt')),0)<=?"
+                " AND COALESCE(TRY_CONVERT(float,JSON_VALUE(records.Payload,'$.leaseUntil')),0)<=?"
+            )
+            if now is not None
+            else ""
+        )
+        parameters = [limit, self.tenant_id, domain]
+        if now is not None:
+            parameters.extend([now, now])
+        try:
+            with closing(self.connect()) as connection:
+                rows = (
+                    connection.cursor()
+                    .execute(
+                        "SELECT TOP (?) records.RecordId,records.Version,records.Payload,history.PayloadHash,history.Payload "
+                        "FROM pcf.StateRecords records LEFT JOIN pcf.StateHistory history "
+                        "ON history.TenantId=records.TenantId AND history.Domain=records.Domain "
+                        "AND history.RecordId=records.RecordId AND history.Version=records.Version "
+                        "WHERE records.TenantId=? AND records.Domain=? "
+                        "AND COALESCE(JSON_VALUE(records.Payload,'$.status'),'') NOT IN ('DELIVERED','DEAD_LETTERED')"
+                        + due
+                        + " ORDER BY TRY_CONVERT(float,JSON_VALUE(records.Payload,'$.createdAt')),records.RecordId",
+                        *parameters,
+                    )
+                    .fetchall()
+                )
+                return [(row[0], *self._decode(row[1:])) for row in rows]
+        except Exception:
+            from uuid import uuid4
+
+            self.report_error("PCF_OUTBOX_READ_FAILED", str(uuid4()))
+            raise
+
+    def outbox_counts(self, domain="LEDGER_OUTBOX"):
+        if domain not in ("LEDGER_OUTBOX", "LEDGER_INBOX"):
+            raise ValueError("Invalid durable queue domain")
+        try:
+            with closing(self.connect()) as connection:
+                rows = (
+                    connection.cursor()
+                    .execute(
+                        "SELECT JSON_VALUE(Payload,'$.status'),COUNT_BIG(*) FROM pcf.StateRecords "
+                        "WHERE TenantId=? AND Domain=? GROUP BY JSON_VALUE(Payload,'$.status')",
+                        self.tenant_id,
+                        domain,
+                    )
+                    .fetchall()
+                )
+                return dict(rows)
+        except Exception:
+            from uuid import uuid4
+
+            self.report_error("PCF_OUTBOX_READ_FAILED", str(uuid4()))
+            raise
+
     def save(
         self,
         domain: str,
@@ -189,6 +286,9 @@ class MssqlStateStore:
             "CASE_STATE",
             "PAYMENT_COVERAGE",
             "FAILED_RESPONSE_INCIDENT",
+            "LEDGER_OUTBOX",
+            "LEDGER_INBOX",
+            "LEDGER_BALANCE_OBSERVATION",
         )
         if (
             domain not in allowed_domains

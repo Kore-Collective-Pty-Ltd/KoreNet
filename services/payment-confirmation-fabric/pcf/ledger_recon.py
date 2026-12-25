@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import difflib
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
@@ -369,13 +369,21 @@ class ReconciliationEngine:
         actual: Iterable[ReconItem],
         manual_matches: Sequence[Mapping[str, Any]] = (),
     ) -> ReconciliationRun:
+        expected, actual = list(expected), list(actual)
         exp = {e.item_id: e for e in expected}
         act = {a.item_id: a for a in actual}
-        input_hash = sha256(canonical_json({
-            "e": sorted((k, str(v.amount), v.currency, sorted(v.keys.items())) for k, v in exp.items()),
-            "a": sorted((k, str(v.amount), v.currency, sorted(v.keys.items())) for k, v in act.items()),
-            "m": list(manual_matches),
-        }))
+        if len(exp) != len(expected) or len(act) != len(actual):
+            raise ValueError("Duplicate reconciliation item identities")
+        input_hash = sha256(
+            canonical_json(
+                {
+                    "e": [asdict(exp[key]) for key in sorted(exp)],
+                    "a": [asdict(act[key]) for key in sorted(act)],
+                    "p": asdict(self.policy),
+                    "m": list(manual_matches),
+                }
+            )
+        )
         results: List[MatchResult] = []
         open_e, open_a = set(exp), set(act)
 
@@ -384,7 +392,15 @@ class ReconciliationEngine:
             a_ids = [i for i in m.get("actualIds", []) if i in open_a]
             if not (m.get("actor") and m.get("reason")) or not e_ids or not a_ids:
                 continue  # manual match without actor + reason is not a match
-            results.append(MatchResult(MatchOutcome.MANUAL_MATCH, e_ids, a_ids, actor=m["actor"], reason=m["reason"]))
+            results.append(
+                MatchResult(
+                    MatchOutcome.MANUAL_MATCH,
+                    e_ids,
+                    a_ids,
+                    actor=m["actor"],
+                    reason=m["reason"],
+                )
+            )
             open_e -= set(e_ids)
             open_a -= set(a_ids)
 

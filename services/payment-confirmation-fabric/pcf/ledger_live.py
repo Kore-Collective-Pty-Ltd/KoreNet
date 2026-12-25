@@ -786,7 +786,7 @@ class LedgerEventStore:
         self._events: Dict[str, LedgerEvent] = {}
         self._index: Dict[Tuple[str, str], List[str]] = {}
         self._by_ref: Dict[Tuple[str, str, str], str] = {}
-        self._balances: Dict[Tuple[str, str, str], Tuple[str, Optional[str]]] = {}
+        self._balances: Dict[Tuple[Optional[str], ...], Tuple[str, str, int]] = {}
         self._writer = writer
         self._reader = reader
         self._max = max_events
@@ -816,7 +816,8 @@ class LedgerEventStore:
         writer_check()
         reader_check()
 
-    def _duplicate(self, event: LedgerEvent, original: LedgerEvent) -> IngestResult:
+    @staticmethod
+    def _duplicate(event: LedgerEvent, original: LedgerEvent) -> IngestResult:
         identity = ("ledger_event_id", "payload_hash", "tenant_id", "source_system", "source_id",
                     "evidence_type", "event_type", "source_authority_level", "claimed_authority_level",
                     "institution_id", "uetr", "instruction_id", "payment_id", "settlement_id",
@@ -829,15 +830,40 @@ class LedgerEventStore:
             stored = getattr(original, field)
             if current is None or stored is None:
                 if current != stored:
-                    raise RuntimeError("Ledger event identity reused with conflicting financial values")
+                    raise RuntimeError(
+                        "Ledger event identity reused with conflicting financial values"
+                    )
             elif Decimal(current) != Decimal(stored):
-                raise RuntimeError("Ledger event identity reused with conflicting financial values")
+                raise RuntimeError(
+                    "Ledger event identity reused with conflicting financial values"
+                )
         return IngestResult(False, True, original)
 
+    @staticmethod
+    def _validate_financial(event: LedgerEvent) -> None:
+        for field in (
+            "amount",
+            "balance_before",
+            "balance_after",
+            "available_balance",
+            "booked_balance",
+        ):
+            value = getattr(event, field)
+            if value is None:
+                continue
+            try:
+                if isinstance(value, (bool, float)) or not Decimal(value).is_finite():
+                    raise ValueError("Invalid financial observation")
+            except (ArithmeticError, TypeError, ValueError):
+                raise ValueError("Invalid financial observation") from None
+
     def ingest(self, event: LedgerEvent) -> IngestResult:
+        self._validate_financial(event)
         tenant = getattr(self._reader, "tenant_id", None)
         if tenant is not None and event.tenant_id != tenant:
-            raise ValueError("Ledger evidence tenant does not match configured SQL storage")
+            raise ValueError(
+                "Ledger evidence tenant does not match configured SQL storage"
+            )
         with self._lock:
             if event.ledger_event_id in self._events:
                 return self._duplicate(event, self._events[event.ledger_event_id])
@@ -845,7 +871,9 @@ class LedgerEventStore:
                 if self._reader is not None:
                     original = self.get(event.ledger_event_id)
                     if original is None:
-                        raise RuntimeError("SQL duplicate ledger evidence could not be recovered")
+                        raise RuntimeError(
+                            "SQL duplicate ledger evidence could not be recovered"
+                        )
                     return self._duplicate(event, original)
                 return IngestResult(False, True, event)
             conflict = None
@@ -866,21 +894,44 @@ class LedgerEventStore:
             return IngestResult(True, False, event, conflict, delta)
 
     def _delta(self, ev: LedgerEvent) -> Optional[Dict[str, Any]]:
-        if not ev.booked_balance or not ev.account_id:
+        if ev.booked_balance is None or not ev.account_id or not ev.currency:
             return None
-        key = (ev.institution_id or "", ev.account_id, ev.ledger_type)
+        key = (
+            ev.tenant_id,
+            ev.institution_id,
+            ev.account_id,
+            ev.ledger_id,
+            ev.ledger_type,
+            ev.currency,
+            ev.asset,
+            ev.source_system,
+            ev.source_id,
+        )
         prev = self._balances.get(key)
-        self._balances[key] = (ev.booked_balance, ev.available_balance)
-        if prev is None or prev[0] == ev.booked_balance:
+        self._balances[key] = (
+            ev.booked_balance,
+            ev.ledger_event_id,
+            ev.source_authority_level,
+        )
+        if prev is None or Decimal(prev[0]) == Decimal(ev.booked_balance):
             return None
         return {
+            "tenantId": ev.tenant_id,
             "accountId": ev.account_id,
             "institutionId": ev.institution_id,
+            "ledgerId": ev.ledger_id,
             "ledgerType": ev.ledger_type,
+            "currency": ev.currency,
+            "asset": ev.asset,
+            "sourceSystem": ev.source_system,
+            "sourceId": ev.source_id,
+            "previousLedgerEventId": prev[1],
+            "currentLedgerEventId": ev.ledger_event_id,
+            "comparisonScope": "PROCESS_OBSERVATIONS",
             "previousBooked": prev[0],
             "currentBooked": ev.booked_balance,
             "delta": str(Decimal(ev.booked_balance) - Decimal(prev[0])),
-            "authorityLevel": ev.source_authority_level,
+            "authorityLevel": min(prev[2], ev.source_authority_level),
         }
 
     def related(self, **keys: Optional[str]) -> List[LedgerEvent]:

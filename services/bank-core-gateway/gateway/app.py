@@ -167,6 +167,12 @@ async def _posting_apply(payload: dict):
         return resp.status_code, resp.json() if resp.content else {}
 
 
+async def _posting_health():
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.get(f"{POSTING_BASE}/health")
+        return response.status_code == 200 and response.text.strip().lower() == "healthy"
+
+
 async def _posting_history(vault_id: str, epoch: str | None = None):
     epoch = epoch or _epoch()
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -174,9 +180,16 @@ async def _posting_history(vault_id: str, epoch: str | None = None):
             f"{POSTING_BASE}/api/posting/history",
             params={"vaultId": vault_id, "epochId": epoch, "limit": 1000},
         )
+        resp.raise_for_status()
         if resp.status_code != 200:
-            return []
-        return resp.json().get("entries", [])
+            raise httpx.HTTPStatusError(
+                "Posting history did not return a completed result",
+                request=resp.request, response=resp,
+            )
+        body = resp.json()
+        if not isinstance(body, dict) or body.get("success") is False or not isinstance(body.get("entries"), list):
+            raise ValueError("Posting history response is incomplete")
+        return body["entries"]
 
 
 def _err(status: int, msg: str, **extra):
@@ -205,9 +218,11 @@ async def connector_health(connector_id: str):
     if not inst:
         return _err(404, f"Connector '{connector_id}' not found")
     try:
-        code, body = await _posting_apply({})  # probe: invalid payload -> service reachable
-    except Exception as exc:
-        return {"success": False, "connectorId": connector_id, "healthy": False, "errorMessage": str(exc)}
+        ready = await _posting_health()  # probe: read-only posting-service health
+        if not ready:
+            return _err(503, "Posting backend is not healthy", connectorId=connector_id, healthy=False)
+    except (httpx.HTTPError, ValueError):
+        return _err(503, "Posting backend health unavailable", connectorId=connector_id, healthy=False)
     return {
         "success": True, "connectorId": connector_id, "healthy": True,
         "systemName": "KoreNet Bank Core Gateway", "version": "1.0.0",
@@ -296,9 +311,30 @@ async def execute_posting(connector_id: str, request: Request):
         code, body = await _posting_apply(payload)
     except Exception as exc:
         return _err(502, f"posting backend unreachable: {exc}")
+    if not isinstance(body, dict):
+        body = {}
     if code >= 300 or body.get("success") is False:
         return _err(502, body.get("errorMessage") or f"posting backend http {code}",
                     rejectReason=body.get("errorCode"))
+    posted = (
+        code in (200, 201)
+        and body.get("success") is True
+        and bool(body.get("postingId"))
+        and body.get("transactionId") == payload["transactionId"]
+        and body.get("vaultId") == vault_id
+    )
+    if not posted:
+        return {
+            "success": code == 202,
+            "transactionId": payload["transactionId"],
+            "postingState": "PENDING" if code == 202 else "UNKNOWN",
+            "postingId": body.get("postingId"),
+            "settlementClass": "CONNECTOR_LEDGER_ONLY",
+            "bankConfirmed": False,
+            "railDispatch": "NOT_DISPATCHED",
+            "reconciliationRequired": True,
+            "upstreamStatusCode": code,
+        }
     return {
         "success": True,
         "transactionId": body.get("transactionId") or payload["transactionId"],
@@ -412,6 +448,9 @@ async def posting_status(connector_id: str, request: Request):
                     "postedAt": e.get("postedAtUtc"), "postedAmount": e.get("amount"),
                     "currency": e.get("currency"), "postingId": e.get("postingId"),
                     "vaultId": vault,
+                    "settlementClass": "CONNECTOR_LEDGER_ONLY",
+                    "bankConfirmed": False,
+                    "railDispatch": "NOT_DISPATCHED",
                 }
     return {"success": False, "transactionId": tx_id, "postingState": "UNKNOWN",
             "errorMessage": "transaction not found"}
