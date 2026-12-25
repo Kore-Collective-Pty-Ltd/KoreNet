@@ -217,6 +217,21 @@ hardcoded in manifests, code, or env values.
 | EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| ADCB AE Bank Agent | `.github/agents/adcb-ae-bank.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ADCB AE Edge Agent | `.github/agents/adcb-ae-edge.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ADCB AE Rail Agent | `.github/agents/adcb-ae-rail.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| DIB AE Bank Agent | `.github/agents/dib-ae-bank.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| DIB AE Edge Agent | `.github/agents/dib-ae-edge.agent.md` | Read-only Dubai Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| DIB AE Rail Agent | `.github/agents/dib-ae-rail.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| EIB AE Bank Agent | `.github/agents/eib-ae-bank.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| EIB AE Edge Agent | `.github/agents/eib-ae-edge.agent.md` | Read-only Emirates Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| EIB AE Rail Agent | `.github/agents/eib-ae-rail.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| ENBD AE Bank Agent | `.github/agents/enbd-ae-bank.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ENBD AE Edge Agent | `.github/agents/enbd-ae-edge.agent.md` | Read-only Emirates NBD Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ENBD AE Rail Agent | `.github/agents/enbd-ae-rail.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| FAB AE Bank Agent | `.github/agents/fab-ae-bank.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| FAB AE Edge Agent | `.github/agents/fab-ae-edge.agent.md` | Read-only First Abu Dhabi Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| FAB AE Rail Agent | `.github/agents/fab-ae-rail.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
 | K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
