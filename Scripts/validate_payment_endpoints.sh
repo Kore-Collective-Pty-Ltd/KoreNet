@@ -24,11 +24,11 @@ echo ""
 check_endpoint() {
     local endpoint=$1
     local url="${API_BASE_URL}${endpoint}"
-    
+
     echo -n "Checking ${endpoint}... "
-    
+
     response=$(curl -s -o /dev/null -w "%{http_code}" "$url" 2>/dev/null || echo "000")
-    
+
     case $response in
         200|401|405)
             echo "✓ Available (HTTP $response)"
@@ -105,7 +105,7 @@ echo "=== Configuration Verification ==="
 CONFIG_FILE="/home/ubuntu/repos/KoreNet/KoreNet.API/appsettings.json"
 if [ -f "$CONFIG_FILE" ]; then
     echo "✓ appsettings.json exists"
-    
+
     if grep -q "payment.execution.enabled" "$CONFIG_FILE"; then
         echo "  Payment execution enabled flag found"
     else

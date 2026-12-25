@@ -1,9 +1,3 @@
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: azurefile-csi-premium-zrs-retain
-  labels:
-    app.kubernetes.io/part-of: universal-node-mesh
 provisioner: file.csi.azure.com
 parameters:
   skuName: Premium_ZRS
@@ -38,11 +32,6 @@ metadata:
   namespace: universal-core-mesh
   labels:
     korenet.cloud/storage-role: dedicated-core
-spec:
-  accessModes: [ReadWriteMany]
-  storageClassName: azurefile-csi-premium-zrs-retain
-  resources:
-    requests: { storage: 16Ti }
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

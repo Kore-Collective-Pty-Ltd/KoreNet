@@ -48,7 +48,7 @@ def generate_lick_signature(data: str) -> str:
 def generate_mt103(transfer: dict) -> str:
     """Generate MT103 SWIFT message"""
     uetr = f"{transfer['transaction_id'][:8].lower()}-{transfer['transaction_id'][9:13].lower()}-{transfer['transaction_id'][14:18].lower()}-{transfer['transaction_id'][19:23].lower()}-{transfer['transaction_id'][24:].lower()}"
-    
+
     mt103 = f"""{{1:F01HBUKGB4BAXXX0000000000}}
 {{2:O1031200{datetime.now(timezone.utc).strftime('%y%m%d')}HBUKGB4BAXXX00000000001200{datetime.now(timezone.utc).strftime('%y%m%d')}1200N}}
 {{3:{{108:{uetr}}}}}
@@ -70,7 +70,7 @@ KOREID: {transfer['transaction_id']}
 :72:/ACK/REQUESTED
 /SETTLEMENT/T+0
 -}}"""
-    
+
     return mt103
 
 def generate_pacs008(transfer: dict) -> str:
@@ -128,7 +128,7 @@ def generate_pacs008(transfer: dict) -> str:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
 def generate_comprehensive_pdf(transfer: dict, output_file: str):
@@ -136,7 +136,7 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
     doc = SimpleDocTemplate(output_file, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
     styles = getSampleStyleSheet()
     story = []
-    
+
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
@@ -145,7 +145,7 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         spaceAfter=30,
         alignment=TA_CENTER
     )
-    
+
     heading_style = ParagraphStyle(
         'CustomHeading',
         parent=styles['Heading2'],
@@ -154,16 +154,16 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         spaceAfter=12,
         spaceBefore=12
     )
-    
+
     story.append(Spacer(1, 0.2*inch))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION", title_style))
     story.append(Paragraph("HSBC UK Bank plc", styles['Normal']))
     story.append(Paragraph("SWIFT: HBUKGB4B", styles['Normal']))
     story.append(Spacer(1, 0.3*inch))
-    
+
     story.append(Paragraph("TRANSACTION SUMMARY", heading_style))
-    
+
     summary_data = [
         ["Transaction ID:", transfer['transaction_id']],
         ["Amount:", f"{transfer['currency']} {transfer['amount']:,.2f}"],
@@ -180,7 +180,7 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ["Settlement:", "T+0"],
         ["Timestamp:", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')]
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
     summary_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
@@ -191,27 +191,27 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
     ]))
-    
+
     story.append(summary_table)
     story.append(Spacer(1, 0.3*inch))
-    
+
     story.append(PageBreak())
     story.append(Paragraph("MT103 SWIFT MESSAGE", heading_style))
     mt103_text = generate_mt103(transfer)
     for line in mt103_text.split('\n'):
         story.append(Paragraph(f"<font name='Courier' size='8'>{line}</font>", styles['Code']))
-    
+
     story.append(Spacer(1, 0.3*inch))
-    
+
     story.append(PageBreak())
     story.append(Paragraph("PACS.008 ISO 20022 MESSAGE", heading_style))
     pacs008_text = generate_pacs008(transfer)
     for line in pacs008_text.split('\n')[:30]:
         story.append(Paragraph(f"<font name='Courier' size='7'>{line}</font>", styles['Code']))
-    
+
     story.append(PageBreak())
     story.append(Paragraph("COMPLIANCE & AML CERTIFICATION", heading_style))
-    
+
     compliance_data = [
         ["AML Screening:", "PASSED"],
         ["Sanctions Check:", "CLEAR"],
@@ -221,7 +221,7 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ["Certification Date:", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
         ["Certificate Number:", f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{transfer['transaction_id'][:8]}"]
     ]
-    
+
     compliance_table = Table(compliance_data, colWidths=[2*inch, 4*inch])
     compliance_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
@@ -231,15 +231,15 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ('FONTSIZE', (0, 0), (-1, -1), 9),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
     ]))
-    
+
     story.append(compliance_table)
     story.append(Spacer(1, 0.3*inch))
-    
+
     story.append(PageBreak())
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
-    
+
     lick_sig = generate_lick_signature(transfer['transaction_id'])
-    
+
     notarization_data = [
         ["Notary 1:", "Bryan W Maiden"],
         ["Signature 1:", lick_sig[:40] + "..."],
@@ -248,7 +248,7 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ["Blockchain Anchor:", f"0x{hashlib.sha256(transfer['transaction_id'].encode()).hexdigest()[:40]}"],
         ["Notarization Time:", datetime.now(timezone.utc).isoformat()]
     ]
-    
+
     notarization_table = Table(notarization_data, colWidths=[2*inch, 4*inch])
     notarization_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
@@ -258,9 +258,9 @@ def generate_comprehensive_pdf(transfer: dict, output_file: str):
         ('FONTSIZE', (0, 0), (-1, -1), 9),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
     ]))
-    
+
     story.append(notarization_table)
-    
+
     doc.build(story)
     print(f"✅ Generated: {output_file}")
 
@@ -268,15 +268,15 @@ def main():
     print("\n" + "="*80)
     print("GENERATING COMPREHENSIVE DOCUMENTATION FOR 15K GBP PAYMENT")
     print("="*80)
-    
+
     output_file = "/tmp/HSBC_UK_15K_GBP_Payment_Comprehensive_Documentation.pdf"
     generate_comprehensive_pdf(TRANSFER_15K, output_file)
-    
+
     print("\n" + "="*80)
     print("DOCUMENTATION GENERATION COMPLETE")
     print("="*80)
     print(f"Output: {output_file}")
-    
+
     return output_file
 
 if __name__ == "__main__":

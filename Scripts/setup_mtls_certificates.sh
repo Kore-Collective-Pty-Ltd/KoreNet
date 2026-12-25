@@ -42,16 +42,16 @@ fi
 retrieve_secret() {
     local secret_name=$1
     local output_path=$2
-    
+
     echo -e "${YELLOW}Retrieving ${secret_name} from Key Vault...${NC}"
-    
+
     if az keyvault secret show --vault-name "${KEYVAULT_NAME}" --name "${secret_name}" &> /dev/null; then
         az keyvault secret show \
             --vault-name "${KEYVAULT_NAME}" \
             --name "${secret_name}" \
             --query "value" \
             --output tsv | sudo tee "${output_path}" > /dev/null
-        
+
         echo -e "${GREEN}✓ Retrieved ${secret_name}${NC}"
         return 0
     else
@@ -86,7 +86,7 @@ echo -e "${YELLOW}Verifying certificates...${NC}"
 if [ -f "${CLIENT_CERT_PATH}" ]; then
     if openssl x509 -in "${CLIENT_CERT_PATH}" -noout -text &> /dev/null; then
         echo -e "${GREEN}✓ Client certificate is valid${NC}"
-        
+
         echo -e "${YELLOW}Certificate details:${NC}"
         openssl x509 -in "${CLIENT_CERT_PATH}" -noout -subject -issuer -dates
     else

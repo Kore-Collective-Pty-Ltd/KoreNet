@@ -49,11 +49,11 @@ echo "5. Verifying file checksums..."
 if [ -d "$BUILD_DIR" ]; then
     CHECKSUM_FILE="/var/backups/korenet/payments/checksums.txt"
     mkdir -p "$(dirname "$CHECKSUM_FILE")"
-    
+
     find "$BUILD_DIR" -type f -name "*.dll" -o -name "*.exe" | sort | while read -r file; do
         sha256sum "$file" >> "$CHECKSUM_FILE.tmp"
     done
-    
+
     if [ -f "$CHECKSUM_FILE.tmp" ]; then
         mv "$CHECKSUM_FILE.tmp" "$CHECKSUM_FILE"
         echo "  ✓ Checksums saved to $CHECKSUM_FILE"

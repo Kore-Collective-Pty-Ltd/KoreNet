@@ -65,12 +65,12 @@ def draw_signature_blocks(c, y, w):
     c.setFillColor(black)
     c.setFont("Helvetica-Bold", 8)
     c.drawCentredString(w/2, y, "AUTHORIZED SIGNATORIES")
-    
+
     y -= 25
     sig_width = 120
     sig_gap = 15
     start_x = (w - (4 * sig_width + 3 * sig_gap)) / 2
-    
+
     for i, sig in enumerate(SIGNATORIES):
         x = start_x + i * (sig_width + sig_gap)
         c.setStrokeColor(black)
@@ -87,7 +87,7 @@ def draw_signature_blocks(c, y, w):
                 c.drawCentredString(x + sig_width/2, y - 25, ', '.join(parts[1:]))
         else:
             c.drawCentredString(x + sig_width/2, y - 18, title)
-    
+
     return y - 40
 
 def gen_drawdown_summary_pdf():
@@ -95,7 +95,7 @@ def gen_drawdown_summary_pdf():
     fn = f"{OUTPUT_DIR}/infinity/drawdown_summary.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Header
     c.setFillColor(KORE_BLUE)
     c.rect(0, h-100, w, 100, fill=True, stroke=False)
@@ -108,25 +108,25 @@ def gen_drawdown_summary_pdf():
     c.drawCentredString(w/2, h-68, "REF: JD-AUTH-INFINITY-GLOBAL-2025")
     c.drawCentredString(w/2, h-80, f"Date: {datetime.now().strftime('%d %B %Y')}")
     c.drawCentredString(w/2, h-92, "Royal King Parliament Decision Act No. FMHRHMPM1964-2023")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(3)
     c.line(40, h-105, w-40, h-105)
-    
+
     y = h-125
     c.setFillColor(black)
     c.setFont("Helvetica-Bold", 9)
     c.drawString(50, y, "BASIS OF AUTHORITY")
     c.setStrokeColor(KORE_GOLD)
     c.line(50, y-2, 170, y-2)
-    
+
     y -= 15
     c.setFont("Helvetica", 7)
     text = "This drawdown is authorized under the Infinity Global Accounts Authorization Letter dated November 28, 2025, "
     text += "issued by Julius Bazan Divinagracia, Custodian and Sovereign Controller of the Infinity Global Collateral Accounts. "
     text += "Each institution is authorized for withdrawal and deployment of up to Two Trillion United States Dollars "
     text += "(USD 2,000,000,000,000) per institution."
-    
+
     # Word wrap
     words = text.split()
     line = ""
@@ -139,12 +139,12 @@ def gen_drawdown_summary_pdf():
             line = word
     if line:
         c.drawString(50, y, line)
-    
+
     y -= 20
     c.setFont("Helvetica-Bold", 9)
     c.drawString(50, y, "DRAWDOWN REGISTER")
     c.line(50, y-2, 170, y-2)
-    
+
     y -= 15
     # Table header
     c.setFillColor(HexColor('#f0f4f8'))
@@ -157,7 +157,7 @@ def gen_drawdown_summary_pdf():
     c.drawString(280, y-8, "Amount (USD)")
     c.drawString(370, y-8, "Destination Account")
     c.drawString(480, y-8, "Status")
-    
+
     y -= 15
     c.setFont("Helvetica", 5)
     total = 0
@@ -167,7 +167,7 @@ def gen_drawdown_summary_pdf():
             c.showPage()
             y = h - 50
             c.setFont("Helvetica", 5)
-        
+
         c.drawString(55, y, str(i+1))
         c.drawString(75, y, bank['bank'][:28])
         c.drawString(220, y, bank['country'][:12])
@@ -176,17 +176,17 @@ def gen_drawdown_summary_pdf():
         c.drawString(480, y, "AUTHORIZED")
         total += DRAWDOWN_AMOUNT_USD
         y -= 9
-    
+
     y -= 10
     c.setFont("Helvetica-Bold", 7)
     c.drawString(220, y, "TOTAL:")
     c.drawString(280, y, f"USD {total:,.0f}")
     c.drawString(370, y, f"({total/1e12:.0f} Trillion USD)")
-    
+
     # Signature section
     y -= 30
     y = draw_signature_blocks(c, y, w)
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -194,7 +194,7 @@ def gen_drawdown_summary_pdf():
     c.setFont("Helvetica", 5)
     c.drawCentredString(w/2, 14, "Infinity Global Collateral Accounts | 4One7 Movement NPO | Kore Collective Pty Ltd")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -203,41 +203,41 @@ def gen_drawdown_authorization_cert(bank, idx):
     fn = f"{OUTPUT_DIR}/infinity/authorization_certificates/auth_cert_{idx+1:03d}_{bank['swift'][:8]}.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Border
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(3)
     c.rect(15, 15, w-30, h-30, fill=False, stroke=True)
     c.setLineWidth(1)
     c.rect(20, 20, w-40, h-40, fill=False, stroke=True)
-    
+
     # Header
     c.setFillColor(KORE_BLUE)
     c.setFont("Helvetica-Bold", 16)
     c.drawCentredString(w/2, h-55, "DRAWDOWN AUTHORIZATION CERTIFICATE")
     c.setFont("Helvetica", 9)
     c.drawCentredString(w/2, h-72, "Infinity Global Collateral Accounts")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(2)
     c.line(80, h-82, w-80, h-82)
-    
+
     cert_id = gen_id("AUTH-CERT", bank['swift'], idx)
     c.setFont("Helvetica-Bold", 10)
     c.setFillColor(KORE_BLUE)
     c.drawCentredString(w/2, h-100, f"Certificate No: {cert_id}")
-    
+
     y = h-125
     c.setFillColor(black)
     c.setFont("Helvetica", 8)
     c.drawCentredString(w/2, y, f"Date: {datetime.now().strftime('%d %B %Y')}")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 9)
     c.drawString(60, y, "SOURCE INSTITUTION")
     c.setStrokeColor(KORE_GOLD)
     c.line(60, y-2, 180, y-2)
-    
+
     y -= 15
     c.setFont("Helvetica", 8)
     for lbl, val in [("Bank:", bank['bank']), ("SWIFT:", bank['swift']), ("Country:", bank['country']), ("Currency:", bank['currency'])]:
@@ -246,12 +246,12 @@ def gen_drawdown_authorization_cert(bank, idx):
         c.setFont("Helvetica", 8)
         c.drawString(130, y, str(val))
         y -= 12
-    
+
     y -= 10
     c.setFont("Helvetica-Bold", 9)
     c.drawString(60, y, "AUTHORIZED DRAWDOWN")
     c.line(60, y-2, 190, y-2)
-    
+
     y -= 20
     c.setFillColor(HexColor('#fef3c7'))
     c.rect(60, y-35, w-120, 45, fill=True, stroke=False)
@@ -262,13 +262,13 @@ def gen_drawdown_authorization_cert(bank, idx):
     c.drawCentredString(w/2, y-5, "AMOUNT AUTHORIZED")
     c.setFont("Helvetica-Bold", 16)
     c.drawCentredString(w/2, y-25, f"USD {DRAWDOWN_AMOUNT_USD:,.2f}")
-    
+
     y -= 55
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(60, y, "DESTINATION ACCOUNT")
     c.line(60, y-2, 190, y-2)
-    
+
     y -= 15
     c.setFillColor(black)
     c.setFont("Helvetica", 8)
@@ -279,13 +279,13 @@ def gen_drawdown_authorization_cert(bank, idx):
         c.setFont("Helvetica", 8)
         c.drawString(130, y, str(val))
         y -= 12
-    
+
     y -= 15
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(60, y, "AUTHORIZATION REFERENCE")
     c.line(60, y-2, 200, y-2)
-    
+
     y -= 15
     c.setFillColor(black)
     c.setFont("Helvetica", 7)
@@ -294,11 +294,11 @@ def gen_drawdown_authorization_cert(bank, idx):
     c.drawString(65, y, "Royal King Parliament Decision Act No. FMHRHMPM1964-2023")
     y -= 10
     c.drawString(65, y, "Kingdom of the Philippines Island Sovereign Imperial Royal Parliament")
-    
+
     # Signatures
     y -= 30
     y = draw_signature_blocks(c, y, w)
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -306,7 +306,7 @@ def gen_drawdown_authorization_cert(bank, idx):
     c.setFont("Helvetica", 5)
     c.drawCentredString(w/2, 14, "Infinity Global Collateral Accounts | Drawdown Authorization Certificate")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -315,42 +315,42 @@ def gen_clearance_certificate(bank, idx):
     fn = f"{OUTPUT_DIR}/infinity/clearance_certificates/clearance_{idx+1:03d}_{bank['swift'][:8]}.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Border
     c.setStrokeColor(HexColor('#059669'))
     c.setLineWidth(3)
     c.rect(15, 15, w-30, h-30, fill=False, stroke=True)
     c.setLineWidth(1)
     c.rect(20, 20, w-40, h-40, fill=False, stroke=True)
-    
+
     # Header
     c.setFillColor(HexColor('#059669'))
     c.setFont("Helvetica-Bold", 16)
     c.drawCentredString(w/2, h-55, "CLEARANCE CERTIFICATE")
     c.setFont("Helvetica", 9)
     c.drawCentredString(w/2, h-72, "Fund Clearance & Compliance Verification")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(2)
     c.line(80, h-82, w-80, h-82)
-    
+
     cert_id = gen_id("CLR-CERT", bank['swift'], idx)
     c.setFont("Helvetica-Bold", 10)
     c.setFillColor(KORE_BLUE)
     c.drawCentredString(w/2, h-100, f"Certificate No: {cert_id}")
-    
+
     y = h-120
     c.setFillColor(black)
     c.setFont("Helvetica", 8)
     c.drawCentredString(w/2, y, f"Date: {datetime.now().strftime('%d %B %Y')}")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(60, y, "FUND SOURCE")
     c.setStrokeColor(KORE_GOLD)
     c.line(60, y-2, 150, y-2)
-    
+
     y -= 15
     c.setFillColor(black)
     c.setFont("Helvetica", 8)
@@ -360,19 +360,19 @@ def gen_clearance_certificate(bank, idx):
         c.setFont("Helvetica", 8)
         c.drawString(130, y, str(val)[:35])
         y -= 12
-    
+
     y -= 10
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(60, y, "CLEARANCE STATUS")
     c.line(60, y-2, 170, y-2)
-    
+
     y -= 20
     c.setFillColor(HexColor('#ecfdf5'))
     c.rect(60, y-60, w-120, 70, fill=True, stroke=False)
     c.setStrokeColor(HexColor('#059669'))
     c.rect(60, y-60, w-120, 70, fill=False, stroke=True)
-    
+
     c.setFillColor(HexColor('#059669'))
     c.setFont("Helvetica-Bold", 12)
     c.drawCentredString(w/2, y-10, "CLEARED FOR RELEASE")
@@ -382,13 +382,13 @@ def gen_clearance_certificate(bank, idx):
     c.setFont("Helvetica", 7)
     c.drawCentredString(w/2, y-45, "Funds verified as sovereign-backed, unrestricted, fully insured")
     c.drawCentredString(w/2, y-55, "Clearance-authorized for immediate posting")
-    
+
     y -= 80
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(60, y, "COMPLIANCE VERIFICATION")
     c.line(60, y-2, 200, y-2)
-    
+
     y -= 15
     c.setFillColor(black)
     c.setFont("Helvetica", 7)
@@ -403,11 +403,11 @@ def gen_clearance_certificate(bank, idx):
     for check in checks:
         c.drawString(65, y, check)
         y -= 10
-    
+
     # Signatures
     y -= 20
     y = draw_signature_blocks(c, y, w)
-    
+
     # Footer
     c.setFillColor(HexColor('#059669'))
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -415,7 +415,7 @@ def gen_clearance_certificate(bank, idx):
     c.setFont("Helvetica", 5)
     c.drawCentredString(w/2, 14, "Infinity Global Collateral Accounts | Fund Clearance Certificate")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -424,7 +424,7 @@ def gen_completion_certificate():
     fn = f"{OUTPUT_DIR}/infinity/certificate_of_completion.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Decorative border
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(4)
@@ -433,25 +433,25 @@ def gen_completion_certificate():
     c.rect(25, 25, w-50, h-50, fill=False, stroke=True)
     c.setLineWidth(1)
     c.rect(30, 30, w-60, h-60, fill=False, stroke=True)
-    
+
     # Header
     c.setFillColor(KORE_BLUE)
     c.setFont("Helvetica-Bold", 22)
     c.drawCentredString(w/2, h-80, "CERTIFICATE OF COMPLETION")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(2)
     c.line(100, h-90, w-100, h-90)
-    
+
     c.setFont("Helvetica", 11)
     c.drawCentredString(w/2, h-110, "Infinity Global Accounts Drawdown Mandate")
     c.drawCentredString(w/2, h-125, "4One7 Movement NPO Foundation Accounts")
-    
+
     y = h-160
     c.setFont("Helvetica", 9)
     c.setFillColor(black)
     c.drawCentredString(w/2, y, "This is to certify that the following operations have been completed:")
-    
+
     y -= 30
     c.setFont("Helvetica-Bold", 10)
     c.drawString(80, y, "1. DRAWDOWN AUTHORIZATION")
@@ -462,7 +462,7 @@ def gen_completion_certificate():
     c.drawString(100, y, f"Amount per Institution: USD 2,000,000,000,000")
     y -= 12
     c.drawString(100, y, f"Total Drawdown: USD {19 * DRAWDOWN_AMOUNT_USD:,.0f} ({19 * DRAWDOWN_AMOUNT_USD / 1e12:.0f} Trillion)")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 10)
     c.drawString(80, y, "2. FOUNDATION ACCOUNTS CREATED")
@@ -473,7 +473,7 @@ def gen_completion_certificate():
     c.drawString(100, y, "Signatory: Bryan Wayne Maiden")
     y -= 12
     c.drawString(100, y, "Accounts: 19 Foundation Accounts at Authorized Institutions")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 10)
     c.drawString(80, y, "3. VAULT PAIRINGS")
@@ -486,7 +486,7 @@ def gen_completion_certificate():
     c.drawString(100, y, "Global Infinity Mesh: LINKED")
     y -= 12
     c.drawString(100, y, "Master Vault: SYNCED")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 10)
     c.drawString(80, y, "4. CLEARANCE & COMPLIANCE")
@@ -497,7 +497,7 @@ def gen_completion_certificate():
     c.drawString(100, y, "AML/KYC/Sanctions: PASSED")
     y -= 12
     c.drawString(100, y, "LICK Sovereign Verification: CONFIRMED")
-    
+
     y -= 25
     c.setFont("Helvetica-Bold", 10)
     c.drawString(80, y, "5. AUTHORIZATION REFERENCE")
@@ -508,17 +508,17 @@ def gen_completion_certificate():
     c.drawString(100, y, "Royal King Parliament Decision Act No. FMHRHMPM1964-2023")
     y -= 12
     c.drawString(100, y, f"Completion Date: {datetime.now().strftime('%d %B %Y')}")
-    
+
     # Signature section
     y -= 40
     c.setFont("Helvetica-Bold", 10)
     c.setFillColor(KORE_BLUE)
     c.drawCentredString(w/2, y, "AUTHORIZED SIGNATORIES")
-    
+
     y -= 30
     c.setStrokeColor(black)
     c.setFillColor(black)
-    
+
     # 2x2 signature layout
     sig_positions = [
         (100, y),
@@ -526,7 +526,7 @@ def gen_completion_certificate():
         (100, y - 70),
         (320, y - 70)
     ]
-    
+
     for i, (sig, pos) in enumerate(zip(SIGNATORIES, sig_positions)):
         x, sy = pos
         c.line(x, sy, x + 150, sy)
@@ -538,7 +538,7 @@ def gen_completion_certificate():
         if len(title_parts) > 1:
             c.drawCentredString(x + 75, sy - 30, ', '.join(title_parts[1:]))
         c.drawCentredString(x + 75, sy - 40, "Date: ________________")
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 30, fill=True, stroke=False)
@@ -546,7 +546,7 @@ def gen_completion_certificate():
     c.setFont("Helvetica", 6)
     c.drawCentredString(w/2, 18, "Infinity Global Collateral Accounts | 4One7 Movement NPO | Kore Collective Pty Ltd")
     c.drawCentredString(w/2, 8, f"Certificate Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -555,7 +555,7 @@ def gen_foundation_account_confirmation(bank, idx):
     fn = f"{OUTPUT_DIR}/infinity/account_confirmations/foundation_{idx+1:03d}_{bank['swift'][:8]}.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Header
     c.setFillColor(KORE_BLUE)
     c.rect(0, h-90, w, 90, fill=True, stroke=False)
@@ -567,22 +567,22 @@ def gen_foundation_account_confirmation(bank, idx):
     c.setFont("Helvetica", 8)
     c.drawCentredString(w/2, h-62, f"{bank['bank']}")
     c.drawCentredString(w/2, h-75, "Paired with Infinity Vault | Omega Vault | Global Infinity Mesh")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(3)
     c.line(40, h-95, w-40, h-95)
-    
+
     account_id = f"FOUND-417-{bank['swift'][:8]}-{idx+1:03d}"
     vault_inf = f"VLT-INF-{bank['swift'][:8]}-{idx+1:03d}"
     vault_omega = f"VLT-OMEGA-{bank['swift'][:8]}-{idx+1:03d}"
-    
+
     y = h-120
     c.setFillColor(black)
     c.setFont("Helvetica-Bold", 9)
     c.drawString(50, y, "ACCOUNT DETAILS")
     c.setStrokeColor(KORE_GOLD)
     c.line(50, y-2, 160, y-2)
-    
+
     y -= 15
     c.setFont("Helvetica", 7)
     details = [
@@ -602,7 +602,7 @@ def gen_foundation_account_confirmation(bank, idx):
         c.setFont("Helvetica", 7)
         c.drawString(130, y, str(val)[:35])
         y -= 11
-    
+
     # Balance
     y -= 10
     c.setFillColor(HexColor('#fef3c7'))
@@ -615,14 +615,14 @@ def gen_foundation_account_confirmation(bank, idx):
     c.setFont("Helvetica-Bold", 12)
     c.setFillColor(black)
     c.drawString(60, y-22, f"USD {DRAWDOWN_AMOUNT_USD:,.2f}")
-    
+
     # Features (right column)
     y_right = h-120
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(KORE_BLUE)
     c.drawString(290, y_right, "ENABLED FEATURES")
     c.line(290, y_right-2, 400, y_right-2)
-    
+
     y_right -= 12
     c.setFont("Helvetica", 5)
     c.setFillColor(black)
@@ -645,12 +645,12 @@ def gen_foundation_account_confirmation(bank, idx):
     for feat in features:
         c.drawString(295, y_right, feat)
         y_right -= 8
-    
+
     # Signatures
     c.setStrokeColor(KORE_BLUE)
     c.line(40, 85, w-40, 85)
     y = draw_signature_blocks(c, 80, w)
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -658,7 +658,7 @@ def gen_foundation_account_confirmation(bank, idx):
     c.setFont("Helvetica", 4)
     c.drawCentredString(w/2, 14, "The 4One7 Movement NPO | Infinity Foundation Account | Global Infinity Mesh")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -667,32 +667,32 @@ def gen_ncd_certificate(bank, idx):
     fn = f"{OUTPUT_DIR}/infinity/ncd_certificates/ncd_{idx+1:03d}_{bank['swift'][:8]}.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Border
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(3)
     c.rect(15, 15, w-30, h-30, fill=False, stroke=True)
     c.setLineWidth(1)
     c.rect(20, 20, w-40, h-40, fill=False, stroke=True)
-    
+
     # Title
     c.setFillColor(KORE_BLUE)
     c.setFont("Helvetica-Bold", 16)
     c.drawCentredString(w/2, h-55, "NEGOTIABLE CERTIFICATE OF DEPOSIT")
     c.setFont("Helvetica", 9)
     c.drawCentredString(w/2, h-72, "CoreLedger Registered | USD Denominated | ISIN Registered")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(2)
     c.line(80, h-82, w-80, h-82)
-    
+
     isin = gen_isin(bank['country'][:2].upper(), idx + 1000)
     cert_id = gen_id("NCD", bank['swift'], idx)
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.setFillColor(KORE_BLUE)
     c.drawCentredString(w/2, h-105, f"ISIN: {isin}")
-    
+
     y = h-130
     c.setFillColor(black)
     c.setFont("Helvetica", 8)
@@ -702,7 +702,7 @@ def gen_ncd_certificate(bank, idx):
         c.setFont("Helvetica", 8)
         c.drawString(160, y, str(val)[:35])
         y -= 15
-    
+
     # Principal Amount
     y -= 10
     ncd_amount = 500_000_000  # 0.5B USD
@@ -717,7 +717,7 @@ def gen_ncd_certificate(bank, idx):
     c.setFont("Helvetica-Bold", 16)
     c.setFillColor(black)
     c.drawCentredString(w/2, y-28, f"USD {ncd_amount:,.2f}")
-    
+
     # Depositor
     y -= 60
     c.setFont("Helvetica-Bold", 9)
@@ -725,7 +725,7 @@ def gen_ncd_certificate(bank, idx):
     c.drawString(70, y, "DEPOSITOR DETAILS")
     c.setStrokeColor(KORE_GOLD)
     c.line(70, y-2, 180, y-2)
-    
+
     y -= 15
     c.setFillColor(black)
     c.setFont("Helvetica", 7)
@@ -735,11 +735,11 @@ def gen_ncd_certificate(bank, idx):
         c.setFont("Helvetica", 7)
         c.drawString(140, y, str(val))
         y -= 12
-    
+
     # Signatures
     y -= 20
     y = draw_signature_blocks(c, y, w)
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -747,7 +747,7 @@ def gen_ncd_certificate(bank, idx):
     c.setFont("Helvetica", 5)
     c.drawCentredString(w/2, 14, "4One7 Movement NPO | Negotiable Certificate of Deposit | CoreLedger Registered")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -756,7 +756,7 @@ def gen_accounts_summary_pdf():
     fn = f"{OUTPUT_DIR}/infinity/accounts_summary.pdf"
     c = canvas.Canvas(fn, pagesize=A4)
     w, h = A4
-    
+
     # Header
     c.setFillColor(KORE_BLUE)
     c.rect(0, h-80, w, 80, fill=True, stroke=False)
@@ -766,13 +766,13 @@ def gen_accounts_summary_pdf():
     c.setFont("Helvetica", 9)
     c.drawCentredString(w/2, h-52, "The 4One7 Movement NPO T/a #NOMFC")
     c.drawCentredString(w/2, h-66, f"Generated: {datetime.now().strftime('%d %B %Y')}")
-    
+
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(3)
     c.line(40, h-85, w-40, h-85)
-    
+
     y = h-105
-    
+
     # Table header
     c.setFillColor(HexColor('#f0f4f8'))
     c.rect(30, y-12, w-60, 14, fill=True, stroke=False)
@@ -785,16 +785,16 @@ def gen_accounts_summary_pdf():
     c.drawString(290, y-8, "Account ID")
     c.drawString(400, y-8, "Signatory")
     c.drawString(480, y-8, "ISIN")
-    
+
     y -= 15
     c.setFont("Helvetica", 4)
-    
+
     for i, bank in enumerate(INFINITY_BANKS):
         if y < 50:
             c.showPage()
             y = h - 50
             c.setFont("Helvetica", 4)
-        
+
         c.drawString(35, y, str(i+1))
         c.drawString(50, y, bank['country'][:12])
         c.drawString(100, y, bank['bank'][:25])
@@ -803,14 +803,14 @@ def gen_accounts_summary_pdf():
         c.drawString(400, y, "Bryan Wayne Maiden")
         c.drawString(480, y, gen_isin(bank['country'][:2].upper(), i + 1000))
         y -= 8
-    
+
     # Totals
     y -= 15
     c.setFont("Helvetica-Bold", 7)
     c.drawString(100, y, "TOTAL:")
     c.drawString(220, y, f"USD {19 * DRAWDOWN_AMOUNT_USD:,.0f}")
     c.drawString(290, y, f"({19 * DRAWDOWN_AMOUNT_USD / 1e12:.0f} Trillion USD)")
-    
+
     # Footer
     c.setFillColor(KORE_BLUE)
     c.rect(0, 0, w, 25, fill=True, stroke=False)
@@ -818,7 +818,7 @@ def gen_accounts_summary_pdf():
     c.setFont("Helvetica", 5)
     c.drawCentredString(w/2, 14, "4One7 Movement NPO | Infinity Foundation Accounts Summary")
     c.drawCentredString(w/2, 6, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     c.save()
     return fn
 
@@ -826,7 +826,7 @@ def main():
     print("=" * 70)
     print("CREATING AFRICA AND INFINITY ZIP FILES")
     print("=" * 70)
-    
+
     # Create directories
     os.makedirs(f"{OUTPUT_DIR}/africa/account_confirmations", exist_ok=True)
     os.makedirs(f"{OUTPUT_DIR}/africa/ncd_certificates", exist_ok=True)
@@ -836,44 +836,44 @@ def main():
     os.makedirs(f"{OUTPUT_DIR}/infinity/clearance_certificates", exist_ok=True)
     os.makedirs(f"{OUTPUT_DIR}/infinity/account_confirmations", exist_ok=True)
     os.makedirs(f"{OUTPUT_DIR}/infinity/ncd_certificates", exist_ok=True)
-    
+
     # ========== INFINITY ZIP ==========
     print("\n--- Creating Infinity ZIP ---")
-    
+
     # Generate drawdown summary
     print("Generating drawdown summary PDF...")
     drawdown_summary = gen_drawdown_summary_pdf()
-    
+
     # Generate completion certificate
     print("Generating certificate of completion...")
     completion_cert = gen_completion_certificate()
-    
+
     # Generate accounts summary
     print("Generating accounts summary...")
     accounts_summary = gen_accounts_summary_pdf()
-    
+
     # Generate per-bank documents
     print("Generating per-bank documents...")
     auth_certs = []
     clearance_certs = []
     account_confs = []
     ncd_certs = []
-    
+
     for i, bank in enumerate(INFINITY_BANKS):
         auth_certs.append(gen_drawdown_authorization_cert(bank, i))
         clearance_certs.append(gen_clearance_certificate(bank, i))
         account_confs.append(gen_foundation_account_confirmation(bank, i))
         ncd_certs.append(gen_ncd_certificate(bank, i))
-    
+
     print(f"  Generated {len(auth_certs)} authorization certificates")
     print(f"  Generated {len(clearance_certs)} clearance certificates")
     print(f"  Generated {len(account_confs)} account confirmations")
     print(f"  Generated {len(ncd_certs)} NCD certificates")
-    
+
     # Create Infinity ZIP
     ts = datetime.now().strftime('%Y%m%d_%H%M%S')
     infinity_zip = f"{OUTPUT_DIR}/infinity_foundation_complete_{ts}.zip"
-    
+
     with zipfile.ZipFile(infinity_zip, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(drawdown_summary, "drawdown_summary.pdf")
         z.write(completion_cert, "certificate_of_completion.pdf")
@@ -889,18 +889,18 @@ def main():
         # Include original authorization letter
         if os.path.exists('/tmp/Infinity_Global_Accounts_Letter.pdf'):
             z.write('/tmp/Infinity_Global_Accounts_Letter.pdf', "Infinity_Global_Accounts_Authorization_Letter.pdf")
-    
+
     print(f"\nInfinity ZIP created: {infinity_zip}")
-    
+
     # ========== AFRICA ZIP ==========
     print("\n--- Creating Africa ZIP ---")
-    
+
     # Copy existing Africa files
     africa_src = '/tmp/africa_comprehensive_update'
     africa_kingdoms_src = '/tmp/africa_kingdoms_infinity'
-    
+
     africa_zip = f"{OUTPUT_DIR}/africa_complete_{ts}.zip"
-    
+
     with zipfile.ZipFile(africa_zip, 'w', zipfile.ZIP_DEFLATED) as z:
         # Add existing comprehensive update files
         if os.path.exists(f"{africa_src}"):
@@ -912,7 +912,7 @@ def main():
                 for f in files:
                     fp = os.path.join(root, f)
                     z.write(fp, f"ncd_certificates/{f}")
-        
+
         # Add kingdom and CB treasury files
         if os.path.exists(f"{africa_kingdoms_src}"):
             for root, dirs, files in os.walk(f"{africa_kingdoms_src}/kingdom_treasuries"):
@@ -923,7 +923,7 @@ def main():
                 for f in files:
                     fp = os.path.join(root, f)
                     z.write(fp, f"central_bank_treasuries/{f}")
-        
+
         # Add JSON results
         for f in os.listdir(africa_src):
             if f.endswith('.json'):
@@ -931,13 +931,13 @@ def main():
         for f in os.listdir(africa_kingdoms_src):
             if f.endswith('.json'):
                 z.write(os.path.join(africa_kingdoms_src, f), f)
-        
+
         # Add Universal Bank Instruction
         if os.path.exists('/tmp/Universal_Bank_Instruction_Signed.pdf'):
             z.write('/tmp/Universal_Bank_Instruction_Signed.pdf', "Universal_Bank_Instruction_Signed.pdf")
-    
+
     print(f"Africa ZIP created: {africa_zip}")
-    
+
     print(f"\n{'='*70}")
     print("ZIP FILES CREATED SUCCESSFULLY!")
     print(f"{'='*70}")

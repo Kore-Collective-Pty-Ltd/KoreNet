@@ -10,13 +10,13 @@ validator:
     - avalanche
     - arbitrum
     - korechain
-  
+
   fast_sync:
     enabled: true
     parallel_sync: true
     max_workers: 10
     checkpoint_interval: 1000
-    
+
   supersonic:
     enabled: true
     cache_size: 65536

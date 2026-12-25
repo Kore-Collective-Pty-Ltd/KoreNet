@@ -126,7 +126,7 @@ class SwiftMT103CustomerCopyGenerator:
     def __init__(self, output_dir):
         self.output_dir = output_dir
         os.makedirs(output_dir, exist_ok=True)
-        
+
     def generate_customer_copy(self, transaction_data):
         """Generate a SWIFT MT103 customer copy PDF for a transaction"""
         entity = transaction_data['entity']
@@ -135,45 +135,45 @@ class SwiftMT103CustomerCopyGenerator:
         uetr = transaction_data['uetr']
         trn = transaction_data['trn']
         amount_str = transaction_data['test_payment_amount']
-        
+
         # Get bank configurations
         sender = SENDER_BANKS['HSBC']
         receiver = RECEIVER_BANKS.get(region, RECEIVER_BANKS['SA'])
-        
+
         # Generate unique identifiers
         tracking_code = generate_tracking_code()
         sender_ref = generate_sender_reference()
-        
+
         # Current timestamp
         now = datetime.now()
         date_str = now.strftime('%d/%m/%Y')
         time_str = now.strftime('%H:%M:%S')
         timestamp = f"{date_str} {time_str}(CET)"
         end_time = now.strftime('%H:%M:%S') + '(CET)'
-        
+
         # Currency and amount
         currency = get_currency_code(amount_str)
         formatted_amount = format_amount(amount_str)
-        
+
         # Generate CHK hash
         chk_data = f"{sender['swift_code']}{sender['iban']}{receiver['swift_code']}{account_number}{uetr}"
         chk_hash = generate_chk_hash(chk_data)
-        
+
         # Create PDF
         safe_entity = entity.replace(' ', '_').replace('/', '_')
         filename = f"SWIFT_MT103_CustomerCopy_{safe_entity}_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(self.output_dir, filename)
-        
+
         c = canvas.Canvas(filepath, pagesize=A4)
         width, height = A4
-        
+
         # Set up font
         c.setFont(FONT_NAME, 8)
-        
+
         y = height - 20*mm
         line_height = 3.5*mm
         left_margin = 15*mm
-        
+
         def draw_line(text, bold=False):
             nonlocal y
             if bold:
@@ -182,7 +182,7 @@ class SwiftMT103CustomerCopyGenerator:
                 c.setFont(FONT_NAME, 8)
             c.drawString(left_margin, y, text)
             y -= line_height
-            
+
         def draw_separator(title=""):
             nonlocal y
             if title:
@@ -190,28 +190,28 @@ class SwiftMT103CustomerCopyGenerator:
             else:
                 line = "-" * 80
             draw_line(line)
-            
+
         # Header
         c.setFont(FONT_NAME, 8)
         c.drawString(left_margin, y, timestamp)
         c.drawRightString(width - left_margin, y, f"INTERNATIONAL SWIFT ACK- {now.strftime('%Y')}-{random.randint(1000,9999)} CUSTOMER COPY")
         y -= line_height
-        
+
         # Instance Type and Transmission section
         draw_separator("INSTANCE TYPE AND TRANSMISSION")
         draw_line(f"SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER VIA BRUSSELS SWIFT SYSTEM")
         draw_line(f"NOTIFICATION(TRANSMISSION)OF ORIGINAL SENT SWIFT (ACK)")
         draw_line(f"NETWORK DELIVERY STATUS: NETWORK ACK")
         draw_line(f"PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY")
-        
+
         # Message input reference
         msg_ref = f"{date_str.replace('/', ' ')} 2236 {sender['swift_code']}/{sender['iban']}/SWHQBEBBXXX/{receiver['swift_code']}{account_number}/{trn.split('-')[-1]}/302025"
         draw_line(f"MESSAGE INPUT REFERENCE: {msg_ref}")
-        
+
         # Message Header section
         draw_separator("MESSAGE HEADER")
         draw_line(f"SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER")
-        
+
         # Generate and draw barcode
         try:
             barcode_img = generate_barcode_image(tracking_code)
@@ -226,9 +226,9 @@ class SwiftMT103CustomerCopyGenerator:
                 c.setFont(FONT_NAME, 8)
         except Exception as e:
             print(f"Barcode error: {e}")
-        
+
         y -= line_height
-        
+
         # Sender block
         draw_line("")
         draw_line("SENDER")
@@ -237,7 +237,7 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"*** BANK ADDRESS        : {sender['bank_address']}")
         draw_line(f"*** ACCOUNT NAME        : {sender['account_name']}")
         draw_line(f"*** ACCOUNT NUMBER/IBAN : {sender['iban']}")
-        
+
         draw_line("")
         draw_line("RECEIVER")
         draw_line(f"*** SWIFT CODE          : {receiver['swift_code']}")
@@ -245,10 +245,10 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"*** BANK ADDRESS        : {receiver['bank_address']}")
         draw_line(f"*** ACCOUNT NAME        : {entity}")
         draw_line(f"*** ACCOUNT NUMBER      : {account_number}")
-        
+
         draw_line("")
         draw_line(f"UETR: {uetr}")
-        
+
         # Message Text section
         draw_separator("MESSAGE TEXT")
         draw_line(f"*** F20: SENDER'S REFERENCE: {sender_ref}")
@@ -290,7 +290,7 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"        // {formatted_amount}")
         draw_line(f"        // NO MAIL OR SWIFT SERVICE")
         draw_line(f"        // LEVEL IS REQUIRED")
-        
+
         draw_line("")
         draw_line(f"RECORD INFORMATION SWIFT ORDER IS MAC:(PAC)PEG ENC)CHK (INT)PED) (MAC).")
         draw_line(f"DATE RECORDED {now.strftime('%d %B, %Y').upper()}")
@@ -298,33 +298,33 @@ class SwiftMT103CustomerCopyGenerator:
         draw_line(f"FOR AND ON BEHALF OF:")
         draw_line(f"{sender['bank_name']}")
         draw_line(f"{sender['bank_address']}")
-        
+
         # Message Trailer section
         draw_separator("MESSAGE TRAILER")
         draw_line(f"{{CHK: {chk_hash}}}")
         draw_line(f"PKI SIGNATURE: MAC-EQUIVALENT")
         draw_line(f"TRACKING CODE: {tracking_code}")
-        
+
         # Intervention section
         draw_separator("INTERVENTION")
         draw_line(f"CREATION TIME    : {timestamp}")
         draw_line(f"APPLICATION      : SWIFT INTERFACE")
         draw_line(f"OPERATION        : SYSTEM")
         draw_line(f"END TIME         : {end_time}")
-        
+
         # Text block
         text_block = "TEXT{:F1:1001 : 2236 " + sender['swift_code'] + "/" + sender['iban'] + "/SWHQBEBBXXX){2}{" + receiver['swift_code'] + account_number + "/" + trn.split('-')[-1] + "/3025){5632:258}{103}"
         draw_line(f"TEXT: {text_block[:100]}")
-        
+
         # Footer section
         draw_separator("")
         draw_line(f"CONF DATE: {date_str}++{time_str}(CET)+++ {sender['bank_name']} ++++{random.randint(10000000000, 99999999999)}2025")
         draw_line(f"MSG NO 459+++TITLE+++ ISO 20022 MX-103 (PACS.008) CASH TRANSFER +++LOGICAL ANSWERBACK (Y)")
         draw_line(f"VALUE DATE/END TIME +++{date_str}+++{end_time}+++MESSAGE HAS BEEN TRANSMITTED (01)")
         draw_line(f"                                    END OF MESSAGE")
-        
+
         c.save()
-        
+
         return {
             'entity': entity,
             'filepath': filepath,
@@ -339,21 +339,21 @@ class SwiftMT103CustomerCopyGenerator:
 def main():
     # Load all transactions
     all_results_path = '/home/ubuntu/repos/KoreNet/Comprehensive_Payment_Documentation_20251118_043029/all_results.json'
-    
+
     with open(all_results_path, 'r') as f:
         transactions = json.load(f)
-    
+
     print(f"Loaded {len(transactions)} transactions")
-    
+
     # Create output directory
     output_dir = '/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies'
     generator = SwiftMT103CustomerCopyGenerator(output_dir)
-    
+
     # Generate customer copies in parallel
     results = []
     with ThreadPoolExecutor(max_workers=40) as executor:
         futures = {executor.submit(generator.generate_customer_copy, txn): txn for txn in transactions}
-        
+
         for future in as_completed(futures):
             try:
                 result = future.result()
@@ -367,7 +367,7 @@ def main():
                     'status': 'ERROR',
                     'error': str(e)
                 })
-    
+
     # Save summary
     summary_path = os.path.join(output_dir, 'generation_summary.json')
     with open(summary_path, 'w') as f:
@@ -378,7 +378,7 @@ def main():
             'failed': len([r for r in results if r.get('status') == 'ERROR']),
             'results': results
         }, f, indent=2)
-    
+
     print(f"\nGeneration complete!")
     print(f"Total: {len(transactions)}")
     print(f"Successful: {len([r for r in results if r.get('status') == 'SUCCESS'])}")

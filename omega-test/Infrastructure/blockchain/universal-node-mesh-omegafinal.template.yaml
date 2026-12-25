@@ -1,9 +1,3 @@
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: azurefile-csi-premium-zrs-retain
-  labels:
-    app.kubernetes.io/part-of: universal-node-mesh
 provisioner: file.csi.azure.com
 parameters:
   skuName: Premium_ZRS
@@ -59,12 +53,6 @@ metadata:
   labels:
     app.kubernetes.io/name: universal-core
     korenet.cloud/storage-role: dedicated
-spec:
-  accessModes: [ReadWriteMany]
-  storageClassName: azurefile-csi-premium-zrs-retain
-  resources:
-    requests:
-      storage: 16Ti
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -86,29 +74,6 @@ kind: ConfigMap
 metadata:
   name: universal-node-mesh-config
   namespace: universal-core
-data:
-  topology.yaml: |
-    schema: korenet.universal-node-mesh/v1
-    mode: OBSERVE
-    financialAuthority: false
-    validationMode: RPC_AND_FINALITY_OBSERVER
-    consensusSigning: DISABLED
-    settlementAuthority: false
-    supersonic: { enabled: true, coreProfile: CORE_ARCHIVE, nodeProfile: RPC_FINALITY }
-    coreReplicas: 1
-    universalNodeReplicas: 7
-    mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
-    identityProfiles:
-      - master-quantum-sovereign-apex-elite
-      - passport-symbolic
-      - universal
-      - omniversal
-      - omnivision
-      - onekore
-      - omegaultra
-      - prime-infinity-plus-plus-plus
-    trunks: [blockchain, gateways, master-control-planes, orchestrators, fleet, security, fabric, global-audit]
-    fanout: [servicebus, eventhub, eventgrid, graph-agent, signalr, korechain, vectormesh, ai-ml-fleet]
 ---
 apiVersion: v1
 kind: ConfigMap

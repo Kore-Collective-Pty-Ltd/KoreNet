@@ -3,7 +3,6 @@
 # not a commercial payment corridor (see config/banks/boj.yaml).
 bank:
   slug: "boj"
-  region: "japanwest"
   code: "BOJ"
   name: "Bank of Japan"
   swiftBic: "BOJPJPJT"

@@ -33,7 +33,7 @@ KORECTL_BIN="${KORECTL_BIN:-korectl}"              # path to korectl
 KUBE_NAMESPACE="${KUBE_NAMESPACE:-korenet}"
 KOREROUTER_DEPLOY="${KOREROUTER_DEPLOY:-deployment/korerouter-prod}"
 KORENET_API_DEPLOY="${KORENET_API_DEPLOY:-deployment/korenet-api-prod}"
-CONNECTOR_DEPLOYS="${CONNECTOR_DEPLOYS:-deployment/korenet-connector-swift deployment/korenet-connector-rtgs}" 
+CONNECTOR_DEPLOYS="${CONNECTOR_DEPLOYS:-deployment/korenet-connector-swift deployment/korenet-connector-rtgs}"
 VAULT_ID="${VAULT_ID:-<VAULT_ID_PLACEHOLDER>}"     # used by emergency lock
 VAULT_LOCK_CMD="${VAULT_LOCK_CMD:-korectl vault lock}" # or replace with your vault lock command
 

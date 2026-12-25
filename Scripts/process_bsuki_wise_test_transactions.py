@@ -294,11 +294,11 @@ class BSUKIWiseTestTransactionProcessor:
         ✅ Vault deduction applied successfully<br/>
         ✅ Payment released to merchant<br/>
         ✅ Transaction completed in production mode<br/><br/>
-        
+
         <b>Merchant:</b> {transaction_data["merchant"]["name"]}<br/>
         <b>Descriptor:</b> {transaction_data["merchant"]["descriptor"]}<br/>
         <b>MCC Code:</b> {transaction_data["merchant"]["mcc"]} (Legal Services)<br/><br/>
-        
+
         This transaction was processed through the BSUKI_wise vault funding system.
         The vault covered all transaction costs as configured.
         """

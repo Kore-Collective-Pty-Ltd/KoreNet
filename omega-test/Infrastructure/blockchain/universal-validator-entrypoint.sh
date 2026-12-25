@@ -231,7 +231,7 @@ start_korechain() {
 health_check() {
     local healthy=0
     local total=0
-    
+
     if [ "$(is_chain_enabled bitcoin)" = "true" ]; then
         total=$((total + 1))
         if [ -n "${BITCOIN_RPC_PASSWORD:-}" ] && bitcoin-cli -rpcuser=validator -rpcpassword="${BITCOIN_RPC_PASSWORD}" getblockchaininfo &>/dev/null; then
@@ -241,7 +241,7 @@ health_check() {
             warn "✗ Bitcoin validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled ethereum)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8545 | grep -q result; then
@@ -251,7 +251,7 @@ health_check() {
             warn "✗ Ethereum validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled bsc)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8575 | grep -q result; then
@@ -261,7 +261,7 @@ health_check() {
             warn "✗ BSC validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled polygon)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8555 | grep -q result; then
@@ -271,7 +271,7 @@ health_check() {
             warn "✗ Polygon validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled tron)" = "true" ]; then
         total=$((total + 1))
         if curl -s http://localhost:8090/wallet/getnowblock | grep -q blockID; then
@@ -281,7 +281,7 @@ health_check() {
             warn "✗ Tron validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled avalanche)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST --data '{"jsonrpc":"2.0","id":1,"method":"info.getBlockchainID","params":{"alias":"X"}}' -H 'content-type:application/json;' http://localhost:9650/ext/info | grep -q result; then
@@ -291,7 +291,7 @@ health_check() {
             warn "✗ Avalanche validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled arbitrum)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8547 | grep -q result; then
@@ -301,7 +301,7 @@ health_check() {
             warn "✗ Arbitrum validator unhealthy"
         fi
     fi
-    
+
     if [ "$(is_chain_enabled korechain)" = "true" ]; then
         total=$((total + 1))
         if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8550 | grep -q result; then
@@ -311,7 +311,7 @@ health_check() {
             warn "✗ KoreChain validator unhealthy"
         fi
     fi
-    
+
     log "Health check: $healthy/$total validators healthy"
 
     # Liveness/readiness semantics: the pod is considered live as long as at
@@ -330,7 +330,7 @@ start_all() {
     log "=== Universal Validator Starting ==="
     log "Mode: $VALIDATOR_MODE"
     log "Config: $CONFIG_FILE"
-    
+
     start_bitcoin
     start_ethereum
     start_bsc
@@ -339,9 +339,9 @@ start_all() {
     start_avalanche
     start_arbitrum
     start_korechain
-    
+
     log "=== All validators started ==="
-    
+
     while true; do
         sleep 300
         health_check || warn "Some validators are unhealthy"

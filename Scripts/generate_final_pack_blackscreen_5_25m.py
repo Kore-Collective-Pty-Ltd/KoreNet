@@ -124,10 +124,10 @@ class BarcodeFlowable(Flowable):
         self.value = value
         self.barcode_width = width
         self.barcode_height = height
-        
+
     def wrap(self, availWidth, availHeight):
         return (self.barcode_width, self.barcode_height + 15)
-    
+
     def draw(self):
         barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
         barcode.drawOn(self.canv, 0, 0)
@@ -136,65 +136,65 @@ class BarcodeFlowable(Flowable):
 def add_page_template(canvas, doc):
     """Add Capitec Treasury sender branding and Kore Collective template to every page"""
     canvas.saveState()
-    
+
     # Capitec Treasury Header (Sender Branding - LOCKED IN)
     canvas.setFillColor(colors.HexColor('#003087'))
     canvas.rect(0, A4[1] - 0.6*inch, A4[0], 0.6*inch, fill=1, stroke=0)
-    
+
     canvas.setFont('Helvetica-Bold', 12)
     canvas.setFillColor(colors.white)
     canvas.drawString(0.5*inch, A4[1] - 0.35*inch, 'CAPITEC BANK LIMITED')
     canvas.setFont('Helvetica', 8)
     canvas.drawString(0.5*inch, A4[1] - 0.5*inch, 'TREASURY SERVICES | SWIFT: CABLZAJJ')
-    
+
     # Kore Collective stamp on right
     canvas.setFont('Helvetica-Bold', 8)
     canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.35*inch, 'KORE COLLECTIVE (PTY) LTD')
     canvas.setFont('Helvetica', 7)
     canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.48*inch, 'Reg: 2020/118214/07')
-    
+
     # Footer with transaction identifiers
     canvas.setFillColor(colors.HexColor('#003087'))
     canvas.rect(0, 0, A4[0], 0.5*inch, fill=1, stroke=0)
-    
+
     canvas.setFont('Helvetica', 6)
     canvas.setFillColor(colors.white)
     canvas.drawString(0.5*inch, 0.3*inch, f"KoreID: {TRANSACTION['kore_id']} | UETR: {TRANSACTION['uetr']} | TRN: {TRANSACTION['trn']}")
     canvas.drawRightString(A4[0] - 0.5*inch, 0.3*inch, f'Page {doc.page}')
     canvas.drawCentredString(A4[0]/2, 0.15*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
-    
+
     canvas.restoreState()
 
 
 def generate_final_pack_pdf():
     """Generate FINAL PACK PDF with locked-in template"""
-    
+
     # Styles
     styles = getSampleStyleSheet()
-    
+
     # Capitec branded styles
     bank_color = colors.HexColor('#003087')
-    
-    styles.add(ParagraphStyle(name='BankTitle', fontName='Helvetica-Bold', fontSize=14, 
+
+    styles.add(ParagraphStyle(name='BankTitle', fontName='Helvetica-Bold', fontSize=14,
                               textColor=bank_color, alignment=TA_LEFT))
-    styles.add(ParagraphStyle(name='BankSubtitle', fontName='Helvetica', fontSize=10, 
+    styles.add(ParagraphStyle(name='BankSubtitle', fontName='Helvetica', fontSize=10,
                               textColor=bank_color, alignment=TA_LEFT))
-    styles.add(ParagraphStyle(name='SectionTitle', fontName='Helvetica-Bold', fontSize=12, 
+    styles.add(ParagraphStyle(name='SectionTitle', fontName='Helvetica-Bold', fontSize=12,
                               textColor=bank_color, spaceAfter=10, spaceBefore=15, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name='KoreTitle', fontName='Helvetica-Bold', fontSize=16, 
+    styles.add(ParagraphStyle(name='KoreTitle', fontName='Helvetica-Bold', fontSize=16,
                               textColor=bank_color, spaceAfter=15, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name='KoreSubHeader', fontName='Helvetica-Bold', fontSize=11, 
+    styles.add(ParagraphStyle(name='KoreSubHeader', fontName='Helvetica-Bold', fontSize=11,
                               textColor=colors.HexColor('#2c5282'), spaceAfter=8))
     styles.add(ParagraphStyle(name='KoreBody', fontName='Helvetica', fontSize=9, spaceAfter=6))
-    styles.add(ParagraphStyle(name='KoreFooter', fontName='Helvetica', fontSize=7, 
+    styles.add(ParagraphStyle(name='KoreFooter', fontName='Helvetica', fontSize=7,
                               textColor=colors.grey, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name='MonoStyle', fontName='Courier', fontSize=8, 
+    styles.add(ParagraphStyle(name='MonoStyle', fontName='Courier', fontSize=8,
                               leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name='MonoBold', fontName='Courier-Bold', fontSize=8, 
+    styles.add(ParagraphStyle(name='MonoBold', fontName='Courier-Bold', fontSize=8,
                               leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name='TOCItem', fontName='Helvetica', fontSize=10, 
+    styles.add(ParagraphStyle(name='TOCItem', fontName='Helvetica', fontSize=10,
                               spaceAfter=4, leftIndent=20))
-    
+
     # Black screen styles
     styles.add(ParagraphStyle(name='BlackBG', fontName='Courier', fontSize=8, leading=10,
                               textColor=colors.HexColor('#00FF00'), backColor=colors.black))
@@ -206,7 +206,7 @@ def generate_final_pack_pdf():
                               textColor=colors.HexColor('#00FFFF'), backColor=colors.black))
     styles.add(ParagraphStyle(name='BlackYellow', fontName='Courier-Bold', fontSize=8, leading=10,
                               textColor=colors.HexColor('#FFD700'), backColor=colors.black))
-    
+
     # Table style
     table_style = TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), bank_color),
@@ -223,17 +223,17 @@ def generate_final_pack_pdf():
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ('WORDWRAP', (0, 0), (-1, -1), True),
     ])
-    
+
     filename = str(OUTPUT_DIR / f'FINAL_PACK_BLACKSCREEN_5_25M_ZAR_CAPITEC_FNB_{TIMESTAMP_STR}.pdf')
-    doc = SimpleDocTemplate(filename, pagesize=A4, 
-                           topMargin=0.75*inch, bottomMargin=0.65*inch, 
+    doc = SimpleDocTemplate(filename, pagesize=A4,
+                           topMargin=0.75*inch, bottomMargin=0.65*inch,
                            leftMargin=0.5*inch, rightMargin=0.5*inch)
     story = []
-    
+
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
     datetime_str = f"{date_str} {time_str}(UTC)"
-    
+
     # ============================================================================
     # COVER PAGE
     # ============================================================================
@@ -243,7 +243,7 @@ def generate_final_pack_pdf():
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph(f"Transaction Reference: {TRANSACTION['kore_id']}", styles['KoreSubHeader']))
     story.append(Spacer(1, 0.2*inch))
-    
+
     # Summary table with CUSTOMER VISIBLE FLAGS, APO STATE, ESCROW
     summary_data = [
         ['Transaction Summary', ''],
@@ -272,14 +272,14 @@ def generate_final_pack_pdf():
         ['Escrow Status', ESCROW['escrow_status']],
         ['Escrow Amount', ESCROW['escrow_amount']],
     ]
-    
+
     table = Table(summary_data, colWidths=[2.2*inch, 4.3*inch])
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph(f'Generated: {TIMESTAMP.isoformat()}', styles['KoreFooter']))
     story.append(PageBreak())
-    
+
     # ============================================================================
     # TABLE OF CONTENTS
     # ============================================================================
@@ -287,7 +287,7 @@ def generate_final_pack_pdf():
     story.append(Spacer(1, 0.2*inch))
     toc = [
         'Section 1: Key Information',
-        'Section 2: Originator Details', 
+        'Section 2: Originator Details',
         'Section 3: Beneficiary Details',
         'Section 4: Proof of Payment',
         'Section 5: Audit Log',
@@ -305,7 +305,7 @@ def generate_final_pack_pdf():
     for i, item in enumerate(toc, 1):
         story.append(Paragraph(f'{i}. {item}', styles['TOCItem']))
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 1: KEY INFORMATION
     # ============================================================================
@@ -327,7 +327,7 @@ def generate_final_pack_pdf():
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 2: ORIGINATOR DETAILS
     # ============================================================================
@@ -345,7 +345,7 @@ def generate_final_pack_pdf():
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 3: BENEFICIARY DETAILS
     # ============================================================================
@@ -363,7 +363,7 @@ def generate_final_pack_pdf():
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 4: PROOF OF PAYMENT
     # ============================================================================
@@ -389,7 +389,7 @@ def generate_final_pack_pdf():
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 5: AUDIT LOG
     # ============================================================================
@@ -416,16 +416,16 @@ def generate_final_pack_pdf():
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 6: MT103 OFFICIAL CUSTOMER COPY (Fits on page)
     # ============================================================================
     story.append(Paragraph('SECTION 6: MT103 OFFICIAL CUSTOMER COPY', styles['SectionTitle']))
     story.append(Spacer(1, 0.1*inch))
-    
+
     # Header with barcode
     tracking_code = f"TRK{TRANSACTION['uetr'][:12].upper()}"
-    
+
     header_data = [
         [Paragraph(f"{date_str} {time_str}(UTC)", styles['MonoStyle']),
          Paragraph("SWIFT ACK - CUSTOMER COPY", styles['MonoStyle'])]
@@ -436,12 +436,12 @@ def generate_final_pack_pdf():
         ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
     ]))
     story.append(header_table)
-    
+
     # Barcode
     story.append(Spacer(1, 0.1*inch))
     story.append(BarcodeFlowable(tracking_code, width=180, height=25))
     story.append(Spacer(1, 0.1*inch))
-    
+
     # MT103 content - compact format
     mt103_content = f"""
 {'-'*70}INSTANCE TYPE AND TRANSMISSION{'-'*20}
@@ -481,71 +481,71 @@ TRACKING CODE: {tracking_code}
     for line in mt103_content.strip().split('\n'):
         story.append(Paragraph(line, styles['MonoStyle']))
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 7: BLACK SCREEN SWIFT TERMINAL
     # ============================================================================
     story.append(Paragraph('SECTION 7: BLACK SCREEN SWIFT TERMINAL', styles['SectionTitle']))
     story.append(Spacer(1, 0.1*inch))
-    
+
     # Black screen content
     black_content = []
-    
+
     black_content.append(Paragraph("=" * 85, styles['BlackBG']))
     black_content.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", styles['BlackTitle']))
     black_content.append(Paragraph(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {datetime_str}", styles['BlackBG']))
     black_content.append(Paragraph("=" * 85, styles['BlackBG']))
     black_content.append(Spacer(1, 3))
-    
+
     black_content.append(Paragraph(">>> MT103 - CUSTOMER CREDIT TRANSFER <<<", styles['BlackHeader']))
     black_content.append(Paragraph("-" * 85, styles['BlackBG']))
     black_content.append(Paragraph(f"MSG TYPE: MT103 (PACS.008)          DATE: {date_str}  TIME: {time_str}", styles['BlackBG']))
     black_content.append(Paragraph(f"UETR: {TRANSACTION['uetr']}", styles['BlackBG']))
     black_content.append(Paragraph(f"TRN:  {TRANSACTION['trn']}", styles['BlackBG']))
     black_content.append(Paragraph("-" * 85, styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> SENDER (ORDERING INSTITUTION) <<<", styles['BlackHeader']))
     black_content.append(Paragraph(f"  SWIFT BIC  : {SOURCE['swift']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  BANK NAME  : {SOURCE['bank']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  ACCOUNT    : {SOURCE['account_id']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  ACCT NAME  : {SOURCE['account_name']}", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> BENEFICIARY <<<", styles['BlackHeader']))
     black_content.append(Paragraph(f"  SWIFT BIC  : {BENEFICIARY['swift']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  BANK NAME  : {BENEFICIARY['bank']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  NAME       : {BENEFICIARY['name']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  ACCOUNT    : {BENEFICIARY['account']}", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> TRANSACTION DETAILS <<<", styles['BlackHeader']))
     black_content.append(Paragraph(f"  CURRENCY   : {TRANSACTION['currency']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  AMOUNT     : {TRANSACTION['formatted_amount']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  VALUE DATE : {TRANSACTION['value_date']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  CHARGES    : OUR", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles['BlackYellow']))
     black_content.append(Paragraph(f"  CREDITED            : YES", styles['BlackBG']))
     black_content.append(Paragraph(f"  RELEASED            : YES", styles['BlackBG']))
     black_content.append(Paragraph(f"  SPENDABLE           : YES", styles['BlackBG']))
     black_content.append(Paragraph(f"  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> APO STATE <<<", styles['BlackYellow']))
     black_content.append(Paragraph(f"  PROGRESSION: {APO_STATE['progression']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  CURRENT    : SPENDABLE (FINAL)", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles['BlackYellow']))
     black_content.append(Paragraph(f"  ESCROW ID  : {ESCROW['escrow_id']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  STATUS     : {ESCROW['escrow_status']}", styles['BlackBG']))
     black_content.append(Paragraph(f"  AMOUNT     : {ESCROW['escrow_amount']}", styles['BlackBG']))
-    
+
     black_content.append(Paragraph(">>> TRANSMISSION STATUS <<<", styles['BlackHeader']))
     black_content.append(Paragraph(f"  STATUS     : TRANSMITTED", styles['BlackBG']))
     black_content.append(Paragraph(f"  NETWORK    : SWIFT GPI", styles['BlackBG']))
     black_content.append(Paragraph(f"  ACK        : RECEIVED", styles['BlackBG']))
-    
+
     black_content.append(Paragraph("=" * 85, styles['BlackBG']))
     black_content.append(Paragraph(f"  END OF SWIFT MESSAGE  |  SECURE TERMINAL  |  {SOURCE['bank']}", styles['BlackBG']))
     black_content.append(Paragraph("=" * 85, styles['BlackBG']))
-    
+
     # Wrap in black table
     black_table = Table([[content] for content in black_content], colWidths=[530])
     black_table.setStyle(TableStyle([
@@ -557,7 +557,7 @@ TRACKING CODE: {tracking_code}
     ]))
     story.append(black_table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 8: PACS.008 RAW COPY
     # ============================================================================
@@ -593,12 +593,12 @@ TRACKING CODE: {tracking_code}
     for line in pacs_content.strip().split('\n'):
         story.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), styles['MonoStyle']))
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 9: DEBIT/CREDIT LEDGER
     # ============================================================================
     story.append(Paragraph('SECTION 9: DEBIT AND CREDIT LEDGER', styles['SectionTitle']))
-    
+
     story.append(Paragraph('DEBIT LEDGER (Sender)', styles['KoreSubHeader']))
     debit_data = [
         ['Field', 'Value'],
@@ -612,7 +612,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.2*inch))
-    
+
     story.append(Paragraph('CREDIT LEDGER (Beneficiary)', styles['KoreSubHeader']))
     credit_data = [
         ['Field', 'Value'],
@@ -626,7 +626,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 10: NOSTRO RECONCILIATION
     # ============================================================================
@@ -645,7 +645,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 11: GPI TRACKER
     # ============================================================================
@@ -665,7 +665,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 12: CONFIRMATION OF CREDIT
     # ============================================================================
@@ -686,7 +686,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 13: ACKS AND CONFIRMATIONS
     # ============================================================================
@@ -706,12 +706,12 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 14: DEEP ROOT TRACE
     # ============================================================================
     story.append(Paragraph('SECTION 14: DEEP ROOT DOWNSTREAM TRACE', styles['SectionTitle']))
-    
+
     story.append(Paragraph('Hummingbird Trace (L1-L6)', styles['KoreSubHeader']))
     hb_data = [
         ['Level', 'System', 'Status', 'Beneficiary'],
@@ -726,7 +726,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.15*inch))
-    
+
     story.append(Paragraph('Deep Ledger Trace (L3-L5)', styles['KoreSubHeader']))
     dl_data = [
         ['Level', 'Ledger', 'Entry', 'Beneficiary'],
@@ -738,7 +738,7 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.15*inch))
-    
+
     story.append(Paragraph('SniffSniff Trace (L1-L6)', styles['KoreSubHeader']))
     ss_data = [
         ['Level', 'Monitor', 'Status', 'Beneficiary'],
@@ -753,12 +753,12 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(PageBreak())
-    
+
     # ============================================================================
     # SECTION 15: COMPLIANCE & DIGITAL SIGNATURES
     # ============================================================================
     story.append(Paragraph('SECTION 15: COMPLIANCE & DIGITAL SIGNATURES', styles['SectionTitle']))
-    
+
     story.append(Paragraph('Release Codes', styles['KoreSubHeader']))
     release_data = [
         ['Code Type', 'Value'],
@@ -775,12 +775,12 @@ TRACKING CODE: {tracking_code}
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.2*inch))
-    
+
     story.append(Paragraph('Compliance Certification', styles['KoreSubHeader']))
     compliance_text = f"""
 This document certifies that the financial transfer described herein has been executed in full compliance with:
 - Anti-Money Laundering (AML) regulations
-- Know Your Customer (KYC) requirements  
+- Know Your Customer (KYC) requirements
 - South African Reserve Bank (SARB) regulations
 - Financial Intelligence Centre Act (FICA)
 - LICK Authentication (12 variants verified)
@@ -790,7 +790,7 @@ Transfer Type: DOMESTIC (ZA to ZA)
 """
     story.append(Paragraph(compliance_text, styles['KoreBody']))
     story.append(Spacer(1, 0.2*inch))
-    
+
     story.append(Paragraph('Digital Signatures with Stamp', styles['KoreSubHeader']))
     sig_text = f"""
 This document has been digitally signed and notarized by:
@@ -809,10 +809,10 @@ Timestamp: {TIMESTAMP.isoformat()}
 [KORE COLLECTIVE STAMP - LOCKED IN]
 """
     story.append(Paragraph(sig_text, styles['MonoStyle']))
-    
+
     # Build PDF with template on every page
     doc.build(story, onFirstPage=add_page_template, onLaterPages=add_page_template)
-    
+
     print(f"[FINAL PACK] Generated: {filename}")
     return filename
 

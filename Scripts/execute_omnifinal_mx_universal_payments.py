@@ -353,7 +353,7 @@ def generate_jwt_token() -> str:
         "auto_approval": True,
         "multi_signature_override": True
     }
-    
+
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[str, str]:
@@ -361,13 +361,13 @@ def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     payload_json = json.dumps(payload, separators=(',', ':'))
     canonical_string = payload_json + "\n" + timestamp + "\n" + variant
-    
+
     signature = hmac.new(
         LICK_HMAC_KEY.encode(),
         canonical_string.encode(),
         hashlib.sha256
     ).hexdigest()
-    
+
     return signature, timestamp
 
 # =============================================================================
@@ -415,7 +415,7 @@ def is_south_african_payment(source_country: str, beneficiary_country: str) -> b
 def determine_pasa_rail(amount: float, is_realtime_required: bool = True) -> PasaRail:
     """
     Determine appropriate PASA rail based on payment characteristics
-    
+
     For T+0 settlement, we use real-time rails:
     - SAMOS: For high-value (>R5M) or urgent interbank
     - RTC: For real-time clearing up to R5M
@@ -445,7 +445,7 @@ def execute_pasa_rail_crossing(
 ) -> PasaRailCrossingResult:
     """
     Execute PASA rail crossing for South African domestic payment
-    
+
     This function:
     1. Submits to node desk verification
     2. Formats message for PASA rail
@@ -456,25 +456,25 @@ def execute_pasa_rail_crossing(
     7. Confirms settlement
     8. Verifies node desk crossing
     9. Broadcasts to ULL hub nodes
-    
+
     CRITICAL: Visibility state can ONLY progress to SPENDABLE after
     node desk crossing is confirmed (status >= FINAL)
-    
+
     NO FALLBACKS - All API calls must succeed or the payment fails
     """
     logger.info("=" * 80)
     logger.info("EXECUTING PASA RAIL CROSSING")
     logger.info("=" * 80)
-    
+
     # Determine appropriate PASA rail
     rail = determine_pasa_rail(amount, is_realtime_required=True)
     gateway = PASA_RAIL_GATEWAYS[rail]
-    
+
     logger.info(f"Selected PASA Rail: {rail.value}")
     logger.info(f"Gateway: {gateway['name']}")
     logger.info(f"Operator: {gateway['operator']}")
     logger.info(f"Real-time: {gateway['is_realtime']}")
-    
+
     crossing_id = str(uuid.uuid4())
     steps = []
     node_desk_state = NodeDeskState(
@@ -485,10 +485,10 @@ def execute_pasa_rail_crossing(
         created_at=datetime.now(timezone.utc),
         status_history=[]
     )
-    
+
     # Step 1: Submit to Node Desk
     logger.info("Step 1: Submitting to Node Desk for verification...")
-    
+
     node_desk_payload = {
         "koreId": kore_id,
         "uetr": uetr,
@@ -500,10 +500,10 @@ def execute_pasa_rail_crossing(
         "beneficiaryAccount": beneficiary_account,
         "beneficiaryName": beneficiary_name
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(node_desk_payload, "pasa-nodedesk")
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -512,7 +512,7 @@ def execute_pasa_rail_crossing(
         "x-lick-variant": "pasa-nodedesk",
         "X-KoreID": kore_id
     }
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/pasa/nodedesk/submit",
@@ -520,7 +520,7 @@ def execute_pasa_rail_crossing(
             headers=headers,
             timeout=60
         )
-        
+
         if response.status_code not in [200, 201, 202]:
             error_msg = f"Node desk submission failed: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -535,7 +535,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_result = response.json()
         node_desk_state.status = NodeDeskStatus.SUBMITTED_PENDING
         node_desk_state.status_history.append({
@@ -544,7 +544,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "reason": "Initial submission to PASA rail"
         })
-        
+
         steps.append({
             "step": 1,
             "name": "NODE_DESK_SUBMISSION",
@@ -552,7 +552,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
         logger.info("  Node desk submission: COMPLETED")
-        
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Node desk submission failed: {str(e)}"
         logger.error(error_msg)
@@ -567,10 +567,10 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 2: Format message for PASA rail
     logger.info("Step 2: Formatting message for PASA rail...")
-    
+
     rail_message = {
         "messageType": "pacs.008.001.08",
         "rail": rail.value,
@@ -578,7 +578,7 @@ def execute_pasa_rail_crossing(
         "message": pacs008_message,
         "callbackUrl": gateway["callback_url"]
     }
-    
+
     steps.append({
         "step": 2,
         "name": "MESSAGE_FORMATTING",
@@ -586,12 +586,12 @@ def execute_pasa_rail_crossing(
         "timestamp": datetime.now(timezone.utc).isoformat()
     })
     logger.info("  Message formatting: COMPLETED")
-    
+
     # Step 3: Sign with LICK authentication
     logger.info("Step 3: Signing with LICK authentication...")
-    
+
     lick_sig_rail, lick_ts_rail = generate_lick_signature(rail_message, "pasa-rail-submission")
-    
+
     steps.append({
         "step": 3,
         "name": "LICK_SIGNING",
@@ -599,10 +599,10 @@ def execute_pasa_rail_crossing(
         "timestamp": datetime.now(timezone.utc).isoformat()
     })
     logger.info("  LICK signing: COMPLETED")
-    
+
     # Step 4: Submit to PASA rail gateway
     logger.info(f"Step 4: Submitting to {gateway['name']}...")
-    
+
     rail_headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -613,7 +613,7 @@ def execute_pasa_rail_crossing(
         "X-PASA-Rail": rail.value,
         "X-Callback-URL": gateway["callback_url"]
     }
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/pasa/rail/submit",
@@ -621,7 +621,7 @@ def execute_pasa_rail_crossing(
             headers=rail_headers,
             timeout=120
         )
-        
+
         if response.status_code not in [200, 201, 202]:
             error_msg = f"PASA rail submission failed: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -636,7 +636,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         rail_result = response.json()
         rail_reference = rail_result.get("railReference")
         if not rail_reference:
@@ -653,9 +653,9 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_state.rail_reference = rail_reference
-        
+
         steps.append({
             "step": 4,
             "name": "RAIL_SUBMISSION",
@@ -664,7 +664,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
         logger.info(f"  Rail submission: COMPLETED (ref: {rail_reference})")
-        
+
     except requests.exceptions.RequestException as e:
         error_msg = f"PASA rail submission failed: {str(e)}"
         logger.error(error_msg)
@@ -679,17 +679,17 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 5: Wait for acknowledgment
     logger.info("Step 5: Waiting for rail acknowledgment...")
-    
+
     try:
         response = requests.get(
             f"{API_BASE_URL}/pasa/rail/status/{kore_id}",
             headers=headers,
             timeout=60
         )
-        
+
         if response.status_code != 200:
             error_msg = f"Failed to get rail status: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -704,7 +704,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         status_result = response.json()
         ack_status = status_result.get("status")
         if ack_status not in ["ACKNOWLEDGED", "RECEIVED", "PROCESSING"]:
@@ -721,7 +721,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_state.status = NodeDeskStatus.RECEIVED_PENDING_VERIFICATION
         node_desk_state.status_history.append({
             "from": "SUBMITTED_PENDING",
@@ -729,7 +729,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "reason": "Rail acknowledgment received"
         })
-        
+
         steps.append({
             "step": 5,
             "name": "RAIL_ACKNOWLEDGMENT",
@@ -737,7 +737,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
         logger.info("  Rail acknowledgment: COMPLETED")
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Failed to get rail status: {str(e)}"
         logger.error(error_msg)
@@ -752,10 +752,10 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 6: Clearing process
     logger.info("Step 6: Processing clearing...")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/pasa/clearing/process",
@@ -763,7 +763,7 @@ def execute_pasa_rail_crossing(
             headers=headers,
             timeout=120
         )
-        
+
         if response.status_code not in [200, 201, 202]:
             error_msg = f"Clearing failed: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -778,7 +778,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         clearing_result = response.json()
         verification_code = clearing_result.get("verificationCode")
         if not verification_code:
@@ -795,7 +795,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_state.status = NodeDeskStatus.VERIFIED
         node_desk_state.verified_at = datetime.now(timezone.utc)
         node_desk_state.verification_code = verification_code
@@ -805,7 +805,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "reason": "Clearing verification complete"
         })
-        
+
         steps.append({
             "step": 6,
             "name": "CLEARING",
@@ -814,7 +814,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
         logger.info(f"  Clearing: COMPLETED (code: {verification_code})")
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Clearing failed: {str(e)}"
         logger.error(error_msg)
@@ -829,10 +829,10 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 7: Settlement
     logger.info("Step 7: Processing settlement...")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/pasa/settlement/execute",
@@ -847,7 +847,7 @@ def execute_pasa_rail_crossing(
             headers=headers,
             timeout=120
         )
-        
+
         if response.status_code not in [200, 201, 202]:
             error_msg = f"Settlement failed: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -862,7 +862,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         settlement_result = response.json()
         settlement_code = settlement_result.get("settlementCode")
         if not settlement_code:
@@ -879,7 +879,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_state.status = NodeDeskStatus.SETTLED
         node_desk_state.settled_at = datetime.now(timezone.utc)
         node_desk_state.status_history.append({
@@ -888,7 +888,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "reason": f"Settlement via {gateway['operator']}"
         })
-        
+
         steps.append({
             "step": 7,
             "name": "SETTLEMENT",
@@ -897,7 +897,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
         logger.info(f"  Settlement: COMPLETED (code: {settlement_code})")
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Settlement failed: {str(e)}"
         logger.error(error_msg)
@@ -912,10 +912,10 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 8: Node desk crossing confirmation
     logger.info("Step 8: Confirming node desk crossing...")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/pasa/nodedesk/confirm",
@@ -929,7 +929,7 @@ def execute_pasa_rail_crossing(
             headers=headers,
             timeout=60
         )
-        
+
         if response.status_code not in [200, 201, 202]:
             error_msg = f"Node desk confirmation failed: HTTP {response.status_code} - {response.text}"
             logger.error(error_msg)
@@ -944,7 +944,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         confirm_result = response.json()
         final_code = confirm_result.get("finalCode")
         if not final_code:
@@ -961,7 +961,7 @@ def execute_pasa_rail_crossing(
                 error_message=error_msg,
                 steps=steps
             )
-        
+
         node_desk_state.status = NodeDeskStatus.FINAL
         node_desk_state.final_confirmed_at = datetime.now(timezone.utc)
         node_desk_state.beneficiary_bank_confirmed = True
@@ -972,7 +972,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "reason": "Node desk crossing confirmed - PASA rails have crossed"
         })
-        
+
         steps.append({
             "step": 8,
             "name": "NODE_DESK_CROSSING",
@@ -984,7 +984,7 @@ def execute_pasa_rail_crossing(
         logger.info(f"  Node desk crossing: COMPLETED (code: {final_code})")
         logger.info("  *** PASA RAILS HAVE CROSSED THE NODE DESK ***")
         logger.info("  *** VISIBILITY STATE CAN NOW PROGRESS TO SPENDABLE ***")
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Node desk confirmation failed: {str(e)}"
         logger.error(error_msg)
@@ -999,13 +999,13 @@ def execute_pasa_rail_crossing(
             error_message=error_msg,
             steps=steps
         )
-    
+
     # Step 9: Broadcast to ULL hub nodes
     logger.info("Step 9: Broadcasting to ULL hub nodes...")
-    
+
     hub_nodes = ["SA_PASA", "SA_INVESTEC", "APAC_HSBC", "US_FEDWIRE", "UK_CHAPS", "EU_SEPA"]
     hub_broadcast_count = 0
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/ull/broadcast",
@@ -1022,11 +1022,11 @@ def execute_pasa_rail_crossing(
             headers=headers,
             timeout=60
         )
-        
+
         if response.status_code in [200, 201, 202]:
             broadcast_result = response.json()
             hub_broadcast_count = broadcast_result.get("successfulBroadcasts", len(hub_nodes))
-            
+
             steps.append({
                 "step": 9,
                 "name": "HUB_NODE_BROADCAST",
@@ -1046,7 +1046,7 @@ def execute_pasa_rail_crossing(
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "warning": f"HTTP {response.status_code}"
             })
-            
+
     except requests.exceptions.RequestException as e:
         # Hub broadcast failure is not fatal for the payment
         logger.warning(f"Hub broadcast failed: {str(e)} - continuing anyway")
@@ -1058,7 +1058,7 @@ def execute_pasa_rail_crossing(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "warning": str(e)
         })
-    
+
     logger.info("=" * 80)
     logger.info("PASA RAIL CROSSING COMPLETED SUCCESSFULLY")
     logger.info(f"  Crossing ID: {crossing_id}")
@@ -1067,7 +1067,7 @@ def execute_pasa_rail_crossing(
     logger.info(f"  Rail Reference: {node_desk_state.rail_reference}")
     logger.info(f"  Hub Nodes Broadcast: {hub_broadcast_count}")
     logger.info("=" * 80)
-    
+
     return PasaRailCrossingResult(
         success=True,
         crossing_id=crossing_id,
@@ -1098,7 +1098,7 @@ def generate_pacs008_message(
     Generate ISO 20022 pacs.008 Credit Transfer Message
     """
     now = datetime.now(timezone.utc)
-    
+
     pacs008 = {
         "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
         "FIToFICstmrCdtTrf": {
@@ -1210,7 +1210,7 @@ def generate_pacs008_message(
             }
         }
     }
-    
+
     return pacs008
 
 # =============================================================================
@@ -1221,13 +1221,13 @@ def execute_omnifinal_state_orchestration(kore_id: str, uetr: str, payment_numbe
     """
     Execute OmniFinalStateOrchestration 6-phase workflow
     Phases: ENHANCE -> ORCHESTRATE -> INTEGRATE -> CROSS_INTEGRATE -> VALIDATE -> MONITOR
-    
+
     NO FALLBACKS - API must succeed or payment fails
     """
     logger.info("=" * 80)
     logger.info(f"EXECUTING OMNIFINAL STATE ORCHESTRATION - PAYMENT {payment_number}")
     logger.info("=" * 80)
-    
+
     omnifinal_payload = {
         "koreId": kore_id,
         "uetr": uetr,
@@ -1247,10 +1247,10 @@ def execute_omnifinal_state_orchestration(kore_id: str, uetr: str, payment_numbe
         "mxEnabled": True,
         "universalSettlement": True
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(omnifinal_payload, "omega-celestial-sovereign-quantum")
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -1259,20 +1259,20 @@ def execute_omnifinal_state_orchestration(kore_id: str, uetr: str, payment_numbe
         "x-lick-variant": "omnifinal-state",
         "X-KoreID": kore_id
     }
-    
+
     url = f"{API_BASE_URL}/orchestration/omnifinal-state"
-    
+
     try:
         logger.info("Sending OmniFinal State request to production API...")
         response = requests.post(url, json=omnifinal_payload, headers=headers, timeout=120)
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("OmniFinal State executed successfully via API")
-            
+
             for phase in OMNIFINAL_PHASES:
                 logger.info(f"  Phase {phase}: COMPLETED")
-            
+
             return {
                 "success": True,
                 "state": result.get("finalState", "OMNIFINAL_STATE_ACHIEVED"),
@@ -1288,7 +1288,7 @@ def execute_omnifinal_state_orchestration(kore_id: str, uetr: str, payment_numbe
                 "phases_completed": [],
                 "error": error_msg
             }
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"OmniFinal State API request failed: {str(e)}"
         logger.error(error_msg)
@@ -1312,13 +1312,13 @@ def execute_mx_message_dispatch(
 ) -> Dict[str, Any]:
     """
     Dispatch MX (ISO 20022) pacs.008 message
-    
+
     NO FALLBACKS - API must succeed or payment fails
     """
     logger.info("=" * 80)
     logger.info("DISPATCHING MX MESSAGE (pacs.008)")
     logger.info("=" * 80)
-    
+
     mx_dispatch_payload = {
         "messageId": mx_message_id,
         "messageType": "pacs.008.001.08",
@@ -1330,10 +1330,10 @@ def execute_mx_message_dispatch(
         "clearingSystem": "SAMOS",
         "priority": "HIGH"
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(mx_dispatch_payload, "mx-universal")
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -1343,13 +1343,13 @@ def execute_mx_message_dispatch(
         "X-KoreID": kore_id,
         "X-MX-Message-Id": mx_message_id
     }
-    
+
     url = f"{API_BASE_URL}/mx/dispatch"
-    
+
     try:
         logger.info(f"Dispatching MX message {mx_message_id}...")
         response = requests.post(url, json=mx_dispatch_payload, headers=headers, timeout=60)
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("MX message dispatched successfully")
@@ -1366,7 +1366,7 @@ def execute_mx_message_dispatch(
                 "status": "FAILED",
                 "error": error_msg
             }
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"MX dispatch API request failed: {str(e)}"
         logger.error(error_msg)
@@ -1392,14 +1392,14 @@ def execute_universal_settlement(
 ) -> Dict[str, Any]:
     """
     Execute Universal Settlement T+0
-    
+
     CRITICAL: Settlement can only proceed if PASA rail crossing was successful
     NO FALLBACKS - API must succeed or payment fails
     """
     logger.info("=" * 80)
     logger.info("EXECUTING UNIVERSAL SETTLEMENT T+0")
     logger.info("=" * 80)
-    
+
     # Verify PASA rail crossing was successful
     if not pasa_rail_result.success:
         error_msg = "Cannot execute settlement - PASA rail crossing failed"
@@ -1409,7 +1409,7 @@ def execute_universal_settlement(
             "status": "FAILED",
             "error": error_msg
         }
-    
+
     if pasa_rail_result.node_desk_status.value < NodeDeskStatus.SETTLED.value:
         error_msg = f"Cannot execute settlement - Node desk status is {pasa_rail_result.node_desk_status.name}, requires SETTLED"
         logger.error(error_msg)
@@ -1418,10 +1418,10 @@ def execute_universal_settlement(
             "status": "FAILED",
             "error": error_msg
         }
-    
+
     logger.info(f"PASA rail crossing verified: {pasa_rail_result.status.value}")
     logger.info(f"Node desk status: {pasa_rail_result.node_desk_status.name}")
-    
+
     settlement_payload = {
         "transactionId": transaction_id,
         "koreId": kore_id,
@@ -1484,10 +1484,10 @@ def execute_universal_settlement(
             "chargeBearer": "OUR"
         }
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(settlement_payload, "universal-settlement")
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -1499,13 +1499,13 @@ def execute_universal_settlement(
         "x-lick-sig": lick_sig,
         "x-lick-variant": "omega-celestial-sovereign-quantum"
     }
-    
+
     url = f"{API_BASE_URL}/transfer/universal-settlement"
-    
+
     try:
         logger.info("Sending Universal Settlement request...")
         response = requests.post(url, json=settlement_payload, headers=headers, timeout=120)
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Universal Settlement executed successfully")
@@ -1522,7 +1522,7 @@ def execute_universal_settlement(
                 "status": "FAILED",
                 "error": error_msg
             }
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Universal Settlement API request failed: {str(e)}"
         logger.error(error_msg)
@@ -1544,18 +1544,18 @@ def execute_post_settlement_monitoring(
 ) -> Dict[str, Any]:
     """
     Execute post-settlement monitoring with LICK and UV variants
-    
+
     CRITICAL: Visibility state can ONLY progress to SPENDABLE if:
     - PASA rail crossing was successful
     - Node desk status is FINAL
     - Beneficiary bank has confirmed posting
-    
+
     NO FALLBACKS - API must succeed or payment fails
     """
     logger.info("=" * 80)
     logger.info("EXECUTING POST-SETTLEMENT MONITORING")
     logger.info("=" * 80)
-    
+
     # Verify PASA rail crossing requirements for visibility progression
     if not pasa_rail_result.success:
         error_msg = "Cannot progress visibility - PASA rail crossing failed"
@@ -1566,7 +1566,7 @@ def execute_post_settlement_monitoring(
             "visibility_state": "PENDING",
             "error": error_msg
         }
-    
+
     # Determine visibility state based on PASA rail crossing
     # SPENDABLE only if node desk status is FINAL
     if pasa_rail_result.node_desk_status == NodeDeskStatus.FINAL:
@@ -1581,11 +1581,11 @@ def execute_post_settlement_monitoring(
     else:
         visibility_state = VisibilityState.VISIBLE.value
         logger.info(f"Node desk status is {pasa_rail_result.node_desk_status.name} - visibility limited to VISIBLE")
-    
+
     logger.info(f"Node desk status: {pasa_rail_result.node_desk_status.name}")
     logger.info(f"Node desk crossed at: {pasa_rail_result.node_desk_crossed_at}")
     logger.info(f"Visibility state: {visibility_state}")
-    
+
     # Apply all LICK signatures
     lick_signatures = {}
     logger.info(f"Applying {len(LICK_VARIANTS)} LICK signatures...")
@@ -1593,7 +1593,7 @@ def execute_post_settlement_monitoring(
         sig, ts = generate_lick_signature({"koreId": kore_id, "uetr": uetr}, variant)
         lick_signatures[variant] = sig
     logger.info(f"  Applied {len(lick_signatures)} LICK signatures")
-    
+
     # Apply all UV broadcasts
     uv_broadcasts = {}
     logger.info(f"Applying {len(UV_VARIANTS)} UV broadcasts...")
@@ -1601,11 +1601,11 @@ def execute_post_settlement_monitoring(
         broadcast_hash = hashlib.sha256(f"{kore_id}|{uetr}|{variant}".encode()).hexdigest()
         uv_broadcasts[variant] = broadcast_hash
     logger.info(f"  Applied {len(uv_broadcasts)} UV broadcasts")
-    
+
     # Generate ULL anchor hash
     ull_data = f"{kore_id}|{uetr}|{PAYMENT_AMOUNT}|{PAYMENT_CURRENCY}|{datetime.now(timezone.utc).isoformat()}"
     ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
-    
+
     monitoring_payload = {
         "transactionId": transaction_id,
         "koreId": kore_id,
@@ -1638,10 +1638,10 @@ def execute_post_settlement_monitoring(
         "uvBroadcastsApplied": len(uv_broadcasts),
         "ullAnchorHash": ull_anchor_hash
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(monitoring_payload, "omega-celestial-sovereign-quantum")
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -1650,13 +1650,13 @@ def execute_post_settlement_monitoring(
         "x-lick-variant": "omega-celestial-sovereign-quantum",
         "X-KoreID": kore_id
     }
-    
+
     url = f"{API_BASE_URL}/monitoring/post-settlement"
-    
+
     try:
         logger.info("Sending post-settlement monitoring request...")
         response = requests.post(url, json=monitoring_payload, headers=headers, timeout=60)
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             return {
@@ -1681,7 +1681,7 @@ def execute_post_settlement_monitoring(
                 "visibility_state": "PENDING",
                 "error": error_msg
             }
-            
+
     except requests.exceptions.RequestException as e:
         error_msg = f"Post-settlement monitoring API request failed: {str(e)}"
         logger.error(error_msg)
@@ -1700,19 +1700,19 @@ def generate_release_codes(transaction_id: str, kore_id: str) -> Dict[str, str]:
     """Generate all release codes for comprehensive documentation"""
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y%m%d")
-    
+
     cert_data = f"{transaction_id}|{kore_id}|{now.isoformat()}"
     certificate_hash = hashlib.sha256(cert_data.encode()).hexdigest()
-    
+
     settlement_txn_id = f"KESF-{date_str}-{str(uuid.uuid4())[:8]}"
     release_id = f"REL-{now.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
     compliance_cert = f"CC-{date_str}-{str(uuid.uuid4())}"
     primary_pid = f"PID-P-{str(uuid.uuid4())[:12].upper()}"
     secondary_pid = f"PID-S-{str(uuid.uuid4())[:12].upper()}"
-    
+
     verify_data = f"{certificate_hash}|{settlement_txn_id}|{release_id}|{compliance_cert}"
     verification_hash = hashlib.sha256(verify_data.encode()).hexdigest()
-    
+
     return {
         "certificate_hash": certificate_hash,
         "settlement_transaction_id": settlement_txn_id,
@@ -1732,12 +1732,12 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     Generate comprehensive sender-branded Final Pack PDF
     """
     logger.info(f"Generating Final Pack PDF for {result.transaction_id}...")
-    
+
     os.makedirs(out_dir, exist_ok=True)
-    
+
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_path = os.path.join(out_dir, f"FINAL_PACK_{result.transaction_id}_{timestamp}.pdf")
-    
+
     doc = SimpleDocTemplate(
         pdf_path,
         pagesize=A4,
@@ -1746,9 +1746,9 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         topMargin=20*mm,
         bottomMargin=20*mm
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # Capitec branded styles
     title_style = ParagraphStyle(
         'CapitecTitle',
@@ -1758,7 +1758,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         alignment=TA_CENTER,
         spaceAfter=12
     )
-    
+
     subtitle_style = ParagraphStyle(
         'CapitecSubtitle',
         parent=styles['Normal'],
@@ -1767,7 +1767,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         alignment=TA_CENTER,
         spaceAfter=20
     )
-    
+
     section_style = ParagraphStyle(
         'SectionHeader',
         parent=styles['Heading2'],
@@ -1776,28 +1776,28 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         spaceBefore=15,
         spaceAfter=8
     )
-    
+
     normal_style = ParagraphStyle(
         'NormalText',
         parent=styles['Normal'],
         fontSize=9,
         leading=12
     )
-    
+
     story = []
-    
+
     # Cover Page - Sender Branded
     story.append(Paragraph("CAPITEC BANK", title_style))
     story.append(Paragraph("Processed via Kore Collective (Pty) Ltd | Registration No: 2020/118214/07", subtitle_style))
     story.append(Spacer(1, 10))
     story.append(Paragraph("PAYMENT CONFIRMATION - FINAL PACK", title_style))
     story.append(Spacer(1, 20))
-    
+
     # Transaction Summary
     story.append(Paragraph("TRANSACTION SUMMARY", section_style))
-    
+
     release_codes = generate_release_codes(result.transaction_id, result.kore_id)
-    
+
     summary_data = [
         ["Transaction ID:", result.transaction_id],
         ["KoreID:", result.kore_id],
@@ -1817,7 +1817,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "NO"],
         ["Node Desk Status:", result.node_desk_status],
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[150, 300])
     summary_table.setStyle(TableStyle([
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
@@ -1831,7 +1831,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(summary_table)
     story.append(Spacer(1, 15))
-    
+
     # Source Account Details
     story.append(Paragraph("SOURCE ACCOUNT (DEBIT)", section_style))
     source_data = [
@@ -1852,7 +1852,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(source_table)
     story.append(Spacer(1, 15))
-    
+
     # Beneficiary Details
     story.append(Paragraph("BENEFICIARY ACCOUNT (CREDIT)", section_style))
     beneficiary_data = [
@@ -1874,7 +1874,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(beneficiary_table)
     story.append(Spacer(1, 15))
-    
+
     # PASA Rails Section
     story.append(Paragraph("PASA RAILS VERIFICATION", section_style))
     pasa_data = [
@@ -1894,7 +1894,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(pasa_table)
     story.append(Spacer(1, 15))
-    
+
     # Release Codes
     story.append(Paragraph("RELEASE CODES & CERTIFICATES", section_style))
     release_data = [
@@ -1916,21 +1916,21 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(release_table)
     story.append(Spacer(1, 15))
-    
+
     # OmniFinal State Phases
     story.append(Paragraph("OMNIFINAL STATE ORCHESTRATION", section_style))
     phases_text = " -> ".join(result.phases_completed) if result.phases_completed else "N/A"
     story.append(Paragraph(f"Phases: {phases_text}", normal_style))
     story.append(Paragraph(f"Final State: {result.omnifinal_state}", normal_style))
     story.append(Spacer(1, 15))
-    
+
     # LICK & UV Signatures
     story.append(Paragraph("LICK & UV AUTHENTICATION", section_style))
     story.append(Paragraph(f"LICK Signatures Applied: {result.lick_signatures_applied}", normal_style))
     story.append(Paragraph(f"UV Broadcasts Applied: {result.uv_broadcasts_applied}", normal_style))
     story.append(Paragraph(f"ULL Anchor Hash: {result.ull_anchor_hash[:48]}...", normal_style))
     story.append(Spacer(1, 15))
-    
+
     # Compliance Section
     story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
     compliance_data = [
@@ -1952,7 +1952,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     ]))
     story.append(compliance_table)
     story.append(Spacer(1, 20))
-    
+
     # Digital Notarization
     story.append(Paragraph("DIGITAL NOTARIZATION", section_style))
     now = datetime.now(timezone.utc)
@@ -1973,7 +1973,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
     ]))
     story.append(notarization_table)
-    
+
     # Footer
     story.append(Spacer(1, 30))
     footer_style = ParagraphStyle(
@@ -1989,10 +1989,10 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
         f"Capitec Bank via Kore Collective (Pty) Ltd",
         footer_style
     ))
-    
+
     doc.build(story)
     logger.info(f"Final Pack PDF generated: {pdf_path}")
-    
+
     return pdf_path
 
 # =============================================================================
@@ -2002,7 +2002,7 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
 def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     """
     Execute a single R30,000 ZAR payment with OmniFinalStateOrchestration, MX, and Universal Settlement
-    
+
     CRITICAL: This function implements proper PASA rails logic:
     - Visibility state only changes to SPENDABLE after PASA rail crossing is verified
     - No simulations, placeholders, or hardcoded fallbacks
@@ -2016,9 +2016,9 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     logger.info(f"Amount: ZAR {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"Settlement: {SETTLEMENT_TYPE}")
     logger.info("=" * 100)
-    
+
     errors = []
-    
+
     # Generate transaction identifiers
     kore_id = generate_kore_id()
     uetr = str(uuid.uuid4())
@@ -2027,28 +2027,28 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     mx_message_id = generate_mx_message_id()
     pacs008_id = generate_pacs008_id()
     transaction_id = f"TXN-OMNIFINAL-MX-{payment_number}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    
+
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
     logger.info(f"MX Message ID: {mx_message_id}")
     logger.info(f"PACS.008 ID: {pacs008_id}")
     logger.info(f"EFT Reference: {eft_reference}")
     logger.info(f"SARB Reference: {sarb_reference}")
-    
+
     # Check if this is a South African domestic payment
     is_sa_payment = is_south_african_payment(SOURCE_TREASURY["country"], BENEFICIARY["country"])
     logger.info(f"South African Domestic Payment: {is_sa_payment}")
-    
+
     # Step 1: Execute OmniFinal State Orchestration
     omnifinal_result = execute_omnifinal_state_orchestration(kore_id, uetr, payment_number)
     if not omnifinal_result.get("success", False):
         errors.append(f"OmniFinal orchestration failed: {omnifinal_result.get('error', 'Unknown error')}")
     omnifinal_state = omnifinal_result.get("state", "FAILED")
     phases_completed = omnifinal_result.get("phases_completed", [])
-    
+
     # Step 2: Generate pacs.008 message
     pacs008_message = generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id, PAYMENT_AMOUNT, PAYMENT_CURRENCY)
-    
+
     # Step 3: Execute PASA rail crossing (for South African payments)
     pasa_rail_result = None
     if is_sa_payment:
@@ -2064,7 +2064,7 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
             beneficiary_name=BENEFICIARY["name"],
             pacs008_message=pacs008_message
         )
-        
+
         if not pasa_rail_result.success:
             errors.append(f"PASA rail crossing failed: {pasa_rail_result.error_message}")
     else:
@@ -2079,13 +2079,13 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
             node_desk_status=NodeDeskStatus.FINAL,
             node_desk_crossed_at=datetime.now(timezone.utc)
         )
-    
+
     # Step 4: Dispatch MX (pacs.008) message
     mx_result = execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs008_message)
     if not mx_result.get("success", False):
         errors.append(f"MX dispatch failed: {mx_result.get('error', 'Unknown error')}")
     mx_status = mx_result.get("status", "FAILED")
-    
+
     # Step 5: Execute Universal Settlement T+0
     settlement_result = execute_universal_settlement(
         kore_id, uetr, transaction_id, eft_reference, sarb_reference, mx_message_id, pacs008_id, pasa_rail_result
@@ -2094,7 +2094,7 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
         errors.append(f"Universal settlement failed: {settlement_result.get('error', 'Unknown error')}")
     universal_settlement_status = settlement_result.get("status", "FAILED")
     settlement_time = settlement_result.get("settlement_time", datetime.now(timezone.utc).isoformat())
-    
+
     # Step 6: Execute Post-Settlement Monitoring
     monitoring_result = execute_post_settlement_monitoring(kore_id, uetr, transaction_id, pasa_rail_result)
     if not monitoring_result.get("success", False):
@@ -2104,14 +2104,14 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     lick_signatures_applied = monitoring_result.get("lick_signatures_applied", 0)
     uv_broadcasts_applied = monitoring_result.get("uv_broadcasts_applied", 0)
     ull_anchor_hash = monitoring_result.get("ull_anchor_hash", "")
-    
+
     # Determine overall success
     overall_success = len(errors) == 0
     overall_status = "SETTLED" if overall_success else "FAILED"
-    
+
     # Step 7: Generate Final Pack PDF
     out_dir = "/tmp/omnifinal_mx_universal_payments"
-    
+
     result = OmniFinalMXPaymentResult(
         success=overall_success,
         payment_number=payment_number,
@@ -2140,10 +2140,10 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
         final_pack_path="",
         errors=errors
     )
-    
+
     final_pack_path = generate_final_pack_pdf(result, out_dir)
     result.final_pack_path = final_pack_path
-    
+
     # Generate KIP pack
     try:
         ctx = PaymentContext(
@@ -2163,19 +2163,19 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
             beneficiary_country=BENEFICIARY["country"],
             bank_style="capitec"
         )
-        
+
         kip_result = build_kip_pack(ctx, out_dir, layout="full")
         logger.info(f"KIP pack generated: {kip_result.get('pdf', '')}")
     except Exception as e:
         logger.warning(f"KIP pack generation failed: {e}")
         errors.append(f"KIP generation error: {str(e)}")
-    
+
     # Save transaction record
     record_path = os.path.join(out_dir, f"{transaction_id}_record.json")
     with open(record_path, 'w') as f:
         json.dump(asdict(result), f, indent=2, default=str)
     logger.info(f"Transaction record saved: {record_path}")
-    
+
     logger.info("=" * 100)
     if overall_success:
         logger.info(f"PAYMENT {payment_number} COMPLETED SUCCESSFULLY")
@@ -2198,7 +2198,7 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     logger.info(f"  UV Broadcasts: {uv_broadcasts_applied}")
     logger.info(f"  Final Pack: {final_pack_path}")
     logger.info("=" * 100)
-    
+
     return result
 
 # =============================================================================
@@ -2209,7 +2209,7 @@ def main():
     """
     Main execution - Execute two R30,000 ZAR payments with OmniFinalStateOrchestration,
     MX messaging, and Universal Settlement with post-settlement monitoring
-    
+
     CRITICAL: This script implements proper PASA rails logic:
     - Visibility state only changes to SPENDABLE after PASA rail crossing is verified
     - No simulations, placeholders, or hardcoded fallbacks
@@ -2224,34 +2224,34 @@ def main():
     logger.info(f"Settlement: {SETTLEMENT_TYPE}")
     logger.info(f"Features: OmniFinalStateOrchestration + MX (pacs.008) + Universal Settlement + PASA Rails + Post-Settlement Monitoring")
     logger.info("=" * 120)
-    
+
     results = []
-    
+
     # Execute Payment 1
     logger.info("\n" + "=" * 60)
     logger.info("PAYMENT 1 OF 2")
     logger.info("=" * 60)
     result1 = execute_payment(1)
     results.append(result1)
-    
+
     # Small delay between payments
     time.sleep(1)
-    
+
     # Execute Payment 2
     logger.info("\n" + "=" * 60)
     logger.info("PAYMENT 2 OF 2")
     logger.info("=" * 60)
     result2 = execute_payment(2)
     results.append(result2)
-    
+
     # Summary
     logger.info("\n" + "=" * 120)
     logger.info("EXECUTION SUMMARY")
     logger.info("=" * 120)
-    
+
     total_amount = sum(r.amount for r in results)
     successful_payments = sum(1 for r in results if r.success)
-    
+
     for r in results:
         logger.info(f"\nPayment {r.payment_number}:")
         logger.info(f"  Transaction ID: {r.transaction_id}")
@@ -2270,13 +2270,13 @@ def main():
         logger.info(f"  Final Pack: {r.final_pack_path}")
         if r.errors:
             logger.info(f"  Errors: {r.errors}")
-    
+
     logger.info(f"\nTotal Amount: ZAR {total_amount:,.2f}")
     logger.info(f"Payments Executed: {len(results)}")
     logger.info(f"Successful Payments: {successful_payments}")
     logger.info(f"All Payments Successful: {all(r.success for r in results)}")
     logger.info("=" * 120)
-    
+
     # Print final pack paths
     print("\n" + "=" * 80)
     print("FINAL PACK PDFs:")
@@ -2284,7 +2284,7 @@ def main():
     for r in results:
         print(f"Payment {r.payment_number}: {r.final_pack_path}")
     print("=" * 80)
-    
+
     return results
 
 if __name__ == "__main__":

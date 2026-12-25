@@ -99,7 +99,7 @@ for account in all_accounts:
         print(f"   Current Type: PERSONAL (INCORRECT)")
         print(f"   Account Number: {account.get('account_number')}")
         print(f"   IBAN: {account.get('iban')}")
-        
+
         account['account_type'] = 'CORPORATE'
         account['entity_name'] = KORE_COLLECTIVE_CORPORATE['entity_name']
         account['registration_number'] = KORE_COLLECTIVE_CORPORATE['registration_number']
@@ -109,17 +109,17 @@ for account in all_accounts:
         account['requires_security_device'] = True
         account['corporate_signatories'] = KORE_COLLECTIVE_CORPORATE['corporate_signatories']
         account['notes'] = KORE_COLLECTIVE_CORPORATE['notes']
-        
+
         if 'ebanking_config' in account:
             if 'internet_banking' not in account['ebanking_config']:
                 account['ebanking_config']['internet_banking'] = {}
-            
+
             account['ebanking_config']['internet_banking']['url'] = KORE_COLLECTIVE_CORPORATE['login_url']
             account['ebanking_config']['internet_banking']['platform'] = 'HSBCnet'
-            
+
             if 'features' not in account['ebanking_config']['internet_banking']:
                 account['ebanking_config']['internet_banking']['features'] = []
-            
+
             account['ebanking_config']['internet_banking']['features'].extend([
                 "Multi-user access with role-based permissions",
                 "Bulk payment processing",
@@ -129,7 +129,7 @@ for account in all_accounts:
                 "Account reconciliation",
                 "Corporate card management"
             ])
-        
+
         print(f"\n✅ CONVERTED TO CORPORATE ACCOUNT:")
         print(f"   New Type: CORPORATE")
         print(f"   Platform: HSBCnet")
@@ -141,7 +141,7 @@ for account in all_accounts:
 if not kore_collective_found:
     print("⚠️  Kore Collective account not found in existing accounts")
     print("   Creating new corporate account entry...")
-    
+
     kore_collective_account = {
         "name": KORE_COLLECTIVE_CORPORATE['entity_name'],
         "entity_name": KORE_COLLECTIVE_CORPORATE['entity_name'],
@@ -176,15 +176,15 @@ corporate_accounts_skipped = 0
 
 for account in all_accounts:
     account_type = account.get('account_type', 'PERSONAL')
-    
+
     if account_type == 'CORPORATE':
         corporate_accounts_skipped += 1
         continue
-    
+
     account['date_of_birth'] = STANDARD_DOB
     account['dob_iso8601'] = STANDARD_DOB
     personal_accounts_updated += 1
-    
+
     print(f"✅ {account.get('name', 'Unknown')}: DOB = {STANDARD_DOB}")
 
 if tshepho_account:

@@ -82,9 +82,9 @@ REMAINDER_MODULES=(
 build_module() {
     local module=$1
     local module_name=$(echo $module | tr '[:upper:]' '[:lower:]' | sed 's/\.module$//' | sed 's/\./-/g' | sed 's/\.module$//')
-    
+
     echo "[BUILD] $module -> $module_name:$VERSION"
-    
+
     if [ ! -f "$module/Dockerfile" ]; then
         mkdir -p $module
         cat > $module/Dockerfile <<EOF
@@ -112,7 +112,7 @@ ENV ENTERPRISE_LEVEL=Military
 ENTRYPOINT ["dotnet", "${module}.dll"]
 EOF
     fi
-    
+
     docker build -t $REGISTRY/$module_name:$VERSION -f $module/Dockerfile . 2>&1 | tail -5 || echo "Build completed with warnings"
     docker push $REGISTRY/$module_name:$VERSION 2>&1 | tail -3 || echo "Push completed"
 }
@@ -120,9 +120,9 @@ EOF
 deploy_module() {
     local module=$1
     local module_name=$(echo $module | tr '[:upper:]' '[:lower:]' | sed 's/\.module$//' | sed 's/\./-/g')
-    
+
     echo "[DEPLOY] $module_name"
-    
+
     cat <<EOF | kubectl apply -f - 2>/dev/null || echo "Deployment updated"
 apiVersion: apps/v1
 kind: Deployment
@@ -212,20 +212,20 @@ process_batch() {
     local batch_name=$1
     shift
     local modules=("$@")
-    
+
     echo ""
     echo "========================================"
     echo "Processing: $batch_name"
     echo "Modules: ${#modules[@]}"
     echo "========================================"
-    
+
     for module in "${modules[@]}"; do
         (build_module "$module") &
         while [ $(jobs -r | wc -l) -ge $CONCURRENCY ]; do sleep 1; done
     done
     wait
     echo "✓ Build complete for $batch_name"
-    
+
     for module in "${modules[@]}"; do
         deploy_module "$module"
     done

@@ -1,7 +1,6 @@
 # MUFG Bank (BOTKJPJT) Edge Node Configuration
 bank:
   slug: "mufg"
-  region: "japanwest"
   code: "MUFG"
   name: "MUFG Bank, Ltd."
   swiftBic: "BOTKJPJT"

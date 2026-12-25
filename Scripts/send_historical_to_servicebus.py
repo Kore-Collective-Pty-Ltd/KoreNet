@@ -34,10 +34,10 @@ print()
 
 try:
     from azure.servicebus import ServiceBusClient, ServiceBusMessage
-    
+
     # Create Service Bus client
     servicebus_client = ServiceBusClient.from_connection_string(connection_string)
-    
+
     # Send to settlements queue
     print("Sending to settlements queue...")
     with servicebus_client.get_queue_sender("settlements") as sender:
@@ -53,7 +53,7 @@ try:
         }))
         sender.send_messages(message)
         print("  - Migration summary sent")
-        
+
         # Send individual transaction summaries (batch)
         batch = []
         for txn in summary.get('transactions', [])[:10]:
@@ -71,7 +71,7 @@ try:
         if batch:
             sender.send_messages(batch)
             print(f"  - {len(batch)} transaction messages sent")
-    
+
     # Send to transactions queue
     print("Sending to transactions queue...")
     with servicebus_client.get_queue_sender("transactions") as sender:
@@ -84,7 +84,7 @@ try:
         }))
         sender.send_messages(message)
         print("  - Batch summary sent")
-    
+
     # Send to audit queue
     print("Sending to audit queue...")
     with servicebus_client.get_queue_sender("audit") as sender:
@@ -99,11 +99,11 @@ try:
         }))
         sender.send_messages(message)
         print("  - Audit message sent")
-    
+
     servicebus_client.close()
     print()
     print("All messages sent successfully!")
-    
+
 except ImportError:
     print("azure-servicebus not installed, using REST API fallback")
 except Exception as e:

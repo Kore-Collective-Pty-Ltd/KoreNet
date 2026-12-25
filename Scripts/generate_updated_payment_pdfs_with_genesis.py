@@ -321,7 +321,7 @@ def build_mt103_message(payment: Dict) -> str:
     """Build MT103 SWIFT message"""
     timestamp = datetime.now(timezone.utc)
     value_date = timestamp.strftime("%y%m%d")
-    
+
     mt103 = f"""{{1:F01{payment['source_swift'][:8]}0000000000}}
 {{2:O103{timestamp.strftime('%H%M')}{value_date}{payment['beneficiary_swift'][:8]}0000000000{value_date}{timestamp.strftime('%H%M')}N}}
 {{3:{{108:{payment['uetr'].replace('-', '').upper()[:16]}}}}}
@@ -349,7 +349,7 @@ def build_pacs008_message(payment: Dict) -> str:
     """Build PACS.008 ISO 20022 message"""
     timestamp = datetime.now(timezone.utc)
     msg_id = f"PAY-{timestamp.strftime('%Y%m%d')}-{payment['trn'][-4:]}"
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -408,7 +408,7 @@ def build_pacs008_message(payment: Dict) -> str:
 def build_trace_analysis(payment: Dict, level: int, trace_type: str) -> Dict:
     """Build trace analysis for payment"""
     timestamp = datetime.now(timezone.utc)
-    
+
     trace = {
         "trace_type": trace_type,
         "level": level,
@@ -456,42 +456,42 @@ def build_trace_analysis(payment: Dict, level: int, trace_type: str) -> Dict:
             "kyc_verification": "VERIFIED"
         }
     }
-    
+
     if level >= 3:
         trace["deep_downstream"] = {
             "correspondent_banks": [payment['source_swift'], "KORENETVXXX", payment['beneficiary_swift']],
             "settlement_chain": "VERIFIED",
             "fund_location": f"{payment['beneficiary_bank']} - Beneficiary Account"
         }
-    
+
     if level >= 4:
         trace["hummingbird_analysis"] = {
             "behavioral_score": 98.5,
             "anomaly_detection": "NONE",
             "pattern_match": "STANDARD_TREASURY_TRANSFER"
         }
-    
+
     if level >= 5:
         trace["sniffsniff_analysis"] = {
             "ledger_integrity": "VERIFIED",
             "hash_chain": hashlib.sha256(f"{payment['uetr']}{payment['trn']}".encode()).hexdigest(),
             "blockchain_anchor": hashlib.sha256(f"KORECHAIN-{payment['uetr']}".encode()).hexdigest()
         }
-    
+
     return trace
 
 def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
     """Run Genesis Orchestrator for a single payment"""
     print(f"  [GENESIS] Running orchestrator for {payment['name']}...")
-    
+
     execution_id = f"GENESIS-{payment['trn']}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    
+
     # Generate LICK signatures for all variants
     lick_signatures = {}
     for variant in ALL_LICK_VARIANTS:
         lick_payload = f"{variant}|{payment['uetr']}|{payment['trn']}|{datetime.now(timezone.utc).isoformat()}"
         lick_signatures[variant] = generate_lick_signature(lick_payload, f"genesis-{variant}")["signature"][:32] + "..."
-    
+
     # Execute 7-step workflow
     steps = {
         "ENHANCE": {"status": "COMPLETED", "services_enhanced": 140, "duration_ms": 250},
@@ -502,7 +502,7 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
         "MONITOR": {"status": "COMPLETED", "korepulse_active": True, "duration_ms": 60},
         "DEPLOY": {"status": "COMPLETED", "notarization": "FOUR_SIGNATORY", "duration_ms": 150}
     }
-    
+
     # Execute SWIFT UETR tracking
     swift_tracking = {
         "uetr": payment['uetr'],
@@ -511,14 +511,14 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
         "gpi_status": "ACSC",
         "tracking_active": True
     }
-    
+
     # Execute ULL broadcast
     ull_broadcast = {
         "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault"],
         "all_acknowledged": True,
         "broadcast_hash": hashlib.sha256(f"ULL-{payment['uetr']}".encode()).hexdigest()[:32]
     }
-    
+
     # Execute escrow settlement
     escrow_settlement = {
         "escrow_id": f"ESC-{payment['trn']}-{uuid.uuid4().hex[:8].upper()}",
@@ -527,7 +527,7 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
         "multisig_complete": True,
         "signers": FOUR_SIGNATORIES
     }
-    
+
     result = {
         "execution_id": execution_id,
         "payment_trn": payment['trn'],
@@ -545,7 +545,7 @@ def run_genesis_orchestrator_for_payment(payment: Dict) -> Dict:
             "notarization_hash": hashlib.sha256("|".join(FOUR_SIGNATORIES).encode()).hexdigest()
         }
     }
-    
+
     print(f"  [GENESIS] Completed for {payment['name']} - Execution ID: {execution_id}")
     return result
 
@@ -554,7 +554,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     timestamp = datetime.now(timezone.utc)
     safe_name = payment['name'].replace(' ', '_').replace('/', '_')
     pdf_path = os.path.join(OUTPUT_DIR, f"{safe_name}_KIP_Pack_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
-    
+
     doc = SimpleDocTemplate(
         pdf_path,
         pagesize=A4,
@@ -563,15 +563,15 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
         topMargin=20*mm,
         bottomMargin=20*mm
     )
-    
+
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle('Title', parent=styles['Heading1'], alignment=1, spaceAfter=12, fontSize=16)
     heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], spaceAfter=6, fontSize=12)
     body_style = ParagraphStyle('Body', parent=styles['Normal'], fontSize=9, leading=11)
     small_style = ParagraphStyle('Small', parent=styles['Normal'], fontSize=8, textColor=colors.darkgrey)
-    
+
     elements = []
-    
+
     # Header
     elements.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
     elements.append(Paragraph("Registration: 2020/118214/07", small_style))
@@ -579,7 +579,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     elements.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
     elements.append(Paragraph(f"Generated: {timestamp.isoformat()}", small_style))
     elements.append(Spacer(1, 12))
-    
+
     # Section 1: Transaction Core
     elements.append(Paragraph("1. TRANSACTION CORE", heading_style))
     core_data = [
@@ -610,7 +610,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     ]))
     elements.append(core_table)
     elements.append(Spacer(1, 12))
-    
+
     # Section 2: Messaging Evidence
     elements.append(PageBreak())
     elements.append(Paragraph("2. MESSAGING EVIDENCE", heading_style))
@@ -618,12 +618,12 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     mt103 = build_mt103_message(payment)
     elements.append(Paragraph(f"<pre>{mt103}</pre>", ParagraphStyle('Code', parent=styles['Normal'], fontSize=7, fontName='Courier')))
     elements.append(Spacer(1, 12))
-    
+
     elements.append(Paragraph("2.2 PACS.008 ISO 20022 Message", body_style))
     pacs008 = build_pacs008_message(payment)
     elements.append(Paragraph(f"<pre>{pacs008[:1500]}...</pre>", ParagraphStyle('Code', parent=styles['Normal'], fontSize=6, fontName='Courier')))
     elements.append(Spacer(1, 12))
-    
+
     # Section 3: Genesis Orchestration Results
     elements.append(PageBreak())
     elements.append(Paragraph("3. GENESIS ORCHESTRATION RESULTS", heading_style))
@@ -646,16 +646,16 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     ]))
     elements.append(genesis_table)
     elements.append(Spacer(1, 12))
-    
+
     elements.append(Paragraph(f"Execution ID: {genesis_result['execution_id']}", body_style))
     elements.append(Paragraph(f"Escrow ID: {genesis_result['escrow_settlement']['escrow_id']}", body_style))
     elements.append(Paragraph(f"Contract Hash: {genesis_result['escrow_settlement']['contract_hash'][:32]}...", body_style))
     elements.append(Spacer(1, 12))
-    
+
     # Section 4: Trace Analysis
     elements.append(PageBreak())
     elements.append(Paragraph("4. TRACE ANALYSIS", heading_style))
-    
+
     for level in [3, 4, 5]:
         for trace_type in ["Hummingbird", "SniffSniff", "Deep Ledger"]:
             trace = build_trace_analysis(payment, level, trace_type)
@@ -663,7 +663,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
             trace_info = f"Status: VERIFIED | Hops: {len(trace['hops'])} | Ledger: {trace['ledger_status']['core_ledger']}"
             elements.append(Paragraph(trace_info, small_style))
             elements.append(Spacer(1, 6))
-    
+
     # Section 5: Compliance & Approvals
     elements.append(PageBreak())
     elements.append(Paragraph("5. COMPLIANCE & APPROVALS", heading_style))
@@ -685,7 +685,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     ]))
     elements.append(compliance_table)
     elements.append(Spacer(1, 12))
-    
+
     # Section 6: Ledger Evidence
     elements.append(Paragraph("6. LEDGER EVIDENCE", heading_style))
     elements.append(Paragraph("6.1 Sender Ledger (Debit)", body_style))
@@ -702,7 +702,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     ]))
     elements.append(sender_table)
     elements.append(Spacer(1, 6))
-    
+
     elements.append(Paragraph("6.2 Receiver Ledger (Credit)", body_style))
     receiver_ledger = [
         ["Account", "Debit", "Credit", "Balance"],
@@ -717,24 +717,24 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
     ]))
     elements.append(receiver_table)
     elements.append(Spacer(1, 12))
-    
+
     # Section 7: Digital Notarization
     elements.append(PageBreak())
     elements.append(Paragraph("7. DIGITAL NOTARIZATION", heading_style))
     elements.append(Paragraph("This document has been digitally signed by the following authorized signatories:", body_style))
     elements.append(Spacer(1, 6))
-    
+
     for signatory in FOUR_SIGNATORIES:
         sig_hash = hashlib.sha256(f"{signatory}|{payment['uetr']}|{timestamp.isoformat()}".encode()).hexdigest()[:32]
         elements.append(Paragraph(f"<b>{signatory}</b>", body_style))
         elements.append(Paragraph(f"Digital Signature: {sig_hash}...", small_style))
         elements.append(Spacer(1, 4))
-    
+
     elements.append(Spacer(1, 12))
     elements.append(Paragraph(f"Notarization Hash: {genesis_result['notarization']['notarization_hash'][:48]}...", body_style))
     elements.append(Paragraph(f"Blockchain Anchor: KORECHAIN-{hashlib.sha256(payment['uetr'].encode()).hexdigest()[:24]}", body_style))
     elements.append(Paragraph(f"ULL Broadcast Hash: {genesis_result['ull_broadcast']['broadcast_hash']}", body_style))
-    
+
     # Section 8: Release Notes
     elements.append(PageBreak())
     elements.append(Paragraph("8. RELEASE NOTES", heading_style))
@@ -758,7 +758,7 @@ def generate_payment_pdf(payment: Dict, genesis_result: Dict) -> str:
         ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
     ]))
     elements.append(release_table)
-    
+
     # Build PDF
     doc.build(elements)
     print(f"  [PDF] Generated: {pdf_path}")
@@ -770,24 +770,24 @@ def main():
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
     print()
-    
+
     generated_pdfs = []
     genesis_results = []
-    
+
     for i, payment in enumerate(PAYMENTS, 1):
         print(f"\n[{i}/{len(PAYMENTS)}] Processing: {payment['name']}")
         print(f"  TRN: {payment['trn']}")
         print(f"  UETR: {payment['uetr']}")
         print(f"  Amount: {format_amount(payment['amount'], payment['currency'])}")
-        
+
         # Run Genesis Orchestrator
         genesis_result = run_genesis_orchestrator_for_payment(payment)
         genesis_results.append(genesis_result)
-        
+
         # Generate PDF
         pdf_path = generate_payment_pdf(payment, genesis_result)
         generated_pdfs.append(pdf_path)
-    
+
     print()
     print("=" * 80)
     print("GENERATION COMPLETE")
@@ -795,7 +795,7 @@ def main():
     print(f"\nGenerated {len(generated_pdfs)} PDFs:")
     for pdf in generated_pdfs:
         print(f"  - {pdf}")
-    
+
     # Save summary
     summary = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -803,13 +803,13 @@ def main():
         "pdfs_generated": generated_pdfs,
         "genesis_results": genesis_results
     }
-    
+
     summary_path = os.path.join(OUTPUT_DIR, f"generation_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json")
     with open(summary_path, 'w') as f:
         json.dump(summary, f, indent=2, default=str)
-    
+
     print(f"\nSummary saved: {summary_path}")
-    
+
     return generated_pdfs
 
 if __name__ == "__main__":

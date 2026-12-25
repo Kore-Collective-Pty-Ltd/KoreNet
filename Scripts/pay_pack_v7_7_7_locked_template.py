@@ -80,10 +80,10 @@ class BarcodeFlowable(Flowable):
         self.value = value
         self.barcode_width = width
         self.barcode_height = height
-        
+
     def wrap(self, availWidth, availHeight):
         return (self.barcode_width, self.barcode_height + 15)
-    
+
     def draw(self):
         barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
         barcode.drawOn(self.canv, 0, 0)
@@ -91,25 +91,25 @@ class BarcodeFlowable(Flowable):
 
 class FinalPackPDFGenerator:
     """Generate comprehensive Final Pack PDF with locked-in template"""
-    
+
     def __init__(self, transaction_data: Dict[str, Any]):
         self.tx = transaction_data
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime('%Y%m%d_%H%M%S')
-        
+
         # Originator bank color (locked-in branding)
         self.bank_color = colors.HexColor(self.tx.get('originator_color', '#003087'))
-        
+
         # LOCKED-IN: Enforce UETR is always proper UUID format with dashes
         self._enforce_uetr_format()
-        
+
         # LOCKED-IN: Generate GFO and KIP Resync IDs if not provided
         date_str = self.timestamp.strftime('%Y%m%d')
         if 'gfo_id' not in self.tx:
             self.tx['gfo_id'] = f'GFO-{date_str}-{uuid.uuid4().hex[:8].upper()}'
         if 'kip_resync_id' not in self.tx:
             self.tx['kip_resync_id'] = f'KIPRESYNC-{date_str}-{uuid.uuid4().hex[:8].upper()}'
-    
+
     def _enforce_uetr_format(self):
         """LOCKED-IN: Ensure UETR is always proper UUID v4 format with dashes.
         Converts hex-only UETRs to proper UUID format.
@@ -122,78 +122,78 @@ class FinalPackPDFGenerator:
             self.tx['uetr'] = f'{clean[:8]}-{clean[8:12]}-{clean[12:16]}-{clean[16:20]}-{clean[20:32]}'
         elif not uetr:
             self.tx['uetr'] = str(uuid.uuid4())
-        
+
     def _create_page_template(self, canvas, doc):
         """Add originator branding, Kore Collective stamp, and KoreNation crest to every page"""
         canvas.saveState()
-        
+
         # Originator Header (Sender Branding - LOCKED IN)
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, A4[1] - 0.55*inch, A4[0], 0.55*inch, fill=1, stroke=0)
-        
+
         canvas.setFont('Helvetica-Bold', 11)
         canvas.setFillColor(colors.white)
         canvas.drawString(0.5*inch, A4[1] - 0.3*inch, self.tx['originator_bank'].upper())
         canvas.setFont('Helvetica', 8)
         canvas.drawString(0.5*inch, A4[1] - 0.45*inch, f"TREASURY SERVICES | SWIFT: {self.tx['originator_swift']}")
-        
+
         # Kore Collective text on right of header
         canvas.setFont('Helvetica-Bold', 8)
         canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.3*inch, 'KORE COLLECTIVE (PTY) LTD')
         canvas.setFont('Helvetica', 7)
         canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.43*inch, 'Reg: 2020/118214/07')
-        
+
         # KoreNation Crest - OFFICIAL (top right corner, below header) - PAY PACK V3.0 LOCKED
         if os.path.exists(KORENATION_CREST_PATH):
             # Draw official KoreNation Crest (gold/blue heraldic crest with eagles)
-            canvas.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4*inch, A4[1] - 1.9*inch, 
+            canvas.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4*inch, A4[1] - 1.9*inch,
                            width=1.2*inch, height=1.2*inch, preserveAspectRatio=True, mask='auto')
-        
+
         # KoreNation Seal - OFFICIAL (bottom left corner) - Sovereign Authority Seal
         if os.path.exists(KORENATION_SEAL_PATH):
             # Draw official KoreNation Sovereign Authority Seal
-            canvas.drawImage(KORENATION_SEAL_PATH, 0.3*inch, 0.5*inch, 
+            canvas.drawImage(KORENATION_SEAL_PATH, 0.3*inch, 0.5*inch,
                            width=0.9*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
-        
+
         # Kore Collective Stamp with signature (bottom right of each page)
         if os.path.exists(KORE_STAMP_PATH):
-            canvas.drawImage(KORE_STAMP_PATH, A4[0] - 2.2*inch, 0.55*inch, 
+            canvas.drawImage(KORE_STAMP_PATH, A4[0] - 2.2*inch, 0.55*inch,
                            width=1.8*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
-        
+
         # Footer with transaction identifiers
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, 0, A4[0], 0.45*inch, fill=1, stroke=0)
-        
+
         canvas.setFont('Helvetica', 6)
         canvas.setFillColor(colors.white)
         canvas.drawString(0.5*inch, 0.28*inch, f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}")
         canvas.drawRightString(A4[0] - 0.5*inch, 0.28*inch, f'Page {doc.page}')
         canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: Authorized Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
-        
+
         canvas.restoreState()
-    
+
     def _get_styles(self):
         """Get all paragraph styles"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(name='BankTitle', fontName='Helvetica-Bold', fontSize=14, 
+
+        styles.add(ParagraphStyle(name='BankTitle', fontName='Helvetica-Bold', fontSize=14,
                                   textColor=self.bank_color, alignment=TA_LEFT))
-        styles.add(ParagraphStyle(name='SectionTitle', fontName='Helvetica-Bold', fontSize=12, 
+        styles.add(ParagraphStyle(name='SectionTitle', fontName='Helvetica-Bold', fontSize=12,
                                   textColor=self.bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-        styles.add(ParagraphStyle(name='SubHeader', fontName='Helvetica-Bold', fontSize=10, 
+        styles.add(ParagraphStyle(name='SubHeader', fontName='Helvetica-Bold', fontSize=10,
                                   textColor=colors.HexColor('#2c5282'), spaceAfter=6))
         styles.add(ParagraphStyle(name='Body', fontName='Helvetica', fontSize=9, spaceAfter=4))
         styles.add(ParagraphStyle(name='BodySmall', fontName='Helvetica', fontSize=8, spaceAfter=3))
-        styles.add(ParagraphStyle(name='Footer', fontName='Helvetica', fontSize=7, 
+        styles.add(ParagraphStyle(name='Footer', fontName='Helvetica', fontSize=7,
                                   textColor=colors.grey, alignment=TA_CENTER))
         styles.add(ParagraphStyle(name='Mono', fontName='Courier', fontSize=8, leading=10, spaceAfter=2))
         styles.add(ParagraphStyle(name='MonoBold', fontName='Courier-Bold', fontSize=8, leading=10))
         styles.add(ParagraphStyle(name='TOCItem', fontName='Helvetica', fontSize=9, spaceAfter=3, leftIndent=15))
-        styles.add(ParagraphStyle(name='Instruction', fontName='Helvetica', fontSize=9, 
+        styles.add(ParagraphStyle(name='Instruction', fontName='Helvetica', fontSize=9,
                                   spaceAfter=6, leftIndent=10, bulletIndent=0))
-        styles.add(ParagraphStyle(name='InstructionBold', fontName='Helvetica-Bold', fontSize=10, 
+        styles.add(ParagraphStyle(name='InstructionBold', fontName='Helvetica-Bold', fontSize=10,
                                   spaceAfter=8, textColor=self.bank_color))
-        
+
         # Black screen styles
         styles.add(ParagraphStyle(name='BlackBG', fontName='Courier', fontSize=8, leading=10,
                                   textColor=colors.HexColor('#00FF00'), backColor=colors.black))
@@ -203,9 +203,9 @@ class FinalPackPDFGenerator:
                                   textColor=colors.HexColor('#00FFFF'), backColor=colors.black))
         styles.add(ParagraphStyle(name='BlackYellow', fontName='Courier-Bold', fontSize=8, leading=10,
                                   textColor=colors.HexColor('#FFD700'), backColor=colors.black))
-        
+
         return styles
-    
+
     def _uetr_receiver_banner(self, styles):
         """LOCKED-IN: Generate a prominent UETR traceability banner for receiver-facing pages.
         UETR is ALWAYS open, visible, and searchable to the receiver."""
@@ -416,21 +416,21 @@ class FinalPackPDFGenerator:
             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ])
-    
+
     def generate(self, output_path: str) -> str:
         """Generate the comprehensive Final Pack PDF"""
-        
+
         styles = self._get_styles()
         table_style = self._get_table_style()
-        
-        doc = SimpleDocTemplate(output_path, pagesize=A4, 
-                               topMargin=0.7*inch, bottomMargin=0.6*inch, 
+
+        doc = SimpleDocTemplate(output_path, pagesize=A4,
+                               topMargin=0.7*inch, bottomMargin=0.6*inch,
                                leftMargin=0.5*inch, rightMargin=0.5*inch)
         story = []
-        
+
         date_str = self.timestamp.strftime("%d/%m/%Y")
         time_str = self.timestamp.strftime("%H:%M:%S")
-        
+
         # ============================================================================
         # PAGE 1: TRANSACTION DETAILS (FRONT PAGE)
         # ============================================================================
@@ -439,7 +439,7 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.05*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
-        
+
         # Transaction Summary with Customer Visible Flags, APO State, Escrow
         summary_data = [
             ['TRANSACTION DETAILS', ''],
@@ -484,13 +484,13 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.15*inch))
         story.append(Paragraph(f'Generated: {self.timestamp.isoformat()}', styles['Footer']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 2: ORIGINATOR (SENDER) DETAILS TABLE
         # ============================================================================
         story.append(Paragraph('ORIGINATOR (SENDER) DETAILS', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         originator_data = [
             ['FIELD', 'VALUE'],
             ['Account Holder Name', self.tx['originator_name']],
@@ -513,7 +513,7 @@ class FinalPackPDFGenerator:
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 3: BENEFICIARY (RECEIVER) DETAILS TABLE
         # ============================================================================
@@ -521,10 +521,10 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
-        
+
         # Determine IBAN if available
         beneficiary_iban = self.tx.get('beneficiary_iban', f"N/A (Account: {self.tx['beneficiary_account']})")
-        
+
         beneficiary_data = [
             ['FIELD', 'VALUE'],
             ['Account Holder Name', self.tx['beneficiary_name']],
@@ -566,18 +566,18 @@ class FinalPackPDFGenerator:
         table.setStyle(beneficiary_table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 4: AML/KYC CERTIFICATIONS TABLE
         # ============================================================================
         story.append(Paragraph('AML / KYC / COMPLIANCE CERTIFICATIONS', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         # Determine risk assessment based on beneficiary country
         beneficiary_country = self.tx.get('beneficiary_country', '')
         is_domestic = beneficiary_country.lower() in ['south africa', 'za', 'rsa', '']
         risk_assessment = 'DOMESTIC' if is_domestic else 'INTERNATIONAL'
-        
+
         aml_kyc_data = [
             ['CERTIFICATION', 'STATUS', 'DATE', 'REFERENCE'],
             ['KYC Verification - Originator', 'VERIFIED', self.tx['value_date'], f'KYC-{uuid.uuid4().hex[:8].upper()}'],
@@ -622,13 +622,13 @@ class FinalPackPDFGenerator:
         table.setStyle(aml_table_style)
         story.append(table)
         story.append(Spacer(1, 0.15*inch))
-        
+
         # Compliance Certificate
         story.append(Paragraph('COMPLIANCE CERTIFICATE', styles['SubHeader']))
         cert_text = f"""
-This is to certify that the above transaction has been processed in full compliance with all applicable 
-Anti-Money Laundering (AML), Know Your Customer (KYC), Counter-Terrorism Financing (CTF), and 
-international sanctions regulations. All parties have been verified and screened against relevant 
+This is to certify that the above transaction has been processed in full compliance with all applicable
+Anti-Money Laundering (AML), Know Your Customer (KYC), Counter-Terrorism Financing (CTF), and
+international sanctions regulations. All parties have been verified and screened against relevant
 watchlists including OFAC, EU, UN, and local regulatory databases.
 
 Compliance Certificate Number: {self.tx['compliance_cert']}
@@ -636,7 +636,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
 """
         story.append(Paragraph(cert_text, styles['Body']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 5: INSTRUCTIONS
         # ============================================================================
@@ -644,7 +644,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.15*inch))
-        
+
         # Instructions on Locating Funds
         story.append(Paragraph('1. INSTRUCTIONS ON LOCATING THE FUNDS', styles['InstructionBold']))
         locate_instructions = [
@@ -658,7 +658,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         for inst in locate_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
         story.append(Spacer(1, 0.15*inch))
-        
+
         # Instructions on Searching for Funds
         story.append(Paragraph('2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS', styles['InstructionBold']))
         search_instructions = [
@@ -672,7 +672,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         for inst in search_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
         story.append(Spacer(1, 0.15*inch))
-        
+
         # Instructions on Claiming Funds
         story.append(Paragraph('3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS', styles['InstructionBold']))
         claim_instructions = [
@@ -686,7 +686,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         for inst in claim_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
         story.append(Spacer(1, 0.15*inch))
-        
+
         # Instructions to the Bank
         story.append(Paragraph('4. INSTRUCTIONS TO THE BANK', styles['InstructionBold']))
         bank_instructions = [
@@ -703,7 +703,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         for inst in bank_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 3: AUDIT LOG
         # ============================================================================
@@ -713,13 +713,13 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 4: MT910 CASH SETTLEMENT CONFIRMATION
         # ============================================================================
         story.append(Paragraph(self.tx.get('mt910_title', 'MT910 Cash Settlement Confirmation'), styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         mt910_content = f"""
 {'-'*70}
 SWIFT MT910 - CASH SETTLEMENT CONFIRMATION (FULLY COMPENSATED)
@@ -748,13 +748,13 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
         for line in mt910_content.strip().split('\n'):
             story.append(Paragraph(line, styles['Mono']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 5: PAYMENT SLIP
         # ============================================================================
         story.append(Paragraph('PAYMENT SLIP', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         payment_slip_data = [
             ['PAYMENT SLIP', ''],
             ['Payment Reference', self.tx['trn']],
@@ -784,7 +784,7 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 6: DEPOSIT SLIP
         # ============================================================================
@@ -792,7 +792,7 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
-        
+
         deposit_slip_data = [
             ['DEPOSIT SLIP', ''],
             ['Deposit Reference', f"DEP-{self.tx['trn']}"],
@@ -825,16 +825,16 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 7: OTT (ONE TIME TOKEN)
         # ============================================================================
         story.append(Paragraph('OTT - ONE TIME TOKEN', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         ott_id = f"OTT-{self.tx['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8].upper()}"
         ott_hash = hashlib.sha256(f"{self.tx['kore_id']}{self.tx['uetr']}{ott_id}".encode()).hexdigest()
-        
+
         ott_data = [
             ['ONE TIME TOKEN (OTT)', ''],
             ['OTT ID', ott_id],
@@ -859,25 +859,25 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 8: REMITTANCE ADVICE
         # ============================================================================
         story.append(Paragraph('REMITTANCE ADVICE', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         story.append(Paragraph(f"Date: {self.tx['value_date']}", styles['Body']))
         story.append(Spacer(1, 0.1*inch))
         story.append(Paragraph(f"To: {self.tx['beneficiary_name']}", styles['Body']))
         story.append(Paragraph(f"Account: {self.tx['beneficiary_account']}", styles['Body']))
         story.append(Paragraph(f"Bank: {self.tx['beneficiary_bank']}", styles['Body']))
         story.append(Spacer(1, 0.15*inch))
-        
+
         story.append(Paragraph("RE: REMITTANCE ADVICE - FUNDS TRANSFER", styles['SubHeader']))
         story.append(Spacer(1, 0.05*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
-        
+
         remittance_text = f"""
 We hereby confirm that the following funds have been transferred to your account:
 
@@ -903,13 +903,13 @@ For any queries, please contact:
         for line in remittance_text.strip().split('\n'):
             story.append(Paragraph(line, styles['Body']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 9: RELEASE NOTES WITH CODES
         # ============================================================================
         story.append(Paragraph('RELEASE NOTES WITH CODES', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         release_data = [
             ['RELEASE CODES', ''],
             ['Release ID', self.tx['release_id']],
@@ -938,13 +938,13 @@ For any queries, please contact:
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 10: SETTLEMENT INFORMATION & CONFIRMATION
         # ============================================================================
         story.append(Paragraph('SETTLEMENT INFORMATION & CONFIRMATION', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         settlement_data = [
             ['SETTLEMENT DETAILS', ''],
             ['Settlement ID', self.tx['settlement_tx_id']],
@@ -971,13 +971,13 @@ For any queries, please contact:
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 11: ESCROW INFORMATION
         # ============================================================================
         story.append(Paragraph('ESCROW INFORMATION', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         escrow_data = [
             ['ESCROW CONTRACT', ''],
             ['Escrow ID', self.tx['escrow_id']],
@@ -1006,17 +1006,17 @@ For any queries, please contact:
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 12: MT103 OFFICIAL CUSTOMER COPY
         # ============================================================================
         story.append(Paragraph('MT103 OFFICIAL CUSTOMER COPY', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
-        
+
         tracking_code = f"TRK{self.tx['uetr'][:12].upper()}"
         story.append(BarcodeFlowable(tracking_code, width=180, height=25))
         story.append(Spacer(1, 0.1*inch))
-        
+
         mt103_content = f"""
 {'-'*70}INSTANCE TYPE AND TRANSMISSION{'-'*15}
 SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER
@@ -1055,13 +1055,13 @@ TRACKING CODE: {tracking_code}
         for line in mt103_content.strip().split('\n'):
             story.append(Paragraph(line, styles['Mono']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 13: BLACK SCREEN SWIFT TERMINAL
         # ============================================================================
         story.append(Paragraph('BLACK SCREEN SWIFT TERMINAL', styles['SectionTitle']))
         story.append(Spacer(1, 0.05*inch))
-        
+
         black_content = []
         black_content.append(Paragraph("=" * 85, styles['BlackBG']))
         black_content.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", styles['BlackTitle']))
@@ -1114,7 +1114,7 @@ TRACKING CODE: {tracking_code}
         black_content.append(Paragraph("  SEARCHABLE : YES - SWIFT gpi / BANK PORTAL", styles['BlackBG']))
         black_content.append(Paragraph("  UIP STATUS : OPEN AND VISIBLE", styles['BlackBG']))
         black_content.append(Paragraph("=" * 85, styles['BlackBG']))
-        
+
         black_table = Table([[content] for content in black_content], colWidths=[530])
         black_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), colors.black),
@@ -1125,7 +1125,7 @@ TRACKING CODE: {tracking_code}
         ]))
         story.append(black_table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 14: PACS.008 RAW COPY
         # ============================================================================
@@ -1161,12 +1161,12 @@ TRACKING CODE: {tracking_code}
         for line in pacs_content.strip().split('\n'):
             story.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), styles['Mono']))
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 15: CASH SETTLEMENT LEDGER
         # ============================================================================
         story.append(Paragraph('CASH SETTLEMENT LEDGER', styles['SectionTitle']))
-        
+
         story.append(Paragraph('DEBIT LEDGER (Sender)', styles['SubHeader']))
         debit_data = [
             ['Field', 'Value'],
@@ -1181,7 +1181,7 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(Spacer(1, 0.15*inch))
-        
+
         story.append(Paragraph('CASH SETTLEMENT LEDGER (Beneficiary)', styles['SubHeader']))
         cash_ledger_data = [
             ['Field', 'Value'],
@@ -1196,7 +1196,7 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 16: NOSTRO & RECONCILIATION
         # ============================================================================
@@ -1231,7 +1231,7 @@ TRACKING CODE: {tracking_code}
         runbook_table.setStyle(table_style)
         story.append(runbook_table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 17: GPI TRACKER
         # ============================================================================
@@ -1284,12 +1284,12 @@ TRACKING CODE: {tracking_code}
             timeline_table.setStyle(table_style)
             story.append(timeline_table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 18: DEEP ROOT TRACE
         # ============================================================================
         story.append(Paragraph('DEEP ROOT DOWNSTREAM TRACE', styles['SectionTitle']))
-        
+
         story.append(Paragraph('Hummingbird Trace (L1-L6)', styles['SubHeader']))
         hb_data = [
             ['Level', 'System', 'Status', 'Beneficiary'],
@@ -1304,7 +1304,7 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(Spacer(1, 0.1*inch))
-        
+
         story.append(Paragraph('Deep Ledger Trace (L3-L5)', styles['SubHeader']))
         dl_data = [
             ['Level', 'Ledger', 'Entry', 'Beneficiary'],
@@ -1316,7 +1316,7 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(Spacer(1, 0.1*inch))
-        
+
         story.append(Paragraph('SniffSniff Trace (L1-L6)', styles['SubHeader']))
         ss_data = [
             ['Level', 'Monitor', 'Status', 'Beneficiary'],
@@ -1331,7 +1331,7 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 22: KIP RESYNC GFO POST-TRANSFER COMPLETION MONITORING
         # ============================================================================
@@ -1339,7 +1339,7 @@ TRACKING CODE: {tracking_code}
         story.append(Spacer(1, 0.05*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
-        
+
         kip_gfo_data = [
             ['KIP RESYNC GFO DETAILS', ''],
             ['GFO Operation ID', self.tx['gfo_id']],
@@ -1387,21 +1387,21 @@ TRACKING CODE: {tracking_code}
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
-        
+
         # ============================================================================
         # PAGE 23: COMPLIANCE & DIGITAL SIGNATURES
         # ============================================================================
         story.append(Paragraph('COMPLIANCE & DIGITAL SIGNATURES', styles['SectionTitle']))
-        
+
         beneficiary_country = self.tx.get('beneficiary_country', '').lower()
         is_domestic = beneficiary_country in ['south africa', 'za', 'rsa', '']
         transfer_type = 'DOMESTIC (ZA to ZA)' if is_domestic else f"INTERNATIONAL (ZA to {self.tx.get('beneficiary_country', 'International').upper()})"
-        
+
         story.append(Paragraph('Compliance Certification', styles['SubHeader']))
         compliance_text = f"""
 This document certifies that the financial transfer described herein has been executed in full compliance with:
 - Anti-Money Laundering (AML) regulations
-- Know Your Customer (KYC) requirements  
+- Know Your Customer (KYC) requirements
 - South African Reserve Bank (SARB) regulations
 - Financial Intelligence Centre Act (FICA)
 - LICK Authentication (12 variants verified)
@@ -1414,7 +1414,7 @@ UIP Status: OPEN AND VISIBLE
 """
         story.append(Paragraph(compliance_text, styles['Body']))
         story.append(Spacer(1, 0.15*inch))
-        
+
         story.append(Paragraph('Digital Signatures with Stamp', styles['SubHeader']))
         sig_text = f"""
 This document has been digitally signed and notarized by:
@@ -1433,10 +1433,10 @@ Timestamp: {self.timestamp.isoformat()}
 [KORE COLLECTIVE STAMP - LOCKED IN]
 """
         story.append(Paragraph(sig_text, styles['Mono']))
-        
+
         # Build PDF with template on every page
         doc.build(story, onFirstPage=self._create_page_template, onLaterPages=self._create_page_template)
-        
+
         print(f"[FINAL PACK] Generated: {output_path}")
         return output_path
 
@@ -1444,13 +1444,13 @@ Timestamp: {self.timestamp.isoformat()}
 def generate_final_pack_for_transaction(tx_data: Dict[str, Any], output_dir: str) -> str:
     """Generate Final Pack PDF for a transaction"""
     generator = FinalPackPDFGenerator(tx_data)
-    
+
     # Create output filename
     safe_name = tx_data['beneficiary_name'].replace(" ", "_").replace(",", "")[:20]
     amount_str = str(tx_data['amount']).replace('.', '_')
     filename = f"FINAL_PACK_{amount_str}_{tx_data['currency']}_{safe_name}_{generator.timestamp_str}.pdf"
     output_path = str(Path(output_dir) / filename)
-    
+
     return generator.generate(output_path)
 
 
@@ -1471,7 +1471,7 @@ TX_5_25M = {
     'value_date': '2026-01-26',
     'settlement_type': 'T+0 SAMOS RTGS',
     'purpose': 'Treasury Settlement',
-    
+
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
     'originator_account': '0000000000',
@@ -1479,14 +1479,14 @@ TX_5_25M = {
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
     'originator_color': '#003087',
-    
+
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
     'beneficiary_account': '0000000000',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
-    
+
     # Release Codes (synthetic placeholders)
     'escrow_id': f'ESC-YYYYMMDD-{uuid.uuid4().hex[:12].upper()}',
     'release_id': f'REL-YYYYMMDD-{uuid.uuid4().hex[:8].upper()}',
@@ -1516,7 +1516,7 @@ TX_80K = {
     'value_date': '2026-01-26',
     'settlement_type': 'T+0 SAMOS RTGS',
     'purpose': 'Treasury Settlement',
-    
+
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
     'originator_account': '0000000000',
@@ -1524,14 +1524,14 @@ TX_80K = {
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
     'originator_color': '#003087',
-    
+
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
     'beneficiary_account': '0000000000',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
-    
+
     # Release Codes
     'escrow_id': f'ESC-20260126-{uuid.uuid4().hex[:12].upper()}',
     'release_id': f'REL-20260126-{uuid.uuid4().hex[:8].upper()}',
@@ -1549,23 +1549,23 @@ if __name__ == "__main__":
     # Create output directories
     output_dir_5_25m = Path('./payment_confirmations/example_5_25m')
     output_dir_5_25m.mkdir(parents=True, exist_ok=True)
-    
+
     output_dir_80k = Path('./payment_confirmations/example_80k')
     output_dir_80k.mkdir(parents=True, exist_ok=True)
-    
+
     # Generate Final Pack PDFs
     print("=" * 80)
     print("GENERATING COMPREHENSIVE FINAL PACK PDFs - LOCKED-IN TEMPLATE")
     print("=" * 80)
-    
+
     # Example [1] R5.25M
     print("\n[1] Example R5.25M Final Pack")
     pdf_5_25m = generate_final_pack_for_transaction(TX_5_25M, str(output_dir_5_25m))
-    
+
     # Example [2] R80,000
     print("\n[2] Example R80,000 Final Pack")
     pdf_80k = generate_final_pack_for_transaction(TX_80K, str(output_dir_80k))
-    
+
     print("\n" + "=" * 80)
     print("GENERATION COMPLETED")
     print("=" * 80)

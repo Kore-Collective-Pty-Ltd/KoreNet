@@ -74,9 +74,9 @@ EOF
 for i in "${!WALLETS[@]}"; do
     WALLET_NAME="${WALLETS[$i]}"
     WALLET_NUM=$((i + 1))
-    
+
     echo "Creating wallet ${WALLET_NUM}/14: ${WALLET_NAME}..."
-    
+
     RESPONSE=$(curl -s -X POST "${KORESAFE_API}/wallets/create" \
         -H "Content-Type: application/json" \
         -d "{
@@ -87,13 +87,13 @@ for i in "${!WALLETS[@]}"; do
             \"enableSovereign\": true,
             \"enableDigital\": true
         }" 2>/dev/null || echo '{"success":false}')
-    
+
     if echo "${RESPONSE}" | grep -q '"success":true'; then
         echo "  ✓ Wallet created via API"
-        
+
         WALLET_ID=$(echo "${RESPONSE}" | jq -r '.walletId // empty')
         KORE_ID=$(echo "${RESPONSE}" | jq -r '.koreId // empty')
-        
+
         cat >> "${SECURE_DOC}" << EOF
 WALLET ${WALLET_NUM}: ${WALLET_NAME}
 ───────────────────────────────────────────────────────────────────────────────
@@ -105,44 +105,44 @@ Created: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
 Status: ACTIVE
 
 EOF
-        
+
         echo "${RESPONSE}" | jq -r '.addresses | to_entries[] | "  \(.key): \(.value.address)"' >> "${SECURE_DOC}" 2>/dev/null || true
-        
+
     else
         echo "  ⚠ API unavailable, generating wallet locally..."
-        
+
         WALLET_ID="KORESAFE-$(openssl rand -hex 16)"
         KORE_ID="KOREID-$(openssl rand -hex 16)"
-        
+
         BTC_PRIVATE=$(openssl rand -hex 32)
         BTC_PUBLIC=$(openssl rand -hex 33)
         BTC_HASH=$(echo -n "${WALLET_ID}-BTC-$(date +%s%N)" | sha256sum | cut -d' ' -f1)
         BTC_ADDRESS="bc1q${BTC_HASH}"
-        
+
         TRON_PRIVATE=$(openssl rand -hex 32)
         TRON_PUBLIC=$(openssl rand -hex 33)
         TRON_HASH=$(echo -n "${WALLET_ID}-TRON-$(date +%s%N)" | sha256sum | cut -d' ' -f1)
         TRON_ADDRESS="T${TRON_HASH:0:33}"
-        
+
         BSC_PRIVATE=$(openssl rand -hex 32)
         BSC_PUBLIC=$(openssl rand -hex 33)
         BSC_HASH=$(echo -n "${WALLET_ID}-BSC-$(date +%s%N)" | sha256sum | cut -d' ' -f1)
         BSC_ADDRESS="0x${BSC_HASH:0:40}"
-        
+
         ETH_PRIVATE=$(openssl rand -hex 32)
         ETH_PUBLIC=$(openssl rand -hex 33)
         ETH_HASH=$(echo -n "${WALLET_ID}-ETH-$(date +%s%N)" | sha256sum | cut -d' ' -f1)
         ETH_ADDRESS="0x${ETH_HASH:0:40}"
-        
+
         FIAT_PRIVATE=$(openssl rand -hex 32)
         FIAT_ADDRESS="FIAT-$(openssl rand -hex 16)"
-        
+
         SOV_PRIVATE=$(openssl rand -hex 32)
         SOV_ADDRESS="SOV-$(openssl rand -hex 16)"
-        
+
         DIG_PRIVATE=$(openssl rand -hex 32)
         DIG_ADDRESS="DIG-$(openssl rand -hex 16)"
-        
+
         cat >> "${SECURE_DOC}" << EOF
 WALLET ${WALLET_NUM}: ${WALLET_NAME}
 ───────────────────────────────────────────────────────────────────────────────
@@ -190,12 +190,12 @@ DIGITAL:
 
 EOF
     fi
-    
+
     cat >> "${SECURE_DOC}" << EOF
 ═══════════════════════════════════════════════════════════════════════════════
 
 EOF
-    
+
     echo "  ✓ Wallet ${WALLET_NUM}/14 created: ${WALLET_NAME}"
     echo ""
 done

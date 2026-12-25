@@ -25,11 +25,11 @@ def generate_production_jwt(
     roles: str = 'korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,ledger.sync,gbcc.launch'
 ) -> str:
     """Generate a production-ready JWT token with SHA256-hashed key."""
-    
+
     # SHA256 hash the key as done in Program.cs (lines 996-999)
     key_bytes = JWT_SECRET_RAW.encode('utf-8')
     sha256_key = hashlib.sha256(key_bytes).digest()
-    
+
     payload = {
         'iss': 'korenet.cloud',
         'aud': 'api.korenet.cloud',
@@ -45,7 +45,7 @@ def generate_production_jwt(
         'vault_access': ['*'],
         'blockchain_mode': 'PRODUCTION'
     }
-    
+
     token = jwt.encode(payload, sha256_key, algorithm='HS256')
     return token
 
@@ -55,18 +55,18 @@ def main():
     parser.add_argument('--days', type=int, default=30, help='Token validity in days (default: 30)')
     parser.add_argument('--user', type=str, default='bryan@korenet.cloud', help='User email')
     parser.add_argument('--name', type=str, default='Bryan Maiden', help='User name')
-    parser.add_argument('--roles', type=str, 
+    parser.add_argument('--roles', type=str,
                        default='korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,ledger.sync,gbcc.launch',
                        help='Comma-separated roles')
     args = parser.parse_args()
-    
+
     token = generate_production_jwt(
         user_email=args.user,
         user_name=args.name,
         days_valid=args.days,
         roles=args.roles
     )
-    
+
     print("=" * 80)
     print("KORENET PRODUCTION JWT TOKEN")
     print("=" * 80)
@@ -80,7 +80,7 @@ def main():
     print("Export command:")
     print(f'export KORENET_PROD_TOKEN="{token}"')
     print("=" * 80)
-    
+
     return token
 
 

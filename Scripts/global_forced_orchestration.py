@@ -19,7 +19,7 @@ GFO_CONFIG = {
         "servicebus": "korenet-servicebus.servicebus.windows.net"
     },
     "namespaces": [
-        "default", "korenet", "korenet-prod", "escrow-prod", 
+        "default", "korenet", "korenet-prod", "escrow-prod",
         "kip-korechain", "kip-lick", "kip-sentinel", "kip-ull", "kip-vaults",
         "kore-orchestration", "kore-security", "koreid", "global-mesh", "infinity-mesh"
     ]
@@ -86,7 +86,7 @@ def main():
     print(f"Mode: {GFO_CONFIG['mode']}")
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print()
-    
+
     # Phase 1: Execute all 16 LICK operations
     print("PHASE 1: LICK OPERATIONS (16 required)")
     print("-" * 50)
@@ -95,7 +95,7 @@ def main():
         result = execute_lick_operation(op)
         results.append(result)
     print()
-    
+
     # Phase 2: Update all namespaces with Azure ConfigMaps
     print("PHASE 2: NAMESPACE CONFIGMAP UPDATES")
     print("-" * 50)
@@ -105,7 +105,7 @@ def main():
         namespace_results[ns] = "UPDATED" if success else "SKIPPED"
         print(f"  {ns}: {namespace_results[ns]}")
     print()
-    
+
     # Phase 3: Verification
     print("PHASE 3: VERIFICATION")
     print("-" * 50)
@@ -115,7 +115,7 @@ def main():
     print(f"  Azure Redis: {GFO_CONFIG['azure_services']['redis']}")
     print(f"  Azure Service Bus: {GFO_CONFIG['azure_services']['servicebus']}")
     print()
-    
+
     # Save GFO report
     report = {
         "session_id": GFO_CONFIG['session_id'],
@@ -126,11 +126,11 @@ def main():
         "azure_services": GFO_CONFIG['azure_services'],
         "status": "COMPLETED"
     }
-    
+
     report_file = f"/home/ubuntu/repos/KoreNet/gfo_report_{GFO_CONFIG['session_id']}.json"
     with open(report_file, 'w') as f:
         json.dump(report, f, indent=2)
-    
+
     print("=" * 70)
     print("GFO PROTOCOL COMPLETED")
     print("=" * 70)
@@ -141,7 +141,7 @@ def main():
     print("  - UETR: ALIVE")
     print("  - Common Ledger Commit: TRUE")
     print("  - Vault release acknowledgment: CONFIRMED")
-    
+
     return report
 
 if __name__ == "__main__":

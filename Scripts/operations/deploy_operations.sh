@@ -32,49 +32,49 @@ info() {
 
 preflight_checks() {
     log "Running preflight checks..."
-    
+
     if ! command -v kubectl &> /dev/null; then
         error "kubectl not found. Please install kubectl."
     fi
-    
+
     if ! command -v helm &> /dev/null; then
         error "helm not found. Please install helm."
     fi
-    
+
     if ! command -v python3 &> /dev/null; then
         error "python3 not found. Please install Python 3."
     fi
-    
+
     if ! command -v jq &> /dev/null; then
         error "jq not found. Please install jq."
     fi
-    
+
     if ! kubectl cluster-info &> /dev/null; then
         error "Cannot connect to Kubernetes cluster. Please configure kubectl."
     fi
-    
+
     if ! kubectl get namespace "${NAMESPACE}" &> /dev/null; then
         warn "Namespace ${NAMESPACE} not found. Creating..."
         kubectl create namespace "${NAMESPACE}"
     fi
-    
+
     log "Preflight checks passed ✓"
 }
 
 setup_environment() {
     log "Setting up ${ENVIRONMENT} environment..."
-    
+
     kubectl create configmap korenet-operations-scripts \
         --from-file="${SCRIPT_DIR}/kore_push_all.sh" \
         --from-file="${SCRIPT_DIR}/korectl.py" \
         --from-file="${SCRIPT_DIR}/example_settlement.json" \
         --namespace="${NAMESPACE}" \
         --dry-run=client -o yaml | kubectl apply -f -
-    
+
     kubectl create serviceaccount korenet-operations \
         --namespace="${NAMESPACE}" \
         --dry-run=client -o yaml | kubectl apply -f -
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -92,19 +92,19 @@ rules:
   resources: ["secrets"]
   verbs: ["get", "list"]
 EOF
-    
+
     kubectl create rolebinding korenet-operations \
         --role=korenet-operations \
         --serviceaccount="${NAMESPACE}:korenet-operations" \
         --namespace="${NAMESPACE}" \
         --dry-run=client -o yaml | kubectl apply -f -
-    
+
     log "Environment setup complete ✓"
 }
 
 deploy_core_services() {
     log "Deploying core services..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -151,17 +151,17 @@ spec:
     emptyDir: {}
   restartPolicy: Always
 EOF
-    
+
     kubectl wait --for=condition=Ready pod/korenet-operations-cli \
         --namespace="${NAMESPACE}" \
         --timeout=60s || warn "Operations pod not ready yet"
-    
+
     log "Core services deployed ✓"
 }
 
 configure_monitoring() {
     log "Configuring monitoring and health checks..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -179,7 +179,7 @@ spec:
     interval: 30s
     path: /metrics
 EOF
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
@@ -194,13 +194,13 @@ spec:
   - port: metrics
     interval: 30s
 EOF
-    
+
     log "Monitoring configured ✓"
 }
 
 integrate_ull() {
     log "Integrating with Universal Ledger Layer..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: batch/v1
 kind: Job
@@ -245,13 +245,13 @@ spec:
       restartPolicy: Never
   backoffLimit: 3
 EOF
-    
+
     log "ULL integration configured ✓"
 }
 
 deploy_escrow_integration() {
     log "Deploying escrow smart contract integration..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: v1
 kind: Service
@@ -321,27 +321,27 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
 EOF
-    
+
     log "Escrow integration deployed ✓"
 }
 
 run_validation_tests() {
     log "Running validation tests..."
-    
+
     if ! kubectl get pods -n "${NAMESPACE}" &> /dev/null; then
         error "Cannot access pods in namespace ${NAMESPACE}"
     fi
-    
+
     if kubectl get pod korenet-operations-cli -n "${NAMESPACE}" &> /dev/null; then
         info "Operations CLI pod is running"
-        
+
         kubectl exec korenet-operations-cli -n "${NAMESPACE}" -- python3 --version || warn "Python not ready in operations pod"
-        
+
         kubectl exec korenet-operations-cli -n "${NAMESPACE}" -- ls -la /opt/korenet/scripts/ || warn "Scripts not mounted"
     else
         warn "Operations CLI pod not found"
     fi
-    
+
     if command -v curl &> /dev/null; then
         if curl -s -o /dev/null -w "%{http_code}" https://api.korenet.cloud/health | grep -q "200"; then
             info "KoreNet API is accessible"
@@ -349,13 +349,13 @@ run_validation_tests() {
             warn "KoreNet API health check failed"
         fi
     fi
-    
+
     log "Validation tests complete ✓"
 }
 
 generate_documentation() {
     log "Generating deployment documentation..."
-    
+
     cat > "${SCRIPT_DIR}/DEPLOYMENT_${ENVIRONMENT}.md" <<EOF
 
 **Deployment Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
@@ -440,7 +440,7 @@ For issues or questions:
 - Review documentation: \`/opt/korenet/scripts/README.md\`
 - Contact: bryan@korechain.cloud
 EOF
-    
+
     log "Documentation generated: ${SCRIPT_DIR}/DEPLOYMENT_${ENVIRONMENT}.md"
 }
 
@@ -448,7 +448,7 @@ main() {
     log "Starting KoreNet Operations deployment for ${ENVIRONMENT}"
     log "Namespace: ${NAMESPACE}"
     log "=========================================="
-    
+
     preflight_checks
     setup_environment
     deploy_core_services
@@ -457,7 +457,7 @@ main() {
     deploy_escrow_integration
     run_validation_tests
     generate_documentation
-    
+
     log "=========================================="
     log "Deployment complete! ✓"
     log ""

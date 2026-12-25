@@ -1,7 +1,6 @@
 # Sumitomo Mitsui Banking Corporation (SMBCJPJT) Edge Node Configuration
 bank:
   slug: "smbc"
-  region: "japanwest"
   code: "SMBC"
   name: "Sumitomo Mitsui Banking Corporation"
   swiftBic: "SMBCJPJT"

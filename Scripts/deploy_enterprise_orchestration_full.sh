@@ -62,16 +62,16 @@ ALL_MODULES=(
 build_and_push() {
     local module=$1
     local module_name=$(echo $module | tr '[:upper:]' '[:lower:]' | sed 's/\.module$//' | sed 's/\./-/g')
-    
+
     echo "Building $module..."
-    
+
     if [ -f "$module/Dockerfile" ]; then
         docker build -t $REGISTRY/$module_name:$VERSION -f $module/Dockerfile . || {
             echo "Build failed for $module, creating default Dockerfile"
             create_default_dockerfile $module
             docker build -t $REGISTRY/$module_name:$VERSION -f $module/Dockerfile .
         }
-        
+
         echo "Pushing $module_name:$VERSION..."
         docker push $REGISTRY/$module_name:$VERSION
     else
@@ -112,13 +112,13 @@ EOF
 deploy_module() {
     local module=$1
     local module_name=$(echo $module | tr '[:upper:]' '[:lower:]' | sed 's/\.module$//' | sed 's/\./-/g')
-    
+
     echo "Deploying $module_name..."
-    
+
     if [ ! -d "Infrastructure/helm/korenet-umbrella/charts/$module_name" ]; then
         create_helm_chart $module $module_name
     fi
-    
+
     kubectl apply -f Infrastructure/helm/korenet-umbrella/charts/$module_name/templates/ -n $NAMESPACE || true
 }
 
@@ -126,9 +126,9 @@ create_helm_chart() {
     local module=$1
     local module_name=$2
     local chart_dir="Infrastructure/helm/korenet-umbrella/charts/$module_name"
-    
+
     mkdir -p $chart_dir/templates
-    
+
     cat > $chart_dir/Chart.yaml <<EOF
 apiVersion: v2
 name: $module_name
@@ -137,7 +137,7 @@ type: application
 version: $VERSION
 appVersion: "$VERSION"
 EOF
-    
+
     cat > $chart_dir/values.yaml <<EOF
 enabled: true
 replicaCount: 1
@@ -193,7 +193,7 @@ env:
   - name: NVIDIA_FOUNDRY_PROJECT
     value: "nvidia"
 EOF
-    
+
     cat > $chart_dir/templates/deployment.yaml <<EOF
 apiVersion: apps/v1
 kind: Deployment
@@ -233,7 +233,7 @@ EOF
 echo "=== Phase 1: Building Persona & Integration Modules ==="
 for module in "${PERSONA_MODULES[@]}"; do
     (build_and_push "$module") &
-    
+
     while [ $(jobs -r | wc -l) -ge $CONCURRENCY ]; do
         sleep 1
     done
@@ -243,7 +243,7 @@ wait
 echo "=== Phase 2: Building All Modules (Batches of $CONCURRENCY) ==="
 for module in "${ALL_MODULES[@]}"; do
     (build_and_push "$module") &
-    
+
     while [ $(jobs -r | wc -l) -ge $CONCURRENCY ]; do
         sleep 1
     done

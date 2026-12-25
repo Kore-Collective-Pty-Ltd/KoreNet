@@ -73,7 +73,7 @@ validate_inputs() {
 
 trigger_recursive_mirror() {
     log_info "Triggering recursive mirror escalation..."
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KOREGLOBAL_URL}/api/v1/recursive-mirror" \
         -H "Authorization: Bearer ${OP_JWT}" \
@@ -83,23 +83,23 @@ trigger_recursive_mirror() {
             \"max_attempts\": ${MAX_ATTEMPTS},
             \"backoff_ms\": ${BACKOFF_MS}
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 && "$http_code" -ne 202 ]]; then
         log_error "Recursive mirror trigger failed. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     local status
     status=$(echo "$body" | jq -r '.status')
     local attempt_id
     attempt_id=$(echo "$body" | jq -r '.attempt_id // .id')
-    
+
     log_success "Recursive mirror triggered!"
     log_success "  Attempt ID: $attempt_id"
     log_success "  Status: $status"
@@ -110,21 +110,21 @@ trigger_recursive_mirror() {
 
 monitor_recursive_mirror() {
     log_info "Monitoring recursive mirror progress..."
-    
+
     local max_wait=60
     local wait_count=0
     local wait_interval=5
-    
+
     while [[ $wait_count -lt $max_wait ]]; do
         local response
         response=$(curl -s -X GET "${KOREGLOBAL_URL}/api/v1/post/${POST_ID}" \
             -H "Authorization: Bearer ${OP_JWT}")
-        
+
         local status
         status=$(echo "$response" | jq -r '.status')
         local retry_count
         retry_count=$(echo "$response" | jq -r '.retry_count // 0')
-        
+
         case "$status" in
             "settled")
                 log_success "Post settled successfully after recursive mirror!"
@@ -143,11 +143,11 @@ monitor_recursive_mirror() {
                 log_warn "Unknown status: $status"
                 ;;
         esac
-        
+
         ((wait_count+=wait_interval))
         sleep $wait_interval
     done
-    
+
     log_warn "Monitoring timed out. Check post status manually."
     return 1
 }
@@ -158,19 +158,19 @@ main() {
     echo "Version: 7.7.7"
     echo "=============================================="
     echo ""
-    
+
     validate_inputs
-    
+
     log_info "Configuration:"
     log_info "  KOREGLOBAL_URL: $KOREGLOBAL_URL"
     log_info "  POST_ID: $POST_ID"
     log_info "  MAX_ATTEMPTS: $MAX_ATTEMPTS"
     log_info "  BACKOFF_MS: $BACKOFF_MS"
     echo ""
-    
+
     trigger_recursive_mirror
     echo ""
-    
+
     if monitor_recursive_mirror; then
         log_success "Recursive mirror completed successfully!"
         exit 0

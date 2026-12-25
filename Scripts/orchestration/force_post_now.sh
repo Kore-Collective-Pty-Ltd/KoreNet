@@ -75,11 +75,11 @@ validate_inputs() {
 
 force_broadcast() {
     log_info "Executing force broadcast..."
-    
+
     # Convert comma-separated flows to JSON array
     local flows_json
     flows_json=$(echo "$FLOWS" | tr ',' '\n' | jq -R . | jq -s .)
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KOREGLOBAL_URL}/api/v1/broadcast" \
         -H "Authorization: Bearer ${POST_JWT}" \
@@ -91,30 +91,30 @@ force_broadcast() {
             \"priority\": \"${PRIORITY}\",
             \"mirror_retry\": ${MIRROR_RETRY}
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 && "$http_code" -ne 202 ]]; then
         log_error "Force broadcast failed. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     local post_id
     post_id=$(echo "$body" | jq -r '.post_id')
     local status
     status=$(echo "$body" | jq -r '.status')
-    
+
     log_success "Force broadcast accepted!"
     log_success "  Post ID: $post_id"
     log_success "  Status: $status"
     echo ""
     echo "Response:"
     echo "$body" | jq .
-    
+
     echo ""
     log_info "Monitor the posts table for status updates:"
     log_info "  psql \$KQ_DB_URL -c \"SELECT id, status, created_at FROM posts WHERE id = '$post_id';\""
@@ -126,9 +126,9 @@ main() {
     echo "Version: 7.7.7"
     echo "=============================================="
     echo ""
-    
+
     validate_inputs
-    
+
     log_info "Configuration:"
     log_info "  KOREGLOBAL_URL: $KOREGLOBAL_URL"
     log_info "  LIQUIDITY_TOKEN: $LIQUIDITY_TOKEN"
@@ -136,7 +136,7 @@ main() {
     log_info "  PRIORITY: $PRIORITY"
     log_info "  MIRROR_RETRY: $MIRROR_RETRY"
     echo ""
-    
+
     force_broadcast
 }
 

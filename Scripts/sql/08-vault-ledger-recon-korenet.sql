@@ -3,7 +3,7 @@
 -- Adapted for actual KoreNet production schema (korenet database)
 -- Last verified: 2025-12-07
 -- Updated: 2025-12-07 - Added vault_id and reconciled_at columns via migration
--- 
+--
 -- Production Tables:
 --   - "Vaults" (VaultRecord entity) - Primary vault storage
 --   - settlement_transactions - Settlement records (now has vault_id column)
@@ -30,7 +30,7 @@ SELECT
     (v."Balance" - COALESCE(SUM(st.amount), 0)) AS difference,
     COUNT(st.id) AS transaction_count
 FROM "Vaults" v
-LEFT JOIN settlement_transactions st 
+LEFT JOIN settlement_transactions st
     ON st.vault_id = v."Id"
     AND st.created_at >= NOW() - INTERVAL '365 days'
     AND st.status = 'SETTLED'
@@ -45,40 +45,40 @@ ORDER BY ABS(v."Balance" - COALESCE(SUM(st.amount), 0)) DESC;
 -- ============================================================================
 WITH all_transactions AS (
     -- Settlement transactions (settled and GL posted)
-    SELECT 
-        vault_id, 
-        amount, 
-        currency, 
+    SELECT
+        vault_id,
+        amount,
+        currency,
         'SETTLEMENT' AS source,
         created_at AS transaction_date
-    FROM settlement_transactions 
-    WHERE status = 'SETTLED' 
+    FROM settlement_transactions
+    WHERE status = 'SETTLED'
       AND gl_posted = true
       AND created_at >= NOW() - INTERVAL '365 days'
-    
+
     UNION ALL
-    
+
     -- Staged transactions (committed only)
-    SELECT 
-        "VaultId" AS vault_id, 
-        "Amount" AS amount, 
-        "Currency" AS currency, 
+    SELECT
+        "VaultId" AS vault_id,
+        "Amount" AS amount,
+        "Currency" AS currency,
         'STAGED' AS source,
         "PreparedAt" AS transaction_date
-    FROM "StagedTransactions" 
+    FROM "StagedTransactions"
     WHERE "State" = 1  -- Committed
       AND "PreparedAt" >= NOW() - INTERVAL '365 days'
-    
+
     UNION ALL
-    
+
     -- Card transactions (settled)
-    SELECT 
-        vault_id, 
-        "Amount" AS amount, 
-        currency, 
+    SELECT
+        vault_id,
+        "Amount" AS amount,
+        currency,
         'CARD' AS source,
         "CreatedAt" AS transaction_date
-    FROM "CardTransactions" 
+    FROM "CardTransactions"
     WHERE settlement_status = 'SETTLED'
       AND "CreatedAt" >= NOW() - INTERVAL '365 days'
 )
@@ -92,8 +92,8 @@ SELECT
     COUNT(t.amount) AS transaction_count,
     STRING_AGG(DISTINCT t.source, ', ') AS transaction_sources
 FROM "Vaults" v
-LEFT JOIN all_transactions t 
-    ON t.vault_id = v."Id" 
+LEFT JOIN all_transactions t
+    ON t.vault_id = v."Id"
     AND t.currency = v."Currency"
 GROUP BY v."Id", v."VaultName", v."Currency", v."Balance"
 HAVING ABS(v."Balance" - COALESCE(SUM(t.amount), 0)) > 0.01
@@ -112,7 +112,7 @@ SELECT
     (v."Balance" - COALESCE(SUM(ka.amount), 0)) AS difference,
     COUNT(ka.id) AS anchor_count
 FROM "Vaults" v
-LEFT JOIN kore_id_anchors ka 
+LEFT JOIN kore_id_anchors ka
     ON ka.vault_id = v."Id"
     AND ka.anchor_status = 'ACTIVE'
     AND ka.created_at >= NOW() - INTERVAL '365 days'
@@ -133,7 +133,7 @@ SELECT
     (v."Balance" - COALESCE(SUM(fc."Amount"), 0)) AS difference,
     COUNT(fc."Id") AS forced_credit_count
 FROM "Vaults" v
-LEFT JOIN "VaultForcedCredits" fc 
+LEFT JOIN "VaultForcedCredits" fc
     ON fc."VaultId" = v."Id"
     AND fc."Status" = 'COMPLETED'
     AND fc."CreatedAt" >= NOW() - INTERVAL '365 days'

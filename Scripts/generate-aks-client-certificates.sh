@@ -40,13 +40,13 @@ mkdir -p "${CLIENTS_DIR}/${USERNAME}"
 
 if [ ! -f "${CA_DIR}/ca.key" ]; then
     log_info "Generating Certificate Authority (CA)..."
-    
+
     openssl genrsa -out "${CA_DIR}/ca.key" 4096
-    
+
     openssl req -x509 -new -nodes -key "${CA_DIR}/ca.key" \
         -sha256 -days 3650 -out "${CA_DIR}/ca.crt" \
         -subj "/C=ZA/ST=Gauteng/L=Johannesburg/O=KoreNet/OU=Infrastructure/CN=KoreNet AKS CA"
-    
+
     log_info "CA certificate generated: ${CA_DIR}/ca.crt"
     log_info "CA private key: ${CA_DIR}/ca.key"
     log_warn "IMPORTANT: Keep ca.key secure! This is the root of trust for all client certificates."

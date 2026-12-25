@@ -57,7 +57,7 @@ digest_file="$OUTPUT_DIR/korevault_compliance_digest_$(date +%Y%m%d_%H%M%S).txt"
 
   for entry in "${vault_entries[@]}"; do
     [[ -z "$entry" || "$entry" =~ ^[[:space:]]*# ]] && continue
-    
+
     if [[ "$entry" =~ ^([^=]+)=([^:]+):(.+)$ ]]; then
       vault_name="${BASH_REMATCH[1]}"
       status="${BASH_REMATCH[2]}"
@@ -68,19 +68,19 @@ digest_file="$OUTPUT_DIR/korevault_compliance_digest_$(date +%Y%m%d_%H%M%S).txt"
     fi
 
     case "$status" in
-      "SYNCED") 
+      "SYNCED")
         status_text="✅ Fully Synced & Bank ID Assigned"
         ((synced_count++))
         ;;
-      "PENDING_BANK_ID") 
+      "PENDING_BANK_ID")
         status_text="🟡 Synced but Pending Bank ID"
         ((pending_count++))
         ;;
-      "BLOCKED_SIGNATURES") 
+      "BLOCKED_SIGNATURES")
         status_text="🔴 Not Fully Synced / No Bank ID"
         ((blocked_count++))
         ;;
-      *) 
+      *)
         status_text="⚠ Unknown status: $status"
         ;;
     esac
@@ -98,7 +98,7 @@ digest_file="$OUTPUT_DIR/korevault_compliance_digest_$(date +%Y%m%d_%H%M%S).txt"
   echo ""
   echo "Generated at: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
   echo "ConfigMap Source: kubectl get configmap $CONFIGMAP_NAME -n $NAMESPACE"
-  
+
 } > "$digest_file"
 
 echo "📄 Compliance digest saved to: $digest_file"

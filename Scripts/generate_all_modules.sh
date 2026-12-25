@@ -27,7 +27,7 @@ declare -A MODULES=(
     ["FX"]="financial"
     ["UFG"]="financial"
     ["ULL"]="financial"
-    
+
     ["KoreMesh"]="infrastructure"
     ["KoreLedger"]="infrastructure"
     ["KoreRouter"]="infrastructure"
@@ -38,7 +38,7 @@ declare -A MODULES=(
     ["KorePulse"]="infrastructure"
     ["KoreDoctor"]="infrastructure"
     ["KoreNation"]="infrastructure"
-    
+
     ["BitcoinService"]="blockchain"
     ["BlockchainMonitor"]="blockchain"
     ["KoreBridge"]="blockchain"
@@ -46,21 +46,21 @@ declare -A MODULES=(
     ["Stablecoin"]="blockchain"
     ["Tokenization"]="blockchain"
     ["CryptoHostService"]="blockchain"
-    
+
     ["Enterprise.Orchestration"]="orchestration"
-    
+
     ["Sentinel.Persona"]="ai-persona"
     ["SniffSniff"]="ai-persona"
     ["Hummingbird"]="ai-persona"
-    
+
     ["KoreAI.Integration"]="ai-integration"
     ["DevinAI.Integration"]="ai-integration"
     ["NvidiaAIFoundry.Integration"]="ai-integration"
-    
+
     ["MicrosoftFabric.Integration"]="cloud-integration"
     ["AzureEventGrid.Integration"]="cloud-integration"
     ["SignalR.Integration"]="cloud-integration"
-    
+
     ["Morrison"]="remainder"
 )
 
@@ -69,14 +69,14 @@ create_module() {
     local category=$2
     local module_dir="${module}.Module"
     local module_name=$(echo $module | tr '[:upper:]' '[:lower:]' | sed 's/\./-/g')
-    
+
     echo "Creating module: $module_dir (category: $category)"
-    
+
     mkdir -p "$module_dir/Services"
     mkdir -p "$module_dir/Protos"
     mkdir -p "$module_dir/Models"
     mkdir -p "$module_dir/Controllers"
-    
+
     cat > "$module_dir/${module}.Module.csproj" <<EOF
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
@@ -193,7 +193,7 @@ public class ${module}Service : I${module}Service
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
         await _structuredLogger.LogAsync("${module}.ProcessAsync", new { request.Operation }, LogLevel.Information);
-        
+
         try
         {
             // Process operation
@@ -205,7 +205,7 @@ public class ${module}Service : I${module}Service
             };
 
             await _auditTrail.LogAsync("${module}.Operation", new { request.Operation, Success = true });
-            
+
             return new ServiceResult(true, "Operation completed successfully", result);
         }
         catch (Exception ex)
@@ -299,7 +299,7 @@ ENTRYPOINT ["dotnet", "${module}.Module.dll"]
 EOF
 
     create_helm_chart "$module" "$module_name" "$category"
-    
+
     echo "✓ Module $module created successfully"
 }
 
@@ -308,9 +308,9 @@ create_helm_chart() {
     local module_name=$2
     local category=$3
     local chart_dir="Infrastructure/helm/korenet-umbrella/charts/$module_name"
-    
+
     mkdir -p "$chart_dir/templates"
-    
+
     cat > "$chart_dir/Chart.yaml" <<EOF
 apiVersion: v2
 name: $module_name

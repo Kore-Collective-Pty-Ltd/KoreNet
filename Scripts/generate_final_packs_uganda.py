@@ -296,14 +296,14 @@ if __name__ == "__main__":
     print("=" * 80)
     print("GENERATING FINAL PACK PDFs - UGANDA PAYMENTS")
     print("=" * 80)
-    
+
     generated_pdfs = []
-    
+
     # Generate Stanbic Uganda (Real Sunnex) Final Packs
     print("\n" + "=" * 80)
     print("STANBIC UGANDA - REAL SUNNEX PAYMENTS")
     print("=" * 80)
-    
+
     for i, payment in enumerate(STANBIC_PAYMENTS, 1):
         print(f"\n[{i}/6] {payment['formatted_amount']} to Real Sunex Limited")
         output_dir = payment.pop('output_dir')
@@ -311,12 +311,12 @@ if __name__ == "__main__":
         pdf_path = generate_final_pack_for_transaction(payment, output_dir)
         generated_pdfs.append(pdf_path)
         print(f"       Generated: {pdf_path}")
-    
+
     # Generate ABSA Uganda Final Packs
     print("\n" + "=" * 80)
     print("ABSA UGANDA PAYMENTS")
     print("=" * 80)
-    
+
     for i, payment in enumerate(ABSA_PAYMENTS, 1):
         print(f"\n[{i}/2] {payment['formatted_amount']} to {payment['beneficiary_name']}")
         output_dir = payment.pop('output_dir')
@@ -324,7 +324,7 @@ if __name__ == "__main__":
         pdf_path = generate_final_pack_for_transaction(payment, output_dir)
         generated_pdfs.append(pdf_path)
         print(f"       Generated: {pdf_path}")
-    
+
     print("\n" + "=" * 80)
     print("GENERATION COMPLETED")
     print("=" * 80)

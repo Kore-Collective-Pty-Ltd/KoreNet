@@ -154,10 +154,10 @@ def generate_final_pack_pdf():
     # TOC
     story.append(Paragraph('TABLE OF CONTENTS', styles['KoreHeader']))
     story.append(Spacer(1, 0.2*inch))
-    toc = ['Section 1: Key Information', 'Section 2: Originator Details', 'Section 3: Beneficiary Details', 
-           'Section 4: Proof of Payment', 'Section 5: Audit Log', 'Section 6: MT103 Raw Copy', 
-           'Section 7: PACS.008 Raw Copy', 'Section 8: Debit/Credit Ledger', 'Section 9: Nostro Reconciliation', 
-           'Section 10: GPI Tracker', 'Section 11: Confirmation of Credit', 'Section 12: ACKs and Confirmations', 
+    toc = ['Section 1: Key Information', 'Section 2: Originator Details', 'Section 3: Beneficiary Details',
+           'Section 4: Proof of Payment', 'Section 5: Audit Log', 'Section 6: MT103 Raw Copy',
+           'Section 7: PACS.008 Raw Copy', 'Section 8: Debit/Credit Ledger', 'Section 9: Nostro Reconciliation',
+           'Section 10: GPI Tracker', 'Section 11: Confirmation of Credit', 'Section 12: ACKs and Confirmations',
            'Section 13: Deep Root Trace', 'Section 14: Compliance', 'Section 15: Digital Signatures']
     for i, item in enumerate(toc, 1):
         story.append(Paragraph(f'{i}. {item}', styles['TOCItem']))

@@ -31,13 +31,13 @@ CURRENCY = "ZAR"
 
 class FNBTechnicianPackGenerator:
     """Generates technician packs for FNB operations."""
-    
+
     def __init__(self):
         self.pack_id = f"FNB-TECH-PACK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.kore_id = f"KORE-{uuid.uuid4().hex[:12].upper()}"
         self.uetr = str(uuid.uuid4())
         self.generated_at = datetime.now(timezone.utc)
-        
+
     def generate_transaction_core(self) -> Dict[str, Any]:
         """Generate transaction core section."""
         return {
@@ -52,7 +52,7 @@ class FNBTechnicianPackGenerator:
             "currency": CURRENCY,
             "timestamp": self.generated_at.isoformat()
         }
-    
+
     def generate_messaging_evidence(self) -> Dict[str, Any]:
         """Generate messaging evidence section (MT103, PACS.008)."""
         return {
@@ -81,7 +81,7 @@ class FNBTechnicianPackGenerator:
                 "timestamp": self.generated_at.isoformat()
             }
         }
-    
+
     def generate_vault_evidence(self) -> Dict[str, Any]:
         """Generate vault evidence section."""
         return {
@@ -99,7 +99,7 @@ class FNBTechnicianPackGenerator:
                 "issuer": "KoreNet Vault Authority"
             }
         }
-    
+
     def generate_compliance_section(self) -> Dict[str, Any]:
         """Generate compliance and approvals section."""
         return {
@@ -130,7 +130,7 @@ class FNBTechnicianPackGenerator:
                 {"approver": "Notary Public", "approved_at": self.generated_at.isoformat()}
             ]
         }
-    
+
     def generate_ledger_section(self) -> Dict[str, Any]:
         """Generate ledger and notifications section."""
         return {
@@ -151,7 +151,7 @@ class FNBTechnicianPackGenerator:
                 "broadcast_at": self.generated_at.isoformat()
             }
         }
-    
+
     def generate_traces(self) -> Dict[str, Any]:
         """Generate trace sections (Hummingbird, SniffSniff, Deep Ledger)."""
         return {
@@ -173,7 +173,7 @@ class FNBTechnicianPackGenerator:
                 "L4": {"layer": "Vault Balance Update", "status": "UPDATED", "timestamp": self.generated_at.isoformat()}
             }
         }
-    
+
     def generate_confirmations(self) -> Dict[str, Any]:
         """Generate confirmations section."""
         return {
@@ -194,7 +194,7 @@ class FNBTechnicianPackGenerator:
                 "received_at": self.generated_at.isoformat()
             }
         }
-    
+
     def generate_assurances(self) -> Dict[str, Any]:
         """Generate assurances section."""
         pack_hash = hashlib.sha256(f"{self.pack_id}-{self.kore_id}".encode()).hexdigest()
@@ -217,7 +217,7 @@ class FNBTechnicianPackGenerator:
             },
             "pack_hash": pack_hash
         }
-    
+
     def generate_pack(self) -> Dict[str, Any]:
         """Generate the complete technician pack."""
         print("=" * 60)
@@ -225,7 +225,7 @@ class FNBTechnicianPackGenerator:
         print(f"Bank: {BANK_NAME} ({BANK_CODE})")
         print(f"SWIFT: {SWIFT_CODE}")
         print("=" * 60)
-        
+
         pack = {
             "pack_id": self.pack_id,
             "bank_code": BANK_CODE,
@@ -245,7 +245,7 @@ class FNBTechnicianPackGenerator:
                 "assurances": self.generate_assurances()
             }
         }
-        
+
         print(f"\nPack ID: {pack['pack_id']}")
         print(f"KoreID: {pack['kore_id']}")
         print(f"UETR: {pack['uetr']}")
@@ -253,7 +253,7 @@ class FNBTechnicianPackGenerator:
         print(f"\nSections Generated:")
         for section_name in pack['sections'].keys():
             print(f"  - {section_name}")
-        
+
         return pack
 
 
@@ -261,17 +261,17 @@ def main():
     """Main entry point."""
     generator = FNBTechnicianPackGenerator()
     pack = generator.generate_pack()
-    
+
     # Save pack to file
     output_file = f"fnb_technician_pack_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(pack, f, indent=2, default=str)
-    
+
     print(f"\n" + "=" * 60)
     print(f"FNB TECHNICIAN PACK GENERATED SUCCESSFULLY")
     print(f"Output: {output_file}")
     print("=" * 60)
-    
+
     return pack
 
 

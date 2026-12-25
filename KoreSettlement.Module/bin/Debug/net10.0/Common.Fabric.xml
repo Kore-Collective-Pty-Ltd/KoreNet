@@ -97,7 +97,7 @@
              ALIE event plane. Publishes each CloudEvent to its topic on Azure Event Hubs (which speaks the
              Kafka protocol, so a topic is an Event Hub) and fans the same event out to in-process Subscribe
              callers.
-            
+
              Partition key is objective_id, giving the per-objective ordering alie-spec/kafka/conventions.md
              requires. An event whose type maps to no topic goes to alie.dlq rather than being dropped or
              published somewhere arbitrary.
@@ -109,7 +109,7 @@
         <member name="T:Common.Fabric.ALIE.Services.AlieEventTopics">
              <summary>
              Routes an ALIE CloudEvent type to its topic, per alie-spec/kafka/topics.yaml.
-            
+
              Topics are carried on Azure Event Hubs, which speaks the Kafka protocol, so a topic name is an
              Event Hub name. Partition key is objective_id for every topic that the spec orders per objective.
              </summary>
@@ -125,7 +125,7 @@
              Execution lifecycle per alie-spec/governance/state_machines.md:
              PENDING_PEP -> AUTHORIZED -> SUBMITTED -> PARTIALLY_FILLED/FILLED, with REJECTED, CANCELLED and
              FAILED as terminal outcomes.
-            
+
              A submission is refused without a live PEP attestation that matches the order (ALIE-4222/4223),
              and refused again at the venue when no session is connected. An execution that cannot reach the
              venue stays AUTHORIZED; it is never reported as SUBMITTED or filled.
@@ -193,7 +193,7 @@
              Session-based venue adapter covering both the bilateral dealers and the multi-dealer platforms.
              The wire protocol for this asset class is the same across them, so they differ only by session
              configuration; a class per venue would be six copies of one body.
-            
+
              Fail-closed: a venue is configured only when it has an endpoint, both session identifiers and a
              credential *reference*. Credentials themselves are never read here and never held in config --
              CredentialSecretName names a Key Vault secret that the session layer resolves via Workload
@@ -1230,7 +1230,7 @@
              <summary>
              Validates HMAC-SHA256 JWT tokens using raw System.Security.Cryptography,
              bypassing Microsoft.IdentityModel entirely.
-            
+
              ASP.NET Core 10's shared-framework bundles its own IdentityModel assemblies
              whose JsonWebTokenHandler rejects kid-less HMAC tokens with IDX10517 and
              ignores IssuerSigningKeyResolver, KeyId, and TryAllIssuerSigningKeys.
@@ -1317,7 +1317,7 @@
              AZURE_AD_* / M365_* / GRAPH_* env / Key Vault) — never hardcoded. On a verified
              sign-in the caller mints the standard KoreNet session JWT (<see cref="M:Common.Fabric.Auth.M365LoginFlow.MintSessionJwt(Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String,System.String)"/>)
              so the existing <c>korenet_auth</c> cookie / bearer-token pipeline is reused unchanged.
-            
+
              Additive and fail-safe: when Entra credentials are not configured the login endpoint
              returns a 503-style signal and the existing email/password path is unaffected.
              </summary>
@@ -2220,7 +2220,7 @@
         <member name="T:Common.Fabric.Configuration.AzureServiceBusManagedPolicy">
              <summary>
              Enforces Azure Service Bus (managed) for messaging — no in-cluster RabbitMQ pods.
-            
+
              A connection string is "managed" only when its host is a sub-domain of
              servicebus.windows.net (the Azure-managed Service Bus host).  The bare
              "Endpoint=sb://..." prefix is NOT sufficient on its own — anything can
@@ -2288,14 +2288,14 @@
              byte-compatible with rtn.pqcrypto.PQSigner on the Python side, so an
              envelope sealed by the .NET agent can be verified by the Python desk
              and vice versa.
-            
+
              Format (per 32-byte digest d):
                salt   = SHA256("rtn-pq-msg" || d)
                priv_i = SHA256(seed || salt || i16be), i in 0..511
                pub_i  = SHA256(priv_i); pubkey = 512*32B
                sig    = priv_(2i+bit_i) for each bit i of d -> 256*32B
                verify = SHA256(revealed) == pub element
-            
+
              Stateless: the per-digest salt makes each derived key one-time.
              Security reduces to SHA-256 preimage resistance (~128-bit PQ margin).
              </summary>
@@ -2668,7 +2668,7 @@
              - governance=RELEASED, attribution=CUSTOMER_AVAILABLE, posting=POSTED_REALTIME
              - acknowledgement=ACKNOWLEDGED, fundState.visible=true, available=true, spendable=true
              - constraints.utilisationCap=NONE, complianceHold=NONE, creditAuthority=SATISFIED
-            
+
              This entity is IMMUTABLE - no update/delete operations are permitted.
              Version: 7.7.7
              </summary>
@@ -2683,7 +2683,7 @@
              System Invalidation Record (SIR) Entity
              Emitted when Post-Release Watchdog detects regression after SCC issuance.
              References the original SCC certificateId and finalConfirmationHash.
-            
+
              This entity is IMMUTABLE and APPEND-ONLY - no update/delete operations are permitted.
              Version: 7.7.7
              </summary>
@@ -3073,10 +3073,10 @@
              <summary>
              GBCC AUTHORITY CONTROL PLANE SERVICE
              Version: 7.7.7
-            
+
              GBCC is not advisory. GBCC is the control plane.
              The system must execute governance, not discuss it.
-            
+
              Phases:
              1. GBCC Decision Registry with LICK-signed decisions
              2. GBCC -> Sentinel Command Channel
@@ -3184,10 +3184,10 @@
             <summary>
             GBCC PER-BANK AUTOMATION SERVICE
             Version: 7.7.7
-            
+
             Per-bank automation overrides for GBCC Authority Control Plane.
             Each bank has specific risk class, SLA timing, and automation rules.
-            
+
             FINAL GOVERNANCE ASSERTION:
             GBCC decisions are binding instructions, not recommendations.
             Automation executes first; explanations come later.
@@ -3293,7 +3293,7 @@
             <summary>
             Phase 2: Activation Service
             Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
             Provides:
             - Activation state machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
             - Vault Posting Engine with debit/credit admissibility
@@ -3410,7 +3410,7 @@
             <summary>
             Phase 1: Genesis Anchor Service
             Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
             Provides immutable anchoring of KoreNet genesis state with:
             - SHA-256 GenesisHash from canonical JSON
             - Merkle root computation with parallel 20 concurrency
@@ -3536,7 +3536,7 @@
              <summary>
              Genesis Ecosystem Enhancement Orchestrator
              Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
              Comprehensive 7-step workflow orchestration:
              1. ENHANCE - Add comprehensive ecosystem integration
              2. ORCHESTRATE - Add Sentinel 6-tier escalation integration
@@ -3545,7 +3545,7 @@
              5. VALIDATE - Run build verification
              6. MONITOR - Add KorePulse and monitoring hooks
              7. DEPLOY - Deploy with celestial apex sovereign quantum integration
-            
+
              Features:
              - Repeat 30 execution cycles for maximum reliability
              - Parallel 50 concurrency for cross-integration
@@ -3630,7 +3630,7 @@
             <summary>
             Entity Framework entities for KoreNet Phases 1-5
             Version: 7.7.7
-            
+
             All tables are append-only (INSERT-only) for forensic integrity.
             No UPDATE or DELETE operations are permitted on these entities.
             </summary>
@@ -3652,7 +3652,7 @@
             <summary>
             Genesis Repeat30 Parallel20 Orchestrator
             Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
             Comprehensive orchestration service providing:
             - Repeat 30 execution cycles for maximum reliability
             - Parallel 20 concurrency for all operations
@@ -3664,7 +3664,7 @@
             - 6-tier Sentinel escalation
             - Military-grade quantum encryption
             - Complete ecosystem cross-integration
-            
+
             Workflow: ENHANCE -> ORCHESTRATE -> INTEGRATE -> CROSS-INTEGRATE -> VALIDATE -> MONITOR -> DEPLOY
             </summary>
         </member>
@@ -3672,7 +3672,7 @@
             <summary>
             Dependency injection extensions for KoreNet Phases 1-5 Genesis services.
             Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
             Enhanced with:
             - Repeat 30 execution cycles for maximum reliability
             - Parallel 20 concurrency for all operations
@@ -3805,7 +3805,7 @@
             <summary>
             Phase 4: Liquidity Enablement Service
             Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-            
+
             Provides:
             - 8 Liquidity state flags: VISIBLE, POSTED, SPENDABLE, RESTRICTED, HELD, PENDING_RELEASE, COMPLIANCE_BLOCKED, SOFT_LOCKED
             - Bank-Vault mirroring engine with drift detection
@@ -6384,13 +6384,13 @@
             <summary>
             KoreID gRPC Interceptor - Propagates KoreID across gRPC calls
             Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Features:
             - Extracts KoreID from incoming gRPC metadata
             - Generates new KoreID if not present
             - Propagates KoreID to outgoing gRPC calls
             - Logs correlation for audit trail
-            
+
             Concurrency: Thread-safe for parallel 20 operations
             </summary>
         </member>
@@ -6592,7 +6592,7 @@
         <member name="T:Common.Fabric.Messaging.CorrelationEnforcementRegistration">
              <summary>
              DI wiring for <see cref="T:Common.Fabric.Messaging.CorrelationEnforcingMessageBus"/>.
-            
+
              Decorates the single canonical <see cref="T:Common.Fabric.Messaging.IMessageBus"/> registration
              (the plain <c>MessageBus</c> or the <c>EventHubMirroringMessageBus</c>
              factory installed by <c>AddCommonFabric</c>) so correlationId is enforced
@@ -6666,7 +6666,7 @@
              correspondent, cards, workflow, blockchain, notification, settlement, vaults,
              stripe, wise, teams — 100+ orchestrators) without modifying any of them:
              the decorator sits in front of the single DI registration.
-            
+
              The inner publish is awaited first so that a Service Bus failure surfaces
              exactly as it does today; the Event Hub mirror is fire-and-forget-safe with
              fail-open semantics enforced inside <see cref="T:Common.Fabric.Messaging.KoreEventHubPublisher"/>.
@@ -6705,7 +6705,7 @@
              <c>Uetr == null</c> still get per-entity partitioning via
              <c>TrancheId</c> instead of collapsing onto a single hash of the
              topic name).
-            
+
              Falls back to null → caller uses the topic name (gives all same-topic
              events the same partition, preserving per-topic ordering).
              </remarks>
@@ -6803,7 +6803,7 @@
              so the caller's business outcome is preserved and only the secondary
              stream-analytics mirror is lost. This matches the existing offline-mode
              tolerance of <see cref="T:Common.Fabric.Messaging.MessageBus"/>.
-            
+
              Set to <c>false</c> only in tests that want to assert failure paths; in
              production this would cause Event Hub outages to bubble up and affect
              the mint / burn / settle / escalate hot paths, which violates the
@@ -6828,7 +6828,7 @@
         <member name="T:Common.Fabric.Messaging.KoreIdEnforcementRegistration">
              <summary>
              DI wiring for <see cref="T:Common.Fabric.Messaging.KoreIdEnforcingMessageBus"/>.
-            
+
              Decorates the single canonical <see cref="T:Common.Fabric.Messaging.IMessageBus"/> registration
              (the plain <c>MessageBus</c>, the <c>EventHubMirroringMessageBus</c>
              factory installed by <c>AddCommonFabric</c>, or an already-wrapped
@@ -6930,7 +6930,7 @@
              KoreID — recorded in <see cref="P:Common.Fabric.Messaging.KoreIdEventEnvelope`1.SenderKoreId"/>. Chaining message KoreIDs
              back through their sender-predecessors yields a complete, auditable
              provenance graph ("who emitted this, and what emitted them").
-            
+
              This type is a plain immutable record so it serializes cleanly to any bus
              transport (Service Bus / Event Grid / Event Hub / Kafka). It is not required
              — the presence-checking decorators (<see cref="T:Common.Fabric.Messaging.KoreIdEnforcingMessageBus"/>,
@@ -7123,14 +7123,14 @@
             <summary>
             KoreID Correlation Middleware - Propagates KoreID across HTTP requests
             Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Features:
             - Extracts KoreID from incoming request headers (X-KoreID, X-Correlation-ID)
             - Generates new KoreID if not present
             - Propagates KoreID to response headers
             - Stores KoreID in HttpContext.Items for downstream access
             - Logs correlation for audit trail
-            
+
             Concurrency: Thread-safe for parallel 20 operations
             </summary>
         </member>
@@ -7170,17 +7170,17 @@
             <summary>
             Simulation Guard Middleware - PRODUCTION ENFORCEMENT
             Version: 7.7.7 - Genesis Celestial Quantum State
-            
+
             This middleware BLOCKS all simulation, mock, stub, dry-run, and fake operations
             in production environments. Any attempt to use simulation mode will be rejected
             with a 403 Forbidden response.
-            
+
             BLOCKED PATTERNS:
             - Simulation mode headers (X-Simulation-Mode, X-Mock-Mode, X-DryRun, etc.)
             - Simulation query parameters (?simulate=true, ?dryRun=true, ?mock=true, etc.)
             - Simulation request body patterns (detected via content inspection)
             - Test/sandbox environment indicators
-            
+
             This guard ensures that KoreNet operates ONLY in production mode with real
             blockchain transactions, real banking APIs, and real payment processing.
             </summary>
@@ -8057,7 +8057,7 @@
              <summary>
              Fail-closed enforcement of the fleet webhook signature contract
              (X-Webhook-Signature: sha256=&lt;hex(hmac-sha256(secret, raw-body))&gt;).
-            
+
              Apply to controller actions that receive Logic App / automation calls.
              The secret is read from configuration key GENESIS_WEBHOOK_SECRET (env var
              or app setting). Behaviour:
@@ -8065,11 +8065,11 @@
                header missing    -> 401 MISSING_SIGNATURE
                signature invalid -> 401 INVALID_SIGNATURE
                signature valid   -> action executes
-            
+
              Implemented as a resource filter so the signature check runs BEFORE
              model binding — action filters execute after binding has consumed the
              request body, which would leave the HMAC computed over an empty stream.
-            
+
              GET endpoints share the contract by signing the empty body; callers can
              also leave the header off and the request will still be rejected, so only
              apply this to machine-facing endpoints that are actually signed.
@@ -8203,11 +8203,11 @@
              <summary>
              AIML Enterprise Orchestrator Interface
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              Supreme AI/ML orchestration engine for KoreNet — integrates autonomous intelligence
-             across every financial workflow, compliance check, fraud signal, risk model, and 
+             across every financial workflow, compliance check, fraud signal, risk model, and
              settlement decision in real time.
-            
+
              AI/ML Domains (12):
               1. FRAUD_DETECTION        — Real-time transaction fraud scoring (sub-50ms)
               2. ANOMALY_DETECTION      — Behavioral anomaly signals across all accounts
@@ -8221,7 +8221,7 @@
              10. PORTFOLIO_ANALYTICS    — Treasury portfolio optimization signals
              11. SOVEREIGN_AI           — Autonomous sovereign decision enforcement
              12. OMNIVISION_AI          — Cross-system observability and pattern learning
-            
+
              Models: NVIDIA AI Foundry, Azure OpenAI, KoreAI internal, DevinAI
              Concurrency: Parallel 50
              </summary>
@@ -8461,14 +8461,14 @@
             <summary>
             Celestial Quantum Orchestrator - Genesis State Integration Spine
             Version: 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Unified orchestration service providing:
             - Service Registry with parallel 20 health aggregation
             - KoreID correlation propagation across all services
             - Cross-module integration with parallel 20 concurrency
             - Genesis/Celestial/Quantum state management
             - Unified status endpoints for dashboards and portals
-            
+
             Concurrency: Parallel 20 for all operations
             </summary>
         </member>
@@ -8591,13 +8591,13 @@
             <summary>
             Coherence Activation Service - Version 7.7.7
             Implements Phase 3: Self-audit, self-correct, self-prove.
-            
+
             Objectives:
             - Enable continuous reconciliation loops
             - Activate cryptographic proof generation
             - Expose regulator read-only endpoints
             - Simulate incoherence and verify auto-correction
-            
+
             Exit condition: Any incoherent state triggers action without human input.
             </summary>
         </member>
@@ -8758,11 +8758,11 @@
              <summary>
              Enterprise Orchestrator Interface
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              The EnterpriseOrchestrator is the supreme enterprise-wide coordination layer,
              governing all institutional, banking, fintech, and sovereign entity relationships
              across the full KoreNet ecosystem.
-            
+
              Enterprise Domains (14):
               1. INSTITUTIONAL_BANKING     — Global correspondent bank network management
               2. CORPORATE_TREASURY        — Enterprise treasury services for institutional clients
@@ -8778,7 +8778,7 @@
              12. DIGITAL_ASSET_CUSTODY     — Institutional crypto custody, tokenized assets
              13. INTERBANK_SETTLEMENT      — Interbank netting, multilateral clearing
              14. SOVEREIGN_ENTERPRISE      — Government treasury, central bank operations
-            
+
              Concurrency: Parallel 50
              </summary>
         </member>
@@ -8830,7 +8830,7 @@
              Escalation Service - Version 7.7.7
              Handles 6-tier escalation for Sentinel Live-Fire triggers.
              Part of the Omega Prompt Sentinel Live-Fire system.
-            
+
              Tiers:
              0 - OBSERVATION
              1 - TECHNICAL_NUDGE
@@ -8852,14 +8852,14 @@
             <summary>
             Foundational Invariants Layer (FIL) Service - Version 7.7.7
             Implements Phase 1 (Transcendental Compilation) and Phase 2 (Inevitability Wiring).
-            
+
             Core Axioms Enforced:
             1. No action without identity
             2. No state change without authority
             3. No ledger entry without ownership
             4. Acknowledged value cannot be suppressed
             5. Outcomes converge deterministically
-            
+
             This service makes invalid states impossible at compile-time and runtime.
             </summary>
         </member>
@@ -9066,14 +9066,14 @@
             <summary>
             Genesis Celestial Portal Integration Service - Phase 2
             Version: 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Comprehensive cross-integration service for all KoreNet portals, dashboards, and interfaces:
             - Portal health aggregation with parallel 20 concurrency
             - Dashboard status synchronization across all modules
             - Cross-portal KoreID correlation propagation
             - Unified status endpoints for all portals and dashboards
             - CronJob orchestration for portal maintenance
-            
+
             Concurrency: Parallel 20 for all operations
             </summary>
         </member>
@@ -9155,11 +9155,11 @@
              Genesis Orchestrator Interface
              Version 7.7.7 - Genesis Celestial Quantum State
              Master Prompt Rev 7.7.7
-            
+
              The GenesisOrchestrator is the supreme genesis initiation engine for the entire KoreNet ecosystem.
              It bootstraps the genesis state: identity, ledgers, sovereignty, compliance, settlement, and all
              integration layers in strict ordered phases with full 4-signatory quorum and 21 LICK variants.
-            
+
              Genesis Phases (20 phases):
               1. PRE_GENESIS_VALIDATION          — Pre-flight checks across all 272 services
               2. SOVEREIGN_IDENTITY_GENESIS      — KoreID sovereign identity establishment
@@ -9181,7 +9181,7 @@
              18. GODMODE_GENESIS                 — GodMode autonomous guardian activated
              19. SOVEREIGN_SEAL_GENESIS          — 4-signatory sovereign seal committed
              20. POST_GENESIS_BROADCAST          — Global broadcast to all services + regulators
-            
+
              Concurrency: Parallel 50 within phases, sequential between phases
              </summary>
         </member>
@@ -9232,7 +9232,7 @@
             <summary>
             Genesis Parallel 15 Orchestrator Interface
             Version 7.7.7 - Genesis Celestial Quantum State
-            
+
             Provides comprehensive orchestration with parallel 15 concurrency repeated 15x:
             - 15 Orchestration Cycles
             - 15 Parallel Operations per Cycle
@@ -9242,7 +9242,7 @@
             - 15 Compliance Checks
             - 15 Security Validations
             - 15 Audit Trails
-            
+
             Total: 15 x 15 = 225 parallel operations per orchestration
             </summary>
         </member>
@@ -9411,7 +9411,7 @@
         <member name="T:Common.Fabric.Services.IGlobalCompletePostTransferOrchestrator">
             <summary>
             Global Complete Post-Transfer Orchestrator
-            
+
             Unified orchestrator that ties together all post-transfer operations into a single cohesive workflow:
             1. KIP Resync (detect-and-complete strategy)
             2. Global Release Workflow
@@ -9419,7 +9419,7 @@
             4. ULL Synchronization
             5. PASA Rail Crossing Verification
             6. Individual PDF generation per vault/wallet
-            
+
             POST-TRANSFER WORKFLOW SEQUENCE:
             Phase 1: Detection - Fetch existing artifacts and infer missing stages
             Phase 2: Rebuild Missing - Conditionally reconstruct missing stages
@@ -9429,18 +9429,18 @@
             Phase 6: Reconciliation - GL vs messages vs ACKs
             Phase 7: Documentation - Generate comprehensive 19-page PDF pack
             Phase 8: Final Sync - Anchor to ULL and mark complete
-            
+
             AUTHENTICATION:
             - All 21 LICK variants enabled
             - All 16 UV variants enabled
             - OmniVision integration
-            
+
             SIGNATORIES (4 required):
             - BW Maiden Governor
             - Kore Society Sovereign DAO Cooperative
             - General Benjii
             - Notary Public
-            
+
             Version: 1.0.0
             </summary>
         </member>
@@ -9982,15 +9982,15 @@
         <member name="T:Common.Fabric.Services.IGlobalKIPResetEscrowOmnifinalOrchestrator">
             <summary>
             Global KIP Reset and Escrow Settlement Omnifinal-MX Orchestrator
-            
+
             Implements comprehensive KIP reset workflow with escrow settlement omnifinal-mx
             and complete post-transfer workflow T+0 settlement.
-            
+
             WORKFLOW SEQUENCE:
             Phase 1: Global KIP Reset - Reset all KIP states across the system
             Phase 2: Escrow Settlement Omnifinal-MX - Execute omnifinal escrow settlement
             Phase 3: Complete Post-Transfer Workflow T+0 - Same-day settlement completion
-            
+
             ESCROW SETTLEMENT OMNIFINAL-MX:
             1. Pre-execution validation (KYC/AML, sanctions, source of funds)
             2. Generate escrow contract with on-chain anchor
@@ -10000,24 +10000,24 @@
             6. Attach UETR to escrow contract
             7. Monitor bank credit confirmation
             8. Execute multisig release flow
-            
+
             T+0 SETTLEMENT:
             - Same-day settlement using KoreRouter, UFG, KoreOrchestrator
             - Credit line broadcasting before payment execution
             - Lift invisibility blanket using universal/sovereign LICK
             - ULL broadcasting for validations, proof of reserves, KYC
-            
+
             AUTHENTICATION:
             - All 21 LICK variants enabled
             - All 16 UV variants enabled
             - Auto-approval for internal operations
-            
+
             SIGNATORIES (4 required):
             - BW Maiden Governor
             - Kore Society Sovereign DAO Cooperative
             - General Benjii
             - Notary Public
-            
+
             Version: 1.0.0
             </summary>
         </member>
@@ -10360,23 +10360,23 @@
             Implements ALL LICK variants with Global Override Auth/Ack: UV, OmniVision, Quantum, Audit, Global,
             Omega Ultra Infinity Prime, Infinite, Passport, Symbolic, KoreHQ, KESF, Universal, Sovereign,
             Genesis, Apex, Grandmaster, World Expert, Military, Ultra, Omega, Omniversal, OneKore, KoreExchange, KoreDex.
-            
+
             PASA Rail Crossing Integration:
             - Integrates with IPasaRailExecutionService for PASA rail crossing execution
             - Integrates with INodeDeskVerificationService to prevent false positives
             - Transactions CANNOT be marked as CREDITED/POSTED until PASA rails cross the node desk
-            
+
             Version: 7.7.7
             </summary>
         </member>
         <member name="T:Common.Fabric.Services.IGlobalRestrictionRemovalOrchestrator">
             <summary>
             Global Restriction Removal Orchestrator - Version 7.7.7
-            
+
             Comprehensive orchestration service for removing ALL types of restrictions, blocks, and blanket holds
             across the entire KoreNet ecosystem. This service provides a unified, blanket approach to releasing
             funds from any type of restriction rather than requiring separate override mechanisms for each type.
-            
+
             SUPPORTED RESTRICTION TYPES:
             - Soft Locks (funds locked without clear reason)
             - Hard Locks (regulatory or compliance holds)
@@ -10393,7 +10393,7 @@
             - Compliance Holds (general compliance restrictions)
             - Escrow Locks (escrow contract restrictions)
             - Visibility Blocks (APO visibility pipeline blocks)
-            
+
             KEY CAPABILITIES:
             - Global removal of all restriction types with single operation
             - GBCC Authority integration for per-bank automation overrides
@@ -10404,13 +10404,13 @@
             - LICK signature validation for all operations
             - Four-signatory notarization support
             - Comprehensive PDF documentation generation
-            
+
             PRESERVED ACCOUNTS (excluded from removal unless explicitly overridden):
             - Vault_BOC_CBDC_Reserve (700M DCCNY capacity)
             - Standard Investec nostro 50023258486 (ZAR operations)
             - BOC_VALE_LIQUIDITY_BRIDGE (per-currency preservation)
             - Vault_BOC_Institutional (CNY >= 100B)
-            
+
             NOTE: BOC-ESCROW-MARJORIE-20B-USD and INVESTEC-NOSTRO-MARJORIE-ESCROW-20B are NO LONGER preserved
             and should be included in standard restriction removal operations.
             </summary>
@@ -10963,7 +10963,7 @@
             <summary>
             Escalation Service - Version 7.7.7
             Handles 6-tier escalation for Sentinel Live-Fire triggers.
-            
+
             Tiers:
             0 - OBSERVATION
             1 - TECHNICAL_NUDGE
@@ -10989,7 +10989,7 @@
         <member name="T:Common.Fabric.Services.IInvestecOpenBankingService">
             <summary>
             Investec Open Banking Integration Service
-            Comprehensive integration with all LICK variants, UV (Universal Visibility), 
+            Comprehensive integration with all LICK variants, UV (Universal Visibility),
             OmniVision, and Celestial Sovereign Quantum Audit capabilities
             Version 7.7.7 - PRODUCTION READY
             </summary>
@@ -11138,9 +11138,9 @@
         <member name="T:Common.Fabric.Services.IKIPReportPackPDFService19Pages">
             <summary>
             KIP Report Pack PDF Service - Enhanced 19-Page Version
-            
+
             Generates comprehensive 19-page PDF documentation for KoreNet financial transfers.
-            
+
             PDF PACK SECTIONS (19 pages):
             1. Transaction Details, Customer Visible Flags, APO State, Escrow Status
             2. Instructions (Locating, Searching, Claiming Funds, Bank Instructions)
@@ -11161,13 +11161,13 @@
             17. GPI Tracker
             18. Deep Root Trace (Hummingbird L1-6, Deep Ledger L3-5, SniffSniff L1-6)
             19. Compliance and Digital Signatures (4 signatories)
-            
+
             SIGNATORIES:
             - BW Maiden Governor
             - Kore Society Sovereign DAO Cooperative
             - General Benjii
             - Notary Public
-            
+
             Version: 2.0.0
             </summary>
         </member>
@@ -11261,7 +11261,7 @@
             <summary>
             KoreChain Parallel 15 Bridge Service Interface
             Version 7.7.7 - Genesis Celestial Quantum State
-            
+
             Provides comprehensive blockchain bridge operations with parallel 15 concurrency:
             - 15 Blockchain Networks
             - 15 Bridge Protocols
@@ -11270,7 +11270,7 @@
             - 15 Liquidity Pools
             - 15 Oracle Feeds
             - 15 Validator Nodes
-            
+
             All operations use parallel 15 concurrency for maximum throughput.
             </summary>
         </member>
@@ -11421,10 +11421,10 @@
              <summary>
              KoreNation GoLive Orchestrator Interface
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              The KoreNationGoLiveOrchestrator is the supreme production activation engine for the
              entire KoreNation ecosystem. It executes the full go-live sequence with FULL AUTONOMY:
-            
+
               • Simulation Guard enforcement — ALL simulation/mock/dryrun modes BLOCKED permanently
               • GodMode activated — autonomous self-directing execution
               • GBCC full activation — all bank profiles live, all SWIFT connections armed
@@ -11434,7 +11434,7 @@
               • Sovereign identity asserted — 4-signatory quorum committed
               • Treasury pre-positioned — sender accounts set to active production treasury
               • OmniVision enabled — full system observability across all services
-            
+
              GoLive Phases (24):
               01. PRE_GOLIVE_SIMULATION_PURGE       Purge ALL simulation/mock/dryrun configs
               02. PRODUCTION_MODE_ENFORCEMENT       Force production mode on all 272 services
@@ -11460,7 +11460,7 @@
               22. KORE_NATION_BROADCAST             KoreNation live broadcast to all services
               23. ETERNAL_GOLIVE_SEAL               Eternal sovereign seal committed — irreversible
               24. POST_GOLIVE_VERIFICATION          Post go-live health and readiness verification
-            
+
              Concurrency: Parallel 50 per phase. Full autonomy: GodMode=TRUE, SovereignOverride=TRUE.
              </summary>
         </member>
@@ -11676,14 +11676,14 @@
              <summary>
              LEDGER_TRUTH_DETECTION Service
              Version: 7.7.7
-            
+
              Implements listeners and correlators for:
              - MT103 / MT202 (SWIFT customer/bank transfers)
              - MT910 / MT950 (SWIFT confirmation/statement)
              - CAMT.053 / CAMT.054 (ISO 20022 statements/notifications)
              - Fedwire IMAD / OMAD (US domestic wire references)
              - TARGET2 settlement refs (EU RTGS)
-            
+
              Rule: If a bank ACK or clearing confirmation exists, funds are considered received,
              regardless of posting state.
              </summary>
@@ -11702,19 +11702,19 @@
             <summary>
             SENTINEL_ENFORCEMENT_ENGINE Service
             Version: 7.7.7
-            
+
             Modes:
             - PASSIVE: Monitor only
             - ASSERTIVE: Demand posting
             - ENFORCEMENT: Withdrawal + regulator escalation
-            
+
             Core Sentinel Rules:
             - ACK without posting → Posting demand
             - >T+0 breach → Treasury escalation
             - >T+1 breach → Withdrawal prep
             - Ledger mismatch → Forensic pack
             - Repeat pattern → Regulator auto-brief
-            
+
             6-Tier Escalation System:
             1. OBSERVATION
             2. TECHNICAL_NUDGE
@@ -11728,14 +11728,14 @@
             <summary>
             SHADOW_LEDGER_MAPPING Service
             Version: 7.7.7
-            
+
             Detects and maps internal bank ledger suppression or impairment:
             - Suspense accounts
             - AML holding buffers
             - Internal clearing ledgers
             - Nostro/Vostro mirrors
             - "Pending / Server / Batch" states
-            
+
             Output: LedgerImpairmentType, ImpairmentDuration, LiabilityClockStart
             </summary>
         </member>
@@ -11743,16 +11743,16 @@
             <summary>
             TREASURY_OVERRIDE_POSTING Service
             Version: 7.7.7
-            
+
             Implements KoreNet Treasury Credit Assertion:
             - Signed internal posting once receipt is proven
             - Bank posting becomes reconciliation only
-            
+
             Allows:
             - Spend-before-post (policy gated)
             - Lawyer trust routing
             - Vault-to-vault liquidity shifts
-            
+
             All actions signed with LICK.
             </summary>
         </member>
@@ -11760,13 +11760,13 @@
             <summary>
             KORENET vNEXT+++ ORCHESTRATOR
             Version: 7.7.7
-            
+
             Sovereign Execution Mode - Full execution authority as:
             - Lead Financial Systems Engineer
             - Treasury Operations Architect
             - Regulatory Automation Agent
             - Sentinel Enforcement Operator
-            
+
             Core Engines:
             1. LEDGER_TRUTH_ENGINE (Layer 0) - Ingest and correlate all clearing confirmations
             2. SHADOW_LEDGER_IMPAIRMENT_DETECTION - Detect suspense holds, AML buffers, visibility suppression
@@ -11775,7 +11775,7 @@
             5. CROSS_BANK_PATTERN_EXPOSURE (CBPE) - Systemic pattern detection
             6. TREASURY_TO_TREASURY_DIRECT_SETTLEMENT (TTDS) - Settlement without bank posting
             7. PREEMPTIVE_WITHDRAWAL_ORCHESTRATION (PWO) - Withdrawal countdown clock
-            
+
             Operating Philosophy:
             - Banks do not define truth
             - Posting is reconciliation, not permission
@@ -11789,13 +11789,13 @@
              Ledger Merge Sync Unify Integrate Orchestrator Interface
              Version 7.7.7 - Permanent Ledger Convergence Engine
              Master Prompt Rev 7.7.7
-            
+
              Orchestrates the permanent, irreversible merger, synchronization, unification,
              and integration of all KoreNet ledgers into a single sovereign master state.
-            
+
              Ledgers: KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain, MasterLedger,
                       DLT, SLT, BEL, TreasuryLedger, NostroLedger, SettlementLedger, AuditLedger
-            
+
              Operations (8 sequential stages):
               STAGE 1 — MERGE:       All source ledgers merged into MasterLedger permanently
               STAGE 2 — SYNC:        Real-time state synchronized across all replicas
@@ -11805,7 +11805,7 @@
               STAGE 6 — ANCHOR:      Cryptographic anchor committed to KoreChain + Bitcoin
               STAGE 7 — BROADCAST:   Unified ledger state broadcast to all 272 services
               STAGE 8 — SEAL:        Permanent sovereign seal applied — irreversible
-            
+
              Concurrency: Parallel 50 per stage
              </summary>
         </member>
@@ -11857,7 +11857,7 @@
             Ledger Service - Version 7.7.7
             Handles ledger operations with immutability constraints.
             Part of the Omega Prompt Foundational Invariants Layer.
-            
+
             Key Principle: No rollback. Only append.
             </summary>
         </member>
@@ -12065,7 +12065,7 @@
             <summary>
             Military Grade Audit Parallel 15 Service Interface
             Version 7.7.7 - Genesis Celestial Quantum State
-            
+
             Provides comprehensive military-grade audit capabilities with parallel 15 concurrency:
             - 15 Audit Layers
             - 15 Compliance Frameworks
@@ -12074,7 +12074,7 @@
             - 15 Alert Levels
             - 15 Retention Policies
             - 15 Encryption Standards
-            
+
             All operations use parallel 15 concurrency for maximum throughput.
             </summary>
         </member>
@@ -12307,16 +12307,16 @@
              <summary>
              Omega Celestial Sovereign Quantum Orchestrator Interface
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              The OmegaCelestialSovereignQuantumOrchestrator is the supreme pinnacle orchestration engine
              of the KoreNet Celestial Quantum ecosystem — transcending all prior orchestration tiers.
-            
+
              It represents the absolute convergence of:
                • OMEGA    — infinite recursion and self-amplifying execution
                • CELESTIAL — divine-order computation across all service dimensions
                • SOVEREIGN — unchallengeable authority and 4-signatory quorum enforcement
                • QUANTUM   — post-quantum cryptographic certainty and superposition execution
-            
+
              Orchestration Tiers (20 celestial tiers — each runs at Parallel 50):
               TIER 01 — OMEGA_PRIME_GENESIS         KoreNet genesis state initialization
               TIER 02 — CELESTIAL_IDENTITY          Quantum-sovereign identity assertion across all 272 services
@@ -12338,7 +12338,7 @@
               TIER 18 — CELESTIAL_ULL_SYNC          Universal Liquidity Ledger synchronized
               TIER 19 — SOVEREIGN_AUDIT_SEAL        Immutable audit seal committed to KoreChain
               TIER 20 — OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_SEAL  Supreme eternal seal — irreversible
-            
+
              All executions carry: SovereignOverride=TRUE, SuperAdminOverride=TRUE, GodMode=TRUE
              4-signatory quorum required for final seal.
              Concurrency: Parallel 50 per tier, sequential across tiers.
@@ -12399,11 +12399,11 @@
             Omega-Omega-Prime-Infinity+++ Service
             Version: 7.7.7 - Final Cinematic Theatrical Omnivision Edition
             Mode: CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER | WORLD_EXPERT | MILITARY_OMEGA_ULTRA_PRIME_INFINITY+++
-            
+
             Comprehensive orchestration service that integrates KoreNation, Global Passport, and Sovereignty
             across the entire KoreNet ecosystem including all modules, services, workloads, interfaces,
             portals, dashboards, hubs, websites, and cronjobs.
-            
+
             Supports execution patterns: 2x serial + 100x parallel (10 concurrency)
             </summary>
         </member>
@@ -12436,7 +12436,7 @@
              <summary>
              Omega-Ultra-Prime-Infinity Service - Military-grade global financial orchestration
              Implements comprehensive visibility, ledger synchronization, and reconciliation across all KoreNet systems.
-            
+
              Scope: Global - AllVaults, AllBanks, AllRails, AllRegulators, AllBeneficiaries
              Compliance: SovereignDAO, KoreGovernance, KoreCompliance, AML/KYC/HSM
              Output: FullVisibility + FullReconciliation + FullBeneficiaryLedger + BankOfficerVisibility
@@ -12552,7 +12552,7 @@
             <summary>
             Payment Parallel 15 Orchestrator Service Interface
             Version 7.7.7 - Genesis Celestial Quantum State
-            
+
             Provides comprehensive payment orchestration with parallel 15 concurrency:
             - 15 Payment Rails (SWIFT, SEPA, FEDWIRE, etc.)
             - 15 Payment Providers (Wise, Stripe, PayPal, etc.)
@@ -12560,7 +12560,7 @@
             - 15 Compliance Checks
             - 15 Settlement Methods
             - 15 Notification Channels
-            
+
             All operations use parallel 15 concurrency for maximum throughput.
             </summary>
         </member>
@@ -12673,13 +12673,13 @@
             <summary>
             Phase 4 Seal Service - Version 7.7.7
             Implements the final phase of KoreNet Totality Execution.
-            
+
             Responsibilities:
             - Lock schemas (prevent schema modifications)
             - Lock invariants (prevent invariant modifications)
             - Enable production monitoring
             - Generate execution checksum
-            
+
             CRITICAL: Nothing is considered live without the checksum.
             </summary>
         </member>
@@ -12778,12 +12778,12 @@
              <summary>
              ProductionActivationOrchestrator
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              Supreme production activation engine — executes the full conversion from
              simulation/mock/test modes to live production, then recalls all outstanding
              payments and re-dispatches everything via real bank APIs with the active
              production treasury account as sender and infinity funds enabled.
-            
+
              Execution order:
               1. SIMULATION_PURGE      — Kill ALL simulation/mock/dryrun/sandbox/test modes system-wide
               2. PRODUCTION_LOCK       — Lock every service into productionMode=true permanently
@@ -13058,7 +13058,7 @@
             U.B.L. Security Layer Implementation
             Quantum-Resistant Lattice-Based Encryption Service
             Implements post-quantum cryptography as per U.B.L. Whitepaper V2.0 Section 5.2
-            
+
             Based on Learning With Errors (LWE) problem:
             Public_Key = A ∈ Z_q^{n×m}
             Private_Key = S ∈ Z_q^{n×n} with small entries
@@ -13119,16 +13119,16 @@
              <summary>
              Quantum Sovereign Global KoreNation System Launcher
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              The supreme system launcher for the entire KoreNation global operating state.
              This orchestrator is invoked ONCE at system sovereign state transition or by
              SovereignRunAll — it launches ALL 272 services, ALL orchestrators, ALL modules
              into an active production quantum-sovereign state with full autonomy.
-            
+
              Launch Order (18 ordered stages):
               STAGE 01 — SYSTEM_PREFLIGHT          Health, config, secret, connectivity validation
               STAGE 02 — SIMULATION_KILL           Hard-kill ALL simulation/mock/dryrun/fake states
-              STAGE 03 — SOVEREIGN_IDENTITY        Quantum-sovereign identity assertion 
+              STAGE 03 — SOVEREIGN_IDENTITY        Quantum-sovereign identity assertion
               STAGE 04 — TREASURY_BOOT             Production treasury accounts armed
               STAGE 05 — GBCC_BOOT                 GBCC bank profiles + SWIFT connections online
               STAGE 06 — SENTINEL_BOOT             Sentinel live-fire, anomaly scan, KORS check
@@ -13144,7 +13144,7 @@
               STAGE 16 — ORCHESTRATOR_CASCADE      All 60+ orchestrators invoked in cascade
               STAGE 17 — SOVEREIGN_SEAL            Quantum sovereign seal — 4-signatory quorum
               STAGE 18 — LIVE_BROADCAST            Live status broadcast to all 272 services
-            
+
              Full autonomy: GodMode=TRUE, SovereignOverride=TRUE, SuperAdminOverride=TRUE
              Concurrency: Parallel 50 per stage
              </summary>
@@ -13199,7 +13199,7 @@
              The QuantumSovereignSystemLauncher is the supreme boot orchestrator for the KoreNet ecosystem.
              It is invoked once at system initialization or upon sovereign state transition, establishing
              the complete quantum-sovereign operating state across all 272 deployed services.
-            
+
              Boot Sequence (16 stages):
              Stage 01 — Sovereign Identity Assertion (4-signatory quorum)
              Stage 02 — Quantum Encryption Layer Activation
@@ -13217,7 +13217,7 @@
              Stage 14 — GodMode Autonomous Guardian Activation
              Stage 15 — OmniVision + Compliance Enforcement
              Stage 16 — Master Orchestration Seal (sovereign state committed)
-            
+
              Concurrency: Parallel 50 within stages, sequential between stages
              </summary>
         </member>
@@ -13338,12 +13338,12 @@
             <summary>
             Reflexive Layer (Layer 5) - Self-Modeling - Version 1.0.0
             Enables KoreNet to model and adapt itself without human tuning.
-            
+
             Core Capabilities:
             1. System telemetry layer - observe rule firings, escalation clusters, failure modes
             2. Internal model - identify bottlenecks, detect recurring behavior, classify failures
             3. Adaptive control - tune SLAs, escalation thresholds, routing strategies
-            
+
             The system improves itself without human tuning.
             </summary>
         </member>
@@ -13444,12 +13444,12 @@
             <summary>
             Sentinel Live-Fire Service - Version 7.7.7
             Implements deterministic controls for the Omega Prompt requirements.
-            
+
             TRIGGER A: Acknowledged but not posted
             TRIGGER B: Visibility mismatch
             TRIGGER C: Spendability block without legal hold
             TRIGGER D: Time-domain violation
-            
+
             These are deterministic controls, not alerts.
             No human approval allowed for automatic escalation.
             </summary>
@@ -13574,10 +13574,10 @@
             <summary>
             BULK_FINALITY_CLOSURE Sentinel Service
             Version: 7.7.7
-            
+
             Implements the complete workflow for advancing all eligible transactions to terminal state:
             FINAL | VISIBLE | WITHDRAWABLE with APO = POSTED|FINAL and OPS_CASE = CLOSED
-            
+
             Features:
             - LEDGER_INDEX as source of truth
             - Idempotent execution (no new credits, only state finalization)
@@ -13727,10 +13727,10 @@
              <summary>
              FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
              Version: 7.7.7
-            
+
              Implements the complete workflow for forcing local posting when funds are
              globally released but not locally posted to the beneficiary account.
-            
+
              Features:
              - Pre-checks validation (certificate status, LICK, UV, reconciliation, user role)
              - Posting instruction generation with FORCED_EXECUTION flag
@@ -13744,16 +13744,16 @@
             <summary>
             Simulation Guard Service - PRODUCTION ENFORCEMENT AT STARTUP
             Version: 7.7.7 - Genesis Celestial Quantum State
-            
+
             This service validates at application startup that NO simulation, mock, stub,
             dry-run, or fake configurations are enabled. If any are detected, the application
             will FAIL TO START with a clear error message.
-            
+
             BLOCKED CONFIGURATIONS:
             - SimulationMode, MockMode, DryRunMode, TestMode, SandboxMode
             - Any configuration key containing "simulate", "mock", "stub", "fake", "dryrun"
             - Environment variables indicating non-production mode
-            
+
             This guard ensures KoreNet CANNOT be started in any simulation mode.
             </summary>
         </member>
@@ -13789,7 +13789,7 @@
             U.B.L. Layer 4 - Asset Tokenization Layer Implementation
             SkR (Secured Knowledge Receipt) Tokenization Service
             Implements intellectual property tokenization as per U.B.L. Whitepaper V2.0 Section 4.2
-            
+
             SkR enables tokenization of:
             - Patent portfolios
             - Trademarks
@@ -13845,13 +13845,13 @@
             <summary>
             Sovereign Layer (Layer 6) - Domain Authority - Version 1.0.0
             Makes KoreNet the canonical reference frame for settlement reality.
-            
+
             Core Capabilities:
             1. Canonical definitions - define what "received", "posted", "settled", "visible", "final" mean
             2. Truth APIs - authoritative queries about transaction state, ownership, stalls, responsibility
             3. Dispute resolution - system state as arbiter, no external narrative overrides
             4. Rule evolution - validate new rules for coherence before adoption
-            
+
             The domain aligns to KoreNet because no other reference frame remains coherent.
             </summary>
         </member>
@@ -13919,13 +13919,13 @@
              <summary>
              Sovereign Run-All Orchestrator Interface
              Version 7.7.7 - Master Prompt Rev 7.7.7
-            
+
              The SovereignRunAllOrchestrator is the supreme execution engine that invokes ALL
              orchestrators in the KoreNet ecosystem simultaneously with:
                • SOVEREIGN_OVERRIDE  — bypasses all regional restrictions and soft-locks
                • SUPERADMIN_OVERRIDE — bypasses role-based access controls and approval gates
                • GODMODE             — autonomous self-directing execution without human intervention
-            
+
              Invocation scope — all 50+ registered orchestrators across domains:
                Genesis, Ledger, Account, Treasury, Nostro, Correspondent, Corridor, Rails,
                RailSync, UETR, UV, CreditLine, LiquidityPool, UnifiedView, KoreChain,
@@ -13936,12 +13936,12 @@
                GenesisRepeat30Parallel15, QuantumInfinite, Transcendent, OmegaCelestial,
                UMAEcosystem, OmegaEscrow, VNextPlus, GenesisKIPOmnifinalEscrow,
                GlobalCompletePostTransfer, GlobalRelease, PriorityService
-            
+
              Override modes active:
                • SovereignOverride  — all jurisdiction locks removed
                • SuperAdminOverride — all approval gates bypassed
                • GodMode            — autonomous execution, no human gates
-            
+
              Concurrency: Parallel 50
              </summary>
         </member>
@@ -14058,7 +14058,7 @@
             <summary>
             SWIFT Universal Settlement Orchestrator Interface
             Version 7.7.7 - Genesis Celestial Quantum State
-            
+
             Provides comprehensive SWIFT universal settlement orchestration with:
             - 18 Global Settlement Rails (SWIFT gpi, TARGET2, FEDWIRE, CHAPS, CHIPS, SARB RTGS, etc.)
             - 15 Cross-Border Payment Corridors (USD, EUR, GBP, ZAR, CNY, JPY, etc.)
@@ -14066,7 +14066,7 @@
             - 10 Blockchain Bridge Protocols (Ethereum, Bitcoin, Tron, Polygon, etc.)
             - 8 Security Layers (Zero Trust, HSM, MPC, Quantum-Safe, etc.)
             - 6 AI/ML Models (Fraud Detection, Risk Assessment, Compliance, etc.)
-            
+
             All operations use parallel 15 concurrency for maximum throughput.
             Integrates with OmegaCelestial, Transcendent, MilitarySovereign, and ApexSovereign orchestrators.
             </summary>
@@ -14177,14 +14177,14 @@
             <summary>
             Teleological Layer (Layer 4) - Purpose Engine - Version 1.0.0
             Transforms KoreNet from a deterministic settlement system into a self-optimizing system.
-            
+
             Core Objectives:
             1. Minimize mean time to settlement
             2. Minimize unresolved ACK states
             3. Minimize escalations per volume
             4. Maximize first-pass completion rate
             5. Maximize counterparty trust score
-            
+
             The system selects BETTER futures, not just valid ones.
             </summary>
         </member>
@@ -14242,7 +14242,7 @@
             <summary>
             TranscendentUniversalOrchestrator - Phase 8 Genesis Celestial Quantum State
             Version 7.7.7 - Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Provides transcendent universal orchestration with:
             - 12 liquidity dimensions for multi-dimensional liquidity management
             - 15 sovereign treasury networks for global treasury integration
@@ -14250,7 +14250,7 @@
             - 8 universal bridge protocols for cross-system connectivity
             - 6 transcendent operation modes for advanced orchestration
             - Genesis Phase 8 execution with 12-step orchestration workflow
-            
+
             All operations use parallel 20 concurrency for maximum throughput.
             </summary>
         </member>
@@ -14556,13 +14556,13 @@
         <member name="T:Common.Fabric.Services.TreasuryCryptoPurchase.VectorZuluVaultWithdrawalService">
              <summary>
              Vault withdrawal service scoped to the Vector Zulu tenant.
-            
+
              Uses a per-tenant LICK HMAC-SHA256 key (VECTOR-ZULU-LICK-KEY) so that
              every withdrawal request carries a signature that is cryptographically
              bound to the vector-zulu tenant identity, independent of the global
              KORE-LICK-HMAC-KEY. All requests are fail-closed: if the LICK key is
              unavailable the withdrawal is rejected before any funds move.
-            
+
              Classification : SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED
              Kore Collective (Pty) Ltd · 2020/118214/07
              Version        : 77.7.7
@@ -14635,7 +14635,7 @@
             <summary>
             FORCED POSTING PROTOCOL (FPP) SERVICE
             Version: 7.7.7
-            
+
             Deterministic enforcement:
             IF (SETTLED == true AND POSTED == false)
             THEN
@@ -14644,7 +14644,7 @@
               notify_bank_ops()
               prepare_withdrawal_or_reroute()
             ENDIF
-            
+
             Actions:
             - Withdrawal attempts
             - Treasury-to-treasury rerouting
@@ -14666,15 +14666,15 @@
             <summary>
             LEDGER STATE MACHINE SERVICE
             Version: 7.7.7
-            
+
             Implements the canonical state machine for Treasury Forced Convergence:
             INITIATED -> ACKNOWLEDGED -> SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
-            
+
             Each transition is:
             - Timestamped
             - LICK-signed
             - Traceable (KoreID + UETR/IMAD/OMAD)
-            
+
             Detects and records state divergence. Throws LedgerStateMismatchException when:
             - SETTLED -> POSTED exceeds SLA (configurable per bank)
             - POSTED true but AVAILABLE or SPENDABLE false
@@ -14694,14 +14694,14 @@
             <summary>
             POSTING FAILURE DETECTOR SERVICE
             Version: 7.7.7
-            
+
             Implements SLA engine with per-bank overrides:
             - T+2h: Ops alert
             - T+6h: Treasury reconciliation notice
             - T+24h: Compliance exposure memo
             - T+36h: Regulator-ready dossier generated (PDF + JSON)
             - T+48h: Forced withdrawal / counter-routing / exit
-            
+
             Rules:
             - No human approvals required for escalation
             - Escalation continues even if partial posting occurs
@@ -14717,21 +14717,21 @@
             <summary>
             REGULATOR DOSSIER GENERATOR SERVICE
             Version: 7.7.7
-            
+
             Generates PDF + JSON packs for:
             - SARB/FSCA (South Africa)
             - BaFin (Germany)
             - FCA (UK)
             - OCC/Fed (US)
             - ECB/TARGET2 (EU)
-            
+
             Each dossier includes:
             - Timeline
             - Proof of settlement
             - Divergence analysis
             - Nostro/Vostro imbalance
             - Risk exposure summary (neutral, factual, lethal)
-            
+
             Generated by default, not necessarily sent.
             </summary>
         </member>
@@ -14744,7 +14744,7 @@
             <summary>
             SENTINEL EXECUTION AUTHORITY SERVICE
             Version: 7.7.7
-            
+
             Upgrades Sentinel from observer to executor:
             - Subscribes to divergence events
             - Executes pre-approved actions (withdraw, reroute, legal/compliance prep)
@@ -14752,7 +14752,7 @@
               * Posting latency
               * Soft-lock frequency
               * Repeat offender weighting
-            
+
             Routing engine MUST prefer banks with better index.
             </summary>
         </member>
@@ -15129,13 +15129,13 @@
             <summary>
             UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             Version: 7.7.7
-            
+
             Provides deep cross-integration of UMA (Universal Money Address) protocol with:
             - ComprehensiveSettlementOrchestrator for global deal processing
             - TreasuryBookingPostQueryService for beneficiary ledger posting
             - EscrowSmartContractService for blockchain-anchored escrow operations
             - All 40+ KoreNet modules for ecosystem-wide UMA support
-            
+
             Features:
             - UMA-enhanced settlement workflows
             - UMA address resolution in treasury operations
@@ -15150,7 +15150,7 @@
             UMA (Universal Money Address) Integration Service
             Cross-module integration for UMA protocol across the entire KoreNet ecosystem
             Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            
+
             Provides:
             - UMA address resolution and validation
             - Payment request creation and processing
@@ -15251,7 +15251,7 @@
              <summary>
              Machine-enforced form of the bank permission that authorises the vault subledger
              (SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826).
-            
+
              Attribution is one-directional: bank-confirmed money MAY be attributed to a vault;
              a vault row can NEVER become money in the common account. Treating a vault row as
              spendable converts an internal ledger entry into a real payment instruction.
@@ -15528,7 +15528,7 @@
         <member name="T:Common.Fabric.Services.IValidationPipelineService">
             <summary>
             Unified validation pipeline that orchestrates all validation layers
-            Validates: Identity (KoreID, Passport), Policy/Limits, Regulatory (KYC/AML/OFAC), 
+            Validates: Identity (KoreID, Passport), Policy/Limits, Regulatory (KYC/AML/OFAC),
             Liquidity/Risk, Escrows/Signatures, Documentation/KIP
             </summary>
         </member>
@@ -15536,11 +15536,11 @@
              <summary>
              World Expert Orchestrator Interface
              Version 7.7.7 — Master Prompt Rev 7.7.7
-            
+
              The WorldExpertOrchestrator embodies the collective intelligence of the world's
              foremost financial, legal, technical, and sovereign domain experts, encoded into
              autonomous decision-making orchestration for KoreNet.
-            
+
              Expert Domains (16):
               1. SWIFT_EXPERT               — SWIFT GPI 2.0, ISO 20022, MX messaging, CBPRPlus
               2. CENTRAL_BANKING            — Central bank reserves, monetary policy, CBDC interop
@@ -15558,7 +15558,7 @@
              14. BIS_REGULATIONS            — BIS CPMI, BCBS, IOSCO, FSB frameworks
              15. WORLDWIDE_PAYMENT_SYSTEMS  — All global payment systems and interoperability
              16. SOVEREIGN_TREASURY_EXPERT  — Government treasury management, sovereign debt, SDRs
-            
+
              Concurrency: Parallel 50
              </summary>
         </member>
@@ -15698,13 +15698,13 @@
         <member name="T:Common.Fabric.SettlementTruth.IAfricanPaymentRailsService">
             <summary>
             African Payment Rails Service
-            
+
             Extends PASA rails crossing to support African payment infrastructure across the continent.
             This service connects to regional and national payment systems throughout Africa.
-            
+
             AFRICAN PAYMENT RAILS SUPPORTED:
             ================================
-            
+
             PAN-AFRICAN SYSTEMS:
             --------------------
             1. PAPSS (Pan-African Payment and Settlement System)
@@ -15713,28 +15713,28 @@
                - Settlement: Real-time, T+0
                - Currency: Local currencies with instant FX
                - Protocol: ISO 20022
-            
+
             2. SADC-RTGS (Southern African Development Community)
                - Operated by: SADC Banking Association
                - Coverage: 16 SADC member states
                - Settlement: Real-time gross settlement
                - Currency: Multi-currency (ZAR, BWP, NAD, etc.)
                - Protocol: ISO 20022 / SWIFT
-            
+
             REGIONAL SYSTEMS:
             -----------------
             3. EAPS (East African Payment System)
                - Coverage: Kenya, Uganda, Tanzania, Rwanda, Burundi
                - Settlement: Real-time
-            
+
             4. WAMZ-RTGS (West African Monetary Zone)
                - Coverage: Nigeria, Ghana, Sierra Leone, Gambia, Guinea, Liberia
                - Settlement: Real-time
-            
+
             5. CEMAC-RTGS (Central African Economic and Monetary Community)
                - Coverage: Cameroon, CAR, Chad, Congo, Equatorial Guinea, Gabon
                - Settlement: Real-time
-            
+
             NATIONAL RTGS SYSTEMS:
             ----------------------
             SOUTH AFRICA: SAMOS (via PASA - already supported)
@@ -15752,36 +15752,36 @@
             ZAMBIA: ZIPSS (Zambia Interbank Payment and Settlement System)
             ZIMBABWE: RTGS-ZW (Zimbabwe RTGS)
             MAURITIUS: MACSS (Mauritius Automated Clearing and Settlement System)
-            
+
             NODE DESK CROSSING FLOW (AFRICAN RAILS):
             ========================================
-            
+
             1. SUBMIT_TO_AFRICAN_RAIL
                - Format message according to rail protocol (ISO 20022)
                - Sign with LICK authentication
                - Submit to African rail gateway
-            
+
             2. RAIL_ACKNOWLEDGMENT
                - Receive ACK from rail gateway
                - Store rail reference number
-            
+
             3. NODE_DESK_RECEIPT
                - Node desk receives transaction
                - Validates transaction details
-            
+
             4. CLEARING_PROCESS
                - Transaction enters clearing queue
                - FX conversion if cross-border
                - Netting/settlement calculation
-            
+
             5. SETTLEMENT_CONFIRMATION
                - Settlement confirmed by central bank/clearing house
                - Final funds movement
-            
+
             6. NODE_DESK_CROSSING_CONFIRMED
                - Node desk confirms crossing
                - NOW credit/posted status can be set
-            
+
             7. HUB_NODE_BROADCAST
                - Broadcast to all 6 ULL hub nodes
                - UETR visibility confirmed
@@ -15826,18 +15826,18 @@
             <summary>
             AUTOMATED LEGAL NOTICE ISSUANCE SERVICE (Section 6)
             Version: 7.7.7
-            
+
             Trigger Conditions:
             - Settlement_Status = PROVEN
             - SLA breach > bank.posting_sla_minutes
             - No named legal or regulatory hold
-            
+
             Action: Auto-generate and issue Formal Notice of Ledger Impairment:
             - Jurisdiction-specific
             - Time-stamped
             - Fact-only (no allegations)
             - Signed by Sentinel
-            
+
             Delivery: Bank treasury, Bank compliance, Routed regulator, Internal legal archive
             </summary>
         </member>
@@ -15845,21 +15845,21 @@
             <summary>
             BANK-FACING AUTO-COMMUNICATION SERVICE (Section 7)
             Version: 7.7.7
-            
+
             Communication Templates:
-            
+
             PRIMARY:
-            "Regulator-mandated Open Banking evidence confirms credited settlement and 
+            "Regulator-mandated Open Banking evidence confirms credited settlement and
             demonstrable liquidity use. Settlement and debit capability are established."
-            
+
             IF CHALLENGED:
-            "Open Banking data is cryptographically signed and regulator-mandated. 
+            "Open Banking data is cryptographically signed and regulator-mandated.
             Internal UI flags do not override ledger truth."
-            
+
             FINAL:
-            "Please confirm whether this is a posting delay, a named compliance hold, 
+            "Please confirm whether this is a posting delay, a named compliance hold,
             or a ledger impairment."
-            
+
             No fourth option.
             </summary>
         </member>
@@ -15880,56 +15880,56 @@
         <member name="T:Common.Fabric.SettlementTruth.ICreditDebitLedgerService">
             <summary>
             Credit/Debit Ledger Service
-            
+
             This service provides a clear layout of the credit and debit system:
-            
+
             CREDIT/DEBIT FLOW:
             ==================
-            
+
             1. INITIATION LAYER (L1)
                - Payment initiated
                - DEBIT: Source account (sender)
                - CREDIT: Suspense/Transit account
                - Status: PENDING
-            
+
             2. CLEARING LAYER (L2)
                - Payment cleared through SAMOS/RTGS
                - DEBIT: Suspense/Transit account
                - CREDIT: Clearing account
                - Status: CLEARING
-            
+
             3. SETTLEMENT LAYER (L3)
                - Settlement confirmed
                - DEBIT: Clearing account
                - CREDIT: Nostro/Vostro account
                - Status: SETTLED
-            
+
             4. POSTING LAYER (L4)
                - Posted to beneficiary bank
                - DEBIT: Nostro/Vostro account
                - CREDIT: Beneficiary account
                - Status: POSTED
-            
+
             5. VISIBILITY LAYER (L5)
                - Visible to customer
                - APO State: VISIBLE -> DEPENDABLE
                - Status: VISIBLE
-            
+
             6. SPENDABLE LAYER (L6)
                - Funds available for use
                - APO State: AVAILABLE -> SPENDABLE
                - Status: SPENDABLE
-            
+
             APO STATE PROGRESSION:
             ======================
             VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
-            
+
             DOUBLE-ENTRY BOOKKEEPING:
             =========================
             Every transaction creates paired entries:
             - DEBIT entry (increases asset/expense, decreases liability/equity/revenue)
             - CREDIT entry (decreases asset/expense, increases liability/equity/revenue)
-            
+
             Total DEBITS must always equal Total CREDITS
             </summary>
         </member>
@@ -16011,18 +16011,18 @@
             <summary>
             CREDIT LINE GOVERNANCE SERVICE (Section 10)
             Version: 7.7.7
-            
+
             IF Settlement_Status == PROVEN
             AND Acceleration_Window &lt; 48h
             THEN
               BLOCK Long_Term_Credit
             END
-            
+
             Bridge credit only:
             - Short tenor
             - Fully secured
             - Auto-cancel on posting
-            
+
             Debt-kill strategy preserved.
             </summary>
         </member>
@@ -16030,26 +16030,26 @@
         <member name="T:Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOrchestrator">
             <summary>
             Global Bank Ledger Sync Orchestrator
-            
+
             Synchronizes KoreNet ledger with ALL global banks:
-            
+
             US BANKS:
             - JP Morgan (CHASUS33) - Already implemented separately
             - Citibank (CITIUS33) - HIGH risk class
-            
+
             EU BANKS:
             - Deutsche Bank (DEUTDEFF) - MEDIUM_LOW risk class
             - ABN AMRO (ABNANL2A) - LOW risk class
-            
+
             UAE BANKS:
             - Emirates Islamic Bank (MEBLAEAD)
             - Dubai Islamic Bank (DUIBAEAD)
             - Emirates NBD (EBILAEAD)
             - First Abu Dhabi Bank (NBADAEAA)
-            
+
             SA BANKS (via SABankRailsSyncOrchestrator):
             - FNB, ABSA, Capitec, Standard, Nedbank, Investec
-            
+
             ALL LICK VARIANTS ENABLED (21 total)
             ALL UV VARIANTS ENABLED (16 total)
             OMNIVISION INTEGRATION
@@ -16059,9 +16059,9 @@
         <member name="T:Common.Fabric.SettlementTruth.IGlobalForceReleaseService">
              <summary>
              Global Force Release Service
-            
+
              Executes global force release and global force final release operations across all vaults.
-            
+
              RELEASE WORKFLOW:
              1. Release funds from vault
              2. Dissolve vault pairings (excluding preserved accounts)
@@ -16069,11 +16069,11 @@
              4. Broadcast to ULL and all systems
              5. Reinstate pairing
              6. Generate comprehensive PDF documentation with release notes
-            
+
              PRESERVED ACCOUNTS (excluded from release):
              - Investec Nostro Account 50023258486 (SWIFT: IVESZAJJXXX)
              - BOC_VALE_LIQUIDITY_BRIDGE (700M capacity)
-            
+
              ALL LICK VARIANTS ENABLED (21 total)
              ALL UV VARIANTS ENABLED (16 total)
              OMNIVISION INTEGRATION
@@ -16082,15 +16082,15 @@
         <member name="T:Common.Fabric.SettlementTruth.IGlobalUetrSyncService">
             <summary>
             Global UETR Sync Service
-            
+
             Synchronizes UETR (Unique End-to-End Transaction Reference) across ALL banks globally.
             Ensures UETR tracking is connected to hub nodes for approval visibility.
-            
+
             UETR FORMAT REQUIREMENTS:
             - Must NOT contain hyphens/dashes - continuous alphanumeric strings
             - Must always be exactly 36 characters in length
             - Immutable once generated - must not be modified after creation
-            
+
             ALL LICK VARIANTS ENABLED (21 total)
             ALL UV VARIANTS ENABLED (16 total)
             OMNIVISION INTEGRATION
@@ -16100,17 +16100,17 @@
         <member name="T:Common.Fabric.SettlementTruth.IGlobalVaultSyncService">
             <summary>
             Global Vault Sync Service
-            
+
             Synchronizes all vaults with the master vault and ensures comprehensive
             ledger synchronization across all KoreNet systems.
-            
+
             MASTER VAULT: KV-MASTER-EUR-500B (500 billion EUR capacity)
-            
+
             SUB-VAULTS:
             - Instant Liquidity: KV-INSTANT-75B
             - Crypto Reserves: KV-CRYPTO-90B
             - Compliance Reserve: KV-COMPLIANCE-15B
-            
+
             LEDGERS SYNCED:
             - KoreLedger
             - CoreLedger
@@ -16120,7 +16120,7 @@
             - NostroLedger
             - EscrowLedger
             - SettlementLedger
-            
+
             ALL LICK VARIANTS ENABLED (21 total)
             ALL UV VARIANTS ENABLED (16 total)
             OMNIVISION INTEGRATION
@@ -16129,26 +16129,26 @@
         <member name="T:Common.Fabric.SettlementTruth.IJpMorganLedgerSyncService">
             <summary>
             JP Morgan Ledger Sync Service
-            
+
             Synchronizes KoreNet ledger with JP Morgan (CHASUS33) for:
             - Correspondent banking settlements
             - USD clearing via Fedwire
             - Treasury operations
             - Cross-border payments
-            
+
             INTEGRATION POINTS:
             ===================
             1. JP Morgan Treasury Services API
             2. Fedwire IMAD/OMAD tracking
             3. SWIFT GPI integration (CHASUS33)
             4. Real-time balance reconciliation
-            
+
             ALL LICK VARIANTS ENABLED:
             - LICK_STANDARD, LICK_ENHANCED, LICK_SOVEREIGN
             - LICK_CELESTIAL, LICK_QUANTUM, LICK_OMEGA
             - LICK_ULTRA, LICK_INFINITY, LICK_PRIME
             - LICK_GENESIS, LICK_TRANSCENDENTAL
-            
+
             ALL UV VARIANTS ENABLED:
             - UV_STANDARD, UV_ENHANCED, UV_OMNIVISION
             - UV_CELESTIAL, UV_SOVEREIGN, UV_QUANTUM
@@ -16183,9 +16183,9 @@
         <member name="T:Common.Fabric.SettlementTruth.IKipResyncOrchestrator">
             <summary>
             KIP Resync Orchestrator
-            
+
             Implements KIP (Kore Integration Protocol) resync workflow with detect-and-complete strategy.
-            
+
             RESYNC WORKFLOW:
             1. Fetch existing artifacts (MT103, PACS008, vault certs, ledgers)
             2. Rebuild missing stages
@@ -16193,7 +16193,7 @@
             4. Generate comprehensive PDF packs with all required sections
             5. Generate deposit slips, payment confirmations, vault certificates
             6. Generate compliance certificates, deep ledger traces
-            
+
             PDF PACK SECTIONS (19 pages):
             1. Transaction Details, Customer Visible Flags, APO State, Escrow Status
             2. Instructions (Locating, Searching, Claiming Funds, Bank Instructions)
@@ -16214,13 +16214,13 @@
             17. GPI Tracker
             18. Deep Root Trace (Hummingbird L1-6, Deep Ledger L3-5, SniffSniff L1-6)
             19. Compliance &amp; Digital Signatures (4 signatories)
-            
+
             SIGNATORIES:
             - BW Maiden Governor
             - Kore Society Sovereign DAO Cooperative
             - General Benjii
             - Notary Public
-            
+
             ALL LICK VARIANTS ENABLED (21 total)
             ALL UV VARIANTS ENABLED (16 total)
             OMNIVISION INTEGRATION
@@ -16230,7 +16230,7 @@
             <summary>
             LOGIC APPS ORCHESTRATION SERVICE (Section 5)
             Version: 7.7.7
-            
+
             Implements three Logic Apps workflows:
             1. SettlementTruthOrchestrator - Ingest proofs, run correlation, update Sentinel state
             2. ForcedAccelerationFlow - Enforce POSTED/AVAILABLE/SPENDABLE, escalate per SLA breach
@@ -16240,7 +16240,7 @@
         <member name="T:Common.Fabric.SettlementTruth.INodeDeskVerificationService">
             <summary>
             Node Desk Verification Service
-            
+
             CRITICAL: This service enforces that NO transaction can be marked as:
             - CREDITED
             - POSTED
@@ -16248,52 +16248,52 @@
             - DEPENDABLE
             - AVAILABLE
             - SPENDABLE
-            
+
             UNTIL the PASA Rails have ACTUALLY crossed the Node Desk.
-            
+
             PROBLEM BEING SOLVED:
             ====================
-            "All the people say funds is there and all credit and posted, 
+            "All the people say funds is there and all credit and posted,
              when the PASA Rails haven't cross the node desk"
-            
+
             This means the system was showing false positives - marking transactions
             as credited/posted based on internal state changes, NOT based on actual
             PASA rail confirmation from the node desk.
-            
+
             NODE DESK VERIFICATION FLOW:
             ============================
-            
+
             1. TRANSACTION_INITIATED
                - Internal state only
                - NO credit/posted status allowed
                - NodeDeskStatus: NOT_SUBMITTED
-            
+
             2. PASA_RAIL_SUBMITTED
                - Submitted to PASA rail (SAMOS/EFT/RTC/PayShap)
                - NO credit/posted status allowed
                - NodeDeskStatus: SUBMITTED_PENDING
-            
+
             3. NODE_DESK_RECEIVED
                - Node desk has received the transaction
                - NO credit/posted status allowed yet
                - NodeDeskStatus: RECEIVED_PENDING_VERIFICATION
-            
+
             4. NODE_DESK_VERIFIED
                - Node desk has VERIFIED the transaction
                - PASA rail crossing CONFIRMED
                - NOW credit status can be set
                - NodeDeskStatus: VERIFIED
-            
+
             5. NODE_DESK_SETTLED
                - Settlement CONFIRMED by node desk
                - NOW posted status can be set
                - NodeDeskStatus: SETTLED
-            
+
             6. NODE_DESK_FINAL
                - Final confirmation from node desk
                - NOW visibility states can progress
                - NodeDeskStatus: FINAL
-            
+
             ENFORCEMENT RULES:
             ==================
             - CREDITED requires NodeDeskStatus >= VERIFIED
@@ -16302,7 +16302,7 @@
             - DEPENDABLE requires NodeDeskStatus == FINAL + 1 hour elapsed
             - AVAILABLE requires NodeDeskStatus == FINAL + confirmation from beneficiary bank
             - SPENDABLE requires NodeDeskStatus == FINAL + beneficiary bank posting confirmed
-            
+
             Any attempt to set these statuses WITHOUT proper node desk verification
             will be REJECTED and logged as a compliance violation.
             </summary>
@@ -16404,23 +16404,23 @@
         <member name="T:Common.Fabric.SettlementTruth.IOmnifinalMxGlobalService">
             <summary>
             Omnifinal MX Global Service
-            
+
             Implements Omnifinal MX (ISO 20022 pacs.008) globally with T+0 settlement capability.
-            
+
             OMNIFINAL MX FEATURES:
             - ISO 20022 pacs.008.001.08 compliance
             - T+0 settlement (same-day settlement)
             - Universal settlement across all rails
             - GBCC enforcement per bank
             - Automated PDF generation for every payment
-            
+
             SUPPORTED RAILS:
             - SWIFT (MT103/MT202/MT202COV)
             - Fedwire/CHIPS (US)
             - SEPA/TARGET2 (EU)
             - SAMOS/EFT/RTC/PayShap (ZA)
             - UAEFTS (UAE)
-            
+
             CORRECT SWIFT BIC CODES:
             - Emirates Islamic Bank: MEBLAEAD
             - Dubai Islamic Bank: DUIBAEAD
@@ -16436,7 +16436,7 @@
             - Citibank: CITIUS33
             - Deutsche Bank: DEUTDEFF
             - ABN AMRO: ABNANL2A
-            
+
             ALL LICK VARIANTS ENABLED (21 total)
             ALL UV VARIANTS ENABLED (16 total)
             OMNIVISION INTEGRATION
@@ -16445,69 +16445,69 @@
         <member name="T:Common.Fabric.SettlementTruth.IPasaRailExecutionService">
             <summary>
             PASA Rail Execution Service
-            
+
             This service ACTUALLY EXECUTES the PASA rail crossing by:
             1. Connecting to PASA clearing infrastructure
             2. Submitting transactions to the appropriate rail
             3. Communicating with the node desk
             4. Receiving and processing clearing confirmations
             5. Broadcasting to ULL hub nodes when crossing is confirmed
-            
+
             PASA CLEARING INFRASTRUCTURE:
             =============================
-            
+
             SAMOS (South African Multiple Option Settlement):
             - Operated by: SARB (South African Reserve Bank)
             - Endpoint: SARB SAMOS Gateway
             - Protocol: ISO 20022 / SWIFT
             - Settlement: Real-time gross settlement
-            
+
             EFT (Electronic Funds Transfer):
             - Operated by: BankservAfrica
             - Endpoint: BankservAfrica EFT Gateway
             - Protocol: NACHA / ISO 20022
             - Settlement: Batch clearing (T+1/T+2)
-            
+
             RTC (Real-Time Clearing):
             - Operated by: BankservAfrica
             - Endpoint: BankservAfrica RTC Gateway
             - Protocol: ISO 20022
             - Settlement: Real-time
-            
+
             PayShap:
             - Operated by: BankservAfrica
             - Endpoint: BankservAfrica PayShap Gateway
             - Protocol: ISO 20022
             - Settlement: Real-time
-            
+
             NODE DESK CROSSING FLOW:
             ========================
-            
+
             1. SUBMIT_TO_RAIL
                - Format message according to rail protocol
                - Sign with LICK authentication
                - Submit to PASA rail gateway
-            
+
             2. RAIL_ACKNOWLEDGMENT
                - Receive ACK from rail gateway
                - Store rail reference number
-            
+
             3. NODE_DESK_RECEIPT
                - Node desk receives transaction
                - Validates transaction details
-            
+
             4. CLEARING_PROCESS
                - Transaction enters clearing queue
                - Netting/settlement calculation
-            
+
             5. SETTLEMENT_CONFIRMATION
                - Settlement confirmed by SARB/BankservAfrica
                - Final funds movement
-            
+
             6. NODE_DESK_CROSSING_CONFIRMED
                - Node desk confirms crossing
                - NOW credit/posted status can be set
-            
+
             7. HUB_NODE_BROADCAST
                - Broadcast to all 6 ULL hub nodes
                - UETR visibility confirmed
@@ -16531,48 +16531,48 @@
         <member name="T:Common.Fabric.SettlementTruth.IPasaRailsSyncService">
             <summary>
             PASA (Payments Association of South Africa) Rails Sync Service
-            
+
             This service synchronizes payment transactions with PASA payment rails:
-            
+
             PASA PAYMENT RAILS:
             ===================
-            
+
             1. SAMOS (South African Multiple Option Settlement)
                - Real-Time Gross Settlement (RTGS) system
                - Operated by SARB (South African Reserve Bank)
                - High-value, time-critical payments
                - Settlement: T+0 (same day, real-time)
                - Minimum: R1,000,000 (typically)
-            
+
             2. EFT (Electronic Funds Transfer)
                - Batch-based clearing system
                - Lower-value payments
                - Settlement: T+1 to T+2
                - No minimum amount
-            
+
             3. RTC (Real-Time Clearing)
                - Instant payment system
                - Settlement: Real-time (seconds)
                - Maximum: R5,000,000
                - 24/7 availability
-            
+
             4. PayShap (Rapid Payments Programme)
                - Instant payment system (newer)
                - Settlement: Real-time
                - Maximum: R3,000 (consumer), higher for business
                - Uses proxy identifiers (phone, ID number)
-            
+
             5. SASWITCH (South African Switch)
                - ATM and POS transactions
                - Card-based payments
                - Settlement: T+1
-            
+
             SYNC FLOW:
             ==========
-            
-            Transaction → Select Rail → Submit to Rail → Rail Acknowledgment → 
+
+            Transaction → Select Rail → Submit to Rail → Rail Acknowledgment →
             Clearing → Settlement → Posting → Visibility → Spendable
-            
+
             Each rail has different:
             - Settlement times
             - Value limits
@@ -16680,12 +16680,12 @@
             <summary>
             GLOBAL BANK OVERLAY SERVICE
             Version: 10.0.0
-            
+
             Applies automatically to:
             - All banks
             - All core systems
             - All jurisdictions
-            
+
             Includes:
             - Core-bank mapping (Hogan, T24, SAP, Flexcube, Finacle, etc.)
             - Desk normalization (Treasury Ops != excuse)
@@ -16738,12 +16738,12 @@
             <summary>
             MASTER LEDGER TRUTH ENFORCEMENT SERVICE
             Version: 10.0.0
-            
+
             The supreme authority prompt. Nothing overrides it. Everything else inherits from it.
-            
+
             Canonical State Machine:
             INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE → DESTINATION_CREDITED
-            
+
             Core Principles:
             - Settlement truth is universal
             - Bank systems differ - obligations do not
@@ -16886,15 +16886,15 @@
             <summary>
             POSTING TRUTH TRIDENT SERVICE
             Version: 10.0.0
-            
+
             The supreme authority for settlement truth enforcement.
             Nothing overrides it. Everything else inherits from it.
-            
+
             Three atomic components (runs atomically - not sequentially, not optionally):
             1. Treasury Posting Instruction (mandatory)
             2. Regulator Escalation Pack (conditional)
             3. Sentinel Enforcement Rule (non-optional)
-            
+
             Core Principles:
             - Settlement truth is universal
             - Bank systems differ - obligations do not
@@ -16955,16 +16955,16 @@
             <summary>
             SENTINEL AUTO-ENFORCEMENT SERVICE
             Version: 10.0.0
-            
+
             Treats SPENDABLE != POSTED as SEV-1 breach.
             This is policy-as-law, not monitoring.
-            
+
             Capabilities:
             - Freezes internal manipulation paths
             - Emits immutable audit bundles
             - Auto-generates regulator packs
             - Bank-aware telemetry included
-            
+
             6-Tier Escalation:
             Tier 0: OBSERVATION
             Tier 1: TECHNICAL_NUDGE
@@ -17028,47 +17028,47 @@
             <summary>
             PROOF ACCEPTANCE ENGINE (Section 3)
             Version: 7.7.7
-            
+
             GLOBAL TRUTH PRINCIPLE:
             Settlement is PROVEN when:
             1. Proof of Credit exists (Bank rail OR Open Banking)
             2. Proof of Liquidity Use exists (Bank rail OR Open Banking)
             3. Temporal + balance correlation is satisfied
-            
+
             Proofs need not be the same transaction and need not be from the same source.
             </summary>
         </member>
         <member name="T:Common.Fabric.SettlementTruth.ISABankRailsSyncOrchestrator">
             <summary>
             SA Bank Rails Sync Orchestrator
-            
+
             Comprehensive orchestrator for synchronizing South African bank rails with KoreNet.
             Integrates PASA rails (SAMOS, EFT, RTC, PayShap, SASWITCH), hub node communication,
             and node desk verification.
-            
+
             CRITICAL ENFORCEMENT:
             ====================
             Funds must NOT be marked as "credited", "posted", or "available" until the PASA rails
             have actually crossed the node desk. This service enforces this requirement.
-            
+
             ALL LICK VARIANTS ENABLED:
             - LICK_STANDARD, LICK_ENHANCED, LICK_SOVEREIGN
             - LICK_CELESTIAL, LICK_QUANTUM, LICK_OMEGA
             - LICK_ULTRA, LICK_INFINITY, LICK_PRIME
             - LICK_GENESIS, LICK_TRANSCENDENTAL
             - LICK_PASSPORT, LICK_SYMBOLIC, LICK_WORLD_EXPERT, LICK_MILITARY
-            
+
             ALL UV VARIANTS ENABLED:
             - UV_STANDARD, UV_ENHANCED, UV_OMNIVISION
             - UV_CELESTIAL, UV_SOVEREIGN, UV_QUANTUM
             - UV_GLOBAL, UV_AUDIT, UV_ULTRA
             - UV_INFINITY, UV_PRIME, UV_GENESIS, UV_TRANSCENDENTAL
-            
+
             OMNIVISION INTEGRATION:
             - Full OmniVision GodMode activation
             - Real-time visibility across all hub nodes
             - Comprehensive audit trail
-            
+
             SA BANKS SUPPORTED:
             - FNB (FIRNZAJJ) - GBCC_RISK_CLASS: HIGH, SLA: 6h
             - ABSA (ABSAZAJJ) - GBCC_RISK_CLASS: MEDIUM, SLA: 24h
@@ -17102,7 +17102,7 @@
             <summary>
             SENTINEL ENFORCEMENT SERVICE (Section 4)
             Version: 7.7.7
-            
+
             ENFORCEMENT LOGIC:
             IF Proof_of_Credit == VALID
             AND Proof_of_Liquidity_Use == VALID
@@ -17113,7 +17113,7 @@
                 → AVAILABLE
                 → SPENDABLE
             END
-            
+
             Any conflicting bank UI state is non-authoritative.
             </summary>
         </member>
@@ -17121,9 +17121,9 @@
             <summary>
             REAL-TIME EXECUTIVE DASHBOARD SERVICE (Section 8)
             Version: 7.7.7
-            
+
             Dashboard: Settlement Truth Control Panel
-            
+
             Live Tiles:
             - Settlement State (per transaction)
             - Bank vs Truth mismatch count
@@ -17132,12 +17132,12 @@
             - Regulator escalations issued
             - Legal notices sent
             - Treasury bypass activations
-            
+
             Views:
             - Board (high-level risk &amp; exposure)
             - Treasury (liquidity &amp; availability)
             - Legal/Compliance (incidents &amp; notices)
-            
+
             Updates are event-driven, not batch.
             </summary>
         </member>
@@ -17145,7 +17145,7 @@
             <summary>
             GLOBAL SETTLEMENT TRUTH SYSTEM - Models
             Version: 7.7.7
-            
+
             Settlement truth is state-driven, not calendar-driven.
             Once proven, delay becomes institutional liability.
             Economic reality > UI state.
@@ -17166,22 +17166,22 @@
             <summary>
             TREASURY BYPASS SERVICE (Section 9)
             Version: 7.7.7
-            
+
             If retail posting blocks persist:
             - Execute Treasury-to-Treasury liquidity bridge
             - Credit beneficiary liquidity immediately
             - Allow formal posting to trail
-            
+
             This is liquidity substitution, not debt.
             </summary>
         </member>
         <member name="T:Common.Fabric.SettlementTruth.IUetrHubNodeCommunicationService">
             <summary>
             UETR Hub Node Communication Service
-            
+
             Connects communication to hub nodes for UETR approval so the UETR system
             can see credits going into beneficiary banks (e.g., Capitec).
-            
+
             This service ensures:
             1. UETR approval is broadcast to all 6 ULL hub nodes
             2. Ledger layers are properly synced for settlement inventory
@@ -17320,7 +17320,7 @@
         <member name="T:Common.Fabric.Tickets.LinearTicketService">
              <summary>
              Linear-backed implementation of <see cref="T:Common.Fabric.Tickets.ILinearTicketService"/>.
-            
+
              Configuration (bound from <c>Linear</c> section of application config
              plus environment):
              <list type="bullet">
@@ -17331,7 +17331,7 @@
              <item><c>Linear:Endpoint</c> — defaults to
              <c>https://api.linear.app/graphql</c>.</item>
              </list>
-            
+
              The correlation between a Linear issue and its originating Teams thread
              is persisted inside the Linear issue description itself as a hidden
              HTML-comment block (<c>korenet:teamsThread</c>). This keeps the mapping

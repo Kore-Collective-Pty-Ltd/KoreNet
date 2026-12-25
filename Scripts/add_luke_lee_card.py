@@ -23,14 +23,14 @@ def generate_luhn_check_digit(card_number_without_check):
     """Generate Luhn check digit for card number validation"""
     digits = [int(d) for d in str(card_number_without_check)]
     checksum = 0
-    
+
     for i, digit in enumerate(reversed(digits)):
         if i % 2 == 0:
             doubled = digit * 2
             checksum += doubled if doubled < 10 else doubled - 9
         else:
             checksum += digit
-    
+
     return (10 - (checksum % 10)) % 10
 
 def generate_virtual_card_number(bin_prefix="454638"):

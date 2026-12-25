@@ -103,5 +103,5 @@ Write-Host ""
 Write-Host "FUND VERIFICATION:" -ForegroundColor Yellow
 Write-Host "The corrected USD 200.45 BILLION is now available in BofA Treasury Account" -ForegroundColor Yellow
 Write-Host "- SPENDABLE: YES (200.45 Billion USD)" -ForegroundColor Green
-Write-Host "- USABLE: YES (Full liquidity available)" -ForegroundColor Green  
+Write-Host "- USABLE: YES (Full liquidity available)" -ForegroundColor Green
 Write-Host "- FINAL: YES (Transfer completed)" -ForegroundColor Green

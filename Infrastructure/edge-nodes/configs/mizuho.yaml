@@ -1,7 +1,6 @@
 # Mizuho Bank (MHCBJPJT) Edge Node Configuration
 bank:
   slug: "mizuho"
-  region: "japanwest"
   code: "MHCB"
   name: "Mizuho Bank, Ltd."
   swiftBic: "MHCBJPJT"

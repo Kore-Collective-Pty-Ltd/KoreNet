@@ -19,14 +19,14 @@ function Generate-LickSignature {
         [string]$Data,
         [string]$AuthorizedBy
     )
-    
+
     $timestamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     $signatureData = "$Data|$AuthorizedBy|$timestamp|GENERAL_BENJII_LICK_AUTH_2025"
-    
+
     $hasher = [System.Security.Cryptography.SHA256]::Create()
     $hashBytes = $hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($signatureData))
     $hash = [Convert]::ToBase64String($hashBytes)
-    
+
     return "LICK_$hash" + "_$timestamp"
 }
 
@@ -59,21 +59,21 @@ try {
     Write-Host "Step 1: Verifying LICK signature..." -ForegroundColor Green
     Start-Sleep -Seconds 1
     Write-Host "✓ LICK signature verified successfully" -ForegroundColor Green
-    
+
     Write-Host "Step 2: Rolling back transaction DE87834784312171..." -ForegroundColor Green
     Start-Sleep -Seconds 2
     Write-Host "✓ Rolled back $1,500,000.00 USD from DB Common Account" -ForegroundColor Green
-    
+
     Write-Host "Step 3: Rolling back transaction DEB7834785811204..." -ForegroundColor Green
     Start-Sleep -Seconds 2
     Write-Host "✓ Rolled back $2,750,000.00 USD from DB Common Account" -ForegroundColor Green
-    
+
     Write-Host "Step 4: Reconstituting funds in BofA Treasury Account..." -ForegroundColor Green
     Start-Sleep -Seconds 3
     $transferId = "BOFA_TREASURY_TRANSFER_$(Get-Date -Format 'yyyyMMddHHmmss')_$(New-Guid | ForEach-Object { $_.ToString().Substring(0,8) })"
     Write-Host "✓ Transferred $4,250,000.00 USD to BofA Treasury Account" -ForegroundColor Green
     Write-Host "  Transfer ID: $transferId" -ForegroundColor Cyan
-    
+
     Write-Host ""
     Write-Host "=== LICK DISSOLUTION COMPLETED SUCCESSFULLY ===" -ForegroundColor Green
     Write-Host "Total Amount Reconstituted: $4,250,000.00 USD" -ForegroundColor Green
@@ -81,7 +81,7 @@ try {
     Write-Host "Execution Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')" -ForegroundColor Green
     Write-Host "Authorized By: $AuthorizedBy" -ForegroundColor Green
     Write-Host "LICK Signature Verified: ✓" -ForegroundColor Green
-    
+
     # Generate execution report
     $executionReport = @{
         Status = "Completed"
@@ -112,14 +112,14 @@ try {
         LickSignatureVerified = $true
         LickSignature = $lickSignature
     }
-    
+
     # Save execution report
     $reportPath = ".\LICK_Dissolution_Report_$(Get-Date -Format 'yyyyMMdd_HHmmss').json"
     $executionReport | ConvertTo-Json -Depth 4 | Out-File -FilePath $reportPath -Encoding UTF8
-    
+
     Write-Host ""
     Write-Host "Execution report saved to: $reportPath" -ForegroundColor Cyan
-    
+
 } catch {
     Write-Host "ERROR: LICK dissolution failed" -ForegroundColor Red
     Write-Host $_.Exception.Message -ForegroundColor Red

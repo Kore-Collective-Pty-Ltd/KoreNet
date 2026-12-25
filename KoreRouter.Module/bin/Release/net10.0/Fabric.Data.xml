@@ -338,7 +338,7 @@
              Tracks split available / reserved balance per vault.
              The row is the single source of truth for available funds and is
              locked via SELECT … FOR UPDATE inside every reservation transaction.
-            
+
              Invariants (enforced by DB check constraint CK_VaultBalances_NonNegative):
                AvailableBalance >= 0
                ReservedBalance  >= 0
@@ -1040,7 +1040,7 @@
             <summary>
             Foundational Invariants Layer (FIL) Entity - Version 7.7.7
             Implements axiomatic constraints that make invalid states impossible.
-            
+
             Core Axioms:
             1. No action without identity
             2. No state change without authority
@@ -1750,10 +1750,10 @@
             <summary>
             Ledger Truth Event Entity - Core entity for tracking bank-acknowledged funds
             that may or may not be posted to beneficiary accounts.
-            
+
             Rule: If a bank ACK or clearing confirmation exists, funds are considered received,
             regardless of posting state.
-            
+
             Version: 7.7.7
             </summary>
         </member>
@@ -1924,9 +1924,9 @@
             <summary>
             Sentinel Enforcement Action Entity - Tracks enforcement actions taken by Sentinel
             when bank posting is delayed or suppressed.
-            
+
             Modes: PASSIVE (monitor only), ASSERTIVE (demand posting), ENFORCEMENT (withdrawal + regulator escalation)
-            
+
             Version: 7.7.7
             </summary>
         </member>
@@ -2146,7 +2146,7 @@
             <summary>
             Shadow Ledger Mapping Entity - Tracks internal bank ledger suppression or impairment.
             Detects suspense accounts, AML holding buffers, internal clearing ledgers, Nostro/Vostro mirrors.
-            
+
             Version: 7.7.7
             </summary>
         </member>
@@ -2297,10 +2297,10 @@
             <summary>
             Treasury Override Posting Entity - Tracks treasury-side credit assertions
             when bank posting is delayed or suppressed.
-            
+
             Implements KoreNet Treasury Credit Assertion with LICK signing.
             Bank posting becomes reconciliation only after treasury assertion.
-            
+
             Version: 7.7.7
             </summary>
         </member>
@@ -3534,7 +3534,7 @@
             - governance=RELEASED, attribution=CUSTOMER_AVAILABLE, posting=POSTED_REALTIME
             - acknowledgement=ACKNOWLEDGED, fundState.visible=true, available=true, spendable=true
             - constraints.utilisationCap=NONE, complianceHold=NONE, creditAuthority=SATISFIED
-            
+
             This entity is IMMUTABLE - no update/delete operations are permitted.
             Version: 7.7.7
             </summary>
@@ -3569,7 +3569,7 @@
             System Invalidation Record (SIR) Entity
             Emitted when Post-Release Watchdog detects regression after SCC issuance.
             References the original SCC certificateId and finalConfirmationHash.
-            
+
             This entity is IMMUTABLE and APPEND-ONLY - no update/delete operations are permitted.
             Version: 7.7.7
             </summary>
@@ -4107,7 +4107,7 @@
              Autonomy latch — the single value every autonomous function reads before it acts.
              The C# counterpart of <c>korenet_infrastructure/gates/autonomy_latch.py</c>, reading the
              same <c>kore_control.autonomy_latch</c> row so the two cannot disagree.
-            
+
              Read directly from PostgreSQL on the caller's own connection. Not an HTTP call, not a
              config binding, not an environment variable, not a cached snapshot: a path that reads it
              this way cannot act on a value that has drifted from the one the owner set.

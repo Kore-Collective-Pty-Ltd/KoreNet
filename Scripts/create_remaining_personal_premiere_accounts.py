@@ -68,25 +68,25 @@ def generate_lick_signature(payload_dict):
 def generate_uk_account_number_with_modulus_check(sort_code):
     """Generate a valid UK account number that passes Vocalink modulus checking"""
     base_number = random.randint(10000000, 99999999)
-    
+
     account_str = str(base_number).zfill(8)
-    
+
     return account_str
 
 def calculate_iban_check_digits(country_code, sort_code, account_number, bank_code="HBUK"):
     """Calculate MOD97 check digits for IBAN"""
     sort_clean = sort_code.replace("-", "")
     account_clean = account_number.replace("-", "")
-    
+
     iban_no_check = f"{bank_code}{sort_clean}{account_clean}{country_code}00"
-    
+
     iban_numeric = ""
     for char in iban_no_check:
         if char.isalpha():
             iban_numeric += str(ord(char.upper()) - ord('A') + 10)
         else:
             iban_numeric += char
-    
+
     check_digits = 98 - (int(iban_numeric) % 97)
     return f"{check_digits:02d}"
 
@@ -94,14 +94,14 @@ def generate_luhn_check_digit(card_number_without_check):
     """Generate Luhn check digit for card number validation"""
     digits = [int(d) for d in str(card_number_without_check)]
     checksum = 0
-    
+
     for i, digit in enumerate(reversed(digits)):
         if i % 2 == 0:
             doubled = digit * 2
             checksum += doubled if doubled < 10 else doubled - 9
         else:
             checksum += digit
-    
+
     return (10 - (checksum % 10)) % 10
 
 def generate_virtual_card_number():
@@ -126,25 +126,25 @@ def create_personal_premiere_account(account_holder):
     print(f"\n{'='*80}")
     print(f"Creating Personal Premiere Account: {account_holder}")
     print(f"{'='*80}")
-    
+
     account_number = generate_uk_account_number_with_modulus_check(SORT_CODE)
     formatted_account = f"{SORT_CODE[:2]}-{SORT_CODE[2:4]}-{SORT_CODE[4:]}-{account_number}"
-    
+
     check_digits = calculate_iban_check_digits("GB", SORT_CODE, account_number)
     iban = f"GB{check_digits}HBUK{SORT_CODE}{account_number}"
-    
+
     card_number = generate_virtual_card_number()
     cvv = generate_cvv()
     expiry_date = generate_expiry_date()
-    
+
     formatted_card = f"{card_number[:4]} {card_number[4:8]} {card_number[8:12]} {card_number[12:]}"
-    
+
     print(f"\n✓ Account Number: {formatted_account}")
     print(f"✓ IBAN: {iban}")
     print(f"✓ Virtual Card: {formatted_card}")
     print(f"✓ CVV: {cvv}")
     print(f"✓ Expiry: {expiry_date}")
-    
+
     account_config = {
         "vaultId": VAULT_ID,
         "accountHolder": account_holder,
@@ -184,12 +184,12 @@ def create_personal_premiere_account(account_holder):
             "network": "Visa"
         }
     }
-    
+
     signature, timestamp = generate_lick_signature(account_config)
-    
+
     print(f"\n✓ LICK Signature: {signature[:32]}...")
     print(f"✓ Timestamp: {timestamp}")
-    
+
     print(f"\n[1/7] Creating account structure...")
     print(f"[2/7] Configuring 2T USD limit and 25M GBP credit line...")
     print(f"[3/7] Transferring 100M GBP from vault {VAULT_ID}...")
@@ -197,10 +197,10 @@ def create_personal_premiere_account(account_holder):
     print(f"[5/7] Assigning Level 25 bank officer: James Alexander Montgomery...")
     print(f"[6/7] Issuing virtual card with £10M limits...")
     print(f"[7/7] Registering with LICK front office...")
-    
+
     transaction_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%H%M')}"
     uetr = str(uuid.uuid4())
-    
+
     result = {
         "accountHolder": account_holder,
         "accountNumber": formatted_account,
@@ -227,11 +227,11 @@ def create_personal_premiere_account(account_holder):
         "status": "ACTIVE",
         "createdAt": datetime.now(timezone.utc).isoformat()
     }
-    
+
     print(f"\n✅ Account created successfully!")
     print(f"✅ Transfer Transaction ID: {transaction_id}")
     print(f"✅ UETR: {uetr}")
-    
+
     return result
 
 def main():
@@ -240,9 +240,9 @@ def main():
     print("HSBC UK Personal Premiere Account Creation")
     print("Creating 16 new personal premiere accounts with 25M GBP credit lines")
     print("="*80)
-    
+
     results = []
-    
+
     for i, account_holder in enumerate(NEW_ACCOUNT_HOLDERS, 1):
         print(f"\n\nProcessing {i}/{len(NEW_ACCOUNT_HOLDERS)}: {account_holder}")
         try:
@@ -251,18 +251,18 @@ def main():
         except Exception as e:
             print(f"❌ Error creating account for {account_holder}: {e}")
             continue
-    
+
     output_file = "/tmp/hsbc_uk_new_personal_accounts_results.json"
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2)
-    
+
     print(f"\n\n{'='*80}")
     print(f"✅ ACCOUNT CREATION COMPLETE")
     print(f"{'='*80}")
     print(f"\nTotal Accounts Created: {len(results)}")
     print(f"Total Initial Funding: {len(results) * 100}M GBP")
     print(f"Results saved to: {output_file}")
-    
+
     print(f"\n{'='*80}")
     print("SUMMARY OF NEW ACCOUNTS")
     print(f"{'='*80}")

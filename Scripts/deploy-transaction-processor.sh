@@ -47,21 +47,21 @@ POD_NAME=$(kubectl get pods -n korenet -l app=korenet-transaction-processor -o j
 
 if [ ! -z "$POD_NAME" ]; then
     echo "Testing health endpoints on pod: $POD_NAME"
-    
+
     # Test liveness probe
     if kubectl exec -n korenet $POD_NAME -- curl -f http://localhost:80/health/live > /dev/null 2>&1; then
         echo "✅ Liveness probe: OK"
     else
         echo "❌ Liveness probe: FAILED"
     fi
-    
+
     # Test readiness probe
     if kubectl exec -n korenet $POD_NAME -- curl -f http://localhost:80/health/ready > /dev/null 2>&1; then
         echo "✅ Readiness probe: OK"
     else
         echo "❌ Readiness probe: FAILED"
     fi
-    
+
     # Test main health endpoint
     if kubectl exec -n korenet $POD_NAME -- curl -f http://localhost:80/health > /dev/null 2>&1; then
         echo "✅ Health endpoint: OK"
