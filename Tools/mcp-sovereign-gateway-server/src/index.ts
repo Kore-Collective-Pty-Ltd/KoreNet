@@ -1905,7 +1905,7 @@ async function agentsPresence(corrId: string): Promise<unknown> {
   if ((out['gbcc-health'] as Record<string, unknown>)?.['reachable']) present.push('general-benjii-commandcenter');
   if (gatewayConfigured() && !(out['korenet-api-mesh'] as Record<string, unknown>)?.['error']) present.push('korenet-api-mesh');
   const topo = out['fleet-topology'] as Record<string, unknown> | undefined;
-  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) < 500) present.push('fleet-topology');
+  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) >= 200 && Number(topo['httpStatus'] ?? 0) < 300) present.push('fleet-topology');
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'presence-probe', 'ALLOW_READ', 'live liveness probes across orchestrator + commandcenter + mesh', {
     present,
     connectorIdentity: { koreId: CHATGPT_KOREID || null, authority: 'superadmin', tier: 'quantum-sovereign' },
