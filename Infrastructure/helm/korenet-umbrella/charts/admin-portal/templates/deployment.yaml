@@ -56,7 +56,7 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: AZURE_CLIENT_ID
-          {{- if ($.Values.workloadIdentity | default dict).enabled }}
+          {{- if (.Values.workloadIdentity | default dict).enabled }}
           # Workload identity: DefaultAzureCredential must not see a client secret.
           {{- else }}
           - name: AZURE_CLIENT_SECRET

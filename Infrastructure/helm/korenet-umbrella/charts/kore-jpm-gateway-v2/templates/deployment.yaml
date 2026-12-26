@@ -38,9 +38,10 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.targetGrpcPort }}
               protocol: TCP
-          {{- with .Values.env }}
           env:
+            {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -66,7 +67,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- if ($.Values.workloadIdentity | default dict).enabled }}
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
             - name: AZURE_CLIENT_SECRET

@@ -4,22 +4,22 @@
   "source": "config/fleet/agent-federation.v1.yaml",
   "binding": false,
   "summary": {
-    "agents": 87,
+    "agents": 90,
     "byLifecycle": {
-      "CANDIDATE": 31,
+      "CANDIDATE": 34,
       "PRODUCTION": 56
     },
     "byIntegrationStatus": {
       "LIVE_HTTP": 2,
-      "REPO_ONLY": 85
+      "REPO_ONLY": 88
     },
     "byGap": {
       "DISPLAY_NAME_DRIFT": 18,
       "ENTRA_PROVISIONING_UNRECORDED": 52,
-      "NO_CAPABILITY_TAGS": 23,
-      "NO_DEVIN_PROFILE": 20,
-      "NO_LIVE_IDENTITY": 31,
-      "NO_TEAMS_MANIFEST": 31
+      "NO_CAPABILITY_TAGS": 26,
+      "NO_DEVIN_PROFILE": 23,
+      "NO_LIVE_IDENTITY": 34,
+      "NO_TEAMS_MANIFEST": 34
     },
     "externalPeers": 6,
     "externalPeersVerified": 0
@@ -1915,6 +1915,7 @@
         "tags": [
           "bitcoin",
           "crypto",
+          "orchestration",
           "settlement",
           "utxo"
         ],
@@ -4601,6 +4602,150 @@
       "gaps": []
     },
     {
+      "slug": "standardbank-za-bank",
+      "displayName": "Standard Bank ZA Bank Agent",
+      "aliases": [],
+      "names": [
+        "Standard Bank ZA Bank Agent"
+      ],
+      "manifest": ".github/agents/standardbank-za-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 23,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "standardbank-za-edge",
+      "displayName": "Standard Bank ZA Edge Agent",
+      "aliases": [],
+      "names": [
+        "Standard Bank ZA Edge Agent"
+      ],
+      "manifest": ".github/agents/standardbank-za-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 19,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "standardbank-za-rail",
+      "displayName": "Standard Bank ZA Rail Agent",
+      "aliases": [],
+      "names": [
+        "Standard Bank ZA Rail Agent"
+      ],
+      "manifest": ".github/agents/standardbank-za-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 21,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
       "slug": "the-commander",
       "displayName": "The Commander",
       "aliases": [],
@@ -5511,6 +5656,7 @@
       ],
       "orchestration": [
         "benjii-prime",
+        "emperor-satoshi",
         "livinci-codex",
         "orchestrator"
       ],
@@ -6441,6 +6587,78 @@
       "gap": "NO_TEAMS_MANIFEST",
       "owner": "Engineering",
       "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "standardbank-za-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "standardbank-za-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "standardbank-za-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "standardbank-za-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "standardbank-za-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "standardbank-za-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "standardbank-za-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "standardbank-za-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "standardbank-za-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "standardbank-za-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "standardbank-za-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "standardbank-za-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
     },
     {
       "agent": "worker-swarm",

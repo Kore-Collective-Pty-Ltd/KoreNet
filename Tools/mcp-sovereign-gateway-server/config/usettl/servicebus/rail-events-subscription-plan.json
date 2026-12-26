@@ -21,9 +21,9 @@
       "LEAVE_UNFILTERED_NO_CONSUMER": 1
     },
     "withAnomalies": 0,
-    "members": 75,
+    "members": 80,
     "membersByCanonicalStatus": {
-      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 1,
+      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 6,
       "SUBSCRIPTION_LIVE": 74
     }
   },
@@ -6191,6 +6191,51 @@
       "bankKeys": [
         "ZURICH_CANTONAL_BANK"
       ]
+    },
+    {
+      "bankNodeId": "afra",
+      "bic": "AFRAZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "afra-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "acb",
+      "bic": "ACBAZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "acb-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "asw",
+      "bic": "ASWMZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "asw-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "korenet",
+      "bic": "KOREZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "korenet-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "andile",
+      "bic": "ANDILEJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "andile-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
     }
   ]
 }
