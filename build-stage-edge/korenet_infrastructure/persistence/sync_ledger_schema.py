@@ -443,7 +443,9 @@ _LEGACY_PG_HOST_MARKERS = (
 # at the Azure SQL connection string; honour it ONLY when the value is SQL
 # Server shaped, and warn so operators rename it to
 # KORENET_SQL_CONNECTION_STRING. A PostgreSQL-shaped value is never used.
-_DEPRECATED_SQL_CONNSTRING_ENV_KEYS: tuple[str, ...] = ()  # never honoured — retired env fully retired
+_DEPRECATED_SQL_CONNSTRING_ENV_KEYS: tuple[
+    str, ...
+] = ()  # never honoured — retired env fully retired
 
 _SQL_SERVER_CONNSTRING_KEYS = (
     "server",
