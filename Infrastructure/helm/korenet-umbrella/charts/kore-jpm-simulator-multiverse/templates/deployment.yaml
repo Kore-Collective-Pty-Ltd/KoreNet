@@ -46,6 +46,7 @@ spec:
             {{- toYaml (list $item) | nindent 12 }}
             {{- end }}
             {{- end }}
+            {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
