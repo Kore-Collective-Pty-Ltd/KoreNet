@@ -260,6 +260,18 @@ Material GitOps hazards discovered:
 
 ### Phase 0 — Pin and make provenance coherent (no fleet restart yet)
 
+> **Status 2026-12-26: source corrections EXECUTED** (commit `26f57b998f6`).
+> Central chart repo corrected to `korenetsacr.azurecr.io/korenet-api` with tag
+> `20261224-main-lickfix1` (contradictory cross-repo digest dropped);
+> `values-appset` universal-settlement tag advanced to `20261224-main-lickfix1`
+> (now matches live); all 73 contradictory `tag@sha256`+digest pairs in
+> `values-adopt` normalized to `tag: "77.7.7"` + digest `7c2f0562…` (verified
+> live under the korenet-api repo, 125 deployments); ~170 legacy `korenet/api`
+> references rewritten across charts, rendered manifests, desired-state JSON and
+> deploy scripts. Historical docs/receipts/evidence deliberately untouched.
+> Remaining Phase 0 items: canonical image manifest build-out (action 1),
+> CI/admission policy (action 5), owner enumeration (action 6).
+
 **Objective:** stop mutable/unknown references and make GitOps incapable of rolling the estate backwards before any broad restart is attempted.
 
 Actions:

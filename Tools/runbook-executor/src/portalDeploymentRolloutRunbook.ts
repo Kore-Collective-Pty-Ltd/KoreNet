@@ -4,6 +4,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
 export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
+export const KORESETTLE_ROLLOUT_RUNBOOK_ID = 'RB-GOLIVE-ROLLOUT-KORESETTLE';
 export const OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-API-ROLLOUT-001';
 export const OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-WORKER-ROLLOUT-001';
 export const KORECARD_FLEET_ROLLOUT_RUNBOOK_ID = 'RB-KORECARD-ROLLOUT-001';
@@ -109,8 +110,6 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
       'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-msal':
         'korenetsacr.azurecr.io/korenet/cardportal@sha256:edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1',
-      'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-treasury':
-        'korenetsacr.azurecr.io/korenet/cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca',
     },
     podSelector: 'app=cardportal',
     verificationUrls: [
@@ -343,6 +342,53 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     // heartbeats, which are MSSQL-leased and visible to the registry.
     verificationUrls: [],
     verify: () => null,
+  },
+  [KORESETTLE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORESETTLE_ROLLOUT_RUNBOOK_ID,
+    deployment: 'koresettle',
+    container: 'koresettle',
+    // Digest-only immutable target. Tag references are rejected — the golive
+    // orchestrator supplies the ACR-verified digest of the reviewed build.
+    imagePattern: /^korenetsacr\.azurecr\.io\/koresettle@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/koresettle@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      // omega-777-v1.4 decision-3 image: security-remediated + durable UETR
+      // tenant store + ODBC driver (bookworm). ACR build run dfdx2, digest
+      // verified by registry readback (2026-12-24T12:57Z). Bound so the
+      // dispatcher only ever deploys this reviewed image — never the
+      // superseded drafts (67ff6f8e unsafe, fe9f5a49 pre-durable-store).
+      '55c3fb58363aa5fc61ec08efd738d0615ac559d6':
+        'korenetsacr.azurecr.io/koresettle@sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374',
+    },
+    rollbackImage:
+      'korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/koresettle(?::77\.7\.7)?@sha256:[a-f0-9]{64}$/,
+    podSelector: 'app=koresettle',
+    // koresettle exposes no public ingress; health verification uses the
+    // in-cluster ClusterIP service (executor runs in the same cluster).
+    verificationUrls: [
+      'http://koresettle.default.svc.cluster.local/healthz',
+      'http://koresettle.default.svc.cluster.local/readyz',
+    ],
+    verificationAttempts: 10,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'healthz',
+        responses.get('http://koresettle.default.svc.cluster.local/healthz') ?? '',
+      );
+      if (health['status'] !== 'LIVE' || health['service'] !== 'koresettle') {
+        return 'healthz response must report status=LIVE and service=koresettle';
+      }
+      const ready = parseJsonObject(
+        'readyz',
+        responses.get('http://koresettle.default.svc.cluster.local/readyz') ?? '',
+      );
+      return ready['status'] === 'READY' && ready['service'] === 'koresettle'
+        ? null
+        : 'readyz response must report status=READY and service=koresettle';
+    },
   },
 };
 

@@ -1,0 +1,83 @@
+apiVersion: runbooks.korenet.cloud/v1
+kind: Runbook
+metadata:
+  id: RB-GOLIVE-ROLLOUT-KORESETTLE
+  title: Koresettle Deployment Rollout
+  risk: HIGH
+spec:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  registered: true
+  executable: true
+  disabledForExecutionByDefault: false
+  proposeOnly: false
+  authoredInert: false
+  dispatcherBound: true
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunDefault: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GOLIVE-ROLLOUT-KORESETTLE"
+  confirmationPhraseStatus: REQUIRED_AT_RUNTIME
+  authority:
+    owner: KoreNet Sovereign Governance Board
+    agentMayExecute: false
+    agentMayApprove: false
+    agentMaySign: false
+    selfApprovalAllowed: false
+  dispatcher: Tools/runbook-executor/src/portalDeploymentRolloutRunbook.ts
+  target:
+    namespace: default
+    deployment: koresettle
+    container: koresettle
+  imagePolicy:
+    format: immutable-digest-only
+    repository: korenetsacr.azurecr.io/koresettle
+    tagReferencesRejected: true
+    approvedSourceImages:
+      # omega-777-v1.4 decision-3 image — security-remediated + durable UETR
+      # tenant store + ODBC driver. ACR build run dfdx2, digest verified by
+      # registry readback 2026-12-24T12:57Z.
+      "55c3fb58363aa5fc61ec08efd738d0615ac559d6": "sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374"
+    rejectedImages:
+      - "sha256:67ff6f8ed39f9475984b3c89f2a9bd4ea59605dd12f8c8a8a2bc47b599c51baf"  # superseded unsafe draft (trusted caller-supplied auth headers)
+      - "sha256:fe9f5a49d33e2da16876bcc6ffcb39dc06320084a845afbefc561138ad2babc5"  # pre-durable-store remediation image
+  rollback:
+    image: korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0
+    note: Verified live digest at registration time. Automatic exact-digest restore after any post-mutation failure.
+  verification:
+    method: in-cluster
+    urls:
+      - http://koresettle.default.svc.cluster.local/healthz
+      - http://koresettle.default.svc.cluster.local/readyz
+    expected:
+      healthz: "status=LIVE, service=koresettle"
+      readyz: "status=READY, service=koresettle"
+    antiReversionReadback: true
+  scope:
+    mutates: deployment image only
+    neverMutates: secrets, env, configmaps, ingress, replicas, financial state
+    prerequisites:
+      - "JWT public key env (KORENET_JWT_PUBLIC_KEY from korenet-fleet-jwt secret) wired separately — out of runbook scope"
+      - "KORENET_SQL_CONNECTION_STRING_ODBC env from korenet-sql-connection secret wired separately — out of runbook scope"
+  parameters:
+    image:
+      required: true
+      pattern: "^korenetsacr\\.azurecr\\.io/koresettle@sha256:[a-f0-9]{64}$"
+    sourceCommit:
+      required: true
+      pattern: "^[0-9a-f]{40}$"
+    rollbackImage:
+      required: true
+    verificationUrls:
+      required: true
+      mustEqualFixed: true
+    executionIntentObject:
+      required: true
+      minLength: 10
+    dryRun:
+      default: true
