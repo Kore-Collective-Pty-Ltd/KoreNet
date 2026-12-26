@@ -271,7 +271,7 @@ def test_canonical_helm_bridge_matches_targeted_live_patch(chart, index):
     actual = {
         entry["name"]: entry["value"]
         for entry in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
-        if entry["name"].startswith("Teams__ApprovalBridge__")
+        if entry["name"].startswith("Teams__ApprovalBridge__") and "value" in entry
     }
     patches = list(
         yaml.safe_load_all(

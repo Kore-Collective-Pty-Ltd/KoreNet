@@ -1847,7 +1847,7 @@ _AUTONOMY_POLICY = {
 
 
 def _classify_step(action: str, declared_kind: Optional[str]) -> str:
-    """Classify a step: read|shadow (autonomous) vs commit|arm (gated).
+    """Classify a step: read|shadow|dispatch (autonomous) vs commit|arm (gated).
 
     Whole-word tokenization so domain nouns never trip a verb keyword
     (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
@@ -1863,8 +1863,26 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
         return "commit"
     if declared_kind:
         k = declared_kind.strip().lower()
-        if k in {"read", "shadow", "commit", "arm"}:
+        if k in {"shadow", "sandbox", "commit", "arm"}:
             return k
+    if (
+        toks
+        & {"sandbox", "mock", "dryrun", "simulation", "simulate", "rehearse", "shadow"}
+        or "dry-run" in a
+    ):
+        return (
+            "sandbox"
+            if toks & {"sandbox", "mock", "dryrun"} or "dry-run" in a
+            else "shadow"
+        )
+    if declared_kind:
+        k = declared_kind.strip().lower()
+        if k == "read":
+            return k
+    # A dispatch is a message-routing plan, not execution of its payload.
+    # Keep explicit shadow and all commit/arm gates above intact.
+    if a.strip() == "dispatch":
+        return "dispatch"
     if toks & _READ_VERBS:
         return "read"
     return "shadow"
@@ -1884,7 +1902,9 @@ class OrchestrateStepIn(BaseModel):
     action: str
     domain: Optional[str] = None
     agent: Optional[str] = None
-    kind: Optional[str] = None  # read|shadow|commit|arm (auto-inferred if omitted)
+    kind: Optional[str] = (
+        None  # read|shadow|sandbox|dispatch|commit|arm (auto-inferred if omitted)
+    )
     params: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -1938,6 +1958,9 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
                     "KORS.GoLive",
                 ]
                 step["note"] = "arm != launch; unattested live-fire is auto-rejected"
+        elif kind in {"shadow", "sandbox"}:
+            step["status"] = "NON_PRODUCTION_ONLY"
+            step["autoExecutable"] = False
         else:
             step["status"] = "AUTO_EXECUTABLE_LIVE"
             step["autoExecutable"] = True

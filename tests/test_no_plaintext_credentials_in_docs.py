@@ -187,6 +187,10 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
         "password-conn-string",
     ): "test fixture (synthetic value)",
     (
+        "estate/tests/test_estate_audit_sql_azure.py",
+        "password-conn-string",
+    ): "test fixture (synthetic value)",
+    (
         "Tools/runbook-executor/runtime/RedisVerifier.Tests/VerifierTests.cs",
         "redis-password",
     ): "test fixture (synthetic value)",
@@ -201,10 +205,6 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
     (
         "Tools/runbook-executor/src/runbookDiagnostic.test.ts",
         "password-literal",
-    ): "test fixture (synthetic value)",
-    (
-        "estate/tests/test_estate_audit_sql_azure.py",
-        "password-conn-string",
     ): "test fixture (synthetic value)",
     (
         "ksec2.json",
@@ -282,10 +282,6 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
     ): "test fixture (synthetic value)",
     (
         "tests/test_koreacademy_mssql.py",
-        "password-conn-string",
-    ): "test fixture (synthetic value)",
-    (
-        "tests/test_korenet_infrastructure.py",
         "password-conn-string",
     ): "test fixture (synthetic value)",
     (

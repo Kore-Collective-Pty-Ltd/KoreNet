@@ -12,20 +12,55 @@ committed in block 4; `get omega` returned `live-7777` from the ledger.
 
 | File | Purpose |
 |---|---|
-| `fabric-net-deployment.live.yaml` | The deployment exactly as running in-cluster (exported + cleaned) — TLS enabled, hostAliases `orderer.example.com`/`peer0.org1.example.com` → 127.0.0.1, peer identity MSP = the **peer** (not admin — LifecycleEndorsement requires OU=peer) |
+| `fabric-net-deployment.live.yaml` | The deployment exactly as running in-cluster (exported + cleaned) — TLS enabled, PVC-backed, `Recreate` strategy, orderer symlink command, hostAliases, peer identity MSP = the **peer** (not admin — LifecycleEndorsement requires OU=peer) |
 | `fabric-config.live.yaml` | cryptogen config + configtx with FQDN consenter endpoints (matches TLS cert SANs) |
-| `bootstrap.sh` | Full idempotent bootstrap: osnadmin channel join, peer join, Go chaincode compile, ccaas packaging, install, server start, approve+commit. Re-run after any pod recreation |
-| `fabric-test-network.original.yaml` | Original single-file manifest (pre-TLS iteration) — historical reference only, use the `.live` pair |
+| `bootstrap.sh` | Full bootstrap: osnadmin channel join, peer join, kv chaincode compile, ccaas packaging, install, server start, approve+commit |
+| `install-anchor.sh` | Builds + deploys the `docanchor` chaincode (KoreNet document anchoring, mirrors KoreChain `DocumentSetAnchored` semantics: immutable, idempotent-failing, event emission) |
+| `install-gateway.sh` | Builds + starts the Fabric REST gateway (`fabgw`, peer gateway API, port 8085): `POST /anchor` / `GET /verify/{docId}` / `GET /health` — makes the anchor rail consumable by any HTTP client |
+| `recover.sh` | Post-restart recovery: restarts chaincode server processes + the REST gateway, verifies both chaincodes |
+| `fabric-test-network.original.yaml` | Original single-file manifest (pre-TLS, pre-PVC iteration) — historical reference only |
 
-## Critical operational facts
+## Durability architecture (hardened 2026-12-26, restart-verified)
 
-- **`emptyDir` wipes on every pod recreation** — crypto material, ledgers and
-  chaincode are all lost. After ANY rollout/restart: re-run `bootstrap.sh`
-  inside the cli container:
-  `kubectl -n fabric-test exec <pod> -c cli -- sh /shared/bootstrap.sh`
-  (push it first if the volume is empty: `cat bootstrap.sh | kubectl -n fabric-test exec -i <pod> -c cli -- sh -c 'cat > /shared/bootstrap.sh'`)
-- Any spec change (env, volumes, image) triggers a recreate → full re-bootstrap.
-  For production use this must move to PVCs — this is a test/reference network.
+All state now lives on a single Azure Disk PVC (`fabric-data`, `managed`
+storage class, RWO, 5Gi) mounted at `/shared`:
+
+- Crypto material, channel genesis, orderer block ledger, peer ledger,
+  chaincode binaries and package IDs — directly on the PVC.
+- **etcdraft WAL/snapshot** — the orderer container command symlinks
+  `/var/hyperledger/production/orderer` → `/shared/orderer-prod` before
+  exec'ing the orderer. Without this, the WAL stays on container fs even when
+  `ORDERER_FILELEDGER_LOCATION` is overridden (it only moves the block
+  ledger) and the raft node CANNOT re-elect after a pod restart — the single
+  most dangerous gotcha in this stack.
+- The init container is idempotent: it skips cryptogen/configtxgen when
+  existing state is found.
+- Deployment strategy is `Recreate` — required because the Azure Disk is RWO;
+  the default RollingUpdate deadlocks (new pod can't mount while old runs).
+
+**Verified restart proof:** pod deleted after writing data; on recreation the
+raft node found its WAL, self-elected (term 3), pre-restart kv values and
+anchor records read back intact, and new writes committed with status 200.
+
+**Verified REST gateway (2026-12-26):** `POST /anchor` committed tx
+`2657d6f6…`; `GET /verify` read the record back; pre-restart anchors readable
+through the API; duplicate anchors correctly rejected at endorsement.
+
+After any restart, run ONE command — chaincode server *processes* don't
+survive even though all their state does:
+
+```
+kubectl -n fabric-test exec <pod> -c cli -- sh /shared/recover.sh
+```
+
+`recover.sh` restarts kvserver/docanchor with their recorded package IDs and
+verifies both chaincodes answer. Full re-bootstrap is only needed if the PVC
+itself is lost.
+
+## Original emptyDir notes (pre-hardening, historical)
+
+- ~~`emptyDir` wipes on every pod recreation~~ — superseded by the PVC
+  architecture above.
 - Orderer uses the channel-participation API (`osnadmin channel join`) — there
   is no system channel.
 - TLS is enabled end-to-end (peer↔orderer, deliver, lifecycle). The plaintext

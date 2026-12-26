@@ -39,7 +39,7 @@ data:
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
     rpcuser=korenet
-    rpcpassword=korenet_supersonic_2025
+    rpcpassword=<redacted:rotate>
 
     # ZMQ for Real-time Updates
     zmqpubrawblock=tcp://0.0.0.0:28332
