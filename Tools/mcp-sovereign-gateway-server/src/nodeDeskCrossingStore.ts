@@ -67,34 +67,6 @@ export class NodeDeskCrossingStore {
     rmdirSync(lock);
   }
 
-  update(reference: string, mutate: (current: RecordValue) => RecordValue): RecordValue {
-    const root = this.root();
-    const key = this.key(reference);
-    const target = join(root, key + '.json');
-    const lock = join(root, key + '.lock');
-    mkdirSync(lock); // exclusive across replicas; existing lock requires reconciliation
-    try {
-      if (!this.exists(target)) throw new Error('Crossing reference does not exist; create before update');
-      const current = this.read(target);
-      if (current.reference !== reference) throw new Error('Persisted crossing reference mismatch');
-      const next = mutate(current);
-      if (!next || typeof next !== 'object' || Array.isArray(next)) throw new Error('Invalid crossing record from mutator');
-      if (next.reference !== reference) throw new Error('Crossing reference mismatch');
-      const temp = join(lock, randomUUID() + '.tmp');
-      const fd = openSync(temp, 'wx', 0o600);
-      try {
-        writeFileSync(fd, JSON.stringify(next), 'utf8');
-        fsyncSync(fd);
-      } finally {
-        closeSync(fd);
-      }
-      renameSync(temp, target);
-      return next;
-    } finally {
-      rmdirSync(lock);
-    }
-  }
-
   get(reference: string): RecordValue | undefined {
     const root = this.root();
     const key = this.key(reference);
