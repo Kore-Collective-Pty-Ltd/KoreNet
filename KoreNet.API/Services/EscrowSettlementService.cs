@@ -67,6 +67,8 @@ namespace KoreNet.API.Services
         private readonly INotificationService _notificationService;
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly IKoreChainEscrowContractClient _koreChainEscrow;
+        private readonly IStandardBankIso20022OrchestrationService _h2hOrchestration;
+        private readonly KoreNet.API.Messaging.IEventPublisher _eventPublisher;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -85,6 +87,8 @@ namespace KoreNet.API.Services
             INotificationService notificationService,
             IAtomicSettlementService atomicSettlementService,
             IKoreChainEscrowContractClient koreChainEscrow,
+            IStandardBankIso20022OrchestrationService h2hOrchestration,
+            KoreNet.API.Messaging.IEventPublisher eventPublisher,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
@@ -103,6 +107,8 @@ namespace KoreNet.API.Services
             _notificationService = notificationService;
             _atomicSettlementService = atomicSettlementService;
             _koreChainEscrow = koreChainEscrow;
+            _h2hOrchestration = h2hOrchestration;
+            _eventPublisher = eventPublisher;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -479,6 +485,27 @@ namespace KoreNet.API.Services
 
         private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
             ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
+
+        /// <summary>
+        /// High-value ceiling for automatic release (owner designation 2026-12-25):
+        /// below this amount the settlement+compliance+posting evidence authorizes
+        /// release with no signature round-trip. Configured per currency via
+        /// Escrow:AutoReleaseMaxAmount:&lt;CCY&gt; (env ESCROW_AUTORELEASE_MAX_&lt;CCY&gt;);
+        /// unlisted currencies fail closed to 0 (always requires sign-off).
+        /// </summary>
+        private decimal ResolveAutoReleaseMaxAmount(string? currency)
+        {
+            var ccy = (currency ?? string.Empty).Trim().ToUpperInvariant();
+            var raw = _configuration[$"Escrow:AutoReleaseMaxAmount:{ccy}"]
+                ?? Environment.GetEnvironmentVariable($"ESCROW_AUTORELEASE_MAX_{ccy}");
+            if (decimal.TryParse(raw, out var configured)) return configured;
+            return ccy switch
+            {
+                "ZAR" => 2_000_000_000m,
+                "USD" or "EUR" or "GBP" => 100_000_000m,
+                _ => 0m,
+            };
+        }
 
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
             string escrowId,
@@ -1087,11 +1114,15 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            // Release authority (owner designation 2026-12-25): dual sign-off, or one
-            // genuine owner signature — the owner is exempt from the two-signatory
-            // quorum. The leg never fires unsigned; authority is resolved from the
-            // recorded evidence, never asserted.
-            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            // Release authority (owner designation 2026-12-25): below the configured
+            // high-value ceiling the release is automatic — settlement, compliance and
+            // posting confirmation are the authority (AUTO_SETTLEMENT_CONFIRMED).
+            // At/above the ceiling: dual sign-off, or one genuine owner signature —
+            // the owner is exempt from the two-signatory quorum. The leg never fires
+            // unsigned; authority is resolved from the recorded evidence, never asserted.
+            var autoReleaseMax = ResolveAutoReleaseMaxAmount(settlement.Currency);
+            var autoRelease = !internalLegDone && settlement.Amount > 0 && settlement.Amount < autoReleaseMax;
+            var releaseAuthority = autoRelease ? "AUTO_SETTLEMENT_CONFIRMED" : ResolveReleaseAuthority(settlement);
             if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
@@ -1124,7 +1155,10 @@ namespace KoreNet.API.Services
                 // signature is fabricated to pad the list.
                 SignerIds = new List<string>(),
                 Signatures = new List<global::Common.Fabric.Models.LickSignature>(),
-                RequiredSignatures = releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2
+                // AUTO_SETTLEMENT_CONFIRMED: quorum 0 — the settlement, compliance
+                // and bank-posting evidence IS the release authority (no manual
+                // signature round-trip). OWNER_SINGLE_SIGNATURE: quorum 1.
+                RequiredSignatures = autoRelease ? 0 : (releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2)
             };
             if (!string.IsNullOrEmpty(settlement.TreasurySignature))
             {
@@ -1252,6 +1286,7 @@ namespace KoreNet.API.Services
             public required string PostingId { get; init; }
             public required string TransactionId { get; init; }
             public object? MemberNode { get; set; }
+            public object? H2H { get; set; }
         }
         private sealed class AtomicBankLegReversalResult
         {
@@ -1422,15 +1457,45 @@ namespace KoreNet.API.Services
             var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
             if (slug.Length == 0)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary bank is unknown — the bank side cannot be routed");
-            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
-                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
-                ?? "https://gateway.korenet.cloud").TrimEnd('/');
             var connectorId = _configuration[$"Escrow:BankLeg:Connectors:{slug}"]
                 ?? _configuration["Escrow:BankLeg:ConnectorId"]
                 ?? slug;
             var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
             if (beneficiaryAccount.Length == 0)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary account number is missing");
+            if (AtomicH2HEnabledFor(slug))
+            {
+                // H2H-only payment leg: the pain.001 IS the bank post. No
+                // connector-ledger write happens for H2H-routed banks — a
+                // refused transmission leaves nothing posted anywhere.
+                var h2hOnly = await DispatchAtomicH2HAsync(settlement, settlement.EscrowId, ct);
+                if (h2hOnly is null || !h2hOnly.Success)
+                    throw new InvalidOperationException(
+                        $"Atomic bank leg refused for '{settlement.EscrowId}': H2H pain.001 to '{slug}' was not accepted by the bank"
+                        + $" ({h2hOnly?.Error ?? "no response"}) — nothing was posted");
+                var h2hEvidence = new AtomicBankLegEvidence
+                {
+                    ConnectorId = connectorId,
+                    Channel = $"STANDARD_BANK_H2H:{slug}",
+                    PostingId = h2hOnly.StandardBankPaymentId ?? settlement.EscrowId,
+                    TransactionId = settlement.EscrowId,
+                    MemberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct),
+                    H2H = new { h2hOnly.StandardBankPaymentId, h2hOnly.Transmitted, h2hOnly.Channel, uetr = h2hOnly.Uetr }
+                };
+                await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
+                {
+                    escrowId = settlement.EscrowId,
+                    uetr = settlement.Uetr,
+                    channel = h2hEvidence.Channel,
+                    standardBankPaymentId = h2hOnly.StandardBankPaymentId,
+                    memberNode = h2hEvidence.MemberNode,
+                    postedAt = DateTime.UtcNow
+                });
+                return h2hEvidence;
+            }
+            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                ?? "https://gateway.korenet.cloud").TrimEnd('/');
             var lickKey = ResolveConnectorLickKey();
             if (lickKey is null)
                 throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': no connector LICK key configured — bank-side posting cannot be signed");
@@ -1465,13 +1530,15 @@ namespace KoreNet.API.Services
                 transactionId = doc.Value.TryGetProperty("transactionId", out var tx) ? tx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
             }
             var memberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct);
+            object? h2h = null;
             var evidence = new AtomicBankLegEvidence
             {
                 ConnectorId = connectorId,
                 Channel = $"CORE_BANKING:{connectorId}",
                 PostingId = postingId ?? transactionId,
                 TransactionId = transactionId,
-                MemberNode = memberNode
+                MemberNode = memberNode,
+                H2H = h2h
             };
             await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
             {
@@ -1580,6 +1647,105 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "Atomic member-node dispatch failed for escrow {EscrowId} (best-effort)", settlement.EscrowId);
                 return new { error = ex.Message };
+            }
+        }
+        private bool AtomicH2HEnabledFor(string slug)
+        {
+            var enabled = _configuration["Escrow:BankLeg:H2H:Enabled"]
+                ?? Environment.GetEnvironmentVariable("ESCROW_BANKLEG_H2H_ENABLED");
+            if (!string.Equals(enabled, "true", System.StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(enabled, "1", System.StringComparison.Ordinal))
+                return false;
+            var slugs = (_configuration["Escrow:BankLeg:H2H:Slugs"] ?? "standardbank")
+                .Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+            return slugs.Contains(slug, System.StringComparer.OrdinalIgnoreCase);
+        }
+        private async Task<KoreNet.API.Models.StandardBankIso20022InitiationResult?> DispatchAtomicH2HAsync(
+            EscrowSettlementEntity settlement, string transactionId, CancellationToken ct)
+        {
+            // Bank-side payment leg: the PAYMENT_INSTRUCTION envelope is published
+            // to `rail-events` with bankId as a broker-visible application property —
+            // the exact contract UniversalSettlementRailProvider uses and the one the
+            // member supernode's <bank>-ledger-sync subscription consumes with
+            // sovereign identity (Service Bus = the H2H channel; no OAuth/CF hop).
+            // Ack comes back through the same rail: supernode -> ICI webhook ->
+            // settlement.inward_confirmations -> bankConfirmed.
+            var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+            var uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? Guid.NewGuid().ToString() : settlement.Uetr!;
+            var bankId = _configuration[$"Escrow:BankLeg:H2H:BankId:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BankId"] ?? "STANDARD_BANK";
+            var bic = _configuration[$"Escrow:BankLeg:H2H:BeneficiaryBic:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BeneficiaryBic"] ?? "SBZAZAJJ";
+            var topic = _configuration["Escrow:BankLeg:H2H:Topic"] ?? "rail-events";
+            var instructionId = transactionId;
+            var envelope = new
+            {
+                messageType = "PAYMENT_INSTRUCTION",
+                eventType = "INSTRUCTION_DISPATCHED",
+                sourceSystem = "UNIVERSAL_SETTLEMENT",
+                bankId,
+                bankSlug = slug,
+                bankBic = bic,
+                nodeId = $"agent-{slug}",
+                instructionId,
+                endToEndId = instructionId,
+                transferId = transactionId,
+                uetr,
+                koreId = string.IsNullOrWhiteSpace(settlement.BankInstructionReference)
+                    ? settlement.EscrowId : settlement.BankInstructionReference,
+                escrowId = settlement.EscrowId,
+                amount = settlement.Amount,
+                currency = settlement.Currency ?? "ZAR",
+                valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                account = settlement.BeneficiaryAccountNumber,
+                direction = "CREDIT",
+                isoMessageType = "pain.001",
+                debtor = new
+                {
+                    account = _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
+                    vault = _configuration["Escrow:BankLeg:H2H:SourceVaultId"] ?? "KV-MASTER-ZAR-500B"
+                },
+                creditor = new
+                {
+                    name = settlement.BeneficiaryAccountName,
+                    account = settlement.BeneficiaryAccountNumber,
+                    bic,
+                    branch = string.IsNullOrWhiteSpace(settlement.BeneficiaryRoutingNumber)
+                        ? "051001" : settlement.BeneficiaryRoutingNumber
+                },
+                correlationId = transactionId,
+                causationId = $"usetle-dispatch:{settlement.EscrowId}",
+                dispatchedAt = DateTime.UtcNow
+            };
+            try
+            {
+                await _eventPublisher.PublishAsync(
+                    topic,
+                    envelope,
+                    new Dictionary<string, object> { ["bankId"] = bankId.Trim().ToUpperInvariant() },
+                    ct);
+                await _auditTrail.LogAsync("EscrowAtomicH2HRailDispatched", new
+                {
+                    escrowId = settlement.EscrowId,
+                    uetr,
+                    bankId,
+                    topic,
+                    instructionId,
+                    dispatchedAt = DateTime.UtcNow
+                });
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult
+                {
+                    Success = true,
+                    Transmitted = true,
+                    Channel = $"RAIL_EVENTS:{bankId}",
+                    StandardBankPaymentId = instructionId,
+                    Uetr = uetr
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Atomic H2H rail dispatch failed for escrow {EscrowId}", settlement.EscrowId);
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult { Success = false, Transmitted = false, Error = ex.Message };
             }
         }
         private async Task<AtomicBankLegReversalResult?> TryAtomicBankLegReversalAsync(

@@ -52,7 +52,7 @@ export const ENV_PASSTHROUGH = [
   'PNR_PREFLIGHT_URL',
   // Secrets (forwarded only if the user has them set in their environment):
   'SERVICEBUS_CONNECTION_STRING',
-  'KORENET_PG_CONNECTION_STRING',
+  'KORENET_SQL_CONNECTION_STRING',
   'GRAPH_CLIENT_STATE_SECRET',
   'GITHUB_WEBHOOK_SECRET',
   'GITHUB_TOKEN',

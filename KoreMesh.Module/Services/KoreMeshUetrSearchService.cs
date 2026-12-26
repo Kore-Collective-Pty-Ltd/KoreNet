@@ -301,7 +301,7 @@ public class KoreMeshUetrSearchService : IKoreMeshUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))

@@ -80,6 +80,11 @@
       "kind": "ksscp-pairing-manifest"
     },
     {
+      "ref": "config/usettl/pairing-manifests/nedbank.json",
+      "sha256": "3ce3fc8cb74842573f7325bfca267438b319f7de47c63ed87cfc5e293ac435b8",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
       "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
       "kind": "desired-state-bank-desk",

@@ -98,7 +98,6 @@ from ..services.observability import ObservabilityManager
 from ..services.payment_monitor import AlertSeverity, AlertStatus, PaymentMonitor
 from ..services.payment_scheduler import PaymentScheduler
 from ..services.persistent_pipeline import PersistentPipeline
-from ..services.pg_round4_persistence import PGRound4Persistence
 from ..services.pipeline_orchestrator import PipelineOrchestrator
 from ..services.rate_limiter import RateLimiter
 from ..services.reconciliation_scheduler import ReconciliationSchedulerManager
@@ -111,6 +110,7 @@ from ..services.sarb_pasa_certification import (
     SARBPASACertificationManager,
 )
 from ..services.security_hardening import SecurityHardeningManager
+from ..services.sql_round4_persistence import SqlRound4Persistence
 from ..services.tenant_api_middleware import TenantApiMiddleware
 from ..services.tenant_isolation import TenantIsolationManager
 from ..services.tenant_manager import TenantManager
@@ -349,9 +349,11 @@ class HealthResponse(BaseModel):
 # ΓöÇΓöÇ Application factory ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 from korenet_infrastructure.api.engines_router import router as engines_router
-from korenet_infrastructure.api.project_office_router import router as project_office_router
-from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.project_office_router import (
+    router as project_office_router,
+)
+from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2086,7 +2088,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
+        slugs = [
+            entry.get("slug")
+            for entry in data.get("stubManifests", [])
+            if entry.get("slug")
+        ]
         return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
@@ -2248,7 +2254,9 @@ def _agent_manifest_registry() -> Dict[str, Any]:
         "productionAgentCount": len(production_agents),
         "stubAgentCount": len(stub_folders),
         "stubFolders": sorted(stub_folders),
-        "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
+        "healthyCount": sum(
+            1 for agent in production_agents if agent["health"]["healthy"]
+        ),
         "unhealthyCount": sum(
             1 for agent in production_agents if not agent["health"]["healthy"]
         ),
@@ -2402,7 +2410,9 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT__SecretKey") or "",
+        secret_key=os.environ.get("KORENET_JWT_SECRET")
+        or os.environ.get("JWT__SecretKey")
+        or "",
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -2454,7 +2464,11 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
-    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
+        bank_connector_router,
+        swift_compat_router,
+    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2463,12 +2477,8 @@ def create_app(
         open_banking_router,
         vault_pairing_router,
     )
+    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
-    from korenet_infrastructure.api.bank_connector_router import (
-        accounts_compat_router,
-        bank_connector_router,
-        swift_compat_router,
-    )
 
     app.include_router(
         orchestrator_router,
@@ -2558,7 +2568,7 @@ def create_app(
     # R4-1: Vault Manager (real fund release/pairings logic)
     vault_manager_svc = VaultManager()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
     persistent_pipeline = PersistentPipeline(database=db)
 
     # R4-3: Redis Rate Limiter (distributed rate limiting)
@@ -2586,8 +2596,8 @@ def create_app(
     # R5-1: Real Redis rate limiting backend (Lua-scripted atomic operations)
     redis_rate_backend = RedisRateBackend()
 
-    # R5-2: PostgreSQL persistence for Round 4 services
-    pg_round4 = PGRound4Persistence(database=db)
+    # R5-2: Azure SQL persistence for Round 4 services
+    sql_round4 = SqlRound4Persistence(database=db)
 
     # R5-3: Webhook retry worker (background retry from dead letter queue)
     webhook_retry = WebhookRetryWorker(delivery_engine=webhook_engine)
@@ -3520,12 +3530,16 @@ def create_app(
         if tracker:
             return tracker.to_dict()
 
-        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        bank_api = os.getenv(
+            "KORENET_BANK_API_URL", "https://bank-api.korenet.cloud"
+        ).rstrip("/")
         try:
             import httpx
 
             with httpx.Client(timeout=15.0) as client:
-                resp = client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+                resp = client.get(
+                    f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr}
+                )
             if resp.status_code == 200:
                 data = resp.json()
                 gpi = data.get("gpiStatus") or data.get("status") or "ACSP"
@@ -3593,10 +3607,10 @@ def create_app(
         import uuid as _uuid
         from datetime import datetime, timezone
 
-        corr_id     = body.get("correlationId", str(_uuid.uuid4()))
-        initiator   = body.get("initiator", {})
+        corr_id = body.get("correlationId", str(_uuid.uuid4()))
+        initiator = body.get("initiator", {})
         counterparty = body.get("counterparty", {})
-        lick_seal   = body.get("lickSeal", "")
+        lick_seal = body.get("lickSeal", "")
 
         if not lick_seal or lick_seal == "LICK_KEY_NOT_SET":
             raise HTTPException(
@@ -3608,15 +3622,15 @@ def create_app(
         kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
 
         return {
-            "koreId":          kore_id,
-            "correlationId":   corr_id,
-            "status":          "SUBMITTED",
-            "rmaType":         body.get("rmaType", "GRANT"),
-            "initiatorBic":    initiator.get("bic", "FIRNZAJJ"),
+            "koreId": kore_id,
+            "correlationId": corr_id,
+            "status": "SUBMITTED",
+            "rmaType": body.get("rmaType", "GRANT"),
+            "initiatorBic": initiator.get("bic", "FIRNZAJJ"),
             "counterpartyBic": cp_bic,
-            "messageClasses":  body.get("messageClasses", []),
-            "lickSeal":        lick_seal,
-            "submittedAt":     datetime.now(timezone.utc).isoformat(),
+            "messageClasses": body.get("messageClasses", []),
+            "lickSeal": lick_seal,
+            "submittedAt": datetime.now(timezone.utc).isoformat(),
             "note": (
                 "RMA submission accepted by KoreNet SWIFT gateway. "
                 "Counterparty must accept before live SWIFT traffic can flow."
@@ -3631,11 +3645,11 @@ def create_app(
     def swift_rma_status(kore_id: str) -> Dict[str, Any]:
         """Get the status of a previously submitted SWIFT RMA request."""
         return {
-            "koreId":    kore_id,
-            "status":    "PENDING_COUNTERPARTY_ACCEPTANCE",
-            "updatedAt": __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ).isoformat(),
+            "koreId": kore_id,
+            "status": "PENDING_COUNTERPARTY_ACCEPTANCE",
+            "updatedAt": __import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .isoformat(),
         }
 
     # ΓöÇΓöÇ Monitoring & Alerting endpoints ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
@@ -5832,7 +5846,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="Vault not found")
         return vault.to_dict()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
 
     class PersistentPaymentRequest(BaseModel):
         amount: float = Field(..., gt=0)
@@ -6437,44 +6451,44 @@ def create_app(
         """Get Redis rate backend dashboard data."""
         return redis_rate_backend.get_dashboard()
 
-    # R5-2: PostgreSQL Round 4 Persistence
+    # R5-2: SQL Round 4 Persistence
     @app.get(
-        "/api/v1/pg-round4/statistics",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/statistics",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_statistics() -> Dict[str, Any]:
-        """Get PostgreSQL Round 4 persistence statistics."""
-        return pg_round4.get_dashboard()
+    def sql_round4_statistics() -> Dict[str, Any]:
+        """Get SQL Round 4 persistence statistics."""
+        return sql_round4.get_dashboard()
 
     @app.get(
-        "/api/v1/pg-round4/vault-operations",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/vault-operations",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted vault operations."""
-        ops = pg_round4.get_vault_operations(limit=limit)
+        ops = sql_round4.get_vault_operations(limit=limit)
         return {"total": len(ops), "operations": ops}
 
     @app.get(
-        "/api/v1/pg-round4/pipeline-executions",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/pipeline-executions",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted pipeline executions."""
-        execs = pg_round4.get_pipeline_executions(limit=limit)
+        execs = sql_round4.get_pipeline_executions(limit=limit)
         return {"total": len(execs), "executions": execs}
 
     @app.get(
-        "/api/v1/pg-round4/compliance-results",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/compliance-results",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted compliance results."""
-        results = pg_round4.get_compliance_results(limit=limit)
+        results = sql_round4.get_compliance_results(limit=limit)
         return {"total": len(results), "results": results}
 
     # R5-3: Webhook Retry Worker
@@ -7709,7 +7723,7 @@ def create_app(
             "cicd": cicd_manager.get_dashboard(),
             # Round 5 features
             "redis_rate_backend": redis_rate_backend.get_dashboard(),
-            "pg_round4": pg_round4.get_dashboard(),
+            "sql_round4": sql_round4.get_dashboard(),
             "webhook_retry": webhook_retry.get_dashboard(),
             "grpc_runtime": grpc_runtime.get_dashboard(),
             "tenant_middleware": tenant_middleware.get_dashboard(),
@@ -70009,7 +70023,9 @@ async def fleet_governance_agents(request: Request):
     agents = _get_fleet().list_agents() or []
     manifest = _agent_manifest_registry()
     manifest_index = {
-        str(a.get("agentId") or ""): a for a in manifest.get("agents", []) if isinstance(a, dict)
+        str(a.get("agentId") or ""): a
+        for a in manifest.get("agents", [])
+        if isinstance(a, dict)
     }
 
     rows = []
@@ -70017,9 +70033,16 @@ async def fleet_governance_agents(request: Request):
         agent_id = str(agent.get("agentId") or agent.get("id") or "")
         status = str(agent.get("status") or "unknown")
         manifest_entry = manifest_index.get(agent_id, {})
-        health = manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
-        manifest_healthy = bool(health.get("healthy", False)) if isinstance(health, dict) else False
-        routable = status.lower() in {"active", "healthy", "running", "online"} and manifest_healthy
+        health = (
+            manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
+        )
+        manifest_healthy = (
+            bool(health.get("healthy", False)) if isinstance(health, dict) else False
+        )
+        routable = (
+            status.lower() in {"active", "healthy", "running", "online"}
+            and manifest_healthy
+        )
         rows.append(
             {
                 "agentId": agent_id,

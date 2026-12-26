@@ -121,7 +121,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -139,7 +139,8 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
+          {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

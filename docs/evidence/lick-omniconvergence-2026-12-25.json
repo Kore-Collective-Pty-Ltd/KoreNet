@@ -41,5 +41,11 @@
   },
   "securityEffect": "every legacy LICK value \u2014 including any exposed in git history \u2014 is now dead for validation estate-wide. Attack surface reduced from 96 distinct accepted values + window keys to exactly one universal value + per-agent vault keys.",
   "status": "COMPLETE",
-  "completedAt": "2026-12-25T15:37:42.121166+00:00"
+  "completedAt": "2026-12-25T15:37:42.121166+00:00",
+  "postscript": [
+    {
+      "at": "2026-12-26T05:37:25.767808+00:00",
+      "event": "mcp-runbook-executor exception CLOSED via governed deploy path Scripts/deploy/deploy_runbook_executor.py \u2014 lease acquired (previous holder expired), atomic patch, rollout complete, lease released. Verified env LICK_HMAC_KEY sha c756ddbf03 (canonical). No bypass of deployguard was used; the governed path is the designed writer."
+    }
+  ]
 }

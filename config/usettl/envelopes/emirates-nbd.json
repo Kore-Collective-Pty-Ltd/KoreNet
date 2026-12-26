@@ -79,6 +79,11 @@
       "kind": "ksscp-pairing-manifest"
     },
     {
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "sha256": "5dd1e23f81ed5868f7d7eead9b5209abf74320eb705bdc0df4d6b7856f89a155",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
       "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
       "kind": "desired-state-bank-desk",

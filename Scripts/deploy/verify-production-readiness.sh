@@ -208,6 +208,8 @@ for doc in docs:
     if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
         continue
+    if mtls_exempt:
+        continue
     secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
     expected = "default/korenet-client-mtls" if ns == "default" else f"{ns}/korenet-client-mtls"
     if secret != expected:

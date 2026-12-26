@@ -1,0 +1,110 @@
+{
+  "documentType": "pipeline_project_signal_sweep_receipt",
+  "schemaVersion": "1.0.0",
+  "correlationId": "5300b687-1c20-4909-a86c-f035c4f36207",
+  "observedAtUtc": "2026-12-01T11:59:01.0490527Z",
+  "observer": "GitHub Copilot (owner-directed: orchestrate all pipelines)",
+  "evidenceMode": "read_only_observation",
+  "cluster": "akskoreneet",
+  "orchestratorState": {
+    "cycles": {
+      "node_desk": "OK 75 members, 11/11 manifests",
+      "cards": "OK 312/312",
+      "rails": "OK 45 connectors",
+      "kore_orchestrator": "OK kill-switch clear",
+      "pipelines": "WARN CONFIGURED_UNVERIFIED 0/9 green"
+    },
+    "image": "korenet/globalpipelines:f549d19382"
+  },
+  "summary": {
+    "healthOk": 9,
+    "backendsReady": 9,
+    "signalLive": 9,
+    "trunks": 9
+  },
+  "trunks": [
+    {
+      "evidenceKey": "siteVerification",
+      "root": "302 /auth/login",
+      "health": "200",
+      "signal": "https://crm.korenet.cloud/",
+      "domain": "CRM",
+      "trunk": "pipeline-crm",
+      "backends": "crm-portal 3 ready"
+    },
+    {
+      "evidenceKey": "treasuryVerification",
+      "root": "302 /auth/login",
+      "health": "200",
+      "signal": "https://treasury.korenet.cloud/",
+      "domain": "Treasury",
+      "trunk": "pipeline-treasury",
+      "backends": "treasury-dashboard 1, treasury-token-control-plane 1"
+    },
+    {
+      "evidenceKey": "siteVerification",
+      "root": "302 /auth/login",
+      "health": "200",
+      "signal": "https://swift.korenet.cloud/",
+      "domain": "SWIFT",
+      "trunk": "pipeline-swift",
+      "backends": "swift-dashboard 1, korenet-api-swift-backend 1"
+    },
+    {
+      "evidenceKey": "payrollVerification",
+      "root": "200",
+      "health": "200",
+      "signal": "https://kcm1.korenet.cloud/",
+      "domain": "KCM1",
+      "trunk": "pipeline-kcm1",
+      "backends": "kcm1-frontend 2"
+    },
+    {
+      "evidenceKey": "payrollVerification",
+      "root": "200",
+      "health": "200",
+      "signal": "https://kcm2.korenet.cloud/",
+      "domain": "KCM2",
+      "trunk": "pipeline-kcm2",
+      "backends": "cardportal 1"
+    },
+    {
+      "evidenceKey": "siteVerification",
+      "root": "302 /auth/login",
+      "health": "200",
+      "signal": "https://trading.korenet.cloud/",
+      "domain": "Trading",
+      "trunk": "pipeline-trading",
+      "backends": "tier-one-trading 2"
+    },
+    {
+      "evidenceKey": "fabricVerification",
+      "root": "n/a",
+      "health": "endpoints ready",
+      "signal": "k8s svc microsoftfabric-integration",
+      "domain": "Fabric",
+      "trunk": "pipeline-fabric",
+      "backends": "default 1/1, korenet 1/1"
+    },
+    {
+      "evidenceKey": "complianceVerification",
+      "root": "404 (MCP server, no root route)",
+      "health": "200",
+      "signal": "https://mcp-koreaudit.korenet.cloud/",
+      "domain": "Compliance",
+      "trunk": "pipeline-compliance",
+      "backends": "mcp-koreaudit 1"
+    },
+    {
+      "evidenceKey": "ncdVerification",
+      "root": "302 /auth/login",
+      "health": "200",
+      "signal": "https://ncd.korenet.cloud/",
+      "domain": "NCD",
+      "trunk": "pipeline-ncd",
+      "backends": "ncd-portal 2"
+    }
+  ],
+  "verificationFlagsChanged": false,
+  "note": "Liveness and health evidence only. Not evidence of payroll, treasury, compliance, NCD or Fabric data verification; verification flags in config/pipeline-project-m365.json left false pending owner/independent validation per governance.independentValidation."
+}

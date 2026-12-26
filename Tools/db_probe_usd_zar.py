@@ -102,7 +102,10 @@ def probe_tables(cur) -> List[Dict[str, Any]]:
                     )
                 )
             continue
-        rows2 = run_query(cur, Q_ALT.format(table=t))
+        try:
+            rows2 = run_query(cur, Q_ALT.format(table=t))
+        except Exception:
+            rows2 = []
         if rows2:
             for r in rows2:
                 results.append(
