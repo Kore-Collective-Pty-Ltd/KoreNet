@@ -436,6 +436,44 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
+        public async Task CreditEvidence_PayrollWithoutEscrowPosting_IsNotCompleted()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-PAY1"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            escrow.ConfirmResult = false;
+            var result = await sut.RtnEvidence(new SyntheticRtnEvidence
+            {
+                RtnClass = "RTN_CREDIT_EVIDENCE",
+                InstructionId = "INS-PAY1",
+                KoreId = "KORE-PAYROLL-2026-12-EMP-001",
+                Uetr = "UETR-PAY1"
+            });
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            var payload = System.Text.Json.JsonSerializer.Serialize(conflict.Value);
+            Assert.Contains("ESCROW_POSTING_REQUIRED", payload);
+        }
+
+        [Fact]
+        public async Task CreditEvidence_PayrollWithEscrowPosting_Completes()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-PAY2"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            var result = await sut.RtnEvidence(new SyntheticRtnEvidence
+            {
+                RtnClass = "RTN_CREDIT_EVIDENCE",
+                InstructionId = "INS-PAY2",
+                KoreId = "KORE-PAYROLL-2026-12-EMP-002",
+                Uetr = "UETR-PAY2"
+            });
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
+            Assert.Single(escrow.ConfirmedUetrs);
+        }
+
+        [Fact]
         public async Task CreditEvidence_CompletesMatchedTransfer()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-1"));
@@ -912,10 +950,11 @@ namespace KoreNet.API.Tests
         private sealed class StubEscrowSettlement : IEscrowSettlementService
         {
             public List<string> ConfirmedUetrs { get; } = new();
+            public bool ConfirmResult { get; set; } = true;
             public Task<bool> ConfirmBeneficiaryCreditAsync(string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default)
             {
                 ConfirmedUetrs.Add(uetr);
-                return Task.FromResult(true);
+                return Task.FromResult(ConfirmResult);
             }
             public List<string> ReleaseAttempts { get; } = new();
             public bool ReleaseResult { get; set; }

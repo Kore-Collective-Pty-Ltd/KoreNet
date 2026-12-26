@@ -1,0 +1,37 @@
+name: image-hygiene-guard
+
+on:
+  pull_request:
+    paths:
+      - 'charts/**'
+      - 'Infrastructure/**'
+      - '_manifests/**'
+      - 'deploy/**'
+      - 'config/**'
+      - 'k8s/**'
+      - 'estate/**'
+      - 'Scripts/validate_image_refs.py'
+      - '.github/workflows/image-hygiene-guard.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'charts/**'
+      - 'Infrastructure/**'
+      - '_manifests/**'
+      - 'deploy/**'
+      - 'config/**'
+      - 'k8s/**'
+      - 'estate/**'
+      - 'Scripts/validate_image_refs.py'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Image reference hygiene policy
+        run: python Scripts/validate_image_refs.py

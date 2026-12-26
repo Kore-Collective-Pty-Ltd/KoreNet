@@ -314,7 +314,8 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
-                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond"))
+                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
+                context.Request.Path.StartsWithSegments("/api/v1/fx"))
             {
                 return true;
             }
@@ -491,7 +492,8 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
-                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond"))
+                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
+                context.Request.Path.StartsWithSegments("/api/v1/fx"))
             {
                 return true;
             }
@@ -584,6 +586,29 @@ namespace Common.Fabric.Security
             if (isMachinePrincipal)
             {
                 return true;
+            }
+
+            var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
+            if (isAppOnlyMachinePrincipal)
+            {
+                var expiryValue = context.User?.Claims
+                    .FirstOrDefault(c => c.Type == "exp")
+                    ?.Value;
+                if (long.TryParse(expiryValue, out var expiryTimestamp))
+                {
+                    var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiryTimestamp);
+                    if (expiresAt > DateTimeOffset.UtcNow)
+                    {
+                        return true;
+                    }
+
+                    await _security.LogSecurityEventAsync(
+                        "Session_Expired",
+                        $"RequestId: {requestId}, machine credential expired at {expiresAt:O}",
+                        SecurityLevel.Medium
+                    );
+                    return false;
+                }
             }
 
             var lastAuthTime = context.User?.Claims

@@ -11,7 +11,7 @@ echo "[1/5] Building KoreNet.API..."
 cd /home/ubuntu/repos/KoreNet
 
 # First, build the container image
-docker build -t korenetsacr.azurecr.io/korenet/api:7.7.7 \
+docker build -t korenetsacr.azurecr.io/korenet-api:7.7.7 \
   -f KoreNet.API/Dockerfile \
   --build-arg ASPNETCORE_ENVIRONMENT=Production \
   . || { echo "❌ Docker build failed"; exit 1; }
@@ -23,7 +23,7 @@ echo "[2/5] Logging into ACR..."
 az acr login --name korenetsacr || { echo "❌ ACR login failed"; exit 1; }
 
 echo "[3/5] Pushing image to ACR..."
-docker push korenetsacr.azurecr.io/korenet/api:7.7.7 || { echo "❌ Push failed"; exit 1; }
+docker push korenetsacr.azurecr.io/korenet-api:7.7.7 || { echo "❌ Push failed"; exit 1; }
 
 echo "✅ Image pushed to ACR"
 
@@ -49,7 +49,7 @@ spec:
     spec:
       containers:
       - name: korenet-api
-        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+        image: korenetsacr.azurecr.io/korenet-api:7.7.7
         ports:
         - containerPort: 80
           name: http

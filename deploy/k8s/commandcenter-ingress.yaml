@@ -17,8 +17,8 @@ metadata:
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
-    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-name: korenet_route
     nginx.ingress.kubernetes.io/session-cookie-path: /
     nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
     nginx.ingress.kubernetes.io/ssl-redirect: "true"

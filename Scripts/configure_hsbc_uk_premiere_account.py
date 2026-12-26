@@ -327,7 +327,10 @@ def issue_virtual_card(
 
     return {
         "success": True,
-        "card": card_payload["card"],
+        "card": {
+            **{k: v for k, v in card_payload["card"].items() if k != "cvv"},
+            "cardNumber": f"{card_number[:6]}******{card_number[-4:]}",
+        },
         "lick_signature": lick_signature,
         "timestamp": timestamp,
     }

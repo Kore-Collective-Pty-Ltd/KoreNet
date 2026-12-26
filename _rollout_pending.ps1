@@ -16,8 +16,8 @@ function KubeDeploy([string]$deploy, [string]$image) {
 # ============================================================
 # 1. Roll out korenet-api to 77.7.29
 # ============================================================
-Write-Host "`n=== [1/5] korenet-api -> korenet/api:77.7.29 ===" -ForegroundColor Cyan
-$apiImg = "$reg.azurecr.io/korenet/api:77.7.29"
+Write-Host "`n=== [1/5] korenet-api -> korenetsacr.azurecr.io/korenet-api:77.7.29 ===" -ForegroundColor Cyan
+$apiImg = "$reg.azurecr.io/korenet-api:77.7.29"
 KubeDeploy "korenet-api" $apiImg
 KubeDeploy "kore-orch"   $apiImg
 KubeDeploy "fabric-data" $apiImg

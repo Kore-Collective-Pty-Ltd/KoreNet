@@ -3675,11 +3675,6 @@ async def koreone_card_issue(
         year=datetime.now(timezone.utc).year + 3
     )
     card_expiry = expiry_date.strftime("%m/%y")
-    # Generate CVV (hash-based)
-    cvv_hash = hashlib.sha256(
-        f"CVV:{card_pan}:{card_expiry}:{_ts()}".encode()
-    ).hexdigest()
-    card_cvv = str(int(cvv_hash[:6], 16) % 1000).zfill(3)
     # PIN generation seal
     pin_seal = _anchor(f"PIN:{card_id}:{card_pan}:{_ts()}")
 
@@ -3915,7 +3910,6 @@ async def register_funding_source(
     account_type = request.get("accountType", "CARD")  # CARD, SAVINGS, CHEQUE
     card_number = request.get("cardNumber", "")  # PAN for card-based
     card_expiry = request.get("cardExpiry", "")
-    card_cvv = request.get("cardCvv", "")
     account_number = request.get("accountNumber", "")
     account_holder_name = request.get("accountHolderName", "")
     branch_code = request.get("branchCode", "")

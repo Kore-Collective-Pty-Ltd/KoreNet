@@ -96,7 +96,7 @@ def deploy_korenet_api():
 
 #       - name: korenet-api
 
-#         image: korenetsacr.azurecr.io/korenet/api:7.7.7
+#         image: korenetsacr.azurecr.io/korenet-api:7.7.7
 
 #         ports:
 

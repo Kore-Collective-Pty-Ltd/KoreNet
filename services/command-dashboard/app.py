@@ -788,7 +788,7 @@ def services_page():
 DEPLOYMENTS = [
     {
         "name": "korenet-api",
-        "image": "korenetsacr.azurecr.io/korenet/api:7.7.15",
+        "image": "korenetsacr.azurecr.io/korenet-api:7.7.15",
         "replicas": "3/3",
         "status": "Running",
         "age": "2d",

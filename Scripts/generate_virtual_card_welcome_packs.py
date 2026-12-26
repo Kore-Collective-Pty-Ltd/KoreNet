@@ -420,7 +420,6 @@ def issue_virtual_card_with_welcome_pack(
     print(f"[INFO] Cardholder: {cardholder_name.upper()}")
     print(f"[INFO] Card Number: {card_number[:6]}******{card_number[-4:]}")
     print(f"[INFO] Expiry: {expiry_date}")
-    print(f"[INFO] CVV: {cvv}")
     print(f"[INFO] Daily Limit: GBP {daily_limit:,.2f}")
     print(f"[INFO] Monthly Limit: GBP {monthly_limit:,.2f}")
     print(f"[INFO] Welcome Pack: {zip_path}")
@@ -428,7 +427,10 @@ def issue_virtual_card_with_welcome_pack(
 
     return {
         "success": True,
-        "card": card_payload["card"],
+        "card": {
+            **{k: v for k, v in card_payload["card"].items() if k != "cvv"},
+            "cardNumber": f"{card_number[:6]}******{card_number[-4:]}",
+        },
         "lick_signature": lick_signature,
         "timestamp": timestamp,
         "zip_path": zip_path,

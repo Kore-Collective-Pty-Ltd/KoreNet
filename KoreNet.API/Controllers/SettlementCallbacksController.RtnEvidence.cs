@@ -156,8 +156,6 @@ namespace KoreNet.API.Controllers
                         await _treasuryTransferService.RecordBeneficiaryCreditAsync(
                             transfer.TransferId, request!.KoreId, request.Uetr ?? transfer.Uetr,
                             request.ProviderReference, request.UpstreamDigest, ct);
-                        transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
-                            transfer.TransferId, TransferStatus.Completed, request.ProviderReference);
                     }
                     ledgerPostingError = await ApplyRtnLedgerPostingAsync(
                         () => _ledgerPostings.PostSettlementLegsAsync(transfer, request!.KoreId,
@@ -166,15 +164,48 @@ namespace KoreNet.API.Controllers
 
                     // Escrow-side anchor — failure here must not swallow the bank
                     // evidence; it is audited and surfaced, never silent.
+                    var escrowCreditConfirmed = false;
                     try
                     {
-                        await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
+                        escrowCreditConfirmed = await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
                             request.Uetr ?? transfer.Uetr ?? string.Empty,
                             request.ProviderReference, request.UpstreamDigest, ct);
                     }
                     catch (Exception ex)
                     {
                         _logger.LogWarning(ex, "Escrow credit confirmation failed for {Uetr}", request.Uetr);
+                    }
+
+                    // Payroll never completes without the escrow posting — the
+                    // pre-compliance → pre-settlement → settled = posted model
+                    // makes the bank-side posting mandatory for payroll evidence.
+                    if (!escrowCreditConfirmed && IsPayrollEvidence(request, transfer))
+                    {
+                        await _auditTrail.LogAsync("SettlementCallback_RtnEscrowCreditUnmatched", new
+                        {
+                            transferId = transfer.TransferId,
+                            koreId = request.KoreId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "ESCROW_POSTING_REQUIRED",
+                            message = "Payroll credit evidence did not match an escrow settlement posting; the transfer is not completed.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
+                    // Completion is the LAST mutation — only after the ledger
+                    // settlement legs and the escrow posting have been applied.
+                    // settled = posted: a transfer is never Completed with
+                    // unposted or unconfirmed money movement.
+                    if (transfer.Status != TransferStatus.Completed)
+                    {
+                        transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
+                            transfer.TransferId, TransferStatus.Completed, request.ProviderReference);
                     }
 
                     await ProjectSafelyAsync(
@@ -400,6 +431,17 @@ namespace KoreNet.API.Controllers
             if (!string.IsNullOrWhiteSpace(request.Uetr))
                 return await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
             return null;
+        }
+
+        private static bool IsPayrollEvidence(RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            static bool ContainsPayroll(string? value) =>
+                !string.IsNullOrWhiteSpace(value) && value.Contains("PAYROLL", StringComparison.OrdinalIgnoreCase);
+
+            return ContainsPayroll(request.KoreId)
+                || ContainsPayroll(request.InstructionId)
+                || ContainsPayroll(transfer.TransferType)
+                || ContainsPayroll(transfer.Metadata);
         }
 
         /// <summary>

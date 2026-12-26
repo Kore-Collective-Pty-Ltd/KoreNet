@@ -52,12 +52,11 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var entity = await _dbContext.EscrowSettlements
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+                var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
 
-                if (entity == null)
+                if (evidence == null)
                     return NotFound(new { error = "Escrow settlement not found", escrowId });
+                var entity = evidence.Settlement;
 
                 return Ok(new
                 {
