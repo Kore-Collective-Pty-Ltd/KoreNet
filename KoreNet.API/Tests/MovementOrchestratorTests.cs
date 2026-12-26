@@ -46,7 +46,7 @@ public sealed class MovementOrchestratorTests : IDisposable
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
-    private TreasuryTransfer SeedTransfer(string? movementStatus = "PENDING", string? providerRef = null, DateTime? leaseUntil = null, int attempts = 0)
+    private TreasuryTransfer SeedTransfer(string? movementStatus = "PENDING", string? providerRef = null, DateTime? leaseUntil = null, int attempts = 0, string transferType = "standard")
     {
         var t = new TreasuryTransfer
         {
@@ -55,7 +55,7 @@ public sealed class MovementOrchestratorTests : IDisposable
             ToRecipientCode     = "R-001",
             Amount              = 100m,
             Currency            = "USD",
-            TransferType        = "standard",
+            TransferType        = transferType,
             Status              = TransferStatus.Pending,
             MovementStatus      = movementStatus,
             ProviderReference   = providerRef,
@@ -103,6 +103,14 @@ public sealed class MovementOrchestratorTests : IDisposable
         SeedTransfer("PENDING", providerRef: "DEVIN-TX-ABCD1234");
         var result = await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
         Assert.Single(result);
+    }
+
+    [Fact]
+    public async Task ClaimPendingTransfers_Skips_CoreLedgerPosting()
+    {
+        SeedTransfer("PENDING", transferType: "CORE_LEDGER_POSTING");
+        var result = await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
+        Assert.Empty(result);
     }
 
     [Fact]

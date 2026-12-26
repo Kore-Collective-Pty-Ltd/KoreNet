@@ -20,14 +20,14 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Genesis Celestial Portal Integration Service - Phase 2
     /// Version: 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-    /// 
+    ///
     /// Comprehensive cross-integration service for all KoreNet portals, dashboards, and interfaces:
     /// - Portal health aggregation with parallel 20 concurrency
     /// - Dashboard status synchronization across all modules
     /// - Cross-portal KoreID correlation propagation
     /// - Unified status endpoints for all portals and dashboards
     /// - CronJob orchestration for portal maintenance
-    /// 
+    ///
     /// Concurrency: Parallel 20 for all operations
     /// </summary>
     public interface IGenesisCelestialPortalIntegrationService
@@ -62,7 +62,7 @@ namespace Common.Fabric.Services
             new("superadmin-dashboard", "http://superadmin-dashboard.korenet.svc:8080", PortalType.Admin, "superadmin.korenet.cloud"),
             new("controlcenter", "http://controlcenter.korenet.svc:8080", PortalType.Admin, "control.korenet.cloud"),
             new("korehq", "http://korehq.korenet.svc:8080", PortalType.Admin, "hq.korenet.cloud"),
-            
+
             // Financial Portals
             new("vip-portal", "http://vip-portal.korenet.svc:8080", PortalType.Financial, "vip.korenet.cloud"),
             new("treasury-dashboard", "http://treasury-dashboard.korenet.svc:8080", PortalType.Financial, "treasury.korenet.cloud"),
@@ -70,31 +70,31 @@ namespace Common.Fabric.Services
             new("bonds-portal", "http://bonds.korenet.svc:8080", PortalType.Financial, "bonds.korenet.cloud"),
             new("crypto-portal", "http://crypto.korenet.svc:8080", PortalType.Financial, "crypto.korenet.cloud"),
             new("payments-portal", "http://payments.korenet.svc:8080", PortalType.Financial, "payments.korenet.cloud"),
-            
+
             // Monitoring & Visibility Portals
             new("omniview", "http://omniview.korenet.svc:8080", PortalType.Monitoring, "omniview.korenet.cloud"),
             new("sentinel-omniview", "http://sentinel-omniview.korenet.svc:8080", PortalType.Monitoring, "sentinel.korenet.cloud"),
             new("globalmesh-dashboard", "http://globalmesh-dashboard.korenet.svc:80", PortalType.Monitoring, "globalmesh.korenet.cloud"),
             new("sentinel-live-monitor", "http://sentinel-live-monitor.korenet.svc:8080", PortalType.Monitoring, "monitor.korenet.cloud"),
             new("inspector-gadget", "http://inspector-gadget.korenet.svc:8080", PortalType.Monitoring, "inspector.korenet.cloud"),
-            
+
             // Integration Portals
             new("one-korenet", "http://one-korenet.korenet.svc:8080", PortalType.Integration, "one.korenet.cloud"),
             new("omegaomega-korenet-portal", "http://omegaomega-korenet-portal.korenet.svc:8080", PortalType.Integration, "omega.korenet.cloud"),
             new("benjii-frontend", "http://benjii-frontend.korenet.svc:8080", PortalType.Integration, "benjii.korenet.cloud"),
             new("quest-portal", "http://quest.korenet.svc:8080", PortalType.Integration, "quest.korenet.cloud"),
-            
+
             // Security & Compliance Portals
             new("security-portal", "http://security.korenet.svc:8080", PortalType.Security, "security.korenet.cloud"),
             new("keymanagement-portal", "http://keymanagement.korenet.svc:8080", PortalType.Security, "keys.korenet.cloud"),
             new("certifications-portal", "http://certifications.korenet.svc:8080", PortalType.Security, "certs.korenet.cloud"),
             new("verify-portal", "http://verify.korenet.svc:8080", PortalType.Security, "verify.korenet.cloud"),
-            
+
             // Customer Portals
             new("customer-portal", "http://customer-portal.korenet.svc:8080", PortalType.Customer, "portal.korenet.cloud"),
             new("verification-portal", "http://verification-portal.korenet.svc:8080", PortalType.Customer, "verification.korenet.cloud"),
             new("user-portal", "http://user-portal.korenet.svc:8080", PortalType.Customer, "user.korenet.cloud"),
-            
+
             // Specialized Dashboards
             new("itt-dashboard", "http://itt-dashboard.korenet.svc:8080", PortalType.Dashboard, "itt.korenet.cloud"),
             new("swift-dashboard", "http://swift-dashboard.korenet.svc:8080", PortalType.Dashboard, "swift.korenet.cloud"),
@@ -111,20 +111,20 @@ namespace Common.Fabric.Services
             new("KoreNet.API", "http://korenet-api.korenet.svc:8080", ModuleCategory.Core, true),
             new("Fabric.Data", "http://fabric-data.korenet.svc:8080", ModuleCategory.Core, true),
             new("Common.Fabric", "http://common-fabric.korenet.svc:8080", ModuleCategory.Core, true),
-            
+
             // Financial Modules
             new("KoreSettlement.Module", "http://koresettlement.korenet.svc:8080", ModuleCategory.Financial, true),
             new("Treasury.Module", "http://treasury.korenet.svc:8080", ModuleCategory.Financial, true),
             new("Escrow.Module", "http://escrow.korenet.svc:8080", ModuleCategory.Financial, true),
             new("KorePay.Module", "http://korepay.korenet.svc:8080", ModuleCategory.Financial, true),
             new("KoreVault.Module", "http://korevault.korenet.svc:8080", ModuleCategory.Financial, true),
-            
+
             // Identity & Security Modules
             new("KoreID.Module", "http://koreid.korenet.svc:8080", ModuleCategory.Security, true),
             new("LICK.Module", "http://lick.korenet.svc:8080", ModuleCategory.Security, true),
             new("KoreGuard.Module", "http://koreguard.korenet.svc:8080", ModuleCategory.Security, true),
             new("Auth.Module", "http://auth.korenet.svc:8080", ModuleCategory.Security, true),
-            
+
             // Blockchain Modules
             new("Stablecoin.Module", "http://stablecoin.korenet.svc:8080", ModuleCategory.Blockchain, true),
             new("KoreVaultDAO.Module", "http://korevaultdao.korenet.svc:8080", ModuleCategory.Blockchain, true),
@@ -132,20 +132,20 @@ namespace Common.Fabric.Services
             new("AtomicSwap.Module", "http://atomicswap.korenet.svc:8080", ModuleCategory.Blockchain, true),
             new("FlashMint.Module", "http://flashmint.korenet.svc:8080", ModuleCategory.Blockchain, true),
             new("FlashLoan.Module", "http://flashloan.korenet.svc:8080", ModuleCategory.Blockchain, true),
-            
+
             // Orchestration Modules
             new("KoreOrchestrator.Module", "http://koreorchestrator.korenet.svc:8080", ModuleCategory.Orchestration, true),
             new("KoreOrch.Module", "http://kore-orch.korenet.svc:8080", ModuleCategory.Orchestration, true),
             new("KoreQuantum.Module", "http://korequantum.korenet.svc:8080", ModuleCategory.Orchestration, true),
             new("KoreGlobal.Module", "http://koreglobal.korenet.svc:8080", ModuleCategory.Orchestration, true),
             new("KoreAudit.Module", "http://koreaudit.korenet.svc:8080", ModuleCategory.Orchestration, true),
-            
+
             // Monitoring Modules
             new("KorePulse.Module", "http://korepulse.korenet.svc:8080", ModuleCategory.Monitoring, true),
             new("Sentinel.Module", "http://sentinel.korenet.svc:8080", ModuleCategory.Monitoring, true),
             new("KoreDoctor.Module", "http://koredoctor.korenet.svc:8080", ModuleCategory.Monitoring, true),
             new("OmniView.Module", "http://omniview.korenet.svc:8080", ModuleCategory.Monitoring, true),
-            
+
             // Integration Modules
             new("ULL.Module", "http://ull.korenet.svc:8080", ModuleCategory.Integration, true),
             new("UAL.Module", "http://ual.korenet.svc:8080", ModuleCategory.Integration, true),
@@ -153,18 +153,18 @@ namespace Common.Fabric.Services
             new("KoreBridge.Module", "http://korebridge.korenet.svc:8080", ModuleCategory.Integration, true),
             new("KoreRouter.Module", "http://korerouter.korenet.svc:8080", ModuleCategory.Integration, true),
             new("KoreOracle.Module", "http://koreoracle.korenet.svc:8080", ModuleCategory.Integration, true),
-            
+
             // Card Modules
             new("CardManagementPortal.Module", "http://cardportal.korenet.svc:8080", ModuleCategory.Card, true),
             new("KoreCardGateway.Module", "http://korecardgateway.korenet.svc:8080", ModuleCategory.Card, true),
             new("CardCorrespondence.Module", "http://cardcorrespondence.korenet.svc:8080", ModuleCategory.Card, true),
-            
+
             // Payment Modules
             new("Wise.Module", "http://wise.korenet.svc:8080", ModuleCategory.Payment, true),
             new("Stripe.Module", "http://stripe-webhook-injector.korenet.svc:8080", ModuleCategory.Payment, true),
             new("PayBlockX.Module", "http://payblockx.korenet.svc:8080", ModuleCategory.Payment, true),
             new("PayLockX.Module", "http://paylockx.korenet.svc:8080", ModuleCategory.Payment, true),
-            
+
             // Specialized Modules
             new("KoreSwiftNet.Module", "http://koreswiftnet.korenet.svc:8080", ModuleCategory.Specialized, true),
             new("KoreISO20022.Module", "http://koreiso20022.korenet.svc:8080", ModuleCategory.Specialized, true),
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services
             {
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 var response = await client.GetAsync($"{portal.BaseUrl}/health", ct);
-                
+
                 return new PortalIntegrationDetail
                 {
                     PortalName = portal.Name,
@@ -788,7 +788,7 @@ namespace Common.Fabric.Services
             {
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 var response = await client.GetAsync($"{dashboard.BaseUrl}/api/sync", ct);
-                
+
                 return new DashboardSyncDetail
                 {
                     DashboardName = dashboard.Name,
@@ -815,7 +815,7 @@ namespace Common.Fabric.Services
                 var stopwatch = Stopwatch.StartNew();
                 var response = await client.GetAsync($"{portal.BaseUrl}/health", ct);
                 stopwatch.Stop();
-                
+
                 return new PortalHealthDetail
                 {
                     PortalName = portal.Name,
@@ -853,9 +853,9 @@ namespace Common.Fabric.Services
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 client.DefaultRequestHeaders.Add("X-KoreID", koreId);
                 client.DefaultRequestHeaders.Add("X-Correlation-ID", koreId);
-                
+
                 var response = await client.GetAsync($"{portal.BaseUrl}/health", ct);
-                
+
                 return new PortalCorrelationDetail
                 {
                     PortalName = portal.Name,
@@ -879,7 +879,7 @@ namespace Common.Fabric.Services
             try
             {
                 // Production implementation with fail-safe pattern
-                
+
                 return new CronJobExecutionDetail
                 {
                     JobName = cronJob.Name,
@@ -905,7 +905,7 @@ namespace Common.Fabric.Services
             {
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 var response = await client.GetAsync($"{module.BaseUrl}/health", ct);
-                
+
                 return new CelestialModuleIntegrationDetail
                 {
                     ModuleName = module.Name,
@@ -932,7 +932,7 @@ namespace Common.Fabric.Services
             {
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 var response = await client.GetAsync(website.Url, ct);
-                
+
                 return new WebsiteIntegrationDetail
                 {
                     WebsiteName = website.Name,
@@ -952,15 +952,15 @@ namespace Common.Fabric.Services
 
         private string CalculateOverallHealth(PortalHealthAggregationResult portalHealth, HealthAggregationResult serviceHealth)
         {
-            var portalHealthPercent = portalHealth.TotalPortals > 0 
-                ? (double)portalHealth.HealthyPortals / portalHealth.TotalPortals * 100 
+            var portalHealthPercent = portalHealth.TotalPortals > 0
+                ? (double)portalHealth.HealthyPortals / portalHealth.TotalPortals * 100
                 : 0;
-            var serviceHealthPercent = serviceHealth.TotalServices > 0 
-                ? (double)serviceHealth.HealthyServices / serviceHealth.TotalServices * 100 
+            var serviceHealthPercent = serviceHealth.TotalServices > 0
+                ? (double)serviceHealth.HealthyServices / serviceHealth.TotalServices * 100
                 : 0;
-            
+
             var overallPercent = (portalHealthPercent + serviceHealthPercent) / 2;
-            
+
             return overallPercent switch
             {
                 >= 95 => "Excellent",
@@ -1108,7 +1108,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1580,7 +1580,7 @@ namespace Common.Fabric.Services
         public int StatusCode { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
-    
+
     // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants

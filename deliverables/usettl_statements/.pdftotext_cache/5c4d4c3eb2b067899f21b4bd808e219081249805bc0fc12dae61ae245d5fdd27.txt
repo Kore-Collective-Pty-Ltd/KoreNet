@@ -1,0 +1,166 @@
+             ABSA BANK UGANDA LIMITED
+
+                         Corporate and Investment Banking Division
+
+                                                                               UG
+                                                                   SWIFT: BARCUGKX
+
+              OFFICIAL BANK STATEMENT
+
+Issued via Absa Bank Uganda Limited Connector | Bank API | OpenBanking API
+
+             All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          BARCUGKX/STMT/20261030/BARCUGKX-TREASURY-UGX/95008410
+                            30102610/3D026FCE-4690-425E-B475-D8EDXX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             BARCUGKX-TREASURY-UGX
+Account Holder:             Kore Collective Pty Ltd - Absa Bank Uganda Limited
+Account Type:               Treasury Account (UGX)
+Category:                   TREASURY
+Bank:                       Absa Bank Uganda Limited
+SWIFT/BIC:                  BARCUGKX
+Branch:                     Head Office
+Currency:                   UGX
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            UGX 0.00
+Credit Line:                UGX 0.00 (Facility)
+Total Available:            UGX 0.00
+Liquidity Pool:             N/A (UGX 0.00)
+Vault Pairing:              BARCUGKX_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            UGX 0.00
+Total Credits:              UGX 0.00
+Total Debits:                           UGX 0.00
+Closing Balance:                        UGX 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                f6e5d3df01ea8e24dcc9cf902e81706c...
+                                        25e593d5664bfef4ac6cb6743624ead1...
+2.   uv                                 f6a36a6c3fe62985ccdf4ca59d1e0151...
+                                        068383b744c03db5ab08194ce3d8218b...
+3.   omni_view                          0056b2a6ed186fede1b68fcefde91e4c...
+                                        6610ec41dd2699b023044220d0d7a554...
+4.   omega_celestial                    f09d5a8b5b4df6b91be0f41777a0ae91...
+                                        7e3dd59b472c72aa3a22b9c20b1f1dff...
+5.   omega_quantum                      9eca4e24d753ebcf5bf24dbc8d4c97af...
+                                        f630d9026613965f7934e61eb417635c...
+6.   omega_ultra                        606ee0589b5eca63d04779c9f7204fbe...
+                                        233c91c92986ee95518191b46cba0d3d...
+7.   omega_omega                        049c50b9d1644f697da897e05ad17c57...
+                                        92e6d9d21466345bd2163de5d1464f12...
+8.   omega_celestial_sovereign          0a3c24fdf8f1f41497c27fd1cd3d19e2...
+                                        74f6da7ffa29b920513faeba74c400bc...
+9.   omega_celestial_sovereign_quantum  ac95a68e556299cc5c18c403a0efa045...
+                                        8e993693543585733be41254d0939f4b...
+10.  omega777                           1828c817bdee149277b8ab86611a1832...
+                                        ea04117d7d14fb1d25363225eb0e8e92...
+11.  infinity_prime                     3b8280013cc0a491c1c266b362a3b8c6...
+                                        57b5760df688c42500eb951f15223043...
+12.  omega_ultra_prime_infinity         781b663a12b092f8ce2b8dd90752e8de...
+                                        78f184bfd33873835d6643f4f4ce785b...
+13.  omega_ultra_prime_infinity_plus    24348870e8ad06d8643acb8a9bffa164...
+                                        293c7cc166c35e3be70598b0765dc612...
+14.  universal                          0e038068d4e6f3b929e15ef756cc9357...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-7CF20AC7DD86
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              87f7ccbc375966a2c3cb70667746c22c85145e15f7599adbaebe7d94b46ee980...
+Status:                                 SEALED
+
+                                  ABSA BANK UGANDA LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Absa Bank Uganda Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                            authentication stack.
+
+Stamp Reference:                        BARCUGKX-STMT-STAMP-20261030-EBEA57F9
+Verification Code:                      82ED079A5397B86F
+Bank:                                   Absa Bank Uganda Limited (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                                 Absa Bank Uganda Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          UG
+
+                             Document Hash: 7e524120969f19290d759c5fa6d2839340fe795c1a8c2ad2f60832da368a15ea

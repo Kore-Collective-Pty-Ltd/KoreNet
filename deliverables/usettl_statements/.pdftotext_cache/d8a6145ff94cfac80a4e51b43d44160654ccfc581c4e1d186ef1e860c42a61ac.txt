@@ -1,0 +1,657 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-TRUIST-ACCTS-20261210 ·EFTRESUH S E T T L
+ISSUE -- supersedes prior statements · accts 5 · vaults 4 · credit 4 · instr 4 Truist Bank · node desks truist · BIC BRBTUS33 · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- KORE-VLT-DF2B297A-62C1 · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-TRUIST-ACCTS-20261210
+
+ST
+
+UM · T R U I
+
+Balance: balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Vault base evidence -- SOV-USD-GLOBAL-EST · type config vault/corridor topology
+
+Balance: masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Corporate account 8800123456 · credit line USD 1,000,000,000.00 (OVERDRAFT) · pairing BAP-TRUSUS33-KORE-US-001
+
+Corporate account 880012345601 · credit line USD 0.00 (Facility) · pairing BAP-TRUSUS33-KORE-US-001
+
+Source: config\vaults\omega777-us-nostro-estate.v1.yaml · config\vaults\omega777-global-nostro-estates.v1.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 8800123456
+
+Type
+
+CCY
+
+Sovereign Treasury / USD sovereign_treasury / TREASURY
+
+880012345601 880012345602 SOV-TRUSUS33-8800123456
+
+Settlement / settlement / SETTLEMENT / OPERATIONAL
+Posting / posting / OPERATING / OPERATIONAL
+TREASURY
+
+USD USD USD
+
+Balance
+
+Basis
+
+balance USD 0.00 · available USD 1,000,000,000.00 · credit line USD 1,000,000,000.00 (OVERDRAFT)
+
+TRUSUS33_CORRIDOR · config account topology · E011+E003+E008
+
+balance USD 0.00 · available TRUSUS33_CORRIDOR ·
+
+USD 0.00 · credit line USD 0.00 config account topology ·
+
+(Facility)
+
+E011+E001+E006
+
+balance USD 0.00 · available TRUSUS33_CORRIDOR ·
+
+USD 0.00 · credit line USD 0.00 config account topology ·
+
+(Facility)
+
+E011+E002+E007
+
+NOT EVIDENCED
+
+TRUSUS33_CORRIDOR · config account topology · E012
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-USD-G21
+
+Rail / Correspondent Truist Financial · BAP-USD-G21
+
+CCY
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E013
+
+4 · VAULT INVENTORY
+
+Vault Id KORE-VLT-DF2B297A-62C1
+
+Type / custody
+NOT EVIDENCED
+
+SOV-USD-GLOBAL-EST
+
+NOT EVIDENCED
+
+Currency NOT EVIDENCED
+USD
+
+TRUSUS33_CORRIDOR
+VAULT-TRUIST-C6D582D1 POOL-TRUSUS33 POOL-TRUSUS33 (USD 0.00) POOL-TRUSUS33 (USD 0.00) POOL-TRUSUS33 (USD 0.00)
+
+Corridor Settlement / account
+
+NOT
+
+corridor vault / custodian kcsa-sover EVIDENCED
+
+eign-custodian@korenet.vip
+
+NCD custody / settlement vault
+
+USD
+
+liquidity pool / config account topology
+
+USD
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance balanceUsd: 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed) USD 0.00
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E014
+E013
+E010 E015 ACTIVE · E011 E001 E002 E003
+
+Vault Id POOL-TRUSUS33 (USD 0.00) POOL-TRUSUS33 (USD 0.00) POOL-TRUSUS33 (USD 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E006 E007 E008
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+8800123456
+
+SOV-TRUSUS33-880012345 branch Head Office 6
+
+880012345601
+
+SOV-TRUSUS33-SETTLEM branch Head Office ENT-USD
+
+880012345602
+
+SOV-TRUSUS33-POSTING- branch Head Office USD
+
+NOSTRO-USD-G21 NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-TRUSUS33-8800 SOV-TRUSUS33-880012345 NOT EVIDENCED
+
+123456
+
+6
+
+Officer / pairing officer N/A · manager N/A
+officer N/A · manager N/A
+officer N/A · manager N/A
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence
+E011+E003+E 008
+E011+E001+E 006
+E011+E002+E 007
+E013
+E012
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 8800123456
+880012345601
+
+Ledger account
+
+CCY
+
+SOV-TRUSUS33-880012345 USD 6
+
+880012345601
+
+USD
+
+Credit line
+USD 1,000,000,000.00 · overdraft USD 100,000,000.00
+USD 0.00 (Facility)
+
+880012345602
+
+880012345602
+
+USD
+
+USD 0.00 (Facility)
+
+8800123456
+
+8800123456
+
+USD
+
+USD 1,000,000,000.00 (OVERDRAFT)
+
+Vault / pairing Status
+
+TRUSUS33_COR RIDOR · PAIR-TRUSUS33
+
+ACTIVE · E011
+
+TRUSUS33_COR RIDOR · BAP-TR USUS33-KORE-U S-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+TRUSUS33_COR RIDOR · BAP-TR USUS33-KORE-U S-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+TRUSUS33_COR RIDOR · BAP-TR USUS33-KORE-U S-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-TRUIST-20251228-449ACA · US8F208F3547 · CLBK2025122866DB06 ISIN-REG-11ACD4DF0944 · CLEARSTREAM-NCD-TRUIST-20251228 · 28122501/A06AE057-7B3D-4DC4-8565-68C5 9cdc66c3-079c-40dc-8986-e10b9871fc1a · VAULT-TRUIST-C6D582D1 · 95f32af98df7b4b46a45e248901ffefb00b6de3233d1aa2f42768718e1aa790d SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 · EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 700012345678 · ZKBKCHZZ-700012345678 · 2300123456701 UBSWCHZH-2300123456701 · 1002050012345678 · DEUTDEFF-1002050012345678 876543210987 · INGBNL2A-876543210987 · RABONL2U-315286624 487256901234 · ABNANL2A-487256901234 · 309634689012
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Truist | beneficiaryBank: Truist | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: BRBTUS33 | bic: BRBTUS33 | currency: USD | vault_id: VAULT-TRUIST-C6D582D1 | account_ref: CLEARSTREAM-NCD-TRUIST-20251228 | state: REGISTERED | issuer: Truist | holder: Kore Collective Pty Ltd | principal: USD 1,300,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: USD 65,000,000,000.00 / USD 1,625,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-2cd36a4d / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-TRUIST-20251228-4 49ACA, US8F208F3547, CLBK2025122866DB06, IS IN-REG-11ACD4DF0944, CLEARSTREAM-NCD-TR UIST-20251228, 28122501/ A06AE057-7B3D-4DC4-85 65-68C5, 9cdc66c3-079c-40 dc-8986-e10b9871fc1a, VA ULT-TRUIST-C6D582D1, 95f32af98df7b4b46a45e248 901ffefb00b6de3233d1aa2f 42768718e1aa790d
+
+E015+E01 6
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E017 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# 4ONE7 Infinity Foundation Accounts - The 4one7 Movement NPO | bic: FIRNZAJJ | account_ref: KORE-FNB-TREASURY-ZAR-001 | account_number: "62792142095" | vault_id: FNB_ZAR_NOMFC_PRIMARY | corridor_bic: AREBAM22 | description: Sovereign IBAN/AMD delivery for foundation and payroll IBAN beneficiaries | # Sovereign stack probe amount per currency (evidence retrieval only - not a payment instruction) | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+4ONE7-NPO-2024-001, instruction, NOMFC-FOUN DATION-INFINITY-001, INFINITY-GLOBAL-2025, TREASURY-ZAR-001, 62792142095, 70000000, 700000000, SOVEREIGNPERPETUAL-INFINITY-0 01, INFINITY-TREASURY -001, FOUNDATION-INFI NITY-001, GB29NWBK60 161331926819, NL91ABNA0417164300, NL20INGB0001234567, G B82WEST12345698765432 , 45362728
+
+E018
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E019
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Truist Financial / TRUIST / TRUSUS33
+
+NOSTRO_VOSTRO / USD NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E012
+
+Truist Financial / TRUIST / TRUSUS33
+
+NOSTRO_VOSTRO / USD NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E011
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:10:17.710Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E020+E021+E022+E023
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId
+
+Value BAP-TRUSUS33-KORE-US-001 truist agent-truist TRUSUS33-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-TRUSUS33-KORE-US-001
+
+Field mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value MANDATE-BAP-TRUSUS33-KORE-US-001 DEL-BAP-TRUSUS33-KORE-US-001 KSSCP-CERT-BAP-TRUSUS33-KORE-US-001 US 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-TRUSUS33-KORE-US-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+Evidence
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+Kind
+
+Name / counterparty
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager N/A
+
+bank officer
+
+N/A
+
+bank-edge seal / authentication
+
+Truist Financial
+
+bank-edge seal / authentication
+
+Truist Financial
+
+bank-edge seal / authentication
+
+Truist Financial
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii Truist Financial (Reg. N/A)
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact NOT EVIDENCED / bank evidenced contact account-confirmation
+account-confirmation
+account-confirmation
+statement
+statement
+statement
+vault-confirmation
+pairing-manifest signature block
+pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 006+E007 +E008+E0 09
+
+NOT EVIDENCED
+
+E004+E00 5
+
+NOT EVIDENCED
+
+E011+E00 3+E008
+
+NOT EVIDENCED
+
+E011+E00 3+E008
+
+seal: SOV-AUTH-37606F386EE8 | mTLS cert: MTLS-SA-06043742E88E | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-3F6E19E0177F | mTLS cert: MTLS-SA-F07CAA85A083 | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-3DB2C3187F03 | mTLS cert: MTLS-SA-9DEE682F9C58 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-E27650DF9CFC | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-8B11FA641257 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E007
+
+seal: SOV-AUTH-B065A4312194 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E008
+
+seal: SOV-AUTH-48F600246953 | mTLS cert: MTLS-SA-D7AA1097F603 | multi-sig: NOT EVIDENCED
+
+E009
+
+NOT EVIDENCED unless
+
+E020+E02
+
+separately signed artifact is supplied 1+E022+E
+
+023
+
+NOT EVIDENCED unless
+
+E020+E02
+
+separately signed artifact is supplied 1+E022+E
+
+023
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account account-confirmation / 880012345601
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+TRUIST-CONF-STAMP-202610 AB2C2717EBD0F862 30-65FB8636
+
+account-confirmation / 880012345602 TRUIST-CONF-STAMP-202610 38B6ACBAAACCDFF3 30-4A78555A
+
+account-confirmation / 8800123456
+
+TRUIST-CONF-STAMP-202610 F4ECE0044C136830 30-EF25581A
+
+Document hash / response
+
+Evidenc e
+
+f85362a1994bdc0087da2 920799c9892fd39762fbe ed0b36d80949f42d65665 f / 200 OK - BANK VERIFIED
+
+E001
+
+9738fec637d2a0b83b88e 1ed49178669187494636 9672193c2be6efb5df5cc 76 / 200 OK - BANK VERIFIED
+
+E002
+
+13432e4e941734c498cf2 a8c815a6d2c0650ac983c 892e29f56c625dfb38add 2 / 200 OK - BANK VERIFIED
+
+E003
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+statement / 880012345601
+
+TRUIST-STMT-STAMP-202610 AC3B55669326D93C 30-B34ACC4F
+
+8b26ed69fe94944307645 E006 cec48ca9e582d237779b3 8657821a8838047e273e8 5 / NOT EVIDENCED
+
+statement / 880012345602
+
+TRUIST-STMT-STAMP-202610 442158F1DEF47702 30-8FE321A3
+
+338424b5baf03cd771482 E007 c1e0d86b1b123e8f20df5f 6fbf524095c8fc8969e81 / NOT EVIDENCED
+
+statement / 8800123456
+
+TRUIST-STMT-STAMP-202610 03B78DA81FA5F9C1 30-1F87FA35
+
+eb1a8d08d7526aeb0c492 E008 52e9f1b80b076acc7f592 705895a4a1bdb62e53528 f / NOT EVIDENCED
+
+vault-confirmation / NOT EVIDENCED
+
+TRUIST-VCONF-STAMP-20261 BA1443271AABB38D 030-784DACDA
+
+4cf63bfbcfa2053898ee35 3f9535e6bc870bed145e6 19ba80a63fa9e2d226266 / NOT EVIDENCED
+
+E009
+
+vault-summary / TRUSUS33_CORRIDOR
+
+TRUIST-VAULT-STAMP-20261 50EC95EDE8EA9003 030-CDC74EF8
+
+717f1f069e4a197b29138 c7b21556952cccb4b61b2 3c51b217a681fb9d33b8c 5 / NOT EVIDENCED
+
+E010
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value
+USETTL-STMT-TRUIST-20261210_034616
+2026-12-10 03:46:16 UTC
+7450b37ec98cb97bc71c2baaa35dc435ae53c809179e2a3523cd8dbdff81884c
+BRBTUS33: ISO 9362 correspondent directory match: TRUIST BANK; TRUSUS33: NOT IN ISO 9362 CORRESPONDENT DIRECTORY - retained only because evidenced in USETTL registry / extracted evidence
+Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\confirmations\TRUIST_AccountConfirmation_880012345601_Truist_Financial_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\confirmations\TRUIST_AccountConfirmation_880012345602_Truist_Financial_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\confirmations\TRUIST_AccountConfirmation_8800123456_Truist_Financial_Sovereign_Treasury_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\letters\TRUIST_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\letters\TRUIST_Bank_Side_Enablement_Request_20261030_102551.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\statements\TRUIST_Statement_880012345601_Truist_Financial_Settlement_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\statements\TRUIST_Statement_880012345602_Truist_Financial_Posting_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\statements\TRUIST_Statement_8800123456_Truist_Financial_Sovereign_Treasury_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\vaults\TRUIST_VaultConfirmation_TRUSUS33_CORRIDOR_20261030_100423.pdf
+
+Ref E010
+E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024
+
+Source artifact bank_edge_docs_all\AMERICAS\United States (US)\Truist Financial (TRUIST)\vaults\TRUIST_Vault_Summary_TRUSUS33_CORRIDOR_20261030_100423.pdf config\accounts\_bank_accounts_truist.yaml config\accounts\truist.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-us-nostro-estate.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json docs\multi_bank_treasury_ncd\Truist_NCD_5Y_5PCT_20251228_000021.pdf config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\pnr\4one7-infinity-foundation-accounts.yaml docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/usettl/member-bank-roots.json site\usettl\banks\truist\USETTL_PAIRING_MANIFEST_TRUIST.docx site\usettl\banks\truist\01_PAIRING_MANIFEST.pdf site\usettl\banks\truist\USETTL_MANIFEST_TRUIST.pdf config/accounts/correspondents/americas_north-3.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:16 UTC. Payload SHA-256 7450b37ec98cb97bc71c2baaa35dc435ae53c809179e2a3523cd8dbdff81884c.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:16 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Truist Bank node desk
+
+SEALED · USETTL

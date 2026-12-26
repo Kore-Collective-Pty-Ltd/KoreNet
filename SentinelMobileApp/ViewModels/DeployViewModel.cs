@@ -112,7 +112,7 @@ public partial class DeployViewModel : ObservableObject
         try
         {
             AddLog("🔍 Validating deployment configuration...");
-            
+
 
         }
         catch (Exception ex)
@@ -134,7 +134,7 @@ public partial class DeployViewModel : ObservableObject
         try
         {
             AddLog("🔄 Initiating rollback procedure...");
-            
+
 
         }
         catch (Exception ex)
@@ -151,13 +151,13 @@ public partial class DeployViewModel : ObservableObject
     {
         IsBusy = true;
         DeploymentLogs.Clear();
-        
+
         try
         {
             AddLog($"🚀 Starting {deploymentType.ToUpper()} deployment...");
             AddLog($"📍 Target: {SelectedEnvironment} environment in {SelectedRegion}");
             AddLog($"🖥️ GPU Configuration: {GpuNodeCount} x {SelectedGpuNodeType}");
-            
+
             var deploymentConfig = new
             {
                 Type = deploymentType,
@@ -182,7 +182,7 @@ public partial class DeployViewModel : ObservableObject
             {
                 Type = "infrastructure_deployment",
                 ActionRequired = $"DEPLOY_{deploymentType.ToUpper()}",
-                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("DEPLOYMENT_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
+                Signature = Array.Empty<byte>(),
                 SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_DEPLOYMENT_SIGNER_ID"), out var parsedId) ? parsedId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_DEPLOYMENT_SIGNER_ID"), out var fallbackId) ? fallbackId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_DEPLOYMENT_SIGNER_ID"), out var defaultDeploymentSignerId) ? defaultDeploymentSignerId : new Guid("87654321-4321-8765-dcba-210987654321"),
                 Payload = JsonSerializer.SerializeToElement(deploymentConfig)
             };
@@ -220,7 +220,7 @@ public partial class DeployViewModel : ObservableObject
 
             DeploymentStatus = "Deployment Successful";
             HasDeploymentStatus = true;
-            
+
             AddLog("🎉 Deployment completed successfully!");
         }
         catch (Exception ex)
@@ -239,7 +239,7 @@ public partial class DeployViewModel : ObservableObject
     {
         var timestamp = DateTime.Now.ToString("HH:mm:ss");
         DeploymentLogs.Add($"[{timestamp}] {message}");
-        
+
         while (DeploymentLogs.Count > 50)
         {
             DeploymentLogs.RemoveAt(0);
