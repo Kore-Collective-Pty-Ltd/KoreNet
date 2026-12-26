@@ -85,9 +85,37 @@ All four agent-nodes are 1/1 Ready. **No `korenet-edge` chart is deployed in any
 - `config/runbooks/RB-JP-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml` + `Scripts/rb_jp_bank_edge_observers_rollout_001.py` — mirrors the SA rollout contract (preGrant/postGrant, `publicSurfacePostGrantOnly`), with the live japanwest OIDC issuer `70b6ca0f-…`.
 - **Chart schema relaxed**: `values.schema.json` `edgeNode.compliance.sarbEnabled`/`popiaEnabled` changed `const: true` → `type: boolean` — previously the chart could not legally render for any non-ZA bank. SA deployments unaffected (their configs still set both `true`).
 - **Edge nodepool — RESOLVED 2026-11-30**: japanwest regional vCPU quota was 0; filed + approved via Quota API (`cores` 20→50, `standardDSv6Family` 10→20 — DSv3 is deprecated so D2s_v6 was used, matching SA `edge2`). Created nodepool `edge` (3× Standard_D2s_v6, labels `environment=pilot, region=japanwest, role=edge-node`) — nodeSelector prerequisite satisfied.
-- **Remaining blockers**: per-bank TLS/client-CA/api-token secrets (bank-issued — never fabricated), edge workload identities + federated creds, and JP observer SQL DBs (a `RB-SA-BANK-EDGE-MSSQL-INFRA-001` JP-equivalent is required before `helm install`).
+- **Workload identities — RESOLVED 2026-12-01**: 8 managed identities + federated creds in rg-korenet-banks-japanwest (`id-edge-{boj,mufg,mizuho,smbc}-observer` + `id-bank-{boj,mufg,mizuho,smbc}-server`, subjects bound to `korenet-edge`/`korenet-edge-bank-server` SAs).
+- **Observer SQL — RESOLVED 2026-12-01**: `sql-jp-bank-observers-prod` (japanwest, public access disabled, Entra admin `uami-mcp-eventbus-korenet-prod`, admin pw in KV) + `edge-ledger-pool` (Standard 50) + `edge_ledger_{boj,mufg,mizuho,smbc}` Online + PE/DNS/peering wired to the AKS VNet. Remaining: per-bank Entra SQL users (in-cluster bootstrap step).
+- **Entra SQL users — RESOLVED 2026-12-01**: in-cluster bootstrap job (WI token via UAMI `uami-mcp-eventbus-korenet-prod` — now attached as the JP server's primary identity + added to Entra Directory Readers; FIC `fic-jp-sql-bootstrap` added for the japanwest OIDC issuer) created `id-edge-{boj,mufg,mizuho,smbc}-observer` as EXTERNAL_USER with db_datareader+db_datawriter in all 4 DBs.
+- **JP rollout executor — DRY_RUN COMPLETED 2026-12-01** for all four banks with real bindings (image digests verified against current ACR heads).
+- **Remaining blockers**: per-bank TLS/client-CA/api-token secrets only (bank-issued — never fabricated). Everything else required for `helm install` pre-grant (ClusterIP, dormant) is in place.
+- **Credential-material request letters — PRODUCED 2026-12-01**: `Scripts/gen_edge_credential_material_requests.py` generated Kore Collective letterhead PDFs for all 8 PENDING_BANK_CERTS banks (boj/mufg/mizuho/smbc/bbva/cschus6s/revonl22/sdsbszmb) into their `bank_edge_docs_all/.../letters/` folders — requesting mTLS client-CA chain, TLS server-cert expectations, API token issuance and the approved secure exchange channel. Advisory drafts; owner review before dispatch.
 
 ---
+
+## 2a.0 Bank-side pairing grants — SIGNED, evidence on file 2026-12-01
+
+**Bank of Japan, Deutsche Bank, SMBC and the ECB have all signed** their USETTL pairing agreements. Evidence of record:
+
+| Bank | Pairing | Evidence of record | Estate presence |
+|---|---|---|---|
+| SMBC (SMBCJPJT) | `BAP-SMBCJPJT-KORE-TREASURY-JP-001` | `USETTL_MANIFEST_SMBC.pdf` — member sheet, ADMITTED 2026-11-24T14:03:10Z with `signed-manifest` evidence, filed in doc-pack `confirmations/` | `bank-smbcjpjt` japanwest |
+| Bank of Japan (BOJPJPJT) | `BAP-BOJPJPJT-KORE-CENTRAL-JP-001` | scanned executed agreement `03_SIGNED_PAIRING_AGREEMENT.pdf` — signature page verified: Kore Collective signatory + **Toshitada Oku** for Bank of Japan; filed in doc-pack `confirmations/` | `bank-bojpjpjt` japanwest |
+| Deutsche Bank (DEUTDEFF/DEDB) | signed per owner-provided agreement | artifact shared by owner | `bank-deutdeff` + `bank-deutdedb` westeurope |
+| ECB (ECBFDEFF) | signed per owner-provided agreement | artifact shared by owner | `bank-ecbfdeff` westeurope — live namespace, central-bank relationship scope |
+
+BoJ relationship contact recorded: Kimiaki Shinozaki, Head of Balance of Payments Division, International Department (`kimiaki.shinozaki@boj.or.jp`).
+
+**Grants do NOT clear the remaining channel prerequisites** — per the SMBC member sheet itself, outstanding items are: channel credentials (H2H/API + CF-Access token), live channel enrolment (`PENDING_BANK_CHANNEL`), settlement/nostro coordinates, conformance contact. Edge gateways remain `PENDING_BANK_CERTS` until cert material arrives. The USD 7,700,000 release obligation noted in the SMBC member sheet is an owner-level commitment — no agent action.
+
+## 2a. SA workload residency enforcement — 2026-12-01
+
+Owner directive: all SA workloads must run in SA regions; `*-ledger-sync-worker` is the standing exception (Service Bus `korenet-servicebus` lives in korenetprod/eastus).
+
+- **47 stale SA-specific deployments deleted from `akskoreneet` (eastus) `korenet` ns**: all `{sa-bank}-agent-node`, `fnb-*` extras (fnb-bank-node, fnb-edge, fnb-qa-harness, fnb-report-poller), `standardbank-h2h-credentials-page`, and all `edge-{bank}-southafricanorth` observers — 46 were already dormant 0/0; `standardchartered-agent-node` was live 1/1 (older image 1.1.6, duplicate consumer of `standardchartered-ledger-sync`) and was scaled to 0 then deleted. Full manifest backup exported before deletion.
+- **Kept on eastus**: all `*-ledger-sync-worker` (exception) and non-SA subsidiaries (absa-uganda, edge-absa-uganda-eastafrica, fnb-botswana, fnb-namibia, charles-schwab-ny).
+- **SA side verified healthy**: 34 agent-node deployments on `aks-korenet-banks-southafricanorth`, all ready — no SAN workloads were touched.
 
 ## 2b. RB-ONBOARD-* runbook family — implemented 2026-11-30
 

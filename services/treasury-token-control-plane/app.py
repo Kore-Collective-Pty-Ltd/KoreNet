@@ -87,7 +87,7 @@ try:
 
     KoreObservability(
         service_name="treasury-token-control-plane",
-        service_version=os.getenv("SERVICE_VERSION", "1.0.3"),
+        service_version=os.getenv("SERVICE_VERSION", "1.0.4"),
         # Resolved lazily at probe time (adapters are wired below).
         # Readiness = core service can serve. Vault/bridge adapters are
         # intentionally unconfigured until secrets land (fail-closed release
@@ -240,6 +240,47 @@ def control_plane_status():
             **adapters,
         }
     ), (200 if ok else 503)
+
+
+@app.get("/internal/component-state/<component>")
+def component_state(component):
+    """Live component-state provider for SYMBOLIC rollback points.
+
+    ``symbolic.rollback.rollback_system`` fetches ``{base}/{component}`` with a
+    Bearer token before creating rollback backups. This endpoint is exempted
+    from portal auth via AUTH_BYPASS_PATHS and instead requires the shared
+    ``JWT_BEARER`` service credential. It returns real state from the
+    authoritative store — never fabricated placeholders.
+    """
+    expected = os.getenv("JWT_BEARER", "").strip()
+    auth = request.headers.get("Authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not expected or token != expected:
+        return jsonify({"error": "UNAUTHORIZED"}), 401
+    try:
+        accounts = store.get_ledger_accounts()
+        releases = store.list_requests(limit=200)
+        exceptions = store.list_exceptions(state="OPEN", limit=200)
+    except Exception as exc:
+        cid = _correlation_id()
+        _eventing.publish_error(
+            "COMPONENT_STATE_READ", str(exc), "INFRASTRUCTURE", cid, retryable=True
+        )
+        return jsonify({"error": "STATE_UNAVAILABLE"}), 503
+    return jsonify(
+        {
+            "component": component,
+            "source": "treasury-token-control-plane",
+            "retrieved_at": __import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .isoformat(),
+            "ledger_accounts": accounts,
+            "active_releases": [
+                r.as_dict() for r in releases if r.state not in ("RELEASED", "REJECTED")
+            ],
+            "open_exceptions": exceptions,
+        }
+    )
 
 
 # ---------------------------------------------------------------------------

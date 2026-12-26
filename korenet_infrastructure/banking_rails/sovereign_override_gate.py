@@ -21,9 +21,20 @@ from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
-# Environment variable that signals a production deployment.
-# Set to any truthy string value in production k8s manifests.
+# Environment variables that signal a production deployment. Either being
+# truthy (or ASPNETCORE_ENVIRONMENT == "production") marks production so the
+# gate is fail-closed there.
 _PROD_ENV_VAR = "KORENET_PRODUCTION"
+_ASPNET_ENV_VAR = "ASPNETCORE_ENVIRONMENT"
+# Break-glass: when truthy, an operator has explicitly authorised sovereign
+# override in production (audited, deliberate — never a silent default).
+_OVERRIDE_ALLOWED_VAR = "KORENET_SOVEREIGN_OVERRIDE_ALLOWED"
+
+_TRUTHY = {"1", "true", "yes", "on"}
+
+
+class SovereignOverrideBlocked(RuntimeError):
+    """Raised when a sovereign override is refused in a production context."""
 
 
 class SovereignOverrideBlocked(RuntimeError):
@@ -66,5 +77,15 @@ def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
 
         _publish("korenet-vault-errors", payload)
     except Exception as routing_error:
-        logger.error(json.dumps({**payload, "eventType": "OAuthErrorRoutingFailed", "exceptionType": type(routing_error).__name__}))
-    raise SovereignOverrideBlocked("Production bank connection requires live OAuth authentication") from exc
+        logger.error(
+            json.dumps(
+                {
+                    **payload,
+                    "eventType": "OAuthErrorRoutingFailed",
+                    "exceptionType": type(routing_error).__name__,
+                }
+            )
+        )
+    raise SovereignOverrideBlocked(
+        "Production bank connection requires live OAuth authentication"
+    ) from exc

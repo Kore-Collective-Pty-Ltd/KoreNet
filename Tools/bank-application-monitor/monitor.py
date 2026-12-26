@@ -110,7 +110,15 @@ _SQL_COPT_SS_ACCESS_TOKEN = 1256
 _SQL_TOKEN_SCOPE = "https://database.windows.net/.default"
 
 
-def _parse_conn(cs: str) -> dict:
+def _q(name: str) -> str:
+    """Quote a T-SQL identifier."""
+    return "[" + name.replace("]", "]]") + "]"
+
+
+def _parse_conn(cs: str) -> str:
+    """Normalise an ADO.NET-style connection string into an ODBC one for
+    pyodbc. Ensures a DRIVER= is present and maps User Id/Password-style
+    keys to UID/PWD."""
     pairs = {}
     for part in cs.split(";"):
         if "=" in part:
@@ -260,6 +268,7 @@ def main() -> int:
             cur.execute("SELECT OBJECT_ID(?, 'U')", (f"{SQL_SCHEMA}.{table}",))
             if cur.fetchone()[0] is None:
                 continue
+            schema = row[0]
             # Resolve actual column names (casing differs between tables).
             cur.execute(
                 "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
@@ -301,6 +310,8 @@ def main() -> int:
                 ),
                 None,
             )
+
+            qtable = f"{_q(schema)}.{_q(table)}"
 
             # Build the "genuine external inbound" predicate.
             where = [f"LOWER({_q(status_col)}) NOT IN ({placeholders})"]

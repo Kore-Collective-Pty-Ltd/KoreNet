@@ -6,10 +6,8 @@ Nothing live is contacted and the script is never run against a database.
 
 from __future__ import annotations
 
-import base64
 import json
 import re
-import subprocess
 import sys
 import uuid
 
@@ -243,52 +241,14 @@ def test_connection_string_prefers_environment(monkeypatch, clean_sql_env) -> No
         "User Id=u;Password=p",
     )
 
-    def no_kubectl(*a, **k):
-        raise AssertionError("kubectl must not be consulted when env is set")
-
-    monkeypatch.setattr(reg.subprocess, "run", no_kubectl)
     conn = reg.connection_string()
     assert conn.startswith("DRIVER=") and "DATABASE=KoreNetProd" in conn
 
 
-def test_connection_string_falls_back_to_korenet_secrets(
+def test_connection_string_fails_closed_without_environment(
     monkeypatch, clean_sql_env
 ) -> None:
-    seen = []
-    ado = "Server=tcp:example.database.windows.net,1433;Database=KoreNetProd;User Id=u"
-
-    def fake_run(args, **kwargs):
-        seen.append((args, kwargs))
-        return subprocess.CompletedProcess(
-            args, 0, stdout=base64.b64encode(ado.encode()).decode(), stderr=""
-        )
-
-    monkeypatch.setattr(reg.subprocess, "run", fake_run)
-    conn = reg.connection_string()
-    assert "DATABASE=KoreNetProd" in conn
-    ((args, kwargs),) = seen
-    assert kwargs["check"] is True
-    assert args == [
-        "kubectl",
-        "--context",
-        "akskoreneet",
-        "-n",
-        "default",
-        "get",
-        "secret",
-        "korenet-secrets",
-        "-o",
-        "jsonpath={.data.sql-connection-string}",
-    ]
-
-
-def test_connection_string_fails_closed_on_empty_secret(
-    monkeypatch, clean_sql_env
-) -> None:
-    monkeypatch.setattr(
-        reg.subprocess,
-        "run",
-        lambda args, **k: subprocess.CompletedProcess(args, 0, stdout="", stderr=""),
-    )
     with pytest.raises(RuntimeError, match="FAIL-CLOSED"):
         reg.connection_string()
+    source = (SCRIPTS / "register_fnb_agent_nodes.py").read_text(encoding="utf-8")
+    assert "kubectl" not in source

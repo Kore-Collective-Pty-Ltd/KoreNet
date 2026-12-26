@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import asyncio
 import json
 import os
 import re
@@ -19,8 +18,19 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
 sys.path.insert(0, str(REPO / "Scripts"))
 
+import pathlib as _sqle_plib
+import sys as _sqle_sys
+
 from _sql_env import connect as sql_connect  # noqa: E402
 from _sql_env import try_sql_connection_string  # noqa: E402
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
 
 
 def _load_dotenv() -> None:
@@ -70,6 +80,7 @@ async def _build_profile(conn, employee_id: str) -> dict | None:
     emp = conn.fetchrow(
         "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
+    emp = cur.fetchone()
     if not emp:
         return None
     emp_dict = dict(emp)
@@ -91,7 +102,7 @@ async def _build_profile(conn, employee_id: str) -> dict | None:
     return {"employee": emp_dict, "benefits": benefits}
 
 
-async def _run(period: str, output_dir: Path) -> dict:
+def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
     from kore_collective_payslip import (
         build_payslip_context,
@@ -125,44 +136,28 @@ async def _run(period: str, output_dir: Path) -> dict:
                 """SELECT employee_id, full_name FROM crm.crm_payroll_employees
                    WHERE status='ACTIVE' ORDER BY employee_id"""
             )
-            for row in rows:
-                eid = row["employee_id"]
-                stem = _employee_pdf_basename(row["full_name"], eid, used)
-                pdf_path = output_dir / f"{stem}.pdf"
-                if not pdf_path.is_file():
-                    errors.append(
-                        {"employee_id": eid, "error": f"missing_pdf:{stem}.pdf"}
-                    )
-                    continue
-                profile = await _build_profile(conn, eid)
-                if not profile:
-                    errors.append({"employee_id": eid, "error": "not_found"})
-                    continue
-                statutory_rows, stat_summary = compute_payslip_statutory_deductions(
-                    profile, funding_vault=funding
-                )
-                pay_run = {
-                    "period_label": period,
-                    "statutory_deductions": statutory_rows,
-                    "compliance_summary": stat_summary,
-                    "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
+            pay_run = {
+                "period_label": period,
+                "statutory_deductions": statutory_rows,
+                "compliance_summary": stat_summary,
+                "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
+            }
+            ctx = build_payslip_context(
+                profile,
+                funding=funding,
+                pay_run=pay_run,
+                statutory_deductions=statutory_rows,
+            )
+            generated.append(
+                {
+                    "employee_id": eid,
+                    "full_name": row["full_name"],
+                    "gross": ctx["gross_total"],
+                    "deductions": ctx["total_deductions"],
+                    "net_pay": ctx["net_pay"],
+                    "files": {"pdf": str(pdf_path)},
                 }
-                ctx = build_payslip_context(
-                    profile,
-                    funding=funding,
-                    pay_run=pay_run,
-                    statutory_deductions=statutory_rows,
-                )
-                generated.append(
-                    {
-                        "employee_id": eid,
-                        "full_name": row["full_name"],
-                        "gross": ctx["gross_total"],
-                        "deductions": ctx["total_deductions"],
-                        "net_pay": ctx["net_pay"],
-                        "files": {"pdf": str(pdf_path)},
-                    }
-                )
+            )
     finally:
         sql_conn.close()
 
@@ -189,7 +184,7 @@ def main() -> int:
     output_dir = Path(args.output_dir or f"artifacts/payroll_payslips/{args.period}")
     if not output_dir.is_absolute():
         output_dir = REPO / output_dir
-    summary = asyncio.run(_run(args.period, output_dir))
+    summary = _run(args.period, output_dir)
     print(
         json.dumps(
             {

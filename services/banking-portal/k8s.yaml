@@ -49,6 +49,9 @@ spec:
           name: http
           protocol: TCP
         env:
+        # Banking BFF routes (/api/banking/*) are served by the .NET KoreNet.API,
+        # reachable via the korenet-api-dotnet-bridge ExternalName. The FastAPI
+        # (korenet-api) does NOT expose /api/banking/* and returns 404.
         - name: KORENET_API_URL
           value: "http://korenet-api-sovgw.default.svc.cluster.local:8080"
         - name: BANKING_MODULE_URL
@@ -213,6 +216,15 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    # Cookie session-affinity: the portal keeps server-side session state per pod;
+    # with >1 replica and no affinity, requests round-robin between pods and the
+    # pod without the session treats the user as logged-out ("session expiring").
+    # This pins each client to one backend pod so the session stays consistent.
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "korenet-portal-affinity"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
       add_header X-Frame-Options "DENY" always;

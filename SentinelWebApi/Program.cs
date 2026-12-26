@@ -112,12 +112,12 @@ builder.Services.AddAuthorization(options =>
             // Allow authenticated users with sovereign transfer claim
             if (context.User.HasClaim("sovereign_transfer_authorized", "true"))
                 return true;
-            
+
             // Auto-approve for authorized sovereign users by email
             var email = context.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
                      ?? context.User.FindFirst("email")?.Value
                      ?? context.User.Identity?.Name;
-            
+
             var authorizedSovereignUsers = new[]
             {
                 "bryan@korenet.vip",
@@ -126,7 +126,7 @@ builder.Services.AddAuthorization(options =>
                 "luke@korenet.vip",
                 "kore.collective@korenet.vip"
             };
-            
+
             return email != null && authorizedSovereignUsers.Contains(email, StringComparer.OrdinalIgnoreCase);
         });
     });
@@ -149,7 +149,7 @@ try
         ?? throw new InvalidOperationException("Entra client secret required (MicrosoftGraph-ClientSecret / GRAPH_CLIENT_SECRET / AZURE_AD_CLIENT_SECRET).");
     var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration)
         ?? throw new InvalidOperationException("Entra tenant id required (MicrosoftGraph-TenantId / GRAPH_TENANT_ID / AZURE_AD_TENANT_ID).");
-    
+
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
     Console.WriteLine("✅ Key Vault client initialized with service principal credentials");
@@ -210,7 +210,7 @@ else
     {
         var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
         connectionString = testResponse.Value.Value;
-        
+
         Console.WriteLine("Successfully retrieved connection string from Azure Key Vault");
         Console.WriteLine($"Connection string length: {connectionString.Length} characters");
     }
@@ -232,7 +232,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
@@ -271,10 +271,10 @@ builder.Services.AddCors(options =>
         {
             // PRODUCTION: Only allow configured origins, no localhost
             policy.WithOrigins(
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://sentinel.korenet.cloud", 
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://sentinel.korenet.cloud",
                 Environment.GetEnvironmentVariable("CORS_ORIGIN_5") ?? "https://sentinel-trigger-processor-app-jp77sk64.devinapps.com")
                   .AllowAnyMethod()
                   .AllowAnyHeader()
@@ -284,10 +284,10 @@ builder.Services.AddCors(options =>
         {
             // Non-production: Allow localhost for development
             policy.WithOrigins(
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud", 
-                Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://localhost:5001", 
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud",
+                Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://localhost:5001",
                 Environment.GetEnvironmentVariable("CORS_ORIGIN_5") ?? "https://sentinel-trigger-processor-app-jp77sk64.devinapps.com",
                 "http://localhost:5002",
                 "https://localhost:5003")
@@ -361,11 +361,11 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
         using var scope = services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
         var canConnect = await dbContext.Database.CanConnectAsync();
-        
+
         if (canConnect)
         {
-            return Results.Ok(new { 
-                status = "ready", 
+            return Results.Ok(new {
+                status = "ready",
                 service = "Sentinel",
                 version = "77.7.7",
                 database = "connected",
@@ -373,9 +373,9 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
                 timestamp = DateTime.UtcNow.ToString("o")
             });
         }
-        
-        return Results.Json(new { 
-            status = "not_ready", 
+
+        return Results.Json(new {
+            status = "not_ready",
             service = "Sentinel",
             database = "disconnected",
             timestamp = DateTime.UtcNow.ToString("o")
@@ -383,8 +383,8 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
     }
     catch (Exception ex)
     {
-        return Results.Json(new { 
-            status = "not_ready", 
+        return Results.Json(new {
+            status = "not_ready",
             service = "Sentinel",
             error = ex.Message,
             timestamp = DateTime.UtcNow.ToString("o")
@@ -392,8 +392,8 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
     }
 });
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "alive", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "alive",
     service = "Sentinel",
     version = "77.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
@@ -438,12 +438,12 @@ app.MapPost("/api/lick/verify", async (HttpContext context) =>
     {
         var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
         var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
-        
+
         if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(timestamp))
         {
             return Results.Json(new { valid = false, reason = "Missing LICK headers" }, statusCode: 400);
         }
-        
+
         // Basic timestamp validation (within 5 minutes)
         if (long.TryParse(timestamp, out var ts))
         {
@@ -454,9 +454,9 @@ app.MapPost("/api/lick/verify", async (HttpContext context) =>
                 return Results.Json(new { valid = false, reason = "Timestamp expired" }, statusCode: 401);
             }
         }
-        
-        return Results.Ok(new { 
-            valid = true, 
+
+        return Results.Ok(new {
+            valid = true,
             service = "Sentinel",
             timestamp = DateTime.UtcNow.ToString("o")
         });

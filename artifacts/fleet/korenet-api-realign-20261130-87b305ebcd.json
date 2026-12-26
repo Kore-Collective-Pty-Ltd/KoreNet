@@ -1,0 +1,4426 @@
+{
+  "mode": "Wave",
+  "executedAtUtc": "2026-11-30T15:21:45.3807967Z",
+  "results": [
+    {
+      "key": "akskoreneet-westus2/default/Deployment/koredex",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "koredex=korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/carbon-credits",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/Deployment/bridge-tron-eth",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/Deployment/certifications",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/Deployment/balkc-ledger",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "balkc-ledger=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/bank-onboarding-enhanced",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bank-onboarding-enhanced=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/btc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "btc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/bridge-bsc-polygon",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bridge-bsc-polygon=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/admin-backend",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "admin-backend=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/blockchainswiftbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "blockchainswiftbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/community-projects-tax",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "community-projects-tax=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/bonds",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bonds=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/compliance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "compliance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/corridor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "corridor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/configmap-governance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "configmap-governance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/deploy-job",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "deploy-job=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/diamond-certification",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "diamond-certification=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/emirates-islamic-bank-module",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "emirates-islamic-bank-module=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/energy-credits",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "energy-credits=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/etherscan",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "etherscan=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/digitalbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "digitalbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/fiatbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fiatbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/flashloan",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "flashloan=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/form-43-101",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "form-43-101=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/fux-token",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fux-token=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/bitcoin-node",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bitcoin-node=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/frontliners",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "frontliners=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/gadget",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gadget=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/globalpassport",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "globalpassport=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/gold-tourism",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gold-tourism=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/green-bonds",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "green-bonds=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/grafana-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "grafana-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/gfv-tokens",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gfv-tokens=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/help-token",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "help-token=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/iot-rfid-tracking",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "iot-rfid-tracking=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/grandmaster",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "grandmaster=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/itt",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "itt=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/jurist",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "jurist=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/keymanagement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "keymanagement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/keymanager",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "keymanager=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/kip",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kip=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korechain-rpc-kore",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korechain-rpc-kore=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/koredex",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koredex=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korehq-backend",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korehq-backend=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korefleet",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korefleet=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-api-client",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-api-client=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-akskoreneet-koredoctor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koredoctor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/kore-jpm-visibility-godmode",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-jpm-visibility-godmode=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-fx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-korenet-api-client",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-api-client=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/itt-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "itt-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-spot-commodity-exchange",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "spot-commodity-exchange=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-superadmin-http",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-superadmin-http=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-rrr",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rrr=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-transaction-gate",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "transaction-gate=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-topology",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "topology=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korepayx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korepayx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/ledger-truth-grpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ledger-truth-grpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/morrison",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "morrison=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/msteams",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "msteams=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/module-registry",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "module-registry=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-workflow-job",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "workflow-job=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/nodes",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nodes=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/nomfc-community",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nomfc-community=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/nostro",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nostro=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/nts",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nts=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/orchestration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "orchestration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/payments",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "payments=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-razorpay",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "razorpay=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/paystack",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "paystack=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/regulatory",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/Deployment/revolut",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/Deployment/physical-storage-network",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "physical-storage-network=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/reconciliation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "reconciliation=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/rememberme",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rememberme=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/reporting-platform",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "reporting-platform=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/rpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/rrr",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rrr=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sahara",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sahara=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sentinel-ledger-finality",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-ledger-finality=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/satellite-verification",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "satellite-verification=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-korenet-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-korenet-api=korenetsacr.azurecr.io/korenet-api:20261130-d57a14c830-mainfix"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/korenet-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:20261130-d57a14c830-mainfix"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/onekore",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "onekore=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/shadow-balancing",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "shadow-balancing=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/skr-issuance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "skr-issuance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/spot-commodity-exchange",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "spot-commodity-exchange=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/smartcity",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "smartcity=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/kore-jpm-gateway-v2",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-jpm-gateway-v2=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sre-monitoring",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sre-monitoring=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/stripe-injector",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-injector=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/toggle",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "toggle=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/topology-topology",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "topology-topology=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/unify",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "unify=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/settlement-module-settlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "settlement-module=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sentinel-live-monitor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-live-monitor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/vale",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vale=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/vault-execution-grpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vault-execution-grpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/rail-maturity-scoring",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rail-maturity-scoring=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/universal-settlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "universal-settlement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sustainable-gold",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sustainable-gold=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/transaction-gate-transaction-gate",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "transaction-gate-transaction-gate=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/testnet-rpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "testnet-rpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/uma-grpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "uma-grpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/workflow-job",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "workflow-job=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/ws-rpc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ws-rpc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/vaults",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vaults=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet-umbrella/Deployment/rrr-ecosystem-service",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rrr-ecosystem-service=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/verify-module-verify",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "verify-module=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet-umbrella/Deployment/sahara-sands-service",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sahara-sands-service=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/compliance-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "compliance-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/blockchain-monitor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "blockchain-monitor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/kore-jpm-regulator-hologram",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 3,
+      "readyBefore": 3,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-jpm-regulator-hologram=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/configmap-governance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "configmap-governance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/acquisition-bond",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "acquisition-bond=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/credit-settlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "credit-settlement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/cqo",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "celestial-quantum-orchestrator=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/frontend-server",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "frontend=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/genesis-reconcile",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "genesis-reconcile=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/gbcc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gbcc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/itt-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "itt-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korechain-validators",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korechain-validators=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/kore-jpm-simulator-multiverse",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-jpm-simulator-multiverse=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/sentinel-chat",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-chat=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-admin",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "admin=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korecard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 3,
+      "readyBefore": 3,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korecard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/credit-reconciler",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "credit-reconciler=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-apikoremesh",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-afri-token",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "afri-token=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/tenant-provisioning",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "tenant-provisioning=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-alie",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "alie=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-azureeventgrid-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "azureeventgrid-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-balkc-ledger",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "balkc-ledger=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-banks",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "banks=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-approvals",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "approvals=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-benjii-allocation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "benjii-allocation=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bankserv-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bankserv-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-benjii-commandcenter",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "benjii-commandcenter=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bitcoin-service",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bitcoinservice=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bitcoinservice",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bitcoinservice=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-blockchainswiftbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "blockchainswiftbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bonds",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bonds=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bridge-deployment",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bridge-deployment=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bridge-tron-eth",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bridge-tron-eth=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bridge-eth-btc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bridge-eth-btc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-bullion-backed-carbon",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bullion-backed-carbon=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-carbon-credits",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "carbon-credits=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-afri-commodity-nexus",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "afri-commodity-nexus=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-cardcorrespondence",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "cardcorrespondence=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-certifications",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "certifications=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-chain-deployment",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "chain-deployment=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-cases",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-cases=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-community-projects-tax",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "community-projects-tax=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-channel-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-channel-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-clearing-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-clearing-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-compliance-policy",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "compliance-policy=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/jpm-primeval-source",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "jpm-primeval-source=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-corridor-management",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "corridor-management=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet-bridges/Deployment/koreid",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreid=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-devinai-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "devinai-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-compliance-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "compliance-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/uv",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "uv=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/grandmaster",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "grandmaster=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-digitalbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "digitalbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-binance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "binance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-emirates-islamic-bank-module",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "emirates-islamic-bank-module=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-energy-credits",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "energy-credits=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-fiatbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fiatbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-cardprocessor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "cardprocessor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-flashloan-service",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "flashloan-service=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-flashloan",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "flashloan-service=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-form-43-101",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "form-43-101=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-flashmint",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "flashmint=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-genesisblock07",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "genesisblock07=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-frontliners",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "frontliners=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-cardtokenvault",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "cardtokenvault=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-gfv-tokens",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gfv-tokens=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-fux-token",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fux-token=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-global-sync",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-global-sync=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-global-restriction-revocation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "global-restriction-revocation=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-glcontrol-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-glcontrol-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-globalmesh",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "globalmesh=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-governance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "governance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-gold-tourism",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "gold-tourism=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-globalmesh-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "globalmesh-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-globalpassport",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "globalpassport=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-governance-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "governance-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-governance-governance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "governance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-governance-audit",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "governance-audit=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-grafana-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "grafana-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-deploy-job",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "deploy-job=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-diamond-certification",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "diamond-certification=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-ethereum-node",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ethereum-node-api=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-green-bonds",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "green-bonds=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-hummingbird",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "hummingbird=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-help-token",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "help-token=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-jurist",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "jurist=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-itt",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "itt=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korecrm",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korecardgateway",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korecardgateway=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korechain-orchestration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "korechain-orchestration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-kore-reconcile",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-reconcile=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koredex",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koredex=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korefleet",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korefleet=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koreexchange",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreexchange=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-keymanagement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "keymanagement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koreid",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreid=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korenet-api-client",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-api-client=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/satellite-feed",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 20,
+      "readyBefore": 20,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "satellite-feed=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-fx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "fx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korepay",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korepay=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korepayx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korepayx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korerouter",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korerouter=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koresettlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koresettlement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-iot-rfid-tracking",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "iot-rfid-tracking=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-kore-orch",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kore-orch=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koreguard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreguard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koreone-card-issuance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreone-card-issuance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-credit-reconciliation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koretunnel",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koretunnel=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevalues",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevalues=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-kip",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kip=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-worker",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevault-worker=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevaultdao",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevaultdao=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koredoctor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koredoctor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevirtualcardmanager",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevirtualcardmanager=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-master",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevault-master=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-ledger-core",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ledger-core=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-mesh",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koremesh=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-ledger-layers",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 3,
+      "readyBefore": 3,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ledger-layers=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-morrison",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "morrison=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koreops",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreops=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-nft",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nft=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-kraken",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kraken=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-kcsa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kcsa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-nomfc-community",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nomfc-community=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-okx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korenet-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:20261129-a4ad0242a8-usettl"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-node-management",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "node-management=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-nostro-management",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nostro-management=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-nvidiaaifoundry-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "nvidiaaifoundry-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-omnibridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "omnibridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-omnifinal-mx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "omnifinal-mx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-payment-diagnostics",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "payment-diagnostics=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-paymentreconciliation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "paymentreconciliation=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-payblockx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "payblockx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-payments",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "payments=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-payments-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "payments-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-playbook-service",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "playbook-service=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-paystack",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "paystack=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-quantum-handshake",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "quantum-handshake=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-quest",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "quest=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-reconciliation-cron",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "reconciliation-cron=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-rememberme",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rememberme=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-rails",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rails=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-revolut",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "revolut=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-onekore",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "onekore=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-risk-engine",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "risk-engine=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-rrr",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rrr=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-koresshdelivery",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koresshdelivery=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/koreid-deals/Deployment/koreid-deals",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreid-deals=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-security",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "security=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-satellite-feed",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "satellite-feed=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sahara",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sahara=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sentinel-persona",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-persona=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-security-enforcement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "security-enforcement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sa-payment-visibility",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 6,
+      "readyBefore": 6,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sa-payment-visibility=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-settlement-clearing",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "settlement-clearing=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-smart-contract-deployment",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "smart-contract-deployment=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-signalr-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "signalr-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-shadow-balancing",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "shadow-balancing=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-skr-issuance",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "skr-issuance=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sovereign-escrow",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "sovereign-escrow=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-smartcontract",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "smartcontract=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sniffsniff",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sniffsniff=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-supersonic",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "supersonic=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-spot-commodity-exchange",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "spot-commodity-exchange=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sovereignbridge",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sovereignbridge=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-stablecoin",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "stablecoin=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sustainable-gold",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sustainable-gold=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-threat-defense",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "threat-defense=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-toggle-management",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "toggle-management=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevault-api=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-tokenization",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "tokenization=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-token-launch",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "token-launch=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-unify",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "unify=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-unified-account-view",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "unified-account-view=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-usa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "usa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-smartcity",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "smartcity=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-settlement-authority",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "settlement-authority=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-uv",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "uv=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-treasury-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-treasury-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-vale",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vale=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-validation-gate",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "validation-gate=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-vip-portal",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vip-portal=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-sentinel-ledger-finality",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-ledger-finality=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-workflow-job",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "workflow-job=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-data",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-visibility-engine-sa",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-akskoreneet-visibility-engine-sa=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-api-client",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-api-client=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-ucc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ucc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-ledger",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-ledger=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-umbrella-atomic-settlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-umbrella-atomic-settlement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-umbrella-korenet-msteams",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-umbrella-korenet-msteams=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-umbrella-morrison",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-umbrella-morrison=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-umbrella-uma",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-umbrella-uma=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-umbrella-korenet-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-umbrella-korenet-api=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/kors-golive-svc",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kors-golive-svc=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-ufg",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ufg=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/module-registry",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "module-registry=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-api-abnamro",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-api-ecb-regulatory",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/onboarding-portal",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "onboarding-portal=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/one-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "one-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-api",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:20261130-d57a14c830-mainfix"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/rail-maturity-scoring",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rail-maturity-scoring=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/regulatory-gateway",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "regulatory-gateway=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/rails-provisioning",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "rails-provisioning=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-physical-storage-network",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "physical-storage-network=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/reporting-platform",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "reporting-platform=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/satellite-verification",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "satellite-verification=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sentinel-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/ledger-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "ledger-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/settlements-dashboard",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "settlements-dashboard=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sentinel-ledger-finality",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-ledger-finality=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sentinel-chat",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-chat=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/tenant-identity",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "tenant-identity=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sentinelcli",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinelcli=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/vale",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vale=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/koresafe-wallets/Deployment/vale-network-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "vale=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/koreswiftnet",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 5,
+      "readyBefore": 5,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "koreswiftnet=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/orchestration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "orchestration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-teams-teams-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "teams-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sre-monitoring",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sre-monitoring=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/universal-settlement",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 3,
+      "readyBefore": 3,
+      "status": "UPDATED",
+      "detail": "strategy->Recreate (PVC); ",
+      "logs": null,
+      "previous": "universal-settlement=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/sentinel-live-monitor",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 10,
+      "readyBefore": 10,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-live-monitor=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/tenant-provisioning",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "tenant-provisioning=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-ledger",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevault-ledger=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-teams-integration",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "ROLLED_BACK_PRIMARY",
+      "detail": "error: timed out waiting for the condition",
+      "logs": "Pulled: Successfully pulled image \"korenetsacr.azurecr.io/korenet-api:20261130-87b305ebcd\" in 4.943s (4.944s including waiting). Image size: 398501684 bytes. || Created: Created container: teams-integration || Started: Started container teams-integration || Unhealthy: Readiness probe failed: Get \"http://10.224.25.24:8080/health/ready\": dial tcp 10.224.25.24:8080: connect: connection refused",
+      "previous": "teams-integration=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    }
+  ]
+}

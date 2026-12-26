@@ -224,12 +224,6 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Shared.Contracts": "[7.7.7, )",
-          "Microsoft.Extensions.Configuration": "[18.1.2, )",
-          "Microsoft.Extensions.Configuration.Binder": "[18.1.2, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[18.1.2, )",
-          "Microsoft.Extensions.Hosting.Abstractions": "[18.1.2, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[18.1.2, )",
-          "Microsoft.Extensions.Options": "[18.1.2, )",
           "YamlDotNet": "[18.1.2, )"
         }
       },
@@ -297,7 +291,6 @@
       "korenet.shared.contracts": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[18.1.2, )",
           "YamlDotNet": "[18.1.2, )"
         }
       }

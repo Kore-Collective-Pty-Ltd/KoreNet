@@ -34,6 +34,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using CoreBanking.Connectors.Module;
 using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
@@ -483,6 +484,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationServic
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
 builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
@@ -1953,6 +1958,19 @@ builder.Services.AddAuthorization(options =>
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
+    // BondPortal money actions (contract class H): portal session token OR a
+    // user JWT OR a machine caller (ServiceAuth/LICK). Same shape as
+    // MachineOrUser plus the BondPortal scheme; AgentApiKey stays excluded so
+    // the read-only hub key can never move money.
+    options.AddPolicy("BondPortalOrUser", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
     // Service-only variant: cronjobs/orchestrators/mesh callers. Excludes the
     // read-only agent hub key — ServiceAuth or LICK only (JWT still accepted for
     // operator-driven service calls via MachineOrUser where appropriate).
@@ -1961,6 +1979,20 @@ builder.Services.AddAuthorization(options =>
         p.AddAuthenticationSchemes(
             KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
+    // Webhook-signed machine callers (contract: Logic App control-plane
+    // responders send only the GENESIS_WEBHOOK_SECRET signature). MachineOrUser
+    // schemes plus the WebhookSignature scheme — used by ToolsController where
+    // [RequireWebhookSignature] remains the enforcement point.
+    options.AddPolicy("WebhookSignedOrMachine", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.WebhookSignatureAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
     options.AddPolicy("ZeroTrust", policy =>
@@ -3815,9 +3847,16 @@ app.UseAuthentication();
 // this one minimal read-only scheme early enough for ZeroTrust evaluation.
 // Endpoints that do not declare AgentApiKey are never considered by the bridge.
 app.UseMiddleware<KoreNet.API.Auth.AgentApiKeyZeroTrustBridgeMiddleware>();
+// ZeroTrust covers every route except: internal-cluster traffic (trusted CIDR
+// re-checked inside the middleware anyway), pre-auth login flows, Teams embed
+// statics, and anonymous probe/scrape surfaces. All money-path exclusions were
+// removed 2026-12-07 (owner instruction "remediate architecture") — money
+// endpoints now get ZeroTrust validation: [AllowAnonymous] webhook/callback
+// endpoints are skipped by the middleware itself, and ServiceAuth/Lick/
+// AgentApiKey machine principals pass via the bridge middleware +
+// isMachinePrincipal continuous-auth exemption.
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
-               !IsTransferEndpoint(context) &&
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
@@ -3827,35 +3866,8 @@ app.UseWhen(
                !context.Request.Path.Value?.Contains("/heartbeat", StringComparison.OrdinalIgnoreCase) == true &&
                !context.Request.Path.StartsWithSegments("/api/v1/genesis/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/mesh/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
-               !context.Request.Path.StartsWithSegments("/api/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Ledger") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/ledger") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Guard") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/guard") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/uetr") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/transfers") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness") &&
-               !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
-               !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
-               !context.Request.Path.StartsWithSegments("/api/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/banking") &&
-               !context.Request.Path.StartsWithSegments("/banking") &&
-               !context.Request.Path.StartsWithSegments("/api/korepayx") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/fx") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/payments/forumpay") &&
-               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/pnr") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/golive"),
+               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 // Bank of America API key authentication middleware (must run before UseAuthentication)
@@ -3884,6 +3896,34 @@ app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
+    // Webhook signature contract: shared-secret timestamped HMAC
+    // (X-Webhook-Signature / X-Webhook-Timestamp over the raw body), enforced
+    // whenever OPEN_BANKING_WEBHOOK_SECRET / OpenBanking:WebhookSecret /
+    // Key Vault OPEN-BANKING-WEBHOOK-SECRET is provisioned.
+    var cfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("OpenBankingSettlementWebhook");
+    var secret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+        "OPEN_BANKING_WEBHOOK_SECRET", "OpenBanking:WebhookSecret",
+        "OPEN-BANKING-WEBHOOK-SECRET", cfg, logger, context.RequestAborted);
+    var (outcome, _) = await KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyAsync(
+        context.Request, secret, ct: context.RequestAborted);
+    switch (outcome)
+    {
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+            // TODO(owner): provision OPEN_BANKING_WEBHOOK_SECRET / Key Vault
+            // OPEN-BANKING-WEBHOOK-SECRET to fail closed on unsigned calls.
+            logger.LogWarning(
+                "Open-banking settlement webhook accepted WITHOUT signature verification: no secret configured");
+            break;
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.Valid:
+            break;
+        default:
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync($"Webhook signature validation failed: {outcome}");
+            return;
+    }
+    context.Response.StatusCode = 200;
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
@@ -3892,22 +3932,23 @@ app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext contex
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Missing Stripe signature");
         return;
     }
     using var reader = new StreamReader(context.Request.Body);
     var payload = await reader.ReadToEndAsync();
+    // Fail closed: unsigned/invalidly-signed calls never reach processing.
     if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Invalid signature");
         return;
     }
     try
     {
         var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
-            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+            await stripeWebhookService.ResolveWebhookSecretAsync());
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");
@@ -4053,12 +4094,6 @@ static bool IsInternalClusterRequest(HttpContext context)
            context.Request.Headers.ContainsKey("X-Cluster-Internal") ||
            (context.Connection.RemoteIpAddress != null &&
             IsPrivateIP(context.Connection.RemoteIpAddress));
-}
-static bool IsTransferEndpoint(HttpContext context)
-{
-    return (context.Request.Path.StartsWithSegments("/api/transfer") ||
-            context.Request.Path.StartsWithSegments("/api/v1/transfer")) &&
-           context.Request.Method == HttpMethods.Post;
 }
 static bool IsPublicAuthPath(HttpContext context)
 {
