@@ -107,7 +107,7 @@
   "cardholder": "SARAH BETH THOMPSON",
   "card_number": "446616******6824",
   "expiry": "09/30",
-  "cvv": "828",
+  "cvv": "***",
   "wise_profile": "Infinitepowersystemsllc",
   "wise_account_id": "458148146692943",
   "amount": 1000000,

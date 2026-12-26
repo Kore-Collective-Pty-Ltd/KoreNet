@@ -854,7 +854,7 @@ def main():
         card_pairing = {
             "cardNumber": "401600******5456",
             "expiryDate": "05/30",
-            "cvv": "835",
+            "cvv": "***",
             "cardholderName": "KORE COLLECTIVE, MR. BW MAIDEN",
             "vaultId": "KV-MASTER-EUR-500B",
             "bridgeId": bridge_id,
